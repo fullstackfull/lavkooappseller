@@ -36,10 +36,12 @@ class SellerAnalyticsModel {
       from: json['from'],
       to: json['to'],
       state: json['state'] ?? 'not_installed',
-      summary: json['summary'] != null ? AnalyticsSummaryModel.fromJson(json['summary']) : null,
+      summary: json['summary'] != null
+          ? AnalyticsSummaryModel.fromJson(json['summary'])
+          : null,
       products: json['products'] != null
-          ? List<AnalyticsProductModel>.from(
-              json['products'].map((product) => AnalyticsProductModel.fromJson(product)))
+          ? List<AnalyticsProductModel>.from(json['products']
+              .map((product) => AnalyticsProductModel.fromJson(product)))
           : const [],
     );
   }
