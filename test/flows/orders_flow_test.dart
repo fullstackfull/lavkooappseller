@@ -404,22 +404,22 @@ void main() {
       });
     });
 
-    // The answer no part of the error handler names: a proxy in front of the API sends a page rather than the API's
-    // own JSON, on a status the handler has no case for. The default branch hands that page to ErrorResponse.fromJson,
-    // which indexes a String, and the TypeError that follows is not a FormatException, so the `on FormatException`
-    // catch above it does not hold it. It is thrown from inside the repository's own catch block, so it escapes the
-    // repository, the controller never reaches the lines below the call, and the seller is shown nothing at all.
-    testWidgets('that a proxy answers with a page on a status the error handler does not name throws, '
-        'which is a defect', (WidgetTester tester) async {
+    // The answer no part of the error handler named: a proxy in front of the API sends a page rather than the API's
+    // own JSON, on a status the handler has no case for. The default branch handed that page to ErrorResponse.fromJson,
+    // which indexes a String, and the TypeError that followed is not a FormatException, so the `on FormatException`
+    // catch above it did not hold it. It was thrown from inside the repository's own catch block, so it escaped the
+    // repository, the controller never reached the lines below the call, and the seller was shown nothing at all.
+    // FIXED (K-V1): every branch reads a body of unknown shape through one place, and a page is never a message.
+    testWidgets('that a proxy answers with a page on a status the error handler does not name is a shown failure',
+        (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(tester, ScriptedAdapter.always(crashedProxy));
 
       final Object? thrown =
           await FlowHarness.callThatThrows(tester, () => flow.orders.getOrderList(Get.context, 1, 'all', null));
 
-      expect(thrown, isA<TypeError>(),
-          reason: 'what happens today: api_error_handler.dart reads an index off the page\'s text. '
-              'It should be null, with "$_enServerError" or another message shown');
-      expect(FlowHarness.shown(tester), isEmpty, reason: 'what the seller reads today. It should not be empty');
+      expect(thrown, isNull, reason: 'the read is refused, not crashed');
+      expect(FlowHarness.shown(tester), isNotEmpty, reason: 'and the seller is told');
+      expect(FlowHarness.shown(tester).join(' '), isNot(contains('<')), reason: 'but never shown the proxy\'s page');
       expect(flow.orders.orderModel, isNull);
     });
   });
