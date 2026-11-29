@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
+
 /// A seller's storefront analytics for one window, as
 /// `GET /api/v3/seller/seller-center/analytics` returns it.
 class SellerAnalyticsModel {
@@ -47,13 +49,26 @@ class SellerAnalyticsModel {
   }
 }
 
+/// The window's headline figures.
+///
+/// **`revenue` is nullable, and null is not zero.** Where the window's sales were taken in more than one currency the server refuses the
+/// single figure -- a sum of riyals and dirhams is not money -- and answers each currency's own revenue beside a reason
+/// (`AnalyticsReporting::revenueByCurrency`). It was read as `value ?? 0`, so a seller trading in two markets would have been shown
+/// **revenue 0.00** with nothing to say why, which is the mistake the payout screen already made and is worse than a wrong sum: a zero
+/// looks authoritative where a blank does not. The counts are not nullable, because a sale in Riyadh and a sale in Dubai are two sales.
 class AnalyticsSummaryModel {
   final int visitors;
   final int sessions;
   final int productViews;
   final int cartAdds;
   final int orders;
-  final double revenue;
+  final double? revenue;
+
+  /// The window's revenue in each currency it was taken in. Empty while there is one currency, which is when [revenue] is the answer.
+  final List<CurrencyFiguresModel> revenueByCurrency;
+
+  /// Why there is no one revenue figure, as a language key, or null when there is one.
+  final String? revenueRefusedBecause;
 
   AnalyticsSummaryModel({
     this.visitors = 0,
@@ -61,8 +76,16 @@ class AnalyticsSummaryModel {
     this.productViews = 0,
     this.cartAdds = 0,
     this.orders = 0,
-    this.revenue = 0,
+    this.revenue,
+    this.revenueByCurrency = const <CurrencyFiguresModel>[],
+    this.revenueRefusedBecause,
   });
+
+  /// Whether the server declined to produce one revenue figure, so [revenueByCurrency] is what there is to show.
+  bool get revenueRefused => revenueRefusedBecause != null;
+
+  /// Whether there is one revenue figure to print at all.
+  bool get hasRevenueFigure => !revenueRefused && revenue != null;
 
   factory AnalyticsSummaryModel.fromJson(Map<String, dynamic> json) {
     return AnalyticsSummaryModel(
@@ -71,7 +94,13 @@ class AnalyticsSummaryModel {
       productViews: _toInt(json['product_views']),
       cartAdds: _toInt(json['cart_adds']),
       orders: _toInt(json['orders']),
-      revenue: double.tryParse('${json['revenue']}') ?? 0,
+      // Not `?? 0`: a figure the server withheld has to stay withheld all the way to the screen.
+      revenue: json['revenue'] == null
+          ? null
+          : double.tryParse('${json['revenue']}'),
+      revenueByCurrency:
+          CurrencyFiguresModel.listFrom(json['revenue_by_currency']),
+      revenueRefusedBecause: json['revenue_refused_because']?.toString(),
     );
   }
 

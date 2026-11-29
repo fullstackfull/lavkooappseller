@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
@@ -113,12 +114,50 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                     _MetricCardWidget(
                         title: 'orders', value: '${summary.orders}'),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
+                    // No one revenue figure where the window's sales were taken in more than one currency: the dash says there is
+                    // none, and the card below gives each currency's own. A zero here would read as "this window sold nothing".
                     _MetricCardWidget(
                       title: 'revenue',
-                      value:
-                          PriceConverter.convertPrice(context, summary.revenue),
+                      value: summary.hasRevenueFigure
+                          ? PriceConverter.convertPrice(
+                              context, summary.revenue)
+                          : '—',
                     ),
                   ]),
+                  if (summary.revenueRefused) ...[
+                    const SizedBox(height: Dimensions.paddingSizeSmall),
+                    _CardWidget(children: [
+                      Text(
+                          getTranslated(
+                                  summary.revenueRefusedBecause!, context) ??
+                              summary.revenueRefusedBecause!,
+                          style: robotoRegular.copyWith(
+                              fontSize: Dimensions.fontSizeSmall,
+                              color: Theme.of(context).hintColor)),
+                      for (final CurrencyFiguresModel group
+                          in summary.revenueByCurrency)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                              top: Dimensions.paddingSizeExtraSmall),
+                          child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(group.currencyCode,
+                                    style: robotoRegular.copyWith(
+                                        color: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.color)),
+                                // Never converted to the display currency: the point of the per-currency answer is that these
+                                // are different kinds of money.
+                                Text(
+                                    '${group['revenue'] ?? 0} ${group.currencyCode}',
+                                    style: robotoMedium.copyWith(
+                                        color: Theme.of(context).primaryColor)),
+                              ]),
+                        ),
+                    ]),
+                  ],
                   if (summary.productViews > 0) ...[
                     const SizedBox(height: Dimensions.paddingSizeSmall),
                     _CardWidget(children: [
