@@ -47,16 +47,56 @@ jobs:
           echo "Reading the change from ${base} to $(git rev-parse HEAD)."
           echo "base=${base}" >> "$GITHUB_OUTPUT"
 
+      # A file this change TOUCHED but did not make unformatted does not fail the job.
+      #
+      # Why: when the event names no base this clone has -- the first push of any branch -- the step above falls back to origin/main, and
+      # a `gcc/**` branch has diverged from main by everything its line has done since. Measured on run 89 of this repository: the first
+      # push of `gcc/r10-seller-app` read 25 files against main and went red on files it had not touched, while the suite itself passed
+      # 2,121 tests. The customer app had the same defect and carries the same repair.
+      #
+      # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
+      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, or the file is new,
+      # the job fails as before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
       - name: Verify formatting of changed Dart files
         run: |
-          changed="$(git diff --name-only --diff-filter=ACMR "${{ steps.range.outputs.base }}" HEAD -- '*.dart')"
+          base="${{ steps.range.outputs.base }}"
+          changed="$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.dart')"
           if [ -z "$changed" ]; then
             echo "This change touches no Dart file."
             exit 0
           fi
           echo "$changed"
-          # shellcheck disable=SC2086
-          dart format --output=none --set-exit-if-changed $(echo $changed)
+          added=""
+          inherited=""
+          for file in $changed; do
+            if dart format --output=none --set-exit-if-changed "$file" >/dev/null 2>&1; then
+              continue
+            fi
+            if git cat-file -e "${base}:${file}" 2>/dev/null; then
+              before="$(mktemp -t beforeXXXXXX.dart)"
+              git show "${base}:${file}" > "$before"
+              if dart format --output=none --set-exit-if-changed "$before" >/dev/null 2>&1; then
+                added="${added} ${file}"
+              else
+                inherited="${inherited} ${file}"
+              fi
+              rm -f "$before"
+            else
+              added="${added} ${file}"
+            fi
+          done
+          if [ -n "$inherited" ]; then
+            echo "Already unformatted before this change, so this job does not fail on them (and does not hide them either):"
+            for file in $inherited; do echo "  $file"; done
+          fi
+          if [ -n "$added" ]; then
+            echo "These files are unformatted and this change made them so:"
+            for file in $added; do echo "  $file"; done
+            # shellcheck disable=SC2086
+            dart format --output=none --set-exit-if-changed $added
+            exit 1
+          fi
+          echo "Every Dart file this change adds or edits is formatted."
 
       # `flutter analyze` treats warnings as fatal (infos are opted out below).
       # Run this exact command locally: `dart analyze` does NOT fail on
