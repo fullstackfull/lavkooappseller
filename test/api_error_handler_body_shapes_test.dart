@@ -25,21 +25,30 @@ import 'package:syriacosmeticsmanger/data/model/response/base/error_response.dar
 /// body shape rather than as one case per bug, so the next shape the server grows is already covered or is already
 /// failing here.
 void main() {
-  group('a refusal whose body is not a JSON object never throws out of the handler', () {
+  group(
+      'a refusal whose body is not a JSON object never throws out of the handler',
+      () {
     for (final int status in <int>[400, 401, 403, 404, 405, 422, 500, 503]) {
-      test('$status with a bare JSON string is answered as its own kind of status answers one', () {
+      test(
+          '$status with a bare JSON string is answered as its own kind of status answers one',
+          () {
         // A REFUSAL's sentence is written for the person who asked and is shown: "Withdraw request is invalid" is
         // the whole of what the server says. A 405, a 500 and a 503 carry the SERVER's own sentence, which is a
         // fault and not an answer, so those keep showing their generic message -- deliberately, and not because
         // the body was unreadable. Both halves are here so that moving one is a decision somebody makes.
         expect(
-          ApiErrorHandler.getMessage(_refusal(status, 'Withdraw request is invalid')),
-          _showsItsOwnSentence(status) ? 'Withdraw request is invalid' : _genericFor(status),
+          ApiErrorHandler.getMessage(
+              _refusal(status, 'Withdraw request is invalid')),
+          _showsItsOwnSentence(status)
+              ? 'Withdraw request is invalid'
+              : _genericFor(status),
         );
       });
 
-      test('$status with an HTML page is a generic failure and never the page', () {
-        final dynamic message = ApiErrorHandler.getMessage(_refusal(status, '<html><body>Bad Gateway</body></html>'));
+      test('$status with an HTML page is a generic failure and never the page',
+          () {
+        final dynamic message = ApiErrorHandler.getMessage(
+            _refusal(status, '<html><body>Bad Gateway</body></html>'));
 
         expect(message, isA<String>());
         expect(message as String, isNot(contains('<')));
@@ -47,11 +56,13 @@ void main() {
       });
 
       test('$status with no body at all is a generic failure', () {
-        expect(ApiErrorHandler.getMessage(_refusal(status, null)), _genericFor(status));
+        expect(ApiErrorHandler.getMessage(_refusal(status, null)),
+            _genericFor(status));
       });
 
       test('$status with a list body is a generic failure', () {
-        expect(ApiErrorHandler.getMessage(_refusal(status, <dynamic>['nope'])), _genericFor(status));
+        expect(ApiErrorHandler.getMessage(_refusal(status, <dynamic>['nope'])),
+            _genericFor(status));
       });
     }
   });
@@ -68,13 +79,21 @@ void main() {
       );
     });
 
-    test('an errors list that is present but empty is no message rather than a range error', () {
-      expect(ApiErrorHandler.getMessage(_refusal(404, <String, dynamic>{'errors': <dynamic>[]})), isNull);
+    test(
+        'an errors list that is present but empty is no message rather than a range error',
+        () {
+      expect(
+          ApiErrorHandler.getMessage(
+              _refusal(404, <String, dynamic>{'errors': <dynamic>[]})),
+          isNull);
     });
 
-    test('the 404 that assign_delivery_man grew is read by its message and not by its success flag', () {
+    test(
+        'the 404 that assign_delivery_man grew is read by its message and not by its success flag',
+        () {
       expect(
-        ApiErrorHandler.getMessage(_refusal(404, <String, dynamic>{'success': 0, 'message': 'order_not_found'})),
+        ApiErrorHandler.getMessage(_refusal(404,
+            <String, dynamic>{'success': 0, 'message': 'order_not_found'})),
         'order_not_found',
       );
     });
@@ -82,37 +101,57 @@ void main() {
     test('a top-level numeric code does not become the message', () {
       expect(
         ApiErrorHandler.getMessage(
-          _refusal(403, <String, dynamic>{'code': 403, 'message': 'You can not generate more than 270 barcode'}),
+          _refusal(403, <String, dynamic>{
+            'code': 403,
+            'message': 'You can not generate more than 270 barcode'
+          }),
         ),
         'You can not generate more than 270 barcode',
       );
     });
 
-    test('403 still reads its own key first, so no answer that used to work reads differently', () {
+    test(
+        '403 still reads its own key first, so no answer that used to work reads differently',
+        () {
       expect(
-        ApiErrorHandler.getMessage(_refusal(403, <String, dynamic>{'key': 'access_denied', 'message': 'ignored'})),
+        ApiErrorHandler.getMessage(_refusal(403,
+            <String, dynamic>{'key': 'access_denied', 'message': 'ignored'})),
         'access_denied',
       );
     });
 
-    test('401 still reads loginStatus first and falls back to unauthorized', () {
+    test('401 still reads loginStatus first and falls back to unauthorized',
+        () {
       expect(
-        ApiErrorHandler.getMessage(_refusal(401, <String, dynamic>{'loginStatus': 'session_expired'})),
+        ApiErrorHandler.getMessage(
+            _refusal(401, <String, dynamic>{'loginStatus': 'session_expired'})),
         'session_expired',
       );
-      expect(ApiErrorHandler.getMessage(_refusal(401, <String, dynamic>{})), 'unauthorized');
+      expect(ApiErrorHandler.getMessage(_refusal(401, <String, dynamic>{})),
+          'unauthorized');
     });
 
-    test('a validation answer still arrives as the whole ErrorResponse, which the field screens read by code', () {
-      final dynamic message = ApiErrorHandler.getMessage(_refusal(422, <String, dynamic>{
+    test(
+        'a validation answer still arrives as the whole ErrorResponse, which the field screens read by code',
+        () {
+      final dynamic message =
+          ApiErrorHandler.getMessage(_refusal(422, <String, dynamic>{
         'errors': <dynamic>[
-          <String, dynamic>{'code': 'l_name', 'message': 'The last name field is required.'},
-          <String, dynamic>{'code': 'password', 'message': 'The password field is required.'},
+          <String, dynamic>{
+            'code': 'l_name',
+            'message': 'The last name field is required.'
+          },
+          <String, dynamic>{
+            'code': 'password',
+            'message': 'The password field is required.'
+          },
         ],
       }));
 
       expect(message, isA<ErrorResponse>());
-      expect((message as ErrorResponse).errors!.map((Errors error) => error.code), <String>['l_name', 'password']);
+      expect(
+          (message as ErrorResponse).errors!.map((Errors error) => error.code),
+          <String>['l_name', 'password']);
     });
   });
 }
@@ -129,11 +168,13 @@ String _genericFor(int status) => switch (status) {
     };
 
 DioException _refusal(int status, Object? body) {
-  final RequestOptions options = RequestOptions(path: '/api/v3/seller/seller-center/withdraw/close');
+  final RequestOptions options =
+      RequestOptions(path: '/api/v3/seller/seller-center/withdraw/close');
 
   return DioException.badResponse(
     statusCode: status,
     requestOptions: options,
-    response: Response<dynamic>(requestOptions: options, statusCode: status, data: body),
+    response: Response<dynamic>(
+        requestOptions: options, statusCode: status, data: body),
   );
 }

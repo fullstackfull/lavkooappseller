@@ -59,7 +59,8 @@ class ApiErrorHandler {
   /// `errors`, then `message` -- so no answer that used to work reads
   /// differently now. A list of errors that is present but empty is no message
   /// rather than a range error.
-  static dynamic _messageOfRefusal(dynamic body, {String? firstKey, required String whenNotAnObject}) {
+  static dynamic _messageOfRefusal(dynamic body,
+      {String? firstKey, required String whenNotAnObject}) {
     if (body is! Map) {
       return _textOfANonObjectBody(body) ?? whenNotAnObject;
     }
