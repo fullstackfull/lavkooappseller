@@ -112,6 +112,13 @@ jobs:
         if: always()
         run: flutter test test/no_theme_call_test.dart
 
+      # Where the market a seller works in comes from, and where it must never come from. Half of this file is a scan of the
+      # sources, which is the only way an absence can be tested at all: the claim that nothing reads the phone's locale, its
+      # position or an address on the network used to rest on a `git grep` somebody ran once.
+      - name: Test that the market is the seller's choice and is never inferred from the phone (K-02)
+        if: always()
+        run: flutter test test/market_not_inferred_test.dart
+
       - name: Test the push route and the rating rule (K-07, K-11)
         if: always()
         run: flutter test test/notification_route_test.dart test/approved_rating_screens_test.dart test/product_card_rating_test.dart

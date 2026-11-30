@@ -541,9 +541,10 @@ void main() {
             return ScriptedAnswer.json(
                 <String, Object?>{'brands': <Object?>[]});
           }
-          if (request.path == _restockListPath)
+          if (request.path == _restockListPath) {
             return ScriptedAnswer.json(
                 restockPageJson(<Map<String, Object?>>[]));
+          }
           return updates[next++];
         });
       }
@@ -996,8 +997,9 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Damage'));
       await tester.pump();
-      if (note.isNotEmpty)
+      if (note.isNotEmpty) {
         await tester.enterText(find.byType(TextField).at(1), note);
+      }
       await tester.pump();
     }
 
