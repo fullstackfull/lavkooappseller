@@ -273,6 +273,12 @@ jobs:
         if: always()
         run: flutter test test/seller_v3_answer_shapes_test.dart
 
+      # The recorded analyzer state and the job that reads it (K-15.6). Here as well as in that job because a
+      # baseline nothing guards can be deleted in the same commit as the finding it would have caught.
+      - name: Test the recorded analyzer state and the guard that keeps it from climbing (K-15.6)
+        if: always()
+        run: flutter test test/analyze_baseline_test.dart
+
       # The whole run is last, so that every named step above reports before it,
       # and it carries `always()` for the same reason those steps do: without a
       # guard its default is `success()`, so one red named step would skip it and
@@ -336,6 +342,52 @@ jobs:
   # on any ref -- searching every version of this workflow for a scanner returned nothing. A seller app holds exactly the material that
   # matters: the signing keystore's passwords, the push credentials, a tester's telephone number typed into a fixture and left there.
   #
+  # K-15.6. `flutter analyze --no-fatal-infos`, the step inside analyze-and-test, fails on a warning and on an error and says nothing
+  # about an INFO: the number of infos could climb a finding at a time and no run would mention it, which is exactly how the claim that
+  # this branch "stays at the main baseline, 39 infos" was left unverifiable for a fortnight. Measured on 2026-11-30 with Flutter 3.47.0:
+  # origin/main 39, this branch 40. The one above main is a deprecation of `encryptedSharedPreferences: true` in
+  # lib/data/datasource/local/seller_session_token.dart, which belongs to how a seller's token is stored -- a security behaviour, so the
+  # number is RECORDED here and the change is not made on the way past.
+  #
+  # The recorded number is in tool/analyze_baseline.txt. This job fails when the analyzer finds more than that, or any error, and prints
+  # what it found so that a fix can lower the number on purpose. The same guard the customer app has had since 2026-11-18.
+  analyze-whole-project:
+    name: No analyzer finding added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze the whole project, no finding added
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1 || true
+          grep -nE 'issues? found|No issues' analyze.txt || true
+          found=$(grep -oE '[0-9]+ issues? found' analyze.txt | tail -n 1 | grep -oE '^[0-9]+' || true)
+          found=${found:-0}
+          errors=$(grep -cE '^\s*error • ' analyze.txt || true)
+          recorded=$(tr -d '[:space:]' < tool/analyze_baseline.txt)
+          echo "The analyzer found $found findings ($errors errors); the recorded state is $recorded."
+          echo "--- errors ---"
+          grep -E '^\s*error • ' analyze.txt || echo "(none)"
+          echo "--- every finding ---"
+          grep -E '^\s*(error|warning|info) • ' analyze.txt | head -n 300 || true
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::The analyzer reports errors."
+            exit 1
+          fi
+          if [ "$found" -gt "$recorded" ]; then
+            echo "::error::$((found - recorded)) finding(s) were added to the $recorded recorded in tool/analyze_baseline.txt. Fix them; lowering the number is welcome, raising it needs a reason."
+            exit 1
+          fi
+
   # Its own job, not a step of `analyze-and-test`, for two reasons: that job's last step must stay the whole test run (K-15, pinned by
   # test/ci_step_order_test.dart), and a scan that needs the whole history must not make the test job fetch it.
   leak-guard:
