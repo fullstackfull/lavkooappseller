@@ -265,6 +265,14 @@ jobs:
             test/return_contract_test.dart test/security_contract_test.dart \
             test/seller_center_contract_test.dart
 
+      # K-V1.3. The fixtures this step reads are not written in this repository: they are rendered by
+      # tests/Feature/SellerV3/AnswerShapesTest in fullstackfull/lavkoo and carried across by
+      # tool/sync_seller_v3_shapes.sh. It is the one step of this job that fails because the SERVER
+      # changed rather than because the app did, which is the whole point of it.
+      - name: Test that a change to a seller v3 answer cannot pass unnoticed by the app (K-V1.3)
+        if: always()
+        run: flutter test test/seller_v3_answer_shapes_test.dart
+
       # The whole run is last, so that every named step above reports before it,
       # and it carries `always()` for the same reason those steps do: without a
       # guard its default is `success()`, so one red named step would skip it and
