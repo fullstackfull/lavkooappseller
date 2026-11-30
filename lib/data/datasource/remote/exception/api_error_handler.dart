@@ -43,6 +43,39 @@ class ApiErrorHandler {
     return text.isEmpty || text.startsWith('<') ? null : text;
   }
 
+  /// The sentence a refusal carries, whatever shape its body has.
+  ///
+  /// A refusal is not always a JSON object, and reading one as though it were is
+  /// a `NoSuchMethodError` from inside the calling repository's own catch block,
+  /// so it escapes the repository: the seller taps, the server refuses, and the
+  /// app throws with nothing shown and the button left spinning (K-V1). That was
+  /// fixed for 403 and left in place for 401, 404 and the default branch, each
+  /// of which still indexed the body directly -- and the seller v3 answers add
+  /// 404s (`assign_delivery_man` answers `{"success":0,"message":...}`, the
+  /// digital-file routes answer `{"errors":[...]}`) as well as bare JSON
+  /// strings, so every branch now reads a body of unknown shape through here.
+  ///
+  /// An object is read exactly as it always was -- its own first key, then
+  /// `errors`, then `message` -- so no answer that used to work reads
+  /// differently now. A list of errors that is present but empty is no message
+  /// rather than a range error.
+  static dynamic _messageOfRefusal(dynamic body, {String? firstKey, required String whenNotAnObject}) {
+    if (body is! Map) {
+      return _textOfANonObjectBody(body) ?? whenNotAnObject;
+    }
+
+    if (firstKey != null && body.containsKey(firstKey)) {
+      return body[firstKey];
+    }
+
+    if (body['errors'] != null) {
+      final List<Errors>? errors = ErrorResponse.fromJson(body).errors;
+      return errors == null || errors.isEmpty ? null : errors[0].message;
+    }
+
+    return body['message'];
+  }
+
   static dynamic getMessage(dynamic error) {
     dynamic errorDescription = "";
     if (error is Exception) {
@@ -78,36 +111,22 @@ class ApiErrorHandler {
                   // An object is read exactly as it always was, key before errors
                   // before message, so no answer that used to work reads
                   // differently now.
-                  if (error.response!.data is Map) {
-                    if (error.response!.data.containsKey('key')) {
-                      errorDescription = error.response!.data['key'];
-                    } else if (error.response!.data['errors'] != null) {
-                      ErrorResponse errorResponse =
-                          ErrorResponse.fromJson(error.response?.data);
-                      errorDescription = errorResponse.errors?[0].message;
-                    } else {
-                      errorDescription = error.response!.data['message'];
-                    }
-                  } else {
-                    errorDescription =
-                        _textOfANonObjectBody(error.response!.data) ??
-                            'something_went_wrong';
-                  }
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    firstKey: 'key',
+                    whenNotAnObject: 'something_went_wrong',
+                  );
                   break;
                 case 401:
                   if (kDebugMode) {
                     print("==401==>>401");
                   }
 
-                  if (error.response!.data.containsKey('loginStatus')) {
-                    errorDescription = error.response!.data['loginStatus'];
-                  } else if (error.response!.data['errors'] != null) {
-                    ErrorResponse errorResponse =
-                        ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
-                  } else {
-                    errorDescription = error.response!.data['message'];
-                  }
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    firstKey: 'loginStatus',
+                    whenNotAnObject: 'unauthorized',
+                  );
 
                   errorDescription ??= 'unauthorized';
 
@@ -124,13 +143,10 @@ class ApiErrorHandler {
                       _messageFromBody(error) ?? 'something_went_wrong';
                   break;
                 case 404:
-                  if (error.response!.data['errors'] != null) {
-                    ErrorResponse errorResponse =
-                        ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
-                  } else {
-                    errorDescription = error.response!.data['message'];
-                  }
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    whenNotAnObject: 'something_went_wrong',
+                  );
                   break;
                 case 500:
                   if (kDebugMode) {
@@ -146,13 +162,21 @@ class ApiErrorHandler {
                   errorDescription = 'too_many_requests';
                   break;
                 default:
-                  ErrorResponse errorResponse =
-                      ErrorResponse.fromJson(error.response!.data);
-                  if (errorResponse.errors != null &&
-                      errorResponse.errors!.isNotEmpty) {
-                    errorDescription = errorResponse;
+                  // The one branch that hands the whole ErrorResponse over rather
+                  // than a sentence, because a validation answer carries a message
+                  // per field and the screens read them by code. Guarded all the
+                  // same: a body that is not an object has no fields to read.
+                  if (error.response!.data is Map) {
+                    ErrorResponse errorResponse =
+                        ErrorResponse.fromJson(error.response!.data);
+                    errorDescription = errorResponse.errors != null &&
+                            errorResponse.errors!.isNotEmpty
+                        ? errorResponse
+                        : 'something_went_wrong';
                   } else {
-                    errorDescription = 'something_went_wrong';
+                    errorDescription =
+                        _textOfANonObjectBody(error.response!.data) ??
+                            'something_went_wrong';
                   }
               }
               break;

@@ -696,25 +696,23 @@ void main() {
         expect(flow.inventory.isAdjusting, isFalse);
       });
 
-      // DEFECT K-16.4-D11, the write half of the same crash the order list takes on a read. A proxy in front of the API
-      // answers a page rather than JSON, on a status the error handler has no case for, and its default branch
-      // hands that page to ErrorResponse.fromJson. Indexing a String raises a TypeError, which the `on FormatException`
-      // catch above it does not hold, and which is raised from inside the repository's own catch block, so it escapes
-      // the repository: `adjust` never reaches `_isAdjusting = false`, and the sheet is left with its button spinning.
-      testWidgets('that a proxy answers with a page on a status the error handler does not name throws and leaves the '
-          'sheet spinning, which is a defect', (WidgetTester tester) async {
+      // DEFECT K-16.4-D11, FIXED (K-V1): the write half of the same crash the order list took on a read. A proxy in
+      // front of the API answers a page rather than JSON, on a status the error handler has no case for, and its
+      // default branch handed that page to ErrorResponse.fromJson. Indexing a String raised a TypeError, which the
+      // `on FormatException` catch above it does not hold, and which was raised from inside the repository's own catch
+      // block, so it escaped the repository: `adjust` never reached `_isAdjusting = false` and the sheet was left with
+      // its button spinning. Every branch of the handler now reads a body of unknown shape through one place, so a
+      // page is a generic failure and a sentence is the sentence.
+      testWidgets('that a proxy answers with a page on a status the error handler does not name is a shown failure '
+          'and leaves nothing spinning', (WidgetTester tester) async {
         final _StockFlow flow = await _StockFlow.pump(tester, ScriptedAdapter.always(crashedProxy));
 
-        final Object? thrown = await FlowHarness.callThatThrows(
+        final String? refusal = await FlowHarness.call(
             tester, () => flow.inventory.adjust(productId: 7, delta: -2, reason: 'damage'));
 
-        expect(thrown, isA<TypeError>(),
-            reason: 'what happens today: api_error_handler.dart reads an index off the page\'s text. '
-                'It should be null, with a message shown');
-        expect(FlowHarness.shown(tester), isEmpty, reason: 'what the seller reads today. It should not be empty');
-        expect(flow.inventory.isAdjusting, isTrue,
-            reason: 'the Save button is left spinning, because the throw skipped the lines below the call. '
-                'It should be false');
+        expect(refusal, isNotNull, reason: 'the seller is told the change did not happen');
+        expect(refusal, isNot(contains('<')), reason: 'and is never shown the proxy\'s page');
+        expect(flow.inventory.isAdjusting, isFalse, reason: 'the Save button is released, so the change can be sent again');
       });
 
       // DEFECT K-16.4-D5, written down as the app behaves today rather than as it should. A failed request comes back as

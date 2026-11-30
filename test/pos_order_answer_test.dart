@@ -17,6 +17,12 @@ void main() {
       expect(PosOrderAnswer.isPlaced(<String, dynamic>{'product_not_available': true, 'message': 'Aspirin is not available for order place'}), isFalse);
       expect(PosOrderAnswer.isPlaced(<String, dynamic>{'checkProductTypeForWalkingCustomer': true, 'message': 'A digital product needs a customer'}), isFalse);
       expect(PosOrderAnswer.isPlaced(<String, dynamic>{'product_not_available': true, 'order_id': 5}), isFalse, reason: 'a refusal wins over a number');
+      // The wallet refusal the till answers with a 200 (`walletBalanceNeededResponse`). It was handled by the absence of an
+      // order number; it is named now, so the one refusal whose answer ever came to carry a number is still a refusal.
+      expect(PosOrderAnswer.isPlaced(<String, dynamic>{'need_balance': true, 'message': 'need_Sufficient_Amount_Balance'}), isFalse);
+      expect(PosOrderAnswer.isPlaced(<String, dynamic>{'need_balance': true, 'order_id': 5}), isFalse, reason: 'and wins over a number too');
+      expect(PosOrderAnswer.isPlacedAnswer(statusCode: 200, data: <String, dynamic>{'need_balance': true, 'order_id': 5}), isFalse);
+      expect(PosOrderAnswer.refusalMessage(<String, dynamic>{'need_balance': true, 'message': 'need_Sufficient_Amount_Balance'}), 'need_Sufficient_Amount_Balance');
     });
 
     test('is not an answer that names no order', () {
