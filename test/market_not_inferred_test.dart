@@ -117,27 +117,44 @@ void main() {
   });
 
   group('where the phone is', () {
-    test('is not asked for anywhere in the app: no position, no address of one',
+    test(
+        'is asked for by two screens, which put a pin on a map for a delivery address, and by nothing else',
         () {
+      expect(importersOf('google_maps_flutter'), <String>{
+        'lib/features/order/screens/edit_address_screen.dart',
+        'lib/features/order/screens/select_location_screen.dart',
+      });
       expect(importersOf('geolocator'), isEmpty);
       expect(importersOf('geocoding'), isEmpty);
-      expect(importersOf('google_maps_flutter'), isEmpty);
+    });
+
+    test('is asked for by no file that decides or reads the market', () {
+      expect(
+        marketCode,
+        isNot(contains('lib/features/order/screens/edit_address_screen.dart')),
+      );
+      expect(
+        marketCode,
+        isNot(
+            contains('lib/features/order/screens/select_location_screen.dart')),
+      );
     });
 
     test(
         'is not read by any file that decides or reads the market, nor the '
         'locale of the phone, nor an address on the network', () {
-      final RegExp derivesFromThePhone =
-          RegExp(r'Platform\.localeName|\blocaleName\b|\bsystemLocales?\b'
-              r'|didChangeLocales'
-              r'|(?:PlatformDispatcher\.instance|platformDispatcher|\bwindow)'
-              r'\s*\.\s*locales?\b'
-              r'|Intl\.(?:systemLocale|getCurrentLocale|defaultLocale)'
-              r'|findSystemLocale'
-              r'|package:geolocator/|package:geocoding/'
-              r'|ipify|ip-api|ipapi|ipinfo|ipwho|ipgeolocation|geoip|geo-ip'
-              r'|ifconfig|checkip|whatismyip|ipstack|ipdata|freegeoip'
-              r'|NetworkInterface|InternetAddress');
+      final RegExp derivesFromThePhone = RegExp(
+          r'Platform\.localeName|\blocaleName\b|\bsystemLocales?\b'
+          r'|didChangeLocales'
+          r'|(?:PlatformDispatcher\.instance|platformDispatcher|\bwindow)'
+          r'\s*\.\s*locales?\b'
+          r'|Intl\.(?:systemLocale|getCurrentLocale|defaultLocale)'
+          r'|findSystemLocale'
+          r'|package:geolocator/|package:geocoding/|package:google_maps_flutter/'
+          r'|Geolocator|placemarkFromCoordinates|\bLatLng\b'
+          r'|ipify|ip-api|ipapi|ipinfo|ipwho|ipgeolocation|geoip|geo-ip'
+          r'|ifconfig|checkip|whatismyip|ipstack|ipdata|freegeoip'
+          r'|NetworkInterface|InternetAddress');
 
       expect(foundIn(marketCode, pattern: derivesFromThePhone), isEmpty);
     });
