@@ -11,10 +11,12 @@ import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_sc
 /// `markets` is null when no grant exists, which is every seller while market scopes are off. Null is "no limit", and is never the
 /// same thing as an empty list: a grant that names nothing reaches nothing.
 class SellerMarketGrant {
-  const SellerMarketGrant(this.markets);
+  const SellerMarketGrant(this.markets, {this.beyondThisBuild = const <String>[]});
 
   /// No grant: the seller works in every market the app offers, which is what the app has always done.
-  const SellerMarketGrant.unrestricted() : markets = null;
+  const SellerMarketGrant.unrestricted()
+      : markets = null,
+        beyondThisBuild = const <String>[];
 
   /// Reads the grant out of the `me` answer. Anything that is not a list of market codes is read as no grant, because a malformed
   /// answer must not quietly narrow a seller to nothing; a code the app does not know is dropped.
@@ -25,17 +27,42 @@ class SellerMarketGrant {
     }
 
     final List<MarketScope> granted = <MarketScope>[];
+    final List<String> beyondThisBuild = <String>[];
     for (final Object? code in allowed) {
-      final MarketScope? scope = MarketScope.fromCountryCode(code is String ? code : null);
-      if (scope != null && !granted.contains(scope)) {
-        granted.add(scope);
+      final String text = (code is String ? code : '').trim().toUpperCase();
+      if (text.isEmpty) {
+        continue;
+      }
+
+      final MarketScope? scope = MarketScope.fromCountryCode(text);
+      if (scope != null) {
+        if (!granted.contains(scope)) {
+          granted.add(scope);
+        }
+        continue;
+      }
+
+      // A1-20: a code this BUILD does not carry is kept rather than dropped. The app cannot switch into a market it has no constant for
+      // -- that needs `MarketScope` to become a value object, which is an app release -- but dropping the code made the grant LIE about
+      // what the server granted, and a seller whose account holds a market their app never mentions has no way to know why their orders
+      // are missing. Kept, reported, and never treated as a market this build can show.
+      if (!beyondThisBuild.contains(text)) {
+        beyondThisBuild.add(text);
       }
     }
 
-    return SellerMarketGrant(granted);
+    return SellerMarketGrant(granted, beyondThisBuild: beyondThisBuild);
   }
 
   final List<MarketScope>? markets;
+
+  /// Market codes the server granted that this build has no constant for, in the order the server gave them. Empty for every grant of the
+  /// six markets the app knows, which is every grant today.
+  final List<String> beyondThisBuild;
+
+  /// Whether the server granted a market this app version cannot show, so a screen can say so instead of leaving the seller to wonder why
+  /// a market of theirs is missing from the picker.
+  bool get holdsAMarketThisBuildCannotShow => beyondThisBuild.isNotEmpty;
 
   bool get restricts => markets != null;
 
