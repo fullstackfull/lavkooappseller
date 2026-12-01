@@ -1098,7 +1098,7 @@
     "entries.[].created_at: string",
     "entries.[].id: int",
     "entries.[].ip_address: string",
-    "entries.[].subject_id: int",
+    "entries.[].subject_id: string",
     "entries.[].subject_type: string",
     "total: int"
   ],
