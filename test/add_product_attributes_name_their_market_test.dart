@@ -31,7 +31,8 @@ class _RecordingAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = <RequestOptions>[];
 
   @override
-  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+  Future<ResponseBody> fetch(RequestOptions options,
+      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
 
     return ResponseBody.fromString('[]', 200, headers: <String, List<String>>{
@@ -43,7 +44,8 @@ class _RecordingAdapter implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Future<({AddProductRepository repository, _RecordingAdapter adapter})> _repository({
+Future<({AddProductRepository repository, _RecordingAdapter adapter})>
+    _repository({
   String? storedCountry,
   required bool storefrontsEnabled,
 }) async {
@@ -75,7 +77,9 @@ Future<({AddProductRepository repository, _RecordingAdapter adapter})> _reposito
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('with storefronts off the form asks for the attributes exactly as it always has', () async {
+  test(
+      'with storefronts off the form asks for the attributes exactly as it always has',
+      () async {
     final ({AddProductRepository repository, _RecordingAdapter adapter}) world =
         await _repository(storedCountry: 'KW', storefrontsEnabled: false);
 
@@ -84,7 +88,8 @@ void main() {
     expect(world.adapter.requests, hasLength(1));
     expect(world.adapter.requests.single.uri.path, AppConstants.attributeUri);
     expect(world.adapter.requests.single.uri.queryParameters, isEmpty,
-        reason: 'a build with storefronts off named a country, so the answer is no longer the one this screen has always had');
+        reason:
+            'a build with storefronts off named a country, so the answer is no longer the one this screen has always had');
   });
 
   test('the form names the market the seller is authoring in', () async {
@@ -93,8 +98,11 @@ void main() {
 
     await world.repository.getAttributeList('en');
 
-    expect(world.adapter.requests.single.uri.queryParameters['storefront_country'], 'KW',
-        reason: 'the form asked what the storefront SHOWS rather than what this country OFFERS');
+    expect(
+        world.adapter.requests.single.uri.queryParameters['storefront_country'],
+        'KW',
+        reason:
+            'the form asked what the storefront SHOWS rather than what this country OFFERS');
   });
 
   test('a seller working in another market names that one', () async {
@@ -103,17 +111,23 @@ void main() {
 
     await world.repository.getAttributeList('en');
 
-    expect(world.adapter.requests.single.uri.queryParameters['storefront_country'], 'AE');
+    expect(
+        world.adapter.requests.single.uri.queryParameters['storefront_country'],
+        'AE');
   });
 
-  test('a seller who has chosen no market names the default one, never nothing', () async {
+  test('a seller who has chosen no market names the default one, never nothing',
+      () async {
     final ({AddProductRepository repository, _RecordingAdapter adapter}) world =
         await _repository(storefrontsEnabled: true);
 
     await world.repository.getAttributeList('en');
 
-    expect(world.adapter.requests.single.uri.queryParameters['storefront_country'], isNotNull,
-        reason: 'a form that names no country gets the request-scoped answer, which is the question this change exists to stop asking');
+    expect(
+        world.adapter.requests.single.uri.queryParameters['storefront_country'],
+        isNotNull,
+        reason:
+            'a form that names no country gets the request-scoped answer, which is the question this change exists to stop asking');
   });
 
   test('the language header the screen depends on is still sent', () async {
@@ -123,6 +137,7 @@ void main() {
     await world.repository.getAttributeList('sa');
 
     expect(world.adapter.requests.single.headers[AppConstants.langKey], 'sa',
-        reason: 'naming the country dropped the localization header, so every attribute name comes back in the wrong language');
+        reason:
+            'naming the country dropped the localization header, so every attribute name comes back in the wrong language');
   });
 }
