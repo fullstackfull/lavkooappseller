@@ -11,7 +11,8 @@ import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_sc
 /// `markets` is null when no grant exists, which is every seller while market scopes are off. Null is "no limit", and is never the
 /// same thing as an empty list: a grant that names nothing reaches nothing.
 class SellerMarketGrant {
-  const SellerMarketGrant(this.markets, {this.beyondThisBuild = const <String>[]});
+  const SellerMarketGrant(this.markets,
+      {this.beyondThisBuild = const <String>[]});
 
   /// No grant: the seller works in every market the app offers, which is what the app has always done.
   const SellerMarketGrant.unrestricted()
@@ -60,18 +61,33 @@ class SellerMarketGrant {
   /// six markets the app knows, which is every grant today.
   final List<String> beyondThisBuild;
 
-  /// Whether the server granted a market this app version cannot show, so a screen can say so instead of leaving the seller to wonder why
-  /// a market of theirs is missing from the picker.
+  /// Whether the server granted a market under a code this BUILD has no constant for, so a screen can say so instead of leaving the
+  /// seller to wonder why a market of theirs is missing.
+  ///
+  /// Since A1-429 such a market can still be offered -- the app makes it out of the markets answer, which carries its currency and the
+  /// decimals that currency is written with -- so this is no longer "cannot show" in every case: it is true whenever the grant names a
+  /// code this build has no constant for, and what decides whether the picker offers it is whether the server LISTS it.
   bool get holdsAMarketThisBuildCannotShow => beyondThisBuild.isNotEmpty;
 
   bool get restricts => markets != null;
 
-  bool allows(MarketScope scope) => markets == null || markets!.contains(scope);
+  bool allows(MarketScope scope) =>
+      markets == null ||
+      markets!.contains(scope) ||
+      _grantedBeyondThisBuild(scope);
+
+  /// Whether this scope is a market the server GRANTED under a code this build has no constant for.
+  ///
+  /// Those codes were kept rather than dropped by A1-20 so that a screen could say a market was missing; since A1-429 the app can make
+  /// a market out of the server's own answer, so a granted code that the server also LISTS is a market the picker may offer. The grant
+  /// is not widened by this: a code is still only allowed because the server granted it.
+  bool _grantedBeyondThisBuild(MarketScope scope) {
+    final String? code = scope.countryCode;
+
+    return code != null && beyondThisBuild.contains(code);
+  }
 
   /// The markets of [offered] this grant holds, in the order they were offered. Everything while no grant exists.
-  List<MarketScope> narrow(List<MarketScope> offered) {
-    final List<MarketScope>? granted = markets;
-
-    return granted == null ? offered : offered.where(granted.contains).toList();
-  }
+  List<MarketScope> narrow(List<MarketScope> offered) =>
+      markets == null ? offered : offered.where(allows).toList();
 }

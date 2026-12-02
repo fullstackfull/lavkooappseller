@@ -260,6 +260,10 @@ class AppConstants {
   static const String sellerPrincipalUri =
       '/api/v3/seller/seller-center/security/me';
 
+  /// The markets THIS SELLER may put a product in, each with its currency and the decimals that currency is written with (B-09,
+  /// A1-429). Needs the seller's token, because the answer is narrowed by the grant on their own account.
+  static const String sellerMarketsUri = '/api/v3/seller/seller-center/markets';
+
   /// The markets the shop serves, and which of them it serves whoever has chosen none (A1-03). The same answer the customer app reads:
   /// it needs no token, which is why a seller who has not signed in yet can still be shown the market the platform defaults to.
   static const String storefrontsUri = '/api/v1/storefronts';

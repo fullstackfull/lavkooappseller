@@ -1,10 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/platform_default_market.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/seller_market_grant.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/platform_default_market_source.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/seller_markets_source.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/seller_principal_source.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
+import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 
 /// What happens once the seller works in another market: what belonged to the market left is dropped, and what belongs to the
 /// market entered is loaded.
@@ -17,15 +20,21 @@ class SellerMarketController extends ChangeNotifier {
     required MarketSwitchHandler onMarketSwitched,
     SellerPrincipalSource? principalSource,
     PlatformDefaultMarketSource? defaultMarketSource,
+    SellerMarketsSource? marketsSource,
+    StoredServerMarkets? storedMarkets,
   })  : _marketChoice = marketChoice,
         _onMarketSwitched = onMarketSwitched,
         _principalSource = principalSource,
-        _defaultMarketSource = defaultMarketSource;
+        _defaultMarketSource = defaultMarketSource,
+        _marketsSource = marketsSource,
+        _storedMarkets = storedMarkets;
 
   final SellerMarketChoice _marketChoice;
   final MarketSwitchHandler _onMarketSwitched;
   final SellerPrincipalSource? _principalSource;
   final PlatformDefaultMarketSource? _defaultMarketSource;
+  final SellerMarketsSource? _marketsSource;
+  final StoredServerMarkets? _storedMarkets;
   Future<void>? _lastHandled;
   SellerMarketGrant _grant = const SellerMarketGrant.unrestricted();
 
@@ -36,10 +45,70 @@ class SellerMarketController extends ChangeNotifier {
 
   SellerMarketGrant get grant => _grant;
 
-  /// The markets to offer: the markets the token carries, and every GCC market while it carries no grant — which is what the app
-  /// has always offered. Narrowing the list keeps a seller from picking a market the server would refuse; it is not what stops
-  /// them reaching it.
-  List<MarketScope> get markets => _grant.narrow(MarketScope.gccMarkets);
+  /// The markets to offer: the markets the token carries, out of the markets the SERVER lists, and every GCC market this build
+  /// carries while the server has listed none — which is what the app has always offered. Narrowing by the grant keeps a seller
+  /// from picking a market the server would refuse; it is not what stops them reaching it.
+  ///
+  /// The server's list comes FIRST once there is one (A1-429), which is the whole point: a market the shop opens after this release
+  /// is in that answer and in no constant of this build, and the app can now offer it because `MarketScope.ofOfferedMarket()` makes
+  /// a market out of the answer's own country, currency and scale. The six stay the floor for a device that has never been online,
+  /// and a market the build DOES carry answers its own constant even when the answer differs.
+  List<MarketScope> get markets => _grant.narrow(_offered());
+
+  /// Every market the app may offer, before the grant narrows it.
+  List<MarketScope> _offered() {
+    final List<OfferedMarket> listed =
+        _storedMarkets?.read() ?? const <OfferedMarket>[];
+
+    if (listed.isEmpty) {
+      return MarketScope.gccMarkets;
+    }
+
+    return listed
+        .map((OfferedMarket market) => MarketScope.ofOfferedMarket(
+              country: market.country,
+              currency: market.currency,
+              decimals: market.decimals,
+            ))
+        .toList(growable: false);
+  }
+
+  /// Asks the server which markets this seller may work in and remembers the answer, so that opening a market needs no app release
+  /// (A1-429). A build with no source never asks and offers the six, which is the app as it was. An EMPTY answer changes nothing:
+  /// a request that failed, or a grant that holds nothing the platform serves, must not take away the list the device had.
+  Future<void> refreshMarkets() async {
+    final SellerMarketsSource? source = _marketsSource;
+    final StoredServerMarkets? stored = _storedMarkets;
+    if (source == null || stored == null) {
+      return;
+    }
+
+    final List<OfferedMarket> answered = await source.markets();
+    if (answered.isEmpty) {
+      return;
+    }
+
+    final List<MarketScope> before = markets;
+    await stored.remember(answered);
+
+    if (!_sameMarkets(before, markets)) {
+      notifyListeners();
+    }
+  }
+
+  static bool _sameMarkets(List<MarketScope> before, List<MarketScope> after) {
+    if (before.length != after.length) {
+      return false;
+    }
+
+    for (int index = 0; index < before.length; index++) {
+      if (before[index] != after[index]) {
+        return false;
+      }
+    }
+
+    return true;
+  }
 
   /// Asks the server for the markets this token carries, and takes the answer. A build with no source never asks and stays
   /// unrestricted, which is the app as it was before markets existed.
@@ -122,7 +191,9 @@ class SellerMarketController extends ChangeNotifier {
   /// land after, and over, what the handler of the newer market loaded. A handler that fails does not stop the ones behind it.
   Future<void> _handleSwitch() {
     final Future<void>? previous = _lastHandled;
-    final Future<void> handled = previous == null ? _onMarketSwitched() : previous.then((_) => _onMarketSwitched());
+    final Future<void> handled = previous == null
+        ? _onMarketSwitched()
+        : previous.then((_) => _onMarketSwitched());
     _lastHandled = handled.then((_) {}, onError: (Object _) {});
     return handled;
   }
