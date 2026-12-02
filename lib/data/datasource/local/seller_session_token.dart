@@ -32,12 +32,27 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 /// A seller is never locked out by a device whose secure storage is
 /// unavailable, and on a device where it works nothing is left behind.
 class SellerSessionToken {
-  SellerSessionToken({required SharedPreferences? preferences, FlutterSecureStorage? storage})
+  SellerSessionToken(
+      {required SharedPreferences? preferences, FlutterSecureStorage? storage})
       : _preferences = preferences,
         _storage = storage ??
             const FlutterSecureStorage(
-              aOptions: AndroidOptions(encryptedSharedPreferences: true),
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+              // NO `encryptedSharedPreferences`, and the reason is read out of the plugin rather than taken from its deprecation text.
+              //
+              // `flutter_secure_storage` 10.3.1 deprecates that option with "Remove this parameter - it will be ignored", and the Dart
+              // side still SENDS it to the platform, so "ignored" had to be checked on the Android side. Every use of it there
+              // (`FlutterSecureStorage.java`: the read, the read-all, the write, and the two branches of the start-up migration) is
+              // guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and `migrateOnAlgorithmChange` DEFAULTS TO TRUE in both the Dart
+              // options and the Java config. So with the default in force -- which this app never overrides -- the flag changes nothing
+              // but log lines: data already in the Jetpack-encrypted preferences of an older build is migrated to the plugin's own ciphers
+              // on first access either way, and reads and writes go through the cipher either way.
+              //
+              // What the safety rests on is that default, and `TheSecureStoreNeverTurnsOffTheMigrationTest` pins it: the day somebody
+              // passes `migrateOnAlgorithmChange: false` the flag stops being inert -- without it the store ERRORS when it finds old data
+              // ("EncryptedSharedPreferences data found but migration is disabled"), which would sign a seller out rather than read their
+              // token -- and that test goes red before anybody ships it.
+              iOptions:
+                  IOSOptions(accessibility: KeychainAccessibility.first_unlock),
             );
 
   final SharedPreferences? _preferences;

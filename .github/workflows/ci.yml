@@ -407,9 +407,17 @@ jobs:
   # K-15.6. `flutter analyze --no-fatal-infos`, the step inside analyze-and-test, fails on a warning and on an error and says nothing
   # about an INFO: the number of infos could climb a finding at a time and no run would mention it, which is exactly how the claim that
   # this branch "stays at the main baseline, 39 infos" was left unverifiable for a fortnight. Measured on 2026-11-30 with Flutter 3.47.0:
-  # origin/main 39, this branch 40. The one above main is a deprecation of `encryptedSharedPreferences: true` in
-  # lib/data/datasource/local/seller_session_token.dart, which belongs to how a seller's token is stored -- a security behaviour, so the
-  # number is RECORDED here and the change is not made on the way past.
+  # origin/main 39, and this branch is 39 again as of 2026-12-02. It was 40: one deprecation of `encryptedSharedPreferences: true` in
+  # lib/data/datasource/local/seller_session_token.dart, which belongs to how a seller's token is stored -- so the number was RECORDED
+  # rather than changed on the way past, and the owner then asked for the real answer instead of a higher number.
+  #
+  # The answer is in the plugin's Android source, not in its deprecation text. flutter_secure_storage 10.3.1 says "Remove this parameter -
+  # it will be ignored" while the Dart side still SENDS it, so every use of it in FlutterSecureStorage.java was read: the read, the
+  # read-all, the write and both branches of the start-up migration are each guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and
+  # `migrateOnAlgorithmChange` DEFAULTS TO TRUE in the Dart options and in the Java config alike. This app never overrides it, so the flag
+  # changed nothing but log lines and the parameter is gone. `the_secure_store_never_turns_off_the_migration_test.dart` pins the condition
+  # the safety rests on -- no call site passes `migrateOnAlgorithmChange: false`, and the plugin is still major 10, which version 11
+  # changes by REMOVING the option.
   #
   # The recorded number is in tool/analyze_baseline.txt. This job fails when the analyzer finds more than that, or any error, and prints
   # what it found so that a fix can lower the number on purpose. The same guard the customer app has had since 2026-11-18.
