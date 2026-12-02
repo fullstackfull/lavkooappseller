@@ -309,6 +309,13 @@ jobs:
       # tests/Feature/SellerV3/AnswerShapesTest in fullstackfull/lavkoo and carried across by
       # tool/sync_seller_v3_shapes.sh. It is the one step of this job that fails because the SERVER
       # changed rather than because the app did, which is the whole point of it.
+      # B-12's fifth product form. A step of its own because what it guards is a QUESTION the form asks the server,
+      # not a screen: with storefronts off the address is the one this screen has always asked for, and with them on it
+      # names the market the seller is authoring in.
+      - name: Test that the product form names the country it is authoring for (B-12)
+        if: always()
+        run: flutter test test/add_product_attributes_name_their_market_test.dart
+
       - name: Test that a change to a seller v3 answer cannot pass unnoticed by the app (K-V1.3)
         if: always()
         run: flutter test test/seller_v3_answer_shapes_test.dart

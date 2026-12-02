@@ -314,7 +314,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => businessRepoInterface);
   ShippingRepositoryInterface shippingRepoInterface = ShippingRepository(dioClient: sl());
   sl.registerLazySingleton(() => shippingRepoInterface);
-  AddProductRepositoryInterface addProductRepositoryInterface = AddProductRepository(dioClient: sl());
+  AddProductRepositoryInterface addProductRepositoryInterface = AddProductRepository(dioClient: sl(), sharedPreferences: sl());
   sl.registerLazySingleton(() => addProductRepositoryInterface);
   SplashRepositoryInterface splashRepoInterface = SplashRepository(dioClient: sl(), sharedPreferences: sl());
   sl.registerLazySingleton(() => splashRepoInterface);
