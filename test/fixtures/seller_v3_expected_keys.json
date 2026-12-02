@@ -922,6 +922,7 @@
     "markets.[].active: bool",
     "markets.[].country: string",
     "markets.[].currency: string",
+    "markets.[].currency_decimals: int",
     "markets.[].is_default: bool",
     "may_create: bool",
     "refusal: null",

@@ -419,6 +419,10 @@ class AppConstants {
 
   /// The market the server last said the platform serves whoever has chosen none. A seller who has chosen a market is not moved by it.
   static const String storefrontDefaultCountry = 'storefront_default_country';
+
+  /// The markets the server last listed, with the currency and the decimals of each: the answer of
+  /// `GET api/v3/seller/seller-center/markets`, kept so that money can be written in a market this BUILD has no constant for.
+  static const String storefrontServerMarkets = 'storefront_server_markets';
   static const String storefrontHeader = 'X-Storefront';
   static const String showCookies = 'cookies';
   static const String bluetoothMacAddress = 'bluetooth_mac_address';
