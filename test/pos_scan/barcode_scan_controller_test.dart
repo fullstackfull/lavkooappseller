@@ -27,8 +27,11 @@ Finder get _sheet => find.byType(AmbiguousCodeSheetWidget);
 /// against a scripted server, on a screen of the real app.
 void main() {
   group('a scan that finds one product', () {
+    // "As before" is the dark build's request, so the flag is named rather than taken from the build; the case below covers the
+    // seller who works in a market.
     testWidgets('adds it to the cart exactly as before, and asks for the code alone', (WidgetTester tester) async {
-      final ScanFixture fixture = await ScanFixture.pump(tester, adapter: ScriptedAdapter.always(oneProduct()));
+      final ScanFixture fixture =
+          await ScanFixture.pump(tester, adapter: ScriptedAdapter.always(oneProduct()), storefrontsEnabled: false);
 
       await fixture.scan(tester, 'ABC123');
 
@@ -69,8 +72,9 @@ void main() {
 
   group('a scan that finds nothing', () {
     testWidgets('tells the seller no product was found, adds nothing, and ends the scan', (WidgetTester tester) async {
-      final ScanFixture fixture =
-          await ScanFixture.pump(tester, adapter: ScriptedAdapter.always(ScriptedAnswer.json(<Object?>[])));
+      // The request asserted below is the dark build's, and the case after this one is the same scan for a seller in a market.
+      final ScanFixture fixture = await ScanFixture.pump(tester,
+          adapter: ScriptedAdapter.always(ScriptedAnswer.json(<Object?>[])), storefrontsEnabled: false);
 
       await fixture.scan(tester, 'UNKNOWN');
 
@@ -156,7 +160,10 @@ void main() {
     testWidgets(
         'a product chosen in a country is scanned for again with that country, and added when it is the only one',
         (WidgetTester tester) async {
-      final ScanFixture fixture = await ScanFixture.pump(tester, adapter: serverThatKnowsCountries());
+      // The first of the two requests asserted below carries no country, which is the dark build's shape; what this case is about
+      // is the SECOND one, the re-ask with the country the seller chose. The case after it is the lit build's own.
+      final ScanFixture fixture =
+          await ScanFixture.pump(tester, adapter: serverThatKnowsCountries(), storefrontsEnabled: false);
       await fixture.scan(tester, 'ABC123');
 
       await tester.tap(find.text('Rose Serum 50 ml'));
