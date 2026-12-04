@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/di_container.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/paused_market_notice.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
@@ -149,6 +150,18 @@ class _HomePageScreenState extends State<HomePageScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // First of everything, because a seller whose market is
+                      // stopped cannot sell at all, and because this is the only
+                      // screen a single market's pause reaches: MaintenanceScreen
+                      // is pushed on the PLATFORM-wide switch, which one paused
+                      // market does not set. It renders nothing whatsoever when
+                      // the seller's own market is selling, so the home screen of
+                      // a build with storefronts off is what it always was.
+                      const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                        child: PausedMarketNotice(),
+                      ),
+
                       const SizedBox(height: Dimensions.paddingSizeSmall),
                       const SellerCenterCardWidget()
                           .animateSectionEntrance(index: 0),
