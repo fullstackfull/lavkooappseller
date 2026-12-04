@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/notification/seller_push_topics.dart';
@@ -102,6 +104,55 @@ void main() {
 
       expect(change.unsubscribe, isEmpty);
       expect(change.subscribe, <String>['maintenance_mode_start_vendor_BH']);
+    });
+  });
+
+  /// Every place in this app that puts a device on a topic, accounted for.
+  ///
+  /// The cases above prove what `SellerPushTopics` ANSWERS. They say nothing about who asks it, and a file that subscribed to a topic of
+  /// its own -- a marketing name, a shop-wide name, a name a build was given by hand -- would pass all of them: the device would simply
+  /// also be on a topic nobody had reconciled with a publisher, and FCM would report success.
+  ///
+  /// The customer app asserts the same completeness over its own four call sites (`lavkooapp test/push_topic_inventory_test.dart`), and
+  /// the backend reconciles every topic it publishes with who hears it (`EveryTopicHasAPublisherAndASubscriberTest`). This is this app's
+  /// end of that: the inventory is one file, and it is asserted to be the whole of it.
+  ///
+  /// IT IS A TEXT SCAN, with the limit that implies: a call reached through another helper would pass. What it catches is the regression
+  /// that matters -- a second subscriber appearing somewhere nobody looked.
+  group('every topic this app subscribes or unsubscribes', () {
+    test('is asked for from exactly the one file that does it', () {
+      final Map<String, String> sources = <String, String>{
+        for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true))
+          if (entity is File && entity.path.endsWith('.dart'))
+            entity.path: entity
+                .readAsStringSync()
+                .split('\n')
+                .where((String line) => !line.trimLeft().startsWith('//'))
+                .join('\n'),
+      };
+      final RegExp call = RegExp(r'(?:un)?subscribeToTopic|unsubscribeFromTopic');
+
+      expect(
+        <String>[
+          for (final String path in sources.keys)
+            if (call.hasMatch(sources[path]!)) path,
+        ],
+        <String>['lib/features/auth/domain/repositories/auth_repository.dart'],
+        reason:
+            'the device token update and the sign-out are the only places this app touches a topic, and both go through SellerPushTopics. '
+            'A new one here is a topic nobody has reconciled with a backend publisher: say which publisher sends to it, or do not join it.',
+      );
+    });
+
+    test('is the list SellerPushTopics answers, and no name written out beside it', () {
+      final String repository = File('lib/features/auth/domain/repositories/auth_repository.dart').readAsStringSync();
+
+      expect(repository, contains('SellerPushTopics.forMarket'));
+      expect(
+        RegExp(r'''(?:un)?subscribe(?:To|From)Topic\(\s*['"]''').hasMatch(repository),
+        isFalse,
+        reason: 'a topic name written as a string at the call site is one this app can rename without SellerPushTopics or its tests noticing',
+      );
     });
   });
 }
