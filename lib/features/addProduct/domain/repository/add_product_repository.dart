@@ -17,23 +17,55 @@ import 'package:syriacosmeticsmanger/features/addProduct/domain/repository/add_p
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
+import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 
 class AddProductRepository implements AddProductRepositoryInterface{
   final DioClient? dioClient;
-  AddProductRepository({required this.dioClient});
+  final SharedPreferences? sharedPreferences;
+  final bool storefrontsEnabled;
+  AddProductRepository({
+    required this.dioClient,
+    this.sharedPreferences,
+    this.storefrontsEnabled = StorefrontConfig.enabled,
+  });
 
+  /// The attributes a product form may offer, for the market the product is being authored IN (B-12).
+  ///
+  /// **`storefront_country` is not the same question as the storefront of the request, and that is the whole point of
+  /// sending it.** `GET /api/v1/attributes` carries no storefront middleware, so a request of this app falls through and
+  /// is narrowed by the market its `X-Storefront` header names — which answers "what does my storefront SHOW". A product
+  /// FORM has to ask "what does this country OFFER", because an attribute an operator defined for a market is the set a
+  /// product of that market may be authored with, and the two answers are not the same set. The backend already takes the
+  /// second question: `AttributeController::get_attributes()` reads an optional `storefront_country` and answers through
+  /// `AttributeRepository::getListOfferedIn()`, which drops the request's own scope and asks for the NAMED country.
+  ///
+  /// Nothing is sent while storefronts are off, so the answer is the one this screen has always had.
   @override
   Future<ApiResponse> getAttributeList(String languageCode) async {
     try {
-      final response = await dioClient!.get(AppConstants.attributeUri,
+      final String? market = _marketCountryCode();
+      final response = await dioClient!.get(
+        market == null ? AppConstants.attributeUri : '${AppConstants.attributeUri}?storefront_country=$market',
         options: Options(headers: {AppConstants.langKey: languageCode}),
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
+  }
+
+  /// The market the seller works in, or null while storefronts are off: the form then names no country at all.
+  String? _marketCountryCode() {
+    final SharedPreferences? preferences = sharedPreferences;
+    if (preferences == null) {
+      return null;
+    }
+
+    return SellerMarketChoice(preferences, enabled: storefrontsEnabled).current().countryCode;
   }
 
 

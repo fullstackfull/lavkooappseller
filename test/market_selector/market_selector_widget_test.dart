@@ -30,10 +30,11 @@ class _UnusedSplashService extends Fake implements SplashServiceInterface {}
 
 class _UnusedProfileService extends Fake implements ProfileServiceInterface {}
 
-Map<String, dynamic> _language(Locale locale) =>
-    jsonDecode(File('assets/language/${locale.languageCode}.json').readAsStringSync()) as Map<String, dynamic>;
+Map<String, dynamic> _language(Locale locale) => jsonDecode(
+        File('assets/language/${locale.languageCode}.json').readAsStringSync())
+    as Map<String, dynamic>;
 
-const Map<MarketScope, String> _nameKeys = <MarketScope, String>{
+final Map<MarketScope, String> _nameKeys = <MarketScope, String>{
   MarketScope.saudiArabia: 'market_saudi_arabia',
   MarketScope.unitedArabEmirates: 'market_united_arab_emirates',
   MarketScope.kuwait: 'market_kuwait',
@@ -54,10 +55,14 @@ void main() {
   setUp(() async {
     preferences = await preferencesWith();
     switches = 0;
-    market = controllerOn(preferences, onMarketSwitched: () async => switches++);
+    market =
+        controllerOn(preferences, onMarketSwitched: () async => switches++);
   });
 
-  Future<void> showTileAndLabel(WidgetTester tester, {Locale locale = MarketHarness.english, double textScale = 1.0, bool darkTheme = false}) async {
+  Future<void> showTileAndLabel(WidgetTester tester,
+      {Locale locale = MarketHarness.english,
+      double textScale = 1.0,
+      bool darkTheme = false}) async {
     await tester.pumpWidget(await MarketHarness.app(
       tester,
       locale: locale,
@@ -74,19 +79,25 @@ void main() {
     ));
   }
 
-  Finder inSheet(Finder finder) => find.descendant(of: find.byType(MarketPickerSheet), matching: finder);
+  Finder inSheet(Finder finder) =>
+      find.descendant(of: find.byType(MarketPickerSheet), matching: finder);
 
   Future<void> openSheet(WidgetTester tester) async {
     await tester.tap(find.byType(MarketSelectorTile));
     await tester.pumpAndSettle();
   }
 
-  for (final Locale locale in <Locale>[MarketHarness.english, MarketHarness.arabic]) {
+  for (final Locale locale in <Locale>[
+    MarketHarness.english,
+    MarketHarness.arabic
+  ]) {
     final Map<String, dynamic> words = _language(locale);
     String nameOf(MarketScope scope) => words[_nameKeys[scope]] as String;
 
     group('in ${locale.languageCode == 'en' ? 'English' : 'Arabic'}', () {
-      testWidgets('the tile names the market the seller works in and the label gives its code and currency', (WidgetTester tester) async {
+      testWidgets(
+          'the tile names the market the seller works in and the label gives its code and currency',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
 
         expect(find.text(words['market'] as String), findsOneWidget);
@@ -94,31 +105,49 @@ void main() {
         expect(find.text('SA · SAR'), findsOneWidget);
       });
 
-      testWidgets('the tile opens the six markets, in order, under a title, with the one worked in marked', (WidgetTester tester) async {
+      testWidgets(
+          'the tile opens the six markets, in order, under a title, with the one worked in marked',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
 
         await openSheet(tester);
 
-        expect(inSheet(find.text(words['select_market'] as String)), findsOneWidget);
+        expect(inSheet(find.text(words['select_market'] as String)),
+            findsOneWidget);
         final List<double> tops = <double>[];
         for (final MarketScope scope in MarketScope.gccMarkets) {
           expect(inSheet(find.text(nameOf(scope))), findsOneWidget);
-          expect(inSheet(find.text('${scope.countryCode} · ${scope.currencyCode}')), findsOneWidget);
+          expect(
+              inSheet(
+                  find.text('${scope.countryCode} · ${scope.currencyCode}')),
+              findsOneWidget);
           tops.add(tester.getTopLeft(inSheet(find.text(nameOf(scope)))).dy);
         }
         expect(tops, orderedEquals(<double>[...tops]..sort()));
 
         final Finder marks = inSheet(find.byIcon(Icons.check_circle));
         expect(marks, findsOneWidget);
-        final Rect saudiRow = tester.getRect(find.ancestor(of: inSheet(find.text(nameOf(MarketScope.saudiArabia))), matching: find.byType(InkWell)).first);
+        final Rect saudiRow = tester.getRect(find
+            .ancestor(
+                of: inSheet(find.text(nameOf(MarketScope.saudiArabia))),
+                matching: find.byType(InkWell))
+            .first);
         expect(saudiRow.contains(tester.getCenter(marks)), isTrue);
 
-        final Finder selected = inSheet(find.byWidgetPredicate((Widget widget) => widget is Semantics && widget.properties.selected == true));
+        final Finder selected = inSheet(find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is Semantics && widget.properties.selected == true));
         expect(selected, findsOneWidget);
-        expect(find.descendant(of: selected, matching: find.text(nameOf(MarketScope.saudiArabia))), findsOneWidget);
+        expect(
+            find.descendant(
+                of: selected,
+                matching: find.text(nameOf(MarketScope.saudiArabia))),
+            findsOneWidget);
       });
 
-      testWidgets('a pick closes the list, saves the market, and the tile and the label show it', (WidgetTester tester) async {
+      testWidgets(
+          'a pick closes the list, saves the market, and the tile and the label show it',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
 
@@ -135,7 +164,8 @@ void main() {
         expect(find.text('SA · SAR'), findsNothing);
       });
 
-      testWidgets('the list opened again marks the market picked, and no other', (WidgetTester tester) async {
+      testWidgets('the list opened again marks the market picked, and no other',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
         await tester.tap(inSheet(find.text(nameOf(MarketScope.oman))));
@@ -145,12 +175,19 @@ void main() {
 
         final Finder marks = inSheet(find.byIcon(Icons.check_circle));
         expect(marks, findsOneWidget);
-        final Rect omanRow = tester.getRect(find.ancestor(of: inSheet(find.text(nameOf(MarketScope.oman))), matching: find.byType(InkWell)).first);
+        final Rect omanRow = tester.getRect(find
+            .ancestor(
+                of: inSheet(find.text(nameOf(MarketScope.oman))),
+                matching: find.byType(InkWell))
+            .first);
         expect(omanRow.contains(tester.getCenter(marks)), isTrue);
       });
 
-      testWidgets('a pick that could not be saved closes the list, says so, and changes nothing', (WidgetTester tester) async {
-        market = controllerOn(RefusingPreferences(), onMarketSwitched: () async => switches++);
+      testWidgets(
+          'a pick that could not be saved closes the list, says so, and changes nothing',
+          (WidgetTester tester) async {
+        market = controllerOn(RefusingPreferences(),
+            onMarketSwitched: () async => switches++);
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
 
@@ -158,14 +195,16 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(MarketPickerSheet), findsNothing);
-        expect(find.text(words['market_not_changed'] as String), findsOneWidget);
+        expect(
+            find.text(words['market_not_changed'] as String), findsOneWidget);
         expect(market.market, MarketScope.saudiArabia);
         expect(switches, 0);
         expect(find.text(nameOf(MarketScope.saudiArabia)), findsOneWidget);
         expect(find.text('SA · SAR'), findsOneWidget);
       });
 
-      testWidgets('a pick that was saved says nothing of the kind', (WidgetTester tester) async {
+      testWidgets('a pick that was saved says nothing of the kind',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
 
@@ -175,7 +214,9 @@ void main() {
         expect(find.text(words['market_not_changed'] as String), findsNothing);
       });
 
-      testWidgets('picking the market already worked in closes the list and switches nothing', (WidgetTester tester) async {
+      testWidgets(
+          'picking the market already worked in closes the list and switches nothing',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
 
@@ -188,26 +229,35 @@ void main() {
       });
 
       for (final bool darkTheme in <bool>[false, true]) {
-        testWidgets('the tile and the list fit the narrowest phone with large text${darkTheme ? ', in the dark theme' : ''}', (WidgetTester tester) async {
+        testWidgets(
+            'the tile and the list fit the narrowest phone with large text${darkTheme ? ', in the dark theme' : ''}',
+            (WidgetTester tester) async {
           MarketHarness.useScreen(tester, MarketHarness.narrowPhone);
-          await showTileAndLabel(tester, locale: locale, textScale: 1.3, darkTheme: darkTheme);
+          await showTileAndLabel(tester,
+              locale: locale, textScale: 1.3, darkTheme: darkTheme);
           await openSheet(tester);
 
           expect(tester.takeException(), isNull);
           for (final MarketScope scope in MarketScope.gccMarkets) {
             final Rect name = tester.getRect(inSheet(find.text(nameOf(scope))));
             expect(name.left, greaterThanOrEqualTo(0));
-            expect(name.right, lessThanOrEqualTo(MarketHarness.narrowPhone.width));
+            expect(
+                name.right, lessThanOrEqualTo(MarketHarness.narrowPhone.width));
           }
         });
       }
 
-      testWidgets('the mark sits at the end of its row, whichever way the language is read', (WidgetTester tester) async {
+      testWidgets(
+          'the mark sits at the end of its row, whichever way the language is read',
+          (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
 
-        final double name = tester.getCenter(inSheet(find.text(nameOf(MarketScope.saudiArabia)))).dx;
-        final double mark = tester.getCenter(inSheet(find.byIcon(Icons.check_circle))).dx;
+        final double name = tester
+            .getCenter(inSheet(find.text(nameOf(MarketScope.saudiArabia))))
+            .dx;
+        final double mark =
+            tester.getCenter(inSheet(find.byIcon(Icons.check_circle))).dx;
 
         expect(mark > name, locale == MarketHarness.english);
       });
@@ -215,20 +265,25 @@ void main() {
   }
 
   group('the label', () {
-    testWidgets('follows every market the seller moves to', (WidgetTester tester) async {
+    testWidgets('follows every market the seller moves to',
+        (WidgetTester tester) async {
       await showTileAndLabel(tester);
 
       for (final MarketScope scope in MarketScope.gccMarkets) {
         await tester.runAsync(() => market.choose(scope));
         await tester.pump();
 
-        expect(find.text('${scope.countryCode} · ${scope.currencyCode}'), findsOneWidget);
+        expect(find.text('${scope.countryCode} · ${scope.currencyCode}'),
+            findsOneWidget);
       }
     });
 
-    testWidgets('shows nothing when there is no market to show', (WidgetTester tester) async {
+    testWidgets('shows nothing when there is no market to show',
+        (WidgetTester tester) async {
       market = controllerOn(preferences, enabled: false);
-      await tester.pumpWidget(await MarketHarness.app(tester, home: Scaffold(body: Center(child: MarketLabel(marketController: market)))));
+      await tester.pumpWidget(await MarketHarness.app(tester,
+          home: Scaffold(
+              body: Center(child: MarketLabel(marketController: market)))));
 
       expect(find.byType(Text), findsNothing);
     });
@@ -237,28 +292,33 @@ void main() {
   group('the labelled action', () {
     const ValueKey<String> actionKey = ValueKey<String>('action');
 
-    setUp(() => GetIt.instance.registerSingleton<SellerMarketController>(market));
+    setUp(
+        () => GetIt.instance.registerSingleton<SellerMarketController>(market));
     tearDown(GetIt.instance.reset);
 
-    Future<void> showAction(WidgetTester tester, {bool? enabled, Locale locale = MarketHarness.english}) async {
+    Future<void> showAction(WidgetTester tester,
+        {bool? enabled, Locale locale = MarketHarness.english}) async {
       await tester.pumpWidget(await MarketHarness.app(
         tester,
         locale: locale,
         home: Scaffold(
           body: Center(
             child: enabled == null
-                ? const MarketLabeledAction(action: SizedBox(key: actionKey, width: 25, height: 25))
+                ? const MarketLabeledAction(
+                    action: SizedBox(key: actionKey, width: 25, height: 25))
                 : MarketLabeledAction(
                     enabled: enabled,
                     marketController: market,
-                    action: const SizedBox(key: actionKey, width: 25, height: 25),
+                    action:
+                        const SizedBox(key: actionKey, width: 25, height: 25),
                   ),
           ),
         ),
       ));
     }
 
-    testWidgets('is the action alone while storefronts are off', (WidgetTester tester) async {
+    testWidgets('is the action alone while storefronts are off',
+        (WidgetTester tester) async {
       await showAction(tester, enabled: false);
 
       expect(find.byKey(actionKey), findsOneWidget);
@@ -266,15 +326,23 @@ void main() {
       expect(find.byType(Row), findsNothing);
     });
 
-    testWidgets('has the label in front of the action exactly when the build has storefronts on', (WidgetTester tester) async {
+    testWidgets(
+        'has the label in front of the action exactly when the build has storefronts on',
+        (WidgetTester tester) async {
       await showAction(tester);
 
       expect(find.byKey(actionKey), findsOneWidget);
-      expect(find.byType(MarketLabel), StorefrontConfig.enabled ? findsOneWidget : findsNothing);
+      expect(find.byType(MarketLabel),
+          StorefrontConfig.enabled ? findsOneWidget : findsNothing);
     });
 
-    for (final Locale locale in <Locale>[MarketHarness.english, MarketHarness.arabic]) {
-      testWidgets('puts the label before the action while storefronts are on, in ${locale.languageCode}', (WidgetTester tester) async {
+    for (final Locale locale in <Locale>[
+      MarketHarness.english,
+      MarketHarness.arabic
+    ]) {
+      testWidgets(
+          'puts the label before the action while storefronts are on, in ${locale.languageCode}',
+          (WidgetTester tester) async {
         await showAction(tester, enabled: true, locale: locale);
 
         final double label = tester.getCenter(find.byType(MarketLabel)).dx;
@@ -286,50 +354,74 @@ void main() {
   });
 
   group('the more screen', () {
-    Future<void> showMoreScreen(WidgetTester tester, {bool? storefrontsEnabled}) async {
+    Future<void> showMoreScreen(WidgetTester tester,
+        {bool? storefrontsEnabled}) async {
       MarketHarness.useScreen(tester, MarketHarness.phone);
       await tester.pumpWidget(await MarketHarness.app(
         tester,
         providers: [
-          ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController(sharedPreferences: preferences)),
-          ChangeNotifierProvider<LocalizationController>(create: (_) => LocalizationController(sharedPreferences: preferences)),
-          ChangeNotifierProvider<SplashController>(create: (_) => SplashController(serviceInterface: _UnusedSplashService())),
-          ChangeNotifierProvider<ProfileController>(create: (_) => ProfileController(profileServiceInterface: _UnusedProfileService())),
+          ChangeNotifierProvider<ThemeController>(
+              create: (_) => ThemeController(sharedPreferences: preferences)),
+          ChangeNotifierProvider<LocalizationController>(
+              create: (_) =>
+                  LocalizationController(sharedPreferences: preferences)),
+          ChangeNotifierProvider<SplashController>(
+              create: (_) =>
+                  SplashController(serviceInterface: _UnusedSplashService())),
+          ChangeNotifierProvider<ProfileController>(
+              create: (_) => ProfileController(
+                  profileServiceInterface: _UnusedProfileService())),
         ],
-        home: storefrontsEnabled == null ? const MoreScreen() : MoreScreen(storefrontsEnabled: storefrontsEnabled),
+        home: storefrontsEnabled == null
+            ? const MoreScreen()
+            : MoreScreen(storefrontsEnabled: storefrontsEnabled),
       ));
     }
 
-    setUp(() => GetIt.instance.registerSingleton<SellerMarketController>(market));
+    setUp(
+        () => GetIt.instance.registerSingleton<SellerMarketController>(market));
     tearDown(GetIt.instance.reset);
 
-    testWidgets('has no market tile while storefronts are off', (WidgetTester tester) async {
+    testWidgets('has no market tile while storefronts are off',
+        (WidgetTester tester) async {
       await showMoreScreen(tester, storefrontsEnabled: false);
 
       expect(find.byType(MarketSelectorTile), findsNothing);
-      expect(find.text(_language(MarketHarness.english)['market'] as String), findsNothing);
-      expect(find.text(_language(MarketHarness.english)['shop_and_account'] as String), findsOneWidget);
+      expect(find.text(_language(MarketHarness.english)['market'] as String),
+          findsNothing);
+      expect(
+          find.text(
+              _language(MarketHarness.english)['shop_and_account'] as String),
+          findsOneWidget);
     });
 
-    testWidgets('has the market tile exactly when the build has storefronts on', (WidgetTester tester) async {
+    testWidgets('has the market tile exactly when the build has storefronts on',
+        (WidgetTester tester) async {
       await showMoreScreen(tester);
 
-      expect(find.byType(MarketSelectorTile), StorefrontConfig.enabled ? findsOneWidget : findsNothing);
+      expect(find.byType(MarketSelectorTile),
+          StorefrontConfig.enabled ? findsOneWidget : findsNothing);
     });
 
-    testWidgets('shows the tile above its first section while storefronts are on, and the tile opens the markets', (WidgetTester tester) async {
+    testWidgets(
+        'shows the tile above its first section while storefronts are on, and the tile opens the markets',
+        (WidgetTester tester) async {
       await showMoreScreen(tester, storefrontsEnabled: true);
 
-      final String firstSection = _language(MarketHarness.english)['shop_and_account'] as String;
+      final String firstSection =
+          _language(MarketHarness.english)['shop_and_account'] as String;
       expect(find.byType(MarketSelectorTile), findsOneWidget);
-      expect(tester.getTopLeft(find.byType(MarketSelectorTile)).dy, lessThan(tester.getTopLeft(find.text(firstSection)).dy));
+      expect(tester.getTopLeft(find.byType(MarketSelectorTile)).dy,
+          lessThan(tester.getTopLeft(find.text(firstSection)).dy));
 
       await tester.tap(find.byType(MarketSelectorTile));
       await tester.pumpAndSettle();
       expect(find.byType(MarketPickerSheet), findsOneWidget);
     });
 
-    testWidgets('picks up the market from the container, as it is registered there', (WidgetTester tester) async {
+    testWidgets(
+        'picks up the market from the container, as it is registered there',
+        (WidgetTester tester) async {
       await GetIt.instance.reset();
       GetIt.instance.registerSingleton<SharedPreferences>(preferences);
       registerStorefrontDependencies(GetIt.instance, enabled: true);
@@ -337,7 +429,9 @@ void main() {
 
       await showMoreScreen(tester, storefrontsEnabled: true);
 
-      expect(find.text(_language(MarketHarness.english)['market_qatar'] as String), findsOneWidget);
+      expect(
+          find.text(_language(MarketHarness.english)['market_qatar'] as String),
+          findsOneWidget);
     });
   });
 }

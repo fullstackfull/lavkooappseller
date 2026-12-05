@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/data/datasource/local/secure_credential_store.dart';
+import 'package:syriacosmeticsmanger/data/datasource/local/seller_session_token.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
@@ -15,39 +16,53 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:path/path.dart';
 import 'package:http/http.dart' as http;
 
-class AuthRepository implements AuthRepositoryInterface{
+class AuthRepository implements AuthRepositoryInterface {
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
   late final SecureCredentialStore secureCredentialStore;
+
+  /// Where the session token is kept: the platform secure store (K-268). The
+  /// dependency setup hands over the one instance it primed, so this repository,
+  /// the Dio client and the bank screen read one cache. A repository built
+  /// without one makes its own, which reads the legacy plaintext key until
+  /// something primes it, so a test or a build that has not been wired behaves
+  /// as it did before this store existed.
+  late final SellerSessionToken sessionToken;
 
   /// The market this device is working in, for the topics it subscribes to (K-11). Null in a build or a test that has not wired it, which
   /// subscribes to the platform-wide topics alone -- exactly what this app did before markets existed.
   SellerMarketChoice? get _marketChoice =>
       sharedPreferences == null ? null : SellerMarketChoice(sharedPreferences!);
 
-  AuthRepository({required this.dioClient, required this.sharedPreferences, SecureCredentialStore? credentialStore}) {
-    secureCredentialStore = credentialStore ?? SecureCredentialStore(sharedPreferences: sharedPreferences);
+  AuthRepository(
+      {required this.dioClient,
+      required this.sharedPreferences,
+      SecureCredentialStore? credentialStore,
+      SellerSessionToken? sessionToken}) {
+    secureCredentialStore = credentialStore ??
+        SecureCredentialStore(sharedPreferences: sharedPreferences);
+    this.sessionToken =
+        sessionToken ?? SellerSessionToken(preferences: sharedPreferences);
   }
 
   @override
   Future<ApiResponse> login({String? emailAddress, String? password}) async {
     try {
-      Response response = await dioClient!.post(AppConstants.loginUri,
+      Response response = await dioClient!.post(
+        AppConstants.loginUri,
         data: {"email": emailAddress, "password": password},
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {
-     return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
   }
 
   @override
   Future<ApiResponse> setLanguageCode(String languageCode) async {
     try {
-      final response = await dioClient!.post(AppConstants.setCurrentLanguageUri, data: {
-        'current_language' : languageCode,
-        '_method' : 'put'
-      });
+      final response = await dioClient!.post(AppConstants.setCurrentLanguageUri,
+          data: {'current_language': languageCode, '_method': 'put'});
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -57,7 +72,8 @@ class AuthRepository implements AuthRepositoryInterface{
   @override
   Future<ApiResponse> forgotPassword(String identity) async {
     try {
-      Response response = await dioClient!.post(AppConstants.forgotPasswordUri, data: {"identity": identity});
+      Response response = await dioClient!
+          .post(AppConstants.forgotPasswordUri, data: {"identity": identity});
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -65,13 +81,17 @@ class AuthRepository implements AuthRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> resetPassword(String identity, String otp ,String password, String confirmPassword, String? token) async {
-
+  Future<ApiResponse> resetPassword(String identity, String otp,
+      String password, String confirmPassword, String? token) async {
     try {
-      Response response = await dioClient!.post(
-          AppConstants.resetPasswordUri, data: {"_method" : "put",
-        "identity": identity.trim(), "otp": token ?? otp,
-        "password": password, "confirm_password":confirmPassword});
+      Response response =
+          await dioClient!.post(AppConstants.resetPasswordUri, data: {
+        "_method": "put",
+        "identity": identity.trim(),
+        "otp": token ?? otp,
+        "password": password,
+        "confirm_password": confirmPassword
+      });
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -81,8 +101,8 @@ class AuthRepository implements AuthRepositoryInterface{
   @override
   Future<ApiResponse> verifyOtp(String identity, String otp) async {
     try {
-      Response response = await dioClient!.post(
-          AppConstants.verifyOtpUri, data: {"identity": identity.trim(), "otp": otp});
+      Response response = await dioClient!.post(AppConstants.verifyOtpUri,
+          data: {"identity": identity.trim(), "otp": otp});
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -95,7 +115,8 @@ class AuthRepository implements AuthRepositoryInterface{
       String? deviceToken = await _getDeviceToken();
       // The platform-wide topics AND the one of the market this device is working in (K-11): a maintenance of one market must not tell the
       // sellers of the others to stop working. With storefronts off the list is the two topics this app has always subscribed to.
-      for (final String topic in SellerPushTopics.forMarket(_marketChoice?.current())) {
+      for (final String topic
+          in SellerPushTopics.forMarket(_marketChoice?.current())) {
         FirebaseMessaging.instance.subscribeToTopic(topic);
       }
       Response response = await dioClient!.post(
@@ -124,21 +145,21 @@ class AuthRepository implements AuthRepositoryInterface{
   Future<void> saveUserToken(String token) async {
     dioClient!.updateAuthToken(token);
 
-    try {
-      await sharedPreferences!.setString(AppConstants.token, token);
-    } catch (e) {
-      rethrow;
-    }
+    await sessionToken.save(token);
   }
 
   @override
   String getUserToken() {
-    return sharedPreferences!.getString(AppConstants.token) ?? "";
+    return sessionToken.value;
   }
 
+  /// Whether there is a session, which is whether a token is HELD and not
+  /// whether a key exists: the token moved to the secure store, where the
+  /// question "is this key present" is an asynchronous one and this is asked
+  /// while a frame is being built.
   @override
   bool isLoggedIn() {
-    return sharedPreferences!.containsKey(AppConstants.token);
+    return sessionToken.exists;
   }
 
   /// What the device holds for whoever is signed in, and for nobody else: the market the seller works in, the till they are ringing up
@@ -154,6 +175,32 @@ class AuthRepository implements AuthRepositoryInterface{
   ];
 
   @override
+  Future<ApiResponse> endServerSession(String token) async {
+    try {
+      // The token is passed in and set on this one request rather than read
+      // from the client, because the client's credential is already gone:
+      // `clearSharedData` drops it first thing, and that order is deliberate
+      // -- see the note there.
+      final Response response = await dioClient!.post(
+        AppConstants.logoutUri,
+        data: const <String, dynamic>{},
+        options: Options(
+          headers: <String, dynamic>{'Authorization': 'Bearer $token'},
+        ),
+      );
+
+      return ApiResponse.withSuccess(response);
+    } catch (e) {
+      // A sign-out that cannot reach the server is still a sign-out. The phone
+      // has already forgotten the session; a server that is unreachable, or
+      // old enough not to know this route, must not leave the seller on a
+      // screen they have signed out of. The token then expires on its own,
+      // which is what happened to every sign-out before this call existed.
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
   Future<bool> clearSharedData() async {
     // Everything destructive happens first, before anything can suspend.
     //
@@ -166,19 +213,26 @@ class AuthRepository implements AuthRepositoryInterface{
     // the login screen again. A dashboard load fires about twenty requests at
     // once, so one expired token started twenty of these at a time.
     dioClient!.clearAuthToken();
-    final Future<bool> tokenRemoved = sharedPreferences!.remove(AppConstants.token);
+    // Empties the token cache before its first `await`, so a synchronous reader
+    // cannot still be handed the session that was just abandoned; the stores it
+    // then clears are the secure one and, belt and braces, the legacy key.
+    final Future<void> sessionEnded = sessionToken.clear();
+    final Future<bool> tokenRemoved =
+        sharedPreferences!.remove(AppConstants.token);
     final Future<List<bool>> sellerDataRemoved = Future.wait<bool>(
       _keysOfTheSignedInSeller.map(sharedPreferences!.remove).toList(),
     );
     final bool removed = await tokenRemoved;
     await sellerDataRemoved;
+    await sessionEnded;
     await secureCredentialStore.clearPassword();
 
     // Best effort, and last: unsubscribing is a courtesy to the push service,
     // not part of ending the session. It must never be able to outlive the
     // sign-out it belongs to.
     try {
-      for (final String topic in SellerPushTopics.forMarket(_marketChoice?.current())) {
+      for (final String topic
+          in SellerPushTopics.forMarket(_marketChoice?.current())) {
         await FirebaseMessaging.instance.unsubscribeFromTopic(topic);
       }
     } catch (e) {
@@ -201,7 +255,10 @@ class AuthRepository implements AuthRepositoryInterface{
   }
 
   @override
-  Future<void> primeCredentialCache() => secureCredentialStore.prime();
+  Future<void> primeCredentialCache() async {
+    await secureCredentialStore.prime();
+    await sessionToken.prime();
+  }
 
   @override
   String getUserEmail() {
@@ -220,29 +277,49 @@ class AuthRepository implements AuthRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> registration(XFile? profileImage, XFile? shopLogo, XFile? shopBanner, XFile? secondaryBanner, RegisterModel registerModel, XFile? tinCertificate) async {
-    http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}${AppConstants.registration}'));
+  Future<ApiResponse> registration(
+      XFile? profileImage,
+      XFile? shopLogo,
+      XFile? shopBanner,
+      XFile? secondaryBanner,
+      RegisterModel registerModel,
+      XFile? tinCertificate) async {
+    http.MultipartRequest request = http.MultipartRequest('POST',
+        Uri.parse('${AppConstants.baseUrl}${AppConstants.registration}'));
     request.headers.addAll(dioClient!.multipartHeaders());
-    if(profileImage != null) {
+    if (profileImage != null) {
       Uint8List list = await profileImage.readAsBytes();
-      var part = http.MultipartFile('image', profileImage.readAsBytes().asStream(), list.length, filename: basename(profileImage.path));
-      request.files.add(part);
-    } if(shopLogo != null) {
-      Uint8List list = await shopLogo.readAsBytes();
-      var part = http.MultipartFile('logo', shopLogo.readAsBytes().asStream(), list.length, filename: basename(shopLogo.path));
-      request.files.add(part);
-    } if(shopBanner != null) {
-      Uint8List list = await shopBanner.readAsBytes();
-      var part = http.MultipartFile('banner', shopBanner.readAsBytes().asStream(), list.length, filename: basename(shopBanner.path));
-      request.files.add(part);
-    }if(secondaryBanner != null) {
-      Uint8List list = await secondaryBanner.readAsBytes();
-      var part = http.MultipartFile('bottom_banner', secondaryBanner.readAsBytes().asStream(), list.length, filename: basename(secondaryBanner.path));
+      var part = http.MultipartFile(
+          'image', profileImage.readAsBytes().asStream(), list.length,
+          filename: basename(profileImage.path));
       request.files.add(part);
     }
-    if(tinCertificate != null) {
+    if (shopLogo != null) {
+      Uint8List list = await shopLogo.readAsBytes();
+      var part = http.MultipartFile(
+          'logo', shopLogo.readAsBytes().asStream(), list.length,
+          filename: basename(shopLogo.path));
+      request.files.add(part);
+    }
+    if (shopBanner != null) {
+      Uint8List list = await shopBanner.readAsBytes();
+      var part = http.MultipartFile(
+          'banner', shopBanner.readAsBytes().asStream(), list.length,
+          filename: basename(shopBanner.path));
+      request.files.add(part);
+    }
+    if (secondaryBanner != null) {
+      Uint8List list = await secondaryBanner.readAsBytes();
+      var part = http.MultipartFile('bottom_banner',
+          secondaryBanner.readAsBytes().asStream(), list.length,
+          filename: basename(secondaryBanner.path));
+      request.files.add(part);
+    }
+    if (tinCertificate != null) {
       Uint8List list = await tinCertificate.readAsBytes();
-      var part = http.MultipartFile('tin_certificate', tinCertificate.readAsBytes().asStream(), list.length, filename: basename(tinCertificate.path));
+      var part = http.MultipartFile('tin_certificate',
+          tinCertificate.readAsBytes().asStream(), list.length,
+          filename: basename(tinCertificate.path));
       request.files.add(part);
     }
 
@@ -272,20 +349,23 @@ class AuthRepository implements AuthRepositoryInterface{
     }
 
     try {
-      return ApiResponse.withSuccess(Response(statusCode: response.statusCode,
+      return ApiResponse.withSuccess(Response(
+          statusCode: response.statusCode,
           requestOptions: RequestOptions(path: ''),
-          statusMessage: response.reasonPhrase, data: res.body));
+          statusMessage: response.reasonPhrase,
+          data: res.body));
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-
     }
   }
 
   @override
-  Future<ApiResponse> firebaseAuthTokenStore(String userInput, String token) async {
+  Future<ApiResponse> firebaseAuthTokenStore(
+      String userInput, String token) async {
     try {
       Response response = await dioClient!.post(
-          AppConstants.firebaseAuthTokenStore, data: {"identity": userInput, "token": token});
+          AppConstants.firebaseAuthTokenStore,
+          data: {"identity": userInput, "token": token});
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -293,15 +373,15 @@ class AuthRepository implements AuthRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> firebaseAuthVerify({required String phoneNumber, required String session, required String otp, required bool isForgetPassword}) async {
+  Future<ApiResponse> firebaseAuthVerify(
+      {required String phoneNumber,
+      required String session,
+      required String otp,
+      required bool isForgetPassword}) async {
     try {
       Response response = await dioClient!.post(
         AppConstants.firebaseAuthVerify,
-        data: {
-          'sessionInfo' : session,
-          'phoneNumber' : phoneNumber,
-          'code' : otp
-        },
+        data: {'sessionInfo': session, 'phoneNumber': phoneNumber, 'code': otp},
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {
@@ -309,14 +389,14 @@ class AuthRepository implements AuthRepositoryInterface{
     }
   }
 
-
   @override
-  Future<ApiResponse> checkVendorExistPhone({required String phoneNumber}) async {
+  Future<ApiResponse> checkVendorExistPhone(
+      {required String phoneNumber}) async {
     try {
       Response response = await dioClient!.post(
         AppConstants.checkVendorExistInfoPhone,
         data: {
-          'phone' : phoneNumber,
+          'phone': phoneNumber,
         },
       );
       return ApiResponse.withSuccess(response);
@@ -324,8 +404,6 @@ class AuthRepository implements AuthRepositoryInterface{
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
   }
-
-
 
   @override
   Future add(value) {
@@ -356,5 +434,4 @@ class AuthRepository implements AuthRepositoryInterface{
     // TODO: implement update
     throw UnimplementedError();
   }
-
 }

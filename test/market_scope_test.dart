@@ -5,7 +5,8 @@ void main() {
   group('MarketScope', () {
     test('lists the six GCC markets with their own currencies', () {
       final Map<String?, String?> currencyByCountry = <String?, String?>{
-        for (final MarketScope scope in MarketScope.gccMarkets) scope.countryCode: scope.currencyCode,
+        for (final MarketScope scope in MarketScope.gccMarkets)
+          scope.countryCode: scope.currencyCode,
       };
 
       expect(currencyByCountry, <String, String>{
@@ -30,16 +31,21 @@ void main() {
       expect(MarketScope.defaultScope.currencyCode, 'SAR');
     });
 
-    test('All Markets has no country code and no currency, so amounts are never summed into one', () {
+    test(
+        'All Markets has no country code and no currency, so amounts are never summed into one',
+        () {
       expect(MarketScope.allMarkets.countryCode, isNull);
       expect(MarketScope.allMarkets.currencyCode, isNull);
 
-      final Set<String?> currencies = MarketScope.gccMarkets.map((MarketScope scope) => scope.currencyCode).toSet();
+      final Set<String?> currencies = MarketScope.gccMarkets
+          .map((MarketScope scope) => scope.currencyCode)
+          .toSet();
       expect(currencies, hasLength(MarketScope.gccMarkets.length));
     });
 
     group('decimals of the currency', () {
-      const Map<MarketScope, int> expectedDecimals = <MarketScope, int>{
+      // Not `const`: a market is now a value object whose equality is its country code, and a const map wants primitive equality.
+      final Map<MarketScope, int> expectedDecimals = <MarketScope, int>{
         MarketScope.saudiArabia: 2,
         MarketScope.unitedArabEmirates: 2,
         MarketScope.kuwait: 3,
@@ -48,13 +54,18 @@ void main() {
         MarketScope.oman: 3,
       };
 
-      for (final MapEntry<MarketScope, int> market in expectedDecimals.entries) {
-        test('${market.key.currencyCode} is written with ${market.value} decimals', () {
+      for (final MapEntry<MarketScope, int> market
+          in expectedDecimals.entries) {
+        test(
+            '${market.key.currencyCode} is written with ${market.value} decimals',
+            () {
           expect(market.key.decimals, market.value);
         });
       }
 
-      test('the pins above name every GCC market, so a seventh cannot be added without one', () {
+      test(
+          'the pins above name every GCC market, so a seventh cannot be added without one',
+          () {
         expect(expectedDecimals.keys.toSet(), MarketScope.gccMarkets.toSet());
       });
 
@@ -69,7 +80,8 @@ void main() {
       expect(MarketScope.fromCountryCode('US'), isNull);
       expect(MarketScope.fromCountryCode(''), isNull);
       expect(MarketScope.fromCountryCode(null), isNull);
-      expect(MarketScope.fromCountryCode(MarketScope.allMarkets.name), isNull);
+      // 'allMarkets' is a stored value that is not a country code, which is what an older build could leave behind.
+      expect(MarketScope.fromCountryCode('allMarkets'), isNull);
     });
   });
 }

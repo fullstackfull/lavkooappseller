@@ -4,12 +4,24 @@
 class PosOrderAnswer {
   const PosOrderAnswer._();
 
+  /// The flags the server sets on a 200 that is a REFUSAL and not a sale, as `POSController` sets them: a product that cannot be sold, a digital product
+  /// for a walk-in customer, and a customer paying by wallet who has not got the money (`walletBalanceNeededResponse`).
+  ///
+  /// `need_balance` is named here rather than left to the absence of an order number. It was handled already -- a refusal carries no `order_id`, so the
+  /// rule below answered correctly -- but by accident: the one refusal whose answer ever came to carry a number would have been read as a sale, the cart
+  /// emptied and a queued sale counted as synced. A refusal the server names is a refusal whatever else the answer holds.
+  static const List<String> _refusedOnTwoHundred = <String>[
+    'product_not_available',
+    'checkProductTypeForWalkingCustomer',
+    'need_balance',
+  ];
+
   /// Whether the answer says a sale was recorded: it names the order, and it is not one of the refusals that come with a 200.
   static bool isPlaced(dynamic data) {
     if (data is! Map) {
       return false;
     }
-    if (data['product_not_available'] == true || data['checkProductTypeForWalkingCustomer'] == true) {
+    if (_refusedOnTwoHundred.any((String refusal) => data[refusal] == true)) {
       return false;
     }
 
@@ -18,7 +30,9 @@ class PosOrderAnswer {
 
   /// Whether an answer, with its HTTP status, says a sale was recorded: the status is 200 and the answer names the order. It is the one rule the cart controller and the POS screen both ask, so that
   /// what happens to the cart after a sale cannot be decided by the status code alone.
-  static bool isPlacedAnswer({required int? statusCode, required dynamic data}) => statusCode == 200 && isPlaced(data);
+  static bool isPlacedAnswer(
+          {required int? statusCode, required dynamic data}) =>
+      statusCode == 200 && isPlaced(data);
 
   /// What the server said when it refused the sale, or null when it said nothing.
   static String? refusalMessage(dynamic data) {
@@ -27,6 +41,8 @@ class PosOrderAnswer {
     }
     final dynamic message = data['message'];
 
-    return message is String && message.trim().isNotEmpty ? message.trim() : null;
+    return message is String && message.trim().isNotEmpty
+        ? message.trim()
+        : null;
   }
 }

@@ -17,8 +17,11 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('while storefronts are on', () {
-    test('it starts in the market the seller chose, and in Saudi Arabia when none was chosen', () async {
-      final SharedPreferences chosen = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'KW'});
+    test(
+        'it starts in the market the seller chose, and in Saudi Arabia when none was chosen',
+        () async {
+      final SharedPreferences chosen = await preferencesWith(
+          <String, Object>{AppConstants.storefrontCountry: 'KW'});
       expect(controllerOn(chosen).market, MarketScope.kuwait);
 
       final SharedPreferences nothing = await preferencesWith();
@@ -26,7 +29,8 @@ void main() {
     });
 
     test('it offers the six markets of the GCC and not All Markets', () async {
-      final SellerMarketController controller = controllerOn(await preferencesWith());
+      final SellerMarketController controller =
+          controllerOn(await preferencesWith());
 
       expect(controller.markets, <MarketScope>[
         MarketScope.saudiArabia,
@@ -38,29 +42,34 @@ void main() {
       ]);
     });
 
-    test('choosing a market saves it, tells the screens, and only then hands over to the switch handler', () async {
+    test(
+        'choosing a market saves it, tells the screens, and only then hands over to the switch handler',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       final List<String> events = <String>[];
       late final SellerMarketController controller;
       controller = controllerOn(
         preferences,
-        onMarketSwitched: () async => events.add('handled with ${preferences.getString(AppConstants.storefrontCountry)}'),
-      )..addListener(() => events.add('told ${controller.market.name}'));
+        onMarketSwitched: () async => events.add(
+            'handled with ${preferences.getString(AppConstants.storefrontCountry)}'),
+      )..addListener(() => events.add('told ${controller.market.countryCode}'));
 
       final bool switched = await controller.choose(MarketScope.kuwait);
 
       expect(switched, isTrue);
       expect(controller.market, MarketScope.kuwait);
       expect(preferences.getString(AppConstants.storefrontCountry), 'KW');
-      expect(events, <String>['told kuwait', 'handled with KW']);
+      expect(events, <String>['told KW', 'handled with KW']);
     });
 
-    test('choosing the market already worked in saves it and switches nothing', () async {
+    test('choosing the market already worked in saves it and switches nothing',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       int handled = 0;
       int told = 0;
-      final SellerMarketController controller = controllerOn(preferences, onMarketSwitched: () async => handled++)
-        ..addListener(() => told++);
+      final SellerMarketController controller =
+          controllerOn(preferences, onMarketSwitched: () async => handled++)
+            ..addListener(() => told++);
 
       final bool chosen = await controller.choose(MarketScope.saudiArabia);
 
@@ -70,12 +79,14 @@ void main() {
       expect(told, 0);
     });
 
-    test('All Markets cannot be chosen: nothing is saved, told or handed over', () async {
+    test('All Markets cannot be chosen: nothing is saved, told or handed over',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       int handled = 0;
       int told = 0;
-      final SellerMarketController controller = controllerOn(preferences, onMarketSwitched: () async => handled++)
-        ..addListener(() => told++);
+      final SellerMarketController controller =
+          controllerOn(preferences, onMarketSwitched: () async => handled++)
+            ..addListener(() => told++);
 
       final bool chosen = await controller.choose(MarketScope.allMarkets);
 
@@ -89,7 +100,9 @@ void main() {
     test('a market that could not be saved is not switched to', () async {
       int handled = 0;
       int told = 0;
-      final SellerMarketController controller = controllerOn(RefusingPreferences(), onMarketSwitched: () async => handled++)
+      final SellerMarketController controller = controllerOn(
+          RefusingPreferences(),
+          onMarketSwitched: () async => handled++)
         ..addListener(() => told++);
 
       final bool chosen = await controller.choose(MarketScope.oman);
@@ -100,13 +113,18 @@ void main() {
       expect(told, 0);
     });
 
-    test('choosing is complete only when the switch handler is, so a caller can wait for the screens', () async {
+    test(
+        'choosing is complete only when the switch handler is, so a caller can wait for the screens',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       final Completer<void> reloaded = Completer<void>();
-      final SellerMarketController controller = controllerOn(preferences, onMarketSwitched: () => reloaded.future);
+      final SellerMarketController controller =
+          controllerOn(preferences, onMarketSwitched: () => reloaded.future);
       bool complete = false;
 
-      final Future<bool> choosing = controller.choose(MarketScope.qatar).whenComplete(() => complete = true);
+      final Future<bool> choosing = controller
+          .choose(MarketScope.qatar)
+          .whenComplete(() => complete = true);
       await pumpEventQueue();
       expect(complete, isFalse);
 
@@ -117,7 +135,9 @@ void main() {
   });
 
   group('two switches in a row', () {
-    test('are handled one after the other, so that the newest market is the last whose screens are loaded', () async {
+    test(
+        'are handled one after the other, so that the newest market is the last whose screens are loaded',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       final List<Completer<void>> handlers = <Completer<void>>[];
       final List<String> events = <String>[];
@@ -145,11 +165,14 @@ void main() {
       expect(events, <String>['start 1', 'end 1', 'start 2']);
 
       handlers[1].complete();
-      expect(await Future.wait<bool>(<Future<bool>>[toKuwait, toOman]), <bool>[true, true]);
+      expect(await Future.wait<bool>(<Future<bool>>[toKuwait, toOman]),
+          <bool>[true, true]);
       expect(events, <String>['start 1', 'end 1', 'start 2', 'end 2']);
     });
 
-    test('go on after one whose screens could not be loaded, which its own caller hears of', () async {
+    test(
+        'go on after one whose screens could not be loaded, which its own caller hears of',
+        () async {
       final SharedPreferences preferences = await preferencesWith();
       final Completer<void> firstReload = Completer<void>();
       int handled = 0;
@@ -165,7 +188,8 @@ void main() {
       final Future<void> kuwaitFailed = expectLater(toKuwait, throwsStateError);
       final Future<bool> toOman = controller.choose(MarketScope.oman);
       await pumpEventQueue();
-      firstReload.completeError(StateError('the reload of the first market failed'));
+      firstReload
+          .completeError(StateError('the reload of the first market failed'));
       await kuwaitFailed;
 
       expect(await toOman, isTrue);
@@ -175,11 +199,15 @@ void main() {
   });
 
   group('while storefronts are off', () {
-    test('it works in no market and refuses every choice without writing, telling or handing over', () async {
-      final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
+    test(
+        'it works in no market and refuses every choice without writing, telling or handing over',
+        () async {
+      final SharedPreferences preferences = await preferencesWith(
+          <String, Object>{AppConstants.storefrontCountry: 'AE'});
       int handled = 0;
       int told = 0;
-      final SellerMarketController controller = controllerOn(preferences, enabled: false, onMarketSwitched: () async => handled++)
+      final SellerMarketController controller = controllerOn(preferences,
+          enabled: false, onMarketSwitched: () async => handled++)
         ..addListener(() => told++);
 
       expect(controller.market, MarketScope.allMarkets);
@@ -197,7 +225,8 @@ void main() {
   group('the container', () {
     Future<GetIt> locatorWith(Map<String, Object> stored) async {
       final GetIt locator = GetIt.asNewInstance();
-      locator.registerSingleton<SharedPreferences>(await preferencesWith(stored));
+      locator
+          .registerSingleton<SharedPreferences>(await preferencesWith(stored));
       return locator;
     }
 
@@ -214,11 +243,15 @@ void main() {
 
       registerStorefrontDependencies(locator);
 
-      expect(locator.isRegistered<SellerMarketController>(), StorefrontConfig.enabled);
+      expect(locator.isRegistered<SellerMarketController>(),
+          StorefrontConfig.enabled);
     });
 
-    test('registers one controller for the whole app, from the market stored when it is first asked for', () async {
-      final GetIt locator = await locatorWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
+    test(
+        'registers one controller for the whole app, from the market stored when it is first asked for',
+        () async {
+      final GetIt locator = await locatorWith(
+          <String, Object>{AppConstants.storefrontCountry: 'AE'});
 
       registerStorefrontDependencies(locator, enabled: true);
 
@@ -227,14 +260,20 @@ void main() {
       expect(locator<SellerMarketController>(), same(first));
     });
 
-    test('a switch with no screen on show saves the choice and has nothing to reload', () async {
+    test(
+        'a switch with no screen on show saves the choice and has nothing to reload',
+        () async {
       final GetIt locator = await locatorWith(<String, Object>{});
       registerStorefrontDependencies(locator, enabled: true);
 
-      final bool switched = await locator<SellerMarketController>().choose(MarketScope.oman);
+      final bool switched =
+          await locator<SellerMarketController>().choose(MarketScope.oman);
 
       expect(switched, isTrue);
-      expect(locator<SharedPreferences>().getString(AppConstants.storefrontCountry), 'OM');
+      expect(
+          locator<SharedPreferences>()
+              .getString(AppConstants.storefrontCountry),
+          'OM');
     });
   });
 }
