@@ -33,17 +33,29 @@ import 'package:flutter_test/flutter_test.dart';
 ///    test for that list says so instead of telling you to relax it. A key renamed on the server leaves the answer and is then in
 ///    neither place, so this fails.
 ///
-/// What it does not do, part one: check 3 matches key NAMES and not key PATHS. A bound class is read for the keys it asks for,
-/// with nothing to say where in the tree that class sits, so a key the app reads at the wrong NESTING LEVEL passes as long as
-/// some part of the answer carries that name. `order_model.dart`'s `Customer` reads `delivery_man`, which no customer object
-/// anywhere nests and which is always null for it, and check 3 is satisfied because the order ABOVE the customer has a key of
-/// that name. Closing it means recording each binding's path prefix, which is a bigger change than this one and is written down
-/// rather than attempted: a name-level check that is honest about being name-level is worth more than a path-level check that
-/// quietly guesses prefixes.
+/// What it does not do, part one, NARROWED: check 3 matched key NAMES anywhere in the answer and not the place the bound class
+/// actually sits, so a key read at the wrong NESTING LEVEL passed as long as some part of the answer carried that name. The
+/// example that proved it was `order_model.dart`'s `Customer` reading `delivery_man`: no customer object nests one, the read is
+/// always null, and the check was satisfied by the order ABOVE the customer having a key of that name. A binding can now say
+/// where its classes sit (`nestedAt`), and then only the keys of THOSE objects count -- which is what caught that read and put it
+/// where it belongs. It is a name and not a path on purpose, for the reason written on the field. What remains open is the
+/// bindings that do not say it: a binding with no `nestedAt` is still checked name-wide, which is the right default for a model
+/// that parses a whole answer and an under-check for one nested somewhere the author did not say.
 ///
 /// What it does not do, part two: nothing here reaches the backend, so a copy nobody synced is a copy this suite cannot tell is
 /// stale. `SOURCE.txt` makes it recognisable and no more. Closing that needs a cross-repository read from CI, which is an owner
 /// decision; the options are written down in the backend's `docs/gcc/seller-v3-shapes/README.md`.
+/// How a model's reads are recognised: an index into a MAP, by the names the parsers of this app give that map.
+///
+/// `json` alone was the first version of this and it had a hole: a parser whose map is called something else was read as a model
+/// that parses nothing, and a binding on such a file would have failed with "reads no json key" rather than checked anything --
+/// which is how `offered_market.dart` (`entry['country']`) and `seller_markets_source.dart` (`body['markets']`) came to have no
+/// binding at all. Widening it to the five names found across every model file of this repository was MEASURED before it was
+/// made: over all bindings that existed, it adds exactly two keys, `authors` and `publishing_house`, both in the product row and
+/// both of the digital-product relations that binding already excuses for never being eager-loaded. So this is a hole closed and
+/// not an excuse list widened.
+const String _readsAKey = r'''(?:json|entry|body|data|item)\[['"]([^'"]+)['"]\]''';
+
 void main() {
   final Directory shapes = Directory('test/fixtures/seller_v3_shapes');
   final Map<String, dynamic> manifest =
@@ -144,15 +156,9 @@ void main() {
   group('every key the app reads is one the server answers', () {
     for (final _Binding binding in _bindings) {
       test('${binding.screen}: ${binding.model.split('/').last}', () {
-        final Set<String> answered = <String>{};
-        for (final String endpoint in binding.endpoints) {
-          final Map<String, dynamic> shape = jsonDecode(
-                  File('${shapes.path}/$endpoint.json').readAsStringSync())
-              as Map<String, dynamic>;
-          answered.addAll(_keyNamesOf(shape['shape']));
-        }
+        final Set<String> answered = _answeredFor(binding, shapes);
 
-        final List<String> read = RegExp(r'''json\[['"]([^'"]+)['"]\]''')
+        final List<String> read = RegExp(_readsAKey)
             .allMatches(_sourceFor(binding))
             .map((RegExpMatch match) => match.group(1)!)
             .toSet()
@@ -181,13 +187,7 @@ void main() {
       test(
           '${binding.screen}: nothing is excused that the server does in fact answer',
           () {
-        final Set<String> answered = <String>{};
-        for (final String endpoint in binding.endpoints) {
-          final Map<String, dynamic> shape = jsonDecode(
-                  File('${shapes.path}/$endpoint.json').readAsStringSync())
-              as Map<String, dynamic>;
-          answered.addAll(_keyNamesOf(shape['shape']));
-        }
+        final Set<String> answered = _answeredFor(binding, shapes);
 
         final List<String> excusedButAnswered = binding.noRowOfThatKind
             .where((String key) => answered.contains(key))
@@ -203,13 +203,7 @@ void main() {
         test(
             '${binding.screen}: nothing the server must never answer has started being answered',
             () {
-          final Set<String> answered = <String>{};
-          for (final String endpoint in binding.endpoints) {
-            final Map<String, dynamic> shape = jsonDecode(
-                    File('${shapes.path}/$endpoint.json').readAsStringSync())
-                as Map<String, dynamic>;
-            answered.addAll(_keyNamesOf(shape['shape']));
-          }
+          final Set<String> answered = _answeredFor(binding, shapes);
 
           final List<String> nowAnswered = binding.neverAnswered.keys
               .where((String key) => answered.contains(key))
@@ -242,6 +236,61 @@ List<String> _pathsOf(dynamic shape, [String prefix = '']) {
   });
 
   return paths;
+}
+
+/// The key names ONE BINDING is answered: the whole shape's, or only those of the objects it says it is nested in.
+///
+/// A name is looked for at any depth and every match contributes, because the same object is nested at different depths by
+/// different answers (`order-detail` wraps the order in a list of its lines, `order-list` in a page of orders) and because one
+/// binding can name two of them (a shipping copy and a billing copy are the same class). A name that matches nothing in any of
+/// the shapes is reported rather than ignored.
+Set<String> _answeredFor(_Binding binding, Directory shapes) {
+  final List<dynamic> trees = binding.endpoints
+      .map((String endpoint) =>
+          (jsonDecode(File('${shapes.path}/$endpoint.json').readAsStringSync())
+              as Map<String, dynamic>)['shape'])
+      .toList();
+
+  final List<String>? nestedAt = binding.nestedAt;
+  if (nestedAt == null) {
+    return trees.fold<Set<String>>(
+        <String>{}, (Set<String> all, dynamic tree) => all..addAll(_keyNamesOf(tree)));
+  }
+
+  final Set<String> answered = <String>{};
+  for (final String name in nestedAt) {
+    final List<dynamic> found = <dynamic>[];
+    for (final dynamic tree in trees) {
+      _collectNamed(tree, name, found);
+    }
+
+    expect(found, isNotEmpty,
+        reason:
+            '${binding.screen}: no answer of ${binding.endpoints.join(', ')} nests an object called "$name" at any depth. '
+            'Either the server renamed it -- then this binding and the app both need the new name -- or nestedAt holds a typo, '
+            'which would quietly leave this binding checking nothing.');
+
+    for (final dynamic node in found) {
+      answered.addAll(_keyNamesOf(node));
+    }
+  }
+
+  return answered;
+}
+
+/// Every node of a shape that is the value of a key called [name], at any depth, lists passed through.
+void _collectNamed(dynamic shape, String name, List<dynamic> found) {
+  if (shape is! Map) {
+    return;
+  }
+
+  shape.forEach((dynamic key, dynamic value) {
+    final String keyName = '$key';
+    if (keyName == name || keyName == '$name?') {
+      found.add(value);
+    }
+    _collectNamed(value, name, found);
+  });
 }
 
 /// The key NAMES a shape carries, at any depth, without the notations that are not keys.
@@ -305,6 +354,7 @@ class _Binding {
     required this.noRowOfThatKindReason,
     required this.noRowOfThatKind,
     this.classes,
+    this.nestedAt,
     this.neverAnswered = const <String, String>{},
   });
 
@@ -321,6 +371,23 @@ class _Binding {
   /// [noRowOfThatKind] -- which would turn the excuse list into the way of ignoring the check that it exists to prevent. Naming the
   /// classes keeps the check sharp instead: the row model is bound, its neighbours are left for their own endpoints.
   final List<String>? classes;
+
+  /// The names of the objects inside the answer that these classes parse, or null to read the whole answer.
+  ///
+  /// This is the part-one limit of the header, closed for the bindings that can state it. Without it the check matches key NAMES
+  /// anywhere in the answer, so a class that parses the `customer` of an order is credited with every key the ORDER carries --
+  /// and `order_model.dart`'s `Customer` reads `delivery_man`, which no customer object nests and which is null for it on every
+  /// screen, yet the check passed because the order one level up has a key of that name. With `nestedAt: ['customer']` the
+  /// answered set is the keys of the `customer` objects alone, wherever they sit in the tree, so a key read at the wrong depth is
+  /// unanswered and has to be accounted for.
+  ///
+  /// Every name must appear somewhere in at least one of the [endpoints]' shapes, or the test fails naming it: a typo would
+  /// otherwise leave the answered set empty and turn the whole binding into a list of excuses.
+  ///
+  /// It is deliberately a NAME and not a path. A path would have to be written per endpoint -- the customer of `order-detail` is
+  /// at `[].order.customer` and of `order-list` at `orders.[].customer` -- and the two would drift the first time a wrapper key
+  /// changed. The name is the same in both, and what it buys is the depth check, which is the part that was missing.
+  final List<String>? nestedAt;
 
   /// Keys this answer CANNOT carry, each with the reason -- the other kind of excuse, and the opposite of [noRowOfThatKind].
   ///
@@ -629,13 +696,18 @@ const List<_Binding> _bindings = <_Binding>[
         'the best-selling counts -- sorts the recording does not drive. `tax_ids` is not a product key anywhere in seller v3: on the '
         'backend that name exists only as a cart item\'s `applied_tax_ids`. Two of these are read unguarded -- '
         '`json[\'average_review\'].toString()` and `int.tryParse(json[\'total_qty_sold\'].toString())` -- which is safe only '
-        'because Dart lets you call toString() on null; they yield "null" and 0 rather than throwing.',
+        'because Dart lets you call toString() on null; they yield "null" and 0 rather than throwing. `authors` and '
+        '`publishing_house` are the two the widened reader pattern added (`_readsAKey`): they are read from inside the digital '
+        'author and publishing-house lists, which are relations this endpoint never loads either, so they belong to the same '
+        'absence as the two name lists above and not to a new one.',
     noRowOfThatKind: <String>[
+      'authors',
       'average_review',
       'brand',
       'category',
       'digital_product_authors_names',
       'digital_product_publishing_house_names',
+      'publishing_house',
       'rating',
       'seo_info',
       'tags',
@@ -645,12 +717,15 @@ const List<_Binding> _bindings = <_Binding>[
     ],
   ),
   // The order row, which `order-list` and `order-detail` both answer and which nothing was watching either. Scoped to
-  // `OrderModel` and `Order` because `order_model.dart` holds eight classes: the two bound here read 51 keys and these two
-  // answers carry every one of them, while the other six -- `Customer`, `BillingAddressData`, `Shipping`, `OfflinePayments`,
-  // `OfflinePaymentsEdit`, `PaymentInfo` -- read 32 more, of which 25 belong to rows these answers do not nest (a saved address,
-  // a bank account on an offline payment, a courier's own record, a shipment method). Binding the file whole would need those 25
-  // in `noRowOfThatKind`, which is the excuse list becoming the way of ignoring the check; each of the six is a binding of its
-  // own, against the endpoint that does nest it, and is named as still owed on the K-V1.3 row.
+  // `OrderModel` and `Order` because `order_model.dart` holds several classes, each nested at a different depth of the answer or
+  // at none: the two bound here read 51 keys and these two answers carry every one of them. Binding the file whole would mix all
+  // of them into one excuse list, which is the excuse list becoming the way of ignoring the check, so each class is a binding of
+  // its own against the endpoint that nests it. `Customer` and `Shipping` are below; `BillingAddressData` and `OfflinePayments`
+  // are the two still owed, each waiting on the recording world growing the row it reads (an address on the order, an offline
+  // payment against it). `OfflinePaymentsEdit` needs no binding of its own and never will: it reads no key by name at all --
+  // it turns whatever map it is handed into two lists -- so the keys to check are the ones that FEED it, which are read in
+  // `order_details_model.dart`. `PaymentInfo` was the sixth and is gone: nothing in this app constructed it, so it was dead code
+  // whose five reads no answer carried, and a binding on dead code is five excuses that guard nothing.
   _Binding(
     screen: 'the order row',
     model: 'lib/features/order/domain/models/order_model.dart',
@@ -671,23 +746,27 @@ const List<_Binding> _bindings = <_Binding>[
   // 18 of the 19 keys it reads are answered. The one that is not is `cm_firebase_token`, and it is not a gap in the test world
   // but a column the server hides on purpose, which is what `neverAnswered` is for -- the first binding to need it.
   //
-  // One thing WORTH KNOWING and deliberately NOT turned into an excuse: `Customer` also reads `delivery_man`, and
-  // `App\Models\User` has no `deliveryMan` relation of any kind, so no answer nests a delivery man inside a customer. The
-  // order's own `delivery_man` is a SIBLING of `customer`, and `Order` already parses it there, so this read is always null. It
-  // needs no entry in either list, because the check matches key NAMES and not key PATHS, and `delivery_man` is a name these two
-  // answers carry -- one level up. Writing it into `neverAnswered` was tried first and the test for that list rejected it, which
-  // is the list working: an excuse is only for a key the answer does not carry at all. The limit this exposes is stated in the
-  // header above rather than papered over here.
+  // `delivery_man` is the read that `nestedAt` was built for, and it is now where it belongs. `Customer` reads it; `App\Models\User`
+  // has no `deliveryMan` relation of any kind, so no answer nests a delivery man INSIDE a customer. The order's own `delivery_man`
+  // is a SIBLING of `customer`, which is why a name-wide check passed this read and a depth-aware one does not. The entry below
+  // says so, and because the entry is in `neverAnswered` rather than `noRowOfThatKind`, nobody will be advised to grow a row to
+  // make it real.
   _Binding(
     screen: 'the customer on an order',
     model: 'lib/features/order/domain/models/order_model.dart',
     classes: <String>['Customer'],
     endpoints: <String>['order-list', 'order-detail'],
+    nestedAt: <String>['customer'],
     noRowOfThatKindReason:
         'nothing: there is no row this world lacks. The backend change this binding came with widened the `users` fixture from 5 '
         'recorded columns to all 21 the answer carries, so every key that CAN be answered is',
     noRowOfThatKind: <String>[],
     neverAnswered: <String, String>{
+      'delivery_man':
+          'read by this class and nested in no customer object anywhere: `App\\Models\\User` declares no delivery-man relation, so '
+              'there is nothing for the server to put there. The order ONE LEVEL UP carries a `delivery_man`, and `Order` parses it '
+              'there already, so this read is a dead one and always null. If a customer object ever did start carrying one, this '
+              'test going red is the right outcome: it would mean the answer embeds a courier inside a buyer',
       'cm_firebase_token':
           '`User::\$hidden` names it, with a comment on that property naming THIS answer as the reason -- "never serialize '
               'these into API payloads that embed a customer (delivery-man and seller apps receive whole orders with their '
@@ -711,5 +790,100 @@ const List<_Binding> _bindings = <_Binding>[
         'nothing: the five vacation keys are answered, though the test world leaves their values unset because dates on an open shop '
         'are a state production does not mean',
     noRowOfThatKind: <String>[],
+  ),
+  // What one order is worth to the seller. Bound whole, because every class in the file serves this one answer, and with NO excuse
+  // of any kind: the backend change this binding came with gave the recording world the two records the breakdown reads from -- a
+  // frozen commission of the order's line (`order_item_commissions`) and the ledger row that credit became, referenced to the LINE
+  // the way `SellerOrderBreakdownService` matches it. Before that the answer said `source: not_recorded` with every figure null and
+  // both lists empty, so eleven of the 37 keys this model parses -- the seven a commission rule carries and the five of a ledger
+  // row -- were read against an answer that could not have carried them.
+  _Binding(
+    screen: 'what one order is made of',
+    model: 'lib/features/order_details/domain/models/order_breakdown_model.dart',
+    endpoints: <String>['order-breakdown'],
+    noRowOfThatKindReason:
+        'nothing: all 37 keys are answered, which took seeding the commission and the ledger row on the backend rather than excusing '
+        'them here',
+    noRowOfThatKind: <String>[],
+  ),
+  // Why a shipment has not left. Also with no excuse, and for the same reason: the holds answer was `{"holds": []}` until the
+  // recording world ran the real provider-fulfillment migration and held one shipment of the order, so the four keys this model
+  // parses now have a type each. `id` is read defensively (`json['id'] is int ? ... : int.tryParse`), which the recorded `int`
+  // says is more than the server needs -- and is left alone, because a parser that survives a string is not a defect.
+  _Binding(
+    screen: 'why a shipment has not left',
+    model: 'lib/features/order_details/domain/models/shipment_hold_model.dart',
+    endpoints: <String>['order-shipment-holds'],
+    noRowOfThatKindReason: 'nothing: the hold the recording world records answers every key this model reads',
+    noRowOfThatKind: <String>[],
+  ),
+  // The refund list and one refund, which the app reads with one file and which nothing was watching. 39 of the 40 keys are
+  // answered, and two of them only became measurable with this binding's backend change: `payment_info` and `change_by` are
+  // written by `RefundStatusService` ONLY in its `refunded` branch, so a world holding one pending request recorded both as `null`
+  // and said nothing about either. The world now holds a paid one beside it, and both read `null|string` -- which is the honest
+  // contract: the key is there on every refund and carries a sentence only once somebody has paid it.
+  _Binding(
+    screen: 'a refund',
+    model: 'lib/features/refund/domain/models/refund_model.dart',
+    endpoints: <String>['refund-list', 'refund-single-item'],
+    noRowOfThatKindReason:
+        'nothing: there is no row this world lacks. The one key neither answer carries is in neverAnswered, because it is not a '
+        'missing row but a column the answer\'s own query leaves out',
+    noRowOfThatKind: <String>[],
+    neverAnswered: <String, String>{
+      'order_type':
+          'both refund answers narrow the order they nest to two columns -- `->with([\'order\' => fn (\$q) => \$q->select(\'id\', '
+              '\'payment_method\')])` in `RefundController::list()` and `getSingleItem()` -- so no refund answer carries '
+              '`orders.order_type` at any depth, whatever rows exist. Two classes of this file read it: `Order.orderType`, which is '
+              'therefore always null on a refund screen, and `OrderDetails.paymentStatus`, which reads `json[\'order_type\']` into a '
+              'field named payment status and would be wrong even if the key were there. Neither is this contract\'s to fix, and '
+              'both are harmless today for the same reason: the key is absent, so both read null. If the server ever widens that '
+              'select the test goes red HERE, which is the right place to decide whether the app should read it',
+    },
+  ),
+  // The markets the seller may work in, both halves of the app's reading of it: the source that asks for the list and the model
+  // that reads one entry. Neither had a binding, and the cause was this test's own regex rather than anybody's judgement -- these
+  // two parse through `body[...]` and `entry[...]`, which the `json`-only pattern could not see (`_readsAKey`).
+  _Binding(
+    screen: 'the market list the app asks the server for',
+    model: 'lib/features/storefront/domain/seller_markets_source.dart',
+    endpoints: <String>['seller-center-markets'],
+    noRowOfThatKindReason: 'nothing: the one key it reads is the list itself, and the answer carries it',
+    noRowOfThatKind: <String>[],
+  ),
+  _Binding(
+    screen: 'one market the seller may work in',
+    model: 'lib/features/storefront/domain/models/offered_market.dart',
+    endpoints: <String>['seller-center-markets'],
+    noRowOfThatKindReason:
+        'nothing: all five keys are answered, `currency_decimals` among them, which is the key this model was written for and the '
+        'reason a seventh market no longer needs a release',
+    noRowOfThatKind: <String>[],
+  ),
+  // The shipment method of an order, which NO seller answer nests -- and that is the finding, not a gap. `OrderController::details()`
+  // eager-loads `order.offlinePayments`, `order.customer` and `order.deliveryMan` and nothing else, and `list()` answers the orders
+  // of a paginator, so `shipping` is absent from both answers at every depth. The five keys below are therefore dead reads today.
+  // Bound anyway, and in `neverAnswered` rather than `noRowOfThatKind`, because of what this class would do if the key arrived:
+  // `_status = json['status'] ? 1 : 0` is a bool-only read of a column the platform keeps as an integer, and
+  // `_cost = double.parse(json['cost'].toString())` throws on a null cost. A server that starts nesting the shipment method would
+  // not widen this screen, it would break it -- so a key appearing here is the defect, which is exactly what this list asserts.
+  _Binding(
+    screen: 'the shipment method of an order',
+    model: 'lib/features/order/domain/models/order_model.dart',
+    classes: <String>['Shipping'],
+    endpoints: <String>['order-list', 'order-detail'],
+    noRowOfThatKindReason:
+        'nothing: this is not a row the world lacks but a relation neither answer loads, so every key is in neverAnswered with '
+        'what would happen if it arrived',
+    noRowOfThatKind: <String>[],
+    neverAnswered: <String, String>{
+      'cost':
+          'read as `double.parse(json[\'cost\'].toString())`, which throws a FormatException on a null cost -- and '
+              '`shipping_methods.cost` is nullable',
+      'creator_id': 'the line that reads it is commented out in this class; the key is dead on both sides',
+      'creator_type': 'whose shipping method it is: the platform\'s own arrangement, which no seller answer sends',
+      'duration': 'part of the shipment method the answer does not nest',
+      'title': 'part of the shipment method the answer does not nest',
+    },
   ),
 ];

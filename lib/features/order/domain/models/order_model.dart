@@ -631,31 +631,3 @@ class OfflinePaymentsEdit {
     infoValue = (json.isNotEmpty)? json.entries.map((e)=> e.value).toList():[];
   }
 }
-
-
-class PaymentInfo {
-  String? methodId;
-  String? methodName;
-  String? transactionId;
-  String? accountNumber;
-  String? accountHolderName;
-
-  PaymentInfo(
-      {this.methodId,
-        this.methodName,
-        this.transactionId,
-        this.accountNumber,
-        this.accountHolderName});
-
-  PaymentInfo.fromJson(Map<String, dynamic> json) {
-    methodId = json['method_id'];
-    methodName = json['method_name'];
-    transactionId = json['transaction_id'];
-    accountNumber = json['account_number'];
-    accountHolderName = json['account_holder_name'];
-  }
-
-}
-
-
-
