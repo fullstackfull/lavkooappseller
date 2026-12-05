@@ -276,14 +276,19 @@ String _sourceFor(_Binding binding) {
   }
 
   final List<RegExpMatch> declarations =
-      RegExp(r'^(?:abstract\s+)?class\s+(\w+)', multiLine: true).allMatches(source).toList();
+      RegExp(r'^(?:abstract\s+)?class\s+(\w+)', multiLine: true)
+          .allMatches(source)
+          .toList();
   final Map<String, String> bodies = <String, String>{};
   for (int i = 0; i < declarations.length; i++) {
-    final int end = i + 1 < declarations.length ? declarations[i + 1].start : source.length;
-    bodies[declarations[i].group(1)!] = source.substring(declarations[i].start, end);
+    final int end =
+        i + 1 < declarations.length ? declarations[i + 1].start : source.length;
+    bodies[declarations[i].group(1)!] =
+        source.substring(declarations[i].start, end);
   }
 
-  final List<String> missing = wanted.where((String name) => !bodies.containsKey(name)).toList();
+  final List<String> missing =
+      wanted.where((String name) => !bodies.containsKey(name)).toList();
   if (missing.isNotEmpty) {
     throw StateError(
         '${binding.model} has no class ${missing.join(', ')}. Renamed, or moved to another file? Point the binding at the class '
@@ -685,9 +690,9 @@ const List<_Binding> _bindings = <_Binding>[
     neverAnswered: <String, String>{
       'cm_firebase_token':
           '`User::\$hidden` names it, with a comment on that property naming THIS answer as the reason -- "never serialize '
-          'these into API payloads that embed a customer (delivery-man and seller apps receive whole orders with their '
-          'customer)". The app parses a push token it is never sent and never will be; the read is dead and harmless, and the '
-          'day it stops being dead is the day a customer\'s push token reaches every seller who sold to them',
+              'these into API payloads that embed a customer (delivery-man and seller apps receive whole orders with their '
+              'customer)". The app parses a push token it is never sent and never will be; the read is dead and harmless, and the '
+              'day it stops being dead is the day a customer\'s push token reaches every seller who sold to them',
     },
   ),
   _Binding(
