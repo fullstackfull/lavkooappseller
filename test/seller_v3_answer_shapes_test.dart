@@ -587,6 +587,25 @@ const List<_Binding> _bindings = <_Binding>[
       'total_qty_sold',
     ],
   ),
+  // The order row, which `order-list` and `order-detail` both answer and which nothing was watching either. Scoped to
+  // `OrderModel` and `Order` because `order_model.dart` holds eight classes: the two bound here read 51 keys and these two
+  // answers carry every one of them, while the other six -- `Customer`, `BillingAddressData`, `Shipping`, `OfflinePayments`,
+  // `OfflinePaymentsEdit`, `PaymentInfo` -- read 32 more, of which 25 belong to rows these answers do not nest (a saved address,
+  // a bank account on an offline payment, a courier's own record, a shipment method). Binding the file whole would need those 25
+  // in `noRowOfThatKind`, which is the excuse list becoming the way of ignoring the check; each of the six is a binding of its
+  // own, against the endpoint that does nest it, and is named as still owed on the K-V1.3 row.
+  _Binding(
+    screen: 'the order row',
+    model: 'lib/features/order/domain/models/order_model.dart',
+    classes: <String>['OrderModel', 'Order'],
+    endpoints: <String>['order-list', 'order-detail'],
+    noRowOfThatKindReason:
+        'nothing: all 51 keys these two classes read are keys the two answers carry. `OrderController::list()` answers '
+        '`\$orders->items()` and `detail()` a bare model, so the row is the whole `orders` record -- and the backend change this '
+        'binding came with widened that table\'s fixture from 36 recorded columns to all 58 the model declares, which is what '
+        'makes the list empty rather than long',
+    noRowOfThatKind: <String>[],
+  ),
   _Binding(
     screen: 'the shop',
     model: 'lib/features/shop/domain/models/shop_model.dart',
