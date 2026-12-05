@@ -511,4 +511,26 @@ const List<_Binding> _bindings = <_Binding>[
       'status',
     ],
   ),
+  // The shop, which had NO binding at all until the server's recorded answer could carry its columns. `shop_model.dart` has always
+  // read thirty keys of `shop-info` -- address, contact, image, banner, setup_guide_app, tax_identification_number, tin_expire_date,
+  // temporary_close and the whole vacation block among them -- and not one of them was in the recorded shape, because the backend's
+  // test world declared five columns of a twenty-nine column table. So neither direction of this contract covered this screen: the
+  // server could have stopped answering any of those keys and nothing here would have gone red.
+  _Binding(
+    screen: 'the shop',
+    model: 'lib/features/shop/domain/models/shop_model.dart',
+    endpoints: <String>['shop-info'],
+    noRowOfThatKindReason:
+        'nothing: every key this model reads is one shop-info answers, which is the point of the backend change that came with this binding',
+    noRowOfThatKind: <String>[],
+  ),
+  _Binding(
+    screen: 'the shop\'s vacation',
+    model: 'lib/features/shop/domain/models/vacation_model.dart',
+    endpoints: <String>['shop-info'],
+    noRowOfThatKindReason:
+        'nothing: the five vacation keys are answered, though the test world leaves their values unset because dates on an open shop '
+        'are a state production does not mean',
+    noRowOfThatKind: <String>[],
+  ),
 ];
