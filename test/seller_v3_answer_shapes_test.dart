@@ -886,4 +886,44 @@ const List<_Binding> _bindings = <_Binding>[
       'title': 'part of the shipment method the answer does not nest',
     },
   ),
+  // The copy of the address an order was delivered to. ONE class parses both of them -- `shipping_address_data` and
+  // `billing_address_data` -- so both names are given, and the keys of both are the answered set. The backend change this came with
+  // seeded the address and let `OrderManager::getOrderAddressSnapshot()` build the copy, which is the function the checkout itself
+  // calls, so what these thirteen keys are measured against is the snapshot production writes and not one a fixture invented.
+  _Binding(
+    screen: 'the address an order was delivered to',
+    model: 'lib/features/order/domain/models/order_model.dart',
+    classes: <String>['BillingAddressData'],
+    endpoints: <String>['order-list', 'order-detail'],
+    nestedAt: <String>['shipping_address_data', 'billing_address_data'],
+    noRowOfThatKindReason:
+        'nothing: all thirteen keys this class reads are answered inside both snapshots, which is what the backend change that '
+        'came with this binding was for -- both were recorded as empty lists before it',
+    noRowOfThatKind: <String>[],
+  ),
+  // The money an order was paid with offline. `OfflinePayments` reads only `id`, `created_at` and `payment_info`, and turns that
+  // last one into a list of keys and a list of values WITHOUT naming any of them -- which is right, because its keys are only
+  // partly a contract: `RestAPI/v1/OrderController` writes `method_id` and `method_name` and then copies in whatever
+  // `customer_input` fields the admin configured for that method. So what the contract can pin is that `payment_info` is an
+  // OBJECT, and the recorded shape now does.
+  //
+  // `OfflinePaymentsEdit`, the class §5 of the handoff names beside this one, has no binding on purpose: it reads no key by name
+  // at all -- `json.entries` over whatever map it is handed -- so there is nothing for a contract to measure. A binding for it
+  // would be an empty assertion that read as a covered one.
+  //
+  // One read here is worth a reader's attention and is NOT this change's to fix: `json['payment_info'].length` throws on a null,
+  // and the column is nullable on both sides. Every row the platform's own writer makes carries the two keys it writes itself, so
+  // the crash needs a row written by something else; it is named in the batch report as a candidate rather than patched here,
+  // because a parser changed without a reproducer is a change nobody can check.
+  _Binding(
+    screen: 'the money an order was paid with offline',
+    model: 'lib/features/order/domain/models/order_model.dart',
+    classes: <String>['OfflinePayments'],
+    endpoints: <String>['order-list', 'order-detail'],
+    nestedAt: <String>['offline_payments'],
+    noRowOfThatKindReason:
+        'nothing: the three keys this class reads are answered, the offline payment having been seeded by the backend change this '
+        'binding came with -- both answers recorded it as null before',
+    noRowOfThatKind: <String>[],
+  ),
 ];

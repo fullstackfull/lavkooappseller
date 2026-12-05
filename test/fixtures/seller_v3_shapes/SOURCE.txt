@@ -1,6 +1,6 @@
 The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_seller_v3_shapes.sh.
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
-backend branch: gcc/r13-the-seller-contract-sees-the-whole-shop
-backend commit: b6e3362ea51bc1316e70282a50a954dca3ae17d0
+backend branch: HEAD
+backend commit: 741d5bcff481468268e2c23aa0a4eb5c887ae465
 copied files:   32
