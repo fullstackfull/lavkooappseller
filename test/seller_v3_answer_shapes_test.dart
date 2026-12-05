@@ -141,14 +141,16 @@ void main() {
         }
 
         final List<String> read = RegExp(r'''json\[['"]([^'"]+)['"]\]''')
-            .allMatches(File(binding.model).readAsStringSync())
+            .allMatches(_sourceFor(binding))
             .map((RegExpMatch match) => match.group(1)!)
             .toSet()
             .toList()
           ..sort();
 
         expect(read, isNotEmpty,
-            reason: '${binding.model} reads no json key: has it moved?');
+            reason: binding.classes == null
+                ? '${binding.model} reads no json key: has it moved?'
+                : '${binding.model} classes ${binding.classes!.join(', ')} read no json key: has the parsing moved out of them?');
 
         final List<String> unanswered = read
             .where((String key) =>
@@ -220,6 +222,35 @@ Set<String> _keyNamesOf(dynamic shape) {
 }
 
 /// One screen's model, the answers it is fed, and the keys it reads that the backend's test world cannot produce a row for.
+/// The source a binding reads its keys from: the whole file, or only the classes it names.
+///
+/// Classes are found by a `class Name` at the start of a line, which is how every model file in this app is written, and a class's
+/// segment runs to the next such line. A named class that is NOT in the file throws rather than matching nothing, so renaming a
+/// class cannot quietly turn a binding off -- which is the failure mode that would make scoping worse than no scoping at all.
+String _sourceFor(_Binding binding) {
+  final String source = File(binding.model).readAsStringSync();
+  final List<String>? wanted = binding.classes;
+  if (wanted == null) {
+    return source;
+  }
+
+  final List<RegExpMatch> declarations =
+      RegExp(r'^(?:abstract\s+)?class\s+(\w+)', multiLine: true).allMatches(source).toList();
+  final Map<String, String> bodies = <String, String>{};
+  for (int i = 0; i < declarations.length; i++) {
+    final int end = i + 1 < declarations.length ? declarations[i + 1].start : source.length;
+    bodies[declarations[i].group(1)!] = source.substring(declarations[i].start, end);
+  }
+
+  final List<String> missing = wanted.where((String name) => !bodies.containsKey(name)).toList();
+  if (missing.isNotEmpty) {
+    throw StateError(
+        '${binding.model} has no class ${missing.join(', ')}. Renamed, or moved to another file? Point the binding at the class '
+        'that reads this answer; do not drop the scope, which would silently bind the whole file.');
+  }
+  return wanted.map((String name) => bodies[name]!).join('\n');
+}
+
 class _Binding {
   const _Binding({
     required this.screen,
@@ -227,6 +258,7 @@ class _Binding {
     required this.endpoints,
     required this.noRowOfThatKindReason,
     required this.noRowOfThatKind,
+    this.classes,
   });
 
   final String screen;
@@ -234,6 +266,14 @@ class _Binding {
   final List<String> endpoints;
   final String noRowOfThatKindReason;
   final List<String> noRowOfThatKind;
+
+  /// The classes inside [model] whose keys this binding is about, or null for the whole file.
+  ///
+  /// A model file here often holds a dozen classes serving a dozen different endpoints: `product_model.dart` holds eighteen and
+  /// reads about 150 keys, of which one endpoint answers 52. Binding such a file WHOLE would need a hundred entries in
+  /// [noRowOfThatKind] -- which would turn the excuse list into the way of ignoring the check that it exists to prevent. Naming the
+  /// classes keeps the check sharp instead: the row model is bound, its neighbours are left for their own endpoints.
+  final List<String>? classes;
 }
 
 const List<_Binding> _bindings = <_Binding>[
@@ -516,6 +556,37 @@ const List<_Binding> _bindings = <_Binding>[
   // temporary_close and the whole vacation block among them -- and not one of them was in the recorded shape, because the backend's
   // test world declared five columns of a twenty-nine column table. So neither direction of this contract covered this screen: the
   // server could have stopped answering any of those keys and nothing here would have gone red.
+  // The product row, which product-list and pos-product-list both answer and which nothing was watching. Scoped to `Product`
+  // because `product_model.dart` holds eighteen classes serving many endpoints: bound whole it reads ~150 keys, of which these two
+  // answer 52, and the other ~98 would have to be excused -- which is the excuse list becoming the way of ignoring the check.
+  _Binding(
+    screen: 'the product row',
+    model: 'lib/features/product/domain/models/product_model.dart',
+    classes: <String>['Product'],
+    endpoints: <String>['product-list', 'pos-product-list'],
+    noRowOfThatKindReason:
+        'relations and sort-conditional aggregates this endpoint never loads, plus one key no product answer carries at all. '
+        '`ProductController::list()` eager-loads only `clearanceSale` and counts `reviews`, so `brand`, `category`, `seo_info`, '
+        '`tags`, `tax_vats` and the two digital-product name lists are never `with()`ed here and cannot appear whatever rows exist. '
+        '`rating` arrives only under the `withAvg` on the most-favorite sort, and `average_review` and `total_qty_sold` only under '
+        'the best-selling counts -- sorts the recording does not drive. `tax_ids` is not a product key anywhere in seller v3: on the '
+        'backend that name exists only as a cart item\'s `applied_tax_ids`. Two of these are read unguarded -- '
+        '`json[\'average_review\'].toString()` and `int.tryParse(json[\'total_qty_sold\'].toString())` -- which is safe only '
+        'because Dart lets you call toString() on null; they yield "null" and 0 rather than throwing.',
+    noRowOfThatKind: <String>[
+      'average_review',
+      'brand',
+      'category',
+      'digital_product_authors_names',
+      'digital_product_publishing_house_names',
+      'rating',
+      'seo_info',
+      'tags',
+      'tax_ids',
+      'tax_vats',
+      'total_qty_sold',
+    ],
+  ),
   _Binding(
     screen: 'the shop',
     model: 'lib/features/shop/domain/models/shop_model.dart',
