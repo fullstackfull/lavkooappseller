@@ -25,12 +25,24 @@ import 'package:flutter_test/flutter_test.dart';
 ///    of it and refreshes the record in the same commit. That is the step that was missing: there was nowhere for the app to say
 ///    "this is the answer I was built for".
 /// 3. **Every key the app reads is one the server answers.** Each bound model's source is read for its `json['...']` keys, and
-///    each must be answered by one of the endpoints that model serves -- or be named in `noRowOfThatKind` with the reason, which
-///    is always that the backend's test world has no row of that kind (no API key, no alert, no brand claim, no second
-///    currency). A key renamed on the server leaves the answer and is then in neither place, so this fails.
+///    each must be answered by one of the endpoints that model serves -- or be excused, in ONE OF TWO LISTS that mean opposite
+///    things. `noRowOfThatKind` means the backend's test world has no row of that kind (no API key, no alert, no brand claim, no
+///    second currency): the world could grow one, and when it does, a test here refuses the excuse so the key gets checked.
+///    `neverAnswered` means the server CANNOT answer this key, by a decision rather than by a gap -- a column in `User::$hidden`,
+///    a key the app reads at a nesting level the answer does not have -- so a key moving INTO the answer is the defect, and the
+///    test for that list says so instead of telling you to relax it. A key renamed on the server leaves the answer and is then in
+///    neither place, so this fails.
 ///
-/// What it does not do: nothing here reaches the backend, so a copy nobody synced is a copy this suite cannot tell is stale.
-/// `SOURCE.txt` makes it recognisable and no more. Closing that needs a cross-repository read from CI, which is an owner
+/// What it does not do, part one: check 3 matches key NAMES and not key PATHS. A bound class is read for the keys it asks for,
+/// with nothing to say where in the tree that class sits, so a key the app reads at the wrong NESTING LEVEL passes as long as
+/// some part of the answer carries that name. `order_model.dart`'s `Customer` reads `delivery_man`, which no customer object
+/// anywhere nests and which is always null for it, and check 3 is satisfied because the order ABOVE the customer has a key of
+/// that name. Closing it means recording each binding's path prefix, which is a bigger change than this one and is written down
+/// rather than attempted: a name-level check that is honest about being name-level is worth more than a path-level check that
+/// quietly guesses prefixes.
+///
+/// What it does not do, part two: nothing here reaches the backend, so a copy nobody synced is a copy this suite cannot tell is
+/// stale. `SOURCE.txt` makes it recognisable and no more. Closing that needs a cross-repository read from CI, which is an owner
 /// decision; the options are written down in the backend's `docs/gcc/seller-v3-shapes/README.md`.
 void main() {
   final Directory shapes = Directory('test/fixtures/seller_v3_shapes');
@@ -155,7 +167,8 @@ void main() {
         final List<String> unanswered = read
             .where((String key) =>
                 !answered.contains(key) &&
-                !binding.noRowOfThatKind.contains(key))
+                !binding.noRowOfThatKind.contains(key) &&
+                !binding.neverAnswered.containsKey(key))
             .toList();
 
         expect(unanswered, isEmpty,
@@ -185,6 +198,34 @@ void main() {
                 'the backend world now answers ${excusedButAnswered.join(', ')} for ${binding.endpoints.join(', ')}: '
                 'take them out of noRowOfThatKind so the key is checked rather than excused');
       });
+
+      if (binding.neverAnswered.isNotEmpty) {
+        test(
+            '${binding.screen}: nothing the server must never answer has started being answered',
+            () {
+          final Set<String> answered = <String>{};
+          for (final String endpoint in binding.endpoints) {
+            final Map<String, dynamic> shape = jsonDecode(
+                    File('${shapes.path}/$endpoint.json').readAsStringSync())
+                as Map<String, dynamic>;
+            answered.addAll(_keyNamesOf(shape['shape']));
+          }
+
+          final List<String> nowAnswered = binding.neverAnswered.keys
+              .where((String key) => answered.contains(key))
+              .toList();
+
+          expect(nowAnswered, isEmpty,
+              reason: nowAnswered
+                  .map((String key) =>
+                      '${binding.endpoints.join(', ')} now answers "$key", which this binding records as a key the server '
+                      'cannot answer: ${binding.neverAnswered[key]}. Read that reason before touching this list. If the key '
+                      'is withheld on purpose then the SERVER change is the defect and this is the test catching it -- a '
+                      'hidden column reaching a seller-facing payload is a leak, not a widening. Only if the reason has '
+                      'genuinely stopped being true does the entry come out.')
+                  .join(' '));
+        });
+      }
     }
   });
 }
@@ -259,6 +300,7 @@ class _Binding {
     required this.noRowOfThatKindReason,
     required this.noRowOfThatKind,
     this.classes,
+    this.neverAnswered = const <String, String>{},
   });
 
   final String screen;
@@ -274,6 +316,16 @@ class _Binding {
   /// [noRowOfThatKind] -- which would turn the excuse list into the way of ignoring the check that it exists to prevent. Naming the
   /// classes keeps the check sharp instead: the row model is bound, its neighbours are left for their own endpoints.
   final List<String>? classes;
+
+  /// Keys this answer CANNOT carry, each with the reason -- the other kind of excuse, and the opposite of [noRowOfThatKind].
+  ///
+  /// [noRowOfThatKind] is a gap in the backend's test world: the world could grow that row, and when it does, the test above
+  /// refuses the excuse so the key starts being checked. That advice is exactly WRONG for a key the server withholds on purpose.
+  /// If `cm_firebase_token` ever appeared in an answer that embeds a customer, the right response is not to take the excuse out
+  /// so the key is checked -- it is to go and look at why a column in `User::$hidden` reached a seller-facing payload. So the two
+  /// live in separate lists with separate tests, and this one is a map because a shared sentence cannot be true of two keys that
+  /// are unanswerable for two different reasons.
+  final Map<String, String> neverAnswered;
 }
 
 const List<_Binding> _bindings = <_Binding>[
@@ -605,6 +657,38 @@ const List<_Binding> _bindings = <_Binding>[
         'binding came with widened that table\'s fixture from 36 recorded columns to all 58 the model declares, which is what '
         'makes the list empty rather than long',
     noRowOfThatKind: <String>[],
+  ),
+  // The customer nested inside that order row, which the same two answers carry and which nothing was watching either. Scoped to
+  // `Customer` because that class is the only one of the file's eight that parses this object, and it parses only this one: the
+  // `customer` of `refund-list`, `refund-single-item`, a chat and a message is `chat_model.dart`'s own `Customer`, and a review's
+  // is `product_model.dart`'s, each a binding of its own against its own endpoint.
+  //
+  // 18 of the 19 keys it reads are answered. The one that is not is `cm_firebase_token`, and it is not a gap in the test world
+  // but a column the server hides on purpose, which is what `neverAnswered` is for -- the first binding to need it.
+  //
+  // One thing WORTH KNOWING and deliberately NOT turned into an excuse: `Customer` also reads `delivery_man`, and
+  // `App\Models\User` has no `deliveryMan` relation of any kind, so no answer nests a delivery man inside a customer. The
+  // order's own `delivery_man` is a SIBLING of `customer`, and `Order` already parses it there, so this read is always null. It
+  // needs no entry in either list, because the check matches key NAMES and not key PATHS, and `delivery_man` is a name these two
+  // answers carry -- one level up. Writing it into `neverAnswered` was tried first and the test for that list rejected it, which
+  // is the list working: an excuse is only for a key the answer does not carry at all. The limit this exposes is stated in the
+  // header above rather than papered over here.
+  _Binding(
+    screen: 'the customer on an order',
+    model: 'lib/features/order/domain/models/order_model.dart',
+    classes: <String>['Customer'],
+    endpoints: <String>['order-list', 'order-detail'],
+    noRowOfThatKindReason:
+        'nothing: there is no row this world lacks. The backend change this binding came with widened the `users` fixture from 5 '
+        'recorded columns to all 21 the answer carries, so every key that CAN be answered is',
+    noRowOfThatKind: <String>[],
+    neverAnswered: <String, String>{
+      'cm_firebase_token':
+          '`User::\$hidden` names it, with a comment on that property naming THIS answer as the reason -- "never serialize '
+          'these into API payloads that embed a customer (delivery-man and seller apps receive whole orders with their '
+          'customer)". The app parses a push token it is never sent and never will be; the read is dead and harmless, and the '
+          'day it stops being dead is the day a customer\'s push token reaches every seller who sold to them',
+    },
   ),
   _Binding(
     screen: 'the shop',
