@@ -58,6 +58,20 @@ jobs:
       # push of `gcc/r10-seller-app` read 25 files against main and went red on files it had not touched, while the suite itself passed
       # 2,121 tests. The customer app had the same defect and carries the same repair.
       #
+      # THE SAME COMMIT IS JUDGED BY TWO DIFFERENT BASES, and a reader of a red run needs to know which one they are looking at.
+      # On a `push` event the base is `github.event.before`, the branch's own previous head: narrow, and exactly right -- it asks what
+      # THIS push did. On a `pull_request` event the base is `github.event.pull_request.base.sha`, which is main: for a long-lived
+      # `gcc/**` branch that is every commit the line has ever made, so the question silently becomes what the whole BRANCH did.
+      # `fellback` is false there, because the event did name a base, so the branch's own new files take the `added` arm and fail.
+      #
+      # Measured on this branch, 2026-12-05: runs 84, 86, 87 and 88 (push) were green on the same tree that runs 107 and 109
+      # (pull_request) failed, naming five files the branch added over its life and one it did not. Nothing had regressed between them.
+      #
+      # This is left AS IT IS on purpose. Narrowing the pull_request base to the merge-base of the branch would make the two events
+      # agree, and would also stop the gate reading anything the branch introduced before the latest push -- which is the drift it
+      # exists to catch. A gate that asks the wider question on the event that decides a merge is the safer of the two asymmetries.
+      # The remedy for a red pull_request run is therefore to FORMAT the files it names, not to change what it reads.
+      #
       # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
       # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, the job fails as
       # before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
