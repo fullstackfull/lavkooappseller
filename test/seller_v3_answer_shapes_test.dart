@@ -54,7 +54,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// made: over all bindings that existed, it adds exactly two keys, `authors` and `publishing_house`, both in the product row and
 /// both of the digital-product relations that binding already excuses for never being eager-loaded. So this is a hole closed and
 /// not an excuse list widened.
-const String _readsAKey = r'''(?:json|entry|body|data|item)\[['"]([^'"]+)['"]\]''';
+const String _readsAKey =
+    r'''(?:json|entry|body|data|item)\[['"]([^'"]+)['"]\]''';
 
 void main() {
   final Directory shapes = Directory('test/fixtures/seller_v3_shapes');
@@ -253,8 +254,8 @@ Set<String> _answeredFor(_Binding binding, Directory shapes) {
 
   final List<String>? nestedAt = binding.nestedAt;
   if (nestedAt == null) {
-    return trees.fold<Set<String>>(
-        <String>{}, (Set<String> all, dynamic tree) => all..addAll(_keyNamesOf(tree)));
+    return trees.fold<Set<String>>(<String>{},
+        (Set<String> all, dynamic tree) => all..addAll(_keyNamesOf(tree)));
   }
 
   final Set<String> answered = <String>{};
@@ -762,11 +763,10 @@ const List<_Binding> _bindings = <_Binding>[
         'recorded columns to all 21 the answer carries, so every key that CAN be answered is',
     noRowOfThatKind: <String>[],
     neverAnswered: <String, String>{
-      'delivery_man':
-          'read by this class and nested in no customer object anywhere: `App\\Models\\User` declares no delivery-man relation, so '
-              'there is nothing for the server to put there. The order ONE LEVEL UP carries a `delivery_man`, and `Order` parses it '
-              'there already, so this read is a dead one and always null. If a customer object ever did start carrying one, this '
-              'test going red is the right outcome: it would mean the answer embeds a courier inside a buyer',
+      'delivery_man': 'read by this class and nested in no customer object anywhere: `App\\Models\\User` declares no delivery-man relation, so '
+          'there is nothing for the server to put there. The order ONE LEVEL UP carries a `delivery_man`, and `Order` parses it '
+          'there already, so this read is a dead one and always null. If a customer object ever did start carrying one, this '
+          'test going red is the right outcome: it would mean the answer embeds a courier inside a buyer',
       'cm_firebase_token':
           '`User::\$hidden` names it, with a comment on that property naming THIS answer as the reason -- "never serialize '
               'these into API payloads that embed a customer (delivery-man and seller apps receive whole orders with their '
@@ -799,7 +799,8 @@ const List<_Binding> _bindings = <_Binding>[
   // row -- were read against an answer that could not have carried them.
   _Binding(
     screen: 'what one order is made of',
-    model: 'lib/features/order_details/domain/models/order_breakdown_model.dart',
+    model:
+        'lib/features/order_details/domain/models/order_breakdown_model.dart',
     endpoints: <String>['order-breakdown'],
     noRowOfThatKindReason:
         'nothing: all 37 keys are answered, which took seeding the commission and the ledger row on the backend rather than excusing '
@@ -814,7 +815,8 @@ const List<_Binding> _bindings = <_Binding>[
     screen: 'why a shipment has not left',
     model: 'lib/features/order_details/domain/models/shipment_hold_model.dart',
     endpoints: <String>['order-shipment-holds'],
-    noRowOfThatKindReason: 'nothing: the hold the recording world records answers every key this model reads',
+    noRowOfThatKindReason:
+        'nothing: the hold the recording world records answers every key this model reads',
     noRowOfThatKind: <String>[],
   ),
   // The refund list and one refund, which the app reads with one file and which nothing was watching. 39 of the 40 keys are
@@ -831,14 +833,13 @@ const List<_Binding> _bindings = <_Binding>[
         'missing row but a column the answer\'s own query leaves out',
     noRowOfThatKind: <String>[],
     neverAnswered: <String, String>{
-      'order_type':
-          'both refund answers narrow the order they nest to two columns -- `->with([\'order\' => fn (\$q) => \$q->select(\'id\', '
-              '\'payment_method\')])` in `RefundController::list()` and `getSingleItem()` -- so no refund answer carries '
-              '`orders.order_type` at any depth, whatever rows exist. Two classes of this file read it: `Order.orderType`, which is '
-              'therefore always null on a refund screen, and `OrderDetails.paymentStatus`, which reads `json[\'order_type\']` into a '
-              'field named payment status and would be wrong even if the key were there. Neither is this contract\'s to fix, and '
-              'both are harmless today for the same reason: the key is absent, so both read null. If the server ever widens that '
-              'select the test goes red HERE, which is the right place to decide whether the app should read it',
+      'order_type': 'both refund answers narrow the order they nest to two columns -- `->with([\'order\' => fn (\$q) => \$q->select(\'id\', '
+          '\'payment_method\')])` in `RefundController::list()` and `getSingleItem()` -- so no refund answer carries '
+          '`orders.order_type` at any depth, whatever rows exist. Two classes of this file read it: `Order.orderType`, which is '
+          'therefore always null on a refund screen, and `OrderDetails.paymentStatus`, which reads `json[\'order_type\']` into a '
+          'field named payment status and would be wrong even if the key were there. Neither is this contract\'s to fix, and '
+          'both are harmless today for the same reason: the key is absent, so both read null. If the server ever widens that '
+          'select the test goes red HERE, which is the right place to decide whether the app should read it',
     },
   ),
   // The markets the seller may work in, both halves of the app's reading of it: the source that asks for the list and the model
@@ -848,7 +849,8 @@ const List<_Binding> _bindings = <_Binding>[
     screen: 'the market list the app asks the server for',
     model: 'lib/features/storefront/domain/seller_markets_source.dart',
     endpoints: <String>['seller-center-markets'],
-    noRowOfThatKindReason: 'nothing: the one key it reads is the list itself, and the answer carries it',
+    noRowOfThatKindReason:
+        'nothing: the one key it reads is the list itself, and the answer carries it',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -880,8 +882,10 @@ const List<_Binding> _bindings = <_Binding>[
       'cost':
           'read as `double.parse(json[\'cost\'].toString())`, which throws a FormatException on a null cost -- and '
               '`shipping_methods.cost` is nullable',
-      'creator_id': 'the line that reads it is commented out in this class; the key is dead on both sides',
-      'creator_type': 'whose shipping method it is: the platform\'s own arrangement, which no seller answer sends',
+      'creator_id':
+          'the line that reads it is commented out in this class; the key is dead on both sides',
+      'creator_type':
+          'whose shipping method it is: the platform\'s own arrangement, which no seller answer sends',
       'duration': 'part of the shipment method the answer does not nest',
       'title': 'part of the shipment method the answer does not nest',
     },
