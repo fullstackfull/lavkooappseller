@@ -12,6 +12,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The formatting check below reads the Dart files THIS change touches, so it needs the commit the change starts from.
+          fetch-depth: 0
 
       - uses: subosito/flutter-action@v2
         with:
@@ -26,9 +29,103 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # It used to read four fixed paths with `continue-on-error: true`, which is a check that REFUSES NOTHING: unformatted Dart in
+      # lib/helper turned the step orange and the job green, and anything outside those four paths was not read at all. It now reads the
+      # Dart files this change itself adds or edits, and it fails the job. Scoped to the change on purpose -- the rest of the app has
+      # never been formatted in CI, so reading all of it would make every pull request red for drift nobody here introduced.
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+            fellback=true
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          # Whether that base is the change's OWN base or a fallback. A reader of this job has to know, because a file
+          # that is new against a FALLBACK base is not necessarily new to the change.
+          echo "fellback=${fellback:-false}" >> "$GITHUB_OUTPUT"
+
+      # A file this change TOUCHED but did not make unformatted does not fail the job.
+      #
+      # Why: when the event names no base this clone has -- the first push of any branch -- the step above falls back to origin/main, and
+      # a `gcc/**` branch has diverged from main by everything its line has done since. Measured on run 89 of this repository: the first
+      # push of `gcc/r10-seller-app` read 25 files against main and went red on files it had not touched, while the suite itself passed
+      # 2,121 tests. The customer app had the same defect and carries the same repair.
+      #
+      # THE SAME COMMIT IS JUDGED BY TWO DIFFERENT BASES, and a reader of a red run needs to know which one they are looking at.
+      # On a `push` event the base is `github.event.before`, the branch's own previous head: narrow, and exactly right -- it asks what
+      # THIS push did. On a `pull_request` event the base is `github.event.pull_request.base.sha`, which is main: for a long-lived
+      # `gcc/**` branch that is every commit the line has ever made, so the question silently becomes what the whole BRANCH did.
+      # `fellback` is false there, because the event did name a base, so the branch's own new files take the `added` arm and fail.
+      #
+      # Measured on this branch, 2026-12-05: runs 84, 86, 87 and 88 (push) were green on the same tree that runs 107 and 109
+      # (pull_request) failed, naming five files the branch added over its life and one it did not. Nothing had regressed between them.
+      #
+      # This is left AS IT IS on purpose. Narrowing the pull_request base to the merge-base of the branch would make the two events
+      # agree, and would also stop the gate reading anything the branch introduced before the latest push -- which is the drift it
+      # exists to catch. A gate that asks the wider question on the event that decides a merge is the safer of the two asymmetries.
+      # The remedy for a red pull_request run is therefore to FORMAT the files it names, not to change what it reads.
+      #
+      # So each unformatted file is asked one more question: was it already unformatted at the base? If it was, it is REPORTED and does
+      # not fail the job -- the drift is named rather than hidden -- and if this change is what made it unformatted, the job fails as
+      # before. Nothing is excluded by path or by name, so a file somebody tidies stays tidy.
+      #
+      # THAT REPAIR WAS HALF OF IT, and the other half is this (2026-12-02, measured on run 46780177514: the first push of
+      # `gcc/r12-seller-app`, which touched no Dart file at all, went red on two files of earlier rounds). A file that does not EXIST at
+      # the base was being counted as this change's own new file -- which is right when the base is the change's base, and wrong when the
+      # base is the fallback, because then everything this line added since main looks new. So a file absent at a FALLBACK base is
+      # reported like an inherited one, and absent at a REAL base still fails: a new unformatted file in an ordinary push is exactly what
+      # this job is for. The customer app carries the same repair.
       - name: Verify formatting of changed Dart files
-        run: dart format --output=none --set-exit-if-changed lib/helper lib/theme lib/common/basewidgets/glass tool
-        continue-on-error: true
+        run: |
+          base="${{ steps.range.outputs.base }}"
+          fellback="${{ steps.range.outputs.fellback }}"
+          changed="$(git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.dart')"
+          if [ -z "$changed" ]; then
+            echo "This change touches no Dart file."
+            exit 0
+          fi
+          echo "$changed"
+          added=""
+          inherited=""
+          for file in $changed; do
+            if dart format --output=none --set-exit-if-changed "$file" >/dev/null 2>&1; then
+              continue
+            fi
+            if git cat-file -e "${base}:${file}" 2>/dev/null; then
+              before="$(mktemp -t beforeXXXXXX.dart)"
+              git show "${base}:${file}" > "$before"
+              if dart format --output=none --set-exit-if-changed "$before" >/dev/null 2>&1; then
+                added="${added} ${file}"
+              else
+                inherited="${inherited} ${file}"
+              fi
+              rm -f "$before"
+            elif [ "$fellback" = "true" ]; then
+              # Absent at a FALLBACK base, so it may be this line's rather than this change's: reported, not failed.
+              inherited="${inherited} ${file}"
+            else
+              added="${added} ${file}"
+            fi
+          done
+          if [ -n "$inherited" ]; then
+            echo "Already unformatted before this change, or absent at the fallback base, so this job does not fail on them (and does not hide them either):"
+            for file in $inherited; do echo "  $file"; done
+          fi
+          if [ -n "$added" ]; then
+            echo "These files are unformatted and this change made them so:"
+            for file in $added; do echo "  $file"; done
+            # shellcheck disable=SC2086
+            dart format --output=none --set-exit-if-changed $added
+            exit 1
+          fi
+          echo "Every Dart file this change adds or edits is formatted."
 
       # `flutter analyze` treats warnings as fatal (infos are opted out below).
       # Run this exact command locally: `dart analyze` does NOT fail on
@@ -50,7 +147,7 @@ jobs:
       # step does not run unless it says `if: always()`, so a named step is the only way the result of one feature can be read on its own.
       - name: Test the market scope, the market choice, the sign-in header and the version helper (K-01, K-02, K-10, K-12, K-14)
         if: always()
-        run: flutter test test/dio_storefront_header_test.dart test/market_scope_test.dart test/seller_market_choice_test.dart test/dio_auth_header_test.dart test/version_helper_test.dart
+        run: flutter test test/dio_storefront_header_test.dart test/market_scope_test.dart test/seller_market_choice_test.dart test/dio_auth_header_test.dart test/version_helper_test.dart test/seller_sign_out_ends_server_session_test.dart
 
       # The platform's own switch for the force-update gate, read by name: it is the lever that gets a platform out of a minimum
       # typed one digit too high, so what it does has to be readable on its own and not only inside the whole run.
@@ -83,6 +180,13 @@ jobs:
       - name: Test that the seller app makes no theme call (F-03, K-18)
         if: always()
         run: flutter test test/no_theme_call_test.dart
+
+      # Where the market a seller works in comes from, and where it must never come from. Half of this file is a scan of the
+      # sources, which is the only way an absence can be tested at all: the claim that nothing reads the phone's locale, its
+      # position or an address on the network used to rest on a `git grep` somebody ran once.
+      - name: Test that the market is the seller's choice and is never inferred from the phone (K-02)
+        if: always()
+        run: flutter test test/market_not_inferred_test.dart
 
       - name: Test the push route and the rating rule (K-07, K-11)
         if: always()
@@ -230,6 +334,27 @@ jobs:
             test/return_contract_test.dart test/security_contract_test.dart \
             test/seller_center_contract_test.dart
 
+      # K-V1.3. The fixtures this step reads are not written in this repository: they are rendered by
+      # tests/Feature/SellerV3/AnswerShapesTest in fullstackfull/lavkoo and carried across by
+      # tool/sync_seller_v3_shapes.sh. It is the one step of this job that fails because the SERVER
+      # changed rather than because the app did, which is the whole point of it.
+      # B-12's fifth product form. A step of its own because what it guards is a QUESTION the form asks the server,
+      # not a screen: with storefronts off the address is the one this screen has always asked for, and with them on it
+      # names the market the seller is authoring in.
+      - name: Test that the product form names the country it is authoring for (B-12)
+        if: always()
+        run: flutter test test/add_product_attributes_name_their_market_test.dart
+
+      - name: Test that a change to a seller v3 answer cannot pass unnoticed by the app (K-V1.3)
+        if: always()
+        run: flutter test test/seller_v3_answer_shapes_test.dart
+
+      # The recorded analyzer state and the job that reads it (K-15.6). Here as well as in that job because a
+      # baseline nothing guards can be deleted in the same commit as the finding it would have caught.
+      - name: Test the recorded analyzer state and the guard that keeps it from climbing (K-15.6)
+        if: always()
+        run: flutter test test/analyze_baseline_test.dart
+
       # The whole run is last, so that every named step above reports before it,
       # and it carries `always()` for the same reason those steps do: without a
       # guard its default is `success()`, so one red named step would skip it and
@@ -238,6 +363,34 @@ jobs:
       - name: Test
         if: always()
         run: flutter test
+
+  # The same suite in a build that turns the storefronts ON. The job above runs it dark, which is the build that ships today, and the
+  # named steps run the market features lit one group at a time -- so until this job existed nothing ran the WHOLE suite lit, and ten
+  # cases that pin the dark build's request shape failed in it unseen. It is a job of its own rather than a second step of
+  # `analyze-and-test` because `test/ci_step_order_test.dart` requires that job to hold exactly one whole run, and to hold it last.
+  test-whole-suite-lit:
+    name: The whole suite with storefronts on
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          # The pin of `analyze-and-test`; the two move together.
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: The whole suite, storefronts on
+        run: |
+          status=0
+          flutter test --reporter failures-only --dart-define=GCC_STOREFRONTS_ENABLED=true > suite.txt 2>&1 || status=$?
+          echo "---- the end of the report"
+          tail -n 160 suite.txt
+          exit "$status"
 
   build-android:
     runs-on: ubuntu-latest
@@ -288,3 +441,92 @@ jobs:
       - name: Report disk usage
         if: always()
         run: df -h / | tail -1
+
+  # M-456. The backend repository refuses a pull request that adds a secret or personal data; this one did not refuse anything of the kind,
+  # on any ref -- searching every version of this workflow for a scanner returned nothing. A seller app holds exactly the material that
+  # matters: the signing keystore's passwords, the push credentials, a tester's telephone number typed into a fixture and left there.
+  #
+  # K-15.6. `flutter analyze --no-fatal-infos`, the step inside analyze-and-test, fails on a warning and on an error and says nothing
+  # about an INFO: the number of infos could climb a finding at a time and no run would mention it, which is exactly how the claim that
+  # this branch "stays at the main baseline, 39 infos" was left unverifiable for a fortnight. Measured on 2026-11-30 with Flutter 3.47.0:
+  # origin/main 39, and this branch is 39 again as of 2026-12-02. It was 40: one deprecation of `encryptedSharedPreferences: true` in
+  # lib/data/datasource/local/seller_session_token.dart, which belongs to how a seller's token is stored -- so the number was RECORDED
+  # rather than changed on the way past, and the owner then asked for the real answer instead of a higher number.
+  #
+  # The answer is in the plugin's Android source, not in its deprecation text. flutter_secure_storage 10.3.1 says "Remove this parameter -
+  # it will be ignored" while the Dart side still SENDS it, so every use of it in FlutterSecureStorage.java was read: the read, the
+  # read-all, the write and both branches of the start-up migration are each guarded by `&& !config.shouldMigrateOnAlgorithmChange()`, and
+  # `migrateOnAlgorithmChange` DEFAULTS TO TRUE in the Dart options and in the Java config alike. This app never overrides it, so the flag
+  # changed nothing but log lines and the parameter is gone. `the_secure_store_never_turns_off_the_migration_test.dart` pins the condition
+  # the safety rests on -- no call site passes `migrateOnAlgorithmChange: false`, and the plugin is still major 10, which version 11
+  # changes by REMOVING the option.
+  #
+  # The recorded number is in tool/analyze_baseline.txt. This job fails when the analyzer finds more than that, or any error, and prints
+  # what it found so that a fix can lower the number on purpose. The same guard the customer app has had since 2026-11-18.
+  analyze-whole-project:
+    name: No analyzer finding added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.0'
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze the whole project, no finding added
+        run: |
+          flutter analyze --no-fatal-infos --no-fatal-warnings > analyze.txt 2>&1 || true
+          grep -nE 'issues? found|No issues' analyze.txt || true
+          found=$(grep -oE '[0-9]+ issues? found' analyze.txt | tail -n 1 | grep -oE '^[0-9]+' || true)
+          found=${found:-0}
+          errors=$(grep -cE '^\s*error • ' analyze.txt || true)
+          recorded=$(tr -d '[:space:]' < tool/analyze_baseline.txt)
+          echo "The analyzer found $found findings ($errors errors); the recorded state is $recorded."
+          echo "--- errors ---"
+          grep -E '^\s*error • ' analyze.txt || echo "(none)"
+          echo "--- every finding ---"
+          grep -E '^\s*(error|warning|info) • ' analyze.txt | head -n 300 || true
+          if [ "$errors" -gt 0 ]; then
+            echo "::error::The analyzer reports errors."
+            exit 1
+          fi
+          if [ "$found" -gt "$recorded" ]; then
+            echo "::error::$((found - recorded)) finding(s) were added to the $recorded recorded in tool/analyze_baseline.txt. Fix them; lowering the number is welcome, raising it needs a reason."
+            exit 1
+          fi
+
+  # Its own job, not a step of `analyze-and-test`, for two reasons: that job's last step must stay the whole test run (K-15, pinned by
+  # test/ci_step_order_test.dart), and a scan that needs the whole history must not make the test job fetch it.
+  leak-guard:
+    name: No secret or personal data added
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The scanner reads the change commit by commit as well as whole, because a secret added and taken out again
+          # in the same branch is still in the pushed history. A shallow clone cannot answer that.
+          fetch-depth: 0
+
+      - name: Which change to read
+        id: range
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          if [ -z "$base" ]; then base="${{ github.event.before }}"; fi
+          if [ -z "$base" ] || [ "$base" = "0000000000000000000000000000000000000000" ] \
+             || ! git cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "The event names no base this clone has (a new branch, or a manual run), so the change is read against origin/main."
+            git fetch --no-tags --quiet origin main
+            base="$(git rev-parse FETCH_HEAD)"
+          fi
+          echo "Reading the change from ${base} to $(git rev-parse HEAD)."
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+
+      # PHP because the scanner is the backend's reviewed and tested one, ported rather than rewritten; the runner has it already,
+      # so this adds no toolchain. It prints where it found something and which rule, never the text it matched.
+      - name: Scan what this change adds
+        run: php .github/scripts/leak-guard.php --base="${{ steps.range.outputs.base }}"

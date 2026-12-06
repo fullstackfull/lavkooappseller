@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/error_response.dart';
 
-
 class ApiErrorHandler {
   /// DioExceptionType.unknown wraps whatever the transport threw. A SocketException
   /// underneath means the device could not reach the server at all, which deserves
@@ -24,6 +23,58 @@ class ApiErrorHandler {
       if (message.isNotEmpty) return message;
     }
     return null;
+  }
+
+  /// The sentence an answer that is NOT a JSON object carries, or null when it
+  /// carries none.
+  ///
+  /// Several seller v3 endpoints answer `response()->json('some sentence')`,
+  /// which is a bare JSON string and not an object -- a refused close of a
+  /// withdraw request is one ("Withdraw request is invalid", 403), and its own
+  /// success answer is another. A page is deliberately not a sentence: an HTML
+  /// error page from a proxy is not something to show a seller.
+  static String? _textOfANonObjectBody(dynamic body) {
+    if (body is! String) {
+      return null;
+    }
+
+    final String text = body.trim();
+
+    return text.isEmpty || text.startsWith('<') ? null : text;
+  }
+
+  /// The sentence a refusal carries, whatever shape its body has.
+  ///
+  /// A refusal is not always a JSON object, and reading one as though it were is
+  /// a `NoSuchMethodError` from inside the calling repository's own catch block,
+  /// so it escapes the repository: the seller taps, the server refuses, and the
+  /// app throws with nothing shown and the button left spinning (K-V1). That was
+  /// fixed for 403 and left in place for 401, 404 and the default branch, each
+  /// of which still indexed the body directly -- and the seller v3 answers add
+  /// 404s (`assign_delivery_man` answers `{"success":0,"message":...}`, the
+  /// digital-file routes answer `{"errors":[...]}`) as well as bare JSON
+  /// strings, so every branch now reads a body of unknown shape through here.
+  ///
+  /// An object is read exactly as it always was -- its own first key, then
+  /// `errors`, then `message` -- so no answer that used to work reads
+  /// differently now. A list of errors that is present but empty is no message
+  /// rather than a range error.
+  static dynamic _messageOfRefusal(dynamic body,
+      {String? firstKey, required String whenNotAnObject}) {
+    if (body is! Map) {
+      return _textOfANonObjectBody(body) ?? whenNotAnObject;
+    }
+
+    if (firstKey != null && body.containsKey(firstKey)) {
+      return body[firstKey];
+    }
+
+    if (body['errors'] != null) {
+      final List<Errors>? errors = ErrorResponse.fromJson(body).errors;
+      return errors == null || errors.isEmpty ? null : errors[0].message;
+    }
+
+    return body['message'];
   }
 
   static dynamic getMessage(dynamic error) {
@@ -46,34 +97,37 @@ class ApiErrorHandler {
               break;
             case DioExceptionType.badResponse:
               switch (error.response!.statusCode) {
-              case 403:
-                if (kDebugMode) {
-                  print("===403===>>${error.response!.data}");
-                }
-                  if(error.response!.data.containsKey('key')){
-                    errorDescription = error.response!.data['key'];
-                  }else if(error.response!.data['errors'] != null){
-                    ErrorResponse errorResponse = ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
-                  }else{
-                    errorDescription = error.response!.data['message'];
+                case 403:
+                  if (kDebugMode) {
+                    print("===403===>>${error.response!.data}");
                   }
+                  // A refusal is not always a JSON object. `close-withdraw-request`
+                  // answers a bare JSON string, and `containsKey` on a String is a
+                  // NoSuchMethodError -- which the `on FormatException` below does
+                  // not hold, and which is raised from inside the calling
+                  // repository's own catch block, so it escaped the repository: the
+                  // seller tapped "close request", the server refused, and the app
+                  // threw with nothing shown and the button left spinning (K-V1).
+                  //
+                  // An object is read exactly as it always was, key before errors
+                  // before message, so no answer that used to work reads
+                  // differently now.
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    firstKey: 'key',
+                    whenNotAnObject: 'something_went_wrong',
+                  );
                   break;
                 case 401:
-
                   if (kDebugMode) {
                     print("==401==>>401");
                   }
 
-
-                  if(error.response!.data.containsKey('loginStatus')) {
-                    errorDescription = error.response!.data['loginStatus'];
-                  } else if(error.response!.data['errors'] != null){
-                    ErrorResponse errorResponse = ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
-                  } else{
-                    errorDescription = error.response!.data['message'];
-                  }
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    firstKey: 'loginStatus',
+                    whenNotAnObject: 'unauthorized',
+                  );
 
                   errorDescription ??= 'unauthorized';
 
@@ -86,15 +140,14 @@ class ApiErrorHandler {
                   if (kDebugMode) {
                     print("==Responce=405=>>${error.response!.data}");
                   }
-                  errorDescription = _messageFromBody(error) ?? 'something_went_wrong';
+                  errorDescription =
+                      _messageFromBody(error) ?? 'something_went_wrong';
                   break;
                 case 404:
-                  if(error.response!.data['errors'] != null){
-                    ErrorResponse errorResponse = ErrorResponse.fromJson(error.response?.data);
-                    errorDescription = errorResponse.errors?[0].message;
-                  }else{
-                    errorDescription = error.response!.data['message'];
-                  }
+                  errorDescription = _messageOfRefusal(
+                    error.response!.data,
+                    whenNotAnObject: 'something_went_wrong',
+                  );
                   break;
                 case 500:
                   if (kDebugMode) {
@@ -103,16 +156,28 @@ class ApiErrorHandler {
                   errorDescription = _messageFromBody(error) ?? 'server_error';
                   break;
                 case 503:
-                  errorDescription = _messageFromBody(error) ?? 'service_unavailable';
+                  errorDescription =
+                      _messageFromBody(error) ?? 'service_unavailable';
                   break;
                 case 429:
                   errorDescription = 'too_many_requests';
                   break;
                 default:
-                  ErrorResponse errorResponse = ErrorResponse.fromJson(error.response!.data);
-                  if (errorResponse.errors != null && errorResponse.errors!.isNotEmpty) {
-                    errorDescription = errorResponse;
-                  } else {errorDescription = 'something_went_wrong';
+                  // The one branch that hands the whole ErrorResponse over rather
+                  // than a sentence, because a validation answer carries a message
+                  // per field and the screens read them by code. Guarded all the
+                  // same: a body that is not an object has no fields to read.
+                  if (error.response!.data is Map) {
+                    ErrorResponse errorResponse =
+                        ErrorResponse.fromJson(error.response!.data);
+                    errorDescription = errorResponse.errors != null &&
+                            errorResponse.errors!.isNotEmpty
+                        ? errorResponse
+                        : 'something_went_wrong';
+                  } else {
+                    errorDescription =
+                        _textOfANonObjectBody(error.response!.data) ??
+                            'something_went_wrong';
                   }
               }
               break;
@@ -123,7 +188,9 @@ class ApiErrorHandler {
               errorDescription = 'no_internet_connection';
               break;
             case DioExceptionType.unknown:
-              errorDescription = _isOfflineError(error) ? 'no_internet_connection' : 'something_went_wrong';
+              errorDescription = _isOfflineError(error)
+                  ? 'no_internet_connection'
+                  : 'something_went_wrong';
               break;
           }
         } else {

@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
+import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
@@ -41,15 +43,35 @@ class MarketMoney {
     return MarketMoney._(currencyCode: currencyCode, decimals: decimals);
   }
 
-  /// The money of the market [preferences] hold, or null when they hold no GCC
-  /// market.
+  /// The money of the market [preferences] hold, or null when they hold no
+  /// market this app can write money in.
+  ///
+  /// Two places are read, in this order, and the order is the point: the six
+  /// markets COMPILED into [MarketScope], and then the markets the SERVER last
+  /// listed ([StoredServerMarkets]). A seventh market the shop opens is listed
+  /// by the server, chosen and stored, and the build has no constant for it --
+  /// so without the second read the code is held and no amount in it can be
+  /// printed, which is the half of A1-429 that lives in this app. The compiled
+  /// six stay FIRST and stay the floor for a device that has never been online.
   static MarketMoney? fromPreferences(SharedPreferences preferences) {
     final Object? stored = preferences.get(AppConstants.storefrontCountry);
-    final MarketScope? scope =
-        MarketScope.fromCountryCode(stored is String ? stored : null);
+    final String? country = stored is String ? stored : null;
+    final MarketScope? scope = MarketScope.fromCountryCode(country);
 
-    return scope == null ? null : forScope(scope);
+    if (scope != null) {
+      return forScope(scope);
+    }
+
+    return forOfferedMarket(StoredServerMarkets(preferences).of(country));
   }
+
+  /// The money of a market the SERVER described, or null when it described
+  /// none. The currency and its scale are the server's own answer, so a market
+  /// this build never heard of is written in its own money rather than in the
+  /// platform's.
+  static MarketMoney? forOfferedMarket(OfferedMarket? market) => market == null
+      ? null
+      : MarketMoney._(currencyCode: market.currency, decimals: market.decimals);
 
   /// The money of the market the app has stored in the preferences registered
   /// with the service locator, or null when none are registered.
@@ -77,7 +99,8 @@ class MarketMoney {
   /// flag of the build, which is a compile-time constant: a test gives it the
   /// value the build has not.
   @visibleForTesting
-  static MarketMoney? fromStoredMarket({bool enabled = StorefrontConfig.enabled}) =>
+  static MarketMoney? fromStoredMarket(
+          {bool enabled = StorefrontConfig.enabled}) =>
       enabled ? fromRegisteredPreferences() : null;
 
   /// The formatters of a field that takes money. In a market they are the

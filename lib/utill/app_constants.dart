@@ -11,6 +11,12 @@ class AppConstants {
   static const String baseUrl = 'https://lavkoo.com';
 
   static const String loginUri = '/api/v3/seller/auth/login';
+
+  /// Giving the credential back at sign-out, so the session it opens ends on
+  /// the server and not only on this phone (K-12). Authenticated, and outside
+  /// the login throttle: a seller leaving must never be answered "too many
+  /// attempts" because somebody else was guessing passwords.
+  static const String logoutUri = '/api/v3/seller/auth/logout';
   static const String configUri = '/api/v1/config';
 
   static const String appHealthUri = '/api/v1/app-health';
@@ -249,9 +255,14 @@ class AppConstants {
   static const String sellerVerificationSubmitUri =
       '/api/v3/seller/seller-center/verification/submit';
   static const String sellerPayoutsUri = '/api/v3/seller/seller-center/payouts';
+
   /// Who is signed in: the principal, what it may do, and the markets it carries (K-09).
   static const String sellerPrincipalUri =
       '/api/v3/seller/seller-center/security/me';
+
+  /// The markets THIS SELLER may put a product in, each with its currency and the decimals that currency is written with (B-09,
+  /// A1-429). Needs the seller's token, because the answer is narrowed by the grant on their own account.
+  static const String sellerMarketsUri = '/api/v3/seller/seller-center/markets';
 
   /// The markets the shop serves, and which of them it serves whoever has chosen none (A1-03). The same answer the customer app reads:
   /// it needs no token, which is why a seller who has not signed in yet can still be shown the market the platform defaults to.
@@ -412,6 +423,10 @@ class AppConstants {
 
   /// The market the server last said the platform serves whoever has chosen none. A seller who has chosen a market is not moved by it.
   static const String storefrontDefaultCountry = 'storefront_default_country';
+
+  /// The markets the server last listed, with the currency and the decimals of each: the answer of
+  /// `GET api/v3/seller/seller-center/markets`, kept so that money can be written in a market this BUILD has no constant for.
+  static const String storefrontServerMarkets = 'storefront_server_markets';
   static const String storefrontHeader = 'X-Storefront';
   static const String showCookies = 'cookies';
   static const String bluetoothMacAddress = 'bluetooth_mac_address';

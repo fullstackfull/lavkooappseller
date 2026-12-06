@@ -19,7 +19,8 @@ Future<void> showAmbiguousCodeSheet({
     isScrollControlled: true,
     backgroundColor: Theme.of(context).cardColor,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
+      borderRadius:
+          BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
     ),
     builder: (_) => AmbiguousCodeSheetWidget(
       candidates: candidates,
@@ -56,7 +57,8 @@ class AmbiguousCodeSheetWidget extends StatelessWidget {
 
     return SafeArea(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+        constraints:
+            BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
         child: Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           child: Column(
@@ -71,7 +73,8 @@ class AmbiguousCodeSheetWidget extends StatelessWidget {
                       Semantics(
                         header: true,
                         child: Text(
-                          getTranslated('scan_shared_code_title', context) ?? '',
+                          getTranslated('scan_shared_code_title', context) ??
+                              '',
                           style: robotoMedium.copyWith(
                             fontSize: Dimensions.fontSizeLarge,
                             color: theme.textTheme.bodyLarge?.color,
@@ -81,14 +84,17 @@ class AmbiguousCodeSheetWidget extends StatelessWidget {
                       const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                       Text(
                         explanation ?? '',
-                        style: robotoRegular.copyWith(color: theme.textTheme.headlineLarge?.color),
+                        style: robotoRegular.copyWith(
+                            color: theme.textTheme.headlineLarge?.color),
                       ),
                       const SizedBox(height: Dimensions.paddingSizeDefault),
                       for (final ScanCandidateModel candidate in candidates)
                         _CandidateRowWidget(
                           candidate: candidate,
-                          onTap: canChooseCountry && candidate.marketCode != null
-                              ? () => _chooseCountry(context, candidate.marketCode!)
+                          onTap: canChooseCountry &&
+                                  candidate.marketCode != null
+                              ? () =>
+                                  _chooseCountry(context, candidate.marketCode!)
                               : null,
                         ),
                     ],
@@ -98,9 +104,12 @@ class AmbiguousCodeSheetWidget extends StatelessWidget {
               if (!canChooseCountry) ...[
                 const SizedBox(height: Dimensions.paddingSizeSmall),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48)),
                   onPressed: () => _openProductList(context),
-                  child: Text(getTranslated('scan_open_product_list', context) ?? '', textAlign: TextAlign.center),
+                  child: Text(
+                      getTranslated('scan_open_product_list', context) ?? '',
+                      textAlign: TextAlign.center),
                 ),
               ],
             ],
@@ -132,7 +141,8 @@ class _CandidateRowWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final BorderRadius borderRadius = BorderRadius.circular(Dimensions.radiusDefault);
+    final BorderRadius borderRadius =
+        BorderRadius.circular(Dimensions.radiusDefault);
     final String? countryName = _countryName(context, candidate);
     final bool isChoice = onTap != null;
 
@@ -141,10 +151,14 @@ class _CandidateRowWidget extends StatelessWidget {
       child: Semantics(
         button: isChoice,
         child: Material(
-          color: isChoice ? theme.cardColor : theme.hintColor.withValues(alpha: 0.08),
+          color: isChoice
+              ? theme.cardColor
+              : theme.hintColor.withValues(alpha: 0.08),
           shape: RoundedRectangleBorder(
             borderRadius: borderRadius,
-            side: isChoice ? BorderSide(color: theme.hintColor.withValues(alpha: 0.3)) : BorderSide.none,
+            side: isChoice
+                ? BorderSide(color: theme.hintColor.withValues(alpha: 0.3))
+                : BorderSide.none,
           ),
           child: InkWell(
             borderRadius: borderRadius,
@@ -163,7 +177,8 @@ class _CandidateRowWidget extends StatelessWidget {
                             _productName(candidate),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: robotoRegular.copyWith(color: theme.textTheme.bodyLarge?.color),
+                            style: robotoRegular.copyWith(
+                                color: theme.textTheme.bodyLarge?.color),
                           ),
                           if (countryName != null)
                             Text(
@@ -200,12 +215,16 @@ class _CandidateRowWidget extends StatelessWidget {
   String? _countryName(BuildContext context, ScanCandidateModel candidate) {
     return switch (MarketScope.fromCountryCode(candidate.country)) {
       MarketScope.saudiArabia => getTranslated('scan_country_sa', context),
-      MarketScope.unitedArabEmirates => getTranslated('scan_country_ae', context),
+      MarketScope.unitedArabEmirates =>
+        getTranslated('scan_country_ae', context),
       MarketScope.kuwait => getTranslated('scan_country_kw', context),
       MarketScope.qatar => getTranslated('scan_country_qa', context),
       MarketScope.bahrain => getTranslated('scan_country_bh', context),
       MarketScope.oman => getTranslated('scan_country_om', context),
-      MarketScope.allMarkets || null => candidate.country,
+      // All Markets, nothing matched, and -- since `MarketScope` became a value object that can carry a market the server lists --
+      // any market this build has no `scan_country_*` string for: the country code itself, which is what the row showed before any
+      // of these strings existed.
+      _ => candidate.country,
     };
   }
 }

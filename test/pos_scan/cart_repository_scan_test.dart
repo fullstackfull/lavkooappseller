@@ -81,6 +81,9 @@ Future<Object?> _outcomeOf(Future<Object?> Function() run) async {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // Every case here takes the flag from the build rather than naming it, because the subject IS the build's own default: the
+  // request today's shipped app sends. A build made with GCC_STOREFRONTS_ENABLED=true has nothing for them to say -- the country
+  // belongs on the request there -- so the group is the dark run's, and the group below is the lit run's.
   group('the request while storefronts are off (today\'s build)', () {
     test('the storefront flag is off by default, and so is the repository that follows it', () async {
       expect(StorefrontConfig.enabled, isFalse);
@@ -130,7 +133,7 @@ void main() {
 
       expect(adapter.requests.single.uri.toString(), '$_scanUrl?code=null');
     });
-  });
+  }, skip: StorefrontConfig.enabled);
 
   group('the request while storefronts are on', () {
     test('names the market the seller works in', () async {
@@ -226,7 +229,11 @@ void main() {
       final ScriptedAdapter notChosen = ScriptedAdapter.always(_oneProduct);
 
       await CartService(cartRepositoryInterface: await _repository(chosen)).getProductFromScan('ABC123', country: 'BH');
-      await CartService(cartRepositoryInterface: await _repository(notChosen)).getProductFromScan('ABC123');
+      // The claim is that the SERVICE adds no country of its own when the seller chose none. In a lit build the storefront layer
+      // adds the market the seller works in, which is that layer's business and is covered above, so the flag is named here
+      // instead of being taken from the build: this case then says the same thing in either build.
+      await CartService(cartRepositoryInterface: await _repository(notChosen, storefrontsEnabled: false))
+          .getProductFromScan('ABC123');
 
       expect(chosen.requests.single.uri.toString(), '$_scanUrl?code=ABC123&country=BH');
       expect(notChosen.requests.single.uri.toString(), '$_scanUrl?code=ABC123');

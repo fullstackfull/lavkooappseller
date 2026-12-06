@@ -1,6 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/services/splash_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/storefront_pause.dart';
@@ -125,4 +132,129 @@ void main() {
       expect(find.byType(Text), findsNothing, reason: 'it is not the market the seller works in, so there is nothing to say');
     });
   });
+
+  /// K-V4 again, and the half the cases above could not see: WHERE the notice is, and whether a pause can get to it.
+  ///
+  /// Everything above pumps the notice on its own with the answer handed in, which measures what it DRAWS. It says nothing about whether a
+  /// seller ever arrives at a screen that draws it, and until 2026-12-04 they did not: the only placement was `MaintenanceScreen`, and that
+  /// screen is pushed by `SplashController` and by the push handler on the PLATFORM-wide `maintenanceStatus`, which one paused market does
+  /// not set. The notice was correct and unreachable.
+  ///
+  /// Two things changed and both are read here. It now sits first in the home screen's own column, which is where a working seller is; and
+  /// because that screen STAYS MOUNTED while they work, the notice follows the config instead of reading it once, so a market paused while
+  /// the seller is looking at the screen appears without them navigating anywhere. That second half is the one the maintenance push needs:
+  /// the handler calls `initConfig()`, which re-asks the server and notifies, and nothing else in the app was listening for this.
+  group('a pause the seller can actually be reached by', () {
+    late SharedPreferences preferences;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      preferences = await SharedPreferences.getInstance();
+    });
+
+    tearDown(GetIt.instance.reset);
+
+    Map<String, dynamic> configNaming(Map<String, dynamic> pauses) => <String, dynamic>{'storefront_pause': pauses};
+
+    Future<_ServerAnswer> showNotice(WidgetTester tester, {SellerMarketController? market}) async {
+      final _ServerAnswer server = _ServerAnswer();
+
+      await tester.pumpWidget(await MarketHarness.app(
+        tester,
+        providers: <ChangeNotifierProvider<SplashController>>[
+          ChangeNotifierProvider<SplashController>.value(value: server),
+        ],
+        home: Scaffold(body: Center(child: PausedMarketNotice(marketController: market))),
+      ));
+      await tester.pumpAndSettle();
+
+      return server;
+    }
+
+    testWidgets('appears while the seller is looking at the screen, without them going anywhere', (WidgetTester tester) async {
+      final SellerMarketController market = controllerOn(preferences);
+      await market.choose(MarketScope.kuwait);
+
+      final _ServerAnswer server = await showNotice(tester, market: market);
+
+      expect(find.byType(Text), findsNothing, reason: 'the market is selling, so the screen is what it was');
+
+      server.serve(configNaming(<String, dynamic>{'KW': pauseOf('KW', message: 'Back on Sunday')}));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Kuwait'), findsOneWidget, reason: 'the push re-asked the server, and nobody had to navigate for this');
+      expect(find.text('Back on Sunday'), findsOneWidget);
+    });
+
+    testWidgets('and goes again when that market is selling again', (WidgetTester tester) async {
+      final SellerMarketController market = controllerOn(preferences);
+      await market.choose(MarketScope.kuwait);
+
+      final _ServerAnswer server = await showNotice(tester, market: market);
+      server.serve(configNaming(<String, dynamic>{'KW': pauseOf('KW')}));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Kuwait'), findsOneWidget);
+
+      server.serve(configNaming(<String, dynamic>{}));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Text), findsNothing, reason: 'the market is open again and the seller is told nothing');
+    });
+
+    testWidgets('says nothing on a build with storefronts off, whatever the server sends', (WidgetTester tester) async {
+      final _ServerAnswer server = await showNotice(tester);
+
+      server.serve(configNaming(<String, dynamic>{'KW': pauseOf('KW')}));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byType(Text),
+        findsNothing,
+        reason: 'the container registers no SellerMarketController while storefronts are off, so no market is the sellers and nothing is said',
+      );
+    });
+
+    /// The placement itself, and this one READS TEXT, which is its limit and is stated rather than waved away.
+    ///
+    /// No test in this repository pumps `HomePageScreen`: it reads ten controllers and fires the shop, catalogue, cart, wallet and
+    /// analytics requests from `initState`, and standing all of that up would measure the harness more than the screen. So this asserts
+    /// that the screen's source puts the notice in the column it builds, and nothing about how it renders -- the cases above do that. A
+    /// placement that was moved or deleted would fail here, which is the regression that would make every case above vacuous again.
+    test('the home screen is where the notice is placed, first in its column', () {
+      final String home = File('lib/features/home/screens/home_page_screen.dart').readAsStringSync();
+
+      expect(home, contains("import 'package:syriacosmeticsmanger/features/storefront/widgets/paused_market_notice.dart';"));
+
+      final RegExp firstInTheColumn = RegExp(
+        r'children: \[\s*(//[^\n]*\n\s*)*const Padding\(\s*padding: EdgeInsets\.symmetric\(horizontal: Dimensions\.paddingSizeSmall\),\s*child: PausedMarketNotice\(\),\s*\),',
+      );
+
+      expect(
+        firstInTheColumn.hasMatch(home),
+        isTrue,
+        reason: 'the notice must be the first child of the home screen column: a stopped market outranks everything else on that screen',
+      );
+    });
+  });
 }
+
+
+/// A [SplashController] whose config is whatever the test last served, notifying as the real one does when `initConfig()` answers.
+///
+/// `initConfig()` itself goes to the network, so the controller is driven at the seam the push actually moves: a new `ConfigModel` and a
+/// `notifyListeners()`. Everything else about the controller is the real class.
+class _ServerAnswer extends SplashController {
+  _ServerAnswer() : super(serviceInterface: _UnusedSplashService());
+
+  ConfigModel? _answer;
+
+  @override
+  ConfigModel? get configModel => _answer;
+
+  void serve(Map<String, dynamic> json) {
+    _answer = ConfigModel()..storefrontPause = StorefrontPause.mapFromJson(json['storefront_pause']);
+    notifyListeners();
+  }
+}
+
+class _UnusedSplashService extends Fake implements SplashServiceInterface {}

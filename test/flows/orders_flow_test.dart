@@ -40,7 +40,8 @@ const String _arUpdated = 'تم التحديث بنجاح';
 /// The order list, the order screen and the change of an order's status, as the seller app runs them: the real
 /// controllers, services and repositories over the app's own Dio client, with a scripted server instead of the network.
 class _OrdersFlow {
-  _OrdersFlow._(this.adapter, this.orders, this.details, this.auth, this.routes);
+  _OrdersFlow._(
+      this.adapter, this.orders, this.details, this.auth, this.routes);
 
   final ScriptedAdapter adapter;
   final OrderController orders;
@@ -52,26 +53,37 @@ class _OrdersFlow {
   /// language the API is asked in, which is how the app itself keeps them together.
   static Future<_OrdersFlow> pump(WidgetTester tester, ScriptedAdapter adapter,
       {Locale locale = FlowHarness.english}) async {
-    final DioClient client = await FlowHarness.client(adapter, language: locale.languageCode);
+    final DioClient client =
+        await FlowHarness.client(adapter, language: locale.languageCode);
     final OrderController orders = OrderController(
-      orderServiceInterface: OrderService(orderRepoInterface: OrderRepository(dioClient: client)),
+      orderServiceInterface:
+          OrderService(orderRepoInterface: OrderRepository(dioClient: client)),
     );
     final OrderDetailsController details = OrderDetailsController(
-      orderDetailsServiceInterface:
-          OrderDetailsService(orderDetailsRepositoryInterface: OrderDetailsRepository(dioClient: client)),
+      orderDetailsServiceInterface: OrderDetailsService(
+          orderDetailsRepositoryInterface:
+              OrderDetailsRepository(dioClient: client)),
     );
 
     final RecordingAuthController auth = RecordingAuthController();
     final RouteLog routes = RouteLog();
 
-    await FlowHarness.pump(tester, locale: locale, observers: <NavigatorObserver>[routes], providers: [
-      ChangeNotifierProvider<OrderController>.value(value: orders),
-      ChangeNotifierProvider<OrderDetailsController>.value(value: details),
-      ChangeNotifierProvider<AuthController>.value(value: auth),
-      ChangeNotifierProvider<CustomerController>(
-          create: (_) => CustomerController(cartServiceInterface: UnusedCartService())),
-      ChangeNotifierProvider<CartController>(create: (_) => CartController(cartServiceInterface: UnusedCartService())),
-    ]);
+    await FlowHarness.pump(tester,
+        locale: locale,
+        observers: <NavigatorObserver>[
+          routes
+        ],
+        providers: [
+          ChangeNotifierProvider<OrderController>.value(value: orders),
+          ChangeNotifierProvider<OrderDetailsController>.value(value: details),
+          ChangeNotifierProvider<AuthController>.value(value: auth),
+          ChangeNotifierProvider<CustomerController>(
+              create: (_) => CustomerController(
+                  cartServiceInterface: UnusedCartService())),
+          ChangeNotifierProvider<CartController>(
+              create: (_) =>
+                  CartController(cartServiceInterface: UnusedCartService())),
+        ]);
 
     addTearDown(orders.dispose);
     addTearDown(details.dispose);
@@ -95,16 +107,20 @@ class _OrdersFlow {
   }) =>
       FlowHarness.call(
         tester,
-        () => orders.getOrderList(Get.context, offset, status, filter, reload: reload),
+        () => orders.getOrderList(Get.context, offset, status, filter,
+            reload: reload),
       );
 
-  Future<void> loadDetails(WidgetTester tester) => FlowHarness.call(tester, () => details.getOrderDetails('1001'));
+  Future<void> loadDetails(WidgetTester tester) =>
+      FlowHarness.call(tester, () => details.getOrderDetails('1001'));
 
-  Future<void> changeStatus(WidgetTester tester, {String status = 'confirmed', String payment = 'unpaid'}) =>
+  Future<void> changeStatus(WidgetTester tester,
+          {String status = 'confirmed', String payment = 'unpaid'}) =>
       FlowHarness.call(
         tester,
         () => details.setUpOrder(
-            orderSetupModel: OrderSetupModel(orderId: 1001, orderStatus: status, paymentStatus: payment)),
+            orderSetupModel: OrderSetupModel(
+                orderId: 1001, orderStatus: status, paymentStatus: payment)),
       );
 }
 
@@ -115,11 +131,15 @@ ScriptedAdapter _serverThatRemembersTheStatus({String initial = 'pending'}) {
   return ScriptedAdapter.routes(<String, ScriptedServer>{
     'POST $_updatePath': (RecordedRequest request) {
       status = request.fields['order_status']! as String;
-      return ScriptedAnswer.json(<String, Object?>{'success': 1, 'message': 'Order updated successfully'});
+      return ScriptedAnswer.json(<String, Object?>{
+        'success': 1,
+        'message': 'Order updated successfully'
+      });
     },
-    'GET $_detailsPath': (_) => ScriptedAnswer.json(<Object?>[orderLineJson(orderStatus: status)]),
-    'POST $_listPath': (_) =>
-        ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson(orderStatus: status)])),
+    'GET $_detailsPath': (_) =>
+        ScriptedAnswer.json(<Object?>[orderLineJson(orderStatus: status)]),
+    'POST $_listPath': (_) => ScriptedAnswer.json(
+        orderPageJson(<Map<String, Object?>>[orderJson(orderStatus: status)])),
   });
 }
 
@@ -127,12 +147,14 @@ ScriptedAdapter _serverThatRemembersTheStatus({String initial = 'pending'}) {
 /// shows up as the wrong orders rather than as the same orders twice.
 ScriptedAdapter _serverThatHonoursTheStatusAsked() {
   return ScriptedAdapter.routes(<String, ScriptedServer>{
-    'POST $_updatePath': (_) => ScriptedAnswer.json(<String, Object?>{'success': 1, 'message': 'Order updated'}),
+    'POST $_updatePath': (_) => ScriptedAnswer.json(
+        <String, Object?>{'success': 1, 'message': 'Order updated'}),
     'GET $_detailsPath': (_) => ScriptedAnswer.json(<Object?>[orderLineJson()]),
     'POST $_listPath': (RecordedRequest request) {
       final String asked = request.fields['status']! as String;
-      final List<String> statuses =
-          asked == 'all' ? const <String>['confirmed', 'delivered', 'canceled'] : <String>[asked];
+      final List<String> statuses = asked == 'all'
+          ? const <String>['confirmed', 'delivered', 'canceled']
+          : <String>[asked];
       return ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[
         for (final String status in statuses) orderJson(orderStatus: status),
       ]));
@@ -143,26 +165,32 @@ ScriptedAdapter _serverThatHonoursTheStatusAsked() {
 void main() {
   group('the order list', () {
     group('the request', () {
-      testWidgets('is a POST of the page and the status to the list, signed in with the seller\'s session',
+      testWidgets(
+          'is a POST of the page and the status to the list, signed in with the seller\'s session',
           (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
-          ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson()]))),
+          ScriptedAdapter.always(ScriptedAnswer.json(
+              orderPageJson(<Map<String, Object?>>[orderJson()]))),
         );
 
         await flow.loadList(tester);
 
         expect(flow.adapter.only.method, 'POST');
         expect(flow.adapter.only.path, _listPath);
-        expect(flow.adapter.only.rawQuery, isEmpty, reason: 'the page travels in the body, not in the address');
-        expect(flow.adapter.only.fields, <String, Object?>{'limit': 10, 'offset': 1, 'status': 'all'});
+        expect(flow.adapter.only.rawQuery, isEmpty,
+            reason: 'the page travels in the body, not in the address');
+        expect(flow.adapter.only.fields,
+            <String, Object?>{'limit': 10, 'offset': 1, 'status': 'all'});
         FlowHarness.expectSignedIn(flow.adapter.only);
       });
 
-      testWidgets('names one status in the filter the API reads', (WidgetTester tester) async {
+      testWidgets('names one status in the filter the API reads',
+          (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
-          ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
+          ScriptedAdapter.always(
+              ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
         );
 
         await flow.loadList(tester, status: 'pending');
@@ -190,27 +218,33 @@ void main() {
       };
 
       for (final MapEntry<int, String> tab in statusOfTab.entries) {
-        testWidgets('is asked by tab ${tab.key} of the screen for the status "${tab.value}"',
+        testWidgets(
+            'is asked by tab ${tab.key} of the screen for the status "${tab.value}"',
             (WidgetTester tester) async {
           final _OrdersFlow flow = await _OrdersFlow.pump(
             tester,
-            ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
+            ScriptedAdapter.always(
+                ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
           );
 
-          await FlowHarness.call(tester, () async => flow.orders.setIndex(Get.context!, tab.key));
+          await FlowHarness.call(
+              tester, () async => flow.orders.setIndex(Get.context!, tab.key));
 
           final Map<String, Object?> body = flow.adapter.only.fields;
           expect(flow.adapter.only.path, _listPath);
           expect(body['status'], tab.value);
           expect(body['offset'], 1, reason: 'a tab starts at the first page');
-          expect(body['order_current_status'], tab.value == 'all' ? isNull : jsonEncode(<String>[tab.value]));
+          expect(body['order_current_status'],
+              tab.value == 'all' ? isNull : jsonEncode(<String>[tab.value]));
         });
       }
 
-      testWidgets('carries the seller\'s filter in the keys the API reads', (WidgetTester tester) async {
+      testWidgets('carries the seller\'s filter in the keys the API reads',
+          (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
-          ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
+          ScriptedAdapter.always(
+              ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
         );
 
         await flow.loadList(
@@ -244,13 +278,18 @@ void main() {
     });
 
     group('a success answer', () {
-      testWidgets('is the page the screen reads: its orders, its size and what each order says',
+      testWidgets(
+          'is the page the screen reads: its orders, its size and what each order says',
           (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
           ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(
             <Map<String, Object?>>[
-              orderJson(id: 1002, orderStatus: 'confirmed', paymentStatus: 'paid', orderAmount: 99.9),
+              orderJson(
+                  id: 1002,
+                  orderStatus: 'confirmed',
+                  paymentStatus: 'paid',
+                  orderAmount: 99.9),
               orderJson(),
             ],
             totalSize: 14,
@@ -258,49 +297,63 @@ void main() {
         );
 
         expect(flow.orders.orderModel, isNull,
-            reason: 'nothing is read before the answer, so the screen shows its placeholder');
+            reason:
+                'nothing is read before the answer, so the screen shows its placeholder');
 
         await flow.loadList(tester);
 
         expect(flow.orders.orderModel!.totalSize, 14);
         expect(flow.orders.orderModel!.offset, 1);
-        expect(flow.orders.orderModel!.orders!.map((order) => order.id), <int?>[1002, 1001]);
+        expect(flow.orders.orderModel!.orders!.map((order) => order.id),
+            <int?>[1002, 1001]);
         expect(flow.orders.orderModel!.orders!.first.orderStatus, 'confirmed');
         expect(flow.orders.orderModel!.orders!.first.paymentStatus, 'paid');
         expect(flow.orders.orderModel!.orders!.first.orderAmount, 99.9);
-        expect(flow.orders.orderModel!.orders!.last.customer!.name, 'Test Customer');
-        expect(flow.orders.paymentStatus, 'unpaid', reason: 'the payment status the screen reads is the last order\'s');
+        expect(flow.orders.orderModel!.orders!.last.customer!.name,
+            'Test Customer');
+        expect(flow.orders.paymentStatus, 'unpaid',
+            reason: 'the payment status the screen reads is the last order\'s');
         expect(FlowHarness.shown(tester), isEmpty);
       });
 
-      testWidgets('adds the next page to the first instead of replacing it', (WidgetTester tester) async {
+      testWidgets('adds the next page to the first instead of replacing it',
+          (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
           ScriptedAdapter.inOrder(<ScriptedAnswer>[
-            ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson(id: 1003)], totalSize: 3)),
-            ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson(id: 1002)], totalSize: 3, offset: 2)),
+            ScriptedAnswer.json(orderPageJson(
+                <Map<String, Object?>>[orderJson(id: 1003)],
+                totalSize: 3)),
+            ScriptedAnswer.json(orderPageJson(
+                <Map<String, Object?>>[orderJson(id: 1002)],
+                totalSize: 3, offset: 2)),
           ]),
         );
 
         await flow.loadList(tester);
         await flow.loadList(tester, offset: 2, reload: false);
 
-        expect(flow.adapter.requests.map((request) => request.fields['offset']), <Object?>[1, 2]);
-        expect(flow.orders.orderModel!.orders!.map((order) => order.id), <int?>[1003, 1002]);
+        expect(flow.adapter.requests.map((request) => request.fields['offset']),
+            <Object?>[1, 2]);
+        expect(flow.orders.orderModel!.orders!.map((order) => order.id),
+            <int?>[1003, 1002]);
         expect(flow.orders.orderModel!.offset, 2);
         expect(flow.orders.orderModel!.totalSize, 3);
       });
 
-      testWidgets('may be an empty page, which is an answer and not a failure', (WidgetTester tester) async {
+      testWidgets('may be an empty page, which is an answer and not a failure',
+          (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
-          ScriptedAdapter.always(ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
+          ScriptedAdapter.always(
+              ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
         );
 
         await flow.loadList(tester);
 
         expect(flow.orders.orderModel, isNotNull,
-            reason: 'the screen shows "no order found", not its loading placeholder');
+            reason:
+                'the screen shows "no order found", not its loading placeholder');
         expect(flow.orders.orderModel!.orders, isEmpty);
         expect(flow.orders.paymentStatus, isNull);
         expect(FlowHarness.shown(tester), isEmpty);
@@ -308,8 +361,11 @@ void main() {
     });
 
     group('a refusal', () {
-      testWidgets('is shown in the server\'s words and leaves the list without a page', (WidgetTester tester) async {
-        final _OrdersFlow flow = await _OrdersFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
+      testWidgets(
+          'is shown in the server\'s words and leaves the list without a page',
+          (WidgetTester tester) async {
+        final _OrdersFlow flow = await _OrdersFlow.pump(
+            tester, ScriptedAdapter.always(permissionRefusal()));
 
         await flow.loadList(tester);
 
@@ -318,12 +374,15 @@ void main() {
         expect(flow.adapter.requests, hasLength(1));
       });
 
-      testWidgets('does not take away the page already on screen when a later page is refused',
+      testWidgets(
+          'does not take away the page already on screen when a later page is refused',
           (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
           tester,
           ScriptedAdapter.inOrder(<ScriptedAnswer>[
-            ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson()], totalSize: 12)),
+            ScriptedAnswer.json(orderPageJson(
+                <Map<String, Object?>>[orderJson()],
+                totalSize: 12)),
             permissionRefusal(),
           ]),
         );
@@ -332,25 +391,35 @@ void main() {
         await flow.loadList(tester, offset: 2, reload: false);
 
         expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
-        expect(flow.orders.orderModel!.orders!.map((order) => order.id), <int?>[1001]);
+        expect(flow.orders.orderModel!.orders!.map((order) => order.id),
+            <int?>[1001]);
         expect(flow.orders.orderModel!.offset, 1);
       });
     });
 
     group('a transport failure', () {
-      for (final MapEntry<String, (ScriptedAnswer, String)> failure in <String, (ScriptedAnswer, String)>{
+      for (final MapEntry<String, (ScriptedAnswer, String)> failure
+          in <String, (ScriptedAnswer, String)>{
         'no signal': (ScriptedAnswer.offline(), _enNoInternet),
-        'a socket reset underneath the app': (ScriptedAnswer.socketReset(), _enNoInternet),
-        'a connection that never completes': (ScriptedAnswer.timeout(), _enTimeout),
+        'a socket reset underneath the app': (
+          ScriptedAnswer.socketReset(),
+          _enNoInternet
+        ),
+        'a connection that never completes': (
+          ScriptedAnswer.timeout(),
+          _enTimeout
+        ),
         'a server that crashed': (crashedServer, _enServerError),
       }.entries) {
-        testWidgets('(${failure.key}) is shown to the seller, throws nothing, and can be retried',
+        testWidgets(
+            '(${failure.key}) is shown to the seller, throws nothing, and can be retried',
             (WidgetTester tester) async {
           final _OrdersFlow flow = await _OrdersFlow.pump(
             tester,
             ScriptedAdapter.inOrder(<ScriptedAnswer>[
               failure.value.$1,
-              ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson()])),
+              ScriptedAnswer.json(
+                  orderPageJson(<Map<String, Object?>>[orderJson()])),
             ]),
           );
 
@@ -358,13 +427,15 @@ void main() {
 
           expect(FlowHarness.shown(tester), <String>[failure.value.$2]);
           expect(flow.orders.orderModel, isNull,
-              reason: 'there is no page to show, so the screen keeps its placeholder');
+              reason:
+                  'there is no page to show, so the screen keeps its placeholder');
 
           await FlowHarness.dismissToast(tester);
           await flow.loadList(tester);
 
           expect(flow.adapter.requests, hasLength(2));
-          expect(flow.adapter.requests.last.fields, flow.adapter.requests.first.fields,
+          expect(flow.adapter.requests.last.fields,
+              flow.adapter.requests.first.fields,
               reason: 'the retry asks for the same page');
           expect(flow.orders.orderModel!.orders!.single.id, 1001);
         });
@@ -376,56 +447,75 @@ void main() {
     // dashboard's twenty parallel reads from starting twenty sign-outs is the part worth holding down, so both halves
     // are asserted: that it happens, and that it happens once.
     group('a session the API no longer accepts', () {
-      testWidgets('signs the seller out once and opens the sign-in screen', (WidgetTester tester) async {
-        final _OrdersFlow flow = await _OrdersFlow.pump(tester, ScriptedAdapter.always(expiredSession));
+      testWidgets('signs the seller out once and opens the sign-in screen',
+          (WidgetTester tester) async {
+        final _OrdersFlow flow = await _OrdersFlow.pump(
+            tester, ScriptedAdapter.always(expiredSession));
         final int openedBefore = flow.routes.pushed.length;
 
         await flow.loadListWithoutDrawing(tester);
 
         expect(flow.auth.isUnAuthorize, isTrue);
-        expect(flow.auth.sessionsWiped, 1, reason: 'what the device holds is cleared, once');
-        expect(flow.routes.pushed.length, openedBefore + 1, reason: 'the sign-in screen was pushed');
-        expect((flow.routes.pushed.last as MaterialPageRoute<dynamic>).builder(Get.context!), isA<AuthScreen>());
-        expect(flow.orders.orderModel, isNull, reason: 'there is no list to show a seller who is being signed out');
+        expect(flow.auth.sessionsWiped, 1,
+            reason: 'what the device holds is cleared, once');
+        expect(flow.routes.pushed.length, openedBefore + 1,
+            reason: 'the sign-in screen was pushed');
+        expect(
+            (flow.routes.pushed.last as MaterialPageRoute<dynamic>)
+                .builder(Get.context!),
+            isA<AuthScreen>());
+        expect(flow.orders.orderModel, isNull,
+            reason:
+                'there is no list to show a seller who is being signed out');
       });
 
-      testWidgets('that answers a second read in the same breath does not wipe the session twice',
+      testWidgets(
+          'that answers a second read in the same breath does not wipe the session twice',
           (WidgetTester tester) async {
-        final _OrdersFlow flow = await _OrdersFlow.pump(tester, ScriptedAdapter.always(expiredSession));
+        final _OrdersFlow flow = await _OrdersFlow.pump(
+            tester, ScriptedAdapter.always(expiredSession));
         final int openedBefore = flow.routes.pushed.length;
 
         await flow.loadListWithoutDrawing(tester);
         await flow.loadListWithoutDrawing(tester);
 
-        expect(flow.adapter.requests, hasLength(2), reason: 'both reads were refused');
+        expect(flow.adapter.requests, hasLength(2),
+            reason: 'both reads were refused');
         expect(flow.auth.sessionsWiped, 1,
-            reason: 'the latch holds: a session the seller may already have signed back into is not wiped again');
-        expect(flow.routes.pushed.length, openedBefore + 1, reason: 'one sign-in screen, not two');
+            reason:
+                'the latch holds: a session the seller may already have signed back into is not wiped again');
+        expect(flow.routes.pushed.length, openedBefore + 1,
+            reason: 'one sign-in screen, not two');
       });
     });
 
-    // The answer no part of the error handler names: a proxy in front of the API sends a page rather than the API's
-    // own JSON, on a status the handler has no case for. The default branch hands that page to ErrorResponse.fromJson,
-    // which indexes a String, and the TypeError that follows is not a FormatException, so the `on FormatException`
-    // catch above it does not hold it. It is thrown from inside the repository's own catch block, so it escapes the
-    // repository, the controller never reaches the lines below the call, and the seller is shown nothing at all.
-    testWidgets('that a proxy answers with a page on a status the error handler does not name throws, '
-        'which is a defect', (WidgetTester tester) async {
-      final _OrdersFlow flow = await _OrdersFlow.pump(tester, ScriptedAdapter.always(crashedProxy));
+    // The answer no part of the error handler named: a proxy in front of the API sends a page rather than the API's
+    // own JSON, on a status the handler has no case for. The default branch handed that page to ErrorResponse.fromJson,
+    // which indexes a String, and the TypeError that followed is not a FormatException, so the `on FormatException`
+    // catch above it did not hold it. It was thrown from inside the repository's own catch block, so it escaped the
+    // repository, the controller never reached the lines below the call, and the seller was shown nothing at all.
+    // FIXED (K-V1): every branch reads a body of unknown shape through one place, and a page is never a message.
+    testWidgets(
+        'that a proxy answers with a page on a status the error handler does not name is a shown failure',
+        (WidgetTester tester) async {
+      final _OrdersFlow flow =
+          await _OrdersFlow.pump(tester, ScriptedAdapter.always(crashedProxy));
 
-      final Object? thrown =
-          await FlowHarness.callThatThrows(tester, () => flow.orders.getOrderList(Get.context, 1, 'all', null));
+      final Object? thrown = await FlowHarness.callThatThrows(
+          tester, () => flow.orders.getOrderList(Get.context, 1, 'all', null));
 
-      expect(thrown, isA<TypeError>(),
-          reason: 'what happens today: api_error_handler.dart reads an index off the page\'s text. '
-              'It should be null, with "$_enServerError" or another message shown');
-      expect(FlowHarness.shown(tester), isEmpty, reason: 'what the seller reads today. It should not be empty');
+      expect(thrown, isNull, reason: 'the read is refused, not crashed');
+      expect(FlowHarness.shown(tester), isNotEmpty,
+          reason: 'and the seller is told');
+      expect(FlowHarness.shown(tester).join(' '), isNot(contains('<')),
+          reason: 'but never shown the proxy\'s page');
       expect(flow.orders.orderModel, isNull);
     });
   });
 
   group('the order screen', () {
-    testWidgets('asks for the order by its id, with a GET and no body', (WidgetTester tester) async {
+    testWidgets('asks for the order by its id, with a GET and no body',
+        (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.always(ScriptedAnswer.json(<Object?>[orderLineJson()])),
@@ -440,11 +530,13 @@ void main() {
       FlowHarness.expectSignedIn(flow.adapter.only);
     });
 
-    testWidgets('reads the lines of the order, with the order on each, and offers the statuses its shipping allows',
+    testWidgets(
+        'reads the lines of the order, with the order on each, and offers the statuses its shipping allows',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
-        ScriptedAdapter.always(ScriptedAnswer.json(<Object?>[orderLineJson(), orderLineJson()])),
+        ScriptedAdapter.always(
+            ScriptedAnswer.json(<Object?>[orderLineJson(), orderLineJson()])),
       );
 
       expect(flow.details.orderDetails, isNull);
@@ -454,16 +546,21 @@ void main() {
       expect(flow.details.orderDetails, hasLength(2));
       expect(flow.details.orderDetails!.first.order!.id, 1001);
       expect(flow.details.orderDetails!.first.order!.orderStatus, 'pending');
-      expect(flow.details.orderDetails!.first.productDetails!.name, 'Rose Serum');
+      expect(
+          flow.details.orderDetails!.first.productDetails!.name, 'Rose Serum');
       expect(flow.details.orderDetails!.first.qty, 2);
-      expect(flow.details.orderStatusList, <String>['pending', 'confirmed', 'processing']);
+      expect(flow.details.orderStatusList,
+          <String>['pending', 'confirmed', 'processing']);
     });
 
-    testWidgets('offers every status when the order is shipped by a third party', (WidgetTester tester) async {
+    testWidgets(
+        'offers every status when the order is shipped by a third party',
+        (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
-        ScriptedAdapter.always(
-            ScriptedAnswer.json(<Object?>[orderLineJson(shippingResponsibility: 'sellerwise_shipping')])),
+        ScriptedAdapter.always(ScriptedAnswer.json(<Object?>[
+          orderLineJson(shippingResponsibility: 'sellerwise_shipping')
+        ])),
       );
 
       await flow.loadDetails(tester);
@@ -480,11 +577,13 @@ void main() {
       ]);
     });
 
-    testWidgets('shows the server\'s words when the order is not the seller\'s, and keeps nothing on screen',
+    testWidgets(
+        'shows the server\'s words when the order is not the seller\'s, and keeps nothing on screen',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
-        ScriptedAdapter.always(errorsRefusal('order', 'Order not found.', status: 404)),
+        ScriptedAdapter.always(
+            errorsRefusal('order', 'Order not found.', status: 404)),
       );
 
       await flow.loadDetails(tester);
@@ -493,7 +592,9 @@ void main() {
       expect(flow.details.orderDetails, isNull);
     });
 
-    testWidgets('survives a transport failure, says so, and can be opened again', (WidgetTester tester) async {
+    testWidgets(
+        'survives a transport failure, says so, and can be opened again',
+        (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.inOrder(<ScriptedAnswer>[
@@ -510,17 +611,21 @@ void main() {
       await FlowHarness.dismissToast(tester);
       await flow.loadDetails(tester);
 
-      expect(flow.adapter.requests.map((request) => request.path), <String>[_detailsPath, _detailsPath]);
+      expect(flow.adapter.requests.map((request) => request.path),
+          <String>[_detailsPath, _detailsPath]);
       expect(flow.details.orderDetails!.single.order!.id, 1001);
     });
   });
 
   group('changing the status of an order', () {
-    testWidgets('is a POST of the order and what it should become, with every field the API reads',
+    testWidgets(
+        'is a POST of the order and what it should become, with every field the API reads',
         (WidgetTester tester) async {
-      final _OrdersFlow flow = await _OrdersFlow.pump(tester, _serverThatRemembersTheStatus());
+      final _OrdersFlow flow =
+          await _OrdersFlow.pump(tester, _serverThatRemembersTheStatus());
 
-      await flow.changeStatus(tester, status: 'out_for_delivery', payment: 'paid');
+      await flow.changeStatus(tester,
+          status: 'out_for_delivery', payment: 'paid');
 
       final RecordedRequest request = flow.adapter.requests.first;
       expect(request.method, 'POST');
@@ -540,9 +645,11 @@ void main() {
       FlowHarness.expectSignedIn(request);
     });
 
-    testWidgets('that was accepted is told to the seller, and the order and the list are read again',
+    testWidgets(
+        'that was accepted is told to the seller, and the order and the list are read again',
         (WidgetTester tester) async {
-      final _OrdersFlow flow = await _OrdersFlow.pump(tester, _serverThatRemembersTheStatus());
+      final _OrdersFlow flow =
+          await _OrdersFlow.pump(tester, _serverThatRemembersTheStatus());
 
       await flow.loadList(tester);
       await flow.loadDetails(tester);
@@ -552,16 +659,25 @@ void main() {
 
       expect(FlowHarness.shown(tester), <String>[_enUpdated]);
       expect(
-        flow.adapter.requests.map((request) => '${request.method} ${request.path}'),
+        flow.adapter.requests
+            .map((request) => '${request.method} ${request.path}'),
         <String>['POST $_updatePath', 'GET $_detailsPath', 'POST $_listPath'],
-        reason: 'the screens must show what the server now says, not what they showed before',
+        reason:
+            'the screens must show what the server now says, not what they showed before',
       );
       // DEFECT K-16.4-D9, written down as the app behaves today rather than as it should. setUpOrder asks the list for
       // the status 'all', whatever tab the seller came from, and getOrderList replaces the page wholesale on offset 1.
       // The test below shows what that does to a seller who came from a tab.
-      expect(flow.adapter.requests.last.fields,
-          <String, Object?>{'limit': 10, 'offset': 1, 'status': 'all', 'date_type': 'all_time'},
-          reason: 'what the re-read asks for today. It should carry the status the seller\'s tab is showing');
+      expect(
+          flow.adapter.requests.last.fields,
+          <String, Object?>{
+            'limit': 10,
+            'offset': 1,
+            'status': 'all',
+            'date_type': 'all_time'
+          },
+          reason:
+              'what the re-read asks for today. It should carry the status the seller\'s tab is showing');
       expect(flow.details.orderDetails!.single.order!.orderStatus, 'confirmed');
       expect(flow.orders.orderModel!.orders!.single.orderStatus, 'confirmed');
       expect(flow.details.isLoading, isFalse);
@@ -569,48 +685,62 @@ void main() {
 
     // DEFECT K-16.4-D9 as the seller meets it. The tab stays on Pending and orderType stays 'pending', so the next
     // page of lazy pagination is page 2 of the pending query appended to a list of every status.
-    testWidgets('that was accepted replaces the seller\'s tab with the list of every status, which is a defect',
+    testWidgets(
+        'that was accepted replaces the seller\'s tab with the list of every status, which is a defect',
         (WidgetTester tester) async {
-      final _OrdersFlow flow = await _OrdersFlow.pump(tester, _serverThatHonoursTheStatusAsked());
+      final _OrdersFlow flow =
+          await _OrdersFlow.pump(tester, _serverThatHonoursTheStatusAsked());
 
-      await FlowHarness.call(tester, () async => flow.orders.setIndex(Get.context!, 1));
+      await FlowHarness.call(
+          tester, () async => flow.orders.setIndex(Get.context!, 1));
       await flow.loadDetails(tester);
 
       expect(flow.orders.orderType, 'pending');
-      expect(flow.orders.orderModel!.orders!.map((order) => order.orderStatus), <String?>['pending']);
+      expect(flow.orders.orderModel!.orders!.map((order) => order.orderStatus),
+          <String?>['pending']);
 
       await flow.changeStatus(tester, status: 'confirmed');
 
-      expect(flow.orders.orderTypeIndex, 1, reason: 'the Pending tab is still the one highlighted');
-      expect(flow.orders.orderType, 'pending', reason: 'the next page will still be asked for as pending');
+      expect(flow.orders.orderTypeIndex, 1,
+          reason: 'the Pending tab is still the one highlighted');
+      expect(flow.orders.orderType, 'pending',
+          reason: 'the next page will still be asked for as pending');
       expect(flow.orders.orderModel!.orders!.map((order) => order.orderStatus),
           <String?>['confirmed', 'delivered', 'canceled'],
-          reason: 'what the seller is left looking at today. It should be ["pending"], the tab they are on');
+          reason:
+              'what the seller is left looking at today. It should be ["pending"], the tab they are on');
     });
 
     // DEFECT K-16.4-D10, the second shape of D1's refusal and the worse of the two. The backend answers 202 for the
     // rules it checks before touching the order (lavkoo OrderController, the deleted customer among them), and
     // setUpOrder tests for 200 alone. A 202 is a 2xx, so Dio builds a success and `error` is null; ApiChecker then has
     // no message to show and falls back to its own. D1 mislabels the server's reason; this destroys it.
-    testWidgets('that the server refuses in a 202 loses the reason the server gave, which is a defect',
+    testWidgets(
+        'that the server refuses in a 202 loses the reason the server gave, which is a defect',
         (WidgetTester tester) async {
-      const String deletedCustomerText = 'Customer account has been deleted you can\'t update status';
+      const String deletedCustomerText =
+          'Customer account has been deleted you can\'t update status';
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.always(
-          ScriptedAnswer.json(<String, Object?>{'success': 0, 'message': deletedCustomerText}, status: 202),
+          ScriptedAnswer.json(
+              <String, Object?>{'success': 0, 'message': deletedCustomerText},
+              status: 202),
         ),
       );
 
       await flow.changeStatus(tester, status: 'confirmed');
 
       expect(FlowHarness.shown(tester), <String>[_enSomethingWentWrong],
-          reason: 'what the seller reads today. It should be "$deletedCustomerText", the reason the server gave');
-      expect(flow.adapter.requests, hasLength(1), reason: 'nothing is read again, so nothing on screen moves');
+          reason:
+              'what the seller reads today. It should be "$deletedCustomerText", the reason the server gave');
+      expect(flow.adapter.requests, hasLength(1),
+          reason: 'nothing is read again, so nothing on screen moves');
       expect(flow.details.isLoading, isFalse);
     });
 
-    testWidgets('that the server refuses is shown in its words, changes nothing on screen, and reads nothing again',
+    testWidgets(
+        'that the server refuses is shown in its words, changes nothing on screen, and reads nothing again',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
@@ -626,11 +756,14 @@ void main() {
       await flow.loadDetails(tester);
       await flow.changeStatus(tester, status: 'confirmed', payment: 'unpaid');
 
-      expect(FlowHarness.shown(tester),
-          <String>['When payment status paid then you can not change payment status paid to unpaid.']);
-      expect(flow.adapter.requests, hasLength(2), reason: 'nothing is read again after a refusal');
+      expect(FlowHarness.shown(tester), <String>[
+        'When payment status paid then you can not change payment status paid to unpaid.'
+      ]);
+      expect(flow.adapter.requests, hasLength(2),
+          reason: 'nothing is read again after a refusal');
       expect(flow.details.orderDetails!.single.order!.paymentStatus, 'paid');
-      expect(flow.details.isLoading, isFalse, reason: 'the button the seller pressed is usable again');
+      expect(flow.details.isLoading, isFalse,
+          reason: 'the button the seller pressed is usable again');
     });
 
     // DEFECT K-16.4-D1, written down as the app behaves today rather than as it should. The API answers some refusals of a
@@ -639,40 +772,49 @@ void main() {
     // did not move. That is what this test asserts, so the defect is held in place instead of being hidden behind a skip:
     // whoever teaches the controller to read the answer's own verdict will see this fail, and the line below says what to
     // put in its place.
-    testWidgets('that the server refuses in a 200 with success 0 is told to the seller as an update, which is a defect',
+    testWidgets(
+        'that the server refuses in a 200 with success 0 is told to the seller as an update, which is a defect',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.routes(<String, ScriptedServer>{
-          'POST $_updatePath': (_) =>
-              ScriptedAnswer.json(<String, Object?>{'success': 0, 'message': 'Order is already delivered.'}),
-          'GET $_detailsPath': (_) => ScriptedAnswer.json(<Object?>[orderLineJson(orderStatus: 'delivered')]),
-          'POST $_listPath': (_) =>
-              ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson(orderStatus: 'delivered')])),
+          'POST $_updatePath': (_) => ScriptedAnswer.json(<String, Object?>{
+                'success': 0,
+                'message': 'Order is already delivered.'
+              }),
+          'GET $_detailsPath': (_) => ScriptedAnswer.json(
+              <Object?>[orderLineJson(orderStatus: 'delivered')]),
+          'POST $_listPath': (_) => ScriptedAnswer.json(orderPageJson(
+              <Map<String, Object?>>[orderJson(orderStatus: 'delivered')])),
         }),
       );
 
       await flow.changeStatus(tester, status: 'pending');
 
       expect(FlowHarness.shown(tester), <String>[_enUpdated],
-          reason: 'what the seller reads today. It should be ["Order is already delivered."], the answer\'s own message');
+          reason:
+              'what the seller reads today. It should be ["Order is already delivered."], the answer\'s own message');
 
       // What keeps the seller from acting on the wrong message: the handler reads the order and the list again, and both
       // come back with the status the server still holds, so neither screen pretends the order moved.
       expect(
-        flow.adapter.requests.map((request) => '${request.method} ${request.path}'),
+        flow.adapter.requests
+            .map((request) => '${request.method} ${request.path}'),
         <String>['POST $_updatePath', 'GET $_detailsPath', 'POST $_listPath'],
       );
       expect(flow.details.orderDetails!.single.order!.orderStatus, 'delivered',
-          reason: 'the order screen shows the status the server holds, not the one that was asked for');
+          reason:
+              'the order screen shows the status the server holds, not the one that was asked for');
       expect(flow.orders.orderModel!.orders!.single.orderStatus, 'delivered');
       expect(flow.details.isLoading, isFalse);
     });
 
-    testWidgets('that the server cannot find is shown in its words', (WidgetTester tester) async {
+    testWidgets('that the server cannot find is shown in its words',
+        (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
-        ScriptedAdapter.always(messageRefusal('Order not found.', status: 404, extra: <String, Object?>{'success': 0})),
+        ScriptedAdapter.always(messageRefusal('Order not found.',
+            status: 404, extra: <String, Object?>{'success': 0})),
       );
 
       await flow.changeStatus(tester);
@@ -681,28 +823,36 @@ void main() {
       expect(flow.details.isLoading, isFalse);
     });
 
-    testWidgets('survives a transport failure, leaves the button usable, and sends the same change again on retry',
+    testWidgets(
+        'survives a transport failure, leaves the button usable, and sends the same change again on retry',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.inOrder(<ScriptedAnswer>[
           ScriptedAnswer.timeout(),
-          ScriptedAnswer.json(<String, Object?>{'success': 1, 'message': 'Order updated successfully'}),
-          ScriptedAnswer.json(<Object?>[orderLineJson(orderStatus: 'confirmed')]),
-          ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson(orderStatus: 'confirmed')])),
+          ScriptedAnswer.json(<String, Object?>{
+            'success': 1,
+            'message': 'Order updated successfully'
+          }),
+          ScriptedAnswer.json(
+              <Object?>[orderLineJson(orderStatus: 'confirmed')]),
+          ScriptedAnswer.json(orderPageJson(
+              <Map<String, Object?>>[orderJson(orderStatus: 'confirmed')])),
         ]),
       );
 
       await flow.changeStatus(tester, status: 'confirmed');
 
       expect(FlowHarness.shown(tester), <String>[_enTimeout]);
-      expect(flow.adapter.requests, hasLength(1), reason: 'nothing is read again after a failure');
+      expect(flow.adapter.requests, hasLength(1),
+          reason: 'nothing is read again after a failure');
       expect(flow.details.isLoading, isFalse);
 
       await FlowHarness.dismissToast(tester);
       await flow.changeStatus(tester, status: 'confirmed');
 
-      expect(flow.adapter.requests.first.fields, flow.adapter.requests[1].fields,
+      expect(
+          flow.adapter.requests.first.fields, flow.adapter.requests[1].fields,
           reason: 'the retry is the same change');
       expect(FlowHarness.shown(tester), <String>[_enUpdated]);
       expect(flow.details.orderDetails!.single.order!.orderStatus, 'confirmed');
@@ -713,7 +863,8 @@ void main() {
   // of ar.json rather than out of the code, so a flow run only in English leaves the half that matters unproven. The
   // harness loads the real language files for whichever locale it is given, and the API is asked in the same language.
   group('the seller who reads the app in Arabic', () {
-    testWidgets('is told in Arabic that an order list could not be reached, and the API is asked in Arabic',
+    testWidgets(
+        'is told in Arabic that an order list could not be reached, and the API is asked in Arabic',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
@@ -727,9 +878,11 @@ void main() {
       FlowHarness.expectSignedIn(flow.adapter.only, language: 'ar');
     });
 
-    testWidgets('is told in Arabic that a status change was accepted', (WidgetTester tester) async {
-      final _OrdersFlow flow =
-          await _OrdersFlow.pump(tester, _serverThatRemembersTheStatus(), locale: FlowHarness.arabic);
+    testWidgets('is told in Arabic that a status change was accepted',
+        (WidgetTester tester) async {
+      final _OrdersFlow flow = await _OrdersFlow.pump(
+          tester, _serverThatRemembersTheStatus(),
+          locale: FlowHarness.arabic);
 
       await flow.changeStatus(tester, status: 'confirmed');
 
