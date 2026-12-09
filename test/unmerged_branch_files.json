@@ -1,0 +1,49 @@
+{
+    "why": "Every file added by a branch still ahead of main, so \"no work is lost\" can be measured for the branches no pull request covered.",
+    "files_are": "path => the indices into \"branches\" of the branches that added it, comma-joined so one path is one line. Every one of them has to be in the working tree, and not empty.",
+    "removed_deliberately_are": "path => the commit that removed it and what that commit said. These stay absent; a re-introduction is a change to make deliberately.",
+    "measured": "2026-12-09 00:05 UTC",
+    "tree": "lavkooappseller",
+    "measured_against": "142feb57870e7443f54e626d473e157055bd0fe1 (origin/main)",
+    "branches_ahead": 4,
+    "paths_added": 5,
+    "paths_added_and_absent_from_the_tree": [],
+    "branches": [
+        {
+            "branch": "origin/gcc/k-12-session-token-rules",
+            "head": "45300f778791472e1a7e7b6167764b9364c7541f",
+            "merge_base": "68a5d5966cb7b36cdc3346f28b9fed5d8205e868",
+            "commits_ahead": 3,
+            "files_added": 1
+        },
+        {
+            "branch": "origin/gcc/r19-seller-scan-refuses",
+            "head": "1d017c52685fc0c234bc411a70e9ef79040efeeb",
+            "merge_base": "142feb57870e7443f54e626d473e157055bd0fe1",
+            "commits_ahead": 3,
+            "files_added": 4
+        },
+        {
+            "branch": "origin/gcc/r15-seller-token-source-rules",
+            "head": "f53cf51ee3b8bea008ba0436b8c40acb4cfa1c28",
+            "merge_base": "6c976267bd611877af05a83bb274d05032ec6554",
+            "commits_ahead": 2,
+            "files_added": 1
+        },
+        {
+            "branch": "origin/claude/adoring-davinci-xtmecg",
+            "head": "ec2ecc120f5a9eac75ac6d02b6ef4e9bbf58aaa0",
+            "merge_base": "fdd557e775f04ed7110348dd8b9e8428a19862c1",
+            "commits_ahead": 1,
+            "files_added": 0
+        }
+    ],
+    "files": {
+        ".github/scripts/leak-guard-selftest.php": "1",
+        "test/claude_md_points_to_the_charter_first_test.dart": "1",
+        "test/closed_pull_request_files.json": "1",
+        "test/no_work_of_a_closed_pull_request_has_left_the_tree_test.dart": "1",
+        "test/seller_session_token_source_rules_test.dart": "0,2"
+    },
+    "removed_deliberately": []
+}
