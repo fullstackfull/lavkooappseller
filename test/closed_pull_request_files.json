@@ -1,0 +1,291 @@
+{
+    "why": "Every file a closed, unmerged pull request of fullstackfull/lavkooappseller added. The owner's standing requirement is that no work is lost; this is the list that makes it checkable. Written by docs/gcc/tools/collect_closed_pull_request_files.php, which needs the gh CLI and network and so is run by hand; never edited by hand.",
+    "files_are": "path => the pull requests that added it. The guard requires each to be in the tree and not empty.",
+    "absent_are": "A recorded path deliberately removed since, with the reason. The guard requires each to STAY absent.",
+    "measured": "2026-12-08",
+    "repository": "fullstackfull/lavkooappseller",
+    "measured_against": "ca20c178324c7e3ddd6e053de92e37674c4facc0",
+    "closed_unmerged_pull_requests": 11,
+    "pull_requests_that_added_a_file": 8,
+    "absent": {},
+    "files": {
+        "lib/data/datasource/remote/dio/storefront_interceptor.dart": [
+            13,
+            15
+        ],
+        "lib/features/home/widgets/home_app_bar_widget.dart": [
+            13,
+            15
+        ],
+        "lib/features/platform_admin/domain/models/platform_admin_capability_models.dart": [
+            6
+        ],
+        "lib/features/platform_admin/domain/models/platform_admin_mfa_models.dart": [
+            6
+        ],
+        "lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart": [
+            6
+        ],
+        "lib/features/platform_admin/widgets/platform_admin_sign_out.dart": [
+            6
+        ],
+        "lib/features/platform_admin/widgets/platform_second_factor_formatters.dart": [
+            6
+        ],
+        "lib/features/pos/domain/models/product_scan_refusal_model.dart": [
+            5
+        ],
+        "lib/features/pos/widgets/ambiguous_code_sheet_widget.dart": [
+            5
+        ],
+        "lib/features/pos/widgets/paid_amount_field_widget.dart": [
+            12
+        ],
+        "lib/features/storefront/controllers/seller_market_controller.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/domain/models/market_scope.dart": [
+            15
+        ],
+        "lib/features/storefront/domain/models/seller_market_grant.dart": [
+            19
+        ],
+        "lib/features/storefront/domain/seller_principal_source.dart": [
+            19
+        ],
+        "lib/features/storefront/market_money.dart": [
+            12
+        ],
+        "lib/features/storefront/market_scoped_state.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/seller_market_choice.dart": [
+            2,
+            15
+        ],
+        "lib/features/storefront/storefront_config.dart": [
+            15
+        ],
+        "lib/features/storefront/storefront_dependencies.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/widgets/market_label.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/widgets/market_labeled_action.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/widgets/market_names.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/widgets/market_picker_sheet.dart": [
+            13,
+            15
+        ],
+        "lib/features/storefront/widgets/market_selector_tile.dart": [
+            13,
+            15
+        ],
+        "test/dio_storefront_header_test.dart": [
+            15
+        ],
+        "test/market_money/bulk_price_value_field_test.dart": [
+            12
+        ],
+        "test/market_money/collect_cash_field_test.dart": [
+            12
+        ],
+        "test/market_money/finance_money_fields_test.dart": [
+            12
+        ],
+        "test/market_money/market_money_test.dart": [
+            12
+        ],
+        "test/market_money/money_source_rules_test.dart": [
+            12
+        ],
+        "test/market_money/paid_amount_field_test.dart": [
+            12
+        ],
+        "test/market_money/payout_amount_field_test.dart": [
+            12
+        ],
+        "test/market_money/pos_extra_discount_field_test.dart": [
+            12
+        ],
+        "test/market_money/price_converter_market_test.dart": [
+            12
+        ],
+        "test/market_money/support/money_store.dart": [
+            12
+        ],
+        "test/market_money/withdraw_amount_field_test.dart": [
+            12
+        ],
+        "test/market_scope_test.dart": [
+            15
+        ],
+        "test/market_selector/market_failed_reload_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_header_follows_pick_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_scoped_state_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_selector_widget_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_source_rules_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_title_area_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/market_translations_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/multipart_market_header_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/queued_sale_market_test.dart": [
+            15
+        ],
+        "test/market_selector/seller_market_choice_request_headers_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/seller_market_controller_test.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/seller_market_grant_test.dart": [
+            19
+        ],
+        "test/market_selector/support/fake_screens.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/support/harness.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/support/market_support.dart": [
+            13,
+            15
+        ],
+        "test/market_selector/support/recording_adapter.dart": [
+            13,
+            15
+        ],
+        "test/offline_outbox_owner_test.dart": [
+            14
+        ],
+        "test/platform_admin/fixtures/audit_logs_mfa_actions.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/error_capability_not_allowed.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/error_capability_not_allowed_markets.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/login_mfa_required.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/me_restricted_capabilities.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/me_with_capabilities.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/mfa_failed.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/mfa_success_recovery_code.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/mfa_success_recovery_code_none_left.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/mfa_success_totp.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/mfa_throttled.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/sessions_end_others.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/sessions_end_others_none.json": [
+            6
+        ],
+        "test/platform_admin/fixtures/sessions_with_mfa_method.json": [
+            6
+        ],
+        "test/platform_admin/platform_admin_capabilities_controller_test.dart": [
+            6
+        ],
+        "test/platform_admin/platform_admin_capabilities_screen_test.dart": [
+            6
+        ],
+        "test/platform_admin/platform_admin_second_factor_controller_test.dart": [
+            6
+        ],
+        "test/platform_admin/platform_admin_second_factor_models_test.dart": [
+            6
+        ],
+        "test/platform_admin/platform_admin_second_factor_screen_test.dart": [
+            6
+        ],
+        "test/platform_admin/platform_admin_second_factor_secrets_test.dart": [
+            6
+        ],
+        "test/pos_scan/ambiguous_code_sheet_test.dart": [
+            5
+        ],
+        "test/pos_scan/barcode_scan_controller_test.dart": [
+            5
+        ],
+        "test/pos_scan/cart_repository_scan_test.dart": [
+            5
+        ],
+        "test/pos_scan/pos_scan_source_rules_test.dart": [
+            5
+        ],
+        "test/pos_scan/pos_scan_translations_test.dart": [
+            5
+        ],
+        "test/pos_scan/product_scan_refusal_test.dart": [
+            5
+        ],
+        "test/pos_scan/support/harness.dart": [
+            5
+        ],
+        "test/pos_scan/support/scan_fixture.dart": [
+            5
+        ],
+        "test/pos_scan/support/scripted_adapter.dart": [
+            5
+        ],
+        "test/seller_market_choice_test.dart": [
+            2,
+            15
+        ]
+    }
+}
