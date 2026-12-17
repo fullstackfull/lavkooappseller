@@ -5,7 +5,20 @@ publish_to: 'none'
 # seller_app_version_control (Admin -> Business Settings -> App Settings),
 # or the splash force-update gate locks every seller out before the login
 # screen. See test/app_version_gate_test.dart and MIGRATION.md.
-version: 2.0.1+4
+#
+# The backend seeds that minimum as 14.1, with the gate ON and an EMPTY link,
+# in fullstackfull/lavkoo app/Traits/UpdateClass.php:304. So a fresh install of
+# the platform publishes 14.1 and every build below it is held at the update
+# screen with no link to tap. 2.0.1 did not clear it; this does, with room for
+# the operator to raise the floor a patch without locking the app out again.
+# 16.2.2 is the line the upstream template was on and the number this
+# repository's own diagnosis settled on (docs/seller-center-update-study.md,
+# the 2026-08-23 login-failure diagnosis, which recommended 16.2.2+7).
+#
+# The build number only ever goes up: the highest this repository has declared
+# is +4, and what App Store Connect and Play actually hold is UNREAD (the open
+# item axis-k:317 of the tracker). Confirm it there before any submission.
+version: 16.2.2+7
 
 environment:
   sdk: '>=3.2.0 <4.0.0'

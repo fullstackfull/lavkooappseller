@@ -47,9 +47,15 @@ class AppVersion {
   }
 
   /// True when the server's published minimum is newer than what is installed.
-  static bool isUpdateRequired(String? minimumVersion) {
+  ///
+  /// [installedVersion] defaults to what [load] read from the platform package,
+  /// which is what every caller in the app wants. It is a parameter so that a
+  /// test can ask the question of a STATED version: in a unit test [load] never
+  /// runs, so the installed version is the fallback '0.0.0' and a test that did
+  /// not say otherwise would be asking about a build nobody ships.
+  static bool isUpdateRequired(String? minimumVersion, {String? installedVersion}) {
     if (minimumVersion == null || minimumVersion.isEmpty) return false;
-    return compare(minimumVersion, _version) == 1;
+    return compare(minimumVersion, installedVersion ?? _version) == 1;
   }
 
   /// Whether the platform's force-update gate is on for this platform.
@@ -75,6 +81,14 @@ class AppVersion {
   /// — so a platform that had locked itself out had to guess its way out. The
   /// switch neutralises a wrong minimum without choosing a different one, and
   /// without a release of either app (Discovery E19-F06).
-  static bool refusesEntryUntilUpdated({required String? minimumVersion, required int? publishedStatus}) =>
-      isGateOn(publishedStatus) && isUpdateRequired(minimumVersion);
+  ///
+  /// [installedVersion] defaults to what [load] read, as [isUpdateRequired]
+  /// describes. Passing one changes nothing about the rule; it only says which
+  /// build the question is being asked about.
+  static bool refusesEntryUntilUpdated({
+    required String? minimumVersion,
+    required int? publishedStatus,
+    String? installedVersion,
+  }) =>
+      isGateOn(publishedStatus) && isUpdateRequired(minimumVersion, installedVersion: installedVersion);
 }

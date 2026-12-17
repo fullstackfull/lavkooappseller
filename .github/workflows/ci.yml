@@ -152,8 +152,10 @@ jobs:
         if: always()
         run: flutter test test/ci_step_order_test.dart
 
-      # Each feature's tests run by name before the full run: the whole run below is red on main for one known test (test/app_version_gate_test.dart), and a step after a failed
-      # step does not run unless it says `if: always()`, so a named step is the only way the result of one feature can be read on its own.
+      # Each feature's tests run by name before the full run, because a step after a failed step does not run unless it says
+      # `if: always()`, so a named step is the only way the result of one feature can be read on its own. These comments used to say the
+      # whole run was red on main for test/app_version_gate_test.dart; that was true once and is not now. Run 48203974931 on main
+      # (f6c402b5) concluded SUCCESS, so the reason the named steps exist is the ordering above and not a standing red.
       - name: Test the market scope, the market choice, the sign-in header and the version helper (K-01, K-02, K-10, K-12, K-14)
         if: always()
         run: flutter test test/dio_storefront_header_test.dart test/market_scope_test.dart test/seller_market_choice_test.dart test/dio_auth_header_test.dart test/version_helper_test.dart test/seller_sign_out_ends_server_session_test.dart
@@ -279,7 +281,7 @@ jobs:
         if: always()
         run: flutter test test/pending_pos_order_test.dart
 
-      # The work in flight is read by name before the full run, and even when the full run is red (test/app_version_gate_test.dart is on main).
+      # The work in flight is read by name before the full run, and so is readable even if the full run goes red.
       - name: Test the POS rules (who a sale is for, what a 200 answer means, the key of a sale, what the camera reads, what becomes of a sale that could not be sent, what the cart keeps after a refusal, whose sale a queued sale is; K-05, K-06, K-18)
         if: always()
         run: flutter test test/pos_customer_id_test.dart test/pos_order_answer_test.dart test/pos_idempotency_key_test.dart test/product_barcode_formats_test.dart test/outbox_policy_test.dart test/offline_outbox_behaviour_test.dart test/pos_sale_outcome_test.dart test/offline_outbox_owner_test.dart
@@ -308,8 +310,8 @@ jobs:
         if: always()
         run: flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true test/second_login_on_one_device_test.dart
 
-      # The seller flows are read by name before the full run, and even when the full run is red (test/app_version_gate_test.dart is
-      # red on main by an owner decision): a step after a failed step does not run unless it says so, so a named step is the only
+      # The seller flows are read by name before the full run, and so are readable even if the full run goes red:
+      # a step after a failed step does not run unless it says so, so a named step is the only
       # way what one flow proves can be read on its own. `!cancelled()` rather than `always()`, which would go on running these
       # six after someone pressed cancel. Neither carries continue-on-error, so a flow that fails still fails the job.
       - name: Test the order list, the order screen and the change of an order's status, in the request and in the handling of the answer (K-16.4)
