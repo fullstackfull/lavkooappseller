@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -30,33 +31,34 @@ class PlatformOrderTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .15)),
+        border: Border.all(
+            color: Theme.of(context).hintColor.withValues(alpha: .15)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(
+        Wrap(
+          spacing: Dimensions.paddingSizeExtraSmall,
+          runSpacing: Dimensions.paddingSizeExtraSmall,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
               '${getTranslated('order_id', context)!} #${order.id}',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+              style:
+                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeOrder),
-            decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: .1), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-            child: Text(PlatformAdminTexts.orderStatus(context, order.status),
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: statusColor)),
-          ),
-        ]),
+            PlatformAdminTag(
+                label: PlatformAdminTexts.orderStatus(context, order.status),
+                color: statusColor),
+          ],
+        ),
         const SizedBox(height: 2),
         Text(
           [
             if (placedAt != null) PlatformAdminTexts.moment(placedAt),
             '${getTranslated('platform_admin_order_lines', context)!}: ${order.lines}',
           ].join(' · '),
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor),
         ),
       ]),
     );
@@ -68,7 +70,10 @@ class PlatformOrderTile extends StatelessWidget {
   /// shown without a claim about it.
   Color _statusColor(BuildContext context, String status) => switch (status) {
         'delivered' => Colors.green.shade700,
-        'canceled' || 'failed' || 'returned' => Theme.of(context).colorScheme.error,
+        'canceled' ||
+        'failed' ||
+        'returned' =>
+          Theme.of(context).colorScheme.error,
         _ => Theme.of(context).hintColor,
       };
 }

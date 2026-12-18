@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -33,26 +34,25 @@ class PlatformReturnTile extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .15)),
+        border: Border.all(
+            color: Theme.of(context).hintColor.withValues(alpha: .15)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(
+        Wrap(
+          spacing: Dimensions.paddingSizeExtraSmall,
+          runSpacing: Dimensions.paddingSizeExtraSmall,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
               '${getTranslated('platform_admin_return', context)!} #${request.id}',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+              style:
+                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
-          ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeOrder),
-            decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: .1), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-            child: Text(PlatformAdminTexts.returnStatus(context, request.status),
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: statusColor)),
-          ),
-        ]),
+            PlatformAdminTag(
+                label: PlatformAdminTexts.returnStatus(context, request.status),
+                color: statusColor),
+          ],
+        ),
         const SizedBox(height: 2),
         // The order and the product are what an operator follows a return back
         // through, and each is left out when the row it pointed at is gone: a
@@ -61,10 +61,14 @@ class PlatformReturnTile extends StatelessWidget {
         Text(
           [
             if (requestedAt != null) PlatformAdminTexts.moment(requestedAt),
-            if (orderId != null) '${getTranslated('order_id', context)!} #$orderId',
-            if (productId != null) '${getTranslated('platform_admin_return_product', context)!} #$productId',
+            if (orderId != null)
+              '${getTranslated('order_id', context)!} #$orderId',
+            if (productId != null)
+              '${getTranslated('platform_admin_return_product', context)!} #$productId',
           ].join(' · '),
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: Theme.of(context).hintColor),
         ),
       ]),
     );
