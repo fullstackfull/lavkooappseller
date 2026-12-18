@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 
@@ -84,6 +85,10 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       (String market, int page, int? windowDays) async =>
           PlatformAdminResult<PlatformOrderPage>.success(ordersOf(market, page));
 
+  Future<PlatformAdminResult<PlatformReturnPage>> Function(String market, int page, int? windowDays) onReturns =
+      (String market, int page, int? windowDays) async =>
+          PlatformAdminResult<PlatformReturnPage>.success(returnsOf(market, page));
+
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
           fixtureRows('sessions_owner').map(PlatformSessionModel.fromJson).toList());
@@ -141,6 +146,21 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       fixtureName = 'orders_owner_sa_page_1_of_2';
     }
     return PlatformOrderPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
+  }
+
+  /// The returns of the real answers that fit what was asked, as the orders do:
+  /// Saudi answers with two pages, of two returns and of one, and a market with
+  /// nothing in the window answers with none.
+  static PlatformReturnPage returnsOf(String market, int page) {
+    final String fixtureName;
+    if (market == 'KW') {
+      fixtureName = 'returns_owner_kw_none';
+    } else if (page == 2) {
+      fixtureName = 'returns_owner_sa_page_2_of_2';
+    } else {
+      fixtureName = 'returns_owner_sa_page_1_of_2';
+    }
+    return PlatformReturnPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
   static PlatformAuditPage auditOf(int page) {
@@ -219,6 +239,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformOrderPage>> orders({required String market, required int page, int? windowDays}) {
     calls.add('orders $market p$page $windowDays');
     return onOrders(market, page, windowDays);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformReturnPage>> returns({required String market, required int page, int? windowDays}) {
+    calls.add('returns $market p$page $windowDays');
+    return onReturns(market, page, windowDays);
   }
 
   @override

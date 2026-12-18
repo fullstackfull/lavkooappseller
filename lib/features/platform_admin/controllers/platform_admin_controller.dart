@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 
@@ -31,6 +32,7 @@ typedef _OverviewKey = ({String market, int? windowDays});
 typedef _HealthKey = ({String market, int? windowDays});
 typedef _AlertsKey = ({String market, String? severity});
 typedef _OrdersKey = ({String market, int? windowDays});
+typedef _ReturnsKey = ({String market, int? windowDays});
 
 class _AlertList {
   final List<PlatformAlertModel> items;
@@ -41,17 +43,19 @@ class _AlertList {
   const _AlertList({required this.items, required this.lastPage, required this.total, required this.hasMore});
 }
 
-/// A list of one market's orders as far as it has been read.
+/// A list of one market's rows as far as it has been read: a drill-down's page
+/// and the page after it.
 ///
-/// No total, because the server gives none: it answers whether there is more and
-/// never counts the rows behind it, so this list can offer another page and must
-/// not claim to know how many there are.
-class _OrderList {
-  final List<PlatformOrderModel> items;
+/// No total, because those answers give none: the server says whether there is
+/// more and never counts the rows behind it, so this list can offer another page
+/// and must not claim to know how many there are. The alerts list keeps its own
+/// holder, because that answer DOES carry a total.
+class _PagedList<T> {
+  final List<T> items;
   final int lastPage;
   final bool hasMore;
 
-  const _OrderList({required this.items, required this.lastPage, required this.hasMore});
+  const _PagedList({required this.items, required this.lastPage, required this.hasMore});
 }
 
 /// The platform admin principal: who is signed in, and the state of every screen
@@ -236,7 +240,7 @@ class PlatformAdminController with ChangeNotifier {
   bool get isLoadingMoreAlerts => _loadingMoreAlerts;
   PlatformAdminFailure? get alertsFailure => _alertsFailure;
 
-  final Map<_OrdersKey, _OrderList> _orders = <_OrdersKey, _OrderList>{};
+  final Map<_OrdersKey, _PagedList<PlatformOrderModel>> _orders = <_OrdersKey, _PagedList<PlatformOrderModel>>{};
   _OrdersKey? _loadingOrders;
   bool _loadingMoreOrders = false;
   PlatformAdminFailure? _ordersFailure;
@@ -265,6 +269,33 @@ class PlatformAdminController with ChangeNotifier {
 
   PlatformOrderPage? get _ordersPage =>
       _ordersEnvelope != null && _ordersEnvelope!.market == _market ? _ordersEnvelope : null;
+
+  final Map<_ReturnsKey, _PagedList<PlatformReturnModel>> _returns = <_ReturnsKey, _PagedList<PlatformReturnModel>>{};
+  _ReturnsKey? _loadingReturns;
+  bool _loadingMoreReturns = false;
+  PlatformAdminFailure? _returnsFailure;
+
+  _ReturnsKey get _returnsKey => (market: _market, windowDays: _windowDays);
+  List<PlatformReturnModel> get returns => _returns[_returnsKey]?.items ?? const <PlatformReturnModel>[];
+  bool get hasReturnList => _returns.containsKey(_returnsKey);
+  bool get returnsHaveMore => _returns[_returnsKey]?.hasMore ?? false;
+  bool get isLoadingReturns => _loadingReturns == _returnsKey;
+  bool get isLoadingMoreReturns => _loadingMoreReturns;
+  PlatformAdminFailure? get returnsFailure => _returnsFailure;
+
+  /// The returns of a market are of ONE market, for the reason its orders are.
+  bool get returnsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// The window the returns in view cover, as the server resolved it.
+  PlatformWindowModel? get returnsWindow => _returnsPage?.window;
+
+  /// The moment the returns in view were worked out.
+  DateTime? get returnsGeneratedAt => _returnsPage?.generatedAt;
+
+  PlatformReturnPage? _returnsEnvelope;
+
+  PlatformReturnPage? get _returnsPage =>
+      _returnsEnvelope != null && _returnsEnvelope!.market == _market ? _returnsEnvelope : null;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -451,6 +482,7 @@ class PlatformAdminController with ChangeNotifier {
     _overviewFailure = null;
     _healthFailure = null;
     _ordersFailure = null;
+    _returnsFailure = null;
     notifyListeners();
   }
 
@@ -675,7 +707,7 @@ class PlatformAdminController with ChangeNotifier {
     if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
     final PlatformOrderPage? page = result.value;
     if (page != null) {
-      _orders[key] = _OrderList(items: page.orders, lastPage: page.page, hasMore: page.hasMore);
+      _orders[key] = _PagedList<PlatformOrderModel>(items: page.orders, lastPage: page.page, hasMore: page.hasMore);
       _ordersEnvelope = page;
     }
     _ordersFailure = result.failure;
@@ -686,7 +718,7 @@ class PlatformAdminController with ChangeNotifier {
 
   Future<void> loadMoreOrders() async {
     final _OrdersKey key = _ordersKey;
-    final _OrderList? list = _orders[key];
+    final _PagedList<PlatformOrderModel>? list = _orders[key];
     if (list == null || !list.hasMore || _loadingMoreOrders) return;
 
     final int session = _sessionEpoch;
@@ -708,13 +740,102 @@ class PlatformAdminController with ChangeNotifier {
     // A list that was read again while this page was on its way is not the list this page continues.
     final PlatformOrderPage? page = result.value;
     if (page != null && identical(_orders[key], list)) {
-      _orders[key] = _OrderList(
+      _orders[key] = _PagedList<PlatformOrderModel>(
         items: <PlatformOrderModel>[...list.items, ...page.orders],
         lastPage: page.page,
         hasMore: page.hasMore,
       );
     }
     _ordersFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Reads one market's returns, and keeps them per market and window, as the
+  /// orders are kept: moving between markets never shows one market's rows under
+  /// another's name while the next answer is on its way.
+  Future<void> loadReturns({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (returnsNeedOneMarket) {
+      if (_returnsFailure != null) {
+        _returnsFailure = null;
+        notifyListeners();
+      }
+      // Nothing is asked for, but the screen asks the viewer to choose ONE
+      // market, so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final _ReturnsKey key = _returnsKey;
+    if (_loadingReturns == key || (!force && _returns.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingReturns = key;
+    _returnsFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformReturnPage> result = await platformAdminServiceInterface.returns(
+      market: key.market,
+      page: 1,
+      windowDays: key.windowDays,
+    );
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingReturns == key) _loadingReturns = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    final PlatformReturnPage? page = result.value;
+    if (page != null) {
+      _returns[key] = _PagedList<PlatformReturnModel>(items: page.returns, lastPage: page.page, hasMore: page.hasMore);
+      _returnsEnvelope = page;
+    }
+    _returnsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
+  Future<void> loadMoreReturns() async {
+    final _ReturnsKey key = _returnsKey;
+    final _PagedList<PlatformReturnModel>? list = _returns[key];
+    if (list == null || !list.hasMore || _loadingMoreReturns) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingMoreReturns = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformReturnPage> result = await platformAdminServiceInterface.returns(
+      market: key.market,
+      page: list.lastPage + 1,
+      windowDays: key.windowDays,
+    );
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    _loadingMoreReturns = false;
+    if (_endedBy(result.failure)) return;
+
+    // A list that was read again while this page was on its way is not the list this page continues.
+    final PlatformReturnPage? page = result.value;
+    if (page != null && identical(_returns[key], list)) {
+      _returns[key] = _PagedList<PlatformReturnModel>(
+        items: <PlatformReturnModel>[...list.items, ...page.returns],
+        lastPage: page.page,
+        hasMore: page.hasMore,
+      );
+    }
+    _returnsFailure = result.failure;
     notifyListeners();
 
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
@@ -1021,6 +1142,11 @@ class PlatformAdminController with ChangeNotifier {
     _loadingOrders = null;
     _loadingMoreOrders = false;
     _ordersFailure = null;
+    _returns.clear();
+    _returnsEnvelope = null;
+    _loadingReturns = null;
+    _loadingMoreReturns = false;
+    _returnsFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

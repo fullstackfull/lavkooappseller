@@ -51,6 +51,17 @@ abstract final class PlatformAdminTexts {
         _ => status.toTitleCase(),
       };
 
+  /// Where a refund request stands, in the reader's language. The four the server
+  /// can send are `pending`, `approved`, `rejected` and `refunded`; a word a later
+  /// server adds is shown as the word it sent.
+  static String returnStatus(BuildContext context, String status) => switch (status) {
+        'pending' => getTranslated('pending', context)!,
+        'approved' => getTranslated('approved', context)!,
+        'rejected' => getTranslated('rejected', context)!,
+        'refunded' => getTranslated('refunded', context)!,
+        _ => status.toTitleCase(),
+      };
+
   static String severity(BuildContext context, String severity) => switch (severity) {
         PlatformSeverity.critical => getTranslated('platform_admin_severity_critical', context)!,
         PlatformSeverity.warning => getTranslated('platform_admin_severity_warning', context)!,

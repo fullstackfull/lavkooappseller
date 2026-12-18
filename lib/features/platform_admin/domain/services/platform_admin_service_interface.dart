@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
 abstract class PlatformAdminServiceInterface {
@@ -45,6 +46,14 @@ abstract class PlatformAdminServiceInterface {
   /// One market's orders, newest first. ONE market by name: this answer is never
   /// of every market, and the app does not ask for one it knows will be refused.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    int? windowDays,
+  });
+
+  /// One market's refund requests, newest first. ONE market by name, for the
+  /// reason the orders list takes one.
+  Future<PlatformAdminResult<PlatformReturnPage>> returns({
     required String market,
     required int page,
     int? windowDays,

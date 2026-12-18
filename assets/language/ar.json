@@ -2044,5 +2044,9 @@
     "platform_admin_stock_inventory_not_recorded": "حجوزات المخزون والمجموعات المشتركة غير مسجّلة بالكامل على هذه المنصة.",
     "platform_admin_orders_one_market": "اختر سوقًا واحدًا لعرض طلباته.",
     "platform_admin_order_lines": "بنود",
-    "platform_admin_no_orders": "لا توجد طلبات في هذا السوق خلال هذه الفترة."
+    "platform_admin_no_orders": "لا توجد طلبات في هذا السوق خلال هذه الفترة.",
+    "platform_admin_return": "مرتجع",
+    "platform_admin_return_product": "المنتج",
+    "platform_admin_returns_one_market": "اختر سوقًا واحدًا لعرض مرتجعاته.",
+    "platform_admin_no_returns": "لا توجد مرتجعات في هذا السوق خلال هذه الفترة."
 }

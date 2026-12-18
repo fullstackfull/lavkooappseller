@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
@@ -214,6 +215,28 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         // rows, and `meta` holds the paging alone.
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformOrderPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformReturnPage>> returns({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
+  }) =>
+      _authenticated<PlatformReturnPage>(
+        (String token) => apiClient.get(
+          '/returns',
+          bearerToken: token,
+          query: <String, String>{
+            'market': market,
+            'page': '$page',
+            'per_page': '$perPage',
+            if (from != null) 'from': from,
+          },
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformReturnPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
       );
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>

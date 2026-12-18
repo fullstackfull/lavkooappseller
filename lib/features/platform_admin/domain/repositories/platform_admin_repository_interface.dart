@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
 /// Everything the app asks of the platform admin API, and the one place its
@@ -65,6 +66,17 @@ abstract class PlatformAdminRepositoryInterface {
   /// the viewer may not see next to the ones they may. [from] is the first day
   /// of the window, `YYYY-MM-DD`; with none, the server chooses its own.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
+  });
+
+  /// One market's refund requests as a LIST and not as a count: the returns
+  /// drill-down under a market card, in the shape the orders list has. ONE market
+  /// and never every one -- the server refuses `all` with a 422. [from] is the
+  /// first day of the window, `YYYY-MM-DD`; with none, the server chooses its own.
+  Future<PlatformAdminResult<PlatformReturnPage>> returns({
     required String market,
     required int page,
     required int perPage,
