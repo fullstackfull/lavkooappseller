@@ -7,7 +7,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service.dart';
@@ -18,7 +20,8 @@ void main() {
 
   PlatformAdminService serviceAt(DateTime now) {
     repository = _RecordingRepository();
-    return PlatformAdminService(platformAdminRepoInterface: repository, now: () => now);
+    return PlatformAdminService(
+        platformAdminRepoInterface: repository, now: () => now);
   }
 
   group('the first day of a window', () {
@@ -32,29 +35,41 @@ void main() {
     });
 
     test('crosses a month, a year and a leap day as the calendar does', () {
-      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 3, 3)), '2026-02-25');
-      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2028, 3, 3)), '2028-02-26');
-      expect(PlatformWindows.firstDay(days: 92, today: DateTime(2026, 1, 10)), '2025-10-11');
+      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 3, 3)),
+          '2026-02-25');
+      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2028, 3, 3)),
+          '2028-02-26');
+      expect(PlatformWindows.firstDay(days: 92, today: DateTime(2026, 1, 10)),
+          '2025-10-11');
     });
 
-    test('is the same wherever the clocks change, because it counts days and not hours', () {
-      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 3, 29)), '2026-03-23');
-      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 10, 26)), '2026-10-20');
+    test(
+        'is the same wherever the clocks change, because it counts days and not hours',
+        () {
+      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 3, 29)),
+          '2026-03-23');
+      expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 10, 26)),
+          '2026-10-20');
     });
 
-    test('is written with the digits the API reads, whatever the language of the app', () async {
+    test(
+        'is written with the digits the API reads, whatever the language of the app',
+        () async {
       await initializeDateFormatting('ar', null);
       final String? before = Intl.defaultLocale;
       Intl.defaultLocale = 'ar';
 
       try {
-        expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 1, 9)), '2026-01-03');
+        expect(PlatformWindows.firstDay(days: 7, today: DateTime(2026, 1, 9)),
+            '2026-01-03');
       } finally {
         Intl.defaultLocale = before;
       }
     });
 
-    test('offers a week, a month and the longest the API allows, and the month is what the API answers by default', () {
+    test(
+        'offers a week, a month and the longest the API allows, and the month is what the API answers by default',
+        () {
       expect(PlatformWindows.choices, <int>[7, 30, 92]);
       expect(PlatformWindows.defaultDays, 30);
       expect(PlatformWindows.choices, contains(PlatformWindows.defaultDays));
@@ -62,7 +77,8 @@ void main() {
   });
 
   group('the service', () {
-    test('asks the overview for a window by its first day, counted from today', () async {
+    test('asks the overview for a window by its first day, counted from today',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
 
       await service.overview(market: 'KW', windowDays: 7);
@@ -70,7 +86,9 @@ void main() {
       expect(repository.overviewCalls, <String>['KW from 2026-11-11']);
     });
 
-    test('asks for no window at all when it has none, so the server chooses its own', () async {
+    test(
+        'asks for no window at all when it has none, so the server chooses its own',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
 
       await service.overview(market: 'all');
@@ -78,22 +96,28 @@ void main() {
       expect(repository.overviewCalls, <String>['all from null']);
     });
 
-    test('asks for health by the same first day as the overview, so the two cannot disagree about the window', () async {
+    test(
+        'asks for health by the same first day as the overview, so the two cannot disagree about the window',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
 
       await service.health(market: 'KW', windowDays: 7);
       await service.health(market: 'all');
 
-      expect(repository.healthCalls, <String>['KW from 2026-11-11', 'all from null']);
+      expect(repository.healthCalls,
+          <String>['KW from 2026-11-11', 'all from null']);
     });
 
-    test('asks for the largest page of alerts the API gives, with the filters it was handed', () async {
+    test(
+        'asks for the largest page of alerts the API gives, with the filters it was handed',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
 
       await service.alerts(market: 'KW', page: 2, severity: 'critical');
       await service.alerts(market: 'all', page: 1);
 
-      expect(repository.alertCalls, <String>['KW p2 x50 critical', 'all p1 x50 null']);
+      expect(repository.alertCalls,
+          <String>['KW p2 x50 critical', 'all p1 x50 null']);
     });
 
     test('asks for the default page of the audit log', () async {
@@ -104,24 +128,60 @@ void main() {
       expect(repository.auditCalls, <String>['p3 x25']);
     });
 
-    test('hands a sign-in to the repository as it is, and nothing is added to it', () async {
-      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
+    test(
+        'asks for the largest page of orders the API gives, by the window the overview used',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
 
-      await service.signIn(email: 'owner@example.test', password: 'a-password', deviceName: 'Pixel 9');
+      await service.orders(market: 'KW', page: 2, windowDays: 7);
+      await service.orders(market: 'SA', page: 1);
 
-      expect(repository.signIns, <String>['owner@example.test/a-password/Pixel 9']);
+      expect(repository.orderCalls,
+          <String>['KW p2 x50 from 2026-11-11', 'SA p1 x50 from null']);
     });
 
-    test('hands the second step to the repository as it is: the challenge, the way and the code', () async {
+    test(
+        'asks for returns the same way it asks for orders, because they are one drill-down twice',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.returns(market: 'KW', page: 2, windowDays: 7);
+      await service.returns(market: 'SA', page: 1);
+
+      expect(repository.returnCalls,
+          <String>['KW p2 x50 from 2026-11-11', 'SA p1 x50 from null']);
+    });
+
+    test(
+        'hands a sign-in to the repository as it is, and nothing is added to it',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
+
+      await service.signIn(
+          email: 'owner@example.test',
+          password: 'a-password',
+          deviceName: 'Pixel 9');
+
+      expect(repository.signIns,
+          <String>['owner@example.test/a-password/Pixel 9']);
+    });
+
+    test(
+        'hands the second step to the repository as it is: the challenge, the way and the code',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
 
       await service.signInWithSecondFactor(
-          challenge: 'lkpc_x', method: PlatformAdminMfaMethod.recoveryCode, code: 'abcde-fghj2');
+          challenge: 'lkpc_x',
+          method: PlatformAdminMfaMethod.recoveryCode,
+          code: 'abcde-fghj2');
 
-      expect(repository.secondSteps, <String>['lkpc_x/recoveryCode/abcde-fghj2']);
+      expect(
+          repository.secondSteps, <String>['lkpc_x/recoveryCode/abcde-fghj2']);
     });
 
-    test('asks the repository to end the other sessions, and nothing more', () async {
+    test('asks the repository to end the other sessions, and nothing more',
+        () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
 
       await service.endOtherSessions();
@@ -136,20 +196,25 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> healthCalls = <String>[];
   final List<String> alertCalls = <String>[];
   final List<String> auditCalls = <String>[];
+  final List<String> orderCalls = <String>[];
+  final List<String> returnCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
 
-  static const PlatformAdminResult<Never> _nothing = PlatformAdminResult<Never>.failure(PlatformAdminFailure.network());
+  static const PlatformAdminResult<Never> _nothing =
+      PlatformAdminResult<Never>.failure(PlatformAdminFailure.network());
 
   @override
-  Future<PlatformAdminResult<PlatformOverviewModel>> overview({required String market, String? from}) async {
+  Future<PlatformAdminResult<PlatformOverviewModel>> overview(
+      {required String market, String? from}) async {
     overviewCalls.add('$market from $from');
     return _nothing;
   }
 
   @override
-  Future<PlatformAdminResult<PlatformHealthModel>> health({required String market, String? from}) async {
+  Future<PlatformAdminResult<PlatformHealthModel>> health(
+      {required String market, String? from}) async {
     healthCalls.add('$market from $from');
     return _nothing;
   }
@@ -166,8 +231,31 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   }
 
   @override
-  Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page, required int perPage}) async {
+  Future<PlatformAdminResult<PlatformAuditPage>> auditLogs(
+      {required int page, required int perPage}) async {
     auditCalls.add('p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
+  }) async {
+    orderCalls.add('$market p$page x$perPage from $from');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformReturnPage>> returns({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
+  }) async {
+    returnCalls.add('$market p$page x$perPage from $from');
     return _nothing;
   }
 
@@ -198,20 +286,25 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   }
 
   @override
-  Future<PlatformAdminResult<PlatformAdminProfile?>> restore() => throw UnimplementedError();
+  Future<PlatformAdminResult<PlatformAdminProfile?>> restore() =>
+      throw UnimplementedError();
 
   @override
-  Future<PlatformAdminResult<PlatformAdminProfile>> profile() => throw UnimplementedError();
+  Future<PlatformAdminResult<PlatformAdminProfile>> profile() =>
+      throw UnimplementedError();
 
   @override
   Future<void> signOut() => throw UnimplementedError();
 
   @override
-  Future<PlatformAdminResult<PlatformMarketDirectory>> markets() => throw UnimplementedError();
+  Future<PlatformAdminResult<PlatformMarketDirectory>> markets() =>
+      throw UnimplementedError();
 
   @override
-  Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions() => throw UnimplementedError();
+  Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions() =>
+      throw UnimplementedError();
 
   @override
-  Future<PlatformAdminResult<int>> endSession(int id) => throw UnimplementedError();
+  Future<PlatformAdminResult<int>> endSession(int id) =>
+      throw UnimplementedError();
 }
