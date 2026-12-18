@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
@@ -188,6 +189,31 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is List ? PlatformAuditPage.fromJson(PlatformJson.maps(reply.data), reply.meta) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
+  }) =>
+      _authenticated<PlatformOrderPage>(
+        (String token) => apiClient.get(
+          '/orders',
+          bearerToken: token,
+          query: <String, String>{
+            'market': market,
+            'page': '$page',
+            'per_page': '$perPage',
+            if (from != null) 'from': from,
+          },
+        ),
+        // The envelope of this answer is in `data`, not in `meta`: the market it is
+        // of, the window it covers and the moment it was worked out are beside the
+        // rows, and `meta` holds the paging alone.
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformOrderPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
       );
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>

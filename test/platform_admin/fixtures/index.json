@@ -132,6 +132,18 @@
     "retry_after": "840",
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, delivery 2"
   },
+  "orders_owner_kw_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
+  "orders_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
+  "orders_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
   "overview_no_markets": {
     "status": 200
   },

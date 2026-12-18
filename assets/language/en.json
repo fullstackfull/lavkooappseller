@@ -2041,5 +2041,8 @@
     "platform_admin_stock_pools": "Shared stock pools",
     "platform_admin_stock_pools_short": "Pools that could not give every channel its share",
     "platform_admin_stock_pools_short_units": "Units short across those pools",
-    "platform_admin_stock_inventory_not_recorded": "Stock holds and shared pools are not fully recorded on this platform."
+    "platform_admin_stock_inventory_not_recorded": "Stock holds and shared pools are not fully recorded on this platform.",
+    "platform_admin_orders_one_market": "Choose one market to see its orders.",
+    "platform_admin_order_lines": "Lines",
+    "platform_admin_no_orders": "No orders in this market for these days."
 }

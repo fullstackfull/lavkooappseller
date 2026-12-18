@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_orders_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
@@ -18,6 +19,7 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 enum _Tab {
   overview(Icons.dashboard_outlined, PlatformCapability.overview),
+  orders(Icons.receipt_long_outlined, PlatformCapability.orders),
   alerts(Icons.notifications_none_rounded, PlatformCapability.alerts),
   health(Icons.monitor_heart_outlined, PlatformCapability.health),
   sessions(Icons.devices_other_outlined, PlatformCapability.sessions),
@@ -32,6 +34,7 @@ enum _Tab {
 
   String title(BuildContext context) => switch (this) {
         _Tab.overview => getTranslated('overview', context)!,
+        _Tab.orders => getTranslated('orders', context)!,
         _Tab.alerts => getTranslated('platform_admin_alerts', context)!,
         _Tab.health => getTranslated('platform_admin_health', context)!,
         _Tab.sessions => getTranslated('sessions', context)!,
@@ -131,6 +134,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     switch (tab) {
       case _Tab.overview:
         _controller.loadOverview();
+      case _Tab.orders:
+        _controller.loadOrders();
       case _Tab.alerts:
         _controller.loadAlerts();
       case _Tab.health:
@@ -165,6 +170,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
   Widget _screenOf(_Tab tab) => switch (tab) {
         _Tab.overview => PlatformAdminOverviewScreen(onOpenAlerts: _openAlertsOf),
+        _Tab.orders => const PlatformAdminOrdersScreen(),
         _Tab.alerts => PlatformAdminAlertsScreen(onOpenMarket: _openOverviewOf),
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),

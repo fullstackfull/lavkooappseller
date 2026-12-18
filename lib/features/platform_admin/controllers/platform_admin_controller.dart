@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -29,6 +30,7 @@ enum PlatformAdminStage {
 typedef _OverviewKey = ({String market, int? windowDays});
 typedef _HealthKey = ({String market, int? windowDays});
 typedef _AlertsKey = ({String market, String? severity});
+typedef _OrdersKey = ({String market, int? windowDays});
 
 class _AlertList {
   final List<PlatformAlertModel> items;
@@ -37,6 +39,19 @@ class _AlertList {
   final bool hasMore;
 
   const _AlertList({required this.items, required this.lastPage, required this.total, required this.hasMore});
+}
+
+/// A list of one market's orders as far as it has been read.
+///
+/// No total, because the server gives none: it answers whether there is more and
+/// never counts the rows behind it, so this list can offer another page and must
+/// not claim to know how many there are.
+class _OrderList {
+  final List<PlatformOrderModel> items;
+  final int lastPage;
+  final bool hasMore;
+
+  const _OrderList({required this.items, required this.lastPage, required this.hasMore});
 }
 
 /// The platform admin principal: who is signed in, and the state of every screen
@@ -220,6 +235,36 @@ class PlatformAdminController with ChangeNotifier {
   bool get isLoadingAlerts => _loadingAlerts == _alertsKey;
   bool get isLoadingMoreAlerts => _loadingMoreAlerts;
   PlatformAdminFailure? get alertsFailure => _alertsFailure;
+
+  final Map<_OrdersKey, _OrderList> _orders = <_OrdersKey, _OrderList>{};
+  _OrdersKey? _loadingOrders;
+  bool _loadingMoreOrders = false;
+  PlatformAdminFailure? _ordersFailure;
+
+  _OrdersKey get _ordersKey => (market: _market, windowDays: _windowDays);
+  List<PlatformOrderModel> get orders => _orders[_ordersKey]?.items ?? const <PlatformOrderModel>[];
+  bool get hasOrderList => _orders.containsKey(_ordersKey);
+  bool get ordersHaveMore => _orders[_ordersKey]?.hasMore ?? false;
+  bool get isLoadingOrders => _loadingOrders == _ordersKey;
+  bool get isLoadingMoreOrders => _loadingMoreOrders;
+  PlatformAdminFailure? get ordersFailure => _ordersFailure;
+
+  /// The orders of a market are of ONE market. While every market is in view
+  /// there is nothing to ask for: the server would refuse it with a 422, so the
+  /// screen says which market it wants instead of showing a refusal it brought
+  /// on itself.
+  bool get ordersNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// The window the orders in view cover, as the server resolved it.
+  PlatformWindowModel? get ordersWindow => _ordersPage?.window;
+
+  /// The moment the orders in view were worked out.
+  DateTime? get ordersGeneratedAt => _ordersPage?.generatedAt;
+
+  PlatformOrderPage? _ordersEnvelope;
+
+  PlatformOrderPage? get _ordersPage =>
+      _ordersEnvelope != null && _ordersEnvelope!.market == _market ? _ordersEnvelope : null;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -405,6 +450,7 @@ class PlatformAdminController with ChangeNotifier {
     _windowDays = days;
     _overviewFailure = null;
     _healthFailure = null;
+    _ordersFailure = null;
     notifyListeners();
   }
 
@@ -575,6 +621,121 @@ class PlatformAdminController with ChangeNotifier {
       );
     }
     _alertsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Reads one market's orders, and keeps them per market and window so that
+  /// moving between markets never shows one market's rows under another's name
+  /// while the next answer is on its way.
+  ///
+  /// While every market is in view nothing is asked for at all: this answer is of
+  /// one market, and a request for `all` is a refusal the app would have brought
+  /// on itself. The market chips of this screen are the overview's, so the
+  /// markets are asked for here when the overview has not.
+  Future<void> loadOrders({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (ordersNeedOneMarket) {
+      if (_ordersFailure != null) {
+        _ordersFailure = null;
+        notifyListeners();
+      }
+      // No orders are asked for, but the screen asks the viewer to choose ONE
+      // market, so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final _OrdersKey key = _ordersKey;
+    if (_loadingOrders == key || (!force && _orders.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingOrders = key;
+    _ordersFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformOrderPage> result = await platformAdminServiceInterface.orders(
+      market: key.market,
+      page: 1,
+      windowDays: key.windowDays,
+    );
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingOrders == key) _loadingOrders = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    final PlatformOrderPage? page = result.value;
+    if (page != null) {
+      _orders[key] = _OrderList(items: page.orders, lastPage: page.page, hasMore: page.hasMore);
+      _ordersEnvelope = page;
+    }
+    _ordersFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
+  Future<void> loadMoreOrders() async {
+    final _OrdersKey key = _ordersKey;
+    final _OrderList? list = _orders[key];
+    if (list == null || !list.hasMore || _loadingMoreOrders) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingMoreOrders = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformOrderPage> result = await platformAdminServiceInterface.orders(
+      market: key.market,
+      page: list.lastPage + 1,
+      windowDays: key.windowDays,
+    );
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    _loadingMoreOrders = false;
+    if (_endedBy(result.failure)) return;
+
+    // A list that was read again while this page was on its way is not the list this page continues.
+    final PlatformOrderPage? page = result.value;
+    if (page != null && identical(_orders[key], list)) {
+      _orders[key] = _OrderList(
+        items: <PlatformOrderModel>[...list.items, ...page.orders],
+        lastPage: page.page,
+        hasMore: page.hasMore,
+      );
+    }
+    _ordersFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Reads the directory of markets, if it is not already held and the grant
+  /// includes it, for a screen that asks for no figures of its own.
+  ///
+  /// A directory that cannot be read is not a failure of what the screen is for:
+  /// it is left unsaid, and the screen offers the markets it has, which may be
+  /// none.
+  Future<void> _readTheMarketDirectory() async {
+    if (_directory != null || _directoryUnavailable) return;
+
+    final int session = _sessionEpoch;
+    final PlatformAdminResult<PlatformMarketDirectory> result = await platformAdminServiceInterface.markets();
+
+    if (session != _sessionEpoch || _endedBy(result.failure)) return;
+
+    if (result.value != null) _directory = result.value;
+    if (result.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
     notifyListeners();
 
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
@@ -855,6 +1016,11 @@ class PlatformAdminController with ChangeNotifier {
     _loadingAlerts = null;
     _loadingMoreAlerts = false;
     _alertsFailure = null;
+    _orders.clear();
+    _ordersEnvelope = null;
+    _loadingOrders = null;
+    _loadingMoreOrders = false;
+    _ordersFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

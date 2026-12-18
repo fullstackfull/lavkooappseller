@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
@@ -12,6 +13,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 class PlatformAdminService implements PlatformAdminServiceInterface {
   /// The most the API gives a page of alerts.
   static const int alertsPerPage = 50;
+
+  /// The most the API gives a page of one market's orders.
+  static const int ordersPerPage = 50;
 
   /// What the API gives a page of the audit log when it is not told.
   static const int auditLinesPerPage = 25;
@@ -68,6 +72,19 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformAlertPage>> alerts(
           {required String market, required int page, String? severity}) =>
       platformAdminRepoInterface.alerts(market: market, page: page, perPage: alertsPerPage, severity: severity);
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    int? windowDays,
+  }) =>
+      platformAdminRepoInterface.orders(
+        market: market,
+        page: page,
+        perPage: ordersPerPage,
+        from: windowDays == null ? null : PlatformWindows.firstDay(days: windowDays, today: _now()),
+      );
 
   @override
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions() => platformAdminRepoInterface.sessions();

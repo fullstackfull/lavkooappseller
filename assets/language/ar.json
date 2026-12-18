@@ -2041,5 +2041,8 @@
     "platform_admin_stock_pools": "مجموعات مخزون مشتركة",
     "platform_admin_stock_pools_short": "مجموعات لم تستطع منح كل قناة نصيبها",
     "platform_admin_stock_pools_short_units": "وحدات ناقصة في تلك المجموعات",
-    "platform_admin_stock_inventory_not_recorded": "حجوزات المخزون والمجموعات المشتركة غير مسجّلة بالكامل على هذه المنصة."
+    "platform_admin_stock_inventory_not_recorded": "حجوزات المخزون والمجموعات المشتركة غير مسجّلة بالكامل على هذه المنصة.",
+    "platform_admin_orders_one_market": "اختر سوقًا واحدًا لعرض طلباته.",
+    "platform_admin_order_lines": "بنود",
+    "platform_admin_no_orders": "لا توجد طلبات في هذا السوق خلال هذه الفترة."
 }

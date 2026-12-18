@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
@@ -40,6 +41,14 @@ abstract class PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformHealthModel>> health({required String market, int? windowDays});
 
   Future<PlatformAdminResult<PlatformAlertPage>> alerts({required String market, required int page, String? severity});
+
+  /// One market's orders, newest first. ONE market by name: this answer is never
+  /// of every market, and the app does not ask for one it knows will be refused.
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    int? windowDays,
+  });
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 

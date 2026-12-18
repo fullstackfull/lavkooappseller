@@ -9,17 +9,33 @@ enum PlatformCapability {
   alerts,
   audit,
   sessions,
-  health;
+  health,
+  orders,
+  returns,
+  products,
+  inventory,
+  sellers,
+  logistics,
+  configuration,
+  reports;
 
   /// What a grant that names NO capability has.
   ///
-  /// Not every capability this version of the app knows: `health` is left out,
-  /// to match the server, where a capability added after the first grant was
-  /// made is given only to a grant that names it
-  /// (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`). The same answer also fits a
-  /// server too old to have capabilities at all, which is the other way this
-  /// set is reached: such a server has no health endpoint, so offering its
-  /// screen would be offering a 404.
+  /// NOT every capability this version of the app knows, and it must never
+  /// become that. The server gives a grant that names none only the five parts
+  /// that existed when grants began; everything added since is in
+  /// `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and is given only to a grant
+  /// that NAMES it, so that nobody acquires a part of the API because a release
+  /// shipped. Adding a name to the enum above therefore adds nothing here. The
+  /// same answer also fits a server too old to have capabilities at all, which
+  /// is the other way this set is reached: such a server serves none of the
+  /// later endpoints, so offering their screens would be offering a 404.
+  ///
+  /// The server's list is fifteen parts (`PlatformAdminGrant::CAPABILITIES`).
+  /// The enum above names fourteen of them: `export` is left out until the app
+  /// has somewhere to put a file, and a name this version has not got is
+  /// dropped by [parse], which is the safe reading -- a part the app cannot
+  /// show is a part it must not offer.
   static const Set<PlatformCapability> every = <PlatformCapability>{
     PlatformCapability.overview,
     PlatformCapability.markets,

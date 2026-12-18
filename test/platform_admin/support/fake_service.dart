@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -79,6 +80,10 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       (String market, int page, String? severity) async =>
           PlatformAdminResult<PlatformAlertPage>.success(alertsOf(market, page, severity));
 
+  Future<PlatformAdminResult<PlatformOrderPage>> Function(String market, int page, int? windowDays) onOrders =
+      (String market, int page, int? windowDays) async =>
+          PlatformAdminResult<PlatformOrderPage>.success(ordersOf(market, page));
+
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
           fixtureRows('sessions_owner').map(PlatformSessionModel.fromJson).toList());
@@ -121,6 +126,21 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       fixtureName = 'alerts_owner_page_1_of_2';
     }
     return PlatformAlertPage.fromJson(fixtureRows(fixtureName), fixtureMeta(fixtureName));
+  }
+
+  /// Saudi answers with two pages, of two orders and of one; a market with nothing
+  /// in the window answers with none. The envelope names the market it is of, which
+  /// is what the controller checks before it shows the days and the moment.
+  static PlatformOrderPage ordersOf(String market, int page) {
+    final String fixtureName;
+    if (market == 'KW') {
+      fixtureName = 'orders_owner_kw_none';
+    } else if (page == 2) {
+      fixtureName = 'orders_owner_sa_page_2_of_2';
+    } else {
+      fixtureName = 'orders_owner_sa_page_1_of_2';
+    }
+    return PlatformOrderPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
   static PlatformAuditPage auditOf(int page) {
@@ -193,6 +213,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformAlertPage>> alerts({required String market, required int page, String? severity}) {
     calls.add('alerts $market p$page $severity');
     return onAlerts(market, page, severity);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({required String market, required int page, int? windowDays}) {
+    calls.add('orders $market p$page $windowDays');
+    return onOrders(market, page, windowDays);
   }
 
   @override

@@ -14,7 +14,8 @@ void main() {
     test('say where they come from, and every one that says so is there', () {
       final List<String> handWritten = fixtureNames().where((String name) => fixtureSource(name) != null).toList();
 
-      expect(handWritten, hasLength(14));
+      // Fourteen of delivery 2, and the three pages of `GET /orders` written for the first drill-down.
+      expect(handWritten, hasLength(17));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'), reason: name);
         expect(rawFixture(name), isNotEmpty, reason: name);

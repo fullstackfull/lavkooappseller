@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
@@ -56,6 +57,18 @@ abstract class PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? severity,
+  });
+
+  /// One market's orders as a LIST and not as a count: the drill-down under a
+  /// market card. ONE market and never every one -- the server refuses `all`
+  /// with a 422, because a list across markets would put the orders of a market
+  /// the viewer may not see next to the ones they may. [from] is the first day
+  /// of the window, `YYYY-MM-DD`; with none, the server chooses its own.
+  Future<PlatformAdminResult<PlatformOrderPage>> orders({
+    required String market,
+    required int page,
+    required int perPage,
+    String? from,
   });
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
