@@ -10,14 +10,14 @@ enum PlatformCapability {
   audit,
   sessions,
   health,
+  reports,
   orders,
   returns,
   products,
   inventory,
   sellers,
   logistics,
-  configuration,
-  reports;
+  configuration;
 
   /// What a grant that names NO capability has.
   ///
@@ -31,11 +31,11 @@ enum PlatformCapability {
   /// is the other way this set is reached: such a server serves none of the
   /// later endpoints, so offering their screens would be offering a 404.
   ///
-  /// The server's list is fifteen parts (`PlatformAdminGrant::CAPABILITIES`).
-  /// The enum above names fourteen of them: `export` is left out until the app
-  /// has somewhere to put a file, and a name this version has not got is
-  /// dropped by [parse], which is the safe reading -- a part the app cannot
-  /// show is a part it must not offer.
+  /// The server's list is fifteen parts (`PlatformAdminGrant::CAPABILITIES`)
+  /// and the enum above is that list in that order with one name removed:
+  /// `export` is left out until the app has somewhere to put a file. A name
+  /// this version has not got is dropped by [parse], which is the safe reading
+  /// -- a part the app cannot show is a part it must not offer.
   static const Set<PlatformCapability> every = <PlatformCapability>{
     PlatformCapability.overview,
     PlatformCapability.markets,
