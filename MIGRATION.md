@@ -107,6 +107,29 @@ source of truth is `version:` in `pubspec.yaml`. Bump it there and nowhere else.
 > `test/app_version_gate_test.dart` now fails the build if the shipped version
 > drops below the documented minimum. Lower the admin setting first if you ever
 > want the app on a lower version line.
+>
+> **Corrected on 2026-12-17, and the correction is the point.** Between the first
+> commit of this repository and that date the regression test's own constant read
+> `2.0.1`, not the 14.1 above, and nothing anywhere cited a backend publishing
+> `2.0.1`. So the test passed while the app shipped `2.0.1+4` and a seller on a
+> fresh install was still held at the update screen — 2 is older than 14 — with an
+> empty `link` to tap. The floor the backend seeds is in
+> `fullstackfull/lavkoo` `app/Traits/UpdateClass.php:304`: `status: 1`,
+> `version: "14.1"`, `link: ""`, for Android and iOS alike. The constant now reads
+> 14.1 and cites that line, and the shipped version is `16.2.2+7`.
+>
+> Raising the app and lowering the constant are indistinguishable from inside this
+> repository; only a citation tells them apart. The owner's direction, recorded in
+> `fullstackfull/lavkoo` `docs/gcc/DECISIONS.md` on 2026-11-23, is that the
+> shipped version is raised to meet the published minimum and the minimum is never
+> lowered to clear the lock.
+>
+> What the LIVE production backend publishes, and what the two stores hold, are
+> still unread: both are a production read reserved to the owner (`axis-k`:316 and
+> :317). 14.1 is what this platform's own code publishes, which is the floor a new
+> install has. **Confirm the stores' build numbers before any submission** — the
+> highest build this repository has declared is `+7`, and nothing here has been
+> published to a store.
 
 **Toolchain used for this work:** Flutter 3.47.0 stable / Dart 3.11, AGP 8.13.2,
 Kotlin 2.2.21, Gradle 8.14.3. The themes use `CardThemeData` and
