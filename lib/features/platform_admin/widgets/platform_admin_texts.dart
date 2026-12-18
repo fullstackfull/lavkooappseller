@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -60,6 +61,34 @@ abstract final class PlatformAdminTexts {
         'rejected' => getTranslated('rejected', context)!,
         'refunded' => getTranslated('refunded', context)!,
         _ => status.toTitleCase(),
+      };
+
+  /// What a product's shelf says, in the reader's language, or nothing at all.
+  ///
+  /// Three answers and never two: oversold is below zero, out of stock is zero,
+  /// low is at or under the limit with some left. [PlatformProductModel.low] and
+  /// [PlatformProductModel.oversold] are the SERVER's readings and are used as
+  /// they came, because the counts this list drills into were made from them;
+  /// zero is read from the figure itself, which is the same figure the market's
+  /// `stock_zero` count was made from.
+  ///
+  /// A product with enough on the shelf gets no word, because having stock is the
+  /// absence of a problem and not a state worth labelling.
+  static String? stockState(BuildContext context, PlatformProductModel product) {
+    if (product.oversold) return getTranslated('platform_admin_product_oversold', context)!;
+    if (product.stock == 0) return getTranslated('out_of_stock', context)!;
+    if (product.low) return getTranslated('platform_admin_product_low', context)!;
+
+    return null;
+  }
+
+  /// Where a product would ship from. A carrier is shown by its own code, which
+  /// is what the platform calls it; the two answers that are not carriers are
+  /// translated.
+  static String fulfillmentSource(BuildContext context, String source) => switch (source) {
+        'in_house' => getTranslated('platform_admin_fulfillment_in_house', context)!,
+        'unknown' => getTranslated('platform_admin_fulfillment_unknown', context)!,
+        _ => source,
       };
 
   static String severity(BuildContext context, String severity) => switch (severity) {

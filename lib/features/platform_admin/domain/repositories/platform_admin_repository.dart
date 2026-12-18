@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
@@ -134,7 +135,8 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
           bearerToken: token,
           query: <String, String>{'market': market, if (from != null) 'from': from},
         ),
-        (PlatformAdminReply reply) => reply.data is Map ? PlatformHealthModel.fromJson(PlatformJson.map(reply.data)) : null,
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformHealthModel.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override
@@ -237,6 +239,23 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformReturnPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformProductPage>(
+        (String token) => apiClient.get(
+          '/products',
+          bearerToken: token,
+          // No `from`: this answer has no window to ask for.
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformProductPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
       );
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>

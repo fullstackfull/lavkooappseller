@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
@@ -58,6 +59,11 @@ abstract class PlatformAdminServiceInterface {
     required int page,
     int? windowDays,
   });
+
+  /// One market's live products, shortest stock first. ONE market by name, for
+  /// the reason the orders list takes one. No window: there are no days to ask
+  /// for.
+  Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page});
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 

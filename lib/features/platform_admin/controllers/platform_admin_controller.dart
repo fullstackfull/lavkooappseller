@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -33,6 +34,11 @@ typedef _HealthKey = ({String market, int? windowDays});
 typedef _AlertsKey = ({String market, String? severity});
 typedef _OrdersKey = ({String market, int? windowDays});
 typedef _ReturnsKey = ({String market, int? windowDays});
+
+/// The products of a market are kept by the MARKET ALONE, where the orders and
+/// the returns are kept by the market and the window: that answer carries no
+/// window, so there is no second thing for its key to hold.
+typedef _ProductsKey = String;
 
 class _AlertList {
   final List<PlatformAlertModel> items;
@@ -296,6 +302,32 @@ class PlatformAdminController with ChangeNotifier {
 
   PlatformReturnPage? get _returnsPage =>
       _returnsEnvelope != null && _returnsEnvelope!.market == _market ? _returnsEnvelope : null;
+
+  final Map<_ProductsKey, _PagedList<PlatformProductModel>> _products =
+      <_ProductsKey, _PagedList<PlatformProductModel>>{};
+  _ProductsKey? _loadingProducts;
+  bool _loadingMoreProducts = false;
+  PlatformAdminFailure? _productsFailure;
+
+  _ProductsKey get _productsKey => _market;
+  List<PlatformProductModel> get products => _products[_productsKey]?.items ?? const <PlatformProductModel>[];
+  bool get hasProductList => _products.containsKey(_productsKey);
+  bool get productsHaveMore => _products[_productsKey]?.hasMore ?? false;
+  bool get isLoadingProducts => _loadingProducts == _productsKey;
+  bool get isLoadingMoreProducts => _loadingMoreProducts;
+  PlatformAdminFailure? get productsFailure => _productsFailure;
+
+  /// The products of a market are of ONE market, for the reason its orders are.
+  bool get productsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// The moment the products in view were worked out. There is no window beside
+  /// it: this answer carries none.
+  DateTime? get productsGeneratedAt => _productsPage?.generatedAt;
+
+  PlatformProductPage? _productsEnvelope;
+
+  PlatformProductPage? get _productsPage =>
+      _productsEnvelope != null && _productsEnvelope!.market == _market ? _productsEnvelope : null;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -841,6 +873,89 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
   }
 
+  /// Reads one market's live products, and keeps them per MARKET: this answer
+  /// has no window, so changing the window leaves the stock in view alone.
+  Future<void> loadProducts({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (productsNeedOneMarket) {
+      if (_productsFailure != null) {
+        _productsFailure = null;
+        notifyListeners();
+      }
+      // Nothing is asked for, but the screen asks the viewer to choose ONE
+      // market, so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final _ProductsKey key = _productsKey;
+    if (_loadingProducts == key || (!force && _products.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingProducts = key;
+    _productsFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformProductPage> result =
+        await platformAdminServiceInterface.products(market: key, page: 1);
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingProducts == key) _loadingProducts = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    final PlatformProductPage? page = result.value;
+    if (page != null) {
+      _products[key] =
+          _PagedList<PlatformProductModel>(items: page.products, lastPage: page.page, hasMore: page.hasMore);
+      _productsEnvelope = page;
+    }
+    _productsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
+  Future<void> loadMoreProducts() async {
+    final _ProductsKey key = _productsKey;
+    final _PagedList<PlatformProductModel>? list = _products[key];
+    if (list == null || !list.hasMore || _loadingMoreProducts) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingMoreProducts = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformProductPage> result =
+        await platformAdminServiceInterface.products(market: key, page: list.lastPage + 1);
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    _loadingMoreProducts = false;
+    if (_endedBy(result.failure)) return;
+
+    // A list that was read again while this page was on its way is not the list this page continues.
+    final PlatformProductPage? page = result.value;
+    if (page != null && identical(_products[key], list)) {
+      _products[key] = _PagedList<PlatformProductModel>(
+        items: <PlatformProductModel>[...list.items, ...page.products],
+        lastPage: page.page,
+        hasMore: page.hasMore,
+      );
+    }
+    _productsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
   /// Reads the directory of markets, if it is not already held and the grant
   /// includes it, for a screen that asks for no figures of its own.
   ///
@@ -1147,6 +1262,11 @@ class PlatformAdminController with ChangeNotifier {
     _loadingReturns = null;
     _loadingMoreReturns = false;
     _returnsFailure = null;
+    _products.clear();
+    _productsEnvelope = null;
+    _loadingProducts = null;
+    _loadingMoreProducts = false;
+    _productsFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

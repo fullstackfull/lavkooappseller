@@ -2048,5 +2048,12 @@
     "platform_admin_return": "مرتجع",
     "platform_admin_return_product": "المنتج",
     "platform_admin_returns_one_market": "اختر سوقًا واحدًا لعرض مرتجعاته.",
-    "platform_admin_no_returns": "لا توجد مرتجعات في هذا السوق خلال هذه الفترة."
+    "platform_admin_no_returns": "لا توجد مرتجعات في هذا السوق خلال هذه الفترة.",
+    "platform_admin_products_one_market": "اختر سوقًا واحدًا لعرض مخزونه.",
+    "platform_admin_no_products": "لا توجد منتجات معروضة في هذا السوق.",
+    "platform_admin_product_low": "مخزون منخفض",
+    "platform_admin_product_oversold": "مبيع أكثر من المتاح",
+    "platform_admin_stock_limit": "الحد",
+    "platform_admin_fulfillment_in_house": "تنفيذ داخلي",
+    "platform_admin_fulfillment_unknown": "ناقل غير معروف"
 }

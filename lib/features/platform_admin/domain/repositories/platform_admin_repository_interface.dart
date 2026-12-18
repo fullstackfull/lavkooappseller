@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
@@ -81,6 +82,17 @@ abstract class PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+  });
+
+  /// One market's live products and their stock as a LIST and not as a count:
+  /// the stock drill-down under a market card, in the shape the orders and the
+  /// returns lists have. ONE market and never every one -- the server refuses
+  /// `all` with a 422. There is NO window and no [from]: stock is the state of
+  /// the shelf now.
+  Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    required int perPage,
   });
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();

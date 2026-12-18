@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
@@ -153,6 +154,20 @@ void main() {
     });
 
     test(
+        'asks for the largest page of products the API gives, and never for a window',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.products(market: 'KW', page: 2);
+      await service.products(market: 'SA', page: 1);
+
+      // No `from` in either call, and the service has no window to pass: stock
+      // is the state of the shelf now, so the days the overview is showing make
+      // no difference to what is asked for here.
+      expect(repository.productCalls, <String>['KW p2 x50', 'SA p1 x50']);
+    });
+
+    test(
         'hands a sign-in to the repository as it is, and nothing is added to it',
         () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
@@ -198,6 +213,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> auditCalls = <String>[];
   final List<String> orderCalls = <String>[];
   final List<String> returnCalls = <String>[];
+  final List<String> productCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -256,6 +272,16 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     String? from,
   }) async {
     returnCalls.add('$market p$page x$perPage from $from');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    productCalls.add('$market p$page x$perPage');
     return _nothing;
   }
 

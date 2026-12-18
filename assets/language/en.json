@@ -2048,5 +2048,12 @@
     "platform_admin_return": "Return",
     "platform_admin_return_product": "Product",
     "platform_admin_returns_one_market": "Choose one market to see its returns.",
-    "platform_admin_no_returns": "No returns in this market for these days."
+    "platform_admin_no_returns": "No returns in this market for these days.",
+    "platform_admin_products_one_market": "Choose one market to see its stock.",
+    "platform_admin_no_products": "No products on sale in this market.",
+    "platform_admin_product_low": "Low stock",
+    "platform_admin_product_oversold": "Sold beyond stock",
+    "platform_admin_stock_limit": "Limit",
+    "platform_admin_fulfillment_in_house": "In house",
+    "platform_admin_fulfillment_unknown": "Unknown carrier"
 }

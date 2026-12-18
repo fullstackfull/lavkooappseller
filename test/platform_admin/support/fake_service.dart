@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -89,6 +90,11 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       (String market, int page, int? windowDays) async =>
           PlatformAdminResult<PlatformReturnPage>.success(returnsOf(market, page));
 
+  /// Products take NO window, so the hook takes none either: there is nothing for
+  /// a test to pass and nothing for the controller to send.
+  Future<PlatformAdminResult<PlatformProductPage>> Function(String market, int page) onProducts =
+      (String market, int page) async => PlatformAdminResult<PlatformProductPage>.success(productsOf(market, page));
+
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
           fixtureRows('sessions_owner').map(PlatformSessionModel.fromJson).toList());
@@ -161,6 +167,22 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       fixtureName = 'returns_owner_sa_page_1_of_2';
     }
     return PlatformReturnPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
+  }
+
+  /// The products of the real answers that fit what was asked: Saudi answers with
+  /// two pages of two, and a market with nothing on its shelves answers with none.
+  /// The envelope names the market and the moment and NO window, which is what
+  /// the screen shows.
+  static PlatformProductPage productsOf(String market, int page) {
+    final String fixtureName;
+    if (market == 'KW') {
+      fixtureName = 'products_owner_kw_none';
+    } else if (page == 2) {
+      fixtureName = 'products_owner_sa_page_2_of_2';
+    } else {
+      fixtureName = 'products_owner_sa_page_1_of_2';
+    }
+    return PlatformProductPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
   static PlatformAuditPage auditOf(int page) {
@@ -242,9 +264,16 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   }
 
   @override
-  Future<PlatformAdminResult<PlatformReturnPage>> returns({required String market, required int page, int? windowDays}) {
+  Future<PlatformAdminResult<PlatformReturnPage>> returns(
+      {required String market, required int page, int? windowDays}) {
     calls.add('returns $market p$page $windowDays');
     return onReturns(market, page, windowDays);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page}) {
+    calls.add('products $market p$page');
+    return onProducts(market, page);
   }
 
   @override
