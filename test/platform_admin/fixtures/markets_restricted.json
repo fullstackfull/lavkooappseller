@@ -10,7 +10,9 @@
         "active": true,
         "storefront_enabled": true,
         "legal_ready": true,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Emirates FZ-LLC",
+        "legal_entity_id": 2,
+        "legal_entity_trade_name": "Lavkoo"
       },
       {
         "code": "KW",
@@ -19,7 +21,9 @@
         "active": true,
         "storefront_enabled": true,
         "legal_ready": false,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Kuwait W.L.L.",
+        "legal_entity_id": 3,
+        "legal_entity_trade_name": null
       }
     ]
   }

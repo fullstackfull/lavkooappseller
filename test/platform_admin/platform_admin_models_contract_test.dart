@@ -138,8 +138,48 @@ void main() {
       expect(kuwait.legalReady, isFalse, reason: 'active, but its legal documents are not approved');
       expect(qatar.active, isFalse);
       expect(qatar.legalReady, isFalse);
-      expect(kuwait.legalEntity, 'Lavkoo Trading Co.');
+      expect(kuwait.legalEntity, 'Lavkoo Kuwait W.L.L.');
       expect(kuwait.path, 'kw');
+    });
+
+    /// The platform answers the company `legal_entities` records for each
+    /// country, so six markets carry six companies and never one name repeated
+    /// under all of them -- that would say one company sells in six countries.
+    test('each market names its own selling company, and no name is read under two markets', () {
+      final PlatformMarketDirectory directory = PlatformMarketDirectory.fromJson(fixtureData('markets_owner'));
+      final List<String?> companies =
+          directory.markets.map((PlatformMarketModel market) => market.legalEntity).toList();
+
+      expect(companies, <String>[
+        'Lavkoo Arabia Trading Co.',
+        'Lavkoo Emirates FZ-LLC',
+        'Lavkoo Kuwait W.L.L.',
+        'Lavkoo Qatar W.L.L.',
+        'Lavkoo Bahrain W.L.L.',
+        'Lavkoo Oman L.L.C.',
+      ]);
+      expect(companies.toSet(), hasLength(companies.length), reason: 'one company per market, not one for six');
+    });
+
+    /// A trading name is a SECOND name for the same company, so it is read only
+    /// where the platform records one: a company that trades under its own
+    /// registered name has none, and the app invents nothing in its place.
+    test('a company that trades under another name carries it, and one that does not carries none', () {
+      final PlatformMarketDirectory directory = PlatformMarketDirectory.fromJson(fixtureData('markets_owner'));
+
+      expect(
+        <String, String?>{
+          for (final PlatformMarketModel market in directory.markets) market.code: market.legalEntityTradeName,
+        },
+        <String, String?>{
+          'SA': 'Lavkoo',
+          'AE': 'Lavkoo',
+          'KW': null,
+          'QA': 'Lavkoo Qatar',
+          'BH': 'Lavkoo',
+          'OM': 'Lavkoo',
+        },
+      );
     });
 
     test('a restricted viewer lists only their markets', () {

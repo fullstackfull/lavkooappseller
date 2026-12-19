@@ -37,6 +37,7 @@ class PlatformMarketCard extends StatelessWidget {
           code: overview.market,
           currency: overview.storefrontCurrency,
           legalEntity: facts?.legalEntity,
+          tradeName: facts?.legalEntityTradeName,
         ),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
@@ -256,11 +257,19 @@ class _Header extends StatelessWidget {
   /// name and never beside a figure, which is the rule the money note keeps.
   final String? legalEntity;
 
-  const _Header({required this.code, this.currency, this.legalEntity});
+  /// The name that company trades under, where the platform records one that is
+  /// not the registered name. A second name for the same company, so it is read
+  /// under the registered one, labelled as the configuration and report cards
+  /// label it, and never in its place; where it IS the registered name there is
+  /// nothing to add and the line is not drawn.
+  final String? tradeName;
+
+  const _Header({required this.code, this.currency, this.legalEntity, this.tradeName});
 
   @override
   Widget build(BuildContext context) {
     final String? entity = legalEntity;
+    final String? trade = tradeName == entity ? null : tradeName;
 
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
@@ -278,6 +287,10 @@ class _Header extends StatelessWidget {
                   style:
                       robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
             ),
+          if (trade != null)
+            Text('${getTranslated('platform_admin_trading_as', context)!} $trade',
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
         ]),
       ),
       if (currency != null)

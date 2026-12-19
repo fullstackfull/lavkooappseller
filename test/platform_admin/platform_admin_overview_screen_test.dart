@@ -375,22 +375,40 @@ void main() {
     });
   });
 
-  /// A market is a selling company and not only a country (GCC-20 AC2): the figures on a card are that company's books, and an
-  /// owner reading six cards has to be able to tell whose. The platform answers one company per market, so the app names each
-  /// market's own and never carries one market's company onto another's card -- which is what will matter on the day the
-  /// platform stops answering the same name for all six.
+  /// A market is a selling company and not only a country (GCC-20 AC2): the figures on a card are that
+  /// company's books, and an owner reading six cards has to be able to tell whose. The platform answers the
+  /// company `legal_entities` records for each COUNTRY, so six markets carry six companies; one name repeated
+  /// under all of them would say one company sells in six, which is the opposite of the approved plan, and the
+  /// fixture these tests read is six companies for that reason.
   group('the company that sells in a market', () {
     setUp(signIn);
 
-    /// The directory of markets, with the company of the markets named in [entities] replaced by what it maps them to.
-    void marketsNaming(Map<String, String?> entities) {
+    /// The company of each market, as the six cards read it.
+    Map<String, String?> companiesOnTheCards(WidgetTester tester) => <String, String?>{
+          for (final String code in <String>['SA', 'AE', 'KW', 'QA', 'BH', 'OM'])
+            code: tester
+                .widgetList<Text>(find.descendant(of: card(code), matching: find.byType(Text)))
+                .map((Text text) => text.data)
+                .firstWhere((String? data) => data != null && data.startsWith('Lavkoo'), orElse: () => null),
+        };
+
+    /// The directory of markets, with the company of the markets named in [companies] replaced by what it
+    /// maps them to, and the trading name of those named in [tradingAs] likewise. A market named in neither
+    /// keeps the fixture's own.
+    void marketsNaming({
+      Map<String, String?> companies = const <String, String?>{},
+      Map<String, String?> tradingAs = const <String, String?>{},
+    }) {
       final Map<String, dynamic> directory = fixtureData('markets_owner');
       final List<Map<String, dynamic>> markets = (directory['markets'] as List)
           .map((Object? row) => Map<String, dynamic>.from(row as Map))
           .toList();
       for (final Map<String, dynamic> market in markets) {
-        if (entities.containsKey(market['code'])) {
-          market['legal_entity'] = entities[market['code']];
+        if (companies.containsKey(market['code'])) {
+          market['legal_entity'] = companies[market['code']];
+        }
+        if (tradingAs.containsKey(market['code'])) {
+          market['legal_entity_trade_name'] = tradingAs[market['code']];
         }
       }
       directory['markets'] = markets;
@@ -401,41 +419,57 @@ void main() {
     testWidgets('is named on every card, under the name of the market it sells in', (WidgetTester tester) async {
       await pumpOverview(tester);
 
-      expect(find.text('Lavkoo Trading Co.', skipOffstage: false), findsNWidgets(6));
-      expect(inCard('SA', find.text('Lavkoo Trading Co.')), findsOneWidget);
+      expect(inCard('SA', find.text('Lavkoo Arabia Trading Co.')), findsOneWidget);
       expect(
-        tester.getTopLeft(inCard('SA', find.text('Lavkoo Trading Co.'))).dy,
+        tester.getTopLeft(inCard('SA', find.text('Lavkoo Arabia Trading Co.'))).dy,
         greaterThan(tester.getTopLeft(inCard('SA', find.text('Saudi Arabia'))).dy),
         reason: 'the company is read under the market, not instead of it',
       );
       expect(
-        tester.getTopLeft(inCard('SA', find.text('Lavkoo Trading Co.'))).dy,
+        tester.getTopLeft(inCard('SA', find.text('Lavkoo Arabia Trading Co.'))).dy,
         lessThan(tester.getTopLeft(inCard('SA', find.text('Orders in this window'))).dy),
         reason: 'and above the figures it owns, never beside one',
       );
     });
 
-    testWidgets('is each market\'s own, and one market\'s company is never read on another\'s card',
-        (WidgetTester tester) async {
-      marketsNaming(<String, String?>{'AE': 'Lavkoo Emirates LLC', 'KW': 'Lavkoo Kuwait WLL'});
+    testWidgets('is each market\'s own, and no company is read under two markets', (WidgetTester tester) async {
+      await pumpOverview(tester);
+
+      final Map<String, String?> companies = companiesOnTheCards(tester);
+
+      expect(companies, <String, String>{
+        'SA': 'Lavkoo Arabia Trading Co.',
+        'AE': 'Lavkoo Emirates FZ-LLC',
+        'KW': 'Lavkoo Kuwait W.L.L.',
+        'QA': 'Lavkoo Qatar W.L.L.',
+        'BH': 'Lavkoo Bahrain W.L.L.',
+        'OM': 'Lavkoo Oman L.L.C.',
+      });
+      expect(companies.values.toSet(), hasLength(6), reason: 'six markets, six companies, and never one name for six');
+    });
+
+    testWidgets('and a company the platform moves to another market moves with it', (WidgetTester tester) async {
+      marketsNaming(companies: <String, String?>{'AE': 'Lavkoo Emirates DMCC', 'KW': 'Lavkoo Kuwait Holding'});
 
       await pumpOverview(tester);
 
-      expect(inCard('AE', find.text('Lavkoo Emirates LLC')), findsOneWidget);
-      expect(inCard('KW', find.text('Lavkoo Kuwait WLL')), findsOneWidget);
-      expect(inCard('AE', find.text('Lavkoo Kuwait WLL')), findsNothing);
-      expect(inCard('SA', find.text('Lavkoo Emirates LLC')), findsNothing);
-      expect(find.text('Lavkoo Trading Co.', skipOffstage: false), findsNWidgets(4));
+      expect(inCard('AE', find.text('Lavkoo Emirates DMCC')), findsOneWidget);
+      expect(inCard('KW', find.text('Lavkoo Kuwait Holding')), findsOneWidget);
+      expect(inCard('AE', find.text('Lavkoo Kuwait Holding')), findsNothing);
+      expect(inCard('AE', find.text('Lavkoo Emirates FZ-LLC')), findsNothing, reason: 'the old name is gone from it');
+      expect(inCard('SA', find.text('Lavkoo Arabia Trading Co.')), findsOneWidget,
+          reason: 'and the others are untouched');
     });
 
     testWidgets('a market the platform names no company for says nothing in its place', (WidgetTester tester) async {
-      marketsNaming(<String, String?>{'SA': null});
+      marketsNaming(companies: <String, String?>{'SA': null});
 
       await pumpOverview(tester);
 
-      expect(inCard('SA', find.text('Lavkoo Trading Co.')), findsNothing);
+      expect(inCard('SA', find.text('Lavkoo Arabia Trading Co.')), findsNothing);
       expect(inCard('SA', find.text('Saudi Arabia')), findsOneWidget, reason: 'the card itself is unchanged');
-      expect(find.text('Lavkoo Trading Co.', skipOffstage: false), findsNWidgets(5));
+      expect(companiesOnTheCards(tester)['SA'], isNull);
+      expect(inCard('AE', find.text('Lavkoo Emirates FZ-LLC')), findsOneWidget);
     });
 
     testWidgets('and a market whose own facts have not been read yet says nothing either', (WidgetTester tester) async {
@@ -446,8 +480,38 @@ void main() {
         home: Scaffold(body: PlatformMarketCard(overview: overview.markets.first)),
       ));
 
-      expect(find.text('Lavkoo Trading Co.'), findsNothing);
+      expect(find.textContaining('Lavkoo'), findsNothing);
       expect(find.text('Saudi Arabia'), findsOneWidget);
+    });
+
+    /// A trading name is a SECOND name for the same company, so it is read under the registered one and never
+    /// in place of it, labelled exactly as the configuration and report cards label the same pair.
+    testWidgets('the name a company trades under is read under its registered one', (WidgetTester tester) async {
+      await pumpOverview(tester);
+
+      expect(inCard('QA', find.text('Trading as Lavkoo Qatar')), findsOneWidget);
+      expect(
+        tester.getTopLeft(inCard('QA', find.text('Trading as Lavkoo Qatar'))).dy,
+        greaterThan(tester.getTopLeft(inCard('QA', find.text('Lavkoo Qatar W.L.L.'))).dy),
+        reason: 'under the registered name, which stays the first thing read',
+      );
+      expect(inCard('SA', find.text('Trading as Lavkoo')), findsOneWidget);
+    });
+
+    testWidgets('a company the platform records no trading name for is read once', (WidgetTester tester) async {
+      await pumpOverview(tester);
+
+      expect(inCard('KW', find.text('Lavkoo Kuwait W.L.L.')), findsOneWidget);
+      expect(inCard('KW', find.textContaining('Trading as')), findsNothing);
+    });
+
+    testWidgets('and a company trading under its own registered name is not read twice', (WidgetTester tester) async {
+      marketsNaming(tradingAs: <String, String?>{'QA': 'Lavkoo Qatar W.L.L.'});
+
+      await pumpOverview(tester);
+
+      expect(inCard('QA', find.text('Lavkoo Qatar W.L.L.')), findsOneWidget);
+      expect(inCard('QA', find.textContaining('Trading as')), findsNothing);
     });
   });
 

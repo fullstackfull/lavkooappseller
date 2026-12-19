@@ -33,7 +33,20 @@ class PlatformMarketModel {
   final bool active;
   final bool storefrontEnabled;
   final bool legalReady;
+
+  /// The registered name of the company `legal_entities` records for this
+  /// market's country, or null for a market the platform records none for.
+  ///
+  /// It is each market's OWN company and never one platform-wide name repeated
+  /// under six: a single name under all of them would say one company sells in
+  /// six countries, which is the opposite of the approved plan.
   final String? legalEntity;
+
+  /// The name that company trades under, where it is not the registered one.
+  ///
+  /// A second name for the SAME company, never a second company, so it is read
+  /// beside the registered name and never in place of it.
+  final String? legalEntityTradeName;
 
   const PlatformMarketModel({
     required this.code,
@@ -43,6 +56,7 @@ class PlatformMarketModel {
     this.storefrontEnabled = false,
     this.legalReady = false,
     this.legalEntity,
+    this.legalEntityTradeName,
   });
 
   factory PlatformMarketModel.fromJson(Map<String, dynamic> json) => PlatformMarketModel(
@@ -53,6 +67,7 @@ class PlatformMarketModel {
         storefrontEnabled: PlatformJson.flag(json['storefront_enabled']),
         legalReady: PlatformJson.flag(json['legal_ready']),
         legalEntity: PlatformJson.string(json['legal_entity']),
+        legalEntityTradeName: PlatformJson.string(json['legal_entity_trade_name']),
       );
 }
 
