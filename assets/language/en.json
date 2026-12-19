@@ -2154,5 +2154,20 @@
     "platform_admin_no_order_tax": "Orders here do not record tax.",
     "platform_admin_no_settlement_ledger": "This platform keeps no settlement ledger, so nothing can be said about what left for the shops.",
     "platform_admin_no_conversion_rule": "No currency is recorded to convert into, so there is no one figure.",
-    "platform_admin_no_conversion_rate": "No rate is recorded for every currency in this window, so there is no one figure."
+    "platform_admin_no_conversion_rate": "No rate is recorded for every currency in this window, so there is no one figure.",
+    "platform_admin_devices": "Phones these alerts reach",
+    "platform_admin_devices_none": "No phone of this session is being sent these alerts.",
+    "platform_admin_devices_server_topics": "The platform chooses which markets each phone is told about.",
+    "platform_admin_register_this_phone": "Send alerts to this phone",
+    "platform_admin_device_registered": "Alerts will now reach this phone.",
+    "platform_admin_device_registered_at": "Registered",
+    "platform_admin_device_topics": "Subscribed to",
+    "platform_admin_forget_device": "Stop sending",
+    "platform_admin_forget_device_question": "Stop sending alerts to this phone?",
+    "platform_admin_device_already_forgotten": "That phone is no longer registered.",
+    "platform_admin_device_android": "Android",
+    "platform_admin_device_ios": "iPhone",
+    "platform_admin_device_platform_unknown": "Platform not recorded",
+    "platform_admin_device_not_a_phone": "Alerts are sent to phones only, and this build is not one.",
+    "platform_admin_device_no_push_token": "This build has no way to receive push notifications."
 }

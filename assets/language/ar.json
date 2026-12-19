@@ -2154,5 +2154,20 @@
     "platform_admin_no_order_tax": "الطلبات هنا لا تسجّل الضريبة.",
     "platform_admin_no_settlement_ledger": "هذه المنصة لا تحتفظ بدفتر تسويات، فلا شيء يمكن قوله عمّا صُرف للمتاجر.",
     "platform_admin_no_conversion_rule": "لا توجد عملة مسجّلة للتحويل إليها، فلا يوجد رقم موحّد.",
-    "platform_admin_no_conversion_rate": "لا يوجد سعر صرف مسجّل لكل عملة في هذه الفترة، فلا يوجد رقم موحّد."
+    "platform_admin_no_conversion_rate": "لا يوجد سعر صرف مسجّل لكل عملة في هذه الفترة، فلا يوجد رقم موحّد.",
+    "platform_admin_devices": "الهواتف التي تصلها هذه التنبيهات",
+    "platform_admin_devices_none": "لا تصل هذه التنبيهات إلى أي هاتف من هذه الجلسة.",
+    "platform_admin_devices_server_topics": "المنصة هي التي تختار الأسواق التي يُخبَر بها كل هاتف.",
+    "platform_admin_register_this_phone": "أرسل التنبيهات إلى هذا الهاتف",
+    "platform_admin_device_registered": "ستصل التنبيهات إلى هذا الهاتف الآن.",
+    "platform_admin_device_registered_at": "سُجّل في",
+    "platform_admin_device_topics": "مشترك في",
+    "platform_admin_forget_device": "أوقف الإرسال",
+    "platform_admin_forget_device_question": "هل توقف إرسال التنبيهات إلى هذا الهاتف؟",
+    "platform_admin_device_already_forgotten": "هذا الهاتف لم يعد مسجّلًا.",
+    "platform_admin_device_android": "أندرويد",
+    "platform_admin_device_ios": "آيفون",
+    "platform_admin_device_platform_unknown": "النظام غير مسجّل",
+    "platform_admin_device_not_a_phone": "تُرسل التنبيهات إلى الهواتف فقط، وهذه النسخة ليست منها.",
+    "platform_admin_device_no_push_token": "هذه النسخة لا تملك وسيلة لاستقبال التنبيهات."
 }

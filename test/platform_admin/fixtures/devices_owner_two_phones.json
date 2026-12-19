@@ -1,0 +1,9 @@
+{
+  "data": {
+    "generated_at": "2026-11-17T09:00:00Z",
+    "devices": [
+      {"id": 9, "platform": "ios", "topics": ["lavkoo_pa_level_1", "lavkoo_pa_sa"], "registered_at": "2026-11-17T08:55:00Z"},
+      {"id": 4, "platform": "harmony", "topics": [], "registered_at": null}
+    ]
+  }
+}

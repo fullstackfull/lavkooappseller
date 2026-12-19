@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -272,6 +273,44 @@ void main() {
 
       expect(repository.endOtherSessionsCalls, 1);
     });
+
+    test('asks for the phones of this session with no page and no window',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.devices();
+      await service.devices();
+
+      // Which phones a session has registered is neither a page nor a window:
+      // the server answers the lot, and the service has nothing to add.
+      expect(repository.deviceCalls, <String>['devices', 'devices']);
+    });
+
+    test('hands a registration on with the platform and the token unchanged',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.registerDevice(
+          platform: PlatformDevicePlatform.android, pushToken: 'a-push-token');
+      await service.registerDevice(
+          platform: PlatformDevicePlatform.ios, pushToken: 'another-token');
+
+      // The topics a phone is subscribed to are the server's to decide, so a
+      // registration carries only what the server cannot know: which build this
+      // is, and where to push to.
+      expect(repository.deviceCalls, <String>[
+        'registerDevice android a-push-token',
+        'registerDevice ios another-token',
+      ]);
+    });
+
+    test('asks for one phone to be forgotten by its id alone', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.forgetDevice(4);
+
+      expect(repository.deviceCalls, <String>['forgetDevice 4']);
+    });
   });
 }
 
@@ -288,6 +327,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> logisticsCalls = <String>[];
   final List<String> configurationCalls = <String>[];
   final List<String> reportCalls = <String>[];
+  final List<String> deviceCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -446,4 +486,27 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   @override
   Future<PlatformAdminResult<int>> endSession(int id) =>
       throw UnimplementedError();
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceList>> devices() async {
+    deviceCalls.add('devices');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> registerDevice({
+    required PlatformDevicePlatform platform,
+    required String pushToken,
+  }) async {
+    // The token is recorded here, and only here: this is the one test that has
+    // to see that the service did not touch it on its way through.
+    deviceCalls.add('registerDevice ${platform.wire} $pushToken');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<int>> forgetDevice(int id) async {
+    deviceCalls.add('forgetDevice $id');
+    return _nothing;
+  }
 }

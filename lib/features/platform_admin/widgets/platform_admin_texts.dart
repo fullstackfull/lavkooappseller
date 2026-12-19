@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -384,6 +385,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.throttled => _tryAgain(context, failure),
         PlatformAdminFailureKind.unauthenticated => getTranslated('platform_admin_session_ended', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
+        PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||
         PlatformAdminFailureKind.server ||
         PlatformAdminFailureKind.malformed =>
@@ -428,6 +430,25 @@ abstract final class PlatformAdminTexts {
       failure.kind == PlatformAdminFailureKind.unauthenticated
           ? '${getTranslated('platform_admin_mfa_wrong_code', context)!}\n${getTranslated('platform_admin_mfa_tries_left', context)!}: $triesLeft'
           : failureTitle(context, failure);
+
+  /// What a registered phone is called, by the word the server sent for it.
+  ///
+  /// Falls through to the server's own word title-cased, as a status does: the
+  /// two the API takes today are `android` and `ios`, and a third it adds later
+  /// must draw as itself rather than as nothing.
+  static String devicePlatform(BuildContext context, String platform) => switch (platform) {
+        'android' => getTranslated('platform_admin_device_android', context)!,
+        'ios' => getTranslated('platform_admin_device_ios', context)!,
+        '' => getTranslated('platform_admin_device_platform_unknown', context)!,
+        _ => platform.toTitleCase(),
+      };
+
+  /// Why this phone cannot be registered for alerts. Neither reason is a failure
+  /// of a call: nothing was sent.
+  static String deviceObstacle(BuildContext context, PlatformDeviceObstacle obstacle) => switch (obstacle) {
+        PlatformDeviceObstacle.notAPhone => getTranslated('platform_admin_device_not_a_phone', context)!,
+        PlatformDeviceObstacle.noPushToken => getTranslated('platform_admin_device_no_push_token', context)!,
+      };
 
   /// How a session passed the second factor.
   static String mfaMethodName(BuildContext context, PlatformAdminMfaMethod method) => switch (method) {

@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -102,11 +103,33 @@ class PlatformAdminController with ChangeNotifier {
   final Duration backgroundGrace;
   final DateTime Function() _now;
 
+  /// How this build reads the phone's push token, for registering it with the
+  /// alerts. A build that was given none answers null: there is then nothing to
+  /// send, and the button is not offered.
+  ///
+  /// It is handed in rather than read here because no file of this feature may
+  /// name the push service -- `platform_admin_source_rules_test` forbids it, so
+  /// that the shell can never subscribe a phone to a topic of its own choosing.
+  /// Whose token it is is the app's business; which topics it gets is the
+  /// server's.
+  final Future<String?> Function() _readPushToken;
+
+  /// What this build runs on, which decides whether the server would take it at
+  /// all. Overridden only by a test: a widget test runs on neither phone.
+  final TargetPlatform _buildPlatform;
+
   PlatformAdminController({
     required this.platformAdminServiceInterface,
     this.backgroundGrace = const Duration(minutes: 5),
     DateTime Function()? now,
-  }) : _now = now ?? DateTime.now;
+    Future<String?> Function()? readPushToken,
+    TargetPlatform? buildPlatform,
+  })  : _now = now ?? DateTime.now,
+        _readPushToken = readPushToken ?? _noPushToken,
+        _buildPlatform = buildPlatform ?? defaultTargetPlatform;
+
+  /// What a build with no push service reads: nothing, and never an exception.
+  static Future<String?> _noPushToken() async => null;
 
   bool _disposed = false;
 
@@ -474,6 +497,41 @@ class PlatformAdminController with ChangeNotifier {
   int? get endingSessionId => _endingSessionId;
   bool get isEndingOtherSessions => _endingOtherSessions;
   PlatformAdminFailure? get sessionsFailure => _sessionsFailure;
+
+  PlatformDeviceList? _devices;
+  bool _loadingDevices = false;
+  bool _registeringDevice = false;
+  int? _forgettingDeviceId;
+  PlatformAdminFailure? _devicesFailure;
+  PlatformDeviceObstacle? _deviceObstacle;
+  int? _thisPhoneId;
+
+  PlatformDeviceList? get deviceList => _devices;
+  List<PlatformDeviceModel> get devices => _devices?.devices ?? const <PlatformDeviceModel>[];
+  bool get hasDevices => _devices != null;
+  bool get isLoadingDevices => _loadingDevices;
+  bool get isRegisteringDevice => _registeringDevice;
+  int? get forgettingDeviceId => _forgettingDeviceId;
+  PlatformAdminFailure? get devicesFailure => _devicesFailure;
+
+  /// Why this phone cannot be registered, where something has shown that it
+  /// cannot. Null until a reason is known, which for a missing token is only
+  /// after the push service has been asked.
+  PlatformDeviceObstacle? get deviceObstacle => _deviceObstacle;
+
+  /// The id of the phone THIS app run registered, or null.
+  ///
+  /// The server never answers a push token back, so a row of the list cannot be
+  /// recognised as this phone from the answer alone. What the app may honestly
+  /// mark is the row whose id its OWN registration returned, in this run; a row
+  /// registered before the app was last started is left unmarked rather than
+  /// guessed at.
+  int? get thisPhoneId => _thisPhoneId;
+
+  /// Whether this build could be registered at all: the server takes `android`
+  /// and `ios` and refuses the rest, so a build that is neither is not offered
+  /// the button instead of being sent to a 422 it could have predicted.
+  bool get canRegisterThisDevice => PlatformDevicePlatform.ofBuild(_buildPlatform) != null;
 
   List<PlatformAuditLine>? _auditLines;
   int _auditPage = 0;
@@ -1480,6 +1538,112 @@ class PlatformAdminController with ChangeNotifier {
     return result;
   }
 
+  /// The phones of this session. Asked for with the alerts, because a device is
+  /// only a way of receiving what the alerts endpoint already answers.
+  Future<void> loadDevices({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn || _loadingDevices || (!force && _devices != null)) return;
+
+    final int session = _sessionEpoch;
+    _loadingDevices = true;
+    _devicesFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformDeviceList> result = await platformAdminServiceInterface.devices();
+
+    if (session != _sessionEpoch) return;
+
+    _loadingDevices = false;
+    if (_endedBy(result.failure)) return;
+
+    _devices = result.value ?? _devices;
+    _devicesFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Registers THIS phone for the alerts of the markets the grant allows. Null
+  /// when the call succeeded or was never made; otherwise why it failed.
+  ///
+  /// Nothing is sent where the build is not one the server takes, or where the
+  /// push service has no token to give: [deviceObstacle] then says which, and
+  /// neither is a failure of a call.
+  Future<PlatformAdminFailure?> registerThisDevice() async {
+    if (_stage != PlatformAdminStage.signedIn || _registeringDevice || _forgettingDeviceId != null) return null;
+
+    final PlatformDevicePlatform? platform = PlatformDevicePlatform.ofBuild(_buildPlatform);
+    if (platform == null) {
+      _deviceObstacle = PlatformDeviceObstacle.notAPhone;
+      notifyListeners();
+      return null;
+    }
+
+    final int session = _sessionEpoch;
+    _registeringDevice = true;
+    _deviceObstacle = null;
+    _devicesFailure = null;
+    notifyListeners();
+
+    final String? pushToken = await _readPushToken();
+
+    if (session != _sessionEpoch) return null;
+
+    if (pushToken == null || pushToken.trim().isEmpty) {
+      _registeringDevice = false;
+      _deviceObstacle = PlatformDeviceObstacle.noPushToken;
+      notifyListeners();
+      return null;
+    }
+
+    final PlatformAdminResult<PlatformDeviceRegistration> result =
+        await platformAdminServiceInterface.registerDevice(platform: platform, pushToken: pushToken.trim());
+
+    if (session != _sessionEpoch) return result.failure;
+
+    _registeringDevice = false;
+    if (_endedBy(result.failure)) return result.failure;
+
+    final PlatformDeviceRegistration? registration = result.value;
+    if (registration != null) _thisPhoneId = registration.id;
+    _devicesFailure = result.failure;
+    notifyListeners();
+
+    // The list is read again on success: registering the same phone twice
+    // replaces its topics rather than adding a row, so the answer is not enough
+    // to work out what the list now holds.
+    if (registration != null) await loadDevices(force: true);
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    return result.failure;
+  }
+
+  /// Stops sending alerts to one phone of this session. Null when it is gone;
+  /// otherwise why it is not. A phone that was already forgotten is gone from the
+  /// list as well, so the list is read again either way.
+  Future<PlatformAdminFailure?> forgetDevice(int id) async {
+    if (_stage != PlatformAdminStage.signedIn || _forgettingDeviceId != null || _registeringDevice) return null;
+
+    final int session = _sessionEpoch;
+    _forgettingDeviceId = id;
+    _deviceObstacle = null;
+    notifyListeners();
+
+    final PlatformAdminResult<int> result = await platformAdminServiceInterface.forgetDevice(id);
+
+    if (session != _sessionEpoch) return result.failure;
+
+    _forgettingDeviceId = null;
+    if (_endedBy(result.failure)) return result.failure;
+
+    final PlatformAdminFailure? failure = result.failure;
+    final bool gone = failure == null || failure.kind == PlatformAdminFailureKind.deviceNotFound;
+    if (gone && _thisPhoneId == id) _thisPhoneId = null;
+    notifyListeners();
+
+    if (gone) await loadDevices(force: true);
+    await _readAgainIfRefused(<PlatformAdminFailure?>[failure]);
+    return failure;
+  }
+
   Future<void> loadAuditLog({bool force = false}) async {
     if (_stage != PlatformAdminStage.signedIn || _loadingAudit || (!force && _auditLines != null)) return;
 
@@ -1734,6 +1898,13 @@ class PlatformAdminController with ChangeNotifier {
     _endingSessionId = null;
     _endingOtherSessions = false;
     _sessionsFailure = null;
+    _devices = null;
+    _loadingDevices = false;
+    _registeringDevice = false;
+    _forgettingDeviceId = null;
+    _devicesFailure = null;
+    _deviceObstacle = null;
+    _thisPhoneId = null;
     _auditLines = null;
     _auditPage = 0;
     _auditHasMore = false;

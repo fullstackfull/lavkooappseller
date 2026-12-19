@@ -30,8 +30,13 @@ void main() {
       // record this installation does not keep: everything recorded in one
       // currency, two currencies with no rate to combine them, an installation
       // that keeps none of the four records, and a market whose orders are a
-      // real zero rather than a record that is missing.
-      expect(handWritten, hasLength(43));
+      // real zero rather than a record that is missing; and six for the three
+      // `devices` routes, which are the first of this shell's calls to write:
+      // one phone, none, two phones of which one is a platform this app has
+      // never heard of, a registration's answer, and the two refusals the
+      // contract promises -- a phone that is not this session's, and a build
+      // this API does not push to.
+      expect(handWritten, hasLength(49));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

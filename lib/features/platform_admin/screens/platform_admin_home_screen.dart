@@ -173,6 +173,10 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadReport();
       case _Tab.alerts:
         _controller.loadAlerts();
+        // The phones the alerts are pushed to belong to this part of the API
+        // too, and are asked for beside them rather than on opening a screen of
+        // their own.
+        _controller.loadDevices();
       case _Tab.health:
         _controller.loadHealth();
       case _Tab.sessions:

@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -95,6 +96,21 @@ abstract class PlatformAdminServiceInterface {
 
   /// Succeeds with how many sessions were ended.
   Future<PlatformAdminResult<int>> endOtherSessions();
+
+  /// The phones of THIS session that alerts are pushed to. No page and no
+  /// window: a session has as many as it registered, which is normally one.
+  Future<PlatformAdminResult<PlatformDeviceList>> devices();
+
+  /// Registers this phone for alerts and succeeds with the topics the server
+  /// subscribed it to. The token is the caller's to read; this layer only
+  /// carries it.
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> registerDevice({
+    required PlatformDevicePlatform platform,
+    required String pushToken,
+  });
+
+  /// Stops sending alerts to one phone of this session; succeeds with its id.
+  Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page});
 }

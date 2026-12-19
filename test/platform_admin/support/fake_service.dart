@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -138,6 +139,17 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
 
   Future<PlatformAdminResult<int>> Function() onEndOtherSessions =
       () async => const PlatformAdminResult<int>.success(2);
+
+  Future<PlatformAdminResult<PlatformDeviceList>> Function() onDevices =
+      () async => PlatformAdminResult<PlatformDeviceList>.success(devicesOf('one'));
+
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> Function(PlatformDevicePlatform platform, String pushToken)
+      onRegisterDevice = (PlatformDevicePlatform platform, String pushToken) async =>
+          PlatformAdminResult<PlatformDeviceRegistration>.success(
+              PlatformDeviceRegistration.fromJson(fixtureData('devices_registered')));
+
+  Future<PlatformAdminResult<int>> Function(int id) onForgetDevice =
+      (int id) async => PlatformAdminResult<int>.success(id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> Function(int page) onAuditLogs =
       (int page) async => PlatformAdminResult<PlatformAuditPage>.success(auditOf(page));
@@ -302,6 +314,19 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformReportState.fromJson(fixtureData(fixtureName));
   }
 
+  /// The phones of a session in the three worlds the answer can be in: one
+  /// Android phone with the topics of two markets; a session that registered
+  /// none; and two phones, the second of which is a platform this app has never
+  /// heard of, with no topics and no moment of registration.
+  static PlatformDeviceList devicesOf(String world) {
+    final String fixtureName = switch (world) {
+      'none' => 'devices_owner_none',
+      'two' => 'devices_owner_two_phones',
+      _ => 'devices_owner_one_phone',
+    };
+    return PlatformDeviceList.fromJson(fixtureData(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -439,6 +464,30 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<int>> endOtherSessions() {
     calls.add('endOtherSessions');
     return onEndOtherSessions();
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceList>> devices() {
+    calls.add('devices');
+    return onDevices();
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> registerDevice({
+    required PlatformDevicePlatform platform,
+    required String pushToken,
+  }) {
+    // The token's LENGTH and never the token: a recorded call is read in a
+    // failure message, and these tests also look for the token in places it must
+    // never be.
+    calls.add('registerDevice ${platform.wire} ${pushToken.length}');
+    return onRegisterDevice(platform, pushToken);
+  }
+
+  @override
+  Future<PlatformAdminResult<int>> forgetDevice(int id) {
+    calls.add('forgetDevice $id');
+    return onForgetDevice(id);
   }
 
   @override

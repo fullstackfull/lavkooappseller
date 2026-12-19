@@ -151,7 +151,7 @@ void main() {
 
       await openTab(tester, 'Alerts');
 
-      expect(service.calls, <String>['alerts all p1 null'], reason: 'the markets are already held');
+      expect(service.calls, <String>['alerts all p1 null', 'devices'], reason: 'the markets are already held');
       expect(find.byType(PlatformAlertTile), findsNWidgets(3));
       service.calls.clear();
 
@@ -171,7 +171,7 @@ void main() {
 
       await openTab(tester, 'Alerts');
 
-      expect(service.calls, <String>['markets', 'alerts all p1 null']);
+      expect(service.calls, <String>['markets', 'alerts all p1 null', 'devices']);
       expect(controller.markets, hasLength(6));
     });
 
@@ -201,7 +201,7 @@ void main() {
 
       await openTab(tester, 'Alerts');
 
-      expect(service.calls, <String>['alerts KW p1 null']);
+      expect(service.calls, <String>['alerts KW p1 null', 'devices']);
       expect(find.descendant(of: find.byType(PlatformAdminAlertsScreen), matching: find.byType(PlatformAlertTile)),
           findsNWidgets(3));
     });
@@ -223,7 +223,7 @@ void main() {
       expect(controller.alertSeverity, isNull);
       expect(inTitle('Alerts'), findsOneWidget);
       expect(find.byType(PlatformAdminAlertsScreen), findsOneWidget);
-      expect(service.calls, <String>['alerts KW p1 null']);
+      expect(service.calls, <String>['alerts KW p1 null', 'devices']);
     });
 
     testWidgets('only a card that has alerts can be opened, and it says so with an arrow', (WidgetTester tester) async {
@@ -351,7 +351,7 @@ void main() {
 
       await leaveFor(tester, const Duration(minutes: 30));
 
-      expect(service.calls, <String>['profile', 'markets', 'alerts all p1 null']);
+      expect(service.calls, <String>['profile', 'markets', 'alerts all p1 null', 'devices']);
       expect(find.byType(PlatformAlertTile), findsNWidgets(3));
     });
 

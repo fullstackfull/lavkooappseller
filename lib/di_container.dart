@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
@@ -500,5 +501,8 @@ Future<void> init() async {
   sl.registerFactory(() => AiController(aiServiceInterface: sl()));
   sl.registerFactory(() => OrderEditController(orderEditServiceInterface: sl()));
 
-  registerPlatformAdminDependencies(sl);
+  // The shell is handed the push token rather than reading it: no file of
+  // `features/platform_admin` may name the push service, so that it can never
+  // subscribe a phone to a topic of its own. The topics are the server's.
+  registerPlatformAdminDependencies(sl, readPushToken: () => FirebaseMessaging.instance.getToken());
 }

@@ -16,6 +16,11 @@ enum PlatformAdminFailureKind {
   /// 404 from the sessions route: not one of the viewer's own open sessions.
   sessionNotFound,
 
+  /// 404 from the devices route: not a phone THIS session registered. A device
+  /// belongs to the session, so another session's is not found either, and so is
+  /// one the session has already forgotten.
+  deviceNotFound,
+
   /// Any other 404: the API is switched off, or the router has no such route.
   notAvailable,
 
@@ -92,9 +97,12 @@ class PlatformAdminFailure {
           _ => PlatformAdminFailure._(PlatformAdminFailureKind.server, statusCode: statusCode, code: code),
         },
       404 => PlatformAdminFailure._(
-          code == 'session_not_found'
-              ? PlatformAdminFailureKind.sessionNotFound
-              : PlatformAdminFailureKind.notAvailable,
+          switch (code) {
+            'session_not_found' => PlatformAdminFailureKind.sessionNotFound,
+            'device_not_found' => PlatformAdminFailureKind.deviceNotFound,
+            // The API is switched off, or the router has no such route.
+            _ => PlatformAdminFailureKind.notAvailable,
+          },
           statusCode: statusCode,
           code: code,
         ),

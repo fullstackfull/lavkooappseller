@@ -69,6 +69,14 @@ void main() {
       expect(failureOf('error_session_not_found').kind, PlatformAdminFailureKind.sessionNotFound);
     });
 
+    test('a phone that is not one of this session\'s is not found either', () {
+      // The two 404s the API promises are told apart by their code, so that a
+      // forgotten phone is not reported as the API having gone away.
+      expect(failureOf('error_device_not_found').kind, PlatformAdminFailureKind.deviceNotFound);
+      expect(failureOf('error_device_not_found').code, 'device_not_found');
+      expect(failureOf('error_device_not_found').kind, isNot(PlatformAdminFailureKind.notAvailable));
+    });
+
     test('an API that is switched off is the router saying it has no such route', () {
       for (final String name in <String>['error_api_switched_off', 'error_api_switched_off_login']) {
         expect(failureOf(name).kind, PlatformAdminFailureKind.notAvailable, reason: name);

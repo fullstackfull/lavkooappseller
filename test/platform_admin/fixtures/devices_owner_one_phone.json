@@ -1,0 +1,8 @@
+{
+  "data": {
+    "generated_at": "2026-11-17T09:00:00Z",
+    "devices": [
+      {"id": 4, "platform": "android", "topics": ["lavkoo_pa_level_1", "lavkoo_pa_sa", "lavkoo_pa_ae"], "registered_at": "2026-11-16T18:42:00Z"}
+    ]
+  }
+}

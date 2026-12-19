@@ -231,6 +231,7 @@ void main() {
         'login_failed_wrong_password': PlatformAdminFailureKind.unauthenticated,
         'error_market_not_allowed': PlatformAdminFailureKind.marketNotAllowed,
         'error_session_not_found': PlatformAdminFailureKind.sessionNotFound,
+        'error_device_not_found': PlatformAdminFailureKind.deviceNotFound,
         'error_api_switched_off': PlatformAdminFailureKind.notAvailable,
         'error_api_switched_off_login': PlatformAdminFailureKind.notAvailable,
         'error_invalid_market': PlatformAdminFailureKind.invalidRequest,

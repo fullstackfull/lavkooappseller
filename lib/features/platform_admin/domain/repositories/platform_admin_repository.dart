@@ -1,6 +1,7 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -201,6 +202,38 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         (String token) => apiClient.delete('/sessions', bearerToken: token),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformJson.integer(PlatformJson.map(reply.data)['ended']) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceList>> devices() => _authenticated<PlatformDeviceList>(
+        (String token) => apiClient.get('/devices', bearerToken: token),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformDeviceList.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> registerDevice({
+    required PlatformDevicePlatform platform,
+    required String pushToken,
+  }) =>
+      _authenticated<PlatformDeviceRegistration>(
+        (String token) => apiClient.post(
+          '/devices',
+          bearerToken: token,
+          // The platform and the token, and NO topics: a device cannot ask for
+          // one. What it was subscribed to is in the answer.
+          body: <String, Object?>{'platform': platform.wire, 'push_token': pushToken},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformDeviceRegistration.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<int>> forgetDevice(int id) => _authenticated<int>(
+        (String token) => apiClient.delete('/devices/$id', bearerToken: token),
+        // The answer is `removed`, so the id is this call's own and not the
+        // server's: there is nothing else for a success to be.
+        (PlatformAdminReply reply) => PlatformJson.flag(PlatformJson.map(reply.data)['removed']) ? id : null,
       );
 
   @override

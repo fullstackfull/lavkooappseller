@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_alert_tile.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_device_panel.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -17,6 +18,12 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 ///
 /// The market is the market of the whole shell, chosen with the same selector as
 /// on the overview. An alert that links to a market opens it.
+///
+/// The phones these alerts are pushed to are here too, in one panel: a device is
+/// only a way of receiving what this endpoint answers, and it is this part of the
+/// API -- `alerts` -- that a grant must include for either. The panel draws
+/// nothing at all until its own answer has arrived, so the alerts are never held
+/// up or pushed down by it.
 class PlatformAdminAlertsScreen extends StatelessWidget {
   /// Opens the market an alert is about, on the screen that shows its card.
   final ValueChanged<String> onOpenMarket;
@@ -53,6 +60,7 @@ class PlatformAdminAlertsScreen extends StatelessWidget {
                   controller.loadAlerts();
                 },
               ),
+              PlatformDevicePanel(controller: controller),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               if (failure != null && hasList) ...[
                 PlatformAdminFailureBanner(failure: failure),

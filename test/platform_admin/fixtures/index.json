@@ -289,5 +289,29 @@
   "report_owner_qa_sold_nothing": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "devices_owner_one_phone": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_owner_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_owner_two_phones": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_registered": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "error_device_not_found": {
+    "status": 404,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "error_invalid_device_platform": {
+    "status": 422,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
   }
 }

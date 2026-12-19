@@ -1,6 +1,7 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -137,6 +138,26 @@ abstract class PlatformAdminRepositoryInterface {
 
   /// Ends every session of the admin but the one that asks; succeeds with how many it ended.
   Future<PlatformAdminResult<int>> endOtherSessions();
+
+  /// The phones of THIS session that alerts are pushed to. A device belongs to
+  /// the session and not to the admin, so this is never every phone the admin
+  /// has signed in on.
+  Future<PlatformAdminResult<PlatformDeviceList>> devices();
+
+  /// Registers this phone for the alerts of the markets the grant allows, and
+  /// succeeds with the topics the SERVER subscribed it to. Sending the same
+  /// token again in the same session replaces those topics.
+  ///
+  /// The token goes in the body of this one call and is kept nowhere: no field,
+  /// no store, and nothing the answer carries.
+  Future<PlatformAdminResult<PlatformDeviceRegistration>> registerDevice({
+    required PlatformDevicePlatform platform,
+    required String pushToken,
+  });
+
+  /// Stops sending alerts to one phone of this session; succeeds with its id. A
+  /// device of another session is not found.
+  Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page, required int perPage});
 }

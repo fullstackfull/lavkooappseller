@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -876,6 +878,192 @@ void main() {
 
       expect(controller.sessionsFailure!.kind, PlatformAdminFailureKind.network);
       expect(controller.sessions, hasLength(3));
+    });
+  });
+
+  group('the phones these alerts reach', () {
+    /// A phone of the build given, with a token to register it by. Both are handed in from outside the feature, so a
+    /// test can be a build the API refuses, or a build with no way to receive a push at all.
+    Future<PlatformAdminController> signedInOn(TargetPlatform platform, {String? pushToken = 'a-push-token'}) async {
+      final PlatformAdminController controller = PlatformAdminController(
+        platformAdminServiceInterface: service,
+        now: () => now,
+        buildPlatform: platform,
+        readPushToken: () async => pushToken,
+      );
+      service.onRestore = () async => PlatformAdminResult<PlatformAdminProfile?>.success(ownerProfile());
+      await controller.restoreSession();
+      service.calls.clear();
+      return controller;
+    }
+
+    test('load, and are not asked for again while held', () async {
+      final PlatformAdminController controller = await signedIn();
+
+      await controller.loadDevices();
+      await controller.loadDevices();
+
+      expect(controller.devices, hasLength(1));
+      expect(controller.hasDevices, isTrue);
+      expect(service.count('devices'), 1);
+    });
+
+    test('registering this one sends the build and the token, and reads the list again', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      await controller.loadDevices();
+      service.calls.clear();
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(failure, isNull);
+      expect(service.calls, <String>['registerDevice android 12', 'devices']);
+      expect(controller.isRegisteringDevice, isFalse);
+      expect(controller.deviceObstacle, isNull);
+    });
+
+    test('the phone the server answered is the one this run registered', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+
+      await controller.registerThisDevice();
+
+      // `devices_registered` answers id 9. Nothing else can say which row is this phone: the API answers no push
+      // token, by design.
+      expect(controller.thisPhoneId, 9);
+    });
+
+    test('a build the API does not push to is not offered, and nothing is sent', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.macOS);
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.canRegisterThisDevice, isFalse);
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.notAPhone);
+      expect(failure, isNull, reason: 'no call was made, so no call failed');
+      expect(service.calls, isEmpty);
+    });
+
+    test('a build with no token to give says so, and sends nothing', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android, pushToken: null);
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.noPushToken);
+      expect(failure, isNull);
+      expect(service.calls, isEmpty);
+    });
+
+    test('a controller given no way to read a token reports that, and does not throw', () async {
+      // The default: the shell hands the reader in, and a build that does not is a build with no push. It must not
+      // be a crash on the first tap.
+      final PlatformAdminController controller = await signedIn();
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.noPushToken);
+      expect(failure, isNull);
+      expect(service.calls, isEmpty);
+    });
+
+    test('forgetting one asks for it by its id, and reads the list again', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure, isNull);
+      expect(service.calls, <String>['forgetDevice 4', 'devices']);
+      expect(controller.forgettingDeviceId, isNull);
+    });
+
+    test('forgetting one that was already forgotten reads the list again, so that it is gone from it', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+      service.onForgetDevice = (int id) async => refused<int>('error_device_not_found');
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure!.kind, PlatformAdminFailureKind.deviceNotFound);
+      expect(service.calls, <String>['forgetDevice 4', 'devices']);
+    });
+
+    test('forgetting this phone stops it being this phone', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+      await controller.registerThisDevice();
+
+      await controller.forgetDevice(controller.thisPhoneId!);
+
+      expect(controller.thisPhoneId, isNull);
+    });
+
+    test('one that cannot be reached leaves the list alone and does not read it again', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+      service.onForgetDevice = (int id) async => unreachable<int>();
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure!.kind, PlatformAdminFailureKind.network);
+      expect(service.calls, <String>['forgetDevice 4']);
+      expect(controller.devices, hasLength(1));
+    });
+
+    test('one write at a time: a second is not sent while the first is waiting', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      await controller.loadDevices();
+      final Gate<PlatformAdminResult<int>> gate = Gate<PlatformAdminResult<int>>();
+      service.onForgetDevice = (int id) => gate.future;
+      service.calls.clear();
+
+      final Future<PlatformAdminFailure?> first = controller.forgetDevice(4);
+      final PlatformAdminFailure? second = await controller.registerThisDevice();
+
+      expect(controller.forgettingDeviceId, 4);
+      expect(second, isNull);
+      gate.open(const PlatformAdminResult<int>.success(4));
+      await first;
+      expect(service.count('registerDevice'), 0);
+    });
+
+    test('a list that cannot be read keeps the one that was held', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.onDevices = () async => unreachable<PlatformDeviceList>();
+
+      await controller.loadDevices(force: true);
+
+      expect(controller.devicesFailure!.kind, PlatformAdminFailureKind.network);
+      expect(controller.devices, hasLength(1));
+    });
+
+    test('signing out leaves no phone, no obstacle and no failure behind', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+      await controller.registerThisDevice();
+
+      await controller.signOut();
+
+      expect(controller.hasDevices, isFalse);
+      expect(controller.devices, isEmpty);
+      expect(controller.thisPhoneId, isNull);
+      expect(controller.deviceObstacle, isNull);
+      expect(controller.devicesFailure, isNull);
+      expect(controller.forgettingDeviceId, isNull);
+      expect(controller.isRegisteringDevice, isFalse);
+    });
+
+    test('an answer still on its way when the session ended does not land on the next one', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      final Gate<PlatformAdminResult<PlatformDeviceList>> gate = Gate<PlatformAdminResult<PlatformDeviceList>>();
+      service.onDevices = () => gate.future;
+
+      final Future<void> loading = controller.loadDevices();
+      await controller.signOut();
+      gate.open(PlatformAdminResult<PlatformDeviceList>.success(FakePlatformAdminService.devicesOf('one')));
+      await loading;
+
+      expect(controller.hasDevices, isFalse);
     });
   });
 

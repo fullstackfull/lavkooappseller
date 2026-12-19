@@ -1,0 +1,9 @@
+{
+  "errors": [
+    {
+      "code": "invalid_device_platform",
+      "message": "The platform must be android or ios.",
+      "valid": ["android", "ios"]
+    }
+  ]
+}

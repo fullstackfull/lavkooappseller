@@ -16,7 +16,19 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 ///
 /// The repository is one for the app, because it holds the session; the
 /// controller is made for each time the shell is opened.
-void registerPlatformAdminDependencies(GetIt locator, {bool enabled = PlatformAdminConfig.enabled}) {
+///
+/// [readPushToken] is how the shell is told this phone's push token, for
+/// registering it with the alerts. It is a parameter and not a call made here
+/// because no file of this feature may name the push service -- the rule that
+/// keeps the shell from subscribing a phone to topics of its own choosing -- so
+/// the app hands the reading in from outside. A caller that hands none leaves
+/// the shell with no way to register a phone, which is said on the screen rather
+/// than guessed at.
+void registerPlatformAdminDependencies(
+  GetIt locator, {
+  bool enabled = PlatformAdminConfig.enabled,
+  Future<String?> Function()? readPushToken,
+}) {
   if (!enabled) return;
 
   locator.registerLazySingleton<PlatformAdminTokenStore>(() => SecurePlatformAdminTokenStore());
@@ -33,5 +45,5 @@ void registerPlatformAdminDependencies(GetIt locator, {bool enabled = PlatformAd
     () => PlatformAdminService(platformAdminRepoInterface: locator()),
   );
   locator.registerFactory<PlatformAdminController>(
-      () => PlatformAdminController(platformAdminServiceInterface: locator()));
+      () => PlatformAdminController(platformAdminServiceInterface: locator(), readPushToken: readPushToken));
 }
