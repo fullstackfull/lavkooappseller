@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
 /// Everything the app asks of the platform admin API, and the one place its
@@ -102,6 +103,15 @@ abstract class PlatformAdminRepositoryInterface {
   /// with a 422. There is NO window and no [from], for the reason the products
   /// list has none.
   Future<PlatformAdminResult<PlatformInventoryPage>> inventory({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// ONE market's shops, the catalogue each holds there, and how many people may
+  /// work in it. ONE market and never every one -- the server refuses `all` with
+  /// a 422. No window and no [from]: which shops sell in a market is a state.
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({
     required String market,
     required int page,
     required int perPage,

@@ -1,0 +1,20 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "sellers": [
+      {"seller_id": 10, "shop_id": 2, "shop_name": "Approved shop", "status": "approved", "live_products": 9},
+      {"seller_id": 7, "shop_id": 5, "shop_name": "Waiting shop", "status": "pending", "live_products": 4}
+    ],
+    "in_house_products": 4,
+    "allowed_staff": {
+      "admin": {"recorded": true, "enforced": true, "scoped_to_this_market": 1, "without_a_scope": 2, "reason": null},
+      "seller": {"recorded": true, "enforced": true, "shops_granted_this_market": 3, "staff_granted_this_market": 6, "reason": null}
+    },
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": true}
+}

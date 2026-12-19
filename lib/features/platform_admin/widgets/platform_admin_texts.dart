@@ -95,6 +95,30 @@ abstract final class PlatformAdminTexts {
   /// reader for the one key, so that rewording it rewords every list at once.
   static String product(BuildContext context) => getTranslated('platform_admin_return_product', context)!;
 
+  /// Where a shop's approval stands. The three the platform publishes are
+  /// translated; a word this version has not heard of is shown as the platform's
+  /// own, because guessing at it would be a claim about a shop.
+  static String shopStatus(BuildContext context, String status) => switch (status) {
+        'approved' => getTranslated('approved', context)!,
+        'pending' => getTranslated('pending', context)!,
+        'rejected' => getTranslated('rejected', context)!,
+        _ => status,
+      };
+
+  /// Why a count of who may reach a market does not mean what it appears to.
+  ///
+  /// A market with nobody scoped to it and a market where scopes are switched off
+  /// are opposite facts that look identical in a number, so the one that applies
+  /// is said beside the figures. A reason this version has never heard of is
+  /// shown as the server's own word for it.
+  static String? marketScopeReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'not_recorded' => getTranslated('platform_admin_scopes_not_recorded', context)!,
+        'scopes_are_not_enforced_so_every_principal_reaches_every_market' =>
+          getTranslated('platform_admin_scopes_not_enforced', context)!,
+        _ => reason,
+      };
+
   /// Why a market's list of promised stock is empty.
   ///
   /// An installation that keeps neither holds nor pools is told apart from a

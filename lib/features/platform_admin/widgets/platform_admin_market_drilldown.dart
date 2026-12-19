@@ -70,6 +70,11 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   /// drill-down whose answer reports all of itself.
   final String? note;
 
+  /// Figures that belong to the whole answer rather than to a row, built by the
+  /// screen that owns them and shown above the rows. Null for a drill-down whose
+  /// answer is rows and nothing else.
+  final Widget? header;
+
   /// The rows themselves, each already built by the screen that owns them.
   final List<Widget> rows;
 
@@ -87,6 +92,7 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     required this.nothingHere,
     required this.rows,
     this.note,
+    this.header,
     this.window,
     this.generatedAt,
   });
@@ -136,9 +142,14 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     if (!hasList) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
 
     final String? note = this.note;
+    final Widget? header = this.header;
 
     return [
       _Provenance(window: window, generatedAt: generatedAt),
+      if (header != null) ...[
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        header,
+      ],
       if (note != null) ...[
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         PlatformFigureNote(text: note),

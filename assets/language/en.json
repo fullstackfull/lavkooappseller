@@ -2063,5 +2063,16 @@
     "platform_admin_pools_not_recorded": "Shared pools are not recorded here, so no row names a channel's share.",
     "platform_admin_holds": "Holds",
     "platform_admin_pools": "Pools",
-    "platform_admin_short_units": "Short"
+    "platform_admin_short_units": "Short",
+    "platform_admin_sellers_one_market": "Choose one market to see its shops.",
+    "platform_admin_no_sellers": "No shop sells in this market.",
+    "platform_admin_in_house_products": "The platform's own products",
+    "platform_admin_who_may_work_here": "Who may work in this market",
+    "platform_admin_staff_hold_this_market": "Employees who hold this market",
+    "platform_admin_staff_reach_every_market": "Employees who reach every market",
+    "platform_admin_shops_granted_this_market": "Shops granted this market",
+    "platform_admin_shop_staff_granted_this_market": "Shop staff granted this market",
+    "platform_admin_scopes_not_recorded": "This platform does not record who may reach a market, so every principal reaches every one.",
+    "platform_admin_scopes_not_enforced": "Market scopes are switched off here, so every principal reaches every market.",
+    "platform_admin_shop_not_named": "No trading name recorded"
 }

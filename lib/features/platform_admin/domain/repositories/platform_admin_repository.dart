@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
@@ -274,6 +275,23 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformInventoryPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformSellerPage>(
+        (String token) => apiClient.get(
+          '/sellers',
+          bearerToken: token,
+          // No `from`, for the reason `/products` sends none.
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformSellerPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
       );
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>

@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -101,6 +102,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformInventoryPage>> Function(String market, int page) onInventory =
       (String market, int page) async =>
           PlatformAdminResult<PlatformInventoryPage>.success(inventoryOf(market, page));
+
+  /// Who sells in a market is a state and not something that happened between
+  /// two dates, so this hook takes no window either.
+  Future<PlatformAdminResult<PlatformSellerPage>> Function(String market, int page) onSellers =
+      (String market, int page) async =>
+          PlatformAdminResult<PlatformSellerPage>.success(sellersOf(market, page));
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
@@ -210,6 +217,24 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformInventoryPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
+  /// One market's shops, in the four worlds the API can be in: a market whose
+  /// two scopes are both kept and enforced and whose shops run to two pages, one
+  /// that keeps the employees' scope but does not enforce it and keeps the
+  /// shops' not at all, and one with no shop selling in it.
+  static PlatformSellerPage sellersOf(String market, int page) {
+    final String fixtureName;
+    if (market == 'KW') {
+      fixtureName = 'sellers_owner_kw_none';
+    } else if (market == 'AE') {
+      fixtureName = 'sellers_owner_ae_scopes_off';
+    } else if (page == 2) {
+      fixtureName = 'sellers_owner_sa_page_2_of_2';
+    } else {
+      fixtureName = 'sellers_owner_sa_page_1_of_2';
+    }
+    return PlatformSellerPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -305,6 +330,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page}) {
     calls.add('inventory $market p$page');
     return onInventory(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page}) {
+    calls.add('sellers $market p$page');
+    return onSellers(market, page);
   }
 
   @override

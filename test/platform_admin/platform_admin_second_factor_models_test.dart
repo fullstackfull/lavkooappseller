@@ -17,9 +17,11 @@ void main() {
           .toList();
 
       // Fourteen of delivery 2; three pages each for `GET /orders`,
-      // `GET /returns` and `GET /products`; and four for `GET /inventory`,
-      // which needs one world per pair of halves the installation keeps.
-      expect(handWritten, hasLength(27));
+      // `GET /returns` and `GET /products`; four for `GET /inventory`, which
+      // needs one world per pair of halves the installation keeps; and four for
+      // `GET /sellers`, whose two market scopes are kept and enforced, kept and
+      // not enforced, or not kept at all.
+      expect(handWritten, hasLength(31));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
 abstract class PlatformAdminServiceInterface {
@@ -70,6 +71,10 @@ abstract class PlatformAdminServiceInterface {
   /// channels. ONE market by name, and no window, for the reason the products
   /// list takes neither.
   Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page});
+
+  /// ONE market's shops and how many people may work in it. ONE market by name,
+  /// and no window, for the reason the products list takes neither.
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page});
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 

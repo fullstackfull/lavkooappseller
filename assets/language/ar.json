@@ -2063,5 +2063,16 @@
     "platform_admin_pools_not_recorded": "المجموعات المشتركة غير مسجّلة هنا، فلا يذكر أي صف نصيب قناة.",
     "platform_admin_holds": "حجوزات",
     "platform_admin_pools": "مجموعات",
-    "platform_admin_short_units": "ناقص"
+    "platform_admin_short_units": "ناقص",
+    "platform_admin_sellers_one_market": "اختر سوقًا واحدًا لعرض متاجره.",
+    "platform_admin_no_sellers": "لا يبيع أي متجر في هذا السوق.",
+    "platform_admin_in_house_products": "منتجات المنصة نفسها",
+    "platform_admin_who_may_work_here": "من يحق له العمل في هذا السوق",
+    "platform_admin_staff_hold_this_market": "موظفون يملكون هذا السوق",
+    "platform_admin_staff_reach_every_market": "موظفون يصلون إلى كل الأسواق",
+    "platform_admin_shops_granted_this_market": "متاجر مُنحت هذا السوق",
+    "platform_admin_shop_staff_granted_this_market": "موظفو متاجر مُنحوا هذا السوق",
+    "platform_admin_scopes_not_recorded": "هذه المنصة لا تسجّل من يحق له الوصول إلى سوق، فكل مستخدم يصل إلى كل الأسواق.",
+    "platform_admin_scopes_not_enforced": "نطاقات الأسواق موقوفة هنا، فكل مستخدم يصل إلى كل الأسواق.",
+    "platform_admin_shop_not_named": "لا يوجد اسم تجاري مسجّل"
 }
