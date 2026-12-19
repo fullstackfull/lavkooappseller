@@ -273,5 +273,21 @@
   "configuration_owner_qa_nothing_recorded": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "report_owner_sa_everything_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_ae_two_currencies_no_combined": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_kw_nothing_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_qa_sold_nothing": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
   }
 }

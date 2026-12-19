@@ -5,7 +5,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What ONE market is configured to be, as one panel per part of the answer.
 ///
@@ -28,20 +27,21 @@ class PlatformConfigurationCard extends StatelessWidget {
     final String? supportReason = configuration.customerService.reason;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Section(child: _Settings(marketSettings: configuration.marketSettings)),
+      PlatformAdminPanel(
+          child: _Settings(marketSettings: configuration.marketSettings)),
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      _Section(child: _Campaigns(campaigns: configuration.campaigns)),
+      PlatformAdminPanel(child: _Campaigns(campaigns: configuration.campaigns)),
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      _Section(child: _Policies(policies: configuration.policies)),
+      PlatformAdminPanel(child: _Policies(policies: configuration.policies)),
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      _Section(child: _Theme(theme: configuration.theme)),
+      PlatformAdminPanel(child: _Theme(theme: configuration.theme)),
       // Said only while the API has something to say about support, which today
       // is always the one sentence about there being one help desk. A heading
       // over nothing would promise an answer this version cannot show.
       if (supportReason != null) ...[
         const SizedBox(height: Dimensions.paddingSizeSmall),
-        _Section(
-          child: _Titled(
+        PlatformAdminPanel(
+          child: PlatformAdminPanelHeading(
             title: getTranslated('platform_admin_customer_service', context)!,
             children: <Widget>[
               PlatformFigureNote(
@@ -52,59 +52,12 @@ class PlatformConfigurationCard extends StatelessWidget {
         ),
       ],
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      _Section(
+      PlatformAdminPanel(
         child: _Integrations(
           marketplace: configuration.marketplace,
           accounting: configuration.accounting,
         ),
       ),
-    ]);
-  }
-}
-
-/// One bordered panel, drawn as the shell's other cards are.
-class _Section extends StatelessWidget {
-  final Widget child;
-
-  const _Section({required this.child});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(
-              color: Theme.of(context).hintColor.withValues(alpha: .15)),
-        ),
-        child: child,
-      );
-}
-
-/// A heading and what is under it.
-class _Titled extends StatelessWidget {
-  final String title;
-  final Widget? beside;
-  final List<Widget> children;
-
-  const _Titled({required this.title, required this.children, this.beside});
-
-  @override
-  Widget build(BuildContext context) {
-    final Widget? beside = this.beside;
-
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Expanded(
-          child: Text(title,
-              style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-        ),
-        if (beside != null) beside,
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-      ...children,
     ]);
   }
 }
@@ -137,7 +90,7 @@ class _Settings extends StatelessWidget {
     final String? stopMode = lifecycle.stopMode;
     final DateTime? changedAt = lifecycle.changedAt;
 
-    return _Titled(
+    return PlatformAdminPanelHeading(
       title: getTranslated('settings', context)!,
       beside: _Verdict(answer: marketSettings.active),
       children: <Widget>[
@@ -210,7 +163,7 @@ class _Campaigns extends StatelessWidget {
     final String? reason =
         PlatformAdminTexts.recordReason(context, campaigns.reason);
 
-    return _Titled(
+    return PlatformAdminPanelHeading(
       title: getTranslated('platform_admin_campaigns', context)!,
       children: <Widget>[
         if (coupons != null)
@@ -235,7 +188,7 @@ class _Policies extends StatelessWidget {
     final int? required = policies.requiredDocuments;
     final DateTime? next = policies.nextTextTakesEffectAt;
 
-    return _Titled(
+    return PlatformAdminPanelHeading(
       title: getTranslated('platform_admin_policies', context)!,
       beside: _Verdict(answer: policies.legalReady),
       children: <Widget>[
@@ -275,7 +228,7 @@ class _Theme extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? reason = theme.reason;
 
-    return _Titled(
+    return PlatformAdminPanelHeading(
       title: getTranslated('platform_admin_theme', context)!,
       beside: _Verdict(answer: theme.ready),
       children: <Widget>[
@@ -316,7 +269,7 @@ class _Integrations extends StatelessWidget {
     final String? accountingReason =
         PlatformAdminTexts.recordReason(context, accounting.reason);
 
-    return _Titled(
+    return PlatformAdminPanelHeading(
       title: getTranslated('platform_admin_integrations', context)!,
       children: <Widget>[
         if (accounts != null)

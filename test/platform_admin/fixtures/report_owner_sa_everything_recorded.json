@@ -1,0 +1,47 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Riyadh"},
+    "legal_entity": {"id": 4, "name": "Lavkoo Arabia Trading Co.", "trade_name": "Lavkoo"},
+    "orders": {
+      "total": 412,
+      "by_status": {"canceled": 9, "delivered": 301, "pending": 44, "processing": 58}
+    },
+    "returns": {"refund_requests": 17, "pending": 5},
+    "sales": {
+      "by_currency": [
+        {"currency": "SAR", "legal_entity_id": 4, "legal_entity": "Lavkoo Arabia Trading Co.", "orders": 403, "gross": "184205.50"}
+      ],
+      "unpriced": {"orders": 9, "reason": "order_currency_not_recorded"},
+      "combined": {
+        "currency": "SAR",
+        "gross": "184205.50",
+        "rate_source": "SAMA daily reference",
+        "rate_date": "2026-11-17",
+        "rates": [{"currency": "SAR", "rate": "1.000000"}]
+      },
+      "reason": null
+    },
+    "payments": {
+      "by_method": [
+        {"method": "cash_on_delivery", "currency": "SAR", "orders": 221, "paid_orders": 198, "unpaid_orders": 23, "paid": "92140.00"},
+        {"method": "mada", "currency": "SAR", "orders": 182, "paid_orders": 182, "unpaid_orders": 0, "paid": "88930.25"}
+      ],
+      "reason": null
+    },
+    "tax": {
+      "by_currency": [
+        {"currency": "SAR", "legal_entity_id": 4, "legal_entity": "Lavkoo Arabia Trading Co.", "orders": 403, "charged": "21430.80", "included": "4012.05", "tax_included_orders": 64, "included_not_recorded": 2}
+      ],
+      "included_recorded": true,
+      "reason": null
+    },
+    "settlements": {
+      "by_currency": [
+        {"legal_entity_id": 4, "legal_entity": "Lavkoo Arabia Trading Co.", "currency": "SAR", "settlements": 31, "net": "151640.10"}
+      ],
+      "reason": null
+    }
+  }
+}

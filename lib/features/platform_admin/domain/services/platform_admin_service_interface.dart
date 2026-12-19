@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -45,6 +46,8 @@ abstract class PlatformAdminServiceInterface {
   /// Operational health per market. [windowDays] is how many days back to look;
   /// with none, the server chooses its own window.
   Future<PlatformAdminResult<PlatformHealthModel>> health({required String market, int? windowDays});
+
+  Future<PlatformAdminResult<PlatformReportState>> reports({required String market, int? windowDays});
 
   Future<PlatformAdminResult<PlatformAlertPage>> alerts({required String market, required int page, String? severity});
 

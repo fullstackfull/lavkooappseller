@@ -139,6 +139,62 @@ class PlatformAdminNote extends StatelessWidget {
   }
 }
 
+/// One bordered panel, drawn as the shell's other cards are.
+///
+/// The three drill-downs whose answer is a market's STATE rather than a list --
+/// its delivery, its configuration, its summary -- are each built of these, so
+/// the box is here and not copied into each of them.
+class PlatformAdminPanel extends StatelessWidget {
+  final Widget child;
+
+  const PlatformAdminPanel({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+        decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          border: Border.all(
+              color: Theme.of(context).hintColor.withValues(alpha: .15)),
+        ),
+        child: child,
+      );
+}
+
+/// A heading, what goes under it, and optionally one thing beside it.
+///
+/// [beside] is for a verdict that belongs to the heading rather than to a row --
+/// whether a market's policies are ready, whether its theme is -- so that the
+/// answer is in the same line as the question.
+class PlatformAdminPanelHeading extends StatelessWidget {
+  final String title;
+  final Widget? beside;
+  final List<Widget> children;
+
+  const PlatformAdminPanelHeading(
+      {super.key, required this.title, required this.children, this.beside});
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget? beside = this.beside;
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(
+          child: Text(title,
+              style:
+                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+        ),
+        if (beside != null) beside,
+      ]),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      ...children,
+    ]);
+  }
+}
+
 /// One word about a row, in a coloured pill: a status, a market, a severity.
 ///
 /// It is laid out to be put in a `Wrap` and not in a `Row`, which is what the

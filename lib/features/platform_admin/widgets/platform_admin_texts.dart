@@ -196,6 +196,46 @@ abstract final class PlatformAdminTexts {
         _ => reason,
       };
 
+  /// Why a block of a market's summary carries no figures at all.
+  ///
+  /// Each of these says that a question cannot be ASKED on this installation --
+  /// the column, the ledger or the record is not there -- which is a different
+  /// fact from a market that sold nothing, settled nothing or has no company.
+  /// A zero in their place would be the one reading that is certainly false.
+  static String? reportReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'order_currency_not_recorded' => getTranslated('platform_admin_no_order_currency', context)!,
+        'order_payment_not_recorded' => getTranslated('platform_admin_no_order_payment', context)!,
+        'order_tax_not_recorded' => getTranslated('platform_admin_no_order_tax', context)!,
+        'settlement_ledger_not_present' => getTranslated('platform_admin_no_settlement_ledger', context)!,
+        'no_company_recorded_for_this_market' => getTranslated('platform_admin_no_legal_entity', context)!,
+        _ => reason,
+      };
+
+  /// Why there is no one figure across the currencies.
+  ///
+  /// Both reasons name something the OWNER has not written down, not something
+  /// the app could work out: the currency to convert into, a rate for every
+  /// currency the window holds, where the rates came from and the day they are
+  /// from. Anything missing and there is no figure, because an unlabelled total
+  /// of six currencies looks like money and is none.
+  static String? combinedReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'no_conversion_rule_recorded' => getTranslated('platform_admin_no_conversion_rule', context)!,
+        'no_conversion_rate_for_every_currency' =>
+          getTranslated('platform_admin_no_conversion_rate', context)!,
+        _ => reason,
+      };
+
+  /// The payment method money arrived through, as the market records it.
+  ///
+  /// Null is its OWN answer and not a missing one: these are the orders that
+  /// record no method at all. Calling them "other" would put them with methods
+  /// the market does take, and which methods it takes is the question the figure
+  /// is read for.
+  static String paymentMethod(BuildContext context, String? method) =>
+      method ?? getTranslated('platform_admin_method_not_recorded', context)!;
+
   static String? marketScopeReason(BuildContext context, String? reason) => switch (reason) {
         null => null,
         'not_recorded' => getTranslated('platform_admin_scopes_not_recorded', context)!,

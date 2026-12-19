@@ -25,8 +25,13 @@ void main() {
       // divided, empty or not recorded; and four for `GET /configuration`: a
       // market whose state nobody recorded, one with a recorded decision and the
       // platform's books standing in for its own, a paused one with no company
-      // and no connection, and one whose installation keeps none of it.
-      expect(handWritten, hasLength(39));
+      // and no connection, and one whose installation keeps none of it; and four
+      // for `GET /reports`, whose every money block either answers or says which
+      // record this installation does not keep: everything recorded in one
+      // currency, two currencies with no rate to combine them, an installation
+      // that keeps none of the four records, and a market whose orders are a
+      // real zero rather than a record that is missing.
+      expect(handWritten, hasLength(43));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

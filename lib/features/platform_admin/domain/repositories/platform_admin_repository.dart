@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -141,6 +142,22 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformHealthModel.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformReportState>> reports({required String market, String? from}) =>
+      _authenticated<PlatformReportState>(
+        (String token) => apiClient.get(
+          '/reports',
+          bearerToken: token,
+          // The market and the first day, as the overview and the health of a
+          // market are asked for: the LAST day is the server's, because the day
+          // a report ends on is the day in the zone the platform stamps its rows
+          // in, and this phone's is not always that zone.
+          query: <String, String>{'market': market, if (from != null) 'from': from},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformReportState.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

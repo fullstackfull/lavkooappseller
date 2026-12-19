@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -121,6 +122,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformConfigurationState>> Function(String market) onConfiguration =
       (String market) async =>
           PlatformAdminResult<PlatformConfigurationState>.success(configurationOf(market));
+
+  /// What a market sold over a window: unlike the two state drill-downs beside
+  /// it, this one DOES take the days, because every figure in it is of them.
+  Future<PlatformAdminResult<PlatformReportState>> Function(String market, int? windowDays) onReports =
+      (String market, int? windowDays) async =>
+          PlatformAdminResult<PlatformReportState>.success(reportOf(market));
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
@@ -279,6 +286,22 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformConfigurationState.fromJson(fixtureData(fixtureName));
   }
 
+  /// One market's summary in the four worlds the answer can be in: everything
+  /// recorded, with one currency and one company; two currencies and two
+  /// companies with NO combined figure, because no rate covers them both; an
+  /// installation that records neither currency, nor method, nor tax, nor a
+  /// settlement ledger, each saying so in its own words; and a market whose six
+  /// orders are a real zero of sales rather than a record that is not kept.
+  static PlatformReportState reportOf(String market) {
+    final String fixtureName = switch (market) {
+      'AE' => 'report_owner_ae_two_currencies_no_combined',
+      'KW' => 'report_owner_kw_nothing_recorded',
+      'QA' => 'report_owner_qa_sold_nothing',
+      _ => 'report_owner_sa_everything_recorded',
+    };
+    return PlatformReportState.fromJson(fixtureData(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -392,6 +415,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market}) {
     calls.add('configuration $market');
     return onConfiguration(market);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformReportState>> reports({required String market, int? windowDays}) {
+    calls.add('reports $market $windowDays');
+    return onReports(market, windowDays);
   }
 
   @override

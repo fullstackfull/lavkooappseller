@@ -26,31 +26,12 @@ class PlatformLogisticsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Section(child: _Delivery(delivery: logistics.delivery)),
+      PlatformAdminPanel(child: _Delivery(delivery: logistics.delivery)),
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      _Section(child: _Sources(sources: logistics.fulfillmentSources)),
+      PlatformAdminPanel(
+          child: _Sources(sources: logistics.fulfillmentSources)),
     ]);
   }
-}
-
-/// One bordered panel, drawn as the shell's other cards are.
-class _Section extends StatelessWidget {
-  final Widget child;
-
-  const _Section({required this.child});
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(
-              color: Theme.of(context).hintColor.withValues(alpha: .15)),
-        ),
-        child: child,
-      );
 }
 
 class _Delivery extends StatelessWidget {

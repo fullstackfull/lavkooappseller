@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -82,6 +83,13 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformHealthModel>> health({required String market, int? windowDays}) =>
       platformAdminRepoInterface.health(
+        market: market,
+        from: windowDays == null ? null : PlatformWindows.firstDay(days: windowDays, today: _now()),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformReportState>> reports({required String market, int? windowDays}) =>
+      platformAdminRepoInterface.reports(
         market: market,
         from: windowDays == null ? null : PlatformWindows.firstDay(days: windowDays, today: _now()),
       );

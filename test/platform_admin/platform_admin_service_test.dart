@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -111,6 +112,22 @@ void main() {
 
       expect(repository.healthCalls,
           <String>['KW from 2026-11-11', 'all from null']);
+    });
+
+    test(
+        'asks for a report by the same first day as the overview and the health, and for no last day at all',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.reports(market: 'SA', windowDays: 7);
+      await service.reports(market: 'SA');
+
+      // The first day and NOT the last: the day a report ends on is the day in
+      // the zone the platform stamps its rows in, and this phone's is not
+      // always that zone. Asking for a last day would be this phone deciding
+      // where the window ends.
+      expect(repository.reportCalls,
+          <String>['SA from 2026-11-11', 'SA from null']);
     });
 
     test(
@@ -270,6 +287,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> sellerCalls = <String>[];
   final List<String> logisticsCalls = <String>[];
   final List<String> configurationCalls = <String>[];
+  final List<String> reportCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -370,6 +388,13 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   @override
   Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market}) async {
     configurationCalls.add(market);
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformReportState>> reports(
+      {required String market, String? from}) async {
+    reportCalls.add('$market from $from');
     return _nothing;
   }
 

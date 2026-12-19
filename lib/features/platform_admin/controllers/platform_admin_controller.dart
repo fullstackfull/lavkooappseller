@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -35,6 +36,7 @@ enum PlatformAdminStage {
 
 typedef _OverviewKey = ({String market, int? windowDays});
 typedef _HealthKey = ({String market, int? windowDays});
+typedef _ReportKey = ({String market, int? windowDays});
 typedef _AlertsKey = ({String market, String? severity});
 typedef _OrdersKey = ({String market, int? windowDays});
 typedef _ReturnsKey = ({String market, int? windowDays});
@@ -443,6 +445,24 @@ class PlatformAdminController with ChangeNotifier {
   /// of them to answer.
   bool get configurationNeedOneMarket => _market == PlatformMarketCode.all;
 
+  /// ONE market's summary over a window, held per market AND window: the fourth
+  /// answer whose figures change with the days, and the first of those with no
+  /// rows to page through.
+  final Map<_ReportKey, PlatformReportState> _reports = <_ReportKey, PlatformReportState>{};
+  _ReportKey? _loadingReport;
+  PlatformAdminFailure? _reportFailure;
+
+  _ReportKey get _reportKey => (market: _market, windowDays: _windowDays);
+
+  PlatformReportState? get report => _reports[_reportKey];
+  bool get hasReport => _reports.containsKey(_reportKey);
+  bool get isLoadingReport => _loadingReport == _reportKey;
+  PlatformAdminFailure? get reportFailure => _reportFailure;
+
+  /// A summary is of ONE market: money of six markets in six currencies is not
+  /// one answer, and the server refuses to pretend it is.
+  bool get reportNeedOneMarket => _market == PlatformMarketCode.all;
+
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
   int? _endingSessionId;
@@ -629,6 +649,7 @@ class PlatformAdminController with ChangeNotifier {
     _healthFailure = null;
     _ordersFailure = null;
     _returnsFailure = null;
+    _reportFailure = null;
     notifyListeners();
   }
 
@@ -1322,6 +1343,53 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
   }
 
+  /// Reads ONE market's summary of the window the shell is showing.
+  ///
+  /// Keyed by the window as well as the market, as the overview and the health
+  /// of a market are: a report of thirty days is not a report of seven, and
+  /// showing one while the chip says the other would be a figure that lies about
+  /// its own dates.
+  Future<void> loadReport({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (reportNeedOneMarket) {
+      if (_reportFailure != null) {
+        _reportFailure = null;
+        notifyListeners();
+      }
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final _ReportKey key = _reportKey;
+    if (_loadingReport == key || (!force && _reports.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingReport = key;
+    _reportFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformReportState> result =
+        await platformAdminServiceInterface.reports(market: key.market, windowDays: key.windowDays);
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingReport == key) _loadingReport = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    if (result.value != null) _reports[key] = result.value!;
+    _reportFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
   /// Reads the directory of markets, if it is not already held and the grant
   /// includes it, for a screen that asks for no figures of its own.
   ///
@@ -1649,6 +1717,9 @@ class PlatformAdminController with ChangeNotifier {
     _configuration.clear();
     _loadingConfiguration = null;
     _configurationFailure = null;
+    _reports.clear();
+    _loadingReport = null;
+    _reportFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.
