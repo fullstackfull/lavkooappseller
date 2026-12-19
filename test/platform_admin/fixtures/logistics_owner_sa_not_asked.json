@@ -1,0 +1,18 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "delivery": {
+      "methods_kept_per_market": false,
+      "has_methods_of_its_own": null,
+      "can_quote_a_delivery_charge": true,
+      "reason": "not_asked",
+      "asked_before_a_market_may_sell": false
+    },
+    "fulfillment_sources": {"in_house": 3, "aramex": 2, "unknown": 1},
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  }
+}

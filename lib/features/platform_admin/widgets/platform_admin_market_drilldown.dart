@@ -44,8 +44,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   /// Asks for the first page again.
   final PlatformDrilldownLoad onLoad;
 
-  /// Asks for the page after the last one read.
-  final VoidCallback onLoadMore;
+  /// Asks for the page after the last one read. Null for an answer that has no
+  /// pages at all.
+  final VoidCallback? onLoadMore;
 
   final bool haveMore;
   final bool loadingMore;
@@ -62,8 +63,10 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   final String chooseOneMarket;
 
   /// What to say for a market whose answer holds no rows, in the reader's
-  /// language, for the same reason.
-  final String nothingHere;
+  /// language, for the same reason. Null for a drill-down that is not a list:
+  /// one market's STATE has no empty reading, and a sentence about holding
+  /// nothing would be shown over an answer that is complete.
+  final String? nothingHere;
 
   /// Small print above the rows: what this answer does not report at all, in the
   /// reader's language. Null where there is nothing to say, which is every
@@ -85,12 +88,12 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     required this.hasList,
     required this.needOneMarket,
     required this.onLoad,
-    required this.onLoadMore,
-    required this.haveMore,
-    required this.loadingMore,
     required this.chooseOneMarket,
-    required this.nothingHere,
     required this.rows,
+    this.onLoadMore,
+    this.haveMore = false,
+    this.loadingMore = false,
+    this.nothingHere,
     this.note,
     this.header,
     this.window,
@@ -143,6 +146,8 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
 
     final String? note = this.note;
     final Widget? header = this.header;
+    final String? nothingHere = this.nothingHere;
+    final VoidCallback? onLoadMore = this.onLoadMore;
 
     return [
       _Provenance(window: window, generatedAt: generatedAt),
@@ -155,9 +160,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
         PlatformFigureNote(text: note),
       ],
       const SizedBox(height: Dimensions.paddingSizeSmall),
-      if (rows.isEmpty) _sentence(context, nothingHere),
+      if (rows.isEmpty && nothingHere != null) _sentence(context, nothingHere),
       ...rows,
-      if (haveMore)
+      if (haveMore && onLoadMore != null)
         Center(
           child: loadingMore
               ? const Padding(

@@ -2074,5 +2074,17 @@
     "platform_admin_shop_staff_granted_this_market": "Shop staff granted this market",
     "platform_admin_scopes_not_recorded": "This platform does not record who may reach a market, so every principal reaches every one.",
     "platform_admin_scopes_not_enforced": "Market scopes are switched off here, so every principal reaches every market.",
-    "platform_admin_shop_not_named": "No trading name recorded"
+    "platform_admin_shop_not_named": "No trading name recorded",
+    "platform_admin_logistics_one_market": "Choose one market to see whether it can deliver.",
+    "platform_admin_can_quote_delivery": "Can quote a delivery charge",
+    "platform_admin_methods_kept_per_market": "Shipping methods kept per market",
+    "platform_admin_has_methods_of_its_own": "Has shipping methods of its own",
+    "platform_admin_delivery_asked_before_selling": "Asked of a market before it may sell",
+    "platform_admin_delivery_not_asked": "Delivery is not asked of a market before it may sell, so nothing here holds this market back.",
+    "platform_admin_delivery_one_set_of_methods": "Shipping methods are not kept per market yet, so every market reads the one set.",
+    "platform_admin_delivery_charged_per_product": "A delivery charge comes from the products here and not from a shipping method.",
+    "platform_admin_delivery_ready": "A shipping method of this market is one its customers could be offered.",
+    "platform_admin_delivery_no_method": "No shipping method of this market is one its customers could be offered.",
+    "platform_admin_where_stock_ships_from": "Where this market’s stock would ship from",
+    "platform_admin_no_fulfillment_sources": "This platform does not record where a product ships from."
 }

@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -193,6 +194,18 @@ void main() {
       expect(repository.sellerCalls, <String>['AE p1 x50', 'SA p2 x50']);
     });
 
+    test('asks whether one market can deliver, with no page and no window',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.logistics(market: 'KW');
+      await service.logistics(market: 'SA');
+
+      // The market alone. There is nothing else for the service to add: this
+      // answer is a state, and the server takes neither a page nor a window.
+      expect(repository.logisticsCalls, <String>['KW', 'SA']);
+    });
+
     test(
         'hands a sign-in to the repository as it is, and nothing is added to it',
         () async {
@@ -242,6 +255,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> productCalls = <String>[];
   final List<String> inventoryCalls = <String>[];
   final List<String> sellerCalls = <String>[];
+  final List<String> logisticsCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -330,6 +344,12 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required int perPage,
   }) async {
     sellerCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market}) async {
+    logisticsCalls.add(market);
     return _nothing;
   }
 

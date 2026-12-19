@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -108,6 +109,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformSellerPage>> Function(String market, int page) onSellers =
       (String market, int page) async =>
           PlatformAdminResult<PlatformSellerPage>.success(sellersOf(market, page));
+
+  /// Whether a market can deliver takes neither a window nor a page, so the hook
+  /// takes the market alone.
+  Future<PlatformAdminResult<PlatformLogisticsState>> Function(String market) onLogistics =
+      (String market) async =>
+          PlatformAdminResult<PlatformLogisticsState>.success(logisticsOf(market));
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
@@ -235,6 +242,21 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformSellerPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
+  /// Whether one market can deliver, in the four worlds the API can be in: the
+  /// gate switched off, which is the Saudi platform of today; the gate on before
+  /// the shipping migration, where every market reads the one set of methods; a
+  /// market with methods kept per market and none of its own, which is the only
+  /// NO this answer has; and one whose products record no source at all.
+  static PlatformLogisticsState logisticsOf(String market) {
+    final String fixtureName = switch (market) {
+      'AE' => 'logistics_owner_ae_one_set',
+      'KW' => 'logistics_owner_kw_no_method',
+      'QA' => 'logistics_owner_qa_sources_not_recorded',
+      _ => 'logistics_owner_sa_not_asked',
+    };
+    return PlatformLogisticsState.fromJson(fixtureData(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -336,6 +358,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page}) {
     calls.add('sellers $market p$page');
     return onSellers(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market}) {
+    calls.add('logistics $market');
+    return onLogistics(market);
   }
 
   @override

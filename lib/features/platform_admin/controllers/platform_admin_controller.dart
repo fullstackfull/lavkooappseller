@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -409,6 +410,22 @@ class PlatformAdminController with ChangeNotifier {
 
   PlatformSellerPage? get _sellersPage =>
       _sellersEnvelope != null && _sellersEnvelope!.market == _market ? _sellersEnvelope : null;
+
+  /// Whether one market can deliver is held per MARKET and nothing else: it is a
+  /// state with no page to keep and no window to key by, so there is no paged
+  /// list here and no envelope apart from the answer itself.
+  final Map<String, PlatformLogisticsState> _logistics = <String, PlatformLogisticsState>{};
+  String? _loadingLogistics;
+  PlatformAdminFailure? _logisticsFailure;
+
+  PlatformLogisticsState? get logistics => _logistics[_market];
+  bool get hasLogistics => _logistics.containsKey(_market);
+  bool get isLoadingLogistics => _loadingLogistics == _market;
+  PlatformAdminFailure? get logisticsFailure => _logisticsFailure;
+
+  /// Whether a market can deliver is of ONE market, for the reason its orders
+  /// are.
+  bool get logisticsNeedOneMarket => _market == PlatformMarketCode.all;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -1201,6 +1218,51 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
   }
 
+  /// Reads whether ONE market can get a parcel to a customer. Per market, with
+  /// no page to ask for and no window to pass on.
+  Future<void> loadLogistics({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (logisticsNeedOneMarket) {
+      if (_logisticsFailure != null) {
+        _logisticsFailure = null;
+        notifyListeners();
+      }
+      // Nothing is asked for, but the screen asks the viewer to choose ONE
+      // market, so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final String key = _market;
+    if (_loadingLogistics == key || (!force && _logistics.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingLogistics = key;
+    _logisticsFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformLogisticsState> result =
+        await platformAdminServiceInterface.logistics(market: key);
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingLogistics == key) _loadingLogistics = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    if (result.value != null) _logistics[key] = result.value!;
+    _logisticsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
   /// Reads the directory of markets, if it is not already held and the grant
   /// includes it, for a screen that asks for no figures of its own.
   ///
@@ -1522,6 +1584,9 @@ class PlatformAdminController with ChangeNotifier {
     _loadingSellers = null;
     _loadingMoreSellers = false;
     _sellersFailure = null;
+    _logistics.clear();
+    _loadingLogistics = null;
+    _logisticsFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

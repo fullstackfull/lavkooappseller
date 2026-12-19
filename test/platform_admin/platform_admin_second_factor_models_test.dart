@@ -20,8 +20,10 @@ void main() {
       // `GET /returns` and `GET /products`; four for `GET /inventory`, which
       // needs one world per pair of halves the installation keeps; and four for
       // `GET /sellers`, whose two market scopes are kept and enforced, kept and
-      // not enforced, or not kept at all.
-      expect(handWritten, hasLength(31));
+      // not enforced, or not kept at all; and four for `GET /logistics`, whose
+      // verdict has two different YESES and one NO, and whose sources may be
+      // divided, empty or not recorded.
+      expect(handWritten, hasLength(35));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

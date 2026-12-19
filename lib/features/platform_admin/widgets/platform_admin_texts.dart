@@ -111,6 +111,34 @@ abstract final class PlatformAdminTexts {
   /// are opposite facts that look identical in a number, so the one that applies
   /// is said beside the figures. A reason this version has never heard of is
   /// shown as the server's own word for it.
+  /// A fact the server states as true or false, in the reader's language.
+  ///
+  /// The two words are the app's existing ones, so this adds no wording of its
+  /// own; what it adds is that one answer is rendered one way everywhere.
+  static String yesOrNo(BuildContext context, bool answer) =>
+      getTranslated(answer ? 'yes' : 'no', context)!;
+
+  /// Why a market can or cannot be quoted a delivery charge, in the selling
+  /// gate's own word for it.
+  ///
+  /// Every one of these is shown, `ready` included: a market that is ready
+  /// because a method of its own is offered and one that is ready because
+  /// nobody is asking yet are the same verdict for opposite reasons, and an
+  /// operator acts on them differently. A word this version has not heard of is
+  /// shown as the server said it, because inventing a sentence for it would be
+  /// inventing the state it describes.
+  static String deliveryReason(BuildContext context, String reason) => switch (reason) {
+        'not_asked' => getTranslated('platform_admin_delivery_not_asked', context)!,
+        'shipping_methods_are_not_kept_per_storefront_yet_so_every_market_reads_the_one_set' =>
+          getTranslated('platform_admin_delivery_one_set_of_methods', context)!,
+        'no_shipping_type_is_order_wise_so_a_delivery_charge_comes_from_the_products_and_not_from_a_method' =>
+          getTranslated('platform_admin_delivery_charged_per_product', context)!,
+        'ready' => getTranslated('platform_admin_delivery_ready', context)!,
+        'no_shipping_method_of_this_storefront_is_one_a_customer_of_it_could_be_offered' =>
+          getTranslated('platform_admin_delivery_no_method', context)!,
+        _ => reason,
+      };
+
   static String? marketScopeReason(BuildContext context, String? reason) => switch (reason) {
         null => null,
         'not_recorded' => getTranslated('platform_admin_scopes_not_recorded', context)!,

@@ -2074,5 +2074,17 @@
     "platform_admin_shop_staff_granted_this_market": "موظفو متاجر مُنحوا هذا السوق",
     "platform_admin_scopes_not_recorded": "هذه المنصة لا تسجّل من يحق له الوصول إلى سوق، فكل مستخدم يصل إلى كل الأسواق.",
     "platform_admin_scopes_not_enforced": "نطاقات الأسواق موقوفة هنا، فكل مستخدم يصل إلى كل الأسواق.",
-    "platform_admin_shop_not_named": "لا يوجد اسم تجاري مسجّل"
+    "platform_admin_shop_not_named": "لا يوجد اسم تجاري مسجّل",
+    "platform_admin_logistics_one_market": "اختر سوقًا واحدًا لمعرفة إن كان يستطيع التوصيل.",
+    "platform_admin_can_quote_delivery": "يمكن تسعير رسوم التوصيل",
+    "platform_admin_methods_kept_per_market": "طرق الشحن محفوظة لكل سوق",
+    "platform_admin_has_methods_of_its_own": "لديه طرق شحن خاصة به",
+    "platform_admin_delivery_asked_before_selling": "يُسأل عنه قبل أن يبيع السوق",
+    "platform_admin_delivery_not_asked": "لا يُسأل عن التوصيل قبل أن يبيع السوق، فلا شيء هنا يمنع هذا السوق.",
+    "platform_admin_delivery_one_set_of_methods": "طرق الشحن ليست محفوظة لكل سوق بعد، فكل سوق يقرأ المجموعة الواحدة نفسها.",
+    "platform_admin_delivery_charged_per_product": "رسوم التوصيل هنا تأتي من المنتجات لا من طريقة شحن.",
+    "platform_admin_delivery_ready": "توجد طريقة شحن لهذا السوق يمكن عرضها على عملائه.",
+    "platform_admin_delivery_no_method": "لا توجد طريقة شحن لهذا السوق يمكن عرضها على عملائه.",
+    "platform_admin_where_stock_ships_from": "من أين يُشحن مخزون هذا السوق",
+    "platform_admin_no_fulfillment_sources": "هذه المنصة لا تسجّل من أين يُشحن المنتج."
 }

@@ -241,5 +241,21 @@
   "sellers_owner_kw_none": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /sellers"
+  },
+  "logistics_owner_sa_not_asked": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_ae_one_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_kw_no_method": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_qa_sources_not_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
   }
 }
