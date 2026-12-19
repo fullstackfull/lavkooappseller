@@ -1,0 +1,22 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "settings": {
+      "path": "sa",
+      "currency": "SAR",
+      "active": true,
+      "storefronts_enabled": false,
+      "legal_entity": {"id": 1, "name": "Lavkoo Arabia", "trade_name": null},
+      "lifecycle": {"state": "active", "stop_mode": null, "changed_at": null, "implicit": true}
+    },
+    "campaigns": {"recorded": true, "kept_per_market": true, "coupons_of_this_market": 2, "reason": null},
+    "policies": {"legal_ready": true, "grandfathered": true, "required_documents": 4, "next_text_takes_effect_at": null},
+    "theme": {"ready": true, "reason": "not_asked", "asked_before_a_market_may_sell": false},
+    "customer_service": {"recorded": false, "reason": "customer_service_is_not_kept_per_market_on_this_installation"},
+    "integrations": {
+      "marketplace": {"recorded": true, "kept_per_market": true, "accounts": 1, "enabled_accounts": 1, "reason": null},
+      "accounting": {"recorded": true, "connected": true, "own_connection": true, "reason": null}
+    }
+  }
+}

@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -426,6 +427,21 @@ class PlatformAdminController with ChangeNotifier {
   /// Whether a market can deliver is of ONE market, for the reason its orders
   /// are.
   bool get logisticsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// How ONE market is set up, held per MARKET: a state with no page and no
+  /// window, as its delivery is.
+  final Map<String, PlatformConfigurationState> _configuration = <String, PlatformConfigurationState>{};
+  String? _loadingConfiguration;
+  PlatformAdminFailure? _configurationFailure;
+
+  PlatformConfigurationState? get configuration => _configuration[_market];
+  bool get hasConfiguration => _configuration.containsKey(_market);
+  bool get isLoadingConfiguration => _loadingConfiguration == _market;
+  PlatformAdminFailure? get configurationFailure => _configurationFailure;
+
+  /// How a market is set up is of ONE market: there is no configuration of all
+  /// of them to answer.
+  bool get configurationNeedOneMarket => _market == PlatformMarketCode.all;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -1263,6 +1279,49 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
   }
 
+  /// Reads what ONE market is configured to be. Per market, with no page to ask
+  /// for and no window to pass on.
+  Future<void> loadConfiguration({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (configurationNeedOneMarket) {
+      if (_configurationFailure != null) {
+        _configurationFailure = null;
+        notifyListeners();
+      }
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final String key = _market;
+    if (_loadingConfiguration == key || (!force && _configuration.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingConfiguration = key;
+    _configurationFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformConfigurationState> result =
+        await platformAdminServiceInterface.configuration(market: key);
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingConfiguration == key) _loadingConfiguration = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    if (result.value != null) _configuration[key] = result.value!;
+    _configurationFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
   /// Reads the directory of markets, if it is not already held and the grant
   /// includes it, for a screen that asks for no figures of its own.
   ///
@@ -1587,6 +1646,9 @@ class PlatformAdminController with ChangeNotifier {
     _logistics.clear();
     _loadingLogistics = null;
     _logisticsFailure = null;
+    _configuration.clear();
+    _loadingConfiguration = null;
+    _configurationFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

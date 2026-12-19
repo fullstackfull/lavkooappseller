@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_configuration_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_logistics_screen.dart';
@@ -30,6 +31,7 @@ enum _Tab {
   inventory(Icons.inventory_outlined, PlatformCapability.inventory),
   sellers(Icons.storefront_outlined, PlatformCapability.sellers),
   logistics(Icons.local_shipping_outlined, PlatformCapability.logistics),
+  configuration(Icons.tune_outlined, PlatformCapability.configuration),
   alerts(Icons.notifications_none_rounded, PlatformCapability.alerts),
   health(Icons.monitor_heart_outlined, PlatformCapability.health),
   sessions(Icons.devices_other_outlined, PlatformCapability.sessions),
@@ -50,6 +52,7 @@ enum _Tab {
         _Tab.inventory => getTranslated('inventory', context)!,
         _Tab.sellers => getTranslated('seller', context)!,
         _Tab.logistics => getTranslated('shipping', context)!,
+        _Tab.configuration => getTranslated('settings', context)!,
         _Tab.alerts => getTranslated('platform_admin_alerts', context)!,
         _Tab.health => getTranslated('platform_admin_health', context)!,
         _Tab.sessions => getTranslated('sessions', context)!,
@@ -161,6 +164,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadSellers();
       case _Tab.logistics:
         _controller.loadLogistics();
+      case _Tab.configuration:
+        _controller.loadConfiguration();
       case _Tab.alerts:
         _controller.loadAlerts();
       case _Tab.health:
@@ -201,6 +206,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.inventory => const PlatformAdminInventoryScreen(),
         _Tab.sellers => const PlatformAdminSellersScreen(),
         _Tab.logistics => const PlatformAdminLogisticsScreen(),
+        _Tab.configuration => const PlatformAdminConfigurationScreen(),
         _Tab.alerts => PlatformAdminAlertsScreen(onOpenMarket: _openOverviewOf),
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),

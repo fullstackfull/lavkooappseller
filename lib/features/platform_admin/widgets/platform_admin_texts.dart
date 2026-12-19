@@ -139,6 +139,63 @@ abstract final class PlatformAdminTexts {
         _ => reason,
       };
 
+  /// The activation state a market is recorded in, in the lifecycle's own word.
+  ///
+  /// A word this version has not heard of is shown as the server said it: a
+  /// state the app cannot name is still a state the operator should see, and
+  /// guessing at it would be inventing a verdict.
+  static String lifecycleState(BuildContext context, String state) => switch (state) {
+        'draft' => getTranslated('platform_admin_lifecycle_draft', context)!,
+        'ready' => getTranslated('platform_admin_lifecycle_ready', context)!,
+        'active' => getTranslated('active', context)!,
+        'paused' => getTranslated('platform_admin_lifecycle_paused', context)!,
+        _ => state,
+      };
+
+  /// How a paused market is stopped: what its visitors get instead of a shop.
+  static String stopMode(BuildContext context, String mode) => switch (mode) {
+        'browse_only' => getTranslated('platform_admin_stop_browse_only', context)!,
+        'maintenance' => getTranslated('platform_admin_stop_maintenance', context)!,
+        'redirect' => getTranslated('platform_admin_stop_redirect', context)!,
+        _ => mode,
+      };
+
+  /// Why a market's pages do or do not have a theme, in the theme gate's own
+  /// word, `ready` included and for the reason the delivery gate's is.
+  static String themeReason(BuildContext context, String reason) => switch (reason) {
+        'not_asked' => getTranslated('platform_admin_theme_not_asked', context)!,
+        'ready' => getTranslated('platform_admin_theme_ready_reason', context)!,
+        'no_theme_of_this_storefront_or_of_the_default_storefront_has_a_published_version' =>
+          getTranslated('platform_admin_theme_no_published', context)!,
+        _ => reason,
+      };
+
+  /// How a customer of a market reaches support, in the API's own word.
+  ///
+  /// There is one sentence today and it is a fact about the platform rather than
+  /// a gap in the answer: one help desk serves every market. A word this version
+  /// has not heard of is shown as the server said it.
+  static String supportReason(BuildContext context, String reason) => switch (reason) {
+        'customer_service_is_not_kept_per_market_on_this_installation' =>
+          getTranslated('platform_admin_support_not_per_market', context)!,
+        _ => reason,
+      };
+
+  /// Why a block of a market's configuration carries no figures.
+  ///
+  /// The "one set for the platform" word the server sends names campaigns, and
+  /// it is sent for the marketplace accounts too, so the sentence here names
+  /// neither: it says what the word means -- these are not kept per market --
+  /// which is true of every block that carries it. Naming campaigns under the
+  /// accounts would be a sentence the server did not say.
+  static String? recordReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'not_recorded' => getTranslated('platform_admin_record_not_kept', context)!,
+        'campaigns_are_not_kept_per_market_so_every_market_reads_the_one_set' =>
+          getTranslated('platform_admin_one_set_for_the_platform', context)!,
+        _ => reason,
+      };
+
   static String? marketScopeReason(BuildContext context, String? reason) => switch (reason) {
         null => null,
         'not_recorded' => getTranslated('platform_admin_scopes_not_recorded', context)!,

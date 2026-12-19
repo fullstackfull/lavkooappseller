@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -115,6 +116,11 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformLogisticsState>> Function(String market) onLogistics =
       (String market) async =>
           PlatformAdminResult<PlatformLogisticsState>.success(logisticsOf(market));
+
+  /// How a market is set up takes neither a window nor a page either.
+  Future<PlatformAdminResult<PlatformConfigurationState>> Function(String market) onConfiguration =
+      (String market) async =>
+          PlatformAdminResult<PlatformConfigurationState>.success(configurationOf(market));
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
@@ -257,6 +263,22 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformLogisticsState.fromJson(fixtureData(fixtureName));
   }
 
+  /// One market's configuration, in four worlds: the Saudi platform of today,
+  /// whose state nobody recorded and whose theme is not asked for; a market with
+  /// a recorded decision, a trade name, a text due to take effect and the
+  /// platform's books standing in for its own; a paused market with no company
+  /// recorded, no connection and a real zero of its own coupons; and one on an
+  /// installation that keeps neither campaigns, nor channel accounts, nor books.
+  static PlatformConfigurationState configurationOf(String market) {
+    final String fixtureName = switch (market) {
+      'AE' => 'configuration_owner_ae_one_set',
+      'KW' => 'configuration_owner_kw_paused',
+      'QA' => 'configuration_owner_qa_nothing_recorded',
+      _ => 'configuration_owner_sa_fully_set',
+    };
+    return PlatformConfigurationState.fromJson(fixtureData(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -364,6 +386,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market}) {
     calls.add('logistics $market');
     return onLogistics(market);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market}) {
+    calls.add('configuration $market');
+    return onConfiguration(market);
   }
 
   @override

@@ -1,0 +1,42 @@
+{
+  "data": {
+    "market": "AE",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "settings": {
+      "path": "ae",
+      "currency": "AED",
+      "active": true,
+      "storefronts_enabled": true,
+      "legal_entity": {"id": 2, "name": "Lavkoo Emirates FZ-LLC", "trade_name": "Lavkoo"},
+      "lifecycle": {"state": "ready", "stop_mode": null, "changed_at": "2026-11-10T08:30:00Z", "implicit": false}
+    },
+    "campaigns": {
+      "recorded": true,
+      "kept_per_market": false,
+      "coupons_of_this_market": null,
+      "reason": "campaigns_are_not_kept_per_market_so_every_market_reads_the_one_set"
+    },
+    "policies": {
+      "legal_ready": false,
+      "grandfathered": false,
+      "required_documents": 6,
+      "next_text_takes_effect_at": "2026-12-01T00:00:00Z"
+    },
+    "theme": {
+      "ready": false,
+      "reason": "no_theme_of_this_storefront_or_of_the_default_storefront_has_a_published_version",
+      "asked_before_a_market_may_sell": true
+    },
+    "customer_service": {"recorded": false, "reason": "customer_service_is_not_kept_per_market_on_this_installation"},
+    "integrations": {
+      "marketplace": {
+        "recorded": true,
+        "kept_per_market": false,
+        "accounts": null,
+        "enabled_accounts": null,
+        "reason": "campaigns_are_not_kept_per_market_so_every_market_reads_the_one_set"
+      },
+      "accounting": {"recorded": true, "connected": true, "own_connection": false, "reason": null}
+    }
+  }
+}

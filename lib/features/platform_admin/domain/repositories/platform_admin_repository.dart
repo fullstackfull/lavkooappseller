@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -307,6 +308,20 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformLogisticsState.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market}) =>
+      _authenticated<PlatformConfigurationState>(
+        (String token) => apiClient.get(
+          '/configuration',
+          bearerToken: token,
+          // The market alone, for the reason `/logistics` sends nothing else:
+          // how a market is set up is a state.
+          query: <String, String>{'market': market},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformConfigurationState.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>

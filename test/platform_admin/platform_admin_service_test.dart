@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -206,6 +207,18 @@ void main() {
       expect(repository.logisticsCalls, <String>['KW', 'SA']);
     });
 
+    test('hands one market\'s configuration on with the market and nothing else',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.configuration(market: 'QA');
+      await service.configuration(market: 'SA');
+
+      // The market alone again: how a market is set up is a state, so there is
+      // no page to pick a size for and no window to resolve.
+      expect(repository.configurationCalls, <String>['QA', 'SA']);
+    });
+
     test(
         'hands a sign-in to the repository as it is, and nothing is added to it',
         () async {
@@ -256,6 +269,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> inventoryCalls = <String>[];
   final List<String> sellerCalls = <String>[];
   final List<String> logisticsCalls = <String>[];
+  final List<String> configurationCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -350,6 +364,12 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   @override
   Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market}) async {
     logisticsCalls.add(market);
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market}) async {
+    configurationCalls.add(market);
     return _nothing;
   }
 

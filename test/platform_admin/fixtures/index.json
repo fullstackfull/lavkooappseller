@@ -257,5 +257,21 @@
   "logistics_owner_qa_sources_not_recorded": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "configuration_owner_sa_fully_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_ae_one_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_kw_paused": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_qa_nothing_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
   }
 }

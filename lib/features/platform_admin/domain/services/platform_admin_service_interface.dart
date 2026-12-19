@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -80,6 +81,10 @@ abstract class PlatformAdminServiceInterface {
   /// Whether ONE market can get a parcel to a customer, and what its products
   /// would ship with. No page: this answer is a state, not a list.
   Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market});
+
+  /// What ONE market is configured to be: its settings, campaigns, policies,
+  /// theme, support and integrations. No page: this answer is a state too.
+  Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market});
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 

@@ -22,8 +22,11 @@ void main() {
       // `GET /sellers`, whose two market scopes are kept and enforced, kept and
       // not enforced, or not kept at all; and four for `GET /logistics`, whose
       // verdict has two different YESES and one NO, and whose sources may be
-      // divided, empty or not recorded.
-      expect(handWritten, hasLength(35));
+      // divided, empty or not recorded; and four for `GET /configuration`: a
+      // market whose state nobody recorded, one with a recorded decision and the
+      // platform's books standing in for its own, a paused one with no company
+      // and no connection, and one whose installation keeps none of it.
+      expect(handWritten, hasLength(39));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

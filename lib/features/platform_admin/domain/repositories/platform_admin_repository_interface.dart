@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -121,6 +122,10 @@ abstract class PlatformAdminRepositoryInterface {
   /// Whether ONE market can get a parcel to a customer. No page and no window:
   /// this is a state.
   Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market});
+
+  /// What ONE market is configured to be. No page and no window: this is a
+  /// state.
+  Future<PlatformAdminResult<PlatformConfigurationState>> configuration({required String market});
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 
