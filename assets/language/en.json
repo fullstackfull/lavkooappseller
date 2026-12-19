@@ -2169,5 +2169,9 @@
     "platform_admin_device_ios": "iPhone",
     "platform_admin_device_platform_unknown": "Platform not recorded",
     "platform_admin_device_not_a_phone": "Alerts are sent to phones only, and this build is not one.",
-    "platform_admin_device_no_push_token": "This build has no way to receive push notifications."
+    "platform_admin_device_no_push_token": "This build has no way to receive push notifications.",
+    "platform_admin_step_up_required": "Confirm it is you",
+    "platform_admin_step_up_required_hint": "Enter your code again before the file is taken.",
+    "platform_admin_export_market_not_recorded": "Orders here do not record a market",
+    "platform_admin_export_market_not_recorded_hint": "This platform does not record which market an order was sold in, so there is nothing to export by market."
 }

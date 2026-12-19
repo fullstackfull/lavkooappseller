@@ -2,6 +2,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -61,6 +62,13 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
     required String code,
   }) =>
       platformAdminRepoInterface.signInWithSecondFactor(challenge: challenge, method: method, code: code);
+
+  @override
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
+    required PlatformAdminMfaMethod method,
+    required String code,
+  }) =>
+      platformAdminRepoInterface.stepUp(method: method, code: code);
 
   @override
   Future<PlatformAdminResult<PlatformAdminProfile?>> restore() => platformAdminRepoInterface.restore();
@@ -171,4 +179,21 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page}) =>
       platformAdminRepoInterface.auditLogs(page: page, perPage: auditLinesPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required int windowDays,
+  }) {
+    // The clock is read ONCE: a `from` worked out just before midnight and a
+    // `to` worked out just after would ask for a window a day longer than the
+    // one the operator chose.
+    final DateTime today = _now();
+
+    return platformAdminRepoInterface.exportOrders(
+      market: market,
+      from: PlatformWindows.firstDay(days: windowDays, today: today),
+      to: PlatformWindows.day(today),
+    );
+  }
 }

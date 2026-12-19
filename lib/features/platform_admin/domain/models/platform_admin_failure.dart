@@ -13,6 +13,12 @@ enum PlatformAdminFailureKind {
   /// 403: the part of the API the call belongs to is not in the viewer's grant. The token is good.
   capabilityNotAllowed,
 
+  /// 403 from the export: the token is good and so is the grant, and what is
+  /// missing is the second factor proved again within the last few minutes.
+  /// `POST /auth/step-up` answers it without signing in again, so this is the
+  /// one refusal the app can clear from the screen it happened on.
+  stepUpRequired,
+
   /// 404 from the sessions route: not one of the viewer's own open sessions.
   sessionNotFound,
 
@@ -26,6 +32,12 @@ enum PlatformAdminFailureKind {
 
   /// 422: the API could not read what it was asked.
   invalidRequest,
+
+  /// 409 from the export: this installation's orders do not record which market
+  /// they were sold in, so there is nothing to export BY market. The API is
+  /// serving and the request was well formed: this one answer cannot be given,
+  /// and no retry changes that.
+  orderMarketNotRecorded,
 
   /// 426: this build speaks an older contract level than the oldest the server
   /// answers, so it would not understand what it was given. It is the one
@@ -94,6 +106,8 @@ class PlatformAdminFailure {
             PlatformAdminFailure._(PlatformAdminFailureKind.marketNotAllowed, statusCode: statusCode, code: code),
           'capability_not_allowed' => PlatformAdminFailure._(PlatformAdminFailureKind.capabilityNotAllowed,
               statusCode: statusCode, code: code, capability: _firstErrorCapability(body)),
+          'step_up_required' =>
+            PlatformAdminFailure._(PlatformAdminFailureKind.stepUpRequired, statusCode: statusCode, code: code),
           _ => PlatformAdminFailure._(PlatformAdminFailureKind.server, statusCode: statusCode, code: code),
         },
       404 => PlatformAdminFailure._(
@@ -103,6 +117,16 @@ class PlatformAdminFailure {
             // The API is switched off, or the router has no such route.
             _ => PlatformAdminFailureKind.notAvailable,
           },
+          statusCode: statusCode,
+          code: code,
+        ),
+      409 => PlatformAdminFailure._(
+          // Only the one 409 the contract names. Another would be a conflict
+          // this app has not been taught, and reading it as this one would put
+          // a sentence about markets in front of something else entirely.
+          code == 'order_market_not_recorded'
+              ? PlatformAdminFailureKind.orderMarketNotRecorded
+              : PlatformAdminFailureKind.server,
           statusCode: statusCode,
           code: code,
         ),

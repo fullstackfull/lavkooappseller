@@ -10,13 +10,17 @@ abstract final class PlatformWindows {
   static const int defaultDays = 30;
 
   /// The first day of a window of [days] ending on [today], written the way the
-  /// API reads a date (`YYYY-MM-DD`). Never locale-formatted: in Arabic a
-  /// formatted date would come out in other digits.
-  static String firstDay({required int days, required DateTime today}) {
-    final DateTime first = DateTime(today.year, today.month, today.day - (days - 1));
-    final String month = first.month.toString().padLeft(2, '0');
-    final String day = first.day.toString().padLeft(2, '0');
-    return '${first.year.toString().padLeft(4, '0')}-$month-$day';
+  /// API reads a date (`YYYY-MM-DD`).
+  static String firstDay({required int days, required DateTime today}) =>
+      day(DateTime(today.year, today.month, today.day - (days - 1)));
+
+  /// One calendar day the way the API reads a date (`YYYY-MM-DD`). Never
+  /// locale-formatted: in Arabic a formatted date would come out in other
+  /// digits, and the server reads none of those.
+  static String day(DateTime moment) {
+    final String month = moment.month.toString().padLeft(2, '0');
+    final String dayOfMonth = moment.day.toString().padLeft(2, '0');
+    return '${moment.year.toString().padLeft(4, '0')}-$month-$dayOfMonth';
   }
 }
 

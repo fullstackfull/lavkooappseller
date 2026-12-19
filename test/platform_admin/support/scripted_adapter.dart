@@ -58,16 +58,19 @@ class ScriptedAdapter implements HttpClientAdapter {
     Headers.contentTypeHeader: <String>[Headers.jsonContentType],
   };
 
-  /// The recorded answer, with the status and the header the server sent with it.
+  /// The recorded answer, with the status and the headers the server sent with it.
   static ResponseBody reply(String fixtureName) {
     final String? retryAfter = fixtureRetryAfter(fixtureName);
+    final String? fileName = fixtureFileName(fixtureName);
+    final bool isJson = fixtureExtension(fixtureName) == 'json';
 
     return ResponseBody.fromString(
       rawFixture(fixtureName),
       fixtureStatus(fixtureName),
       headers: <String, List<String>>{
-        ...jsonHeaders,
+        Headers.contentTypeHeader: <String>[isJson ? Headers.jsonContentType : 'text/csv; charset=UTF-8'],
         if (retryAfter != null) 'retry-after': <String>[retryAfter],
+        if (fileName != null) 'content-disposition': <String>['attachment; filename="$fileName"'],
       },
     );
   }

@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -26,6 +27,14 @@ abstract class PlatformAdminServiceInterface {
 
   Future<PlatformAdminResult<PlatformAdminSignIn>> signInWithSecondFactor({
     required String challenge,
+    required PlatformAdminMfaMethod method,
+    required String code,
+  });
+
+  /// Proves the second factor again on the session in hand. No new token and no
+  /// new session: a refusal leaves the admin signed in and only the export
+  /// refused.
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
     required PlatformAdminMfaMethod method,
     required String code,
   });
@@ -113,4 +122,12 @@ abstract class PlatformAdminServiceInterface {
   Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page});
+
+  /// ONE market's orders of a window of [windowDays] ending today, as the file
+  /// the server streams. Both ends of the window are worked out here, from one
+  /// reading of the clock, so a window cannot straddle midnight between them.
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required int windowDays,
+  });
 }

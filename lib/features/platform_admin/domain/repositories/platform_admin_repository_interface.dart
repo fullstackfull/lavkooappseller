@@ -2,6 +2,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -34,6 +35,19 @@ abstract class PlatformAdminRepositoryInterface {
   /// of why, and leaves nothing behind.
   Future<PlatformAdminResult<PlatformAdminSignIn>> signInWithSecondFactor({
     required String challenge,
+    required PlatformAdminMfaMethod method,
+    required String code,
+  });
+
+  /// Proves the second factor again on the session already in hand, for the one
+  /// route that asks for a recent proof. It is the second step of a sign-in
+  /// without the challenge: the session says who is asking.
+  ///
+  /// There is no new token, so a refusal here does NOT end the session: the
+  /// admin is still signed in, and only the export is still refused. Where the
+  /// server asks for no second factor at all the answer says so in its reason
+  /// and no code was read.
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
     required PlatformAdminMfaMethod method,
     required String code,
   });
@@ -160,4 +174,18 @@ abstract class PlatformAdminRepositoryInterface {
   Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page, required int perPage});
+
+  /// ONE market's orders of one window, as the file the server streams. The
+  /// only call of this API that answers something other than JSON, and the only
+  /// one that needs [stepUp] proved within the last few minutes as well as a
+  /// grant.
+  ///
+  /// The market is never `all`: a file holds one named market, and the server
+  /// refuses the word. Both ends of the window are sent, because what the file
+  /// says it covers is the window the server was asked for.
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required String from,
+    required String to,
+  });
 }

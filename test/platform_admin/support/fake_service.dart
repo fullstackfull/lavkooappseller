@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -151,10 +152,25 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<int>> Function(int id) onForgetDevice =
       (int id) async => PlatformAdminResult<int>.success(id);
 
+  Future<PlatformAdminResult<PlatformStepUp>> Function(PlatformAdminMfaMethod method, String code) onStepUp =
+      (PlatformAdminMfaMethod method, String code) async =>
+          PlatformAdminResult<PlatformStepUp>.success(PlatformStepUp.fromJson(fixtureData('step_up_fresh')));
+
+  Future<PlatformAdminResult<PlatformExportFile>> Function(String market, int windowDays) onExportOrders =
+      (String market, int windowDays) async => PlatformAdminResult<PlatformExportFile>.success(exportOf(market));
+
   Future<PlatformAdminResult<PlatformAuditPage>> Function(int page) onAuditLogs =
       (int page) async => PlatformAdminResult<PlatformAuditPage>.success(auditOf(page));
 
   int count(String prefix) => calls.where((String call) => call.startsWith(prefix)).length;
+
+  /// The file of the market asked for: one with rows, and one of a market that
+  /// sold nothing in the window.
+  static PlatformExportFile exportOf(String market) {
+    final String fixtureName = market == 'KW' ? 'export_orders_kw_none' : 'export_orders_sa';
+
+    return PlatformExportFile(name: fixtureFileName(fixtureName), text: rawFixture(fixtureName));
+  }
 
   /// The overview of the real answers that fits what was asked.
   static PlatformOverviewModel overviewOf(String market, int? windowDays) {
@@ -494,6 +510,26 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page}) {
     calls.add('auditLogs p$page');
     return onAuditLogs(page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
+    required PlatformAdminMfaMethod method,
+    required String code,
+  }) {
+    // The code's LENGTH and never the code, for the reason the push token is
+    // recorded by its length.
+    calls.add('stepUp ${method.name} ${code.length}');
+    return onStepUp(method, code);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required int windowDays,
+  }) {
+    calls.add('exportOrders $market d$windowDays');
+    return onExportOrders(market, windowDays);
   }
 }
 

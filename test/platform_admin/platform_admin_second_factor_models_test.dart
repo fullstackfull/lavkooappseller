@@ -35,13 +35,27 @@ void main() {
       // one phone, none, two phones of which one is a platform this app has
       // never heard of, a registration's answer, and the two refusals the
       // contract promises -- a phone that is not this session's, and a build
-      // this API does not push to.
-      expect(handWritten, hasLength(49));
+      // this API does not push to; and seven for the last two routes of the
+      // API, the step-up and the orders export, which are one unit because
+      // `GET /exports/orders` is the only route that asks for both the `export`
+      // part of the grant and a second factor proved again minutes ago: the two
+      // answers the step-up has (fresh, and nothing to prove), the file of a
+      // market that sold and the file of a market that did not, and the three
+      // refusals of the export -- the step-up it asks for, every market at once,
+      // and an order whose market was never recorded.
+      expect(handWritten, hasLength(56));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);
         expect(rawFixture(name), isNotEmpty, reason: name);
       }
+    });
+
+    test('the index names every file, and every name it holds has its file', () {
+      // A fixture the index does not name is read with a `json` extension and a
+      // status nothing can ask for, and it is in no census over the fixtures --
+      // which is how two recorded answers sat in this directory unlisted.
+      expect(fixtureFilesOnDisk(), fixtureNames()..sort());
     });
 
     test(
@@ -85,6 +99,7 @@ void main() {
             'sessions',
             'health',
             'reports',
+            'export',
             'orders',
             'returns',
             'products',
@@ -94,8 +109,7 @@ void main() {
             'configuration',
           ],
           reason:
-              "the server's own fifteen (PlatformAdminGrant::CAPABILITIES) in the server's own order, less `export`, "
-              'which the app does not name until it has somewhere to put a file');
+              "the server's own fifteen (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own order");
     });
 
     /// `health` is deliberately NOT among them, on both sides, and neither is anything added after it.
@@ -121,6 +135,7 @@ void main() {
         <PlatformCapability>{
           PlatformCapability.health,
           PlatformCapability.reports,
+          PlatformCapability.export,
           PlatformCapability.orders,
           PlatformCapability.returns,
           PlatformCapability.products,
@@ -130,8 +145,8 @@ void main() {
           PlatformCapability.configuration,
         },
         reason:
-            'exactly what a grant naming none does not get: the server keeps the same ten in '
-            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, of which the app names nine -- `export` it does not name at all. '
+            'exactly what a grant naming none does not get: the same ten the server keeps in '
+            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them -- the app now names all ten. '
             'This set GROWS with every capability the app learns, and `every` must not grow with it: a release that '
             'teaches the app a new part of the API must not hand that part to a grant that named nothing.',
       );

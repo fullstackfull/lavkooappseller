@@ -2,6 +2,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -86,6 +87,36 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     final PlatformAdminFailure? failure = await _open(signIn);
     return failure == null ? shaped : PlatformAdminResult<PlatformAdminSignIn>.failure(failure);
   }
+
+  @override
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
+    required PlatformAdminMfaMethod method,
+    required String code,
+  }) =>
+      _authenticated<PlatformStepUp>(
+        (String token) => apiClient.post(
+          '/auth/step-up',
+          bearerToken: token,
+          // The body of the second sign-in step without its challenge: the token
+          // says whose session is being stepped up, so there is nothing to name.
+          body: <String, Object?>{
+            switch (method) {
+              PlatformAdminMfaMethod.totp => 'code',
+              PlatformAdminMfaMethod.recoveryCode => 'recovery_code',
+            }: code,
+          },
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformStepUp.fromJson(PlatformJson.map(reply.data)) : null,
+        // A wrong, replayed or mistyped code is answered with the SAME
+        // `401 platform_admin_auth` a dead token is, because the server does not
+        // say which failed -- and the token cannot be the one that failed here,
+        // since the middleware that reads it is what let this request through.
+        // Dropping the session on it would sign an admin out for mistyping a
+        // digit; keeping it costs one wrong message if the token really has
+        // died, and the next ordinary call ends the session then.
+        endsSessionOnRefusal: false,
+      );
 
   @override
   Future<PlatformAdminResult<PlatformAdminProfile?>> restore() async {
@@ -374,24 +405,70 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
             reply.data is Map ? PlatformConfigurationState.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
+  @override
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required String from,
+    required String to,
+  }) =>
+      _authenticatedFile<PlatformExportFile>(
+        (String token) => apiClient.getFile(
+          '/exports/orders',
+          bearerToken: token,
+          // BOTH ends of the window, where every other windowed call sends only
+          // the first: a file names the window it covers in its own watermark,
+          // and a server-chosen last day would put a day in that line that the
+          // operator never asked for.
+          query: <String, String>{'market': market, 'from': from, 'to': to},
+        ),
+        (PlatformAdminFileReply reply) => PlatformExportFile(name: reply.name, text: reply.text),
+      );
+
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>
       reply.data is Map ? PlatformAdminProfile.fromJson(PlatformJson.map(reply.data)) : null;
 
+  /// [endsSessionOnRefusal] is false for the one call whose 401 is NOT about the
+  /// token: see [stepUp].
   Future<PlatformAdminResult<T>> _authenticated<T>(
     Future<PlatformAdminResult<PlatformAdminReply>> Function(String token) call,
-    T? Function(PlatformAdminReply reply) parse,
-  ) async {
+    T? Function(PlatformAdminReply reply) parse, {
+    bool endsSessionOnRefusal = true,
+  }) async {
     final String? token = _token;
     if (token == null) return PlatformAdminResult<T>.failure(const PlatformAdminFailure.unauthenticated());
 
     final PlatformAdminResult<PlatformAdminReply> result = await call(token);
-
-    // Only the session that asked is dropped: an answer that arrives after the
-    // admin has signed out and in again must not end the new one.
-    if (result.failure?.kind == PlatformAdminFailureKind.unauthenticated && token == _token) {
-      await _forget();
-    }
+    if (endsSessionOnRefusal) await _dropSessionIfRefused(result.failure, token);
     return _shaped(result, parse);
+  }
+
+  /// The same, for the one call of this API that answers a FILE. Dart infers no
+  /// part of a type argument list, so a second entry point costs less than making
+  /// every call site of the first name the shape of its own answer. What happens
+  /// to the session is in one place all the same.
+  Future<PlatformAdminResult<T>> _authenticatedFile<T>(
+    Future<PlatformAdminResult<PlatformAdminFileReply>> Function(String token) call,
+    T? Function(PlatformAdminFileReply reply) parse,
+  ) async {
+    final String? token = _token;
+    if (token == null) return PlatformAdminResult<T>.failure(const PlatformAdminFailure.unauthenticated());
+
+    final PlatformAdminResult<PlatformAdminFileReply> result = await call(token);
+    await _dropSessionIfRefused(result.failure, token);
+
+    final PlatformAdminFileReply? reply = result.value;
+    if (reply == null) return PlatformAdminResult<T>.failure(result.failure!);
+
+    final T? value = parse(reply);
+    return value == null
+        ? PlatformAdminResult<T>.failure(const PlatformAdminFailure.malformed())
+        : PlatformAdminResult<T>.success(value);
+  }
+
+  /// Only the session that asked is dropped: an answer that arrives after the
+  /// admin has signed out and in again must not end the new one.
+  Future<void> _dropSessionIfRefused(PlatformAdminFailure? failure, String token) async {
+    if (failure?.kind == PlatformAdminFailureKind.unauthenticated && token == _token) await _forget();
   }
 
   PlatformAdminResult<T> _shaped<T>(

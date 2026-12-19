@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -532,6 +533,30 @@ class PlatformAdminController with ChangeNotifier {
   /// and `ios` and refuses the rest, so a build that is neither is not offered
   /// the button instead of being sent to a 422 it could have predicted.
   bool get canRegisterThisDevice => PlatformDevicePlatform.ofBuild(_buildPlatform) != null;
+
+  bool _exporting = false;
+  bool _steppingUp = false;
+  PlatformAdminFailure? _exportFailure;
+  PlatformAdminFailure? _stepUpFailure;
+  DateTime? _stepUpFreshUntil;
+
+  bool get isExporting => _exporting;
+  bool get isSteppingUp => _steppingUp;
+  PlatformAdminFailure? get exportFailure => _exportFailure;
+
+  /// Why the code just typed was not accepted, or null. A refusal here does NOT
+  /// end the session: the token is good, and only the file is still refused.
+  PlatformAdminFailure? get stepUpFailure => _stepUpFailure;
+
+  /// Whether the file was refused for want of a recent proof of the second
+  /// factor, which is the one refusal of this shell that the screen it happened
+  /// on can clear: a code, and then the same request again.
+  bool get exportNeedsStepUp => _exportFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// Until when the proof just made counts, as the server said. Null until a
+  /// step-up has been made, and null for a server that asks for no second factor
+  /// -- there is nothing to count down.
+  DateTime? get stepUpFreshUntil => _stepUpFreshUntil;
 
   List<PlatformAuditLine>? _auditLines;
   int _auditPage = 0;
@@ -1644,6 +1669,91 @@ class PlatformAdminController with ChangeNotifier {
     return failure;
   }
 
+  /// ONE market's orders of the window in view, taken off the platform as the
+  /// file the server streams. Null when it was refused or never asked for, and
+  /// [exportFailure] then says why.
+  ///
+  /// The file is handed back and held nowhere. It is a market's own rows rather
+  /// than a figure on a screen, the server keeps no copy of it either, and a
+  /// field here would keep one for as long as the screen lives.
+  ///
+  /// It needs the `export` part of the grant AND the second factor proved again
+  /// minutes ago. The second is the one refusal this screen can clear itself:
+  /// [exportNeedsStepUp] then says so, and the same call made after a successful
+  /// [stepUp] is answered.
+  Future<PlatformExportFile?> exportOrders() async {
+    // The same rule the orders list follows, for the same reason: a file holds
+    // one named market, and the server refuses `all` with a 422 the app can see
+    // coming.
+    if (_stage != PlatformAdminStage.signedIn || _exporting || ordersNeedOneMarket) return null;
+
+    final int session = _sessionEpoch;
+    final String market = _market;
+    _exporting = true;
+    _exportFailure = null;
+    notifyListeners();
+
+    // A file names the window it covers, so both ends are sent and there is no
+    // "no window chosen" to send: with none chosen the server's own default goes
+    // out, which is the window the list in view is showing.
+    final PlatformAdminResult<PlatformExportFile> result = await platformAdminServiceInterface.exportOrders(
+      market: market,
+      windowDays: _windowDays ?? PlatformWindows.defaultDays,
+    );
+
+    if (session != _sessionEpoch) return null;
+
+    _exporting = false;
+    if (_endedBy(result.failure)) return null;
+
+    _exportFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    return result.value;
+  }
+
+  /// Proves the second factor again on the session in hand, for the file the
+  /// server refused. Null when the proof was made; otherwise why it was not.
+  ///
+  /// The code is passed through and kept nowhere: no field holds it, and the
+  /// answer carries none of it back.
+  ///
+  /// A wrong code is the same 401 a dead token is, and the session is NOT ended
+  /// on it: an admin who mistypes a digit stays signed in, and the next ordinary
+  /// call ends the session if the token really has gone.
+  Future<PlatformAdminFailure?> stepUp({
+    required PlatformAdminMfaMethod method,
+    required String code,
+  }) async {
+    if (_stage != PlatformAdminStage.signedIn || _steppingUp) return null;
+
+    final int session = _sessionEpoch;
+    _steppingUp = true;
+    _stepUpFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformStepUp> result =
+        await platformAdminServiceInterface.stepUp(method: method, code: code);
+
+    if (session != _sessionEpoch) return result.failure;
+
+    _steppingUp = false;
+    _stepUpFailure = result.failure;
+
+    final PlatformStepUp? proof = result.value;
+    if (proof != null) {
+      _stepUpFreshUntil = proof.freshUntil;
+      // The refusal this proof answers is no longer the state of anything: the
+      // screen asks for the file again, and a failure left behind would have it
+      // ask for a code a second time.
+      if (exportNeedsStepUp) _exportFailure = null;
+    }
+    notifyListeners();
+
+    return result.failure;
+  }
+
   Future<void> loadAuditLog({bool force = false}) async {
     if (_stage != PlatformAdminStage.signedIn || _loadingAudit || (!force && _auditLines != null)) return;
 
@@ -1905,6 +2015,11 @@ class PlatformAdminController with ChangeNotifier {
     _devicesFailure = null;
     _deviceObstacle = null;
     _thisPhoneId = null;
+    _exporting = false;
+    _steppingUp = false;
+    _exportFailure = null;
+    _stepUpFailure = null;
+    _stepUpFreshUntil = null;
     _auditLines = null;
     _auditPage = 0;
     _auditHasMore = false;

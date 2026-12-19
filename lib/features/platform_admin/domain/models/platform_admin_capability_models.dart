@@ -11,6 +11,7 @@ enum PlatformCapability {
   sessions,
   health,
   reports,
+  export,
   orders,
   returns,
   products,
@@ -31,11 +32,18 @@ enum PlatformCapability {
   /// is the other way this set is reached: such a server serves none of the
   /// later endpoints, so offering their screens would be offering a 404.
   ///
-  /// The server's list is fifteen parts (`PlatformAdminGrant::CAPABILITIES`)
-  /// and the enum above is that list in that order with one name removed:
-  /// `export` is left out until the app has somewhere to put a file. A name
-  /// this version has not got is dropped by [parse], which is the safe reading
-  /// -- a part the app cannot show is a part it must not offer.
+  /// The enum above is the server's fifteen parts
+  /// (`PlatformAdminGrant::CAPABILITIES`) in the server's own order. `export`
+  /// is among them and is NOT among the five: it is the one part that takes a
+  /// market's rows off the platform, so a grant acquires it by naming it and
+  /// in no other way. A name this version has not got is dropped by [parse],
+  /// which is the safe reading -- a part the app cannot show is a part it must
+  /// not offer.
+  ///
+  /// A capability is not a tab. The screens are a hand-written list of their
+  /// own, so naming a part here lets the app ASK for it and puts nothing in
+  /// front of anyone; `markets` has been named here with no tab of its own
+  /// since the shell began.
   static const Set<PlatformCapability> every = <PlatformCapability>{
     PlatformCapability.overview,
     PlatformCapability.markets,

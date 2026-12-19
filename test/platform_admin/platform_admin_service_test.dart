@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -312,6 +313,62 @@ void main() {
       expect(repository.deviceCalls, <String>['forgetDevice 4']);
     });
   });
+
+  group('proving it is you again, and the file that leaves', () {
+    test('hands the method and the code over unchanged', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.stepUp(
+          method: PlatformAdminMfaMethod.totp, code: '123456');
+      await service.stepUp(
+          method: PlatformAdminMfaMethod.recoveryCode, code: 'abcd-efgh');
+
+      // The code is the admin's own second factor: the service neither pads it,
+      // trims it nor checks its shape, because only the server knows what a
+      // valid one looks like, and a code it rejected is the server's answer to
+      // give, not the app's to guess.
+      expect(repository.stepUpCalls, <String>[
+        'stepUp totp 123456',
+        'stepUp recovery_code abcd-efgh',
+      ]);
+    });
+
+    test('resolves both ends of the export window from one reading of the clock',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.exportOrders(market: 'SA', windowDays: 30);
+
+      // Both ends come from the same `today`. Were the service to read the
+      // clock twice, an export asked for in the last moment of a day could
+      // name a window that ends the day before it starts.
+      expect(repository.exportCalls,
+          <String>['exportOrders SA 2026-10-19 2026-11-17']);
+    });
+
+    test('names a one-day export with the same day at both ends', () async {
+      final PlatformAdminService service =
+          serviceAt(DateTime(2026, 11, 17, 23, 59));
+
+      await service.exportOrders(market: 'KW', windowDays: 1);
+
+      expect(repository.exportCalls,
+          <String>['exportOrders KW 2026-11-17 2026-11-17']);
+    });
+
+    test('sends the market it was given and never widens it', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.exportOrders(market: 'AE', windowDays: 7);
+
+      // The route refuses `all` with `one_market_only`, so a widened market
+      // would be a round trip that cannot succeed. The screen is what holds
+      // the admin to one market; the service does not second-guess it.
+      expect(repository.exportCalls.single, isNot(contains('all')));
+      expect(repository.exportCalls,
+          <String>['exportOrders AE 2026-11-11 2026-11-17']);
+    });
+  });
 }
 
 class _RecordingRepository implements PlatformAdminRepositoryInterface {
@@ -328,6 +385,8 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> configurationCalls = <String>[];
   final List<String> reportCalls = <String>[];
   final List<String> deviceCalls = <String>[];
+  final List<String> exportCalls = <String>[];
+  final List<String> stepUpCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -507,6 +566,27 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   @override
   Future<PlatformAdminResult<int>> forgetDevice(int id) async {
     deviceCalls.add('forgetDevice $id');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStepUp>> stepUp({
+    required PlatformAdminMfaMethod method,
+    required String code,
+  }) async {
+    // The code is recorded here, and only here: this is the one test that has
+    // to see that the service did not touch it on its way through.
+    stepUpCalls.add('stepUp ${method.wireName} $code');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformExportFile>> exportOrders({
+    required String market,
+    required String from,
+    required String to,
+  }) async {
+    exportCalls.add('exportOrders $market $from $to');
     return _nothing;
   }
 }

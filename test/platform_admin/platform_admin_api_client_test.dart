@@ -239,6 +239,9 @@ void main() {
         'error_invalid_severity': PlatformAdminFailureKind.invalidRequest,
         'error_login_throttled': PlatformAdminFailureKind.throttled,
         'error_not_ready': PlatformAdminFailureKind.notReady,
+        'error_step_up_required': PlatformAdminFailureKind.stepUpRequired,
+        'error_one_market_only': PlatformAdminFailureKind.invalidRequest,
+        'error_order_market_not_recorded': PlatformAdminFailureKind.orderMarketNotRecorded,
       };
 
       for (final MapEntry<String, PlatformAdminFailureKind> entry in expected.entries) {
@@ -323,6 +326,112 @@ void main() {
 
       expect(result.isSuccess, isFalse);
       expect(adapter.requests, hasLength(1));
+    });
+  });
+
+  group('the file that leaves', () {
+    test('is handed over as the text the server wrote, unparsed', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result =
+          await clientWith(ScriptedAdapter.replyingWith('export_orders_sa'))
+              .getFile('/exports/orders', bearerToken: _platformToken);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value!.text, startsWith('# LAVKOO platform export'));
+      expect(result.value!.text, contains('order_id,placed_on,status'));
+    });
+
+    test('asks for a file, and says so in the one header that decides it', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.replyingWith('export_orders_sa');
+
+      await clientWith(adapter).getFile('/exports/orders',
+          bearerToken: _platformToken,
+          query: <String, String>{'market': 'SA', 'from': '2026-10-19', 'to': '2026-11-17'});
+
+      expect(adapter.requests.single.method, 'GET');
+      expect(adapter.requests.single.header('accept'), 'text/csv, application/json');
+      expect(adapter.requests.single.uri.toString(),
+          'https://lavkoo.com/api/platform-admin/v1/exports/orders?market=SA&from=2026-10-19&to=2026-11-17');
+    });
+
+    test('is named by the server, and never by what was asked for', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result =
+          await clientWith(ScriptedAdapter.replyingWith('export_orders_sa')).getFile(
+        '/exports/orders',
+        bearerToken: _platformToken,
+        query: <String, String>{'market': 'KW', 'from': '2020-01-01', 'to': '2020-01-02'},
+      );
+
+      // The query above asks about Kuwait in 2020 and the header says Saudi
+      // Arabia in 2026. The name follows the header, because the file's rows
+      // are the window the SERVER exported, which is the only window a reader
+      // of the saved file can check it against.
+      expect(result.value!.name, 'lavkoo-orders-sa-2026-10-19-to-2026-11-17.csv');
+    });
+
+    test('has no name where the server sent none', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result =
+          await clientWith(ScriptedAdapter.replyingWithBody('# no header at all\n',
+                  headers: const <String, List<String>>{}))
+              .getFile('/exports/orders', bearerToken: _platformToken);
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value!.name, isNull);
+      expect(result.value!.text, '# no header at all\n');
+    });
+
+    test('is unnamed rather than named a path, whatever the header says', () async {
+      for (final String disposition in <String>[
+        'attachment; filename="../../etc/passwd"',
+        r'attachment; filename="..\windows\system32"',
+        'attachment; filename="/absolute/orders.csv"',
+        'attachment; filename=""',
+      ]) {
+        final PlatformAdminResult<PlatformAdminFileReply> result = await clientWith(
+                ScriptedAdapter.replyingWithBody('# rows\n', headers: <String, List<String>>{
+          'content-disposition': <String>[disposition],
+        }))
+            .getFile('/exports/orders', bearerToken: _platformToken);
+
+        // A name is a thing the app may put on the phone's disk. One with a
+        // separator in it is the app's to refuse, not the server's to be
+        // trusted on: the answer is still the file, with no name of its own.
+        expect(result.isSuccess, isTrue, reason: disposition);
+        expect(result.value!.name, isNull, reason: disposition);
+      }
+    });
+
+    test('takes an unquoted name, which the contract also allows', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result = await clientWith(
+              ScriptedAdapter.replyingWithBody('# rows\n', headers: const <String, List<String>>{
+        'content-disposition': <String>['attachment; filename=lavkoo-orders-kw.csv'],
+      }))
+          .getFile('/exports/orders', bearerToken: _platformToken);
+
+      expect(result.value!.name, 'lavkoo-orders-kw.csv');
+    });
+
+    test('reads the code of a refusal that arrives as the text of its JSON', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result =
+          await clientWith(ScriptedAdapter.replyingWith('error_step_up_required'))
+              .getFile('/exports/orders', bearerToken: _platformToken);
+
+      // The whole answer was asked for as text, so the refusal arrives as the
+      // TEXT of its JSON. Were it not decoded, this would be `server` and the
+      // one refusal the app can act on would be indistinguishable from a 403
+      // it cannot.
+      expect(result.isSuccess, isFalse);
+      expect(result.failure!.kind, PlatformAdminFailureKind.stepUpRequired);
+      expect(result.failure!.statusCode, 403);
+    });
+
+    test('a refusal that is not JSON at all is still a refusal', () async {
+      final PlatformAdminResult<PlatformAdminFileReply> result =
+          await clientWith(ScriptedAdapter.replyingWithBody('<html>502 Bad Gateway</html>', status: 502))
+              .getFile('/exports/orders', bearerToken: _platformToken);
+
+      expect(result.isSuccess, isFalse);
+      expect(result.failure!.kind, PlatformAdminFailureKind.server);
+      expect(result.failure!.statusCode, 502);
     });
   });
 

@@ -45,6 +45,50 @@ void main() {
       expect(failureOf('error_capability_not_allowed_markets').capability, PlatformCapability.markets);
     });
 
+    test('being asked to prove it is you again is its own failure, not a refusal', () {
+      final PlatformAdminFailure failure = failureOf('error_step_up_required');
+
+      // This is the one 403 the admin can do something about from the screen
+      // they are on. Read as `server` it would be shown as a fault, and the
+      // dialog that clears it would never open.
+      expect(failure.kind, PlatformAdminFailureKind.stepUpRequired);
+      expect(failure.code, 'step_up_required');
+      expect(failure.statusCode, 403);
+    });
+
+    test('an order whose market was never recorded is its own failure', () {
+      final PlatformAdminFailure failure = failureOf('error_order_market_not_recorded');
+
+      expect(failure.kind, PlatformAdminFailureKind.orderMarketNotRecorded);
+      expect(failure.code, 'order_market_not_recorded');
+      expect(failure.statusCode, 409);
+    });
+
+    test('an export of every market at once is a request the API will not take', () {
+      final PlatformAdminFailure failure = failureOf('error_one_market_only');
+
+      expect(failure.kind, PlatformAdminFailureKind.invalidRequest);
+      expect(failure.code, 'one_market_only');
+      expect(failure.statusCode, 422);
+    });
+
+    test('a 409 that is not the one the contract names is not claimed to be', () {
+      expect(
+        PlatformAdminFailure.fromResponse(
+          statusCode: 409,
+          body: <String, dynamic>{
+            'errors': <Object?>[
+              <String, dynamic>{'code': 'something_else', 'message': 'x'},
+            ],
+          },
+          now: now,
+        ).kind,
+        PlatformAdminFailureKind.server,
+      );
+      expect(PlatformAdminFailure.fromResponse(statusCode: 409, body: null, now: now).kind,
+          PlatformAdminFailureKind.server);
+    });
+
     test('a part the app has never heard of is still a part the grant leaves out, and is named by nothing', () {
       final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
         statusCode: 403,

@@ -384,6 +384,9 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.appTooOld => getTranslated('platform_admin_app_too_old', context)!,
         PlatformAdminFailureKind.throttled => _tryAgain(context, failure),
         PlatformAdminFailureKind.unauthenticated => getTranslated('platform_admin_session_ended', context)!,
+        PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required', context)!,
+        PlatformAdminFailureKind.orderMarketNotRecorded =>
+          getTranslated('platform_admin_export_market_not_recorded', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
         PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||
@@ -400,6 +403,9 @@ abstract final class PlatformAdminTexts {
   static String? failureHint(BuildContext context, PlatformAdminFailure failure) => switch (failure.kind) {
         PlatformAdminFailureKind.network => getTranslated('connection_failed_message', context),
         PlatformAdminFailureKind.appTooOld => getTranslated('platform_admin_app_too_old_hint', context),
+        PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required_hint', context),
+        PlatformAdminFailureKind.orderMarketNotRecorded =>
+          getTranslated('platform_admin_export_market_not_recorded_hint', context),
         _ => null,
       };
 
@@ -407,6 +413,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.network => Icons.wifi_off_rounded,
         PlatformAdminFailureKind.marketNotAllowed ||
         PlatformAdminFailureKind.capabilityNotAllowed ||
+        PlatformAdminFailureKind.stepUpRequired ||
         PlatformAdminFailureKind.unauthenticated =>
           Icons.lock_outline,
         PlatformAdminFailureKind.notAvailable => Icons.block_outlined,

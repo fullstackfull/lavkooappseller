@@ -313,5 +313,43 @@
   "error_invalid_device_platform": {
     "status": 422,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "step_up_fresh": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "step_up_not_required": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_step_up_required": {
+    "status": 403,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_one_market_only": {
+    "status": 422,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_order_market_not_recorded": {
+    "status": 409,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "export_orders_sa": {
+    "status": 200,
+    "body": "csv",
+    "filename": "lavkoo-orders-sa-2026-10-19-to-2026-11-17.csv",
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "export_orders_kw_none": {
+    "status": 200,
+    "body": "csv",
+    "filename": "lavkoo-orders-kw-2026-10-19-to-2026-11-17.csv",
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "health_owner_all": {
+    "status": 200
+  },
+  "health_owner_kw": {
+    "status": 200
   }
 }
