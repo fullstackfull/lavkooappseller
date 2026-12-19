@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -24,6 +25,9 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
 
   /// The most the API gives a page of one market's products.
   static const int productsPerPage = 50;
+
+  /// The most the API gives a page of what one market's stock is promised to.
+  static const int inventoryPerPage = 50;
 
   /// What the API gives a page of the audit log when it is not told.
   static const int auditLinesPerPage = 25;
@@ -110,6 +114,10 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page}) =>
       platformAdminRepoInterface.products(market: market, page: page, perPage: productsPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page}) =>
+      platformAdminRepoInterface.inventory(market: market, page: page, perPage: inventoryPerPage);
 
   @override
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions() => platformAdminRepoInterface.sessions();

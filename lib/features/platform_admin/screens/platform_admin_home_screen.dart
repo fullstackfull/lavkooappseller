@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_orders_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_products_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_returns_screen.dart';
@@ -24,6 +25,7 @@ enum _Tab {
   orders(Icons.receipt_long_outlined, PlatformCapability.orders),
   returns(Icons.assignment_return_outlined, PlatformCapability.returns),
   products(Icons.inventory_2_outlined, PlatformCapability.products),
+  inventory(Icons.inventory_outlined, PlatformCapability.inventory),
   alerts(Icons.notifications_none_rounded, PlatformCapability.alerts),
   health(Icons.monitor_heart_outlined, PlatformCapability.health),
   sessions(Icons.devices_other_outlined, PlatformCapability.sessions),
@@ -41,6 +43,7 @@ enum _Tab {
         _Tab.orders => getTranslated('orders', context)!,
         _Tab.returns => getTranslated('returns', context)!,
         _Tab.products => getTranslated('products', context)!,
+        _Tab.inventory => getTranslated('inventory', context)!,
         _Tab.alerts => getTranslated('platform_admin_alerts', context)!,
         _Tab.health => getTranslated('platform_admin_health', context)!,
         _Tab.sessions => getTranslated('sessions', context)!,
@@ -146,6 +149,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadReturns();
       case _Tab.products:
         _controller.loadProducts();
+      case _Tab.inventory:
+        _controller.loadInventory();
       case _Tab.alerts:
         _controller.loadAlerts();
       case _Tab.health:
@@ -183,6 +188,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.orders => const PlatformAdminOrdersScreen(),
         _Tab.returns => const PlatformAdminReturnsScreen(),
         _Tab.products => const PlatformAdminProductsScreen(),
+        _Tab.inventory => const PlatformAdminInventoryScreen(),
         _Tab.alerts => PlatformAdminAlertsScreen(onOpenMarket: _openOverviewOf),
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),

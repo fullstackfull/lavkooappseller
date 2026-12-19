@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -168,6 +169,18 @@ void main() {
     });
 
     test(
+        'asks for the largest page of promised stock the API gives, and never for a window',
+        () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.inventory(market: 'KW', page: 1);
+      await service.inventory(market: 'SA', page: 3);
+
+      // No `from` here either: what is held now is the state of the shelf now.
+      expect(repository.inventoryCalls, <String>['KW p1 x50', 'SA p3 x50']);
+    });
+
+    test(
         'hands a sign-in to the repository as it is, and nothing is added to it',
         () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17));
@@ -214,6 +227,7 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> orderCalls = <String>[];
   final List<String> returnCalls = <String>[];
   final List<String> productCalls = <String>[];
+  final List<String> inventoryCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -282,6 +296,16 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required int perPage,
   }) async {
     productCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    inventoryCalls.add('$market p$page x$perPage');
     return _nothing;
   }
 

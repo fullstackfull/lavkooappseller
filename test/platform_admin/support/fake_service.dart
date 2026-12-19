@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -94,6 +95,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   /// a test to pass and nothing for the controller to send.
   Future<PlatformAdminResult<PlatformProductPage>> Function(String market, int page) onProducts =
       (String market, int page) async => PlatformAdminResult<PlatformProductPage>.success(productsOf(market, page));
+
+  /// What a market's stock is promised to takes no window either, for the reason
+  /// the products hook takes none.
+  Future<PlatformAdminResult<PlatformInventoryPage>> Function(String market, int page) onInventory =
+      (String market, int page) async =>
+          PlatformAdminResult<PlatformInventoryPage>.success(inventoryOf(market, page));
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> Function() onSessions = () async =>
       PlatformAdminResult<List<PlatformSessionModel>>.success(
@@ -185,6 +192,24 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
     return PlatformProductPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
   }
 
+  /// What one market's stock is promised to, in the three worlds the API can be
+  /// in: a market that keeps both halves and answers in two pages, one that
+  /// keeps the holds alone, and one that keeps neither and says so instead of
+  /// answering with zeros.
+  static PlatformInventoryPage inventoryOf(String market, int page) {
+    final String fixtureName;
+    if (market == 'KW') {
+      fixtureName = 'inventory_owner_kw_not_recorded';
+    } else if (market == 'AE') {
+      fixtureName = 'inventory_owner_ae_holds_only';
+    } else if (page == 2) {
+      fixtureName = 'inventory_owner_sa_page_2_of_2';
+    } else {
+      fixtureName = 'inventory_owner_sa_page_1_of_2';
+    }
+    return PlatformInventoryPage.fromJson(fixtureData(fixtureName), fixtureMeta(fixtureName));
+  }
+
   static PlatformAuditPage auditOf(int page) {
     final String fixtureName = page == 1 ? 'audit_logs_owner_page_1_of_n' : 'audit_logs_owner';
     final List<Map<String, dynamic>> rows = fixtureRows(fixtureName);
@@ -274,6 +299,12 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page}) {
     calls.add('products $market p$page');
     return onProducts(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page}) {
+    calls.add('inventory $market p$page');
+    return onInventory(market, page);
   }
 
   @override

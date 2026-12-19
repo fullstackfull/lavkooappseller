@@ -2055,5 +2055,13 @@
     "platform_admin_product_oversold": "Sold beyond stock",
     "platform_admin_stock_limit": "Limit",
     "platform_admin_fulfillment_in_house": "In house",
-    "platform_admin_fulfillment_unknown": "Unknown carrier"
+    "platform_admin_fulfillment_unknown": "Unknown carrier",
+    "platform_admin_inventory_one_market": "Choose one market to see what its stock is promised to.",
+    "platform_admin_no_inventory": "Nothing in this market is held for an order or divided between channels.",
+    "platform_admin_inventory_none_recorded": "This platform records neither stock holds nor shared pools, so there is nothing to list.",
+    "platform_admin_holds_not_recorded": "Stock holds are not recorded here, so no row names units held for orders.",
+    "platform_admin_pools_not_recorded": "Shared pools are not recorded here, so no row names a channel's share.",
+    "platform_admin_holds": "Holds",
+    "platform_admin_pools": "Pools",
+    "platform_admin_short_units": "Short"
 }

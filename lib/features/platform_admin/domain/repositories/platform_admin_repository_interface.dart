@@ -2,6 +2,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -90,6 +91,17 @@ abstract class PlatformAdminRepositoryInterface {
   /// `all` with a 422. There is NO window and no [from]: stock is the state of
   /// the shelf now.
   Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// ONE market's stock that is promised to orders or divided between channels,
+  /// product by product: the counts' own list, where [products] is the
+  /// catalogue's. ONE market and never every one -- the server refuses `all`
+  /// with a 422. There is NO window and no [from], for the reason the products
+  /// list has none.
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({
     required String market,
     required int page,
     required int perPage,

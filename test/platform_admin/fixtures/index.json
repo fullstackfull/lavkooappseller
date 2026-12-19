@@ -209,5 +209,21 @@
   "products_owner_kw_none": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /products"
+  },
+  "inventory_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_ae_holds_only": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_kw_not_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
   }
 }

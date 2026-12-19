@@ -64,7 +64,7 @@ class PlatformReturnTile extends StatelessWidget {
             if (orderId != null)
               '${getTranslated('order_id', context)!} #$orderId',
             if (productId != null)
-              '${getTranslated('platform_admin_return_product', context)!} #$productId',
+              '${PlatformAdminTexts.product(context)} #$productId',
           ].join(' · '),
           style: robotoRegular.copyWith(
               fontSize: Dimensions.fontSizeSmall,

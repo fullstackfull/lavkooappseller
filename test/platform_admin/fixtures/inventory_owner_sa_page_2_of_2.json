@@ -1,0 +1,16 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "recorded": {"holds": true, "pools": true},
+    "reason": null,
+    "products": [
+      {"product_id": 9, "stock": 40, "fulfillment_source": null, "holds": 4, "reserved_units": 12, "pools": 0, "short_units": 0}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 2, "per_page": 50, "has_more": false}
+}

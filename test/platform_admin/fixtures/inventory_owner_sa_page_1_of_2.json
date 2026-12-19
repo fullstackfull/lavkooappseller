@@ -1,0 +1,17 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "recorded": {"holds": true, "pools": true},
+    "reason": null,
+    "products": [
+      {"product_id": 7, "stock": 12, "fulfillment_source": "in_house", "holds": 2, "reserved_units": 9, "pools": 1, "short_units": 0},
+      {"product_id": 4, "stock": 3, "fulfillment_source": "aramex", "holds": 1, "reserved_units": 3, "pools": 2, "short_units": 5}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": true}
+}

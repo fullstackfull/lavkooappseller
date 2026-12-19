@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -64,6 +65,11 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   /// language, for the same reason.
   final String nothingHere;
 
+  /// Small print above the rows: what this answer does not report at all, in the
+  /// reader's language. Null where there is nothing to say, which is every
+  /// drill-down whose answer reports all of itself.
+  final String? note;
+
   /// The rows themselves, each already built by the screen that owns them.
   final List<Widget> rows;
 
@@ -80,6 +86,7 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     required this.chooseOneMarket,
     required this.nothingHere,
     required this.rows,
+    this.note,
     this.window,
     this.generatedAt,
   });
@@ -128,8 +135,14 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     }
     if (!hasList) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
 
+    final String? note = this.note;
+
     return [
       _Provenance(window: window, generatedAt: generatedAt),
+      if (note != null) ...[
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        PlatformFigureNote(text: note),
+      ],
       const SizedBox(height: Dimensions.paddingSizeSmall),
       if (rows.isEmpty) _sentence(context, nothingHere),
       ...rows,

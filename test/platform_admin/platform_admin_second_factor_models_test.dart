@@ -16,10 +16,10 @@ void main() {
           .where((String name) => fixtureSource(name) != null)
           .toList();
 
-      // Fourteen of delivery 2, and three pages each for the three drill-downs
-      // built from the contract so far: `GET /orders`, `GET /returns` and
-      // `GET /products`.
-      expect(handWritten, hasLength(23));
+      // Fourteen of delivery 2; three pages each for `GET /orders`,
+      // `GET /returns` and `GET /products`; and four for `GET /inventory`,
+      // which needs one world per pair of halves the installation keeps.
+      expect(handWritten, hasLength(27));
       for (final String name in handWritten) {
         expect(fixtureSource(name), contains('GCC-20-PLATFORM-ADMIN-API.md'),
             reason: name);

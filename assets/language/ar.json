@@ -2055,5 +2055,13 @@
     "platform_admin_product_oversold": "مبيع أكثر من المتاح",
     "platform_admin_stock_limit": "الحد",
     "platform_admin_fulfillment_in_house": "تنفيذ داخلي",
-    "platform_admin_fulfillment_unknown": "ناقل غير معروف"
+    "platform_admin_fulfillment_unknown": "ناقل غير معروف",
+    "platform_admin_inventory_one_market": "اختر سوقًا واحدًا لعرض ما حُجز من مخزونه.",
+    "platform_admin_no_inventory": "لا شيء في هذا السوق محجوز لطلب أو مقسوم بين القنوات.",
+    "platform_admin_inventory_none_recorded": "هذه المنصة لا تسجّل حجوزات المخزون ولا المجموعات المشتركة، فلا شيء لعرضه.",
+    "platform_admin_holds_not_recorded": "حجوزات المخزون غير مسجّلة هنا، فلا يذكر أي صف وحدات محجوزة لطلبات.",
+    "platform_admin_pools_not_recorded": "المجموعات المشتركة غير مسجّلة هنا، فلا يذكر أي صف نصيب قناة.",
+    "platform_admin_holds": "حجوزات",
+    "platform_admin_pools": "مجموعات",
+    "platform_admin_short_units": "ناقص"
 }

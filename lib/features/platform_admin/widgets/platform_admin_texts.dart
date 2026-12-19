@@ -91,6 +91,35 @@ abstract final class PlatformAdminTexts {
         _ => source,
       };
 
+  /// The word for a product, wherever a row names one by its id alone. One
+  /// reader for the one key, so that rewording it rewords every list at once.
+  static String product(BuildContext context) => getTranslated('platform_admin_return_product', context)!;
+
+  /// Why a market's list of promised stock is empty.
+  ///
+  /// An installation that keeps neither holds nor pools is told apart from a
+  /// market that holds nothing: the first is a fact about the platform and the
+  /// second about the market, and a reader who was shown one for the other would
+  /// draw the wrong conclusion. A reason this version of the app has never heard
+  /// of is shown as the server's own word for it rather than as "nothing here".
+  static String inventoryEmpty(BuildContext context, String? reason) => switch (reason) {
+        null => getTranslated('platform_admin_no_inventory', context)!,
+        'inventory_not_recorded' => getTranslated('platform_admin_inventory_none_recorded', context)!,
+        _ => reason,
+      };
+
+  /// What to say about a half of the promised-stock question this installation
+  /// does not keep, so that a figure nobody can see is SAID and never drawn as a
+  /// zero. Null while both halves are kept, or while neither is: with neither
+  /// there are no rows to explain and [inventoryEmpty] says it instead.
+  static String? inventoryUnrecordedHalf(BuildContext context, {required bool holds, required bool pools}) {
+    if (holds == pools) return null;
+
+    return holds
+        ? getTranslated('platform_admin_pools_not_recorded', context)!
+        : getTranslated('platform_admin_holds_not_recorded', context)!;
+  }
+
   static String severity(BuildContext context, String severity) => switch (severity) {
         PlatformSeverity.critical => getTranslated('platform_admin_severity_critical', context)!,
         PlatformSeverity.warning => getTranslated('platform_admin_severity_warning', context)!,

@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
@@ -39,6 +40,10 @@ typedef _ReturnsKey = ({String market, int? windowDays});
 /// the returns are kept by the market and the window: that answer carries no
 /// window, so there is no second thing for its key to hold.
 typedef _ProductsKey = String;
+
+/// What a market's stock is promised to is kept by the MARKET ALONE too, for the
+/// same reason: that answer carries no window either.
+typedef _InventoryKey = String;
 
 class _AlertList {
   final List<PlatformAlertModel> items;
@@ -328,6 +333,43 @@ class PlatformAdminController with ChangeNotifier {
 
   PlatformProductPage? get _productsPage =>
       _productsEnvelope != null && _productsEnvelope!.market == _market ? _productsEnvelope : null;
+
+  final Map<_InventoryKey, _PagedList<PlatformInventoryRow>> _inventory =
+      <_InventoryKey, _PagedList<PlatformInventoryRow>>{};
+  _InventoryKey? _loadingInventory;
+  bool _loadingMoreInventory = false;
+  PlatformAdminFailure? _inventoryFailure;
+
+  _InventoryKey get _inventoryKey => _market;
+  List<PlatformInventoryRow> get inventory => _inventory[_inventoryKey]?.items ?? const <PlatformInventoryRow>[];
+  bool get hasInventoryList => _inventory.containsKey(_inventoryKey);
+  bool get inventoryHaveMore => _inventory[_inventoryKey]?.hasMore ?? false;
+  bool get isLoadingInventory => _loadingInventory == _inventoryKey;
+  bool get isLoadingMoreInventory => _loadingMoreInventory;
+  PlatformAdminFailure? get inventoryFailure => _inventoryFailure;
+
+  /// What a market's stock is promised to is of ONE market, for the reason its orders are.
+  bool get inventoryNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// The moment the counts in view were worked out. No window beside it: this
+  /// answer carries none.
+  DateTime? get inventoryGeneratedAt => _inventoryPage?.generatedAt;
+
+  /// Whether this installation keeps stock holds at all, as the answer in view
+  /// said. Null while no answer is held: a screen with nothing to show must not
+  /// say that a half is unrecorded before the server has said so.
+  bool? get inventoryHoldsRecorded => _inventoryPage?.holdsRecorded;
+
+  /// Whether this installation keeps shared stock pools at all, read the same way.
+  bool? get inventoryPoolsRecorded => _inventoryPage?.poolsRecorded;
+
+  /// The server's own word for why the list in view is empty, where it gave one.
+  String? get inventoryReason => _inventoryPage?.reason;
+
+  PlatformInventoryPage? _inventoryEnvelope;
+
+  PlatformInventoryPage? get _inventoryPage =>
+      _inventoryEnvelope != null && _inventoryEnvelope!.market == _market ? _inventoryEnvelope : null;
 
   List<PlatformSessionModel>? _sessions;
   bool _loadingSessions = false;
@@ -956,6 +998,88 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
   }
 
+  /// Reads what one market's stock is promised to, and keeps it per MARKET: this
+  /// answer has no window either, so changing the window leaves it alone.
+  Future<void> loadInventory({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (inventoryNeedOneMarket) {
+      if (_inventoryFailure != null) {
+        _inventoryFailure = null;
+        notifyListeners();
+      }
+      // Nothing is asked for, but the screen asks the viewer to choose ONE
+      // market, so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      return;
+    }
+
+    final _InventoryKey key = _inventoryKey;
+    if (_loadingInventory == key || (!force && _inventory.containsKey(key))) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingInventory = key;
+    _inventoryFailure = null;
+    notifyListeners();
+
+    final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
+        _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
+    final PlatformAdminResult<PlatformInventoryPage> result =
+        await platformAdminServiceInterface.inventory(market: key, page: 1);
+    final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    if (_loadingInventory == key) _loadingInventory = null;
+    if (_endedBy(result.failure) || _endedBy(directoryResult?.failure)) return;
+
+    if (directoryResult?.value != null) _directory = directoryResult!.value;
+    if (directoryResult?.failure?.kind == PlatformAdminFailureKind.capabilityNotAllowed) _directoryRefused = true;
+    final PlatformInventoryPage? page = result.value;
+    if (page != null) {
+      _inventory[key] = _PagedList<PlatformInventoryRow>(items: page.rows, lastPage: page.page, hasMore: page.hasMore);
+      _inventoryEnvelope = page;
+    }
+    _inventoryFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure, directoryResult?.failure]);
+  }
+
+  Future<void> loadMoreInventory() async {
+    final _InventoryKey key = _inventoryKey;
+    final _PagedList<PlatformInventoryRow>? list = _inventory[key];
+    if (list == null || !list.hasMore || _loadingMoreInventory) return;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _loadingMoreInventory = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformInventoryPage> result =
+        await platformAdminServiceInterface.inventory(market: key, page: list.lastPage + 1);
+
+    if (session != _sessionEpoch || market != _marketEpoch) return;
+
+    _loadingMoreInventory = false;
+    if (_endedBy(result.failure)) return;
+
+    // A list that was read again while this page was on its way is not the list this page continues.
+    final PlatformInventoryPage? page = result.value;
+    if (page != null && identical(_inventory[key], list)) {
+      _inventory[key] = _PagedList<PlatformInventoryRow>(
+        items: <PlatformInventoryRow>[...list.items, ...page.rows],
+        lastPage: page.page,
+        hasMore: page.hasMore,
+      );
+    }
+    _inventoryFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
   /// Reads the directory of markets, if it is not already held and the grant
   /// includes it, for a screen that asks for no figures of its own.
   ///
@@ -1267,6 +1391,11 @@ class PlatformAdminController with ChangeNotifier {
     _loadingProducts = null;
     _loadingMoreProducts = false;
     _productsFailure = null;
+    _inventory.clear();
+    _inventoryEnvelope = null;
+    _loadingInventory = null;
+    _loadingMoreInventory = false;
+    _inventoryFailure = null;
   }
 
   /// Every answer the server has given, and everything about asking for them again.

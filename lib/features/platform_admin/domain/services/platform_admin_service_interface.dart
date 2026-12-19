@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
@@ -64,6 +65,11 @@ abstract class PlatformAdminServiceInterface {
   /// the reason the orders list takes one. No window: there are no days to ask
   /// for.
   Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page});
+
+  /// What ONE market's stock is promised to: held for orders, or divided between
+  /// channels. ONE market by name, and no window, for the reason the products
+  /// list takes neither.
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page});
 
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions();
 
