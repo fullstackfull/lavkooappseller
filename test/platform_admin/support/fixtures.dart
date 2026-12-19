@@ -16,6 +16,16 @@ import 'dart:io';
 /// again to record them. A test that parses one of those proves that the app reads
 /// the contract, not that the server says it. They are to be replaced by recordings.
 ///
+/// Since 2026-12-19 there IS a reproducible set beside them: `contract/`, loaded by
+/// `support/contract.dart`, copied byte for byte out of the backend's own
+/// `docs/gcc/platform-admin-fixtures/`, which its `ContractFixturesTest` renders by
+/// asking the running API and compares on every backend run. Branch `wf/gcc20-platform`
+/// named above no longer exists and nothing reproduces the recordings here, so where
+/// the two sets disagree about one endpoint, the rendered one is the server and these
+/// are not. The first disagreement found was `markets_owner.json`, which gave all six
+/// markets one company name: the server answers the company of each market's own
+/// country, and had done for three weeks of green runs here.
+///
 /// `index.json` holds what the body alone cannot say: the status, the
 /// `Retry-After` header of a throttled answer, and the `Content-Disposition`
 /// file name of the one answer that is a file.

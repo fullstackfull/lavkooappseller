@@ -1,0 +1,468 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+
+import 'support/contract.dart';
+
+/// The app's own models, over the answers the backend itself renders.
+///
+/// Every other test of this directory reads `test/platform_admin/fixtures/`, and
+/// 56 of those files say in the index that they were written by hand from
+/// `GCC-20-PLATFORM-ADMIN-API.md`. A test over one of those proves that the app
+/// parses the document. This one proves that the app parses the SERVER: the
+/// files under `contract/` are copied byte for byte out of the backend's
+/// `docs/gcc/platform-admin-fixtures/`, which `ContractFixturesTest` renders by
+/// asking the running API and compares on every backend run.
+///
+/// The two halves catch different things, so both stay. A hand-written fixture
+/// can hold a shape the server never sends; a rendered one cannot. A rendered
+/// one only holds the shapes the backend's own test world produces; a
+/// hand-written one can hold the empty market, the throttled answer and the
+/// file download that world does not reach.
+///
+/// What this caught on the day it was written: `GET /markets` answers a company
+/// per country, and both the document and the app's `markets_owner.json` said
+/// one company for all six. Three weeks of green runs did not notice, because
+/// the fixture agreed with the document and the document was wrong.
+void main() {
+  /// The answers in the directory, each against the model that is the app's
+  /// entry point for that endpoint. A read with no entry here is an endpoint
+  /// the app cannot parse at all, which is what the census below turns red.
+  const List<String> answers = <String>[
+    'alerts',
+    'audit_logs',
+    'configuration_qa',
+    'configuration_sa',
+    'devices',
+    'error_capability_not_allowed',
+    'error_invalid_market',
+    'error_market_not_allowed',
+    'error_one_market_only',
+    'error_order_market_not_recorded',
+    'error_step_up_required',
+    'error_unauthenticated',
+    'health',
+    'inventory_qa',
+    'inventory_sa',
+    'logistics_qa',
+    'logistics_sa',
+    'markets',
+    'me',
+    'orders_qa',
+    'orders_sa',
+    'overview_all',
+    'overview_sa',
+    'products_qa',
+    'products_sa',
+    'reports_qa',
+    'reports_sa',
+    'returns_qa',
+    'returns_sa',
+    'sellers_qa',
+    'sellers_sa',
+    'sessions',
+  ];
+
+  group('the directory of rendered answers', () {
+    test('holds exactly the answers this test parses', () {
+      // A backend that begins answering a new read commits a file here, and
+      // this is what then asks for a parse to be written for it rather than
+      // letting it sit in the directory unread.
+      expect(contractNames(), answers);
+    });
+
+    test('is the backend\'s own, not a transcription of the contract', () {
+      // Every file is an envelope of a status and a body, which is what
+      // `ContractFixturesTest::render()` writes and what no hand-written
+      // fixture of this app looks like: those are bodies alone, with the
+      // status in `index.json`.
+      for (final String name in answers) {
+        final Map<String, dynamic> answer = contractAnswer(name);
+
+        expect(answer.keys.toList(), <String>['status', 'body'], reason: name);
+        expect(answer['status'], isA<int>(), reason: name);
+        expect(answer['body'], isA<Map<String, dynamic>>(), reason: name);
+      }
+    });
+  });
+
+  group('GET /markets', () {
+    test('is read as six markets, each with its own company', () {
+      final PlatformMarketDirectory directory =
+          PlatformMarketDirectory.fromJson(contractData('markets'));
+
+      expect(directory.scope, PlatformScope.all);
+      expect(directory.codes, <String>['SA', 'AE', 'KW', 'QA', 'BH', 'OM']);
+      expect(
+        directory.generatedAt,
+        DateTime.parse('2026-11-17T06:00:00Z'),
+      );
+    });
+
+    test('names a different company under each market', () {
+      // The defect this file exists for. One name under six markets would say
+      // one company sells in six countries, which is the opposite of the plan,
+      // and is what the app's own hand-written fixture said until today.
+      final PlatformMarketDirectory directory =
+          PlatformMarketDirectory.fromJson(contractData('markets'));
+
+      final Set<String?> companies = directory.markets
+          .map((PlatformMarketModel market) => market.legalEntity)
+          .toSet();
+
+      expect(companies, hasLength(directory.markets.length));
+      expect(
+        directory.marketOf('SA')?.legalEntity,
+        'Lavkoo Arabia Trading Co.',
+      );
+      expect(directory.marketOf('QA')?.legalEntity, 'Lavkoo Qatar W.L.L.');
+    });
+
+    test('reads a trade name only where the company has one', () {
+      // Kuwait's company trades under its registered name, so the member is
+      // null there and a name at every market would be the wrong reading.
+      final PlatformMarketDirectory directory =
+          PlatformMarketDirectory.fromJson(contractData('markets'));
+
+      expect(directory.marketOf('SA')?.legalEntityTradeName, 'Lavkoo');
+      expect(directory.marketOf('QA')?.legalEntityTradeName, 'Lavkoo Qatar');
+      expect(directory.marketOf('KW')?.legalEntityTradeName, isNull);
+    });
+
+    test('reads Saudi as the one market whose legal documents are in', () {
+      final PlatformMarketDirectory directory =
+          PlatformMarketDirectory.fromJson(contractData('markets'));
+
+      expect(directory.marketOf('SA')?.active, isTrue);
+      expect(directory.marketOf('SA')?.legalReady, isTrue);
+      expect(directory.marketOf('SA')?.currency, 'SAR');
+      expect(directory.marketOf('AE')?.active, isFalse);
+      expect(directory.marketOf('AE')?.legalReady, isFalse);
+    });
+  });
+
+  group('GET /me', () {
+    test('is read as the owner, with every capability', () {
+      final PlatformAdminProfile profile =
+          PlatformAdminProfile.fromJson(contractData('me'));
+
+      expect(profile.adminId, 4);
+      expect(profile.name, 'The platform owner');
+      expect(profile.level, 1);
+      expect(profile.scope, PlatformScope.all);
+      expect(profile.markets, <String>['SA', 'AE', 'KW', 'QA', 'BH', 'OM']);
+      expect(profile.tokenExpiresAt, isNotNull);
+    });
+
+    test('is read as a session that has not enrolled a second factor', () {
+      // The backend's test world runs with the factor switched off, which is
+      // the one-step sign-in of a staging server. The app has to read that as
+      // not enrolled rather than as enrolled and unverified.
+      final PlatformAdminProfile profile =
+          PlatformAdminProfile.fromJson(contractData('me'));
+
+      // `isFalse` matches `false` and not null, so each of these asks both
+      // that the member came and that it says what it says.
+      expect(profile.mfa?.enrolled, isFalse);
+      expect(profile.mfa?.verified, isFalse);
+    });
+  });
+
+  group('GET /overview', () {
+    test('of every market is read as six market rows', () {
+      final PlatformOverviewModel overview =
+          PlatformOverviewModel.fromJson(contractData('overview_all'));
+
+      expect(overview.scope, PlatformScope.all);
+      expect(overview.market, 'all');
+      expect(overview.markets, hasLength(6));
+      expect(overview.unattributed, isNotNull);
+    });
+
+    test('of one market is read as that market alone', () {
+      final PlatformOverviewModel overview =
+          PlatformOverviewModel.fromJson(contractData('overview_sa'));
+
+      expect(overview.market, 'SA');
+      expect(overview.markets, hasLength(1));
+    });
+  });
+
+  group('GET /health', () {
+    test('is read as a reading per market', () {
+      final PlatformMarketHealth? saudi =
+          PlatformHealthModel.fromJson(contractData('health')).marketOf('SA');
+
+      expect(
+        PlatformHealthModel.fromJson(contractData('health')).markets,
+        hasLength(6),
+      );
+      expect(saudi, isNotNull);
+      expect(saudi!.market, 'SA');
+    });
+  });
+
+  group('the pages', () {
+    test('GET /alerts is read as its rows and what it says about itself', () {
+      final PlatformAlertPage page = PlatformAlertPage.fromJson(
+        contractRows('alerts'),
+        contractMeta('alerts'),
+      );
+
+      expect(page.alerts, hasLength(2));
+      expect(page.total, 2);
+      expect(page.page, 1);
+      expect(page.hasMore, isFalse);
+      expect(page.scope, PlatformScope.all);
+    });
+
+    test('GET /audit-logs is read as its lines', () {
+      final PlatformAuditPage page = PlatformAuditPage.fromJson(
+        contractRows('audit_logs'),
+        contractMeta('audit_logs'),
+      );
+
+      expect(page.lines, hasLength(5));
+      expect(page.page, 1);
+      expect(page.hasMore, isFalse);
+    });
+
+    test('GET /orders is read as the market\'s orders', () {
+      final PlatformOrderPage saudi = PlatformOrderPage.fromJson(
+        contractData('orders_sa'),
+        contractMeta('orders_sa'),
+      );
+
+      expect(saudi.market, 'SA');
+      expect(saudi.orders, hasLength(5));
+      expect(saudi.perPage, 25);
+      expect(saudi.hasMore, isFalse);
+    });
+
+    test('GET /returns is read as the market\'s returns', () {
+      final PlatformReturnPage saudi = PlatformReturnPage.fromJson(
+        contractData('returns_sa'),
+        contractMeta('returns_sa'),
+      );
+
+      expect(saudi.market, 'SA');
+      expect(saudi.returns, hasLength(2));
+      expect(saudi.window, isNotNull);
+    });
+
+    test('GET /products is read as the market\'s products', () {
+      final PlatformProductPage saudi = PlatformProductPage.fromJson(
+        contractData('products_sa'),
+        contractMeta('products_sa'),
+      );
+
+      expect(saudi.market, 'SA');
+      expect(saudi.products, hasLength(6));
+    });
+
+    test('GET /inventory is read as the market\'s stock', () {
+      final PlatformInventoryPage saudi = PlatformInventoryPage.fromJson(
+        contractData('inventory_sa'),
+        contractMeta('inventory_sa'),
+      );
+
+      expect(saudi.market, 'SA');
+      expect(saudi.page, 1);
+    });
+
+    test('GET /sellers is read as the market\'s sellers', () {
+      final PlatformSellerPage saudi = PlatformSellerPage.fromJson(
+        contractData('sellers_sa'),
+        contractMeta('sellers_sa'),
+      );
+
+      expect(saudi.market, 'SA');
+      expect(saudi.sellers, hasLength(1));
+    });
+
+    test('of a market with nothing in it are read as empty, not as absent', () {
+      // Qatar is seeded with no rows at all. An answer of none is not an
+      // answer of unknown, and a page that read it as unknown would draw the
+      // screen's own "no figures" state over a market that really has none.
+      expect(
+        PlatformOrderPage.fromJson(
+          contractData('orders_qa'),
+          contractMeta('orders_qa'),
+        ).orders,
+        isEmpty,
+      );
+      expect(
+        PlatformReturnPage.fromJson(
+          contractData('returns_qa'),
+          contractMeta('returns_qa'),
+        ).returns,
+        isEmpty,
+      );
+      expect(
+        PlatformProductPage.fromJson(
+          contractData('products_qa'),
+          contractMeta('products_qa'),
+        ).products,
+        isEmpty,
+      );
+      expect(
+        PlatformSellerPage.fromJson(
+          contractData('sellers_qa'),
+          contractMeta('sellers_qa'),
+        ).sellers,
+        isEmpty,
+      );
+      expect(
+        PlatformInventoryPage.fromJson(
+          contractData('inventory_qa'),
+          contractMeta('inventory_qa'),
+        ).rows,
+        isEmpty,
+      );
+    });
+  });
+
+  group('the states', () {
+    test('GET /logistics is read as the market\'s delivery', () {
+      final PlatformLogisticsState state =
+          PlatformLogisticsState.fromJson(contractData('logistics_sa'));
+
+      expect(state.market, 'SA');
+      expect(state.generatedAt, isNotNull);
+    });
+
+    test('GET /configuration is read as the market\'s settings', () {
+      final PlatformConfigurationState state =
+          PlatformConfigurationState.fromJson(contractData('configuration_sa'));
+
+      expect(state.market, 'SA');
+      expect(state.generatedAt, isNotNull);
+    });
+
+    test('GET /devices is read as the phones of this session', () {
+      final PlatformDeviceList devices =
+          PlatformDeviceList.fromJson(contractData('devices'));
+
+      expect(devices.devices, isEmpty);
+      expect(devices.generatedAt, isNotNull);
+    });
+
+    test('GET /sessions is read as the sessions themselves', () {
+      final List<PlatformSessionModel> sessions =
+          contractRows('sessions').map(PlatformSessionModel.fromJson).toList();
+
+      expect(sessions, hasLength(1));
+      expect(sessions.single.deviceName, 'Test phone');
+      expect(sessions.single.isCurrent, isTrue);
+    });
+  });
+
+  group('GET /reports', () {
+    test('carries the selling company of the market, as an object', () {
+      // `/markets` sends the company as three flat members and `/reports`
+      // sends it as an object. Both are the contract, and reading either shape
+      // in place of the other gives a report with no company on it at all.
+      final PlatformReportState report =
+          PlatformReportState.fromJson(contractData('reports_sa'));
+
+      expect(report.market, 'SA');
+      expect(report.legalEntity?.name, 'Lavkoo Arabia Trading Co.');
+      expect(report.legalEntityReason, isNull);
+      expect(report.orders.total, 5);
+    });
+
+    test('of an empty market still names that market\'s own company', () {
+      final PlatformReportState report =
+          PlatformReportState.fromJson(contractData('reports_qa'));
+
+      expect(report.market, 'QA');
+      expect(report.legalEntity?.name, 'Lavkoo Qatar W.L.L.');
+      expect(report.legalEntity?.tradeName, 'Lavkoo Qatar');
+      expect(report.orders.total, 0);
+    });
+
+    test('reads money the server will not total as a reason, not a zero', () {
+      // The seeded world records no currency against its sales, so the server
+      // sends a reason in place of the figures. A zero here would be a report
+      // saying nothing was sold.
+      final PlatformReportState report =
+          PlatformReportState.fromJson(contractData('reports_sa'));
+
+      expect(report.sales.byCurrency, isNull);
+      expect(report.sales.reason, isNotNull);
+    });
+  });
+
+  group('the refusals', () {
+    test('are each read as the kind the app acts on', () {
+      const Map<String, PlatformAdminFailureKind> expected =
+          <String, PlatformAdminFailureKind>{
+        'error_unauthenticated': PlatformAdminFailureKind.unauthenticated,
+        'error_invalid_market': PlatformAdminFailureKind.invalidRequest,
+        'error_one_market_only': PlatformAdminFailureKind.invalidRequest,
+        'error_market_not_allowed': PlatformAdminFailureKind.marketNotAllowed,
+        'error_capability_not_allowed':
+            PlatformAdminFailureKind.capabilityNotAllowed,
+        'error_step_up_required': PlatformAdminFailureKind.stepUpRequired,
+        'error_order_market_not_recorded':
+            PlatformAdminFailureKind.orderMarketNotRecorded,
+      };
+
+      for (final MapEntry<String, PlatformAdminFailureKind> entry
+          in expected.entries) {
+        final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+          statusCode: contractStatus(entry.key),
+          body: contractBody(entry.key),
+        );
+
+        expect(failure.kind, entry.value, reason: entry.key);
+      }
+    });
+
+    test('are not read as a server error by falling through the switch', () {
+      // Every one of them has a branch of its own. `server` is what an answer
+      // the app has not been taught becomes, so finding it here would mean a
+      // refusal arrived under a status or code the switch does not name --
+      // which is exactly how the step-up refusal read until today, when the
+      // backend rendered a 409 under its name.
+      for (final String name in contractNames()) {
+        if (!name.startsWith('error_')) continue;
+
+        final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+          statusCode: contractStatus(name),
+          body: contractBody(name),
+        );
+
+        expect(failure.kind, isNot(PlatformAdminFailureKind.server),
+            reason: name);
+        expect(failure.statusCode, contractStatus(name), reason: name);
+      }
+    });
+
+    test('carry the capability the account was refused for', () {
+      final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+        statusCode: contractStatus('error_capability_not_allowed'),
+        body: contractBody('error_capability_not_allowed'),
+      );
+
+      // The app keeps the capability as its own enum and not as the server's
+      // word, so that a screen asks `is it this one` and never spells it.
+      expect(failure.capability, PlatformCapability.markets);
+    });
+  });
+}
