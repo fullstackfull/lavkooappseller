@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_export_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -12,7 +13,9 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 /// Everything this screen has in common with the other drill-downs -- one market
 /// at a time, the shell's own window, a page at a time, and what to say while
 /// each of those is missing -- is [PlatformAdminMarketDrilldown]. What is this
-/// screen's own is the rows and the two sentences.
+/// screen's own is the rows, the two sentences, and the one way off the platform
+/// these rows have: [PlatformAdminExportPanel], which draws nothing at all
+/// unless the grant holds `export`.
 class PlatformAdminOrdersScreen extends StatelessWidget {
   const PlatformAdminOrdersScreen({super.key});
 
@@ -33,6 +36,7 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
           generatedAt: controller.ordersGeneratedAt,
           chooseOneMarket: getTranslated('platform_admin_orders_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_orders', context)!,
+          header: PlatformAdminExportPanel(controller: controller),
           rows: <Widget>[
             for (final PlatformOrderModel order in controller.orders)
               Padding(

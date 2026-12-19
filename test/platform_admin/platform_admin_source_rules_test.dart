@@ -121,20 +121,45 @@ void main() {
           "'token': session.token,\n            'expires_at': session.expiresAt?.toUtc().toIso8601String(),");
     });
 
-    test('no field of the shell takes part in autofill, and the fields of the second step correct and suggest nothing',
+    /// Every file of the shell with a field an admin types a second factor into: the second step of the sign-in, and
+    /// the step-up the export asks for. The rules below are read from each of them, and the list is held to the source
+    /// itself by the test under it, so a third such field cannot be added without being held to them too.
+    const List<String> codeFields = <String>[
+      'lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart',
+      'lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart',
+    ];
+
+    test('the fields an admin types a code into are the two the rules below are read from, and no others', () {
+      final RegExp readsATypedCode = RegExp(r'PlatformSecondFactorInput\.(code|recoveryCode)\(');
+      final List<String> reading = <String>[
+        for (final MapEntry<String, List<(int, String)>> file in code.entries)
+          if (file.value.any(((int, String) line) => line.$2.contains(readsATypedCode))) file.key,
+      ]..sort();
+
+      expect(reading, codeFields);
+    });
+
+    test(
+        'no field of the shell takes part in autofill, and a code field corrects, suggests and remembers nothing',
         () {
       expect(offences(RegExp(r'autofillHints\s*:|AutofillGroup|AutofillHints\.|autofillConfiguration')), isEmpty);
 
-      final String screen =
-          File('lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart').readAsStringSync();
-      expect(screen, contains('autocorrect: false'));
-      expect(screen, contains('enableSuggestions: false'));
-      expect(screen, contains('enableIMEPersonalizedLearning: false'));
+      for (final String path in codeFields) {
+        final String source = File(path).readAsStringSync();
+        expect(source, contains('autocorrect: false'), reason: path);
+        expect(source, contains('enableSuggestions: false'), reason: path);
+        expect(source, contains('enableIMEPersonalizedLearning: false'), reason: path);
+      }
     });
 
     test(
         'what is typed is emptied when the screen is left, and the one timer of the shell is cancelled with its screen',
         () {
+      for (final String path in codeFields) {
+        expect(RegExp(r'void dispose\(\) \{[^}]*_code\.clear\(\);').hasMatch(File(path).readAsStringSync()), isTrue,
+            reason: path);
+      }
+
       final String screen =
           File('lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart').readAsStringSync();
 

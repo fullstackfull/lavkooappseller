@@ -438,6 +438,16 @@ abstract final class PlatformAdminTexts {
           ? '${getTranslated('platform_admin_mfa_wrong_code', context)!}\n${getTranslated('platform_admin_mfa_tries_left', context)!}: $triesLeft'
           : failureTitle(context, failure);
 
+  /// What the step-up says when a code did not prove the second factor again.
+  ///
+  /// A wrong code is the same 401 a dead token is, and the session is NOT ended on it, so the sentence that kind says
+  /// everywhere else -- that the session has ended -- would be plainly untrue here. Nor is there a count of tries: a
+  /// step-up has no challenge to use one of, and what ends it is the server's own lockout, which answers 429.
+  static String stepUpFailure(BuildContext context, PlatformAdminFailure failure) =>
+      failure.kind == PlatformAdminFailureKind.unauthenticated
+          ? getTranslated('platform_admin_mfa_wrong_code', context)!
+          : failureTitle(context, failure);
+
   /// What a registered phone is called, by the word the server sent for it.
   ///
   /// Falls through to the server's own word title-cased, as a status does: the

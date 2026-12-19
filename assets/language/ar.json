@@ -2173,5 +2173,9 @@
     "platform_admin_step_up_required": "تأكيد هويتك",
     "platform_admin_step_up_required_hint": "أدخل رمزك مرة أخرى قبل أخذ الملف.",
     "platform_admin_export_market_not_recorded": "الطلبات هنا لا تسجّل السوق",
-    "platform_admin_export_market_not_recorded_hint": "هذه المنصة لا تسجّل السوق الذي بيع فيه الطلب، فلا يوجد ما يمكن تصديره حسب السوق."
+    "platform_admin_export_market_not_recorded_hint": "هذه المنصة لا تسجّل السوق الذي بيع فيه الطلب، فلا يوجد ما يمكن تصديره حسب السوق.",
+    "platform_admin_export_orders": "تصدير الطلبات",
+    "platform_admin_export_watermark_note": "يحمل الملف اسم من طلبه. ولا يحتوي على أي بيانات عملاء.",
+    "platform_admin_export_rows": "عدد الطلبات في الملف",
+    "platform_admin_export_empty": "لا توجد طلبات في هذه المدة، فلا يحتوي الملف على أي صفوف."
 }
