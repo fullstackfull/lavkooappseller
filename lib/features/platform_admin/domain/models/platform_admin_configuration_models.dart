@@ -64,14 +64,24 @@ class PlatformMarketSettings {
   /// Whether the platform's storefront switch is on at all. A market may be
   /// active while the platform serves no storefront, which is two facts and not
   /// one.
-  final bool storefrontsEnabled;
+  ///
+  /// **Named `storefrontsOn` and not `storefrontsEnabled`** although the server's
+  /// member is `storefronts_enabled`: this app already has a
+  /// `storefrontsEnabled`, the compile-time flag that decides whether the market
+  /// selector exists at all, and `test/market_selector/market_source_rules_test`
+  /// forbids any file under `lib` from naming it as an argument, so that no
+  /// screen can state an answer of its own instead of following the build. This
+  /// field is the SERVER's report about one market and decides nothing here;
+  /// spelling it the same way would have made the two indistinguishable to that
+  /// guard, and the guard is right to be that blunt.
+  final bool storefrontsOn;
 
   final PlatformLegalEntity? legalEntity;
   final PlatformLifecycleState lifecycle;
 
   const PlatformMarketSettings({
     required this.active,
-    required this.storefrontsEnabled,
+    required this.storefrontsOn,
     required this.lifecycle,
     this.path,
     this.currency,
@@ -83,7 +93,7 @@ class PlatformMarketSettings {
         path: PlatformJson.string(json['path']),
         currency: PlatformJson.string(json['currency']),
         active: PlatformJson.flag(json['active']),
-        storefrontsEnabled: PlatformJson.flag(json['storefronts_enabled']),
+        storefrontsOn: PlatformJson.flag(json['storefronts_enabled']),
         // Null where no company is recorded for the market, which is a thing to
         // say and not an empty company to draw.
         legalEntity: json['legal_entity'] is Map

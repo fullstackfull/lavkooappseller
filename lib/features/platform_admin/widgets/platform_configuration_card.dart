@@ -105,8 +105,8 @@ class _Settings extends StatelessWidget {
               value: marketSettings.currency!),
         PlatformFigureRow(
           label: getTranslated('platform_admin_storefronts_enabled', context)!,
-          value: PlatformAdminTexts.yesOrNo(
-              context, marketSettings.storefrontsEnabled),
+          value:
+              PlatformAdminTexts.yesOrNo(context, marketSettings.storefrontsOn),
         ),
         // A company with no trade name is not a company trading under its own:
         // the second row is drawn only where there is a second name.
