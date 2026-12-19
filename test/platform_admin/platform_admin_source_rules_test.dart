@@ -243,4 +243,78 @@ void main() {
           isEmpty);
     });
   });
+
+  group('the market a read is bound to', () {
+    /// The repository rebuilt from the lines the rules above are read from, so a market named in a comment is never
+    /// mistaken for a market the server is sent.
+    final String repository = code[
+            'lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+        .map(((int, String) line) => line.$2)
+        .join('\n');
+
+    /// One record per method of the repository that reaches the server: its name, the path it asks for, whether it
+    /// DECLARES a market of its caller, and whether it SENDS one to the server. Read from the source, so a method
+    /// added tomorrow is in it without anybody adding it.
+    final List<({String method, String path, bool declares, bool sends})> calls =
+        <({String method, String path, bool declares, bool sends})>[];
+
+    for (final String chunk in repository.split(RegExp(r'\n  (?=Future<|@override)'))) {
+      final RegExpMatch? path = RegExp("apiClient\\.\\w+\\(\\s*'([^']+)'").firstMatch(chunk);
+      final RegExpMatch? method = RegExp(r'Future<[^(]*>\s+(\w+)\(').firstMatch(chunk);
+      if (path == null || method == null) {
+        continue;
+      }
+
+      calls.add((
+        method: method.group(1)!,
+        path: path.group(1)!,
+        declares: chunk.contains('required String market'),
+        sends: chunk.contains("'market': market"),
+      ));
+    }
+
+    /// Every call of the shell that asks for nothing a market scopes, and why.
+    ///
+    /// This is the other end of the wire from `WITHOUT_A_MARKET_PARAMETER` in the backend's
+    /// `tests/Feature/PlatformAdmin/RoutesTest.php`. That test catches a ROUTE that reads market data and forgets
+    /// `MarketSelector`; this one catches the CALL that asks for such data and names no market, which is the same
+    /// mistake made from the phone. A drill-down added to either side without the other noticing fails here.
+    const Map<String, String> sendNoMarket = <String, String>{
+      'signIn': '/auth/login -- no grant exists yet for a market to come out of',
+      'signInWithSecondFactor': '/auth/mfa -- the second step of that same sign-in',
+      'stepUp': '/auth/step-up -- proving the person again, which belongs to the session and not to a market',
+      'restore': '/me -- who the viewer is and which markets they may see, which is where the markets below come from',
+      'profile': '/me -- the same read, asked for again',
+      'signOut': '/auth/logout -- ending this session',
+      'markets': '/markets -- the markets themselves, bounded by the grant rather than by a parameter',
+      'sessions': "/sessions -- this admin's own sessions, which belong to a person and not to a market",
+      'endSession': '/sessions/{id} -- ending one of them',
+      'endOtherSessions': '/sessions -- ending the rest of them',
+      'devices': "/devices -- this admin's own phones, for the reason the sessions are",
+      'registerDevice': '/devices -- registering this phone; the server names its topics from the grant',
+      'forgetDevice': '/devices/{id} -- forgetting one of them',
+      'auditLogs': "/audit-logs -- the viewer's own actions, already bounded by the grant",
+    };
+
+    test('the calls that send no market are these, and every other call sends one', () {
+      final Map<String, String> sending = <String, String>{
+        for (final ({String method, String path, bool declares, bool sends}) call in calls)
+          if (!call.sends)
+            call.method: sendNoMarket[call.method] ?? 'ASKS THE SERVER FOR MARKET DATA AND NAMES NO MARKET',
+      };
+
+      // Both halves, as the backend's own list is: a call that reads a market and forgets to name one appears here
+      // with the shouting line beside it, and a call that stops naming one cannot quietly leave the list either.
+      expect(sending, sendNoMarket);
+    });
+
+    test('a call that takes a market from its caller sends that market, and no other call sends one', () {
+      expect(calls, isNotEmpty);
+
+      for (final ({String method, String path, bool declares, bool sends}) call in calls) {
+        expect(call.sends, call.declares,
+            reason: '${call.method} (${call.path}) declares=${call.declares} sends=${call.sends}');
+      }
+    });
+  });
 }
