@@ -285,6 +285,7 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+    int? legalEntity,
   }) =>
       _authenticated<PlatformOrderPage>(
         (String token) => apiClient.get(
@@ -295,6 +296,10 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
             'page': '$page',
             'per_page': '$perPage',
             if (from != null) 'from': from,
+            // Left out when no company was asked for, and never sent empty: the
+            // server reads an empty value as none asked for, so sending one
+            // would work and would say the opposite of what the call means.
+            if (legalEntity != null) 'legal_entity': '$legalEntity',
           },
         ),
         // The envelope of this answer is in `data`, not in `meta`: the market it is

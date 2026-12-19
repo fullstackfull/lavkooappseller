@@ -561,6 +561,22 @@ void main() {
       expect(adapter.requests.last.uri.query, 'market=all&page=1&per_page=50&severity=critical');
     });
 
+    test('the orders ask for the market, the page and its size, and a company only when one was chosen', () async {
+      // The empty value is the one that must never be sent: the server reads an
+      // empty `legal_entity` as no company asked for, exactly as it reads an
+      // empty `market` as no market, so sending one would say the opposite of
+      // what a narrowed call means and would be answered as the whole list.
+      final ScriptedAdapter adapter =
+          ScriptedAdapter.routing(<String, String>{...routes, 'GET /orders': 'orders_owner_sa_page_1_of_2'});
+      final PlatformAdminRepository repository = await signedIn(adapter);
+
+      await repository.orders(market: 'SA', page: 1, perPage: 50);
+      await repository.orders(market: 'SA', page: 1, perPage: 50, legalEntity: 2);
+
+      expect(adapter.requests.first.uri.query, 'market=SA&page=1&per_page=50');
+      expect(adapter.requests.last.uri.query, 'market=SA&page=1&per_page=50&legal_entity=2');
+    });
+
     test('the audit log asks for the page and its size, and a session is ended by its own id', () async {
       final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
       final PlatformAdminRepository repository = await signedIn(adapter);

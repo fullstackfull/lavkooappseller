@@ -432,8 +432,12 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+    int? legalEntity,
   }) async {
-    orderCalls.add('$market p$page x$perPage from $from');
+    // The company is recorded as `for <id>` only when one was asked for, so a
+    // call that asks for none reads as it did before the parameter existed and
+    // the service's own expectations stay the sentence they were.
+    orderCalls.add('$market p$page x$perPage from $from${legalEntity == null ? '' : ' for $legalEntity'}');
     return _nothing;
   }
 

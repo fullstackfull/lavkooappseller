@@ -23,11 +23,22 @@ class PlatformOrderModel {
   /// How many lines the order has. Never a money figure: the list says how big an order is, not what it was worth.
   final int lines;
 
+  /// The company that SOLD this order, by the id the registry gives it, or null
+  /// where this installation's orders record none.
+  ///
+  /// It is the order's own company and not the market's: the registry holds one
+  /// company for each country, so a market shows a second one only through an
+  /// order sold by another country's company, which is what a cross-border sale
+  /// is. Null is not "the platform": it is "this server does not say", and a
+  /// screen has to read it as the absence of the fact.
+  final int? legalEntityId;
+
   const PlatformOrderModel({
     required this.id,
     required this.status,
     required this.lines,
     this.placedAt,
+    this.legalEntityId,
   });
 
   factory PlatformOrderModel.fromJson(Map<String, dynamic> json) => PlatformOrderModel(
@@ -35,6 +46,35 @@ class PlatformOrderModel {
         status: PlatformJson.string(json['status']) ?? '',
         lines: PlatformJson.count(json['lines']),
         placedAt: PlatformJson.moment(json['placed_at']),
+        legalEntityId: PlatformJson.integer(json['legal_entity_id']),
+      );
+}
+
+/// Which company a page of orders was divided by, and whether it could be.
+///
+/// `recorded` is the installation and not the page: false means the orders of
+/// this server carry no company at all, so [id] is null on every row and asking
+/// for one is refused (`order_legal_entity_not_recorded`). A screen reads it to
+/// decide whether to OFFER the division, rather than offering it and being
+/// refused.
+class PlatformOrderCompany {
+  /// The company the page was narrowed to, or null for a page of every
+  /// company's orders.
+  final int? id;
+
+  /// The company's name, as the registry records it. Null when no company was
+  /// asked for, and when the server knows no name for the one that was.
+  final String? name;
+
+  /// Whether the orders of this installation record a selling company at all.
+  final bool recorded;
+
+  const PlatformOrderCompany({required this.recorded, this.id, this.name});
+
+  factory PlatformOrderCompany.fromJson(Map<String, dynamic> json) => PlatformOrderCompany(
+        id: PlatformJson.integer(json['id']),
+        name: PlatformJson.string(json['name']),
+        recorded: PlatformJson.flag(json['recorded']),
       );
 }
 
@@ -47,6 +87,12 @@ class PlatformOrderModel {
 /// which for this answer holds only the paging.
 class PlatformOrderPage {
   final List<PlatformOrderModel> orders;
+
+  /// The company this page was divided by, when the server says anything about
+  /// one. An older server sends no such block, and the member is then null --
+  /// which reads as "this server does not divide orders by company", the same
+  /// thing a `recorded: false` block says and the shape the app had before.
+  final PlatformOrderCompany? legalEntity;
 
   /// The ONE market this page is of. This answer is never of every market: the
   /// server refuses `all` with a 422, so the app asks for a market by name.
@@ -65,6 +111,7 @@ class PlatformOrderPage {
     required this.hasMore,
     this.generatedAt,
     this.window,
+    this.legalEntity,
   });
 
   factory PlatformOrderPage.fromJson(Map<String, dynamic> data, Map<String, dynamic> meta) => PlatformOrderPage(
@@ -72,6 +119,9 @@ class PlatformOrderPage {
         market: PlatformJson.string(data['market']) ?? PlatformMarketCode.all,
         generatedAt: PlatformJson.moment(data['generated_at']),
         window: data['window'] is Map ? PlatformWindowModel.fromJson(PlatformJson.map(data['window'])) : null,
+        legalEntity: data['legal_entity'] is Map
+            ? PlatformOrderCompany.fromJson(PlatformJson.map(data['legal_entity']))
+            : null,
         page: PlatformJson.integer(meta['page']) ?? 1,
         perPage: PlatformJson.count(meta['per_page']),
         hasMore: PlatformJson.flag(meta['has_more']),

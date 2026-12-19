@@ -39,6 +39,13 @@ enum PlatformAdminFailureKind {
   /// and no retry changes that.
   orderMarketNotRecorded,
 
+  /// 409 from the orders list: this installation's orders do not record which
+  /// COMPANY sold them, so a list cannot be divided by one. A different fact
+  /// from [orderMarketNotRecorded] and a different migration: a platform can
+  /// record the market of an order and not its selling company, and the list is
+  /// served either way -- it is the narrowing alone that cannot be given.
+  orderLegalEntityNotRecorded,
+
   /// 426: this build speaks an older contract level than the oldest the server
   /// answers, so it would not understand what it was given. It is the one
   /// refusal the sign-in itself can return, and there is nothing to retry: the
@@ -121,12 +128,15 @@ class PlatformAdminFailure {
           code: code,
         ),
       409 => PlatformAdminFailure._(
-          // Only the one 409 the contract names. Another would be a conflict
-          // this app has not been taught, and reading it as this one would put
-          // a sentence about markets in front of something else entirely.
-          code == 'order_market_not_recorded'
-              ? PlatformAdminFailureKind.orderMarketNotRecorded
-              : PlatformAdminFailureKind.server,
+          // Only the 409s the contract names, each as its own. Another would be
+          // a conflict this app has not been taught, and reading it as one of
+          // these would put a sentence about markets, or about companies, in
+          // front of something else entirely.
+          switch (code) {
+            'order_market_not_recorded' => PlatformAdminFailureKind.orderMarketNotRecorded,
+            'order_legal_entity_not_recorded' => PlatformAdminFailureKind.orderLegalEntityNotRecorded,
+            _ => PlatformAdminFailureKind.server,
+          },
           statusCode: statusCode,
           code: code,
         ),

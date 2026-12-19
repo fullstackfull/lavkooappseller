@@ -50,9 +50,11 @@ void main() {
     'configuration_sa',
     'devices',
     'error_capability_not_allowed',
+    'error_invalid_legal_entity',
     'error_invalid_market',
     'error_market_not_allowed',
     'error_one_market_only',
+    'error_order_legal_entity_not_recorded',
     'error_order_market_not_recorded',
     'error_step_up_required',
     'error_unauthenticated',
@@ -254,6 +256,42 @@ void main() {
       expect(saudi.hasMore, isFalse);
     });
 
+    test('GET /orders says whether orders record the company that sold them',
+        () {
+      // The backend's test world has not run the company migration, so every
+      // row answers null and `recorded` is false. Those are the two halves a
+      // screen reads: it does not offer the division at all here, and a null
+      // on a row is the absence of the fact and not "the platform sold it".
+      final PlatformOrderPage saudi = PlatformOrderPage.fromJson(
+        contractData('orders_sa'),
+        contractMeta('orders_sa'),
+      );
+
+      expect(saudi.legalEntity, isNotNull);
+      expect(saudi.legalEntity?.recorded, isFalse);
+      expect(saudi.legalEntity?.id, isNull);
+      expect(saudi.legalEntity?.name, isNull);
+      expect(
+        saudi.orders
+            .map((PlatformOrderModel order) => order.legalEntityId)
+            .toSet(),
+        <int?>{null},
+      );
+    });
+
+    test('GET /orders of an empty market says the same about companies', () {
+      // The installation is what `recorded` is about, not the page: a market
+      // with no orders at all answers it the same way, so a screen cannot read
+      // "no rows" as "no company column".
+      final PlatformOrderPage qatar = PlatformOrderPage.fromJson(
+        contractData('orders_qa'),
+        contractMeta('orders_qa'),
+      );
+
+      expect(qatar.orders, isEmpty);
+      expect(qatar.legalEntity?.recorded, isFalse);
+    });
+
     test('GET /returns is read as the market\'s returns', () {
       final PlatformReturnPage saudi = PlatformReturnPage.fromJson(
         contractData('returns_sa'),
@@ -421,6 +459,13 @@ void main() {
         'error_step_up_required': PlatformAdminFailureKind.stepUpRequired,
         'error_order_market_not_recorded':
             PlatformAdminFailureKind.orderMarketNotRecorded,
+        // The second 409, and a different fact: a platform can record the
+        // market an order was sold in and not the company that sold it. Both
+        // are 409s with a code, so reading one as the other would be a sentence
+        // about markets in front of a refusal about companies.
+        'error_order_legal_entity_not_recorded':
+            PlatformAdminFailureKind.orderLegalEntityNotRecorded,
+        'error_invalid_legal_entity': PlatformAdminFailureKind.invalidRequest,
       };
 
       for (final MapEntry<String, PlatformAdminFailureKind> entry

@@ -387,6 +387,8 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required', context)!,
         PlatformAdminFailureKind.orderMarketNotRecorded =>
           getTranslated('platform_admin_export_market_not_recorded', context)!,
+        PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
+          getTranslated('platform_admin_orders_company_not_recorded', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
         PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||
@@ -406,6 +408,8 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required_hint', context),
         PlatformAdminFailureKind.orderMarketNotRecorded =>
           getTranslated('platform_admin_export_market_not_recorded_hint', context),
+        PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
+          getTranslated('platform_admin_orders_company_not_recorded_hint', context),
         _ => null,
       };
 

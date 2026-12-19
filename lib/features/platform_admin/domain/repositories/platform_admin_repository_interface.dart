@@ -88,11 +88,21 @@ abstract class PlatformAdminRepositoryInterface {
   /// with a 422, because a list across markets would put the orders of a market
   /// the viewer may not see next to the ones they may. [from] is the first day
   /// of the window, `YYYY-MM-DD`; with none, the server chooses its own.
+  ///
+  /// [legalEntity] narrows the page to the orders ONE company sold, by the id
+  /// the rows and `legal_entity.id` carry. It is the order's own company and not
+  /// the market's -- the registry holds one company for each country -- so the
+  /// ids this takes are the ids of the orders on the page. One the server does
+  /// not recognise is refused with the ids that would have been taken, and an
+  /// installation whose orders record no company refuses the narrowing outright
+  /// (`PlatformAdminFailureKind.orderLegalEntityNotRecorded`), which is why a
+  /// screen reads `legal_entity.recorded` before offering it.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
     required String market,
     required int page,
     required int perPage,
     String? from,
+    int? legalEntity,
   });
 
   /// One market's refund requests as a LIST and not as a count: the returns

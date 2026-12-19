@@ -72,6 +72,46 @@ void main() {
       expect(failure.statusCode, 422);
     });
 
+    test('orders that record no selling company is its own 409, not the market one', () {
+      // Two 409s, two migrations, two sentences. A platform can record the
+      // market an order was sold in and not the company that sold it, so
+      // reading this as `orderMarketNotRecorded` would tell an operator that
+      // orders carry no market when they do.
+      final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+        statusCode: 409,
+        body: <String, dynamic>{
+          'errors': <Object?>[
+            <String, dynamic>{'code': 'order_legal_entity_not_recorded', 'message': 'x'},
+          ],
+        },
+        now: now,
+      );
+
+      expect(failure.kind, PlatformAdminFailureKind.orderLegalEntityNotRecorded);
+      expect(failure.code, 'order_legal_entity_not_recorded');
+      expect(failure.statusCode, 409);
+    });
+
+    test('a company no order of the market was sold by is a request the API will not take', () {
+      // A 422 like any other, and the code is what a screen keys on. The body
+      // also carries `valid`, the ids that would have been taken; this app
+      // keeps no such member yet, and a screen that offers the division is
+      // what would need one.
+      final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+        statusCode: 422,
+        body: <String, dynamic>{
+          'errors': <Object?>[
+            <String, dynamic>{'code': 'invalid_legal_entity', 'message': 'x', 'valid': <int>[1]},
+          ],
+        },
+        now: now,
+      );
+
+      expect(failure.kind, PlatformAdminFailureKind.invalidRequest);
+      expect(failure.code, 'invalid_legal_entity');
+      expect(failure.statusCode, 422);
+    });
+
     test('a 409 that is not the one the contract names is not claimed to be', () {
       expect(
         PlatformAdminFailure.fromResponse(

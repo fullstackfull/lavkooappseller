@@ -2174,6 +2174,8 @@
     "platform_admin_step_up_required_hint": "Enter your code again before the file is taken.",
     "platform_admin_export_market_not_recorded": "Orders here do not record a market",
     "platform_admin_export_market_not_recorded_hint": "This platform does not record which market an order was sold in, so there is nothing to export by market.",
+    "platform_admin_orders_company_not_recorded": "Orders here do not record a company",
+    "platform_admin_orders_company_not_recorded_hint": "This platform does not record which company sold an order, so the list cannot be divided by company.",
     "platform_admin_export_orders": "Export orders",
     "platform_admin_export_watermark_note": "The file names the person who asked for it. No customer details are in it.",
     "platform_admin_export_rows": "Orders in the file",
