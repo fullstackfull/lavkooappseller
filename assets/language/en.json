@@ -2221,5 +2221,17 @@
   "platform_admin_setting_cleared": "Cleared by",
   "platform_admin_setting_changed": "Set by",
   "platform_admin_clear_setting": "Clear",
-  "platform_admin_save_setting": "Save"
+  "platform_admin_save_setting": "Save",
+  "platform_admin_seller_task_approvals": "Shop task decisions",
+  "platform_admin_seller_tasks_choose_market": "Choose one market to see its decisions about shops' delegated tasks.",
+  "platform_admin_seller_tasks_explainer": "A decision here grants nothing. These tasks are already in a shop's own permission list; approving one lets a permission the shop owner granted keep applying, and withholding it only takes away. The shop's owner is never held to it.",
+  "platform_admin_seller_tasks_not_enforced": "Decisions are recorded but not yet enforced: a shop's team is held to what its owner granted and to nothing else.",
+  "platform_admin_seller_tasks_not_in_scope": "This cannot decide about",
+  "platform_admin_no_seller_task_decisions": "No decision has been recorded for this market.",
+  "platform_admin_seller_task_shop": "Shop number",
+  "platform_admin_seller_task_reason": "Why (optional)",
+  "platform_admin_approve_seller_task": "Approve",
+  "platform_admin_withhold_seller_task": "Withhold",
+  "platform_admin_seller_task_approved": "Approved",
+  "platform_admin_seller_task_withheld": "Withheld"
 }

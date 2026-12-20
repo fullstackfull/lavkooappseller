@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
@@ -86,6 +87,8 @@ void main() {
     'returns_sa',
     'sellers_qa',
     'sellers_sa',
+    'seller_task_approvals_qa',
+    'seller_task_approvals_sa',
     'sessions',
     'stock_reviews_qa',
     'stock_reviews_sa',
@@ -654,6 +657,81 @@ void main() {
       expect(page.market, 'QA');
       expect(page.settings, hasLength(3));
       expect(page.settings.every((PlatformMarketSettingModel one) => !one.set), isTrue);
+    });
+  });
+
+  group('GET /seller-task-approvals', () {
+    test('is read as the WHOLE log of one market, newest first', () {
+      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+        contractRows('seller_task_approvals_sa'),
+        contractMeta('seller_task_approvals_sa'),
+      );
+
+      expect(page.market, 'SA');
+      expect(page.total, 1);
+      expect(page.approvals.single.sellerId, 10);
+      expect(page.approvals.single.task, 'payouts.request');
+      expect(page.approvals.single.decision, 'approved');
+      expect(page.approvals.single.isApproved, isTrue);
+      expect(page.approvals.single.decidedBy, 4);
+      expect(page.approvals.single.decidedAt, isNotNull);
+      expect(page.approvals.single.note, 'Their finance lead has been with the shop two years');
+      expect(page.approvals.single.means, isNotEmpty, reason: 'the row carries the server\'s own sentence about the task');
+    });
+
+    test('the three tasks and the two decisions are the server\'s, not the app\'s', () {
+      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+        contractRows('seller_task_approvals_sa'),
+        contractMeta('seller_task_approvals_sa'),
+      );
+
+      expect(page.tasksInScope.keys.toList(), <String>['payouts.request', 'promotions.manage', 'staff.manage']);
+      expect(page.decisions, <String>[PlatformSellerTaskDecision.approved, PlatformSellerTaskDecision.withheld]);
+      for (final String means in page.tasksInScope.values) {
+        expect(means, isNotEmpty, reason: 'a task the screen offers must say what it is');
+      }
+    });
+
+    test('what this action may NOT decide about comes from the server, with a reason each', () {
+      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+        contractRows('seller_task_approvals_sa'),
+        contractMeta('seller_task_approvals_sa'),
+      );
+
+      expect(page.notInScope.keys, contains('products.manage'));
+      expect(page.notInScope.keys, contains('orders.manage'));
+      expect(page.notInScope.keys, contains('shop_settings.manage'));
+      for (final String why in page.notInScope.values) {
+        expect(why, isNotEmpty, reason: 'a task out of scope must say why, or the screen cannot explain itself');
+      }
+    });
+
+    test('the server says the enforcement is OFF, and the screen has to be able to say so', () {
+      // The platform ships with `gcc.seller.task_approvals` off: a decision is
+      // recorded and read by nothing, so a shop's team is held to exactly what
+      // its owner granted. A screen that could not read this would promise
+      // something the platform does not do.
+      for (final String name in <String>['seller_task_approvals_sa', 'seller_task_approvals_qa']) {
+        final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+          contractRows(name),
+          contractMeta(name),
+        );
+
+        expect(page.enforced, isFalse, reason: name);
+      }
+    });
+
+    test('a market with no decision is an empty log and not a failure', () {
+      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+        contractRows('seller_task_approvals_qa'),
+        contractMeta('seller_task_approvals_qa'),
+      );
+
+      expect(page.market, 'QA');
+      expect(page.approvals, isEmpty);
+      expect(page.total, 0);
+      expect(page.hasMore, isFalse);
+      expect(page.tasksInScope, hasLength(3), reason: 'the scope is the same whether or not anybody has decided');
     });
   });
 

@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
@@ -82,6 +83,21 @@ abstract class PlatformAdminServiceInterface {
     required String market,
     required String setting,
     required String? value,
+  });
+
+  /// ONE market's decisions about its shops' delegated tasks, newest first (L2-6).
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+  });
+
+  /// Records the platform's decision about one delegated task of one shop. It grants nothing.
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
   });
 
   /// One market's orders, newest first. ONE market by name: this answer is never

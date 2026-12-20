@@ -46,7 +46,15 @@ enum PlatformCapability {
   /// and no other (GCC-20 level 2, L2-5). Apart from `configuration`, which READS
   /// a market's setup: being shown how a market is configured is not being trusted
   /// to change part of it.
-  marketSettings('market_settings');
+  marketSettings('market_settings'),
+
+  /// Deciding whether one shop's own DELEGATED tasks may be carried out by its
+  /// team, in one market (GCC-20 level 2, L2-6). **The key buys a REQUIREMENT and
+  /// never a grant**: an approval lets a permission the shop's owner already
+  /// delegated go on applying, and withholding one only narrows. Apart from
+  /// `sellers`, which READS a market's shops: being shown which shops sell in a
+  /// market is not being trusted to decide what their teams may do in it.
+  sellerTaskApprovals('seller_task_approvals');
 
   const PlatformCapability(this.wireName);
 

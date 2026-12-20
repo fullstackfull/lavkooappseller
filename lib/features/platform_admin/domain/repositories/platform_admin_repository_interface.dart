@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
@@ -113,6 +114,26 @@ abstract class PlatformAdminRepositoryInterface {
     required String market,
     required String setting,
     required String? value,
+  });
+
+  /// ONE market's decisions about its shops' delegated tasks, newest first. The
+  /// server refuses `all` with a 422, as every drill-down of this API does (L2-6).
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// Records the platform's decision about one delegated task of one shop.
+  ///
+  /// **It grants nothing**: an approval lets a permission the shop's owner already
+  /// delegated go on applying, and withholding one only narrows.
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
   });
 
   /// One market's orders as a LIST and not as a count: the drill-down under a

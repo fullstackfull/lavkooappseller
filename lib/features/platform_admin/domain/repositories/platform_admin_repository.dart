@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
@@ -294,6 +295,50 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformMarketSettingChanged.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformSellerTaskApprovalPage>(
+        (String token) => apiClient.get(
+          '/seller-task-approvals',
+          bearerToken: token,
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformSellerTaskApprovalPage.fromJson(PlatformJson.maps(reply.data), reply.meta)
+            : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
+  }) =>
+      _authenticated<PlatformSellerTaskDecided>(
+        (String token) => apiClient.post(
+          '/seller-task-approvals',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          // The market IS sent, because a decision is OF a market and there is no
+          // row to take one from. The note is left out when there is none: an
+          // absent reason is not an empty one (L2-6).
+          body: <String, Object?>{
+            'seller_id': sellerId,
+            'task': task,
+            'decision': decision,
+            if (note != null && note.isNotEmpty) 'note': note,
+          },
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformSellerTaskDecided.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

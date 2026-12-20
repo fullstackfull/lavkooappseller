@@ -20,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_notes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_settings_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
@@ -76,6 +77,15 @@ enum _Tab {
     Icons.tune_outlined,
     PlatformCapability.marketSettings,
     PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The sixth and last act of the class (GCC-20 level 2, L2-6): the platform's
+  /// decision about one shop's DELEGATED tasks. A decision GRANTS NOTHING -- it
+  /// makes the shop owner's own delegation necessary and no longer sufficient.
+  sellerTaskApprovals(
+    Icons.assignment_turned_in_outlined,
+    PlatformCapability.sellerTaskApprovals,
+    PlatformAdminLevel.dailyOperations,
   );
 
   const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
@@ -110,6 +120,7 @@ enum _Tab {
         _Tab.stockReviews => getTranslated('platform_admin_stock_reviews', context)!,
         _Tab.marketNotes => getTranslated('platform_admin_market_notes', context)!,
         _Tab.marketSettings => getTranslated('platform_admin_market_settings', context)!,
+        _Tab.sellerTaskApprovals => getTranslated('platform_admin_seller_task_approvals', context)!,
       };
 }
 
@@ -241,6 +252,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadMarketNotes();
       case _Tab.marketSettings:
         _controller.loadMarketSettings();
+      case _Tab.sellerTaskApprovals:
+        _controller.loadSellerTaskApprovals();
     }
   }
 
@@ -283,6 +296,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.stockReviews => const PlatformAdminStockReviewsScreen(),
         _Tab.marketNotes => const PlatformAdminMarketNotesScreen(),
         _Tab.marketSettings => const PlatformAdminMarketSettingsScreen(),
+        _Tab.sellerTaskApprovals => const PlatformAdminSellerTaskApprovalsScreen(),
       };
 
   Future<void> _confirmSignOut() async {

@@ -2221,5 +2221,17 @@
   "platform_admin_setting_cleared": "أُفرغ بواسطة",
   "platform_admin_setting_changed": "ضُبط بواسطة",
   "platform_admin_clear_setting": "إفراغ",
-  "platform_admin_save_setting": "حفظ"
+  "platform_admin_save_setting": "حفظ",
+  "platform_admin_seller_task_approvals": "قرارات مهام المتاجر",
+  "platform_admin_seller_tasks_choose_market": "اختر دولة واحدة لعرض قراراتها بشأن المهام المفوَّضة لفرق المتاجر.",
+  "platform_admin_seller_tasks_explainer": "القرار هنا لا يمنح أي صلاحية. هذه المهام موجودة أصلًا في قائمة صلاحيات المتجر نفسه؛ والموافقة تُبقي صلاحية منحها صاحب المتجر سارية، والحجب يقلّص فقط. ولا يخضع صاحب المتجر لهذا القرار إطلاقًا.",
+  "platform_admin_seller_tasks_not_enforced": "القرارات مسجَّلة ولم تُفعَّل بعد: فريق المتجر مقيَّد بما منحه صاحبه ولا شيء غير ذلك.",
+  "platform_admin_seller_tasks_not_in_scope": "ما لا يشمله هذا القرار",
+  "platform_admin_no_seller_task_decisions": "لا يوجد قرار مسجَّل لهذه الدولة.",
+  "platform_admin_seller_task_shop": "رقم المتجر",
+  "platform_admin_seller_task_reason": "السبب (اختياري)",
+  "platform_admin_approve_seller_task": "موافقة",
+  "platform_admin_withhold_seller_task": "حجب",
+  "platform_admin_seller_task_approved": "موافَق عليها",
+  "platform_admin_seller_task_withheld": "محجوبة"
 }

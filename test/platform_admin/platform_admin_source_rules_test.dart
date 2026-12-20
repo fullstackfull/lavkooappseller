@@ -405,6 +405,40 @@ void main() {
       expect(call, isNot(contains('if (value')), reason: 'null must be SENT, not left out');
     });
 
+    test('a seller-task decision sends a market, a shop, a task and a decision, and the reason only when given', () {
+      // The market, because a decision is OF a market and there is no row to take one from -- unlike the
+      // stock review and the alert acknowledgement, whose market is the row's. The note is left OUT when
+      // there is none, which is the opposite call from `value` above and for the opposite reason: an
+      // absent reason is not a cleared one, and a setting's null IS the clearing (L2-6).
+      final String repository =
+          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
+      final int start = repository.indexOf('decideSellerTask');
+      expect(start, greaterThan(-1));
+
+      final String call = repository.substring(start, repository.indexOf('      );', start));
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'seller_id': sellerId"));
+      expect(call, contains("'task': task"));
+      expect(call, contains("'decision': decision"));
+      expect(call, contains("if (note != null && note.isNotEmpty) 'note': note"));
+    });
+
+    test('the app never decides for itself which tasks may be decided about', () {
+      // The three tasks, the two decisions and the out-of-scope list are all read from the server's meta.
+      // A list hard-coded here would be a second answer to the question the server already answers, and the
+      // one that is wrong is the one nobody tested (L2-6).
+      final String screen = File(
+              'lib/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart')
+          .readAsStringSync();
+
+      expect(screen, contains('scope.tasksInScope'));
+      expect(screen, contains('scope.notInScope'));
+      expect(screen, isNot(contains("'payouts.request'")), reason: 'the tasks are the server\'s list, never the app\'s');
+      expect(screen, isNot(contains("'promotions.manage'")));
+      expect(screen, isNot(contains("'staff.manage'")));
+    });
+
     test('name the capability by the word the server uses, not by the enum\'s own', () {
       final String capabilities =
           File('lib/features/platform_admin/domain/models/platform_admin_capability_models.dart').readAsStringSync();

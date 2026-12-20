@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
@@ -29,6 +30,9 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
 
   /// The most the API gives a page of one market's operational notes.
   static const int marketNotesPerPage = 50;
+
+  /// The most the API gives a page of one market's decisions about delegated tasks.
+  static const int sellerTaskApprovalsPerPage = 50;
 
   /// The most the API gives a page of one market's orders.
   static const int ordersPerPage = 50;
@@ -145,6 +149,33 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
     required String? value,
   }) =>
       platformAdminRepoInterface.writeMarketSetting(market: market, setting: setting, value: value);
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+  }) =>
+      platformAdminRepoInterface.sellerTaskApprovals(
+        market: market,
+        page: page,
+        perPage: sellerTaskApprovalsPerPage,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
+  }) =>
+      platformAdminRepoInterface.decideSellerTask(
+        market: market,
+        sellerId: sellerId,
+        task: task,
+        decision: decision,
+        note: note,
+      );
 
   @override
   Future<PlatformAdminResult<PlatformOrderPage>> orders({

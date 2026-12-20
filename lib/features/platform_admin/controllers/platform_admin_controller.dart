@@ -20,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
@@ -726,6 +727,50 @@ class PlatformAdminController with ChangeNotifier {
   /// Whether this operator may change one: the capability AND the class, both.
   bool get canChangeMarketSettings =>
       can(PlatformCapability.marketSettings) && isAtLeast(PlatformAdminLevel.dailyOperations);
+
+  /// ONE market's decisions about its shops' DELEGATED tasks, and the taking of
+  /// one (GCC-20 level 2, L2-6). The market is the shell's own, and `all` asks for
+  /// nothing.
+  ///
+  /// **A decision grants nothing.** The tasks are already keys of a shop's own
+  /// permission catalogue; an approval lets a permission the shop's OWNER already
+  /// delegated go on applying, and withholding one only narrows.
+  List<PlatformSellerTaskApprovalModel>? _sellerTaskApprovals;
+  PlatformSellerTaskApprovalPage? _sellerTaskApprovalScope;
+  String? _sellerTaskApprovalsMarket;
+  int _sellerTaskApprovalsPage = 0;
+  int _sellerTaskApprovalsTotal = 0;
+  bool _sellerTaskApprovalsHaveMore = false;
+  bool _loadingSellerTaskApprovals = false;
+  bool _loadingMoreSellerTaskApprovals = false;
+  bool _decidingSellerTask = false;
+  PlatformAdminFailure? _sellerTaskApprovalsFailure;
+  PlatformAdminFailure? _decideSellerTaskFailure;
+
+  List<PlatformSellerTaskApprovalModel>? get sellerTaskApprovals => _sellerTaskApprovals;
+
+  /// The scope the server declares: the tasks with their sentences, the two
+  /// decisions, what is deliberately out of scope, and whether a decision is
+  /// enforced at all today.
+  PlatformSellerTaskApprovalPage? get sellerTaskApprovalScope => _sellerTaskApprovalScope;
+
+  int get sellerTaskApprovalsTotal => _sellerTaskApprovalsTotal;
+  bool get sellerTaskApprovalsHaveMore => _sellerTaskApprovalsHaveMore;
+  bool get isLoadingSellerTaskApprovals => _loadingSellerTaskApprovals;
+  bool get isLoadingMoreSellerTaskApprovals => _loadingMoreSellerTaskApprovals;
+  bool get isDecidingSellerTask => _decidingSellerTask;
+  PlatformAdminFailure? get sellerTaskApprovalsFailure => _sellerTaskApprovalsFailure;
+  PlatformAdminFailure? get decideSellerTaskFailure => _decideSellerTaskFailure;
+
+  bool get sellerTaskApprovalsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// Whether the decision was refused for want of a recent proof of the second factor.
+  bool get decideSellerTaskNeedsStepUp =>
+      _decideSellerTaskFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// Whether this operator may take one: the capability AND the class, both.
+  bool get canDecideSellerTasks =>
+      can(PlatformCapability.sellerTaskApprovals) && isAtLeast(PlatformAdminLevel.dailyOperations);
 
   DateTime? _backgroundedAt;
 
@@ -2399,6 +2444,146 @@ class PlatformAdminController with ChangeNotifier {
     return result.failure;
   }
 
+  /// ONE market's decisions about its shops' delegated tasks, with the scope the
+  /// server declares.
+  Future<void> loadSellerTaskApprovals({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (sellerTaskApprovalsNeedOneMarket) {
+      _forgetSellerTaskApprovals();
+      await _readTheMarketDirectory();
+      notifyListeners();
+      return;
+    }
+
+    final String market = _market;
+    if (_loadingSellerTaskApprovals ||
+        (!force && _sellerTaskApprovals != null && _sellerTaskApprovalsMarket == market)) {
+      return;
+    }
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingSellerTaskApprovals = true;
+    _sellerTaskApprovalsFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSellerTaskApprovalPage> result =
+        await platformAdminServiceInterface.sellerTaskApprovals(market: market, page: 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingSellerTaskApprovals = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformSellerTaskApprovalPage? page = result.value;
+    if (page != null) {
+      _sellerTaskApprovals = page.approvals;
+      _sellerTaskApprovalScope = page;
+      _sellerTaskApprovalsMarket = market;
+      _sellerTaskApprovalsPage = page.page;
+      _sellerTaskApprovalsTotal = page.total;
+      _sellerTaskApprovalsHaveMore = page.hasMore;
+    }
+    _sellerTaskApprovalsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  Future<void> loadMoreSellerTaskApprovals() async {
+    final List<PlatformSellerTaskApprovalModel>? approvals = _sellerTaskApprovals;
+    final String? market = _sellerTaskApprovalsMarket;
+    if (approvals == null || market == null || !_sellerTaskApprovalsHaveMore || _loadingMoreSellerTaskApprovals) {
+      return;
+    }
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMoreSellerTaskApprovals = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSellerTaskApprovalPage> result = await platformAdminServiceInterface
+        .sellerTaskApprovals(market: market, page: _sellerTaskApprovalsPage + 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMoreSellerTaskApprovals = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformSellerTaskApprovalPage? page = result.value;
+    if (page != null && _sellerTaskApprovalsMarket == market) {
+      _sellerTaskApprovals = <PlatformSellerTaskApprovalModel>[...approvals, ...page.approvals];
+      _sellerTaskApprovalScope = page;
+      _sellerTaskApprovalsPage = page.page;
+      _sellerTaskApprovalsTotal = page.total;
+      _sellerTaskApprovalsHaveMore = page.hasMore;
+    }
+    _sellerTaskApprovalsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Records the platform's decision about one delegated task of one shop.
+  ///
+  /// **It grants nothing**: the task is already a key of the shop's own permission
+  /// catalogue, an approval only lets a permission the shop's OWNER delegated go
+  /// on applying, and withholding one narrows. The server's scope is three keys and
+  /// it refuses every other, so a client cannot widen this by naming one (L2-6). On
+  /// success the log is read again rather than a row being made up here.
+  Future<PlatformAdminFailure?> decideSellerTask({
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
+  }) async {
+    if (_stage != PlatformAdminStage.signedIn || _decidingSellerTask || sellerTaskApprovalsNeedOneMarket) return null;
+
+    final int session = _sessionEpoch;
+    final String market = _market;
+    _decidingSellerTask = true;
+    _decideSellerTaskFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSellerTaskDecided> result = await platformAdminServiceInterface.decideSellerTask(
+      market: market,
+      sellerId: sellerId,
+      task: task,
+      decision: decision,
+      note: note,
+    );
+
+    if (session != _sessionEpoch) return null;
+
+    _decidingSellerTask = false;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _decideSellerTaskFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadSellerTaskApprovals(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
+  /// What was held for one market's decisions, and any refusal of one.
+  void _forgetSellerTaskApprovals() {
+    _sellerTaskApprovals = null;
+    _sellerTaskApprovalScope = null;
+    _sellerTaskApprovalsMarket = null;
+    _sellerTaskApprovalsPage = 0;
+    _sellerTaskApprovalsTotal = 0;
+    _sellerTaskApprovalsHaveMore = false;
+    _sellerTaskApprovalsFailure = null;
+    _decideSellerTaskFailure = null;
+    _decidingSellerTask = false;
+  }
+
   /// What was held for one market's operational settings, and any refusal of a change.
   void _forgetMarketSettings() {
     _marketSettings = null;
@@ -2671,6 +2856,7 @@ class PlatformAdminController with ChangeNotifier {
     _forgetStockReviews();
     _forgetMarketNotes();
     _forgetMarketSettings();
+    _forgetSellerTaskApprovals();
   }
 
   /// Every answer, and who it was for, and what the viewer had chosen.
