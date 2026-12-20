@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 
@@ -40,6 +41,10 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
 
   /// What the API gives a page of the audit log when it is not told.
   static const int auditLinesPerPage = 25;
+
+  /// How many support issues one page holds, which is the server's ceiling for that
+  /// list (GCC-20 level 2, L2-1).
+  static const int supportIssuesPerPage = 50;
 
   final PlatformAdminRepositoryInterface platformAdminRepoInterface;
   final DateTime Function() _now;
@@ -179,6 +184,17 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page}) =>
       platformAdminRepoInterface.auditLogs(page: page, perPage: auditLinesPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({required String market, required int page}) =>
+      platformAdminRepoInterface.supportIssues(market: market, page: page, perPage: supportIssuesPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  }) =>
+      platformAdminRepoInterface.assignSupportIssue(issueId: issueId, assigneeId: assigneeId);
 
   @override
   Future<PlatformAdminResult<PlatformExportFile>> exportOrders({

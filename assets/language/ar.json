@@ -2179,5 +2179,19 @@
     "platform_admin_export_orders": "تصدير الطلبات",
     "platform_admin_export_watermark_note": "يحمل الملف اسم من طلبه. ولا يحتوي على أي بيانات عملاء.",
     "platform_admin_export_rows": "عدد الطلبات في الملف",
-    "platform_admin_export_empty": "لا توجد طلبات في هذه المدة، فلا يحتوي الملف على أي صفوف."
+    "platform_admin_export_empty": "لا توجد طلبات في هذه المدة، فلا يحتوي الملف على أي صفوف.",
+    "platform_admin_support_issues": "بلاغات الدعم",
+    "platform_admin_support_issue": "بلاغ دعم",
+    "platform_admin_no_support_issues": "لا توجد بلاغات دعم في هذه السوق.",
+    "platform_admin_support_issues_choose_market": "اختر سوقًا واحدة لعرض بلاغات الدعم الخاصة بها.",
+    "platform_admin_support_issues_waiting": "البلاغات بالانتظار",
+    "platform_admin_support_issue_unassigned": "لم يتسلم أحد هذا البلاغ",
+    "platform_admin_support_issue_assigned_to": "تسلّمه الموظف",
+    "platform_admin_assign_support_issue": "إسناد بلاغ الدعم",
+    "platform_admin_assignee_id": "رقم الموظف",
+    "platform_admin_assignee_id_hint": "يجب أن يكون الموظف عاملًا في هذه السوق.",
+    "platform_admin_assign": "إسناد",
+    "platform_admin_reassign": "إعادة الإسناد",
+    "platform_admin_level_not_allowed": "هذا الحساب لا يملك صلاحية هذا الإجراء",
+    "platform_admin_level_not_allowed_hint": "هذا الحساب للمراقبة فقط. تنفيذ الإجراءات يحتاج صلاحية فئة العمليات اليومية، ويمنحها مشغّل المنصة."
 }

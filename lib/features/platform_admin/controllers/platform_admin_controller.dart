@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
@@ -18,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 
 enum PlatformAdminStage {
@@ -149,6 +151,14 @@ class PlatformAdminController with ChangeNotifier {
 
   /// Whether the grant includes this part of the API, as the server last said. Nothing is included for nobody.
   bool can(PlatformCapability capability) => _profile?.can(capability) ?? false;
+
+  /// Whether the grant is of a CLASS that reaches acts of [needed] (GCC-20).
+  ///
+  /// Beside [can] and not folded into it, because the two are different questions
+  /// and the server asks both: an operator may hold the key to a part of the API
+  /// and not be of the class that acts in it. A level this build has never heard
+  /// of reaches nothing, which is what the server does with such a row too.
+  bool isAtLeast(PlatformAdminLevel needed) => _profile?.isAtLeast(needed) ?? false;
 
   /// Counts the times what the viewer may see or do changed, so that a screen can tell that what it holds was thrown away.
   int _accessEpoch = 0;
@@ -570,6 +580,46 @@ class PlatformAdminController with ChangeNotifier {
   bool get isLoadingAudit => _loadingAudit;
   bool get isLoadingMoreAudit => _loadingMoreAudit;
   PlatformAdminFailure? get auditFailure => _auditFailure;
+
+  /// The support issues of ONE market, and the assignment of one of them (GCC-20
+  /// level 2, L2-1).
+  ///
+  /// The market is the shell's own, chosen with the same selector as everywhere
+  /// else, and `all` asks for nothing: the server refuses it with a 422, so the
+  /// screen asks the viewer to choose a market instead of sending a word that
+  /// cannot be answered. What is held is thrown away when the market changes, so
+  /// one market's issues are never shown under another's name.
+  List<PlatformSupportIssueModel>? _supportIssues;
+  String? _supportIssuesMarket;
+  int _supportIssuesPage = 0;
+  int _supportIssuesTotal = 0;
+  bool _supportIssuesHaveMore = false;
+  bool _loadingSupportIssues = false;
+  bool _loadingMoreSupportIssues = false;
+  PlatformAdminFailure? _supportIssuesFailure;
+
+  /// The issue an assignment is being made for, so one row alone shows that it is
+  /// in flight. Null while none is.
+  int? _assigningIssueId;
+  PlatformAdminFailure? _assignmentFailure;
+
+  List<PlatformSupportIssueModel>? get supportIssues => _supportIssues;
+  int get supportIssuesTotal => _supportIssuesTotal;
+  bool get supportIssuesHaveMore => _supportIssuesHaveMore;
+  bool get isLoadingSupportIssues => _loadingSupportIssues;
+  bool get isLoadingMoreSupportIssues => _loadingMoreSupportIssues;
+  PlatformAdminFailure? get supportIssuesFailure => _supportIssuesFailure;
+  int? get assigningIssueId => _assigningIssueId;
+  PlatformAdminFailure? get assignmentFailure => _assignmentFailure;
+
+  /// Whether this part needs the viewer to choose one market before it can ask
+  /// for anything at all.
+  bool get supportIssuesNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// Whether the assignment was refused for want of a recent proof of the second
+  /// factor -- the one refusal the screen it happened on can clear, with a code
+  /// and then the same request again.
+  bool get assignmentNeedsStepUp => _assignmentFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
 
   DateTime? _backgroundedAt;
 
@@ -1809,6 +1859,131 @@ class PlatformAdminController with ChangeNotifier {
     await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
   }
 
+  Future<void> loadSupportIssues({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (supportIssuesNeedOneMarket) {
+      _forgetSupportIssues();
+      // Nothing is asked for, and the screen asks the viewer to choose ONE market,
+      // so it still needs the markets to offer them.
+      await _readTheMarketDirectory();
+      notifyListeners();
+      return;
+    }
+
+    final String market = _market;
+    if (_loadingSupportIssues || (!force && _supportIssues != null && _supportIssuesMarket == market)) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingSupportIssues = true;
+    _supportIssuesFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSupportIssuePage> result =
+        await platformAdminServiceInterface.supportIssues(market: market, page: 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingSupportIssues = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformSupportIssuePage? page = result.value;
+    if (page != null) {
+      _supportIssues = page.issues;
+      _supportIssuesMarket = market;
+      _supportIssuesPage = page.page;
+      _supportIssuesTotal = page.total;
+      _supportIssuesHaveMore = page.hasMore;
+    }
+    _supportIssuesFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  Future<void> loadMoreSupportIssues() async {
+    final List<PlatformSupportIssueModel>? issues = _supportIssues;
+    final String? market = _supportIssuesMarket;
+    if (issues == null || market == null || !_supportIssuesHaveMore || _loadingMoreSupportIssues) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMoreSupportIssues = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSupportIssuePage> result =
+        await platformAdminServiceInterface.supportIssues(market: market, page: _supportIssuesPage + 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMoreSupportIssues = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformSupportIssuePage? page = result.value;
+    if (page != null && identical(_supportIssues, issues)) {
+      _supportIssues = <PlatformSupportIssueModel>[...issues, ...page.issues];
+      _supportIssuesPage = page.page;
+      _supportIssuesTotal = page.total;
+      _supportIssuesHaveMore = page.hasMore;
+    }
+    _supportIssuesFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Assigns one support issue to one employee (GCC-20 level 2, L2-1), and answers
+  /// the refusal where there was one, so the screen can say which it was.
+  ///
+  /// The market is NOT sent: it is the issue's own and the server checks it
+  /// against the grant, so an issue of a market this operator may not see is
+  /// refused there and not here. On success the page is read again rather than
+  /// the row being edited in place, because what the row now says -- who has it,
+  /// and when they took it -- is the server's answer and not this app's guess.
+  Future<PlatformAdminFailure?> assignSupportIssue({required int issueId, required int assigneeId}) async {
+    if (_stage != PlatformAdminStage.signedIn || _assigningIssueId != null) return null;
+
+    final int session = _sessionEpoch;
+    _assigningIssueId = issueId;
+    _assignmentFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformSupportAssignment> result =
+        await platformAdminServiceInterface.assignSupportIssue(issueId: issueId, assigneeId: assigneeId);
+
+    if (session != _sessionEpoch) return null;
+
+    _assigningIssueId = null;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _assignmentFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadSupportIssues(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
+  /// What was held for one market's support issues, and any refusal of an
+  /// assignment, which is the state of nothing once the market has changed.
+  void _forgetSupportIssues() {
+    _supportIssues = null;
+    _supportIssuesMarket = null;
+    _supportIssuesPage = 0;
+    _supportIssuesTotal = 0;
+    _supportIssuesHaveMore = false;
+    _loadingSupportIssues = false;
+    _loadingMoreSupportIssues = false;
+    _supportIssuesFailure = null;
+    _assigningIssueId = null;
+    _assignmentFailure = null;
+  }
+
   /// Reads who the admin is and what they may do again, which the app does when the server says that a part it offered is not included
   /// in the grant: the list it holds is out of date. What was held for what is no longer included is thrown away with the rest.
   Future<void> refreshProfile() async {
@@ -2026,6 +2201,7 @@ class PlatformAdminController with ChangeNotifier {
     _loadingAudit = false;
     _loadingMoreAudit = false;
     _auditFailure = null;
+    _forgetSupportIssues();
   }
 
   /// Every answer, and who it was for, and what the viewer had chosen.

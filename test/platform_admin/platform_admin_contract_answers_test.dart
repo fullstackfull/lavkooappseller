@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
@@ -16,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 import 'support/contract.dart';
 
@@ -78,6 +80,8 @@ void main() {
     'sellers_qa',
     'sellers_sa',
     'sessions',
+    'support_issues_qa',
+    'support_issues_sa',
   ];
 
   group('the directory of rendered answers', () {
@@ -165,7 +169,12 @@ void main() {
 
       expect(profile.adminId, 4);
       expect(profile.name, 'The platform owner');
-      expect(profile.level, 1);
+      // TWO since 2026-12-20, and the change is the point rather than an
+      // adjustment: the backend renders these answers for an operator of the
+      // DAILY OPERATIONS class, because its reads are no longer all of one
+      // class and a monitor is refused the newest of them with a 403 of its own.
+      expect(profile.level, 2);
+      expect(profile.isAtLeast(PlatformAdminLevel.dailyOperations), isTrue);
       expect(profile.scope, PlatformScope.all);
       expect(profile.markets, <String>['SA', 'AE', 'KW', 'QA', 'BH', 'OM']);
       expect(profile.tokenExpiresAt, isNotNull);
@@ -508,6 +517,50 @@ void main() {
       // The app keeps the capability as its own enum and not as the server's
       // word, so that a screen asks `is it this one` and never spells it.
       expect(failure.capability, PlatformCapability.markets);
+    });
+  });
+
+  group('GET /support-issues', () {
+    test('is read as one market\'s issues, with the count of what is waiting', () {
+      final PlatformSupportIssuePage page = PlatformSupportIssuePage.fromJson(
+        contractRows('support_issues_sa'),
+        contractMeta('support_issues_sa'),
+      );
+
+      expect(page.market, 'SA');
+      expect(page.total, 1);
+      expect(page.hasMore, isFalse);
+      expect(page.issues, hasLength(1));
+      expect(page.issues.single.id, 1);
+      expect(page.issues.single.subject, 'Parcel has not arrived');
+      expect(page.issues.single.type, 'delivery');
+      expect(page.issues.single.priority, 'medium');
+      expect(page.issues.single.status, 'pending');
+      expect(page.issues.single.isAssigned, isFalse);
+    });
+
+    test('holds no customer and nothing a customer wrote', () {
+      // The server's own answer is the proof: the issue it renders was raised with
+      // a customer and a message, and neither member is in the body at all -- so
+      // there is nothing here for the app to leave out by mistake.
+      final Map<String, dynamic> row = contractRows('support_issues_sa').single;
+
+      expect(row.keys, isNot(contains('customer_id')));
+      expect(row.keys, isNot(contains('description')));
+      expect(row.keys, isNot(contains('reply')));
+      expect(row.keys, isNot(contains('attachment')));
+    });
+
+    test('is read as an empty page for a market that holds none', () {
+      final PlatformSupportIssuePage page = PlatformSupportIssuePage.fromJson(
+        contractRows('support_issues_qa'),
+        contractMeta('support_issues_qa'),
+      );
+
+      expect(page.market, 'QA');
+      expect(page.issues, isEmpty);
+      expect(page.total, 0);
+      expect(page.hasMore, isFalse);
     });
   });
 }

@@ -4,21 +4,37 @@
 /// What the server enforces is what `GET /me` lists, so the app offers a screen
 /// only when its capability is listed, and never decides this for itself.
 enum PlatformCapability {
-  overview,
-  markets,
-  alerts,
-  audit,
-  sessions,
-  health,
-  reports,
-  export,
-  orders,
-  returns,
-  products,
-  inventory,
-  sellers,
-  logistics,
-  configuration;
+  overview('overview'),
+  markets('markets'),
+  alerts('alerts'),
+  audit('audit'),
+  sessions('sessions'),
+  health('health'),
+  reports('reports'),
+  export('export'),
+  orders('orders'),
+  returns('returns'),
+  products('products'),
+  inventory('inventory'),
+  sellers('sellers'),
+  logistics('logistics'),
+  configuration('configuration'),
+
+  /// Assigning a support issue of one market to a named employee (GCC-20 level 2,
+  /// L2-1). The first part of this API that is not a read, and the first whose
+  /// name on the wire is not the name of its enum value -- which is why every
+  /// value now carries its own.
+  supportAssignment('support_assignment');
+
+  const PlatformCapability(this.wireName);
+
+  /// The name the SERVER uses, which is what `GET /me` lists and what the app
+  /// must compare against. It is given per value rather than derived from the
+  /// enum's own name, because the server's names are its own: `support_assignment`
+  /// is two words to a reader and one identifier to Dart, and a comparison that
+  /// guessed between them would silently withhold a part of the API an operator
+  /// holds.
+  final String wireName;
 
   /// What a grant that names NO capability has.
   ///
@@ -32,8 +48,8 @@ enum PlatformCapability {
   /// is the other way this set is reached: such a server serves none of the
   /// later endpoints, so offering their screens would be offering a 404.
   ///
-  /// The enum above is the server's fifteen parts
-  /// (`PlatformAdminGrant::CAPABILITIES`) in the server's own order. `export`
+  /// The enum above is the server's parts (`PlatformAdminGrant::CAPABILITIES`) in
+  /// the server's own order. `export`
   /// is among them and is NOT among the five: it is the one part that takes a
   /// market's rows off the platform, so a grant acquires it by naming it and
   /// in no other way. A name this version has not got is dropped by [parse],
@@ -55,7 +71,7 @@ enum PlatformCapability {
   /// The capability the server named, or null for a name this version of the app has never heard of.
   static PlatformCapability? parse(Object? value) {
     for (final PlatformCapability capability in PlatformCapability.values) {
-      if (capability.name == value) return capability;
+      if (capability.wireName == value) return capability;
     }
     return null;
   }

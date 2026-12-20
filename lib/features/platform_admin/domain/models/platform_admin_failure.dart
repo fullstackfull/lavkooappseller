@@ -19,6 +19,15 @@ enum PlatformAdminFailureKind {
   /// one refusal the app can clear from the screen it happened on.
   stepUpRequired,
 
+  /// 403: the token is good, the grant is good and the part of the API is in it,
+  /// and the grant is not of the CLASS the act belongs to (GCC-20 level 2).
+  ///
+  /// A capability is not a level, and this is the refusal that says so: an
+  /// operator who monitors holds the key to a part and may not act in it. There
+  /// is nothing the app can do about it -- no code, no retry, no other screen --
+  /// and a grant is changed by the platform's operator and never from a phone.
+  levelNotAllowed,
+
   /// 404 from the sessions route: not one of the viewer's own open sessions.
   sessionNotFound,
 
@@ -115,6 +124,8 @@ class PlatformAdminFailure {
               statusCode: statusCode, code: code, capability: _firstErrorCapability(body)),
           'step_up_required' =>
             PlatformAdminFailure._(PlatformAdminFailureKind.stepUpRequired, statusCode: statusCode, code: code),
+          'level_not_allowed' =>
+            PlatformAdminFailure._(PlatformAdminFailureKind.levelNotAllowed, statusCode: statusCode, code: code),
           _ => PlatformAdminFailure._(PlatformAdminFailureKind.server, statusCode: statusCode, code: code),
         },
       404 => PlatformAdminFailure._(

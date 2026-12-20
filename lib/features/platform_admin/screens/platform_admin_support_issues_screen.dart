@@ -1,0 +1,288 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
+
+/// ONE market's support issues, and the assignment of one of them to a named
+/// employee (GCC-20 level 2, L2-1).
+///
+/// The first screen of this shell that CHANGES anything but the session itself.
+/// What it may change is bounded by the server and not by this screen: the
+/// capability, the daily-operations level and a second factor proved minutes
+/// ago are all asked for there, and the market of an issue is the issue's own,
+/// so this screen never sends one with an assignment and has nothing to get
+/// wrong about which market it is acting in.
+///
+/// **There is no customer in what it shows and nothing a customer wrote.** The
+/// server does not send either, so there is nothing here to hide: an operator
+/// reads the kind of issue and how long it has waited, which is what choosing
+/// who takes it needs.
+///
+/// A refusal for want of a recent second factor is the one the screen can clear:
+/// it offers the same dialog the export offers, and asks again with the code the
+/// operator typed. Every other refusal is said as what it is and nothing is
+/// retried, because a grant is changed by the platform's operator and never from
+/// a phone.
+class PlatformAdminSupportIssuesScreen extends StatelessWidget {
+  const PlatformAdminSupportIssuesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<PlatformAdminController>(
+      builder: (BuildContext context, PlatformAdminController controller, _) {
+        final PlatformAdminFailure? failure = controller.supportIssuesFailure;
+        final List<PlatformSupportIssueModel>? issues = controller.supportIssues;
+
+        return RefreshIndicator(
+          onRefresh: () => controller.loadSupportIssues(force: true),
+          color: Theme.of(context).cardColor,
+          backgroundColor: Theme.of(context).primaryColor,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            children: [
+              PlatformMarketSelector(controller: controller, onChanged: () => controller.loadSupportIssues()),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+              if (failure != null && issues != null) ...[
+                PlatformAdminFailureBanner(failure: failure),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              ],
+              ..._body(context, controller, failure, issues),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _body(
+    BuildContext context,
+    PlatformAdminController controller,
+    PlatformAdminFailure? failure,
+    List<PlatformSupportIssueModel>? issues,
+  ) {
+    if (controller.supportIssuesNeedOneMarket) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Text(
+            getTranslated('platform_admin_support_issues_choose_market', context)!,
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+          ),
+        ),
+      ];
+    }
+
+    if (issues == null && failure != null) {
+      return [
+        SizedBox(
+          height: 320,
+          child: PlatformAdminFailureView(
+            failure: failure,
+            onRetry: () => controller.loadSupportIssues(force: true),
+            onBackToAllMarkets: () {
+              controller.selectMarket(PlatformMarketCode.all);
+              controller.loadSupportIssues();
+            },
+          ),
+        ),
+      ];
+    }
+
+    if (issues == null) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+
+    if (issues.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
+          child: Text(
+            getTranslated('platform_admin_no_support_issues', context)!,
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+          ),
+        ),
+      ];
+    }
+
+    return [
+      Padding(
+        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+        child: Text(
+          '${getTranslated('platform_admin_support_issues_waiting', context)!}: ${controller.supportIssuesTotal}',
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+        ),
+      ),
+      for (final PlatformSupportIssueModel issue in issues)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+          child: _SupportIssueTile(
+            issue: issue,
+            busy: controller.assigningIssueId == issue.id,
+            onAssign: controller.assigningIssueId == null ? () => _assign(context, controller, issue) : null,
+          ),
+        ),
+      if (controller.supportIssuesHaveMore)
+        Center(
+          child: controller.isLoadingMoreSupportIssues
+              ? const Padding(
+                  padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
+                  child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                )
+              : TextButton(
+                  onPressed: controller.loadMoreSupportIssues,
+                  child: Text(getTranslated('see_more', context)!),
+                ),
+        ),
+    ];
+  }
+
+  /// Asks which employee is to take the issue, assigns it, and -- where the
+  /// server asked for the second factor again -- offers the same dialog the
+  /// export offers and asks once more with what was typed.
+  Future<void> _assign(
+    BuildContext context,
+    PlatformAdminController controller,
+    PlatformSupportIssueModel issue,
+  ) async {
+    final int? assignee = await _askWhichEmployee(context, issue);
+    if (assignee == null || !context.mounted) return;
+
+    final PlatformAdminFailure? failure =
+        await controller.assignSupportIssue(issueId: issue.id, assigneeId: assignee);
+
+    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired || !context.mounted) return;
+
+    final bool? proved = await showPlatformStepUpDialog(context, controller);
+    if (proved != true || !context.mounted) return;
+
+    await controller.assignSupportIssue(issueId: issue.id, assigneeId: assignee);
+  }
+
+  /// The employee an issue is to be given to, by the id the platform knows them
+  /// by, or null where the operator closed the dialog.
+  ///
+  /// A number and nothing else: the server refuses anything that is not the id of
+  /// a row with a 422 naming the field, and the keyboard is asked for digits so
+  /// that the refusal is the server's answer to a real mistake rather than to a
+  /// stray character.
+  Future<int?> _askWhichEmployee(BuildContext context, PlatformSupportIssueModel issue) {
+    final TextEditingController typed = TextEditingController();
+
+    return showDialog<int>(
+      context: context,
+      builder: (BuildContext dialogContext) => AlertDialog(
+        title: Text(getTranslated('platform_admin_assign_support_issue', dialogContext)!),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+            '${getTranslated('platform_admin_support_issue', dialogContext)!} #${issue.id}'
+            ' · ${PlatformAdminTexts.marketName(dialogContext, issue.market)}',
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          TextField(
+            controller: typed,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+            decoration: InputDecoration(
+              labelText: getTranslated('platform_admin_assignee_id', dialogContext)!,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: Dimensions.paddingSizeSmall),
+          Text(
+            getTranslated('platform_admin_assignee_id_hint', dialogContext)!,
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(dialogContext).hintColor),
+          ),
+        ]),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(getTranslated('cancel', dialogContext)!),
+          ),
+          TextButton(
+            onPressed: () {
+              final int? given = int.tryParse(typed.text.trim());
+              Navigator.of(dialogContext).pop(given != null && given > 0 ? given : null);
+            },
+            child: Text(getTranslated('platform_admin_assign', dialogContext)!),
+          ),
+        ],
+      ),
+    ).whenComplete(typed.dispose);
+  }
+}
+
+/// One support issue: what kind it is, how long it has waited, and who has it.
+class _SupportIssueTile extends StatelessWidget {
+  final PlatformSupportIssueModel issue;
+  final bool busy;
+  final VoidCallback? onAssign;
+
+  const _SupportIssueTile({required this.issue, required this.busy, this.onAssign});
+
+  @override
+  Widget build(BuildContext context) {
+    final DateTime? raised = issue.createdAt;
+    final int? assignedTo = issue.assignedTo;
+
+    return PlatformAdminPanel(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(
+              issue.subject ?? '#${issue.id}',
+              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+            ),
+          ),
+          PlatformAdminTag(text: PlatformAdminTexts.marketName(context, issue.market)),
+        ]),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
+          if (issue.status != null) PlatformAdminTag(text: issue.status!),
+          if (issue.priority != null) PlatformAdminTag(text: issue.priority!),
+          if (issue.type != null) PlatformAdminTag(text: issue.type!),
+        ]),
+        if (raised != null) ...[
+          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+          Text(
+            PlatformAdminTexts.moment(raised),
+            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          ),
+        ],
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        Row(children: [
+          Expanded(
+            child: Text(
+              assignedTo == null
+                  ? getTranslated('platform_admin_support_issue_unassigned', context)!
+                  : '${getTranslated('platform_admin_support_issue_assigned_to', context)!} #$assignedTo',
+              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+            ),
+          ),
+          if (busy)
+            const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          else
+            TextButton(
+              onPressed: onAssign,
+              child: Text(getTranslated(
+                assignedTo == null ? 'platform_admin_assign' : 'platform_admin_reassign',
+                context,
+              )!),
+            ),
+        ]),
+      ]),
+    );
+  }
+}

@@ -2179,5 +2179,19 @@
     "platform_admin_export_orders": "Export orders",
     "platform_admin_export_watermark_note": "The file names the person who asked for it. No customer details are in it.",
     "platform_admin_export_rows": "Orders in the file",
-    "platform_admin_export_empty": "No orders in this window, so the file holds no rows."
+    "platform_admin_export_empty": "No orders in this window, so the file holds no rows.",
+    "platform_admin_support_issues": "Support issues",
+    "platform_admin_support_issue": "Support issue",
+    "platform_admin_no_support_issues": "No support issues in this market.",
+    "platform_admin_support_issues_choose_market": "Choose one market to see its support issues.",
+    "platform_admin_support_issues_waiting": "Issues waiting",
+    "platform_admin_support_issue_unassigned": "Nobody has taken this issue",
+    "platform_admin_support_issue_assigned_to": "Taken by employee",
+    "platform_admin_assign_support_issue": "Assign this support issue",
+    "platform_admin_assignee_id": "Employee number",
+    "platform_admin_assignee_id_hint": "The employee must work in this market.",
+    "platform_admin_assign": "Assign",
+    "platform_admin_reassign": "Reassign",
+    "platform_admin_level_not_allowed": "This account may not make that change",
+    "platform_admin_level_not_allowed_hint": "It is an account that monitors the platform. Making changes needs a grant of the daily operations class, which the platform operator gives."
 }

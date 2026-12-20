@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 abstract class PlatformAdminServiceInterface {
   /// A session, or the second step of the sign-in where the server wants one.
@@ -122,6 +123,16 @@ abstract class PlatformAdminServiceInterface {
   Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page});
+
+  /// ONE market's support issues, newest first, a page at a time (GCC-20 level 2).
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({required String market, required int page});
+
+  /// Assigns one support issue to one employee (GCC-20 level 2). The market is
+  /// the issue's own and is not sent.
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  });
 
   /// ONE market's orders of a window of [windowDays] ending today, as the file
   /// the server streams. Both ends of the window are worked out here, from one

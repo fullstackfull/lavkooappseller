@@ -385,6 +385,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.throttled => _tryAgain(context, failure),
         PlatformAdminFailureKind.unauthenticated => getTranslated('platform_admin_session_ended', context)!,
         PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required', context)!,
+        PlatformAdminFailureKind.levelNotAllowed => getTranslated('platform_admin_level_not_allowed', context)!,
         PlatformAdminFailureKind.orderMarketNotRecorded =>
           getTranslated('platform_admin_export_market_not_recorded', context)!,
         PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
@@ -406,6 +407,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.network => getTranslated('connection_failed_message', context),
         PlatformAdminFailureKind.appTooOld => getTranslated('platform_admin_app_too_old_hint', context),
         PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required_hint', context),
+        PlatformAdminFailureKind.levelNotAllowed => getTranslated('platform_admin_level_not_allowed_hint', context),
         PlatformAdminFailureKind.orderMarketNotRecorded =>
           getTranslated('platform_admin_export_market_not_recorded_hint', context),
         PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
@@ -418,6 +420,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.marketNotAllowed ||
         PlatformAdminFailureKind.capabilityNotAllowed ||
         PlatformAdminFailureKind.stepUpRequired ||
+        PlatformAdminFailureKind.levelNotAllowed ||
         PlatformAdminFailureKind.unauthenticated =>
           Icons.lock_outline,
         PlatformAdminFailureKind.notAvailable => Icons.block_outlined,

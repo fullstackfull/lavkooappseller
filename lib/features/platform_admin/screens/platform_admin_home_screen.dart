@@ -17,6 +17,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sellers_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
@@ -37,14 +39,29 @@ enum _Tab {
   alerts(Icons.notifications_none_rounded, PlatformCapability.alerts),
   health(Icons.monitor_heart_outlined, PlatformCapability.health),
   sessions(Icons.devices_other_outlined, PlatformCapability.sessions),
-  auditLog(Icons.history_rounded, PlatformCapability.audit);
+  auditLog(Icons.history_rounded, PlatformCapability.audit),
 
-  const _Tab(this.icon, this.capability);
+  /// The first tab of the DAILY OPERATIONS class (GCC-20 level 2, L2-1), and the
+  /// first of this shell that changes anything but the session itself.
+  supportIssues(
+    Icons.support_agent_outlined,
+    PlatformCapability.supportAssignment,
+    PlatformAdminLevel.dailyOperations,
+  );
+
+  const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
 
   final IconData icon;
 
   /// The part of the API the tab is made of: without it in the grant, the tab is not offered.
   final PlatformCapability capability;
+
+  /// The CLASS of act the tab belongs to. A capability is not a level: an operator
+  /// may hold the key to a part of the API and not be of the class that acts in
+  /// it, which the server answers with a 403 of its own, so a tab whose actions
+  /// belong to a class is offered only to a grant of that class. Monitoring is
+  /// what every tab before this one belongs to.
+  final PlatformAdminLevel level;
 
   String title(BuildContext context) => switch (this) {
         _Tab.overview => getTranslated('overview', context)!,
@@ -60,6 +77,7 @@ enum _Tab {
         _Tab.health => getTranslated('platform_admin_health', context)!,
         _Tab.sessions => getTranslated('sessions', context)!,
         _Tab.auditLog => getTranslated('platform_admin_audit_log', context)!,
+        _Tab.supportIssues => getTranslated('platform_admin_support_issues', context)!,
       };
 }
 
@@ -92,7 +110,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   /// The tabs the grant includes, in their order.
   List<_Tab> get _tabs => <_Tab>[
         for (final _Tab tab in _Tab.values)
-          if (_controller.can(tab.capability)) tab,
+          if (_controller.can(tab.capability) && _controller.isAtLeast(tab.level)) tab,
       ];
 
   @override
@@ -183,6 +201,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadSessions();
       case _Tab.auditLog:
         _controller.loadAuditLog();
+      case _Tab.supportIssues:
+        _controller.loadSupportIssues();
     }
   }
 
@@ -221,6 +241,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),
         _Tab.auditLog => const PlatformAdminAuditScreen(),
+        _Tab.supportIssues => const PlatformAdminSupportIssuesScreen(),
       };
 
   Future<void> _confirmSignOut() async {

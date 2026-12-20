@@ -317,4 +317,53 @@ void main() {
       }
     });
   });
+
+  group('the acts of daily operations (GCC-20 level 2)', () {
+    test('are reached only by a grant that holds the capability AND is of the class', () {
+      // A capability is not a level, and the home screen is where the app says so:
+      // a tab whose actions belong to a class is offered when `can()` AND
+      // `isAtLeast()` are both true, never on the capability alone.
+      final String home = File('lib/features/platform_admin/screens/platform_admin_home_screen.dart').readAsStringSync();
+
+      expect(home, contains('_controller.can(tab.capability) && _controller.isAtLeast(tab.level)'));
+      expect(home, contains('PlatformAdminLevel.dailyOperations'));
+    });
+
+    test('send no market with an assignment: it is the issue\'s own', () {
+      // The server reads the market off the row and checks it against the grant, so
+      // the app has nothing to claim and must claim nothing. A `market` in the body
+      // of this call would be a second answer to a question the server already has
+      // one for, and the one that is wrong is the one nobody tested.
+      final String repository =
+          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
+      final int start = repository.indexOf('assignSupportIssue');
+      expect(start, greaterThan(-1));
+
+      final String call = repository.substring(start, repository.indexOf('      );', start));
+
+      expect(call, contains("'assignee_id': assigneeId"));
+      expect(call, isNot(contains("'market'")));
+      expect(call, isNot(contains('market:')));
+    });
+
+    test('name the capability by the word the server uses, not by the enum\'s own', () {
+      final String capabilities =
+          File('lib/features/platform_admin/domain/models/platform_admin_capability_models.dart').readAsStringSync();
+
+      expect(capabilities, contains("supportAssignment('support_assignment')"));
+      expect(capabilities, contains('capability.wireName == value'));
+    });
+
+    test('are refused by a class the app has never heard of, rather than compared as numbers', () {
+      final String level = File('lib/features/platform_admin/domain/models/platform_admin_level.dart').readAsStringSync();
+      final String profile =
+          File('lib/features/platform_admin/domain/models/platform_admin_session_models.dart').readAsStringSync();
+
+      // `parse` answers null for a level this build does not know, and `isAtLeast`
+      // reads that null as false: a grant row at a level nobody implemented is
+      // offered nothing, which is what the server does with one too.
+      expect(level, contains('static PlatformAdminLevel? parse(int value)'));
+      expect(profile, contains('return held != null && held.value >= needed.value;'));
+    });
+  });
 }

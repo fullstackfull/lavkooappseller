@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
@@ -265,6 +266,40 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         // The answer is `removed`, so the id is this call's own and not the
         // server's: there is nothing else for a success to be.
         (PlatformAdminReply reply) => PlatformJson.flag(PlatformJson.map(reply.data)['removed']) ? id : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformSupportIssuePage>(
+        (String token) => apiClient.get(
+          '/support-issues',
+          bearerToken: token,
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        // The rows are in `data` and the envelope -- the market, the moment and the
+        // paging -- is in `meta`, which is the shape every list of this API has.
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformSupportIssuePage.fromJson(PlatformJson.maps(reply.data), reply.meta)
+            : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  }) =>
+      _authenticated<PlatformSupportAssignment>(
+        (String token) => apiClient.post(
+          '/support-issues/$issueId/assignee',
+          bearerToken: token,
+          body: <String, Object?>{'assignee_id': assigneeId},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformSupportAssignment.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

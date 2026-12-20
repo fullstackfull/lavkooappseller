@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 /// Everything the app asks of the platform admin API, and the one place its
 /// session lives.
@@ -184,6 +185,28 @@ abstract class PlatformAdminRepositoryInterface {
   Future<PlatformAdminResult<int>> forgetDevice(int id);
 
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs({required int page, required int perPage});
+
+  /// ONE market's support issues, newest first (GCC-20 level 2, L2-1).
+  ///
+  /// The market is never `all`: the server refuses the word with a 422, as it
+  /// does for every drill-down of one market. The answer holds no customer and
+  /// nothing a customer wrote.
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// Assigns one support issue to one employee (GCC-20 level 2, L2-1).
+  ///
+  /// The MARKET IS NOT SENT: it is the issue's own, and the server checks it
+  /// against the grant. Needs the capability, the daily-operations level and a
+  /// second factor proved within the last few minutes, so a refusal may be
+  /// `step_up_required` and the caller should prove it again and ask once more.
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  });
 
   /// ONE market's orders of one window, as the file the server streams. The
   /// only call of this API that answers something other than JSON, and the only
