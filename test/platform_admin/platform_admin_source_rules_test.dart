@@ -359,6 +359,20 @@ void main() {
       expect(call, isNot(contains('market:')));
     });
 
+    test('a market note DOES send a market, because a note is about one', () {
+      // The exception that makes the rule readable: there is no row to take the market from, so the
+      // market is named and the server validates it against the grant through MarketSelector (L2-4).
+      final String repository =
+          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
+      final int start = repository.indexOf('writeMarketNote');
+      expect(start, greaterThan(-1));
+
+      final String call = repository.substring(start, repository.indexOf('      );', start));
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'note': note"));
+    });
+
     test('send no market with an alert acknowledgement either: it is the alert\'s own', () {
       // The server resolves the id in the path against the live list for this grant, which IS the
       // market check. A client that could name a market could name another's (L2-3).

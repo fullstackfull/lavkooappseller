@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -668,6 +669,38 @@ class PlatformAdminController with ChangeNotifier {
   /// AND the class, both, because a monitor holding the key reaches nothing.
   bool get canAcknowledgeAlerts =>
       can(PlatformCapability.alertAcknowledgement) && isAtLeast(PlatformAdminLevel.dailyOperations);
+
+  /// ONE market's operational log, and the writing of a note on it (GCC-20 level 2,
+  /// L2-4). The market is the shell's own, and `all` asks for nothing.
+  List<PlatformMarketNoteModel>? _marketNotes;
+  String? _marketNotesMarket;
+  int _marketNotesPage = 0;
+  int _marketNotesTotal = 0;
+  bool _marketNotesHaveMore = false;
+  bool _loadingMarketNotes = false;
+  bool _loadingMoreMarketNotes = false;
+  bool _writingMarketNote = false;
+  PlatformAdminFailure? _marketNotesFailure;
+  PlatformAdminFailure? _writeNoteFailure;
+
+  List<PlatformMarketNoteModel>? get marketNotes => _marketNotes;
+  int get marketNotesTotal => _marketNotesTotal;
+  bool get marketNotesHaveMore => _marketNotesHaveMore;
+  bool get isLoadingMarketNotes => _loadingMarketNotes;
+  bool get isLoadingMoreMarketNotes => _loadingMoreMarketNotes;
+  bool get isWritingMarketNote => _writingMarketNote;
+  PlatformAdminFailure? get marketNotesFailure => _marketNotesFailure;
+  PlatformAdminFailure? get writeNoteFailure => _writeNoteFailure;
+
+  bool get marketNotesNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// Whether the note was refused for want of a recent proof of the second factor.
+  bool get writeNoteNeedsStepUp => _writeNoteFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// Whether this operator may write on a market's log: the capability AND the
+  /// class, both, because a monitor holding the key reaches nothing.
+  bool get canWriteMarketNotes =>
+      can(PlatformCapability.marketNotes) && isAtLeast(PlatformAdminLevel.dailyOperations);
 
   DateTime? _backgroundedAt;
 
@@ -2159,6 +2192,126 @@ class PlatformAdminController with ChangeNotifier {
     return result.failure;
   }
 
+  /// ONE market's operational log, newest first. `all` reads nothing, as every
+  /// drill-down of this shell does (L2-4).
+  Future<void> loadMarketNotes({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (marketNotesNeedOneMarket) {
+      _forgetMarketNotes();
+      await _readTheMarketDirectory();
+      notifyListeners();
+      return;
+    }
+
+    final String market = _market;
+    if (_loadingMarketNotes || (!force && _marketNotes != null && _marketNotesMarket == market)) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMarketNotes = true;
+    _marketNotesFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformMarketNotePage> result =
+        await platformAdminServiceInterface.marketNotes(market: market, page: 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMarketNotes = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformMarketNotePage? page = result.value;
+    if (page != null) {
+      _marketNotes = page.notes;
+      _marketNotesMarket = market;
+      _marketNotesPage = page.page;
+      _marketNotesTotal = page.total;
+      _marketNotesHaveMore = page.hasMore;
+    }
+    _marketNotesFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  Future<void> loadMoreMarketNotes() async {
+    final List<PlatformMarketNoteModel>? notes = _marketNotes;
+    final String? market = _marketNotesMarket;
+    if (notes == null || market == null || !_marketNotesHaveMore || _loadingMoreMarketNotes) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMoreMarketNotes = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformMarketNotePage> result =
+        await platformAdminServiceInterface.marketNotes(market: market, page: _marketNotesPage + 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMoreMarketNotes = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformMarketNotePage? page = result.value;
+    if (page != null && _marketNotesMarket == market) {
+      _marketNotes = <PlatformMarketNoteModel>[...notes, ...page.notes];
+      _marketNotesPage = page.page;
+      _marketNotesTotal = page.total;
+      _marketNotesHaveMore = page.hasMore;
+    }
+    _marketNotesFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Writes one note on this market's log, and answers the refusal where there
+  /// was one.
+  ///
+  /// **It changes nothing anybody acts on** -- not a setting, not a figure, not a
+  /// gate, not a notification. On success the log is read again rather than a row
+  /// being made up, because what the log now holds is the server's answer.
+  Future<PlatformAdminFailure?> writeMarketNote({required String note}) async {
+    if (_stage != PlatformAdminStage.signedIn || _writingMarketNote || marketNotesNeedOneMarket) return null;
+
+    final int session = _sessionEpoch;
+    final String market = _market;
+    _writingMarketNote = true;
+    _writeNoteFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformMarketNoteModel> result =
+        await platformAdminServiceInterface.writeMarketNote(market: market, note: note);
+
+    if (session != _sessionEpoch) return null;
+
+    _writingMarketNote = false;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _writeNoteFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadMarketNotes(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
+  /// What was held for one market's operational log, and any refusal of a note.
+  void _forgetMarketNotes() {
+    _marketNotes = null;
+    _marketNotesMarket = null;
+    _marketNotesPage = 0;
+    _marketNotesTotal = 0;
+    _marketNotesHaveMore = false;
+    _marketNotesFailure = null;
+    _writeNoteFailure = null;
+  }
+
   /// What was held for one market's stock reviews, and any refusal of an ask.
   void _forgetStockReviews() {
     _stockReviews = null;
@@ -2409,6 +2562,7 @@ class PlatformAdminController with ChangeNotifier {
     _auditFailure = null;
     _forgetSupportIssues();
     _forgetStockReviews();
+    _forgetMarketNotes();
   }
 
   /// Every answer, and who it was for, and what the viewer had chosen.

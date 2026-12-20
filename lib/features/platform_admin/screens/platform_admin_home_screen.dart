@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_notes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
@@ -56,6 +57,15 @@ enum _Tab {
     Icons.fact_check_outlined,
     PlatformCapability.stockReviews,
     PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The fourth act of the class (GCC-20 level 2, L2-4): one market's operational
+  /// log -- the handover note one operator leaves the next. Nothing is derived
+  /// from a note.
+  marketNotes(
+    Icons.sticky_note_2_outlined,
+    PlatformCapability.marketNotes,
+    PlatformAdminLevel.dailyOperations,
   );
 
   const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
@@ -88,6 +98,7 @@ enum _Tab {
         _Tab.auditLog => getTranslated('platform_admin_audit_log', context)!,
         _Tab.supportIssues => getTranslated('platform_admin_support_issues', context)!,
         _Tab.stockReviews => getTranslated('platform_admin_stock_reviews', context)!,
+        _Tab.marketNotes => getTranslated('platform_admin_market_notes', context)!,
       };
 }
 
@@ -215,6 +226,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadSupportIssues();
       case _Tab.stockReviews:
         _controller.loadStockReviews();
+      case _Tab.marketNotes:
+        _controller.loadMarketNotes();
     }
   }
 
@@ -255,6 +268,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.auditLog => const PlatformAdminAuditScreen(),
         _Tab.supportIssues => const PlatformAdminSupportIssuesScreen(),
         _Tab.stockReviews => const PlatformAdminStockReviewsScreen(),
+        _Tab.marketNotes => const PlatformAdminMarketNotesScreen(),
       };
 
   Future<void> _confirmSignOut() async {

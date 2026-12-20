@@ -34,7 +34,13 @@ enum PlatformCapability {
   /// Recording that an operator has SEEN one of a market's alerts (GCC-20 level 2,
   /// L2-3). Apart from `alerts`, which is the READ: being shown every alert is not
   /// being trusted to put your name against one. It silences nothing.
-  alertAcknowledgement('alert_acknowledgement');
+  alertAcknowledgement('alert_acknowledgement'),
+
+  /// Writing and reading one market's operational log -- the handover note one
+  /// operator leaves the next (GCC-20 level 2, L2-4). Nothing is derived from a
+  /// note, and the key is still its own: a log a stranger can write into is not
+  /// a log.
+  marketNotes('market_notes');
 
   const PlatformCapability(this.wireName);
 

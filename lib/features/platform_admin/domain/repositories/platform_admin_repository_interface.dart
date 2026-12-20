@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -91,6 +92,17 @@ abstract class PlatformAdminRepositoryInterface {
   /// sends NO MARKET: the alert's market is the alert's own, resolved on the
   /// server from the live list for this grant (L2-3).
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note});
+
+  /// ONE market's operational log, newest first. The server refuses `all` with a
+  /// 422, as every drill-down of this API does (L2-4).
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// Writes one note on one market's log. It changes nothing anybody acts on.
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({required String market, required String note});
 
   /// One market's orders as a LIST and not as a count: the drill-down under a
   /// market card. ONE market and never every one -- the server refuses `all`

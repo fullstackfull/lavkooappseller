@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
@@ -48,6 +49,8 @@ void main() {
   /// the app cannot parse at all, which is what the census below turns red.
   const List<String> answers = <String>[
     'alerts',
+    'market_notes_sa',
+    'market_notes_qa',
     'audit_logs',
     'configuration_qa',
     'configuration_sa',
@@ -584,6 +587,32 @@ void main() {
       expect(page.issues, isEmpty);
       expect(page.total, 0);
       expect(page.hasMore, isFalse);
+    });
+  });
+
+  group('GET /market-notes', () {
+    test('is read as one market\'s log, newest first', () {
+      final PlatformMarketNotePage page = PlatformMarketNotePage.fromJson(
+        contractRows('market_notes_sa'),
+        contractMeta('market_notes_sa'),
+      );
+
+      expect(page.market, 'SA');
+      expect(page.total, 1);
+      expect(page.notes.single.writtenBy, 4);
+      expect(page.notes.single.writtenAt, isNotNull);
+      expect(page.notes.single.note, 'Courier late this week; chased them on Tuesday and again on Thursday');
+    });
+
+    test('a market with no notes is an empty log and not a failure', () {
+      final PlatformMarketNotePage page = PlatformMarketNotePage.fromJson(
+        contractRows('market_notes_qa'),
+        contractMeta('market_notes_qa'),
+      );
+
+      expect(page.market, 'QA');
+      expect(page.notes, isEmpty);
+      expect(page.total, 0);
     });
   });
 

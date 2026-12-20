@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -24,6 +25,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 class PlatformAdminService implements PlatformAdminServiceInterface {
   /// The most the API gives a page of alerts.
   static const int alertsPerPage = 50;
+
+  /// The most the API gives a page of one market's operational notes.
+  static const int marketNotesPerPage = 50;
 
   /// The most the API gives a page of one market's orders.
   static const int ordersPerPage = 50;
@@ -120,6 +124,14 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note}) =>
       platformAdminRepoInterface.acknowledgeAlert(alertId: alertId, note: note);
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({required String market, required int page}) =>
+      platformAdminRepoInterface.marketNotes(market: market, page: page, perPage: marketNotesPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({required String market, required String note}) =>
+      platformAdminRepoInterface.writeMarketNote(market: market, note: note);
 
   @override
   Future<PlatformAdminResult<PlatformOrderPage>> orders({

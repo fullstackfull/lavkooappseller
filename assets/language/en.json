@@ -2207,5 +2207,11 @@
   "platform_admin_acknowledge_alert": "Mark as seen",
   "platform_admin_acknowledge_alert_again": "Mark as seen again",
   "platform_admin_alert_acknowledged_by": "Seen by",
-  "platform_admin_alert_acknowledged": "Recorded. The alert is still raised."
+  "platform_admin_alert_acknowledged": "Recorded. The alert is still raised.",
+  "platform_admin_market_notes": "Market log",
+  "platform_admin_market_note": "Note for the next operator",
+  "platform_admin_write_market_note": "Add to the log",
+  "platform_admin_no_market_notes": "No notes on this market’s log yet.",
+  "platform_admin_market_notes_explainer": "A handover note for the next operator. It changes nothing: no setting, no figure, no notification, and the market’s shop front cannot see it. The log cannot be edited.",
+  "platform_admin_market_notes_choose_market": "Choose one market to read or write its log."
 }

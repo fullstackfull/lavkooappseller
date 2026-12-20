@@ -2207,5 +2207,11 @@
   "platform_admin_acknowledge_alert": "تحديد كمُطّلع عليه",
   "platform_admin_acknowledge_alert_again": "تحديد كمُطّلع عليه مرة أخرى",
   "platform_admin_alert_acknowledged_by": "اطّلع عليه",
-  "platform_admin_alert_acknowledged": "تم التسجيل. التنبيه ما زال قائمًا."
+  "platform_admin_alert_acknowledged": "تم التسجيل. التنبيه ما زال قائمًا.",
+  "platform_admin_market_notes": "سجل السوق",
+  "platform_admin_market_note": "ملاحظة للمشغّل التالي",
+  "platform_admin_write_market_note": "إضافة إلى السجل",
+  "platform_admin_no_market_notes": "لا توجد ملاحظات في سجل هذا السوق بعد.",
+  "platform_admin_market_notes_explainer": "ملاحظة تسليم للمشغّل التالي. لا تغيّر شيئًا: لا إعداد ولا رقم ولا إشعار، ولا يمكن لواجهة متجر السوق رؤيتها. ولا يمكن تعديل السجل.",
+  "platform_admin_market_notes_choose_market": "اختر سوقًا واحدًا لقراءة سجله أو الكتابة فيه."
 }

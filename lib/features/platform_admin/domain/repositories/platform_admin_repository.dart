@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -232,6 +233,38 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformAlertAcknowledged.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformMarketNotePage>(
+        (String token) => apiClient.get(
+          '/market-notes',
+          bearerToken: token,
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is List ? PlatformMarketNotePage.fromJson(PlatformJson.maps(reply.data), reply.meta) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({
+    required String market,
+    required String note,
+  }) =>
+      _authenticated<PlatformMarketNoteModel>(
+        (String token) => apiClient.post(
+          '/market-notes',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          body: <String, Object?>{'note': note},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformMarketNoteModel.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

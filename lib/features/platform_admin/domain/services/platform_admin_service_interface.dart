@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -65,6 +66,12 @@ abstract class PlatformAdminServiceInterface {
 
   /// Records that this operator has SEEN one alert. It silences nothing (L2-3).
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note});
+
+  /// ONE market's operational log, newest first (L2-4).
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({required String market, required int page});
+
+  /// Writes one note on one market's log. It changes nothing anybody acts on.
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({required String market, required String note});
 
   /// One market's orders, newest first. ONE market by name: this answer is never
   /// of every market, and the app does not ask for one it knows will be refused.
