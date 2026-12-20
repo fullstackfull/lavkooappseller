@@ -85,6 +85,13 @@ abstract class PlatformAdminRepositoryInterface {
     String? severity,
   });
 
+  /// Records that this operator has SEEN one alert, by the id `alerts` gave.
+  ///
+  /// It SILENCES NOTHING -- the alert stays in the list at its severity -- and it
+  /// sends NO MARKET: the alert's market is the alert's own, resolved on the
+  /// server from the live list for this grant (L2-3).
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note});
+
   /// One market's orders as a LIST and not as a count: the drill-down under a
   /// market card. ONE market and never every one -- the server refuses `all`
   /// with a 422, because a list across markets would put the orders of a market

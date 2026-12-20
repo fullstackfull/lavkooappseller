@@ -652,6 +652,23 @@ class PlatformAdminController with ChangeNotifier {
   /// Whether the ask was refused for want of a recent proof of the second factor.
   bool get askNeedsStepUp => _askFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
 
+  /// The alert an acknowledgement is being recorded for, so one row alone shows
+  /// that it is in flight. Null while none is (L2-3).
+  String? _acknowledgingAlertId;
+  PlatformAdminFailure? _acknowledgeFailure;
+
+  String? get acknowledgingAlertId => _acknowledgingAlertId;
+  PlatformAdminFailure? get acknowledgeFailure => _acknowledgeFailure;
+
+  /// Whether the acknowledgement was refused for want of a recent proof of the
+  /// second factor.
+  bool get acknowledgeNeedsStepUp => _acknowledgeFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// Whether this operator may record that they have seen an alert: the capability
+  /// AND the class, both, because a monitor holding the key reaches nothing.
+  bool get canAcknowledgeAlerts =>
+      can(PlatformCapability.alertAcknowledgement) && isAtLeast(PlatformAdminLevel.dailyOperations);
+
   DateTime? _backgroundedAt;
 
   Future<void> restoreSession() async {
@@ -2106,6 +2123,42 @@ class PlatformAdminController with ChangeNotifier {
     return result.failure;
   }
 
+  /// Records that this operator has SEEN one alert, and answers the refusal where
+  /// there was one.
+  ///
+  /// **It silences nothing.** The alert stays in the list at its severity; what
+  /// changes is that it now names whoever said they had seen it. No market is
+  /// sent: the alert's market is the alert's own. On success the list is read
+  /// again rather than a row being edited here, because what the list now holds
+  /// is the server's answer (L2-3).
+  Future<PlatformAdminFailure?> acknowledgeAlert({required String alertId, String? note}) async {
+    if (_stage != PlatformAdminStage.signedIn || _acknowledgingAlertId != null) return null;
+
+    final int session = _sessionEpoch;
+    _acknowledgingAlertId = alertId;
+    _acknowledgeFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformAlertAcknowledged> result =
+        await platformAdminServiceInterface.acknowledgeAlert(alertId: alertId, note: note);
+
+    if (session != _sessionEpoch) return null;
+
+    _acknowledgingAlertId = null;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _acknowledgeFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadAlerts(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
   /// What was held for one market's stock reviews, and any refusal of an ask.
   void _forgetStockReviews() {
     _stockReviews = null;
@@ -2286,6 +2339,8 @@ class PlatformAdminController with ChangeNotifier {
     _loadingAlerts = null;
     _loadingMoreAlerts = false;
     _alertsFailure = null;
+    _acknowledgingAlertId = null;
+    _acknowledgeFailure = null;
     _orders.clear();
     _ordersEnvelope = null;
     _loadingOrders = null;

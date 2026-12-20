@@ -63,6 +63,9 @@ abstract class PlatformAdminServiceInterface {
 
   Future<PlatformAdminResult<PlatformAlertPage>> alerts({required String market, required int page, String? severity});
 
+  /// Records that this operator has SEEN one alert. It silences nothing (L2-3).
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note});
+
   /// One market's orders, newest first. ONE market by name: this answer is never
   /// of every market, and the app does not ask for one it knows will be refused.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({

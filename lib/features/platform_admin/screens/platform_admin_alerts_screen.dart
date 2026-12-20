@@ -74,6 +74,22 @@ class PlatformAdminAlertsScreen extends StatelessWidget {
     );
   }
 
+  /// Records that this operator has seen one alert, and says so once the server has answered.
+  ///
+  /// The message says what did NOT happen as well as what did: the alert is still raised. A refusal
+  /// is shown by the banner above, from the controller's own failure, as every other act of this
+  /// shell shows one.
+  Future<void> _acknowledge(
+      BuildContext context, PlatformAdminController controller, PlatformAlertModel alert) async {
+    final PlatformAdminFailure? failure = await controller.acknowledgeAlert(alertId: alert.id);
+
+    if (!context.mounted || failure != null) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(getTranslated('platform_admin_alert_acknowledged', context)!)),
+    );
+  }
+
   List<Widget> _body(
       BuildContext context, PlatformAdminController controller, PlatformAdminFailure? failure, bool hasList) {
     if (!hasList && failure != null) {
@@ -113,6 +129,12 @@ class PlatformAdminAlertsScreen extends StatelessWidget {
           child: PlatformAlertTile(
             alert: alert,
             onOpen: controller.canOpen(alert) ? () => onOpenMarket(alert.link!.market) : null,
+            // Both the capability and the class, and nothing while another acknowledgement is
+            // in flight: one at a time, so a double tap cannot record two (L2-3).
+            onAcknowledge: controller.canAcknowledgeAlerts && controller.acknowledgingAlertId == null
+                ? () => _acknowledge(context, controller, alert)
+                : null,
+            isAcknowledging: controller.acknowledgingAlertId == alert.id,
           ),
         ),
       if (controller.alertsHaveMore)

@@ -118,6 +118,10 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
       platformAdminRepoInterface.alerts(market: market, page: page, perPage: alertsPerPage, severity: severity);
 
   @override
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note}) =>
+      platformAdminRepoInterface.acknowledgeAlert(alertId: alertId, note: note);
+
+  @override
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
     required String market,
     required int page,

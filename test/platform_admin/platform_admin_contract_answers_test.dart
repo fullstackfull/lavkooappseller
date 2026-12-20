@@ -245,6 +245,26 @@ void main() {
       expect(page.scope, PlatformScope.all);
     });
 
+    test('an acknowledged alert is STILL in the list, and carries who saw it (L2-3)', () {
+      // The server's own answer holds both shapes on purpose: the Saudi alert was
+      // acknowledged and the Kuwaiti one was not. A reader written from one example
+      // gets the other wrong, and `acknowledged` is a member that is sometimes an
+      // object and sometimes null.
+      final PlatformAlertPage page = PlatformAlertPage.fromJson(
+        contractRows('alerts'),
+        contractMeta('alerts'),
+      );
+      final PlatformAlertModel saudi = page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'SA');
+      final PlatformAlertModel kuwait = page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'KW');
+
+      expect(saudi.acknowledged, isNotNull);
+      expect(saudi.acknowledged!.by, 4);
+      expect(saudi.acknowledged!.note, 'Chased the courier, waiting on them');
+      expect(saudi.acknowledged!.at, isNotNull);
+      expect(saudi.severity, 'info', reason: 'acknowledging silences nothing and changes no severity');
+      expect(kuwait.acknowledged, isNull, reason: 'acknowledging one condition acknowledges no other');
+    });
+
     test('GET /audit-logs is read as its lines', () {
       final PlatformAuditPage page = PlatformAuditPage.fromJson(
         contractRows('audit_logs'),

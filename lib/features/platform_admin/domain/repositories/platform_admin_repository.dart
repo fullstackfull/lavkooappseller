@@ -217,6 +217,24 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
       );
 
   @override
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({
+    required String alertId,
+    String? note,
+  }) =>
+      _authenticated<PlatformAlertAcknowledged>(
+        (String token) => apiClient.post(
+          '/alerts/$alertId/acknowledgement',
+          bearerToken: token,
+          // No market: the alert's market is the alert's own. A client that could
+          // name one could name another's (L2-3). The note is left out entirely
+          // when there is none, rather than sent as an empty string.
+          body: <String, Object?>{if (note != null && note.isNotEmpty) 'note': note},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformAlertAcknowledged.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
   Future<PlatformAdminResult<List<PlatformSessionModel>>> sessions() => _authenticated<List<PlatformSessionModel>>(
         (String token) => apiClient.get('/sessions', bearerToken: token),
         (PlatformAdminReply reply) =>

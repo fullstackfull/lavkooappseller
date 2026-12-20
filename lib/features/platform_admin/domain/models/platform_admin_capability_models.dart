@@ -29,7 +29,12 @@ enum PlatformCapability {
   /// Asking a seller to review the stock of one of their products (GCC-20 level 2,
   /// L2-2). A request, never a write of stock, and apart from `products` and
   /// `inventory`, which READ the same rows.
-  stockReviews('stock_reviews');
+  stockReviews('stock_reviews'),
+
+  /// Recording that an operator has SEEN one of a market's alerts (GCC-20 level 2,
+  /// L2-3). Apart from `alerts`, which is the READ: being shown every alert is not
+  /// being trusted to put your name against one. It silences nothing.
+  alertAcknowledgement('alert_acknowledgement');
 
   const PlatformCapability(this.wireName);
 

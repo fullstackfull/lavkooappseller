@@ -51,6 +51,14 @@ class PlatformAlertModel {
   final String? deepLink;
   final DateTime? generatedAt;
 
+  /// Who last recorded that they had SEEN this condition in this market, or null
+  /// when nobody has (GCC-20 level 2, L2-3).
+  ///
+  /// It SILENCES NOTHING: an acknowledged alert is still in this list, at the
+  /// severity it had. Deciding that an alert does not matter is a higher class
+  /// of decision and this app cannot take it.
+  final PlatformAlertAcknowledgementModel? acknowledged;
+
   const PlatformAlertModel({
     required this.id,
     required this.severity,
@@ -59,6 +67,7 @@ class PlatformAlertModel {
     required this.message,
     this.deepLink,
     this.generatedAt,
+    this.acknowledged,
   });
 
   factory PlatformAlertModel.fromJson(Map<String, dynamic> json) => PlatformAlertModel(
@@ -69,9 +78,54 @@ class PlatformAlertModel {
         message: PlatformJson.string(json['message']) ?? '',
         deepLink: PlatformJson.string(json['deep_link']),
         generatedAt: PlatformJson.moment(json['generated_at']),
+        acknowledged: json['acknowledged'] is Map
+            ? PlatformAlertAcknowledgementModel.fromJson(PlatformJson.map(json['acknowledged']))
+            : null,
       );
 
   PlatformDeepLink? get link => PlatformDeepLink.parse(deepLink);
+}
+
+/// One recorded "I have seen this", as the alert carries it.
+class PlatformAlertAcknowledgementModel {
+  final int id;
+  final int by;
+  final DateTime? at;
+  final String? note;
+
+  const PlatformAlertAcknowledgementModel({required this.id, required this.by, this.at, this.note});
+
+  factory PlatformAlertAcknowledgementModel.fromJson(Map<String, dynamic> json) => PlatformAlertAcknowledgementModel(
+        id: PlatformJson.integer(json['id']) ?? 0,
+        by: PlatformJson.integer(json['by']) ?? 0,
+        at: PlatformJson.moment(json['at']),
+        note: PlatformJson.string(json['note']),
+      );
+}
+
+/// The answer to recording one: the alert it was for, and the record itself.
+class PlatformAlertAcknowledged {
+  final String alertId;
+  final String alertCode;
+  final String market;
+  final String severity;
+  final PlatformAlertAcknowledgementModel acknowledged;
+
+  const PlatformAlertAcknowledged({
+    required this.alertId,
+    required this.alertCode,
+    required this.market,
+    required this.severity,
+    required this.acknowledged,
+  });
+
+  factory PlatformAlertAcknowledged.fromJson(Map<String, dynamic> json) => PlatformAlertAcknowledged(
+        alertId: PlatformJson.string(json['alert_id']) ?? '',
+        alertCode: PlatformJson.string(json['alert_code']) ?? '',
+        market: PlatformJson.string(json['market']) ?? '',
+        severity: PlatformJson.string(json['severity']) ?? '',
+        acknowledged: PlatformAlertAcknowledgementModel.fromJson(PlatformJson.map(json['acknowledged'])),
+      );
 }
 
 /// A page of alerts, with how it was asked for and how many there are.
