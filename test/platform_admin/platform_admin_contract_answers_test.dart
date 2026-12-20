@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 import 'support/contract.dart';
@@ -80,6 +81,8 @@ void main() {
     'sellers_qa',
     'sellers_sa',
     'sessions',
+    'stock_reviews_qa',
+    'stock_reviews_sa',
     'support_issues_qa',
     'support_issues_sa',
   ];
@@ -561,6 +564,45 @@ void main() {
       expect(page.issues, isEmpty);
       expect(page.total, 0);
       expect(page.hasMore, isFalse);
+    });
+  });
+
+  group('GET /stock-reviews', () {
+    test('is read as one market\'s asks, with the note and whether each still stands', () {
+      final PlatformStockReviewPage page = PlatformStockReviewPage.fromJson(
+        contractRows('stock_reviews_sa'),
+        contractMeta('stock_reviews_sa'),
+      );
+
+      expect(page.market, 'SA');
+      expect(page.total, 1);
+      expect(page.reviews.single.productId, 1);
+      expect(page.reviews.single.sellerId, 10);
+      expect(page.reviews.single.market, 'SA');
+      expect(page.reviews.single.note, 'Two customers say this is out of stock');
+      expect(page.reviews.single.open, isTrue);
+      expect(page.reviews.single.closedAt, isNull);
+    });
+
+    test('holds no stock figure at all', () {
+      // The server's own answer is the proof that this action reports a REQUEST and
+      // not a shelf: there is no quantity in the body for a screen to show.
+      final Map<String, dynamic> row = contractRows('stock_reviews_sa').single;
+
+      expect(row.keys, isNot(contains('current_stock')));
+      expect(row.keys, isNot(contains('quantity')));
+      expect(row.keys, isNot(contains('stock')));
+    });
+
+    test('is read as an empty page for a market that holds none', () {
+      final PlatformStockReviewPage page = PlatformStockReviewPage.fromJson(
+        contractRows('stock_reviews_qa'),
+        contractMeta('stock_reviews_qa'),
+      );
+
+      expect(page.market, 'QA');
+      expect(page.reviews, isEmpty);
+      expect(page.total, 0);
     });
   });
 }

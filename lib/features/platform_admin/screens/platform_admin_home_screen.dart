@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
@@ -46,6 +47,14 @@ enum _Tab {
   supportIssues(
     Icons.support_agent_outlined,
     PlatformCapability.supportAssignment,
+    PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The second act of the class (GCC-20 level 2, L2-2): asking a seller to review
+  /// the stock of one of their products. It writes no stock.
+  stockReviews(
+    Icons.fact_check_outlined,
+    PlatformCapability.stockReviews,
     PlatformAdminLevel.dailyOperations,
   );
 
@@ -78,6 +87,7 @@ enum _Tab {
         _Tab.sessions => getTranslated('sessions', context)!,
         _Tab.auditLog => getTranslated('platform_admin_audit_log', context)!,
         _Tab.supportIssues => getTranslated('platform_admin_support_issues', context)!,
+        _Tab.stockReviews => getTranslated('platform_admin_stock_reviews', context)!,
       };
 }
 
@@ -203,6 +213,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadAuditLog();
       case _Tab.supportIssues:
         _controller.loadSupportIssues();
+      case _Tab.stockReviews:
+        _controller.loadStockReviews();
     }
   }
 
@@ -242,6 +254,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.sessions => const PlatformAdminSessionsScreen(),
         _Tab.auditLog => const PlatformAdminAuditScreen(),
         _Tab.supportIssues => const PlatformAdminSupportIssuesScreen(),
+        _Tab.stockReviews => const PlatformAdminStockReviewsScreen(),
       };
 
   Future<void> _confirmSignOut() async {

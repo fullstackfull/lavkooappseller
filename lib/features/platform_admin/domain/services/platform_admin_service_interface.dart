@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 abstract class PlatformAdminServiceInterface {
@@ -133,6 +134,13 @@ abstract class PlatformAdminServiceInterface {
     required int issueId,
     required int assigneeId,
   });
+
+  /// ONE market's stock reviews, a page at a time (GCC-20 level 2, L2-2).
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({required String market, required int page});
+
+  /// Asks the seller of one product to review its stock. The market is the
+  /// product's own and is not sent.
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({required int productId, String? note});
 
   /// ONE market's orders of a window of [windowDays] ending today, as the file
   /// the server streams. Both ends of the window are worked out here, from one

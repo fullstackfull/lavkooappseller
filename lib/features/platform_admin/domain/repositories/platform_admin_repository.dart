@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
@@ -266,6 +267,37 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         // The answer is `removed`, so the id is this call's own and not the
         // server's: there is nothing else for a success to be.
         (PlatformAdminReply reply) => PlatformJson.flag(PlatformJson.map(reply.data)['removed']) ? id : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({
+    required String market,
+    required int page,
+    required int perPage,
+  }) =>
+      _authenticated<PlatformStockReviewPage>(
+        (String token) => apiClient.get(
+          '/stock-reviews',
+          bearerToken: token,
+          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+        ),
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformStockReviewPage.fromJson(PlatformJson.maps(reply.data), reply.meta)
+            : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({required int productId, String? note}) =>
+      _authenticated<PlatformStockReviewAsked>(
+        (String token) => apiClient.post(
+          '/stock-reviews',
+          bearerToken: token,
+          // The note is left out when there is none, and never sent empty: the
+          // server reads an empty value as a field that was sent, and refuses it.
+          body: <String, Object?>{'product_id': productId, if (note != null && note.isNotEmpty) 'note': note},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformStockReviewAsked.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

@@ -2193,5 +2193,15 @@
     "platform_admin_assign": "إسناد",
     "platform_admin_reassign": "إعادة الإسناد",
     "platform_admin_level_not_allowed": "هذا الحساب لا يملك صلاحية هذا الإجراء",
-    "platform_admin_level_not_allowed_hint": "هذا الحساب للمراقبة فقط. تنفيذ الإجراءات يحتاج صلاحية فئة العمليات اليومية، ويمنحها مشغّل المنصة."
+    "platform_admin_level_not_allowed_hint": "هذا الحساب للمراقبة فقط. تنفيذ الإجراءات يحتاج صلاحية فئة العمليات اليومية، ويمنحها مشغّل المنصة.",
+    "platform_admin_stock_reviews": "مراجعات المخزون",
+    "platform_admin_no_stock_reviews": "لا توجد مراجعات مخزون في هذه السوق.",
+    "platform_admin_stock_reviews_choose_market": "اختر سوقًا واحدة لعرض مراجعات المخزون الخاصة بها.",
+    "platform_admin_ask_for_a_stock_review": "اطلب من البائع مراجعة المخزون",
+    "platform_admin_ask": "إرسال الطلب",
+    "platform_admin_product_number": "رقم المنتج",
+    "platform_admin_stock_review_note": "ملاحظة للبائع (اختيارية)",
+    "platform_admin_stock_review_writes_no_stock": "هذا الطلب يطلب من البائع المراجعة، ولا يغيّر المخزون.",
+    "platform_admin_stock_review_open": "بانتظار البائع",
+    "platform_admin_stock_review_closed": "مغلق"
 }

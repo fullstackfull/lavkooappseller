@@ -24,7 +24,12 @@ enum PlatformCapability {
   /// L2-1). The first part of this API that is not a read, and the first whose
   /// name on the wire is not the name of its enum value -- which is why every
   /// value now carries its own.
-  supportAssignment('support_assignment');
+  supportAssignment('support_assignment'),
+
+  /// Asking a seller to review the stock of one of their products (GCC-20 level 2,
+  /// L2-2). A request, never a write of stock, and apart from `products` and
+  /// `inventory`, which READ the same rows.
+  stockReviews('stock_reviews');
 
   const PlatformCapability(this.wireName);
 

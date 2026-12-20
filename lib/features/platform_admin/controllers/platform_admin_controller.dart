@@ -19,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 
@@ -620,6 +621,36 @@ class PlatformAdminController with ChangeNotifier {
   /// factor -- the one refusal the screen it happened on can clear, with a code
   /// and then the same request again.
   bool get assignmentNeedsStepUp => _assignmentFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// The stock reviews of ONE market, and the asking of a new one (GCC-20 level 2,
+  /// L2-2). The market is the shell's own, and `all` asks for nothing.
+  List<PlatformStockReviewModel>? _stockReviews;
+  String? _stockReviewsMarket;
+  int _stockReviewsPage = 0;
+  int _stockReviewsTotal = 0;
+  bool _stockReviewsHaveMore = false;
+  bool _loadingStockReviews = false;
+  bool _loadingMoreStockReviews = false;
+  PlatformAdminFailure? _stockReviewsFailure;
+
+  /// The product an ask is being made about, so one row alone shows that it is in
+  /// flight. Null while none is.
+  int? _askingAboutProductId;
+  PlatformAdminFailure? _askFailure;
+
+  List<PlatformStockReviewModel>? get stockReviews => _stockReviews;
+  int get stockReviewsTotal => _stockReviewsTotal;
+  bool get stockReviewsHaveMore => _stockReviewsHaveMore;
+  bool get isLoadingStockReviews => _loadingStockReviews;
+  bool get isLoadingMoreStockReviews => _loadingMoreStockReviews;
+  PlatformAdminFailure? get stockReviewsFailure => _stockReviewsFailure;
+  int? get askingAboutProductId => _askingAboutProductId;
+  PlatformAdminFailure? get askFailure => _askFailure;
+
+  bool get stockReviewsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// Whether the ask was refused for want of a recent proof of the second factor.
+  bool get askNeedsStepUp => _askFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
 
   DateTime? _backgroundedAt;
 
@@ -1969,6 +2000,126 @@ class PlatformAdminController with ChangeNotifier {
     return result.failure;
   }
 
+  Future<void> loadStockReviews({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (stockReviewsNeedOneMarket) {
+      _forgetStockReviews();
+      await _readTheMarketDirectory();
+      notifyListeners();
+      return;
+    }
+
+    final String market = _market;
+    if (_loadingStockReviews || (!force && _stockReviews != null && _stockReviewsMarket == market)) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingStockReviews = true;
+    _stockReviewsFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformStockReviewPage> result =
+        await platformAdminServiceInterface.stockReviews(market: market, page: 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingStockReviews = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformStockReviewPage? page = result.value;
+    if (page != null) {
+      _stockReviews = page.reviews;
+      _stockReviewsMarket = market;
+      _stockReviewsPage = page.page;
+      _stockReviewsTotal = page.total;
+      _stockReviewsHaveMore = page.hasMore;
+    }
+    _stockReviewsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  Future<void> loadMoreStockReviews() async {
+    final List<PlatformStockReviewModel>? reviews = _stockReviews;
+    final String? market = _stockReviewsMarket;
+    if (reviews == null || market == null || !_stockReviewsHaveMore || _loadingMoreStockReviews) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMoreStockReviews = true;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformStockReviewPage> result =
+        await platformAdminServiceInterface.stockReviews(market: market, page: _stockReviewsPage + 1);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMoreStockReviews = false;
+    if (_endedBy(result.failure)) return;
+
+    final PlatformStockReviewPage? page = result.value;
+    if (page != null && identical(_stockReviews, reviews)) {
+      _stockReviews = <PlatformStockReviewModel>[...reviews, ...page.reviews];
+      _stockReviewsPage = page.page;
+      _stockReviewsTotal = page.total;
+      _stockReviewsHaveMore = page.hasMore;
+    }
+    _stockReviewsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Asks the seller of one product to review its stock, and answers the refusal
+  /// where there was one.
+  ///
+  /// **It writes no stock**, here or on the server. The market is not sent: it is
+  /// the product's own. On success the page is read again rather than a row being
+  /// made up, because what the list now holds is the server's answer.
+  Future<PlatformAdminFailure?> askForAStockReview({required int productId, String? note}) async {
+    if (_stage != PlatformAdminStage.signedIn || _askingAboutProductId != null) return null;
+
+    final int session = _sessionEpoch;
+    _askingAboutProductId = productId;
+    _askFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformStockReviewAsked> result =
+        await platformAdminServiceInterface.askStockReview(productId: productId, note: note);
+
+    if (session != _sessionEpoch) return null;
+
+    _askingAboutProductId = null;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _askFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadStockReviews(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
+  /// What was held for one market's stock reviews, and any refusal of an ask.
+  void _forgetStockReviews() {
+    _stockReviews = null;
+    _stockReviewsMarket = null;
+    _stockReviewsPage = 0;
+    _stockReviewsTotal = 0;
+    _stockReviewsHaveMore = false;
+    _loadingStockReviews = false;
+    _loadingMoreStockReviews = false;
+    _stockReviewsFailure = null;
+    _askingAboutProductId = null;
+    _askFailure = null;
+  }
+
   /// What was held for one market's support issues, and any refusal of an
   /// assignment, which is the state of nothing once the market has changed.
   void _forgetSupportIssues() {
@@ -2202,6 +2353,7 @@ class PlatformAdminController with ChangeNotifier {
     _loadingMoreAudit = false;
     _auditFailure = null;
     _forgetSupportIssues();
+    _forgetStockReviews();
   }
 
   /// Every answer, and who it was for, and what the viewer had chosen.

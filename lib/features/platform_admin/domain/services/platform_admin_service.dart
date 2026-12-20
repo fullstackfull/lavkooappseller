@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -45,6 +46,9 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   /// How many support issues one page holds, which is the server's ceiling for that
   /// list (GCC-20 level 2, L2-1).
   static const int supportIssuesPerPage = 50;
+
+  /// How many stock reviews one page holds, which is the server's ceiling for that list (GCC-20 level 2, L2-2).
+  static const int stockReviewsPerPage = 50;
 
   final PlatformAdminRepositoryInterface platformAdminRepoInterface;
   final DateTime Function() _now;
@@ -195,6 +199,14 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
     required int assigneeId,
   }) =>
       platformAdminRepoInterface.assignSupportIssue(issueId: issueId, assigneeId: assigneeId);
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({required String market, required int page}) =>
+      platformAdminRepoInterface.stockReviews(market: market, page: page, perPage: stockReviewsPerPage);
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({required int productId, String? note}) =>
+      platformAdminRepoInterface.askStockReview(productId: productId, note: note);
 
   @override
   Future<PlatformAdminResult<PlatformExportFile>> exportOrders({

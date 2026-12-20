@@ -2193,5 +2193,15 @@
     "platform_admin_assign": "Assign",
     "platform_admin_reassign": "Reassign",
     "platform_admin_level_not_allowed": "This account may not make that change",
-    "platform_admin_level_not_allowed_hint": "It is an account that monitors the platform. Making changes needs a grant of the daily operations class, which the platform operator gives."
+    "platform_admin_level_not_allowed_hint": "It is an account that monitors the platform. Making changes needs a grant of the daily operations class, which the platform operator gives.",
+    "platform_admin_stock_reviews": "Stock reviews",
+    "platform_admin_no_stock_reviews": "No stock reviews in this market.",
+    "platform_admin_stock_reviews_choose_market": "Choose one market to see its stock reviews.",
+    "platform_admin_ask_for_a_stock_review": "Ask the seller to review stock",
+    "platform_admin_ask": "Ask",
+    "platform_admin_product_number": "Product number",
+    "platform_admin_stock_review_note": "Note for the seller (optional)",
+    "platform_admin_stock_review_writes_no_stock": "This asks the seller to check. It does not change the stock.",
+    "platform_admin_stock_review_open": "Waiting for the seller",
+    "platform_admin_stock_review_closed": "Closed"
 }

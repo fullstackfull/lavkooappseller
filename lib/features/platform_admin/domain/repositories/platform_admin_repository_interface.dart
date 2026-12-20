@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
 /// Everything the app asks of the platform admin API, and the one place its
@@ -206,6 +207,24 @@ abstract class PlatformAdminRepositoryInterface {
   Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
     required int issueId,
     required int assigneeId,
+  });
+
+  /// ONE market's stock reviews, open asks first (GCC-20 level 2, L2-2).
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({
+    required String market,
+    required int page,
+    required int perPage,
+  });
+
+  /// Asks the seller of one product to review its stock (GCC-20 level 2, L2-2).
+  ///
+  /// **It writes no stock.** The MARKET IS NOT SENT: it is the product's own, and
+  /// the server checks it against the grant. A second ask about a product whose
+  /// first ask is still open is refused with `stock_review_already_open`, which no
+  /// retry changes.
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({
+    required int productId,
+    String? note,
   });
 
   /// ONE market's orders of one window, as the file the server streams. The
