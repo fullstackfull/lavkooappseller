@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -103,6 +104,16 @@ abstract class PlatformAdminRepositoryInterface {
 
   /// Writes one note on one market's log. It changes nothing anybody acts on.
   Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({required String market, required String note});
+
+  /// ONE market's operational settings, with the scope the server declares (L2-5).
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> marketSettings({required String market});
+
+  /// Changes one operational setting of one market. A null [value] CLEARS it.
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> writeMarketSetting({
+    required String market,
+    required String setting,
+    required String? value,
+  });
 
   /// One market's orders as a LIST and not as a count: the drill-down under a
   /// market card. ONE market and never every one -- the server refuses `all`

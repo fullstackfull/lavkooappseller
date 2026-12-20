@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 
@@ -51,6 +52,8 @@ void main() {
     'alerts',
     'market_notes_sa',
     'market_notes_qa',
+    'market_settings_sa',
+    'market_settings_qa',
     'audit_logs',
     'configuration_qa',
     'configuration_sa',
@@ -587,6 +590,70 @@ void main() {
       expect(page.issues, isEmpty);
       expect(page.total, 0);
       expect(page.hasMore, isFalse);
+    });
+  });
+
+  group('GET /market-settings', () {
+    test('is read as the three settings, with the server\'s own sentence and limit for each', () {
+      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+        contractRows('market_settings_sa'),
+        contractMeta('market_settings_sa'),
+      );
+
+      expect(page.market, 'SA');
+      expect(page.settingsInScope, <String>['support_telephone', 'delivery_window', 'order_note_template']);
+      expect(page.settings.map((PlatformMarketSettingModel one) => one.setting).toList(), page.settingsInScope);
+
+      for (final PlatformMarketSettingModel setting in page.settings) {
+        expect(setting.means, isNotEmpty, reason: 'the app shows the server\'s sentence, so it must have one');
+        expect(setting.limit, greaterThan(0));
+      }
+    });
+
+    test('a setting that was set and two that never were are told apart (L2-5)', () {
+      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+        contractRows('market_settings_sa'),
+        contractMeta('market_settings_sa'),
+      );
+      final PlatformMarketSettingModel telephone =
+          page.settings.firstWhere((PlatformMarketSettingModel one) => one.setting == 'support_telephone');
+      final PlatformMarketSettingModel window =
+          page.settings.firstWhere((PlatformMarketSettingModel one) => one.setting == 'delivery_window');
+
+      expect(telephone.set, isTrue);
+      expect(telephone.value, '+966 11 800 1000');
+      expect(telephone.changedBy, 4);
+      expect(telephone.cleared, isFalse);
+
+      expect(window.set, isFalse, reason: 'nobody has set it, which is not the same as having cleared it');
+      expect(window.value, isNull);
+      expect(window.changedAt, isNull);
+      expect(window.cleared, isFalse);
+    });
+
+    test('the scope the screen may NOT change comes from the server, with a reason each', () {
+      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+        contractRows('market_settings_sa'),
+        contractMeta('market_settings_sa'),
+      );
+
+      expect(page.notInScope.keys, contains('currency'));
+      expect(page.notInScope.keys, contains('active'));
+      expect(page.notInScope.keys, contains('tax'));
+      for (final String why in page.notInScope.values) {
+        expect(why, isNotEmpty, reason: 'a thing out of scope must say why, or the screen cannot explain itself');
+      }
+    });
+
+    test('a market nobody has configured still answers all three, never set', () {
+      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+        contractRows('market_settings_qa'),
+        contractMeta('market_settings_qa'),
+      );
+
+      expect(page.market, 'QA');
+      expect(page.settings, hasLength(3));
+      expect(page.settings.every((PlatformMarketSettingModel one) => !one.set), isTrue);
     });
   });
 

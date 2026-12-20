@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -701,6 +702,30 @@ class PlatformAdminController with ChangeNotifier {
   /// class, both, because a monitor holding the key reaches nothing.
   bool get canWriteMarketNotes =>
       can(PlatformCapability.marketNotes) && isAtLeast(PlatformAdminLevel.dailyOperations);
+
+  /// ONE market's operational settings, and the changing of one (GCC-20 level 2,
+  /// L2-5). The market is the shell's own, and `all` asks for nothing.
+  PlatformMarketSettingsPage? _marketSettings;
+  String? _marketSettingsMarket;
+  bool _loadingMarketSettings = false;
+  String? _changingSetting;
+  PlatformAdminFailure? _marketSettingsFailure;
+  PlatformAdminFailure? _changeSettingFailure;
+
+  PlatformMarketSettingsPage? get marketSettings => _marketSettings;
+  bool get isLoadingMarketSettings => _loadingMarketSettings;
+  String? get changingSetting => _changingSetting;
+  PlatformAdminFailure? get marketSettingsFailure => _marketSettingsFailure;
+  PlatformAdminFailure? get changeSettingFailure => _changeSettingFailure;
+
+  bool get marketSettingsNeedOneMarket => _market == PlatformMarketCode.all;
+
+  /// Whether the change was refused for want of a recent proof of the second factor.
+  bool get changeSettingNeedsStepUp => _changeSettingFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// Whether this operator may change one: the capability AND the class, both.
+  bool get canChangeMarketSettings =>
+      can(PlatformCapability.marketSettings) && isAtLeast(PlatformAdminLevel.dailyOperations);
 
   DateTime? _backgroundedAt;
 
@@ -2301,6 +2326,88 @@ class PlatformAdminController with ChangeNotifier {
     return result.failure;
   }
 
+  /// ONE market's operational settings, with the scope the server declares.
+  Future<void> loadMarketSettings({bool force = false}) async {
+    if (_stage != PlatformAdminStage.signedIn) return;
+
+    if (marketSettingsNeedOneMarket) {
+      _forgetMarketSettings();
+      await _readTheMarketDirectory();
+      notifyListeners();
+      return;
+    }
+
+    final String market = _market;
+    if (_loadingMarketSettings || (!force && _marketSettings != null && _marketSettingsMarket == market)) return;
+
+    final int session = _sessionEpoch;
+    final int marketEpoch = _marketEpoch;
+    _loadingMarketSettings = true;
+    _marketSettingsFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformMarketSettingsPage> result =
+        await platformAdminServiceInterface.marketSettings(market: market);
+
+    if (session != _sessionEpoch || marketEpoch != _marketEpoch) return;
+
+    _loadingMarketSettings = false;
+    if (_endedBy(result.failure)) return;
+
+    if (result.value != null) {
+      _marketSettings = result.value;
+      _marketSettingsMarket = market;
+    }
+    _marketSettingsFailure = result.failure;
+    notifyListeners();
+
+    await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+  }
+
+  /// Changes one operational setting of this market. A null [value] CLEARS it.
+  ///
+  /// **It moves no money, opens or closes no market, publishes no legal text and
+  /// alters no tax** -- the server's scope is three keys and it refuses every
+  /// other, so a client cannot widen this by naming one (L2-5). On success the
+  /// settings are read again rather than a value being patched in here.
+  Future<PlatformAdminFailure?> changeMarketSetting({required String setting, required String? value}) async {
+    if (_stage != PlatformAdminStage.signedIn || _changingSetting != null || marketSettingsNeedOneMarket) return null;
+
+    final int session = _sessionEpoch;
+    final String market = _market;
+    _changingSetting = setting;
+    _changeSettingFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformMarketSettingChanged> result =
+        await platformAdminServiceInterface.writeMarketSetting(market: market, setting: setting, value: value);
+
+    if (session != _sessionEpoch) return null;
+
+    _changingSetting = null;
+    if (_endedBy(result.failure)) return result.failure;
+
+    _changeSettingFailure = result.failure;
+    notifyListeners();
+
+    if (result.failure == null) {
+      await loadMarketSettings(force: true);
+    } else {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[result.failure]);
+    }
+
+    return result.failure;
+  }
+
+  /// What was held for one market's operational settings, and any refusal of a change.
+  void _forgetMarketSettings() {
+    _marketSettings = null;
+    _marketSettingsMarket = null;
+    _marketSettingsFailure = null;
+    _changeSettingFailure = null;
+    _changingSetting = null;
+  }
+
   /// What was held for one market's operational log, and any refusal of a note.
   void _forgetMarketNotes() {
     _marketNotes = null;
@@ -2563,6 +2670,7 @@ class PlatformAdminController with ChangeNotifier {
     _forgetSupportIssues();
     _forgetStockReviews();
     _forgetMarketNotes();
+    _forgetMarketSettings();
   }
 
   /// Every answer, and who it was for, and what the viewer had chosen.

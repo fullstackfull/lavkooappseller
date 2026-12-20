@@ -388,6 +388,23 @@ void main() {
       expect(call, isNot(contains('market:')));
     });
 
+    test('a market setting change sends a market AND sends `value` even when it is null', () {
+      // The market, because a setting is OF a market and there is no row to take one from. And `value`
+      // unconditionally, because null is how a setting is CLEARED -- a decision, not an omission, and a
+      // body that left the key out would be asking the server to guess which (L2-5).
+      final String repository =
+          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
+      final int start = repository.indexOf('writeMarketSetting');
+      expect(start, greaterThan(-1));
+
+      final String call = repository.substring(start, repository.indexOf('      );', start));
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'setting': setting"));
+      expect(call, contains("'value': value"));
+      expect(call, isNot(contains('if (value')), reason: 'null must be SENT, not left out');
+    });
+
     test('name the capability by the word the server uses, not by the enum\'s own', () {
       final String capabilities =
           File('lib/features/platform_admin/domain/models/platform_admin_capability_models.dart').readAsStringSync();

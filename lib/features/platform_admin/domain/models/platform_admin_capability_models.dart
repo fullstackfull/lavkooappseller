@@ -40,7 +40,13 @@ enum PlatformCapability {
   /// operator leaves the next (GCC-20 level 2, L2-4). Nothing is derived from a
   /// note, and the key is still its own: a log a stranger can write into is not
   /// a log.
-  marketNotes('market_notes');
+  marketNotes('market_notes'),
+
+  /// Changing one of a market's OPERATIONAL settings -- the three the server names
+  /// and no other (GCC-20 level 2, L2-5). Apart from `configuration`, which READS
+  /// a market's setup: being shown how a market is configured is not being trusted
+  /// to change part of it.
+  marketSettings('market_settings');
 
   const PlatformCapability(this.wireName);
 

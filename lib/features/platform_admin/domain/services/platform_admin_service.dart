@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -132,6 +133,18 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
   @override
   Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({required String market, required String note}) =>
       platformAdminRepoInterface.writeMarketNote(market: market, note: note);
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> marketSettings({required String market}) =>
+      platformAdminRepoInterface.marketSettings(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> writeMarketSetting({
+    required String market,
+    required String setting,
+    required String? value,
+  }) =>
+      platformAdminRepoInterface.writeMarketSetting(market: market, setting: setting, value: value);
 
   @override
   Future<PlatformAdminResult<PlatformOrderPage>> orders({

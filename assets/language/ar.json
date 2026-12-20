@@ -2213,5 +2213,13 @@
   "platform_admin_write_market_note": "إضافة إلى السجل",
   "platform_admin_no_market_notes": "لا توجد ملاحظات في سجل هذا السوق بعد.",
   "platform_admin_market_notes_explainer": "ملاحظة تسليم للمشغّل التالي. لا تغيّر شيئًا: لا إعداد ولا رقم ولا إشعار، ولا يمكن لواجهة متجر السوق رؤيتها. ولا يمكن تعديل السجل.",
-  "platform_admin_market_notes_choose_market": "اختر سوقًا واحدًا لقراءة سجله أو الكتابة فيه."
+  "platform_admin_market_notes_choose_market": "اختر سوقًا واحدًا لقراءة سجله أو الكتابة فيه.",
+  "platform_admin_market_settings": "إعدادات السوق",
+  "platform_admin_market_settings_choose_market": "اختر سوقًا واحدًا لقراءة إعداداته التشغيلية أو تغييرها.",
+  "platform_admin_market_settings_not_in_scope": "لا تستطيع هذه الشاشة تغيير ما يلي، والسبب:",
+  "platform_admin_setting_never_set": "لم يضبطه أحد.",
+  "platform_admin_setting_cleared": "أُفرغ بواسطة",
+  "platform_admin_setting_changed": "ضُبط بواسطة",
+  "platform_admin_clear_setting": "إفراغ",
+  "platform_admin_save_setting": "حفظ"
 }

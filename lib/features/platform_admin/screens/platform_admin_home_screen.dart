@@ -19,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_notes_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_settings_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
@@ -66,6 +67,15 @@ enum _Tab {
     Icons.sticky_note_2_outlined,
     PlatformCapability.marketNotes,
     PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The fifth act of the class (GCC-20 level 2, L2-5): one of three NAMED
+  /// operational settings of one market. The scope is the server's, and the screen
+  /// shows what it deliberately cannot change as well as what it can.
+  marketSettings(
+    Icons.tune_outlined,
+    PlatformCapability.marketSettings,
+    PlatformAdminLevel.dailyOperations,
   );
 
   const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
@@ -99,6 +109,7 @@ enum _Tab {
         _Tab.supportIssues => getTranslated('platform_admin_support_issues', context)!,
         _Tab.stockReviews => getTranslated('platform_admin_stock_reviews', context)!,
         _Tab.marketNotes => getTranslated('platform_admin_market_notes', context)!,
+        _Tab.marketSettings => getTranslated('platform_admin_market_settings', context)!,
       };
 }
 
@@ -228,6 +239,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadStockReviews();
       case _Tab.marketNotes:
         _controller.loadMarketNotes();
+      case _Tab.marketSettings:
+        _controller.loadMarketSettings();
     }
   }
 
@@ -269,6 +282,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.supportIssues => const PlatformAdminSupportIssuesScreen(),
         _Tab.stockReviews => const PlatformAdminStockReviewsScreen(),
         _Tab.marketNotes => const PlatformAdminMarketNotesScreen(),
+        _Tab.marketSettings => const PlatformAdminMarketSettingsScreen(),
       };
 
   Future<void> _confirmSignOut() async {

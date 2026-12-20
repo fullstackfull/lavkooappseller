@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -265,6 +266,34 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformMarketNoteModel.fromJson(PlatformJson.map(reply.data)) : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> marketSettings({required String market}) =>
+      _authenticated<PlatformMarketSettingsPage>(
+        (String token) => apiClient.get('/market-settings', bearerToken: token, query: <String, String>{'market': market}),
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformMarketSettingsPage.fromJson(PlatformJson.maps(reply.data), reply.meta)
+            : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> writeMarketSetting({
+    required String market,
+    required String setting,
+    required String? value,
+  }) =>
+      _authenticated<PlatformMarketSettingChanged>(
+        (String token) => apiClient.post(
+          '/market-settings',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          // `value` is sent even when it is null: null is how a setting is CLEARED,
+          // which is a decision and not an omission (L2-5).
+          body: <String, Object?>{'setting': setting, 'value': value},
+        ),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformMarketSettingChanged.fromJson(PlatformJson.map(reply.data)) : null,
       );
 
   @override

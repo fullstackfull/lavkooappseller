@@ -2213,5 +2213,13 @@
   "platform_admin_write_market_note": "Add to the log",
   "platform_admin_no_market_notes": "No notes on this market’s log yet.",
   "platform_admin_market_notes_explainer": "A handover note for the next operator. It changes nothing: no setting, no figure, no notification, and the market’s shop front cannot see it. The log cannot be edited.",
-  "platform_admin_market_notes_choose_market": "Choose one market to read or write its log."
+  "platform_admin_market_notes_choose_market": "Choose one market to read or write its log.",
+  "platform_admin_market_settings": "Market settings",
+  "platform_admin_market_settings_choose_market": "Choose one market to read or change its operational settings.",
+  "platform_admin_market_settings_not_in_scope": "This screen cannot change these, and why:",
+  "platform_admin_setting_never_set": "Nobody has set this.",
+  "platform_admin_setting_cleared": "Cleared by",
+  "platform_admin_setting_changed": "Set by",
+  "platform_admin_clear_setting": "Clear",
+  "platform_admin_save_setting": "Save"
 }
