@@ -83,19 +83,30 @@ class _FailedSaleTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? reason = order.lastError == OfflineSalesController.refusedWithoutReason ? getTranslated('something_went_wrong', context) : order.lastError;
 
+    // A sale that has waited past `OutboxPolicy.overdueAfter` is the shop's to account for, so the seller is not offered a
+    // button that would refuse them: the row says why instead. Retry is still offered, at the top of the sheet, because a
+    // sale the server would now accept must still be sendable (K-06/K-12, the owner's answer of 2026-12-21).
+    final bool mayRemove = Provider.of<OfflineSalesController>(context, listen: false).mayRemove(order);
+    final String overdue = mayRemove ? '' : '\n${getTranslated('sale_overdue_explained', context)}';
+
     return ListTile(
       contentPadding: EdgeInsets.zero,
       title: Text('${order.customerName} · ${formatAmount(context, order.orderAmount)}', style: robotoMedium),
       subtitle: Text(
-        '${order.createdAt.toLocal().toString().substring(0, 16)}${reason == null || reason.isEmpty ? '' : '\n${getTranslated('reason', context)}: $reason'}',
+        '${order.createdAt.toLocal().toString().substring(0, 16)}${reason == null || reason.isEmpty ? '' : '\n${getTranslated('reason', context)}: $reason'}$overdue',
         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
       ),
-      isThreeLine: reason != null && reason.isNotEmpty,
-      trailing: IconButton(
-        icon: const Icon(Icons.delete_outline_rounded),
-        tooltip: getTranslated('remove_sale', context),
-        onPressed: () => _confirmRemoval(context),
-      ),
+      isThreeLine: (reason != null && reason.isNotEmpty) || !mayRemove,
+      trailing: mayRemove
+          ? IconButton(
+              icon: const Icon(Icons.delete_outline_rounded),
+              tooltip: getTranslated('remove_sale', context),
+              onPressed: () => _confirmRemoval(context),
+            )
+          : Tooltip(
+              message: getTranslated('sale_overdue', context) ?? '',
+              child: Icon(Icons.schedule_rounded, color: Theme.of(context).hintColor),
+            ),
     );
   }
 

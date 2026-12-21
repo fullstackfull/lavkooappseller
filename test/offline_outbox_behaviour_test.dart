@@ -25,10 +25,20 @@ ApiResponse _refused(String? message) => _answer(200, <String, dynamic>{'product
 /// What the repository returns for an HTTP error status or a connection that failed: the error, and no response.
 ApiResponse _failed(String reason) => ApiResponse.withError(reason);
 
+/// The moment every world of this file is read at: two hours after the sale it holds was rung up.
+///
+/// It is said rather than taken from the device because the outbox now has a rule in TIME as well as one in attempts: a sale
+/// that has waited past `OutboxPolicy.overdueAfter` may no longer be taken off the device by the seller (K-06/K-12, the
+/// owner's answer of 2026-12-21). Every sale below is dated 18 November 2026, so against the real clock all of them are
+/// overdue and the removals these cases are about would be refused -- which would be this file measuring the NEW rule by
+/// accident instead of the behaviour it was written for. That rule has its own file, `offline_outbox_overdue_test.dart`.
+final DateTime _theMoment = _saleTakenAt;
+final DateTime _saleTakenAt = DateTime(2026, 11, 18, 10);
+
 PendingPosOrder _sale(String id, {int attempts = 0, String? lastError, String? key, String customer = 'Layla'}) => PendingPosOrder(
       id: id,
       body: <String, dynamic>{'user_id': 0, 'cart': <String>[id]},
-      createdAt: DateTime(2026, 11, 18, 10),
+      createdAt: _saleTakenAt,
       orderAmount: 25,
       customerName: customer,
       attempts: attempts,
@@ -78,7 +88,9 @@ Future<_Outbox> _outbox(List<PendingPosOrder> queue, {bool session = true}) asyn
   SharedPreferences.setMockInitialValues(<String, Object>{_storageKey: queue.map((PendingPosOrder order) => order.encode()).toList()});
   final SharedPreferences prefs = await SharedPreferences.getInstance();
   final _FakeCartService service = _FakeCartService();
-  final OfflineSalesController controller = OfflineSalesController(cartServiceInterface: service, sharedPreferences: prefs, hasSession: () => session)..loadFromStorage();
+  final OfflineSalesController controller =
+      OfflineSalesController(cartServiceInterface: service, sharedPreferences: prefs, hasSession: () => session, now: () => _theMoment)
+        ..loadFromStorage();
 
   return _Outbox(controller, prefs, service);
 }

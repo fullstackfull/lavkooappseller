@@ -41,6 +41,9 @@ class OfflineSalesController extends ChangeNotifier {
   /// How many sessions have ended since the app started. The app reads it from the profile; a test says it.
   final int Function()? _sessionsEndedOverride;
 
+  /// The clock the outbox reads when it asks how long a sale has waited. The app reads the device's; a test says it.
+  final DateTime Function() _now;
+
   /// The market the seller works in, which a sale keeps when it is queued.
   final SellerMarketChoice _marketChoice;
 
@@ -50,10 +53,12 @@ class OfflineSalesController extends ChangeNotifier {
     bool Function()? hasSession,
     String? Function()? signedInSellerId,
     int Function()? sessionsEnded,
+    DateTime Function()? now,
     bool storefrontsEnabled = StorefrontConfig.enabled,
   })  : _hasSessionOverride = hasSession,
         _signedInSellerIdOverride = signedInSellerId,
         _sessionsEndedOverride = sessionsEnded,
+        _now = now ?? DateTime.now,
         _marketChoice = SellerMarketChoice(sharedPreferences, enabled: storefrontsEnabled);
 
   static const String _storageKey = 'offline_pos_orders';
@@ -145,7 +150,7 @@ class OfflineSalesController extends ChangeNotifier {
     final PendingPosOrder order = PendingPosOrder(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       body: orderBody,
-      createdAt: DateTime.now(),
+      createdAt: _now(),
       orderAmount: orderAmount,
       customerName: customerName,
       idempotencyKey: idempotencyKey ?? PosIdempotencyKey.generate(),
@@ -162,11 +167,28 @@ class OfflineSalesController extends ChangeNotifier {
   }
 
   /// Removes a sale of the session that is signed in; the id of a sale another seller took, or one that no session can name, removes nothing.
-  Future<void> remove(String id) async {
-    _pending = _pending.where((PendingPosOrder order) => order.id != id || !_isOwnSale(order)).toList();
+  ///
+  /// An OVERDUE sale is not removed either, and that is the owner's answer to who may remove a failed sale rather than a second
+  /// owner check: past `OutboxPolicy.overdueAfter` the sale is the shop's to account for and the store manager's to write off, and
+  /// this app has no manager to ask. It can still be retried, so nothing the server would accept is stranded by this. The caller is
+  /// told whether the sale went, because a dialog that says yes and then does nothing is the silence this whole outbox exists to end.
+  Future<bool> remove(String id) async {
+    final PendingPosOrder? asked = _ownSales.where((PendingPosOrder order) => order.id == id).firstOrNull;
+    if (asked == null || !OutboxPolicy.mayBeRemovedBySeller(asked, now: _now())) {
+      return false;
+    }
+
+    _pending = _pending.where((PendingPosOrder order) => order.id != id).toList();
     await _persist();
     notifyListeners();
+    return true;
   }
+
+  /// The sales of this session that have waited past `OutboxPolicy.overdueAfter`, whether or not they have used their replays.
+  List<PendingPosOrder> get overdueSales => OutboxPolicy.overdueAmong(_ownSales, now: _now());
+
+  /// Whether this sale may be taken off the device by the seller who is signed in.
+  bool mayRemove(PendingPosOrder order) => OutboxPolicy.mayBeRemovedBySeller(order, now: _now());
 
   /// Whether there is a session to replay these sales under.
   ///
@@ -348,8 +370,11 @@ class OfflineSalesController extends ChangeNotifier {
   }
 
   /// Empties the queue of the session that is signed in; the sales of another seller, and those that no session can name, stay.
+  ///
+  /// An OVERDUE sale of this seller stays too, for the reason `remove` keeps one: clearing the queue is removing every sale at once,
+  /// and a rule that a sale cannot be discarded one at a time but can be discarded in a batch is not a rule.
   Future<void> clear() async {
-    _pending = _pending.where((PendingPosOrder order) => !_isOwnSale(order)).toList();
+    _pending = _pending.where((PendingPosOrder order) => !_isOwnSale(order) || !mayRemove(order)).toList();
     await _persist();
     notifyListeners();
   }
