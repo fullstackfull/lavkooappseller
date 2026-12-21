@@ -25,10 +25,16 @@ void main() {
   const String theSeller = 'seller-a';
 
   /// A sale as the queue holds it: its id, its key and its cart are one word, so a test can say which sale it means.
-  PendingPosOrder sale(String key, {required DateTime takenAt, int attempts = 0, String? seller = theSeller}) =>
+  PendingPosOrder sale(String key,
+          {required DateTime takenAt,
+          int attempts = 0,
+          String? seller = theSeller}) =>
       PendingPosOrder(
         id: key,
-        body: <String, dynamic>{'user_id': 0, 'cart': <String>[key]},
+        body: <String, dynamic>{
+          'user_id': 0,
+          'cart': <String>[key]
+        },
         createdAt: takenAt,
         orderAmount: 25,
         customerName: 'Layla',
@@ -38,11 +44,15 @@ void main() {
       );
 
   group('how long a sale may wait (k:467)', () {
-    test('the rule is a duration and not a count of replays, and the two are read from different things', () {
+    test(
+        'the rule is a duration and not a count of replays, and the two are read from different things',
+        () {
       final DateTime now = DateTime(2026, 12, 21, 12);
-      final PendingPosOrder freshButExhausted =
-          sale('fresh', takenAt: now.subtract(const Duration(minutes: 1)), attempts: OutboxPolicy.maxAttempts);
-      final PendingPosOrder oldButBarelyTried = sale('old', takenAt: now.subtract(const Duration(days: 7)), attempts: 1);
+      final PendingPosOrder freshButExhausted = sale('fresh',
+          takenAt: now.subtract(const Duration(minutes: 1)),
+          attempts: OutboxPolicy.maxAttempts);
+      final PendingPosOrder oldButBarelyTried = sale('old',
+          takenAt: now.subtract(const Duration(days: 7)), attempts: 1);
 
       // A minute of bad signal can use all ten attempts, and that sale is not old; a server unreachable for a week leaves a
       // sale with one attempt, and that is the sale the shop needs to see. Asking one question with the other's answer is
@@ -54,42 +64,67 @@ void main() {
       expect(OutboxPolicy.isOverdue(oldButBarelyTried, now: now), isTrue);
     });
 
-    test('two days, read from when the sale was taken, and the boundary itself is overdue', () {
+    test(
+        'two days, read from when the sale was taken, and the boundary itself is overdue',
+        () {
       final DateTime taken = DateTime(2026, 12, 19, 9);
 
       expect(OutboxPolicy.overdueAfter, const Duration(days: 2),
-          reason: "the owner's own figure, recorded in DECISIONS.md; it is the one lever of this whole rule");
+          reason:
+              "the owner's own figure, recorded in DECISIONS.md; it is the one lever of this whole rule");
 
       final PendingPosOrder order = sale('one', takenAt: taken);
       expect(OutboxPolicy.isOverdue(order, now: taken), isFalse);
-      expect(OutboxPolicy.isOverdue(order, now: taken.add(const Duration(days: 2) - const Duration(seconds: 1))), isFalse);
-      expect(OutboxPolicy.isOverdue(order, now: taken.add(const Duration(days: 2))), isTrue,
+      expect(
+          OutboxPolicy.isOverdue(order,
+              now: taken
+                  .add(const Duration(days: 2) - const Duration(seconds: 1))),
+          isFalse);
+      expect(
+          OutboxPolicy.isOverdue(order,
+              now: taken.add(const Duration(days: 2))),
+          isTrue,
           reason: 'at exactly two days it has waited two days');
-      expect(OutboxPolicy.isOverdue(order, now: taken.add(const Duration(days: 30))), isTrue);
+      expect(
+          OutboxPolicy.isOverdue(order,
+              now: taken.add(const Duration(days: 30))),
+          isTrue);
     });
 
-    test('a long enough duration is the off position: no sale is ever overdue, which is every build before this one', () {
+    test(
+        'a long enough duration is the off position: no sale is ever overdue, which is every build before this one',
+        () {
       // The reversal the decision promises, read as arithmetic rather than asserted: `isOverdue` compares one duration, so a
       // duration nothing can reach leaves the queue exactly as it was. This is what the decision means by one lever.
       final DateTime now = DateTime(2026, 12, 21, 12);
       final PendingPosOrder ancient = sale('ancient', takenAt: DateTime(2020));
 
-      expect(now.difference(ancient.createdAt) >= const Duration(days: 36500), isFalse);
-      expect(now.difference(ancient.createdAt) >= OutboxPolicy.overdueAfter, isTrue);
+      expect(now.difference(ancient.createdAt) >= const Duration(days: 36500),
+          isFalse);
+      expect(now.difference(ancient.createdAt) >= OutboxPolicy.overdueAfter,
+          isTrue);
     });
 
-    test('the overdue sales of a queue are named, whether or not they have used their replays', () {
+    test(
+        'the overdue sales of a queue are named, whether or not they have used their replays',
+        () {
       final DateTime now = DateTime(2026, 12, 21, 12);
       final List<PendingPosOrder> queue = <PendingPosOrder>[
         sale('fresh', takenAt: now.subtract(const Duration(hours: 1))),
-        sale('old-and-failed', takenAt: now.subtract(const Duration(days: 3)), attempts: OutboxPolicy.maxAttempts),
-        sale('old-and-waiting', takenAt: now.subtract(const Duration(days: 5)), attempts: 2),
+        sale('old-and-failed',
+            takenAt: now.subtract(const Duration(days: 3)),
+            attempts: OutboxPolicy.maxAttempts),
+        sale('old-and-waiting',
+            takenAt: now.subtract(const Duration(days: 5)), attempts: 2),
       ];
 
       expect(
-          OutboxPolicy.overdueAmong(queue, now: now).map((PendingPosOrder order) => order.id).toList(),
+          OutboxPolicy.overdueAmong(queue, now: now)
+              .map((PendingPosOrder order) => order.id)
+              .toList(),
           <String>['old-and-failed', 'old-and-waiting'],
-          reason: 'overdue is about the clock; whether it also failed its replays is a different fact');
+          reason:
+              'overdue is about the clock; whether it also failed its replays is a different fact');
     });
   });
 
@@ -101,7 +136,8 @@ void main() {
 
     Future<void> deviceHolding(List<PendingPosOrder> queue) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
-        storageKey: queue.map((PendingPosOrder order) => order.encode()).toList(),
+        storageKey:
+            queue.map((PendingPosOrder order) => order.encode()).toList(),
       });
       preferences = await SharedPreferences.getInstance();
       service = _FakeCartService();
@@ -116,32 +152,45 @@ void main() {
       )..loadFromStorage();
     }
 
-    List<String> onTheDisk() => (preferences.getStringList(storageKey) ?? <String>[])
-        .map(PendingPosOrder.decode)
-        .whereType<PendingPosOrder>()
-        .map((PendingPosOrder order) => order.id)
-        .toList();
+    List<String> onTheDisk() =>
+        (preferences.getStringList(storageKey) ?? <String>[])
+            .map(PendingPosOrder.decode)
+            .whereType<PendingPosOrder>()
+            .map((PendingPosOrder order) => order.id)
+            .toList();
 
     setUp(() => clock = DateTime(2026, 12, 21, 12));
 
-    test('the seller takes their own fresh sale off the device, as they always could', () async {
-      await deviceHolding(<PendingPosOrder>[sale('fresh', takenAt: clock.subtract(const Duration(hours: 5)))]);
+    test(
+        'the seller takes their own fresh sale off the device, as they always could',
+        () async {
+      await deviceHolding(<PendingPosOrder>[
+        sale('fresh', takenAt: clock.subtract(const Duration(hours: 5)))
+      ]);
 
       expect(await controller.remove('fresh'), isTrue);
       expect(controller.pending, isEmpty);
-      expect(onTheDisk(), isEmpty, reason: 'and it is gone from the disk, not only from memory');
+      expect(onTheDisk(), isEmpty,
+          reason: 'and it is gone from the disk, not only from memory');
     });
 
-    test('an overdue sale is refused, and the caller is told so rather than led to believe it went', () async {
-      await deviceHolding(<PendingPosOrder>[sale('overdue', takenAt: clock.subtract(const Duration(days: 3)))]);
+    test(
+        'an overdue sale is refused, and the caller is told so rather than led to believe it went',
+        () async {
+      await deviceHolding(<PendingPosOrder>[
+        sale('overdue', takenAt: clock.subtract(const Duration(days: 3)))
+      ]);
 
       expect(await controller.remove('overdue'), isFalse,
-          reason: 'a dialog that answers yes and then does nothing is the silence this outbox exists to end');
+          reason:
+              'a dialog that answers yes and then does nothing is the silence this outbox exists to end');
       expect(controller.pending.single.id, 'overdue');
       expect(onTheDisk(), <String>['overdue']);
     });
 
-    test('the same sale becomes unremovable as the clock passes two days, and nothing else about it changes', () async {
+    test(
+        'the same sale becomes unremovable as the clock passes two days, and nothing else about it changes',
+        () async {
       final DateTime taken = DateTime(2026, 12, 19, 9);
       await deviceHolding(<PendingPosOrder>[sale('one', takenAt: taken)]);
 
@@ -152,10 +201,12 @@ void main() {
       clock = taken.add(const Duration(days: 2, minutes: 1));
       expect(controller.mayRemove(controller.pending.single), isFalse);
       expect(controller.overdueSales.single.id, 'one');
-      expect(controller.pending.single.id, 'one', reason: 'it is still queued, still listed and still retried');
+      expect(controller.pending.single.id, 'one',
+          reason: 'it is still queued, still listed and still retried');
     });
 
-    test('clearing the queue keeps an overdue sale and takes the fresh ones', () async {
+    test('clearing the queue keeps an overdue sale and takes the fresh ones',
+        () async {
       await deviceHolding(<PendingPosOrder>[
         sale('fresh', takenAt: clock.subtract(const Duration(hours: 2))),
         sale('overdue', takenAt: clock.subtract(const Duration(days: 4))),
@@ -165,24 +216,39 @@ void main() {
       await controller.clear();
 
       // A rule that a sale cannot be discarded one at a time but can be discarded in a batch is not a rule.
-      expect(controller.pending.map((PendingPosOrder order) => order.id).toList(), <String>['overdue']);
+      expect(
+          controller.pending.map((PendingPosOrder order) => order.id).toList(),
+          <String>['overdue']);
       expect(onTheDisk(), <String>['overdue']);
     });
 
-    test('an overdue sale is still SENT when the server will take it, so nothing is stranded', () async {
-      await deviceHolding(<PendingPosOrder>[sale('overdue', takenAt: clock.subtract(const Duration(days: 9)))]);
-
-      expect(await controller.syncPending(), 1);
-      expect(service.sales, <String>['overdue'], reason: 'the refusal is about discarding it, never about sending it');
-      expect(controller.pending, isEmpty, reason: 'and a sale the server recorded leaves the queue as any other does');
-    });
-
-    test("another seller's overdue sale is not removed either, and for the older reason as well", () async {
+    test(
+        'an overdue sale is still SENT when the server will take it, so nothing is stranded',
+        () async {
       await deviceHolding(<PendingPosOrder>[
-        sale('theirs', takenAt: clock.subtract(const Duration(days: 4)), seller: 'seller-b'),
+        sale('overdue', takenAt: clock.subtract(const Duration(days: 9)))
       ]);
 
-      expect(controller.pending, isEmpty, reason: "it is not this session's sale, so this session does not list it");
+      expect(await controller.syncPending(), 1);
+      expect(service.sales, <String>['overdue'],
+          reason: 'the refusal is about discarding it, never about sending it');
+      expect(controller.pending, isEmpty,
+          reason:
+              'and a sale the server recorded leaves the queue as any other does');
+    });
+
+    test(
+        "another seller's overdue sale is not removed either, and for the older reason as well",
+        () async {
+      await deviceHolding(<PendingPosOrder>[
+        sale('theirs',
+            takenAt: clock.subtract(const Duration(days: 4)),
+            seller: 'seller-b'),
+      ]);
+
+      expect(controller.pending, isEmpty,
+          reason:
+              "it is not this session's sale, so this session does not list it");
       expect(await controller.remove('theirs'), isFalse);
       expect(onTheDisk(), <String>['theirs']);
     });
@@ -194,7 +260,8 @@ class _FakeCartService implements CartServiceInterface {
   final List<String> sales = <String>[];
 
   @override
-  Future<dynamic> placeOrderRaw(Map<String, dynamic> orderBody, {String? idempotencyKey, String? storefront}) async {
+  Future<dynamic> placeOrderRaw(Map<String, dynamic> orderBody,
+      {String? idempotencyKey, String? storefront}) async {
     sales.add((orderBody['cart'] as List<dynamic>).single as String);
 
     return ApiResponse.withSuccess(Response<dynamic>(
