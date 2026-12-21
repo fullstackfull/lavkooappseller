@@ -49,12 +49,13 @@ void main() {
   /// The answers in the directory, each against the model that is the app's
   /// entry point for that endpoint. A read with no entry here is an endpoint
   /// the app cannot parse at all, which is what the census below turns red.
+  ///
+  /// IN SORTED ORDER, because `contractNames()` sorts the directory and the
+  /// assertion below compares the two lists in order: four names of level 2 were
+  /// added at the top of this list rather than in their places, and the census
+  /// then failed on the ORDER while every file it names was there.
   const List<String> answers = <String>[
     'alerts',
-    'market_notes_sa',
-    'market_notes_qa',
-    'market_settings_sa',
-    'market_settings_qa',
     'audit_logs',
     'configuration_qa',
     'configuration_sa',
@@ -73,6 +74,10 @@ void main() {
     'inventory_sa',
     'logistics_qa',
     'logistics_sa',
+    'market_notes_qa',
+    'market_notes_sa',
+    'market_settings_qa',
+    'market_settings_sa',
     'markets',
     'me',
     'orders_qa',
@@ -85,10 +90,10 @@ void main() {
     'reports_sa',
     'returns_qa',
     'returns_sa',
-    'sellers_qa',
-    'sellers_sa',
     'seller_task_approvals_qa',
     'seller_task_approvals_sa',
+    'sellers_qa',
+    'sellers_sa',
     'sessions',
     'stock_reviews_qa',
     'stock_reviews_sa',

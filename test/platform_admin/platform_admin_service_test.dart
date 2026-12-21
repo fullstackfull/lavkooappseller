@@ -5,6 +5,11 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -238,6 +243,111 @@ void main() {
       expect(repository.configurationCalls, <String>['QA', 'SA']);
     });
 
+    // The six acts of daily operations (GCC-20 level 2). Each list gets the page
+    // size the server ceilings at, and each write is handed over as it was given:
+    // these ran in no test until the branch was repaired, which is how six slices
+    // were pushed onto a red branch and called done.
+
+    test('asks for the largest page of support issues the API gives, and never for a window', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.supportIssues(market: 'KW', page: 1);
+      await service.supportIssues(market: 'SA', page: 3);
+
+      // No `from`: an issue is open or it is not, and the window the overview is
+      // showing says nothing about which issues are waiting (L2-1).
+      expect(repository.supportCalls, <String>['KW p1 x50', 'SA p3 x50']);
+    });
+
+    test('hands an assignment over with the issue and the employee, and NO market', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.assignSupportIssue(issueId: 42, assigneeId: 7);
+
+      // The market is the issue's own, read off the row by the server and checked
+      // against the grant. There is nothing here for the service to add (L2-1).
+      expect(repository.supportCalls, <String>['assign 42 to 7']);
+    });
+
+    test('asks for the largest page of stock reviews the API gives, and never for a window', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.stockReviews(market: 'AE', page: 2);
+
+      expect(repository.stockReviewCalls, <String>['AE p2 x50']);
+    });
+
+    test('asks for a stock review by the product alone, with the note as it was given or absent', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.askStockReview(productId: 11, note: 'the shelf count looks wrong');
+      await service.askStockReview(productId: 12);
+
+      // An absent reason is not an empty one, so the second call carries null and
+      // not '' -- and no market either: it is the product's own (L2-2).
+      expect(repository.stockReviewCalls,
+          <String>['ask 11 note the shelf count looks wrong', 'ask 12 note null']);
+    });
+
+    test('acknowledges an alert by its id, with no market and the note as it was given', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.acknowledgeAlert(alertId: 'payments.stalled:KW');
+      await service.acknowledgeAlert(alertId: 'payments.stalled:SA', note: 'the gateway was down');
+
+      // The id carries the market the server resolves it in; the app names none.
+      expect(repository.alertAcknowledgements, <String>[
+        'payments.stalled:KW note null',
+        'payments.stalled:SA note the gateway was down',
+      ]);
+    });
+
+    test("asks for the largest page of a market's notes, and writes one with its market", () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.marketNotes(market: 'QA', page: 1);
+      await service.writeMarketNote(market: 'QA', note: 'the courier is on holiday until Sunday');
+
+      // The write DOES name a market, because a note is ABOUT one and there is no
+      // row to take it from -- the opposite call from the three above (L2-4).
+      expect(repository.marketNoteCalls, <String>[
+        'QA p1 x50',
+        'write QA "the courier is on holiday until Sunday"',
+      ]);
+    });
+
+    test('asks a market for its settings with the market alone, and clears one by sending null', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.marketSettings(market: 'BH');
+      await service.writeMarketSetting(market: 'BH', setting: 'support_telephone', value: '+973 1700 0000');
+      await service.writeMarketSetting(market: 'BH', setting: 'support_telephone', value: null);
+
+      // Null is how a setting is CLEARED, and it travels as null rather than being
+      // left out: an operator who empties the box has decided something (L2-5).
+      expect(repository.marketSettingCalls, <String>[
+        'BH',
+        'write BH support_telephone = +973 1700 0000',
+        'write BH support_telephone = null',
+      ]);
+    });
+
+    test("asks for the largest page of a market's seller-task decisions, and takes one with its market", () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+
+      await service.sellerTaskApprovals(market: 'OM', page: 1);
+      await service.decideSellerTask(
+          market: 'OM', sellerId: 9, task: 'payouts.request', decision: 'withheld', note: 'awaiting the bank');
+      await service.decideSellerTask(market: 'OM', sellerId: 9, task: 'payouts.request', decision: 'approved');
+
+      // The market, because a decision is OF a market; the note only when given.
+      expect(repository.sellerTaskCalls, <String>[
+        'OM p1 x50',
+        'decide OM #9 payouts.request withheld note awaiting the bank',
+        'decide OM #9 payouts.request approved note null',
+      ]);
+    });
+
     test(
         'hands a sign-in to the repository as it is, and nothing is added to it',
         () async {
@@ -387,6 +497,12 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   final List<String> deviceCalls = <String>[];
   final List<String> exportCalls = <String>[];
   final List<String> stepUpCalls = <String>[];
+  final List<String> supportCalls = <String>[];
+  final List<String> stockReviewCalls = <String>[];
+  final List<String> alertAcknowledgements = <String>[];
+  final List<String> marketNoteCalls = <String>[];
+  final List<String> marketSettingCalls = <String>[];
+  final List<String> sellerTaskCalls = <String>[];
   final List<String> signIns = <String>[];
   final List<String> secondSteps = <String>[];
   int endOtherSessionsCalls = 0;
@@ -591,6 +707,118 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required String to,
   }) async {
     exportCalls.add('exportOrders $market $from $to');
+    return _nothing;
+  }
+
+  // The six level-2 functions. Each list records the page size it was asked for,
+  // because that size is what the service adds to the call and the server's own
+  // ceiling is the only correct value for it; each write records every argument
+  // it was handed, because what a write must NOT carry -- a market the server
+  // takes from the row itself -- is as much the point as what it must.
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    supportCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  }) async {
+    supportCalls.add('assign $issueId to $assigneeId');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    stockReviewCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({
+    required int productId,
+    String? note,
+  }) async {
+    stockReviewCalls.add('ask $productId note $note');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({
+    required String alertId,
+    String? note,
+  }) async {
+    alertAcknowledgements.add('$alertId note $note');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    marketNoteCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({
+    required String market,
+    required String note,
+  }) async {
+    marketNoteCalls.add('write $market "$note"');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> marketSettings({
+    required String market,
+  }) async {
+    marketSettingCalls.add(market);
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> writeMarketSetting({
+    required String market,
+    required String setting,
+    required String? value,
+  }) async {
+    marketSettingCalls.add('write $market $setting = $value');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+    required int perPage,
+  }) async {
+    sellerTaskCalls.add('$market p$page x$perPage');
+    return _nothing;
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
+  }) async {
+    sellerTaskCalls.add('decide $market #$sellerId $task $decision note $note');
     return _nothing;
   }
 }

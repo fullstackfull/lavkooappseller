@@ -16,11 +16,44 @@ void main() {
   final Map<String, dynamic> arabic =
       jsonDecode(File('assets/language/ar.json').readAsStringSync()) as Map<String, dynamic>;
 
-  final RegExp usage = RegExp(r'''getTranslated\(\s*['"]([A-Za-z0-9_ ]+?)['"]''');
+  /// Every key a file hands to `getTranslated`, including the arms of a conditional.
+  ///
+  /// It used to be one anchored regex -- `getTranslated(` and then a quoted key -- which reads the ordinary call and
+  /// cannot read `getTranslated(open ? 'a' : 'b', context)`. Seven keys of GCC-20 level 2 are written that way, and
+  /// the rule below that every defined key is used called all seven dead while all seven were on a screen: an open
+  /// stock review, a closed one, the two words of an alert acknowledgement, the two verdicts of a seller task, and
+  /// `reassign`. The same shape cost the backend its own census (docs/gcc, "the conditional-arm spellings").
+  ///
+  /// So the argument list is read to its closing bracket and every key-shaped string in it is taken. A string in
+  /// there that is NOT a key would be asked for in both language files by the first rule below, which fails loudly;
+  /// the old regex's own character class is kept, so nothing with punctuation in it is mistaken for a key.
+  Set<String> keysHandedToGetTranslated(String source) {
+    const String call = 'getTranslated(';
+    final RegExp keyShaped = RegExp(r'''['"]([A-Za-z0-9_ ]+?)['"]''');
+    final Set<String> keys = <String>{};
+
+    for (int at = source.indexOf(call); at >= 0; at = source.indexOf(call, at + call.length)) {
+      int depth = 1;
+      int end = at + call.length;
+      while (end < source.length && depth > 0) {
+        if (source[end] == '(') {
+          depth++;
+        } else if (source[end] == ')') {
+          depth--;
+        }
+        end++;
+      }
+      keys.addAll(keyShaped
+          .allMatches(source.substring(at + call.length, end))
+          .map((RegExpMatch match) => match.group(1)!));
+    }
+
+    return keys;
+  }
+
   final Set<String> used = <String>{
     for (final File file in Directory('lib/features/platform_admin').listSync(recursive: true).whereType<File>())
-      if (file.path.endsWith('.dart'))
-        ...usage.allMatches(file.readAsStringSync()).map((RegExpMatch match) => match.group(1)!),
+      if (file.path.endsWith('.dart')) ...keysHandedToGetTranslated(file.readAsStringSync()),
   };
   final Set<String> own = used.where((String key) => key.startsWith('platform_admin_')).toSet();
   final RegExp arabicLetters = RegExp(r'[؀-ۿ]');

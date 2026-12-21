@@ -5,6 +5,11 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -161,6 +166,52 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
 
   Future<PlatformAdminResult<PlatformAuditPage>> Function(int page) onAuditLogs =
       (int page) async => PlatformAdminResult<PlatformAuditPage>.success(auditOf(page));
+
+  // The six level-2 functions. There is no fixture for any of them, so each hook
+  // REFUSES by default -- unreachable, the one failure no answer of the API can be
+  // mistaken for -- rather than answering a model built here by hand. A double
+  // that invents an answer the server has never sent is a test of the double. A
+  // test that wants one of these scripts its hook and says what the server sent.
+  //
+  // Nothing in this test tree scripts them yet: the six level-2 SCREENS have no
+  // widget test of their own, which is recorded against task #444 and is not
+  // closed by this file compiling again.
+
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> Function(String alertId, String? note)
+      onAcknowledgeAlert = (String alertId, String? note) async => unreachable<PlatformAlertAcknowledged>();
+
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> Function(String market, int page) onSupportIssues =
+      (String market, int page) async => unreachable<PlatformSupportIssuePage>();
+
+  Future<PlatformAdminResult<PlatformSupportAssignment>> Function(int issueId, int assigneeId)
+      onAssignSupportIssue = (int issueId, int assigneeId) async => unreachable<PlatformSupportAssignment>();
+
+  Future<PlatformAdminResult<PlatformStockReviewPage>> Function(String market, int page) onStockReviews =
+      (String market, int page) async => unreachable<PlatformStockReviewPage>();
+
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> Function(int productId, String? note) onAskStockReview =
+      (int productId, String? note) async => unreachable<PlatformStockReviewAsked>();
+
+  Future<PlatformAdminResult<PlatformMarketNotePage>> Function(String market, int page) onMarketNotes =
+      (String market, int page) async => unreachable<PlatformMarketNotePage>();
+
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> Function(String market, String note) onWriteMarketNote =
+      (String market, String note) async => unreachable<PlatformMarketNoteModel>();
+
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> Function(String market) onMarketSettings =
+      (String market) async => unreachable<PlatformMarketSettingsPage>();
+
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> Function(String market, String setting, String? value)
+      onWriteMarketSetting =
+      (String market, String setting, String? value) async => unreachable<PlatformMarketSettingChanged>();
+
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> Function(String market, int page)
+      onSellerTaskApprovals = (String market, int page) async => unreachable<PlatformSellerTaskApprovalPage>();
+
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> Function(
+          String market, int sellerId, String task, String decision, String? note) onDecideSellerTask =
+      (String market, int sellerId, String task, String decision, String? note) async =>
+          unreachable<PlatformSellerTaskDecided>();
 
   int count(String prefix) => calls.where((String call) => call.startsWith(prefix)).length;
 
@@ -530,6 +581,116 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   }) {
     calls.add('exportOrders $market d$windowDays');
     return onExportOrders(market, windowDays);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({
+    required String alertId,
+    String? note,
+  }) {
+    // No market in the recorded call, because none is sent: the alert's market is
+    // the alert's own and the server resolves it (L2-3).
+    calls.add('acknowledgeAlert $alertId');
+    return onAcknowledgeAlert(alertId, note);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportIssuePage>> supportIssues({
+    required String market,
+    required int page,
+  }) {
+    calls.add('supportIssues $market p$page');
+    return onSupportIssues(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSupportAssignment>> assignSupportIssue({
+    required int issueId,
+    required int assigneeId,
+  }) {
+    // No market again: it is the issue's own (L2-1).
+    calls.add('assignSupportIssue $issueId to $assigneeId');
+    return onAssignSupportIssue(issueId, assigneeId);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewPage>> stockReviews({
+    required String market,
+    required int page,
+  }) {
+    calls.add('stockReviews $market p$page');
+    return onStockReviews(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformStockReviewAsked>> askStockReview({
+    required int productId,
+    String? note,
+  }) {
+    // No market: it is the product's own (L2-2). The note is recorded as present
+    // or absent and never quoted, as the trail itself records it.
+    calls.add('askStockReview $productId note ${note == null ? 'none' : 'given'}');
+    return onAskStockReview(productId, note);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNotePage>> marketNotes({
+    required String market,
+    required int page,
+  }) {
+    calls.add('marketNotes $market p$page');
+    return onMarketNotes(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketNoteModel>> writeMarketNote({
+    required String market,
+    required String note,
+  }) {
+    // The note's LENGTH and never its text, for the reason the push token and the
+    // step-up code are recorded by their lengths: the server's own audit line
+    // records the length too.
+    calls.add('writeMarketNote $market ${note.length}');
+    return onWriteMarketNote(market, note);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingsPage>> marketSettings({required String market}) {
+    calls.add('marketSettings $market');
+    return onMarketSettings(market);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformMarketSettingChanged>> writeMarketSetting({
+    required String market,
+    required String setting,
+    required String? value,
+  }) {
+    // Which setting, and whether a value was given or the box was CLEARED. The
+    // value itself is not recorded: a support telephone number is somebody's.
+    calls.add('writeMarketSetting $market $setting ${value == null ? 'cleared' : 'set'}');
+    return onWriteMarketSetting(market, setting, value);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskApprovalPage>> sellerTaskApprovals({
+    required String market,
+    required int page,
+  }) {
+    calls.add('sellerTaskApprovals $market p$page');
+    return onSellerTaskApprovals(market, page);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformSellerTaskDecided>> decideSellerTask({
+    required String market,
+    required int sellerId,
+    required String task,
+    required String decision,
+    String? note,
+  }) {
+    calls.add('decideSellerTask $market #$sellerId $task $decision');
+    return onDecideSellerTask(market, sellerId, task, decision, note);
   }
 }
 

@@ -238,7 +238,10 @@ class _StockReviewTile extends StatelessWidget {
               style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
           ),
-          PlatformAdminTag(text: PlatformAdminTexts.marketName(context, review.market)),
+          PlatformAdminTag(
+            label: PlatformAdminTexts.marketName(context, review.market),
+            color: Theme.of(context).hintColor,
+          ),
         ]),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         Text(
@@ -257,11 +260,16 @@ class _StockReviewTile extends StatelessWidget {
           Text(note, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
+        // An ask that still stands is what this screen is for, so it carries the
+        // app's own colour; one that has been answered is context and goes quiet.
+        // Neither is green or red: a closed review is not an approval, and an open
+        // one is not a fault.
         PlatformAdminTag(
-          text: getTranslated(
+          label: getTranslated(
             review.open ? 'platform_admin_stock_review_open' : 'platform_admin_stock_review_closed',
             context,
           )!,
+          color: review.open ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
         ),
       ]),
     );

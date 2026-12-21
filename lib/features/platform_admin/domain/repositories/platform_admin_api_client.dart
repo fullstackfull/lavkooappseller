@@ -80,12 +80,21 @@ class PlatformAdminApiClient {
   }) =>
       _send('GET', path, bearerToken: bearerToken, query: query);
 
+  /// A write takes a query as well as a body, because the market a write is OF
+  /// is a query parameter on this API and not a field of the thing written. The
+  /// server's market selector reads `$request->query('market')` -- the query
+  /// string and nothing else -- so a market sent in the body is not read at all,
+  /// and the three write routes that need one (`/market-notes`,
+  /// `/market-settings`, `/seller-task-approvals`) then see no market, which they
+  /// refuse with `422 one_market_only`. Dropping the query to satisfy the
+  /// analyzer would have turned every level-2 write into that refusal.
   Future<PlatformAdminResult<PlatformAdminReply>> post(
     String path, {
     String? bearerToken,
+    Map<String, String>? query,
     Map<String, Object?>? body,
   }) =>
-      _send('POST', path, bearerToken: bearerToken, body: body);
+      _send('POST', path, bearerToken: bearerToken, query: query, body: body);
 
   Future<PlatformAdminResult<PlatformAdminReply>> delete(String path, {String? bearerToken}) =>
       _send('DELETE', path, bearerToken: bearerToken);

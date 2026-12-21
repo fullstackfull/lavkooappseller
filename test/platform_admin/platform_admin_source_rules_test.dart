@@ -105,10 +105,28 @@ void main() {
       expect(offences(RegExp(r'(?<!mfa_)[cC]hallenge'), except: mayKnowTheChallenge), isEmpty);
     });
 
+    /// `.settings` is matched only where it can be a ROUTE's settings, and not
+    /// wherever the word appears.
+    ///
+    /// It used to be a bare `\.settings\b`, which was enough until a feature
+    /// arrived whose subject is settings: L2-5 gives a market a page of
+    /// operational settings, and `required this.settings` on that page's model
+    /// and `page.settings.map(...)` on its screen are a field and a field's use,
+    /// not a route's payload. The rule stayed red on both for six commits.
+    ///
+    /// What it asks for now is the route itself: `settingsOf(`, the settings of
+    /// a `ModalRoute.of(...)`, or the settings of anything whose name holds
+    /// `route`. That is narrower in one way and WIDER in two: `settingsOf(` is
+    /// the modern spelling of this read and the bare `\.settings\b` never
+    /// mentioned it, and an alias such as `adminRoute.settings` is now named
+    /// where before only the dot was. A route's payload reached through a
+    /// variable of some other name still has to spell `arguments` to be read,
+    /// which is the first alternative of this same pattern.
     test('nothing the shell holds is carried by a route: no argument, no named route, no route settings', () {
       expect(
-          offences(RegExp(
-              r'\barguments\b|RouteSettings|\.settings\b|pushNamed|pushReplacementNamed|onGenerateRoute|routeName')),
+          offences(RegExp(r'\barguments\b|RouteSettings|settingsOf\(|ModalRoute\.of\([^)]*\)[!?]*\.settings'
+              r'|\b[A-Za-z_]*[Rr]oute[A-Za-z_]*[!?]*\.settings\b'
+              r'|pushNamed|pushReplacementNamed|onGenerateRoute|routeName')),
           isEmpty);
     });
 
@@ -294,6 +312,15 @@ void main() {
       'registerDevice': '/devices -- registering this phone; the server names its topics from the grant',
       'forgetDevice': '/devices/{id} -- forgetting one of them',
       'auditLogs': "/audit-logs -- the viewer's own actions, already bounded by the grant",
+      // The three acts of daily operations whose market is the ROW'S and not the caller's. Each names the row in its
+      // path and nothing else, and the server resolves that row against the live grant, which IS the market check.
+      // A client that could name a market here could name another market's row (GCC-20 level 2).
+      //
+      // They are not an exception to the rule above; they are the rule read the other way. A market is named where
+      // there is no row to take one from -- a note, a setting, a seller-task decision -- and never where there is.
+      'assignSupportIssue': "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
+      'askStockReview': "/stock-reviews -- the product's own market, read off the row (L2-2)",
+      'acknowledgeAlert': "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
     };
 
     test('the calls that send no market are these, and every other call sends one', () {
@@ -319,6 +346,23 @@ void main() {
   });
 
   group('the acts of daily operations (GCC-20 level 2)', () {
+    /// One call of the repository, read from the lines `code` holds rather than from the file.
+    ///
+    /// The difference is the comments, and it is the whole difference: these rules ask whether a call SENDS a market,
+    /// and three of these calls carry a comment that says, in English, why they send none. `// No market: the alert's
+    /// market is the alert's own` contains `market:`, so the assertion that the call has no `market:` in it matched
+    /// the sentence explaining that it has none. The file's own `code` map already drops comments, for exactly this
+    /// reason, and these six reads were the ones that went round it to `readAsStringSync()`.
+    String theCall(String method) {
+      final String repository = code['lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+          .map(((int, String) line) => line.$2)
+          .join('\n');
+      final int start = repository.indexOf(method);
+      expect(start, greaterThan(-1), reason: '$method is not in the repository at all');
+
+      return repository.substring(start, repository.indexOf('      );', start));
+    }
+
     test('are reached only by a grant that holds the capability AND is of the class', () {
       // A capability is not a level, and the home screen is where the app says so:
       // a tab whose actions belong to a class is offered when `can()` AND
@@ -334,12 +378,7 @@ void main() {
       // the app has nothing to claim and must claim nothing. A `market` in the body
       // of this call would be a second answer to a question the server already has
       // one for, and the one that is wrong is the one nobody tested.
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('assignSupportIssue');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('assignSupportIssue');
 
       expect(call, contains("'assignee_id': assigneeId"));
       expect(call, isNot(contains("'market'")));
@@ -347,12 +386,7 @@ void main() {
     });
 
     test('send no market with a stock review either: it is the product\'s own', () {
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('askStockReview');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('askStockReview');
 
       expect(call, contains("'product_id': productId"));
       expect(call, isNot(contains("'market'")));
@@ -362,12 +396,7 @@ void main() {
     test('a market note DOES send a market, because a note is about one', () {
       // The exception that makes the rule readable: there is no row to take the market from, so the
       // market is named and the server validates it against the grant through MarketSelector (L2-4).
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('writeMarketNote');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('writeMarketNote');
 
       expect(call, contains("'market': market"));
       expect(call, contains("'note': note"));
@@ -376,12 +405,7 @@ void main() {
     test('send no market with an alert acknowledgement either: it is the alert\'s own', () {
       // The server resolves the id in the path against the live list for this grant, which IS the
       // market check. A client that could name a market could name another's (L2-3).
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('acknowledgeAlert');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('acknowledgeAlert');
 
       expect(call, contains("/alerts/\$alertId/acknowledgement"));
       expect(call, isNot(contains("'market'")));
@@ -392,12 +416,7 @@ void main() {
       // The market, because a setting is OF a market and there is no row to take one from. And `value`
       // unconditionally, because null is how a setting is CLEARED -- a decision, not an omission, and a
       // body that left the key out would be asking the server to guess which (L2-5).
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('writeMarketSetting');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('writeMarketSetting');
 
       expect(call, contains("'market': market"));
       expect(call, contains("'setting': setting"));
@@ -410,12 +429,7 @@ void main() {
       // stock review and the alert acknowledgement, whose market is the row's. The note is left OUT when
       // there is none, which is the opposite call from `value` above and for the opposite reason: an
       // absent reason is not a cleared one, and a setting's null IS the clearing (L2-6).
-      final String repository =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_repository.dart').readAsStringSync();
-      final int start = repository.indexOf('decideSellerTask');
-      expect(start, greaterThan(-1));
-
-      final String call = repository.substring(start, repository.indexOf('      );', start));
+      final String call = theCall('decideSellerTask');
 
       expect(call, contains("'market': market"));
       expect(call, contains("'seller_id': sellerId"));

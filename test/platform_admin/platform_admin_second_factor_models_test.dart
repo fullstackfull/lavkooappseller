@@ -107,12 +107,22 @@ void main() {
             'sellers',
             'logistics',
             'configuration',
+            'supportAssignment',
+            'stockReviews',
+            'alertAcknowledgement',
+            'marketNotes',
+            'marketSettings',
+            'sellerTaskApprovals',
           ],
           reason:
-              "the server's own fifteen (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own order");
+              "the server's own twenty-one (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own "
+              'order. The last six are the acts of daily operations, which the server keeps in its own '
+              '`CAPABILITIES_OF_DAILY_OPERATIONS` in this order; they came after the fifteen and this list was not '
+              'widened with them at the time, which is how the seller app went six commits without a green run.');
     });
 
-    /// `health` is deliberately NOT among them, on both sides, and neither is anything added after it.
+    /// `health` is deliberately NOT among them, on both sides, and neither is anything added after it -- the six
+    /// acts of daily operations of GCC-20 level 2 included.
     ///
     /// On the server a capability added after the first grant was made is given only to a grant that names it
     /// (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`), so a grant that names none is refused it -- and a server old
@@ -143,12 +153,22 @@ void main() {
           PlatformCapability.sellers,
           PlatformCapability.logistics,
           PlatformCapability.configuration,
+          PlatformCapability.supportAssignment,
+          PlatformCapability.stockReviews,
+          PlatformCapability.alertAcknowledgement,
+          PlatformCapability.marketNotes,
+          PlatformCapability.marketSettings,
+          PlatformCapability.sellerTaskApprovals,
         },
         reason:
-            'exactly what a grant naming none does not get: the same ten the server keeps in '
-            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them -- the app now names all ten. '
+            'exactly what a grant naming none does not get: the same sixteen the server keeps in '
+            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them, and its six acts of daily operations '
+            'after it -- the app now names all sixteen. '
             'This set GROWS with every capability the app learns, and `every` must not grow with it: a release that '
-            'teaches the app a new part of the API must not hand that part to a grant that named nothing.',
+            'teaches the app a new part of the API must not hand that part to a grant that named nothing. That is '
+            'what the assertion above this one checks, and it is the assertion that still held when the six acts '
+            'landed: the six went into this set and not into `every`, which is the whole property. What had to be '
+            'widened by hand is this list of names, and it was not.',
       );
       expect(older.grantExpiresAt, isNull);
       expect(older.mfa, isNull,

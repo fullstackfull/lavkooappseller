@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -246,13 +247,27 @@ class _SupportIssueTile extends StatelessWidget {
               style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
           ),
-          PlatformAdminTag(text: PlatformAdminTexts.marketName(context, issue.market)),
+          PlatformAdminTag(
+            label: PlatformAdminTexts.marketName(context, issue.market),
+            color: Theme.of(context).hintColor,
+          ),
         ]),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-          if (issue.status != null) PlatformAdminTag(text: issue.status!),
-          if (issue.priority != null) PlatformAdminTag(text: issue.priority!),
-          if (issue.type != null) PlatformAdminTag(text: issue.type!),
+          // Status and type are the server's own words and this app reads neither,
+          // so neither is coloured as though it had been judged. The priority goes
+          // through the alert tile's reader, which colours the three severities it
+          // knows and leaves every other word at the quiet default -- the app must
+          // not invent an urgency out of a word it has never seen.
+          if (issue.status != null)
+            PlatformAdminTag(label: issue.status!, color: Theme.of(context).primaryColor),
+          if (issue.priority != null)
+            PlatformAdminTag(
+              label: issue.priority!,
+              color: PlatformSeverityStyle.color(context, issue.priority!),
+            ),
+          if (issue.type != null)
+            PlatformAdminTag(label: issue.type!, color: Theme.of(context).hintColor),
         ]),
         if (raised != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
