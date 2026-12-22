@@ -66,6 +66,10 @@ abstract class PlatformAdminServiceInterface {
 
   Future<PlatformAdminResult<PlatformAlertPage>> alerts({required String market, required int page, String? severity});
 
+  /// The things behind one alert, as far as this grant may open them: which one it is about, or that there are
+  /// several. The market is the alert's own and is not sent.
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities({required String alertId});
+
   /// Records that this operator has SEEN one alert. It silences nothing (L2-3).
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note});
 
@@ -102,10 +106,15 @@ abstract class PlatformAdminServiceInterface {
 
   /// One market's orders, newest first. ONE market by name: this answer is never
   /// of every market, and the app does not ask for one it knows will be refused.
+  ///
+  /// With a [narrowing] it is the orders an alert counted, and so for each of the
+  /// lists below. The condition of one brings the days it was counted over, so no
+  /// window is asked for beside it.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
     required String market,
     required int page,
     int? windowDays,
+    PlatformListNarrowing? narrowing,
   });
 
   /// One market's refund requests, newest first. ONE market by name, for the
@@ -114,21 +123,34 @@ abstract class PlatformAdminServiceInterface {
     required String market,
     required int page,
     int? windowDays,
+    PlatformListNarrowing? narrowing,
   });
 
   /// One market's live products, shortest stock first. ONE market by name, for
   /// the reason the orders list takes one. No window: there are no days to ask
   /// for.
-  Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page});
+  Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  });
 
   /// What ONE market's stock is promised to: held for orders, or divided between
   /// channels. ONE market by name, and no window, for the reason the products
   /// list takes neither.
-  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page});
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  });
 
   /// ONE market's shops and how many people may work in it. ONE market by name,
   /// and no window, for the reason the products list takes neither.
-  Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page});
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  });
 
   /// Whether ONE market can get a parcel to a customer, and what its products
   /// would ship with. No page: this answer is a state, not a list.

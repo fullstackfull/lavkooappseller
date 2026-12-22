@@ -161,6 +161,21 @@ void main() {
       expect(failureOf('error_device_not_found').kind, isNot(PlatformAdminFailureKind.notAvailable));
     });
 
+    test('an alert that no longer stands is not found, and is not the API missing', () {
+      final PlatformAdminFailure over = PlatformAdminFailure.fromResponse(
+        statusCode: 404,
+        body: <String, dynamic>{
+          'errors': <Map<String, dynamic>>[
+            <String, dynamic>{'code': 'alert_not_found', 'message': 'No such alert.'},
+          ],
+        },
+        now: now,
+      );
+
+      expect(over.kind, PlatformAdminFailureKind.alertNotFound);
+      expect(over.code, 'alert_not_found');
+    });
+
     test('an API that is switched off is the router saying it has no such route', () {
       for (final String name in <String>['error_api_switched_off', 'error_api_switched_off_login']) {
         expect(failureOf(name).kind, PlatformAdminFailureKind.notAvailable, reason: name);

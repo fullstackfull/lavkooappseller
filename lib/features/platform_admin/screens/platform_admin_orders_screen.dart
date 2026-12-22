@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_export_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
@@ -25,6 +26,7 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
       builder: (BuildContext context, PlatformAdminController controller, _) {
         return PlatformAdminMarketDrilldown(
           controller: controller,
+          place: PlatformAlertPlace.orders,
           failure: controller.ordersFailure,
           hasList: controller.hasOrderList,
           needOneMarket: controller.ordersNeedOneMarket,
@@ -36,7 +38,11 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
           generatedAt: controller.ordersGeneratedAt,
           chooseOneMarket: getTranslated('platform_admin_orders_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_orders', context)!,
-          header: PlatformAdminExportPanel(controller: controller),
+          // The file is of every order of the window, so it is not offered over the
+          // orders one alert counted.
+          header: controller.narrowingOf(PlatformAlertPlace.orders) == null
+              ? PlatformAdminExportPanel(controller: controller)
+              : null,
           rows: <Widget>[
             for (final PlatformOrderModel order in controller.orders)
               Padding(

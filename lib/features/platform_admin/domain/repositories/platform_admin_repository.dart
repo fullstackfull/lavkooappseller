@@ -220,6 +220,14 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
       );
 
   @override
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities({required String alertId}) =>
+      _authenticated<PlatformAlertEntities>(
+        (String token) => apiClient.get('/alerts/$alertId', bearerToken: token),
+        (PlatformAdminReply reply) =>
+            reply.data is Map ? PlatformAlertEntities.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
+      );
+
+  @override
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({
     required String alertId,
     String? note,
@@ -478,6 +486,7 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required int perPage,
     String? from,
     int? legalEntity,
+    PlatformListNarrowing? narrowing,
   }) =>
       _authenticated<PlatformOrderPage>(
         (String token) => apiClient.get(
@@ -492,6 +501,7 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
             // server reads an empty value as none asked for, so sending one
             // would work and would say the opposite of what the call means.
             if (legalEntity != null) 'legal_entity': '$legalEntity',
+            ..._narrowed(narrowing),
           },
         ),
         // The envelope of this answer is in `data`, not in `meta`: the market it is
@@ -507,6 +517,7 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+    PlatformListNarrowing? narrowing,
   }) =>
       _authenticated<PlatformReturnPage>(
         (String token) => apiClient.get(
@@ -517,6 +528,7 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
             'page': '$page',
             'per_page': '$perPage',
             if (from != null) 'from': from,
+            ..._narrowed(narrowing),
           },
         ),
         (PlatformAdminReply reply) =>
@@ -528,13 +540,19 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) =>
       _authenticated<PlatformProductPage>(
         (String token) => apiClient.get(
           '/products',
           bearerToken: token,
           // No `from`: this answer has no window to ask for.
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+          query: <String, String>{
+            'market': market,
+            'page': '$page',
+            'per_page': '$perPage',
+            ..._narrowed(narrowing),
+          },
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformProductPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
@@ -545,13 +563,19 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) =>
       _authenticated<PlatformInventoryPage>(
         (String token) => apiClient.get(
           '/inventory',
           bearerToken: token,
           // No `from`, for the reason `/products` sends none.
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+          query: <String, String>{
+            'market': market,
+            'page': '$page',
+            'per_page': '$perPage',
+            ..._narrowed(narrowing),
+          },
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformInventoryPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
@@ -562,13 +586,19 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) =>
       _authenticated<PlatformSellerPage>(
         (String token) => apiClient.get(
           '/sellers',
           bearerToken: token,
           // No `from`, for the reason `/products` sends none.
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
+          query: <String, String>{
+            'market': market,
+            'page': '$page',
+            'per_page': '$perPage',
+            ..._narrowed(narrowing),
+          },
         ),
         (PlatformAdminReply reply) =>
             reply.data is Map ? PlatformSellerPage.fromJson(PlatformJson.map(reply.data), reply.meta) : null,
@@ -620,6 +650,13 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
         ),
         (PlatformAdminFileReply reply) => PlatformExportFile(name: reply.name, text: reply.text),
       );
+
+  /// What a list is asked beside its market and its page, when an alert led to it. Nothing is sent for a member that
+  /// says nothing.
+  Map<String, String> _narrowed(PlatformListNarrowing? narrowing) => <String, String>{
+        if (narrowing?.condition != null) 'condition': narrowing!.condition!,
+        if (narrowing?.id != null) 'id': '${narrowing!.id}',
+      };
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>
       reply.data is Map ? PlatformAdminProfile.fromJson(PlatformJson.map(reply.data)) : null;

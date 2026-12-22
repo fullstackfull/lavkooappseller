@@ -152,7 +152,8 @@ Future<void> main() async {
       final RemoteMessage? remoteMessage =
       await FirebaseMessaging.instance.getInitialMessage();
 
-      if (remoteMessage != null) {
+      // A push of the platform is not the shop's: it is kept for the platform's own opener.
+      if (remoteMessage != null && !MyNotification.keepsForThePlatform(remoteMessage)) {
         body = NotificationBody.fromJson(remoteMessage.data);
       }
     } catch (e) {

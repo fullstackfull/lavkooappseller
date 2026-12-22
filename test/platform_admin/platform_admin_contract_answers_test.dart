@@ -55,11 +55,13 @@ void main() {
   /// added at the top of this list rather than in their places, and the census
   /// then failed on the ORDER while every file it names was there.
   const List<String> answers = <String>[
+    'alert_entities_sa',
     'alerts',
     'audit_logs',
     'configuration_qa',
     'configuration_sa',
     'devices',
+    'error_alert_not_found',
     'error_capability_not_allowed',
     'error_invalid_legal_entity',
     'error_invalid_market',
@@ -82,6 +84,7 @@ void main() {
     'me',
     'orders_qa',
     'orders_sa',
+    'orders_sa_pending_too_long',
     'overview_all',
     'overview_sa',
     'products_qa',
@@ -243,6 +246,21 @@ void main() {
       expect(saudi, isNotNull);
       expect(saudi!.market, 'SA');
     });
+
+    test('counts the webhook events that came to nothing, and says what each count is', () {
+      final PlatformHealthModel health = PlatformHealthModel.fromJson(contractData('health'));
+
+      expect(health.marketOf('SA')!.webhooks, isNotNull);
+      expect(health.marketOf('SA')!.webhooks!.failedEvents, 0);
+      for (final String figure in <String>[
+        'failed_events',
+        'failed_carrier_events',
+        'failed_payment_events',
+        'failed_shop_deliveries',
+      ]) {
+        expect(health.means['integrations.webhooks.$figure'], isNotEmpty, reason: figure);
+      }
+    });
   });
 
   group('the pages', () {
@@ -257,6 +275,48 @@ void main() {
       expect(page.page, 1);
       expect(page.hasMore, isFalse);
       expect(page.scope, PlatformScope.all);
+    });
+
+    test('GET /alerts says how many each alert counted and which list holds them', () {
+      final PlatformAlertPage page = PlatformAlertPage.fromJson(
+        contractRows('alerts'),
+        contractMeta('alerts'),
+      );
+
+      for (final PlatformAlertModel alert in page.alerts) {
+        final PlatformAlertWay way = alert.leadsTo.single;
+
+        expect(alert.count, 1, reason: alert.market);
+        expect(way.kind, 'order', reason: alert.market);
+        expect(way.link!.place, PlatformAlertPlace.orders, reason: alert.market);
+        expect(way.link!.market, alert.market);
+        expect(way.link!.narrowing, (condition: 'pending_too_long', id: null), reason: alert.market);
+        expect(alert.link!.place, PlatformAlertPlace.market, reason: 'an older build opens the market from the same answer');
+      }
+    });
+
+    test('GET /alerts/{id} names the order behind an alert, and its list under the condition holds that one and no other',
+        () {
+      final PlatformAlertPage alerts = PlatformAlertPage.fromJson(
+        contractRows('alerts'),
+        contractMeta('alerts'),
+      );
+      final PlatformAlertEntities behind = PlatformAlertEntities.fromJson(
+        contractData('alert_entities_sa'),
+        contractMeta('alert_entities_sa'),
+      );
+      final PlatformOrderPage list = PlatformOrderPage.fromJson(
+        contractData('orders_sa_pending_too_long'),
+        contractMeta('orders_sa_pending_too_long'),
+      );
+
+      expect(behind.alertId, alerts.alerts.firstWhere((PlatformAlertModel alert) => alert.market == 'SA').id);
+      expect(behind.market, 'SA');
+      expect(<int>[behind.count, behind.total], <int>[1, 1]);
+      expect(behind.withheld, isEmpty);
+      expect(behind.onlyOneOf(PlatformAlertPlace.orders)!.narrowing,
+          (condition: 'pending_too_long', id: behind.entities.single.id));
+      expect(list.orders.map((PlatformOrderModel order) => order.id), <int?>[behind.entities.single.id]);
     });
 
     test('an acknowledged alert is STILL in the list, and carries who saw it (L2-3)', () {
@@ -285,7 +345,7 @@ void main() {
         contractMeta('audit_logs'),
       );
 
-      expect(page.lines, hasLength(5));
+      expect(page.lines, hasLength(6));
       expect(page.page, 1);
       expect(page.hasMore, isFalse);
     });
@@ -480,6 +540,14 @@ void main() {
       expect(report.orders.total, 0);
     });
 
+    test('says nothing of the orders of a marketplace where it could not say what a market took', () {
+      final PlatformReportState report = PlatformReportState.fromJson(contractData('reports_sa'));
+
+      expect(report.payments.rows, isNull);
+      expect(report.payments.reason, isNotNull);
+      expect(report.marketplaceOrdersCounted, isNull);
+    });
+
     test('reads money the server will not total as a reason, not a zero', () {
       // The seeded world records no currency against its sales, so the server
       // sends a reason in place of the figures. A zero here would be a report
@@ -502,6 +570,7 @@ void main() {
         'error_market_not_allowed': PlatformAdminFailureKind.marketNotAllowed,
         'error_capability_not_allowed':
             PlatformAdminFailureKind.capabilityNotAllowed,
+        'error_alert_not_found': PlatformAdminFailureKind.alertNotFound,
         'error_step_up_required': PlatformAdminFailureKind.stepUpRequired,
         'error_order_market_not_recorded':
             PlatformAdminFailureKind.orderMarketNotRecorded,

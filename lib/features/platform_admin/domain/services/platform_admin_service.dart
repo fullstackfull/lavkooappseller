@@ -127,6 +127,10 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
       platformAdminRepoInterface.alerts(market: market, page: page, perPage: alertsPerPage, severity: severity);
 
   @override
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities({required String alertId}) =>
+      platformAdminRepoInterface.alertEntities(alertId: alertId);
+
+  @override
   Future<PlatformAdminResult<PlatformAlertAcknowledged>> acknowledgeAlert({required String alertId, String? note}) =>
       platformAdminRepoInterface.acknowledgeAlert(alertId: alertId, note: note);
 
@@ -182,12 +186,14 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
     required String market,
     required int page,
     int? windowDays,
+    PlatformListNarrowing? narrowing,
   }) =>
       platformAdminRepoInterface.orders(
         market: market,
         page: page,
         perPage: ordersPerPage,
         from: windowDays == null ? null : PlatformWindows.firstDay(days: windowDays, today: _now()),
+        narrowing: narrowing,
       );
 
   @override
@@ -195,25 +201,39 @@ class PlatformAdminService implements PlatformAdminServiceInterface {
     required String market,
     required int page,
     int? windowDays,
+    PlatformListNarrowing? narrowing,
   }) =>
       platformAdminRepoInterface.returns(
         market: market,
         page: page,
         perPage: returnsPerPage,
         from: windowDays == null ? null : PlatformWindows.firstDay(days: windowDays, today: _now()),
+        narrowing: narrowing,
       );
 
   @override
-  Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page}) =>
-      platformAdminRepoInterface.products(market: market, page: page, perPage: productsPerPage);
+  Future<PlatformAdminResult<PlatformProductPage>> products({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  }) =>
+      platformAdminRepoInterface.products(market: market, page: page, perPage: productsPerPage, narrowing: narrowing);
 
   @override
-  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page}) =>
-      platformAdminRepoInterface.inventory(market: market, page: page, perPage: inventoryPerPage);
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  }) =>
+      platformAdminRepoInterface.inventory(market: market, page: page, perPage: inventoryPerPage, narrowing: narrowing);
 
   @override
-  Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page}) =>
-      platformAdminRepoInterface.sellers(market: market, page: page, perPage: sellersPerPage);
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers({
+    required String market,
+    required int page,
+    PlatformListNarrowing? narrowing,
+  }) =>
+      platformAdminRepoInterface.sellers(market: market, page: page, perPage: sellersPerPage, narrowing: narrowing);
 
   @override
   Future<PlatformAdminResult<PlatformLogisticsState>> logistics({required String market}) =>

@@ -282,8 +282,9 @@ abstract final class PlatformAdminTexts {
   static String alertTitle(BuildContext context, String code) => switch (code) {
         'legal_not_ready' => getTranslated('platform_admin_alert_legal_not_ready', context)!,
         'stock_zero' => getTranslated('platform_admin_alert_stock_zero', context)!,
+        'stock_oversold' => getTranslated('platform_admin_alert_stock_oversold', context)!,
         'orders_pending_too_long' => getTranslated('platform_admin_alert_orders_pending_too_long', context)!,
-        // The six operational health signals (L-09). An operator who does not hold
+        // The eight operational health signals (L-09). An operator who does not hold
         // the health capability never receives any of these, so a title for one is
         // never drawn for them.
         'payments_stuck' => getTranslated('platform_admin_alert_payments_stuck', context)!,
@@ -293,7 +294,38 @@ abstract final class PlatformAdminTexts {
         'books_need_a_person' => getTranslated('platform_admin_alert_books_need_a_person', context)!,
         'shop_issues_open' => getTranslated('platform_admin_alert_shop_issues_open', context)!,
         'approvals_pending' => getTranslated('platform_admin_alert_approvals_pending', context)!,
+        'webhooks_failing' => getTranslated('platform_admin_alert_webhooks_failing', context)!,
         _ => code.toTitleCase(),
+      };
+
+  /// What the rows of a list have in common when an alert led to it, in the words that alert is titled with, so that
+  /// the list says what the alert said. A condition the app has not heard of is written out from its own name.
+  static String condition(BuildContext context, String condition) => switch (condition) {
+        'zero_stock' => alertTitle(context, 'stock_zero'),
+        'oversold' => alertTitle(context, 'stock_oversold'),
+        'pending_too_long' => alertTitle(context, 'orders_pending_too_long'),
+        'payment_stuck' => alertTitle(context, 'payments_stuck'),
+        'webhook_failed' => alertTitle(context, 'webhooks_failing'),
+        'open_issue' => alertTitle(context, 'shop_issues_open'),
+        'awaiting_approval' => alertTitle(context, 'approvals_pending'),
+        _ => condition.toTitleCase(),
+      };
+
+  /// What a list was narrowed to, said over its rows: the condition, and the one row when it is of one.
+  static String narrowing(BuildContext context, PlatformListNarrowing narrowing) => <String>[
+        getTranslated('platform_admin_only_what_the_alert_counted', context)!,
+        if (narrowing.condition != null) condition(context, narrowing.condition!),
+        if (narrowing.id != null) '#${narrowing.id}',
+      ].join(' \u00b7 ');
+
+  /// A place an alert leads to, by the name its tab has.
+  static String place(BuildContext context, PlatformAlertPlace place) => switch (place) {
+        PlatformAlertPlace.market => getTranslated('platform_admin_open_market', context)!,
+        PlatformAlertPlace.orders => getTranslated('orders', context)!,
+        PlatformAlertPlace.returns => getTranslated('returns', context)!,
+        PlatformAlertPlace.products => getTranslated('products', context)!,
+        PlatformAlertPlace.inventory => getTranslated('inventory', context)!,
+        PlatformAlertPlace.sellers => getTranslated('seller', context)!,
       };
 
   /// What a line of the audit log says was done. An action the app has not heard of
@@ -309,6 +341,7 @@ abstract final class PlatformAdminTexts {
         'markets.view' => getTranslated('platform_admin_action_markets_view', context)!,
         'overview.view' => getTranslated('platform_admin_action_overview_view', context)!,
         'alerts.view' => getTranslated('platform_admin_action_alerts_view', context)!,
+        'alerts.entities' => getTranslated('platform_admin_action_alerts_entities', context)!,
         'audit_logs.view' => getTranslated('platform_admin_action_audit_logs_view', context)!,
         'grant.created' => getTranslated('platform_admin_action_grant_created', context)!,
         'grant.updated' => getTranslated('platform_admin_action_grant_updated', context)!,
@@ -390,6 +423,7 @@ abstract final class PlatformAdminTexts {
           getTranslated('platform_admin_export_market_not_recorded', context)!,
         PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
           getTranslated('platform_admin_orders_company_not_recorded', context)!,
+        PlatformAdminFailureKind.alertNotFound => getTranslated('platform_admin_alert_over', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
         PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||

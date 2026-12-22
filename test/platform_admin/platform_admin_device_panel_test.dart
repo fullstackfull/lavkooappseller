@@ -71,7 +71,7 @@ void main() {
     PlatformAdminHarness.useScreen(tester, size);
     await tester.pumpWidget(await PlatformAdminHarness.app(
       tester,
-      home: Scaffold(body: PlatformAdminAlertsScreen(onOpenMarket: (_) {})),
+      home: Scaffold(body: PlatformAdminAlertsScreen(onOpen: (_) {})),
       controller: controller,
       locale: locale,
       textScale: textScale,

@@ -367,6 +367,38 @@ void main() {
     });
 
     testWidgets(
+        'says that marketplace orders are in none of it, where the server says they record no market',
+        (WidgetTester tester) async {
+      const String notCounted =
+          'Orders that come from a marketplace record no market on this platform, so they are in none of these figures.';
+      final Map<String, dynamic> took =
+          fixtureData('report_owner_sa_everything_recorded')['payments']
+              as Map<String, dynamic>;
+
+      answerWith(report(payments: <String, dynamic>{
+        ...took,
+        'marketplace_orders_counted': false,
+      }));
+      await pumpReport(tester, market: 'SA');
+      expect(inCard(find.text(notCounted)), findsOneWidget);
+
+      answerWith(report(payments: <String, dynamic>{
+        ...took,
+        'marketplace_orders_counted': true,
+      }));
+      await controller.loadReport(force: true);
+      await tester.pump();
+      expect(inCard(find.text(notCounted)), findsNothing);
+
+      answerWith(report(payments: took));
+      await controller.loadReport(force: true);
+      await tester.pump();
+      expect(inCard(find.text(notCounted)), findsNothing,
+          reason:
+              'an older server does not say, and the screen does not guess');
+    });
+
+    testWidgets(
         'puts the orders that record no method in a row of their own, named as such',
         (WidgetTester tester) async {
       await pumpReport(tester, market: 'QA');

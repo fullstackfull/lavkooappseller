@@ -305,6 +305,11 @@ class PlatformReportState {
   final int? pendingReturns;
   final PlatformSalesSummary sales;
   final PlatformReportRows<PlatformPaymentRow> payments;
+
+  /// Whether an order that comes from a marketplace records its market on this
+  /// installation, and so is in [payments] at all. Null from a server that does
+  /// not say.
+  final bool? marketplaceOrdersCounted;
   final PlatformReportRows<PlatformTaxRow> tax;
 
   /// Whether the installation records tax that was already inside a price at
@@ -325,12 +330,14 @@ class PlatformReportState {
     this.legalEntityReason,
     this.refundRequests,
     this.pendingReturns,
+    this.marketplaceOrdersCounted,
     this.includedTaxRecorded,
   });
 
   factory PlatformReportState.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> company = PlatformJson.map(json['legal_entity']);
     final Map<String, dynamic> returns = PlatformJson.map(json['returns']);
+    final Map<String, dynamic> payments = PlatformJson.map(json['payments']);
     final Map<String, dynamic> tax = PlatformJson.map(json['tax']);
     final String? companyReason = PlatformJson.string(company['reason']);
 
@@ -350,8 +357,11 @@ class PlatformReportState {
       refundRequests: PlatformJson.integer(returns['refund_requests']),
       pendingReturns: PlatformJson.integer(returns['pending']),
       sales: PlatformSalesSummary.fromJson(PlatformJson.map(json['sales'])),
-      payments: PlatformReportRows.read(PlatformJson.map(json['payments']),
-          'by_method', PlatformPaymentRow.fromJson),
+      payments: PlatformReportRows.read(
+          payments, 'by_method', PlatformPaymentRow.fromJson),
+      marketplaceOrdersCounted: payments['marketplace_orders_counted'] is bool
+          ? payments['marketplace_orders_counted'] as bool
+          : null,
       tax: PlatformReportRows.read(tax, 'by_currency', PlatformTaxRow.fromJson),
       includedTaxRecorded: tax['included_recorded'] is bool
           ? tax['included_recorded'] as bool

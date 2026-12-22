@@ -94,6 +94,14 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
       (String market, int page, String? severity) async =>
           PlatformAdminResult<PlatformAlertPage>.success(alertsOf(market, page, severity));
 
+  /// What is behind an alert has no answer of its own here: it is about the alert a test raises, so the hook refuses
+  /// until the test says what the server sent.
+  Future<PlatformAdminResult<PlatformAlertEntities>> Function(String alertId) onAlertEntities =
+      (String alertId) async => unreachable<PlatformAlertEntities>();
+
+  /// What each list was narrowed to, in the order the lists were asked for: null for one that was asked for whole.
+  final List<PlatformListNarrowing?> narrowings = <PlatformListNarrowing?>[];
+
   Future<PlatformAdminResult<PlatformOrderPage>> Function(String market, int page, int? windowDays) onOrders =
       (String market, int page, int? windowDays) async =>
           PlatformAdminResult<PlatformOrderPage>.success(ordersOf(market, page));
@@ -212,6 +220,16 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
           String market, int sellerId, String task, String decision, String? note) onDecideSellerTask =
       (String market, int sellerId, String task, String decision, String? note) async =>
           unreachable<PlatformSellerTaskDecided>();
+
+  /// Records a list with what it was narrowed to written after it, and nothing for one that was asked for whole.
+  void _recordList(String call, PlatformListNarrowing? narrowing) {
+    narrowings.add(narrowing);
+    calls.add(<String>[
+      call,
+      if (narrowing?.condition != null) 'condition=${narrowing!.condition}',
+      if (narrowing?.id != null) 'id=${narrowing!.id}',
+    ].join(' '));
+  }
 
   int count(String prefix) => calls.where((String call) => call.startsWith(prefix)).length;
 
@@ -467,33 +485,43 @@ class FakePlatformAdminService implements PlatformAdminServiceInterface {
   }
 
   @override
-  Future<PlatformAdminResult<PlatformOrderPage>> orders({required String market, required int page, int? windowDays}) {
-    calls.add('orders $market p$page $windowDays');
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities({required String alertId}) {
+    calls.add('alertEntities $alertId');
+    return onAlertEntities(alertId);
+  }
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderPage>> orders(
+      {required String market, required int page, int? windowDays, PlatformListNarrowing? narrowing}) {
+    _recordList('orders $market p$page $windowDays', narrowing);
     return onOrders(market, page, windowDays);
   }
 
   @override
   Future<PlatformAdminResult<PlatformReturnPage>> returns(
-      {required String market, required int page, int? windowDays}) {
-    calls.add('returns $market p$page $windowDays');
+      {required String market, required int page, int? windowDays, PlatformListNarrowing? narrowing}) {
+    _recordList('returns $market p$page $windowDays', narrowing);
     return onReturns(market, page, windowDays);
   }
 
   @override
-  Future<PlatformAdminResult<PlatformProductPage>> products({required String market, required int page}) {
-    calls.add('products $market p$page');
+  Future<PlatformAdminResult<PlatformProductPage>> products(
+      {required String market, required int page, PlatformListNarrowing? narrowing}) {
+    _recordList('products $market p$page', narrowing);
     return onProducts(market, page);
   }
 
   @override
-  Future<PlatformAdminResult<PlatformInventoryPage>> inventory({required String market, required int page}) {
-    calls.add('inventory $market p$page');
+  Future<PlatformAdminResult<PlatformInventoryPage>> inventory(
+      {required String market, required int page, PlatformListNarrowing? narrowing}) {
+    _recordList('inventory $market p$page', narrowing);
     return onInventory(market, page);
   }
 
   @override
-  Future<PlatformAdminResult<PlatformSellerPage>> sellers({required String market, required int page}) {
-    calls.add('sellers $market p$page');
+  Future<PlatformAdminResult<PlatformSellerPage>> sellers(
+      {required String market, required int page, PlatformListNarrowing? narrowing}) {
+    _recordList('sellers $market p$page', narrowing);
     return onSellers(market, page);
   }
 

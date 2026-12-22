@@ -9,14 +9,20 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// One thing the platform noticed in a market.
 ///
 /// It says what it is about in the viewer's language, by its code, and gives the
-/// server's own sentence under it for the count. It opens the market it is about
-/// when there is a market to open.
+/// server's own sentence under it for the count. It opens what it counted, or the
+/// market it is about, when there is one to open.
 class PlatformAlertTile extends StatelessWidget {
   final PlatformAlertModel alert;
 
   /// Null when the alert cannot be opened: no link the app can route, or a market
   /// this viewer may not see.
   final VoidCallback? onOpen;
+
+  /// Whether opening it leads to its market and to nothing nearer.
+  final bool opensItsMarket;
+
+  /// Whether what is behind THIS alert is being asked for.
+  final bool isOpening;
 
   /// Null when this operator may not record having seen an alert: the capability
   /// or the class is missing, or one is already in flight (L2-3).
@@ -29,6 +35,8 @@ class PlatformAlertTile extends StatelessWidget {
     super.key,
     required this.alert,
     this.onOpen,
+    this.opensItsMarket = true,
+    this.isOpening = false,
     this.onAcknowledge,
     this.isAcknowledging = false,
   });
@@ -39,7 +47,10 @@ class PlatformAlertTile extends StatelessWidget {
 
     return Semantics(
       button: onOpen != null,
-      hint: onOpen == null ? null : getTranslated('platform_admin_open_market', context),
+      hint: onOpen == null
+          ? null
+          : getTranslated(
+              opensItsMarket ? 'platform_admin_open_market' : 'platform_admin_open_what_it_counted', context),
       child: Material(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
@@ -109,7 +120,10 @@ class PlatformAlertTile extends StatelessWidget {
                   ],
                 ]),
               ),
-              if (onOpen != null) Icon(Icons.chevron_right, color: Theme.of(context).hintColor),
+              if (isOpening)
+                const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              else if (onOpen != null)
+                Icon(Icons.chevron_right, color: Theme.of(context).hintColor),
             ]),
           ),
         ),

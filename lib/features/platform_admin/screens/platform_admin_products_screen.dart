@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_tile.dart';
@@ -23,6 +24,7 @@ class PlatformAdminProductsScreen extends StatelessWidget {
       builder: (BuildContext context, PlatformAdminController controller, _) {
         return PlatformAdminMarketDrilldown(
           controller: controller,
+          place: PlatformAlertPlace.products,
           failure: controller.productsFailure,
           hasList: controller.hasProductList,
           needOneMarket: controller.productsNeedOneMarket,

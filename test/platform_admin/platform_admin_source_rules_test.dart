@@ -190,7 +190,8 @@ void main() {
   });
 
   group('the rest of the app', () {
-    test('reaches the shell through two files only: the registration of its objects and the entry on the login screen',
+    test(
+        'reaches the shell through three files only: the registration of its objects, the entry on the login screen and the opening of a push',
         () {
       final List<String> reaching = <String>[
         for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true))
@@ -201,7 +202,13 @@ void main() {
             entity.path,
       ]..sort();
 
-      expect(reaching, <String>['lib/di_container.dart', 'lib/features/auth/screens/login_screen.dart']);
+      // The third is the seller's own push handler. A push of the platform arrives there with the shop's, and handing
+      // it to the shell is how it is kept from being opened as one of theirs.
+      expect(reaching, <String>[
+        'lib/di_container.dart',
+        'lib/features/auth/screens/login_screen.dart',
+        'lib/notification/my_notification.dart',
+      ]);
     });
 
     test('and the one shared widget the shell asks more of keeps what it did for everyone else', () {
@@ -312,15 +319,16 @@ void main() {
       'registerDevice': '/devices -- registering this phone; the server names its topics from the grant',
       'forgetDevice': '/devices/{id} -- forgetting one of them',
       'auditLogs': "/audit-logs -- the viewer's own actions, already bounded by the grant",
-      // The three acts of daily operations whose market is the ROW'S and not the caller's. Each names the row in its
-      // path and nothing else, and the server resolves that row against the live grant, which IS the market check.
-      // A client that could name a market here could name another market's row (GCC-20 level 2).
+      // The calls whose market is the ROW'S and not the caller's: three acts of daily operations and one read. Each
+      // names the row in its path and nothing else, and the server resolves that row against the live grant, which IS
+      // the market check. A client that could name a market here could name another market's row (GCC-20 level 2).
       //
       // They are not an exception to the rule above; they are the rule read the other way. A market is named where
       // there is no row to take one from -- a note, a setting, a seller-task decision -- and never where there is.
       'assignSupportIssue': "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
       'askStockReview': "/stock-reviews -- the product's own market, read off the row (L2-2)",
       'acknowledgeAlert': "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
+      'alertEntities': "/alerts/{id} -- the alert's own market too: what is behind it is read for that market alone",
     };
 
     test('the calls that send no market are these, and every other call sends one', () {

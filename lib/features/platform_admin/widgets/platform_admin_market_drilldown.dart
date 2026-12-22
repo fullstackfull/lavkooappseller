@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -27,6 +28,10 @@ typedef PlatformDrilldownLoad = Future<void> Function({bool force});
 ///
 /// Nothing here opens. These parts of the API list rows and answer nothing about
 /// one of them, so the rows are to be read and not followed.
+///
+/// An alert leads to a list and leaves it narrowed to what the alert counted. The
+/// screen then says so above the rows, with the way back to all of them: rows that
+/// are a part must never be read as the whole.
 class PlatformAdminMarketDrilldown extends StatelessWidget {
   final PlatformAdminController controller;
 
@@ -78,6 +83,10 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   /// answer is rows and nothing else.
   final Widget? header;
 
+  /// Which list of the shell this is, for the ones an alert may lead to. Null for
+  /// a drill-down that is not a list.
+  final PlatformAlertPlace? place;
+
   /// The rows themselves, each already built by the screen that owns them.
   final List<Widget> rows;
 
@@ -96,13 +105,18 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     this.nothingHere,
     this.note,
     this.header,
+    this.place,
     this.window,
     this.generatedAt,
   });
 
+  PlatformListNarrowing? get _narrowing =>
+      place == null ? null : controller.narrowingOf(place!);
+
   @override
   Widget build(BuildContext context) {
     final PlatformAdminFailure? failure = this.failure;
+    final PlatformListNarrowing? narrowing = _narrowing;
 
     return RefreshIndicator(
       onRefresh: () => onLoad(force: true),
@@ -114,6 +128,22 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
         children: [
           PlatformMarketSelector(controller: controller, onChanged: () => onLoad()),
           const SizedBox(height: Dimensions.paddingSizeDefault),
+          if (narrowing != null) ...[
+            PlatformAdminNote(
+              text: PlatformAdminTexts.narrowing(context, narrowing),
+              icon: Icons.filter_alt_outlined,
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton(
+                onPressed: () {
+                  controller.showAll(place!);
+                  onLoad();
+                },
+                child: Text(getTranslated('show_all', context)!),
+              ),
+            ),
+          ],
           if (failure != null && hasList) ...[
             PlatformAdminFailureBanner(failure: failure),
             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -146,7 +176,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
 
     final String? note = this.note;
     final Widget? header = this.header;
-    final String? nothingHere = this.nothingHere;
+    final String? nothingHere = _narrowing == null
+        ? this.nothingHere
+        : getTranslated('platform_admin_nothing_behind_the_alert', context);
     final VoidCallback? onLoadMore = this.onLoadMore;
 
     return [

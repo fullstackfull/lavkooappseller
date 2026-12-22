@@ -302,6 +302,32 @@ void main() {
       ]);
     });
 
+    test('asks what is behind an alert by its id, with no market', () async {
+      await serviceAt(DateTime(2026, 11, 17, 9)).alertEntities(alertId: 'ab12');
+
+      expect(repository.alertCalls, <String>['behind ab12']);
+    });
+
+    test('hands on what an alert narrowed a list to, whichever list it is', () async {
+      final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
+      const PlatformListNarrowing narrowing = (condition: 'oversold', id: 7);
+
+      await service.orders(market: 'KW', page: 1, narrowing: narrowing);
+      await service.returns(market: 'KW', page: 1, narrowing: narrowing);
+      await service.products(market: 'KW', page: 1, narrowing: narrowing);
+      await service.inventory(market: 'KW', page: 1, narrowing: narrowing);
+      await service.sellers(market: 'KW', page: 1, narrowing: narrowing);
+
+      expect(<String>[
+        ...repository.orderCalls,
+        ...repository.returnCalls,
+        ...repository.productCalls,
+        ...repository.inventoryCalls,
+        ...repository.sellerCalls,
+      ], everyElement(endsWith(' only oversold #7')));
+      expect(repository.orderCalls.single, 'KW p1 x50 from null only oversold #7');
+    });
+
     test("asks for the largest page of a market's notes, and writes one with its market", () async {
       final PlatformAdminService service = serviceAt(DateTime(2026, 11, 17, 9));
 
@@ -536,6 +562,13 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
   }
 
   @override
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities(
+      {required String alertId}) async {
+    alertCalls.add('behind $alertId');
+    return _nothing;
+  }
+
+  @override
   Future<PlatformAdminResult<PlatformAuditPage>> auditLogs(
       {required int page, required int perPage}) async {
     auditCalls.add('p$page x$perPage');
@@ -549,13 +582,19 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required int perPage,
     String? from,
     int? legalEntity,
+    PlatformListNarrowing? narrowing,
   }) async {
     // The company is recorded as `for <id>` only when one was asked for, so a
     // call that asks for none reads as it did before the parameter existed and
-    // the service's own expectations stay the sentence they were.
-    orderCalls.add('$market p$page x$perPage from $from${legalEntity == null ? '' : ' for $legalEntity'}');
+    // the service's own expectations stay the sentence they were. What a list was
+    // narrowed to is recorded in the same way.
+    orderCalls.add('$market p$page x$perPage from $from${legalEntity == null ? '' : ' for $legalEntity'}'
+        '${_narrowed(narrowing)}');
     return _nothing;
   }
+
+  static String _narrowed(PlatformListNarrowing? narrowing) =>
+      narrowing == null ? '' : ' only ${narrowing.condition} #${narrowing.id}';
 
   @override
   Future<PlatformAdminResult<PlatformReturnPage>> returns({
@@ -563,8 +602,10 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+    PlatformListNarrowing? narrowing,
   }) async {
-    returnCalls.add('$market p$page x$perPage from $from');
+    returnCalls.add(
+        '$market p$page x$perPage from $from${_narrowed(narrowing)}');
     return _nothing;
   }
 
@@ -573,8 +614,9 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) async {
-    productCalls.add('$market p$page x$perPage');
+    productCalls.add('$market p$page x$perPage${_narrowed(narrowing)}');
     return _nothing;
   }
 
@@ -583,8 +625,9 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) async {
-    inventoryCalls.add('$market p$page x$perPage');
+    inventoryCalls.add('$market p$page x$perPage${_narrowed(narrowing)}');
     return _nothing;
   }
 
@@ -593,8 +636,9 @@ class _RecordingRepository implements PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   }) async {
-    sellerCalls.add('$market p$page x$perPage');
+    sellerCalls.add('$market p$page x$perPage${_narrowed(narrowing)}');
     return _nothing;
   }
 

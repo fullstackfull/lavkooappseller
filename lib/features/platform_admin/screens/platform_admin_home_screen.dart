@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
@@ -90,6 +91,16 @@ enum _Tab {
 
   const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
 
+  /// The tab that shows where an alert leads. A market is shown by its card, which is on the overview.
+  static _Tab ofPlace(PlatformAlertPlace place) => switch (place) {
+        PlatformAlertPlace.market => _Tab.overview,
+        PlatformAlertPlace.orders => _Tab.orders,
+        PlatformAlertPlace.returns => _Tab.returns,
+        PlatformAlertPlace.products => _Tab.products,
+        PlatformAlertPlace.inventory => _Tab.inventory,
+        PlatformAlertPlace.sellers => _Tab.sellers,
+      };
+
   final IconData icon;
 
   /// The part of the API the tab is made of: without it in the grant, the tab is not offered.
@@ -131,14 +142,18 @@ enum _Tab {
 /// time away, what had been held has been thrown away, and the tab in front asks
 /// again; so it does when what the grant includes changed. A part of the API
 /// the server stops including takes its tab with it, and the admin lands on the
-/// first one that is left. An alert opens the overview of its market, and the alert
-/// counts of a market card open the alerts of that market.
+/// first one that is left. An alert opens the list it leads to, narrowed to what it
+/// counted, or the overview of its market, and the alert counts of a market card open
+/// the alerts of that market.
 ///
 /// Below the bar: when the grant ends, if it does, and the warning that few recovery
 /// codes are left, if they are. Signing out is on the sessions tab; a grant without
 /// it gets a way out in the bar, because the server never withholds one.
 class PlatformAdminHomeScreen extends StatefulWidget {
-  const PlatformAdminHomeScreen({super.key});
+  /// Whether the alerts are shown first, which is what a push of the platform opens.
+  final bool atAlerts;
+
+  const PlatformAdminHomeScreen({super.key, this.atAlerts = false});
 
   @override
   State<PlatformAdminHomeScreen> createState() => _PlatformAdminHomeScreenState();
@@ -162,7 +177,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     _controller = Provider.of<PlatformAdminController>(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
     _seenAccessEpoch = _controller.accessEpoch;
-    _current = _tabs.firstOrNull;
+    final List<_Tab> tabs = _tabs;
+    _current = widget.atAlerts && tabs.contains(_Tab.alerts) ? _Tab.alerts : tabs.firstOrNull;
     if (_current != null) _opened.add(_current!);
     _controller.addListener(_onControllerChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadCurrent());
@@ -265,9 +281,10 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     _load(tab);
   }
 
-  void _openOverviewOf(String market) {
-    _controller.selectMarket(market);
-    _open(_Tab.overview);
+  /// Goes where an alert leads: the controller puts its market in view and narrows its list, and the tab shows it.
+  void _follow(PlatformDeepLink link) {
+    _controller.follow(link);
+    _open(_Tab.ofPlace(link.place));
   }
 
   /// Every alert of the market is shown, whatever severity was being looked at: the
@@ -288,7 +305,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.logistics => const PlatformAdminLogisticsScreen(),
         _Tab.configuration => const PlatformAdminConfigurationScreen(),
         _Tab.reports => const PlatformAdminReportScreen(),
-        _Tab.alerts => PlatformAdminAlertsScreen(onOpenMarket: _openOverviewOf),
+        _Tab.alerts => PlatformAdminAlertsScreen(onOpen: _follow),
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),
         _Tab.auditLog => const PlatformAdminAuditScreen(),

@@ -1752,6 +1752,81 @@ void main() {
     });
   });
 
+  group('the market a change is made in', () {
+    /// The three acts that are of a market and of nothing else: what the operator does, and what is then sent.
+    final Map<
+        String,
+        ({
+          Future<PlatformAdminFailure?> Function(PlatformAdminController controller) act,
+          String Function(String market) sent,
+        })> acts = <String,
+        ({
+      Future<PlatformAdminFailure?> Function(PlatformAdminController controller) act,
+      String Function(String market) sent,
+    })>{
+      'a line of the market\'s log': (
+        act: (PlatformAdminController controller) => controller.writeMarketNote(note: 'A handover'),
+        sent: (String market) => 'writeMarketNote $market 10',
+      ),
+      'an operational setting': (
+        act: (PlatformAdminController controller) =>
+            controller.changeMarketSetting(setting: 'support_hours', value: 'Closed on Friday'),
+        sent: (String market) => 'writeMarketSetting $market support_hours set',
+      ),
+      'a decision about a shop\'s task': (
+        act: (PlatformAdminController controller) =>
+            controller.decideSellerTask(sellerId: 7, task: 'orders', decision: 'approved'),
+        sent: (String market) => 'decideSellerTask $market #7 orders approved',
+      ),
+    };
+
+    /// What was sent to be changed, without the reads around it.
+    List<String> changesSent() => service.calls
+        .where((String call) => call.startsWith('write') || call.startsWith('decide'))
+        .toList();
+
+    acts.forEach((String name, act) {
+      test('$name is made in the market in view, and after a switch the next one is made in the new market', () async {
+        final PlatformAdminController controller = await signedIn();
+        controller.selectMarket('SA');
+
+        expect((await act.act(controller))!.kind, PlatformAdminFailureKind.network, reason: 'it was sent');
+        expect(changesSent(), <String>[act.sent('SA')]);
+
+        controller.selectMarket('KW');
+        await act.act(controller);
+
+        expect(changesSent(), <String>[act.sent('SA'), act.sent('KW')]);
+      });
+
+      test('$name is not sent at all while every market is in view, at the start or after a market was in view',
+          () async {
+        final PlatformAdminController controller = await signedIn();
+
+        expect(controller.market, PlatformMarketCode.all);
+        expect(await act.act(controller), isNull);
+
+        controller.selectMarket('SA');
+        controller.selectMarket(PlatformMarketCode.all);
+        expect(await act.act(controller), isNull);
+
+        expect(changesSent(), isEmpty);
+      });
+
+      test('$name that is still on its way when the market is switched is not made again in the new one', () async {
+        final PlatformAdminController controller = await signedIn();
+        controller.selectMarket('SA');
+
+        final Future<PlatformAdminFailure?> sent = act.act(controller);
+        controller.selectMarket('KW');
+        await sent;
+
+        expect(changesSent(), <String>[act.sent('SA')]);
+        expect(controller.market, 'KW');
+      });
+    });
+  });
+
   group('the scope of the viewer', () {
     test('is read from the server and never from the app: a restricted viewer is restricted', () async {
       final PlatformAdminController controller = await signedIn(as: restrictedProfile());

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
@@ -508,6 +509,7 @@ void main() {
         await repository.markets(),
         await repository.overview(market: 'all'),
         await repository.alerts(market: 'all', page: 1, perPage: 50),
+        await repository.alertEntities(alertId: 'b7d0c2f1a4e85936'),
         await repository.sessions(),
         await repository.endSession(2),
         await repository.endOtherSessions(),
@@ -577,6 +579,64 @@ void main() {
       expect(adapter.requests.last.uri.query, 'market=SA&page=1&per_page=50&legal_entity=2');
     });
 
+    test('what is behind an alert is asked for by the alert, and no market is claimed for it', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.replyingWithBody(
+          '{"data": {"alert_id": "b7d0c2f1a4e85936", "alert_code": "stock_oversold", "market": "KW", '
+          '"severity": "critical", "count": 2, "entities": [{"kind": "product", "id": 7, "market": "KW", '
+          '"link": "products?market=KW&condition=oversold&id=7"}], "generated_at": "2026-11-17T09:00:00Z"}, '
+          '"meta": {"page": 1, "per_page": 25, "total": 1, "has_more": false, "withheld": ["seller"]}}');
+      await store.write(StoredPlatformSession(token: fixtureToken, expiresAt: DateTime.utc(2026, 11, 17, 14)));
+      final PlatformAdminRepository repository = repositoryOn(adapter);
+      await repository.restore();
+
+      final PlatformAlertEntities behind = (await repository.alertEntities(alertId: 'b7d0c2f1a4e85936')).value!;
+
+      expect(adapter.requests.last.method, 'GET');
+      expect(adapter.requests.last.uri.path, '/api/platform-admin/v1/alerts/b7d0c2f1a4e85936');
+      expect(adapter.requests.last.uri.query, isEmpty);
+      expect(behind.market, 'KW');
+      expect(behind.count, 2);
+      expect(behind.entities.single.id, 7);
+      expect(behind.withheld, <String>['seller']);
+    });
+
+    test('a list an alert led to asks for the condition and the one row, and a list nothing led to asks for neither',
+        () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = await signedIn(adapter);
+      final Map<String, Future<void> Function(PlatformListNarrowing? narrowing)> lists =
+          <String, Future<void> Function(PlatformListNarrowing? narrowing)>{
+        '/orders': (PlatformListNarrowing? narrowing) =>
+            repository.orders(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/returns': (PlatformListNarrowing? narrowing) =>
+            repository.returns(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/products': (PlatformListNarrowing? narrowing) =>
+            repository.products(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/inventory': (PlatformListNarrowing? narrowing) =>
+            repository.inventory(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/sellers': (PlatformListNarrowing? narrowing) =>
+            repository.sellers(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+      };
+
+      for (final MapEntry<String, Future<void> Function(PlatformListNarrowing? narrowing)> list in lists.entries) {
+        adapter.requests.clear();
+        await list.value(null);
+        await list.value((condition: 'oversold', id: null));
+        await list.value((condition: 'oversold', id: 7));
+
+        expect(adapter.requests.map((RecordedRequest request) => request.uri.path).toSet(),
+            <String>{'/api/platform-admin/v1${list.key}'});
+        expect(
+            adapter.requests.map((RecordedRequest request) => request.uri.query),
+            <String>[
+              'market=KW&page=1&per_page=50',
+              'market=KW&page=1&per_page=50&condition=oversold',
+              'market=KW&page=1&per_page=50&condition=oversold&id=7',
+            ],
+            reason: list.key);
+      }
+    });
+
     test('the audit log asks for the page and its size, and a session is ended by its own id', () async {
       final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
       final PlatformAdminRepository repository = await signedIn(adapter);
@@ -615,6 +675,7 @@ void main() {
         await repository.markets(),
         await repository.overview(market: 'all'),
         await repository.alerts(market: 'all', page: 1, perPage: 50),
+        await repository.alertEntities(alertId: 'b7d0c2f1a4e85936'),
         await repository.sessions(),
         await repository.endSession(2),
         await repository.endOtherSessions(),

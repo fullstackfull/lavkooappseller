@@ -119,6 +119,9 @@ class SplashScreenState extends State<SplashScreen> {
               // signed out meant a 401 and a bounce, rather than a login screen.
               Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const AuthScreen()));
             }
+
+            // A push of the platform that started the app asks for the platform's own session, whoever the shop is or is not.
+            MyNotification.openWhatThePlatformSent();
           }
         });
       }

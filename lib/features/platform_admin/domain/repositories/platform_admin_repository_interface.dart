@@ -88,6 +88,15 @@ abstract class PlatformAdminRepositoryInterface {
     String? severity,
   });
 
+  /// The things behind one alert, by the id `alerts` gave: kind, id, market and
+  /// the way to each, and no name.
+  ///
+  /// It sends NO MARKET, for the reason [acknowledgeAlert] sends none. The first
+  /// page is all the app asks for: one thing is opened by itself and several by
+  /// the list that shows them all. A kind the grant may not list is held back and
+  /// said in the answer, and an alert that is over is not found.
+  Future<PlatformAdminResult<PlatformAlertEntities>> alertEntities({required String alertId});
+
   /// Records that this operator has SEEN one alert, by the id `alerts` gave.
   ///
   /// It SILENCES NOTHING -- the alert stays in the list at its severity -- and it
@@ -150,12 +159,17 @@ abstract class PlatformAdminRepositoryInterface {
   /// installation whose orders record no company refuses the narrowing outright
   /// (`PlatformAdminFailureKind.orderLegalEntityNotRecorded`), which is why a
   /// screen reads `legal_entity.recorded` before offering it.
+  ///
+  /// [narrowing] leaves the rows an alert counted, and so in each of the lists
+  /// below. The condition of one settles the days and the companies the alert was
+  /// counted over: the server refuses [from] and [legalEntity] beside it.
   Future<PlatformAdminResult<PlatformOrderPage>> orders({
     required String market,
     required int page,
     required int perPage,
     String? from,
     int? legalEntity,
+    PlatformListNarrowing? narrowing,
   });
 
   /// One market's refund requests as a LIST and not as a count: the returns
@@ -167,6 +181,7 @@ abstract class PlatformAdminRepositoryInterface {
     required int page,
     required int perPage,
     String? from,
+    PlatformListNarrowing? narrowing,
   });
 
   /// One market's live products and their stock as a LIST and not as a count:
@@ -178,6 +193,7 @@ abstract class PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   });
 
   /// ONE market's stock that is promised to orders or divided between channels,
@@ -189,6 +205,7 @@ abstract class PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   });
 
   /// ONE market's shops, the catalogue each holds there, and how many people may
@@ -198,6 +215,7 @@ abstract class PlatformAdminRepositoryInterface {
     required String market,
     required int page,
     required int perPage,
+    PlatformListNarrowing? narrowing,
   });
 
   /// Whether ONE market can get a parcel to a customer. No page and no window:

@@ -46,20 +46,24 @@ typedef _OverviewKey = ({String market, int? windowDays});
 typedef _HealthKey = ({String market, int? windowDays});
 typedef _ReportKey = ({String market, int? windowDays});
 typedef _AlertsKey = ({String market, String? severity});
-typedef _OrdersKey = ({String market, int? windowDays});
-typedef _ReturnsKey = ({String market, int? windowDays});
 
-/// The products of a market are kept by the MARKET ALONE, where the orders and
-/// the returns are kept by the market and the window: that answer carries no
-/// window, so there is no second thing for its key to hold.
-typedef _ProductsKey = String;
+/// What each list is kept by. The market always, the window where the answer has
+/// one, and what an alert narrowed the list to: the rows an alert counted are
+/// another answer than the whole list, and neither may be shown for the other.
+typedef _OrdersKey = ({String market, int? windowDays, PlatformListNarrowing? narrowing});
+typedef _ReturnsKey = ({String market, int? windowDays, PlatformListNarrowing? narrowing});
 
-/// What a market's stock is promised to is kept by the MARKET ALONE too, for the
-/// same reason: that answer carries no window either.
-typedef _InventoryKey = String;
+/// The products of a market are kept without a window, where the orders and the
+/// returns are kept with one: that answer carries none, so there is nothing for
+/// its key to hold.
+typedef _ProductsKey = ({String market, PlatformListNarrowing? narrowing});
 
-/// A market's shops are kept by the MARKET ALONE, for the reason its stock is.
-typedef _SellersKey = String;
+/// What a market's stock is promised to is kept without a window too, for the
+/// same reason: that answer carries none either.
+typedef _InventoryKey = ({String market, PlatformListNarrowing? narrowing});
+
+/// A market's shops are kept without a window, for the reason its stock is.
+typedef _SellersKey = ({String market, PlatformListNarrowing? narrowing});
 
 class _AlertList {
   final List<PlatformAlertModel> items;
@@ -233,6 +237,18 @@ class PlatformAdminController with ChangeNotifier {
   String _market = PlatformMarketCode.all;
   String get market => _market;
 
+  /// The alert's way the viewer followed last, where it led to a list. That list
+  /// shows the rows the alert counted until the viewer asks for all of them or
+  /// leaves the market.
+  ///
+  /// It is a choice of the viewer's, as the severity of the alerts is, and not an
+  /// answer: it outlives answers that are thrown away.
+  PlatformDeepLink? _followed;
+
+  /// What an alert narrowed this list to, or null while the list shows everything.
+  PlatformListNarrowing? narrowingOf(PlatformAlertPlace place) =>
+      _followed?.place == place ? _followed!.narrowing : null;
+
   /// How many days the overview counts, or null for the window the server chooses.
   int? _windowDays;
   int? get windowDays => _windowDays;
@@ -302,7 +318,13 @@ class PlatformAdminController with ChangeNotifier {
   bool _loadingMoreOrders = false;
   PlatformAdminFailure? _ordersFailure;
 
-  _OrdersKey get _ordersKey => (market: _market, windowDays: _windowDays);
+  /// The condition of an alert brings the days the alert was counted over, so
+  /// the window of the shell is no part of the question while one is on.
+  _OrdersKey get _ordersKey {
+    final PlatformListNarrowing? narrowing = narrowingOf(PlatformAlertPlace.orders);
+    return (market: _market, windowDays: narrowing?.condition == null ? _windowDays : null, narrowing: narrowing);
+  }
+
   List<PlatformOrderModel> get orders => _orders[_ordersKey]?.items ?? const <PlatformOrderModel>[];
   bool get hasOrderList => _orders.containsKey(_ordersKey);
   bool get ordersHaveMore => _orders[_ordersKey]?.hasMore ?? false;
@@ -322,17 +344,19 @@ class PlatformAdminController with ChangeNotifier {
   /// The moment the orders in view were worked out.
   DateTime? get ordersGeneratedAt => _ordersPage?.generatedAt;
 
-  PlatformOrderPage? _ordersEnvelope;
+  /// What was said about each list beside its rows, kept by the same key: the
+  /// days and the moment of one list are not those of another.
+  final Map<_OrdersKey, PlatformOrderPage> _ordersEnvelopes = <_OrdersKey, PlatformOrderPage>{};
 
-  PlatformOrderPage? get _ordersPage =>
-      _ordersEnvelope != null && _ordersEnvelope!.market == _market ? _ordersEnvelope : null;
+  PlatformOrderPage? get _ordersPage => _ordersEnvelopes[_ordersKey];
 
   final Map<_ReturnsKey, _PagedList<PlatformReturnModel>> _returns = <_ReturnsKey, _PagedList<PlatformReturnModel>>{};
   _ReturnsKey? _loadingReturns;
   bool _loadingMoreReturns = false;
   PlatformAdminFailure? _returnsFailure;
 
-  _ReturnsKey get _returnsKey => (market: _market, windowDays: _windowDays);
+  _ReturnsKey get _returnsKey =>
+      (market: _market, windowDays: _windowDays, narrowing: narrowingOf(PlatformAlertPlace.returns));
   List<PlatformReturnModel> get returns => _returns[_returnsKey]?.items ?? const <PlatformReturnModel>[];
   bool get hasReturnList => _returns.containsKey(_returnsKey);
   bool get returnsHaveMore => _returns[_returnsKey]?.hasMore ?? false;
@@ -349,10 +373,9 @@ class PlatformAdminController with ChangeNotifier {
   /// The moment the returns in view were worked out.
   DateTime? get returnsGeneratedAt => _returnsPage?.generatedAt;
 
-  PlatformReturnPage? _returnsEnvelope;
+  final Map<_ReturnsKey, PlatformReturnPage> _returnsEnvelopes = <_ReturnsKey, PlatformReturnPage>{};
 
-  PlatformReturnPage? get _returnsPage =>
-      _returnsEnvelope != null && _returnsEnvelope!.market == _market ? _returnsEnvelope : null;
+  PlatformReturnPage? get _returnsPage => _returnsEnvelopes[_returnsKey];
 
   final Map<_ProductsKey, _PagedList<PlatformProductModel>> _products =
       <_ProductsKey, _PagedList<PlatformProductModel>>{};
@@ -360,7 +383,7 @@ class PlatformAdminController with ChangeNotifier {
   bool _loadingMoreProducts = false;
   PlatformAdminFailure? _productsFailure;
 
-  _ProductsKey get _productsKey => _market;
+  _ProductsKey get _productsKey => (market: _market, narrowing: narrowingOf(PlatformAlertPlace.products));
   List<PlatformProductModel> get products => _products[_productsKey]?.items ?? const <PlatformProductModel>[];
   bool get hasProductList => _products.containsKey(_productsKey);
   bool get productsHaveMore => _products[_productsKey]?.hasMore ?? false;
@@ -375,10 +398,9 @@ class PlatformAdminController with ChangeNotifier {
   /// it: this answer carries none.
   DateTime? get productsGeneratedAt => _productsPage?.generatedAt;
 
-  PlatformProductPage? _productsEnvelope;
+  final Map<_ProductsKey, PlatformProductPage> _productsEnvelopes = <_ProductsKey, PlatformProductPage>{};
 
-  PlatformProductPage? get _productsPage =>
-      _productsEnvelope != null && _productsEnvelope!.market == _market ? _productsEnvelope : null;
+  PlatformProductPage? get _productsPage => _productsEnvelopes[_productsKey];
 
   final Map<_InventoryKey, _PagedList<PlatformInventoryRow>> _inventory =
       <_InventoryKey, _PagedList<PlatformInventoryRow>>{};
@@ -386,7 +408,7 @@ class PlatformAdminController with ChangeNotifier {
   bool _loadingMoreInventory = false;
   PlatformAdminFailure? _inventoryFailure;
 
-  _InventoryKey get _inventoryKey => _market;
+  _InventoryKey get _inventoryKey => (market: _market, narrowing: narrowingOf(PlatformAlertPlace.inventory));
   List<PlatformInventoryRow> get inventory => _inventory[_inventoryKey]?.items ?? const <PlatformInventoryRow>[];
   bool get hasInventoryList => _inventory.containsKey(_inventoryKey);
   bool get inventoryHaveMore => _inventory[_inventoryKey]?.hasMore ?? false;
@@ -412,10 +434,9 @@ class PlatformAdminController with ChangeNotifier {
   /// The server's own word for why the list in view is empty, where it gave one.
   String? get inventoryReason => _inventoryPage?.reason;
 
-  PlatformInventoryPage? _inventoryEnvelope;
+  final Map<_InventoryKey, PlatformInventoryPage> _inventoryEnvelopes = <_InventoryKey, PlatformInventoryPage>{};
 
-  PlatformInventoryPage? get _inventoryPage =>
-      _inventoryEnvelope != null && _inventoryEnvelope!.market == _market ? _inventoryEnvelope : null;
+  PlatformInventoryPage? get _inventoryPage => _inventoryEnvelopes[_inventoryKey];
 
   final Map<_SellersKey, _PagedList<PlatformSellerModel>> _sellers =
       <_SellersKey, _PagedList<PlatformSellerModel>>{};
@@ -423,7 +444,7 @@ class PlatformAdminController with ChangeNotifier {
   bool _loadingMoreSellers = false;
   PlatformAdminFailure? _sellersFailure;
 
-  _SellersKey get _sellersKey => _market;
+  _SellersKey get _sellersKey => (market: _market, narrowing: narrowingOf(PlatformAlertPlace.sellers));
   List<PlatformSellerModel> get sellers => _sellers[_sellersKey]?.items ?? const <PlatformSellerModel>[];
   bool get hasSellerList => _sellers.containsKey(_sellersKey);
   bool get sellersHaveMore => _sellers[_sellersKey]?.hasMore ?? false;
@@ -447,10 +468,9 @@ class PlatformAdminController with ChangeNotifier {
   PlatformEmployeeScope? get marketEmployees => _sellersPage?.employees;
   PlatformShopPrincipalScope? get marketShopPrincipals => _sellersPage?.shopPrincipals;
 
-  PlatformSellerPage? _sellersEnvelope;
+  final Map<_SellersKey, PlatformSellerPage> _sellersEnvelopes = <_SellersKey, PlatformSellerPage>{};
 
-  PlatformSellerPage? get _sellersPage =>
-      _sellersEnvelope != null && _sellersEnvelope!.market == _market ? _sellersEnvelope : null;
+  PlatformSellerPage? get _sellersPage => _sellersEnvelopes[_sellersKey];
 
   /// Whether one market can deliver is held per MARKET and nothing else: it is a
   /// state with no page to keep and no window to key by, so there is no paged
@@ -654,6 +674,17 @@ class PlatformAdminController with ChangeNotifier {
 
   /// Whether the ask was refused for want of a recent proof of the second factor.
   bool get askNeedsStepUp => _askFailure?.kind == PlatformAdminFailureKind.stepUpRequired;
+
+  /// The alert whose things are being asked for, so one row alone shows that it
+  /// is in flight. Null while none is.
+  String? _openingAlertId;
+  PlatformAdminFailure? _openAlertFailure;
+
+  String? get openingAlertId => _openingAlertId;
+
+  /// Why the last alert that was opened led nowhere. One that is over is of kind
+  /// [PlatformAdminFailureKind.alertNotFound].
+  PlatformAdminFailure? get openAlertFailure => _openAlertFailure;
 
   /// The alert an acknowledgement is being recorded for, so one row alone shows
   /// that it is in flight. Null while none is (L2-3).
@@ -920,9 +951,15 @@ class PlatformAdminController with ChangeNotifier {
         market.toLowerCase() == PlatformMarketCode.all ? PlatformMarketCode.all : PlatformMarketCode.normalize(market);
     if (next == _market || !(_profile?.canSee(next) ?? false)) return;
 
-    _market = next;
+    _putInView(next);
     _forgetMarketData();
     notifyListeners();
+  }
+
+  /// What an alert narrowed a list to was of the market that is left, and goes with it.
+  void _putInView(String market) {
+    _market = market;
+    _followed = null;
   }
 
   void selectWindow(int? days) {
@@ -952,6 +989,106 @@ class PlatformAdminController with ChangeNotifier {
   bool canOpen(PlatformAlertModel alert) {
     final PlatformDeepLink? link = alert.link;
     return link != null && canOpenMarket(link.market);
+  }
+
+  /// Whether a way of an alert is open to this viewer: the market is theirs, and so is the part of the API its list
+  /// belongs to. The server asks the same of whoever follows it.
+  bool _mayFollow(PlatformAlertWay way) {
+    final PlatformDeepLink? link = way.link;
+    final PlatformCapability? capability = link?.place.capability;
+    return link != null && canOpenMarket(link.market) && (capability == null || can(capability));
+  }
+
+  List<PlatformAlertWay> _openWaysOf(PlatformAlertModel alert) => alert.leadsTo.where(_mayFollow).toList();
+
+  /// Whether an alert opens its market and nothing nearer for this viewer: it is about the market itself, the grant
+  /// leaves out the lists it leads to, or the server names no kind.
+  bool opensItsMarket(PlatformAlertModel alert) =>
+      _openWaysOf(alert).every((PlatformAlertWay way) => way.link!.place == PlatformAlertPlace.market);
+
+  /// Where an alert leads this viewer: to the one thing behind it, or to the list of the several, once for every kind
+  /// of thing it counted. None when it led nowhere, and [openAlertFailure] then says why.
+  ///
+  /// What is behind it is asked for only where one of its lists is open to this viewer; any other alert opens its
+  /// market ([opensItsMarket]) and asks for nothing.
+  Future<List<PlatformDeepLink>> waysFrom(PlatformAlertModel alert) async {
+    if (_stage != PlatformAdminStage.signedIn || _openingAlertId != null || !canOpen(alert)) return const [];
+
+    final List<PlatformDeepLink> toItsMarket = <PlatformDeepLink>[alert.link!];
+    if (opensItsMarket(alert)) return toItsMarket;
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    _openingAlertId = alert.id;
+    _openAlertFailure = null;
+    notifyListeners();
+
+    final PlatformAdminResult<PlatformAlertEntities> result =
+        await platformAdminServiceInterface.alertEntities(alertId: alert.id);
+
+    if (session != _sessionEpoch || market != _marketEpoch) return const [];
+
+    _openingAlertId = null;
+    if (_endedBy(result.failure)) return const [];
+
+    final PlatformAlertEntities? behind = result.value;
+    if (behind == null) return _waysPastARefusal(result.failure!, toItsMarket: toItsMarket);
+
+    notifyListeners();
+    final List<PlatformDeepLink> links = <PlatformDeepLink>[
+      for (final PlatformAlertWay way in _openWaysOf(alert))
+        if (!behind.withheld.contains(way.kind)) behind.onlyOneOf(way.link!.place) ?? way.link!,
+    ];
+    return links.isEmpty ? toItsMarket : links;
+  }
+
+  /// A part the grant no longer includes leaves the market, as it does where the app knew it beforehand. An alert that
+  /// is over leaves nothing, and the list that still showed it is read again.
+  Future<List<PlatformDeepLink>> _waysPastARefusal(
+    PlatformAdminFailure failure, {
+    required List<PlatformDeepLink> toItsMarket,
+  }) async {
+    if (failure.kind == PlatformAdminFailureKind.capabilityNotAllowed) {
+      await _readAgainIfRefused(<PlatformAdminFailure?>[failure]);
+      return canOpenMarket(toItsMarket.single.market) ? toItsMarket : const [];
+    }
+
+    final int session = _sessionEpoch;
+    final int market = _marketEpoch;
+    if (failure.kind == PlatformAdminFailureKind.alertNotFound) await loadAlerts(force: true);
+    if (session != _sessionEpoch || market != _marketEpoch) return const [];
+
+    _openAlertFailure = failure;
+    notifyListeners();
+    return const [];
+  }
+
+  /// Goes where an alert leads: its market is put in view, and the list it leads to shows what the alert counted.
+  void follow(PlatformDeepLink link) {
+    if (!canOpenMarket(link.market)) return;
+
+    selectMarket(link.market);
+    _followed = link.place == PlatformAlertPlace.market ? null : link;
+    _forgetTheRefusalsOfTheLists();
+    notifyListeners();
+  }
+
+  /// Shows the whole list again, after an alert narrowed it.
+  void showAll(PlatformAlertPlace place) {
+    if (narrowingOf(place) == null) return;
+
+    _followed = null;
+    _forgetTheRefusalsOfTheLists();
+    notifyListeners();
+  }
+
+  /// A refusal was of the rows that were asked for, and other rows are asked for now.
+  void _forgetTheRefusalsOfTheLists() {
+    _ordersFailure = null;
+    _returnsFailure = null;
+    _productsFailure = null;
+    _inventoryFailure = null;
+    _sellersFailure = null;
   }
 
   /// Reads the health of the market in view, and keeps it per market and window
@@ -1043,6 +1180,7 @@ class PlatformAdminController with ChangeNotifier {
     final int market = _marketEpoch;
     _loadingAlerts = key;
     _alertsFailure = null;
+    _openAlertFailure = null;
     notifyListeners();
 
     // The market chips of this screen are the overview's, so the markets are asked for here when the overview has not.
@@ -1146,6 +1284,7 @@ class PlatformAdminController with ChangeNotifier {
       market: key.market,
       page: 1,
       windowDays: key.windowDays,
+      narrowing: key.narrowing,
     );
     final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
 
@@ -1159,7 +1298,7 @@ class PlatformAdminController with ChangeNotifier {
     final PlatformOrderPage? page = result.value;
     if (page != null) {
       _orders[key] = _PagedList<PlatformOrderModel>(items: page.orders, lastPage: page.page, hasMore: page.hasMore);
-      _ordersEnvelope = page;
+      _ordersEnvelopes[key] = page;
     }
     _ordersFailure = result.failure;
     notifyListeners();
@@ -1181,6 +1320,7 @@ class PlatformAdminController with ChangeNotifier {
       market: key.market,
       page: list.lastPage + 1,
       windowDays: key.windowDays,
+      narrowing: key.narrowing,
     );
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
@@ -1235,6 +1375,7 @@ class PlatformAdminController with ChangeNotifier {
       market: key.market,
       page: 1,
       windowDays: key.windowDays,
+      narrowing: key.narrowing,
     );
     final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
 
@@ -1248,7 +1389,7 @@ class PlatformAdminController with ChangeNotifier {
     final PlatformReturnPage? page = result.value;
     if (page != null) {
       _returns[key] = _PagedList<PlatformReturnModel>(items: page.returns, lastPage: page.page, hasMore: page.hasMore);
-      _returnsEnvelope = page;
+      _returnsEnvelopes[key] = page;
     }
     _returnsFailure = result.failure;
     notifyListeners();
@@ -1270,6 +1411,7 @@ class PlatformAdminController with ChangeNotifier {
       market: key.market,
       page: list.lastPage + 1,
       windowDays: key.windowDays,
+      narrowing: key.narrowing,
     );
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
@@ -1320,7 +1462,7 @@ class PlatformAdminController with ChangeNotifier {
     final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
         _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
     final PlatformAdminResult<PlatformProductPage> result =
-        await platformAdminServiceInterface.products(market: key, page: 1);
+        await platformAdminServiceInterface.products(market: key.market, page: 1, narrowing: key.narrowing);
     final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
@@ -1334,7 +1476,7 @@ class PlatformAdminController with ChangeNotifier {
     if (page != null) {
       _products[key] =
           _PagedList<PlatformProductModel>(items: page.products, lastPage: page.page, hasMore: page.hasMore);
-      _productsEnvelope = page;
+      _productsEnvelopes[key] = page;
     }
     _productsFailure = result.failure;
     notifyListeners();
@@ -1353,7 +1495,8 @@ class PlatformAdminController with ChangeNotifier {
     notifyListeners();
 
     final PlatformAdminResult<PlatformProductPage> result =
-        await platformAdminServiceInterface.products(market: key, page: list.lastPage + 1);
+        await platformAdminServiceInterface
+            .products(market: key.market, page: list.lastPage + 1, narrowing: key.narrowing);
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
 
@@ -1403,7 +1546,7 @@ class PlatformAdminController with ChangeNotifier {
     final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
         _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
     final PlatformAdminResult<PlatformInventoryPage> result =
-        await platformAdminServiceInterface.inventory(market: key, page: 1);
+        await platformAdminServiceInterface.inventory(market: key.market, page: 1, narrowing: key.narrowing);
     final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
@@ -1416,7 +1559,7 @@ class PlatformAdminController with ChangeNotifier {
     final PlatformInventoryPage? page = result.value;
     if (page != null) {
       _inventory[key] = _PagedList<PlatformInventoryRow>(items: page.rows, lastPage: page.page, hasMore: page.hasMore);
-      _inventoryEnvelope = page;
+      _inventoryEnvelopes[key] = page;
     }
     _inventoryFailure = result.failure;
     notifyListeners();
@@ -1435,7 +1578,8 @@ class PlatformAdminController with ChangeNotifier {
     notifyListeners();
 
     final PlatformAdminResult<PlatformInventoryPage> result =
-        await platformAdminServiceInterface.inventory(market: key, page: list.lastPage + 1);
+        await platformAdminServiceInterface
+            .inventory(market: key.market, page: list.lastPage + 1, narrowing: key.narrowing);
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
 
@@ -1485,7 +1629,7 @@ class PlatformAdminController with ChangeNotifier {
     final Future<PlatformAdminResult<PlatformMarketDirectory>>? directoryCall =
         _directory == null && !_directoryUnavailable ? platformAdminServiceInterface.markets() : null;
     final PlatformAdminResult<PlatformSellerPage> result =
-        await platformAdminServiceInterface.sellers(market: key, page: 1);
+        await platformAdminServiceInterface.sellers(market: key.market, page: 1, narrowing: key.narrowing);
     final PlatformAdminResult<PlatformMarketDirectory>? directoryResult = await directoryCall;
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
@@ -1498,7 +1642,7 @@ class PlatformAdminController with ChangeNotifier {
     final PlatformSellerPage? page = result.value;
     if (page != null) {
       _sellers[key] = _PagedList<PlatformSellerModel>(items: page.sellers, lastPage: page.page, hasMore: page.hasMore);
-      _sellersEnvelope = page;
+      _sellersEnvelopes[key] = page;
     }
     _sellersFailure = result.failure;
     notifyListeners();
@@ -1517,7 +1661,8 @@ class PlatformAdminController with ChangeNotifier {
     notifyListeners();
 
     final PlatformAdminResult<PlatformSellerPage> result =
-        await platformAdminServiceInterface.sellers(market: key, page: list.lastPage + 1);
+        await platformAdminServiceInterface
+            .sellers(market: key.market, page: list.lastPage + 1, narrowing: key.narrowing);
 
     if (session != _sessionEpoch || market != _marketEpoch) return;
 
@@ -2768,7 +2913,7 @@ class PlatformAdminController with ChangeNotifier {
 
     _accessEpoch++;
     _forgetResponses();
-    if (!profile.canSee(_market)) _market = PlatformMarketCode.all;
+    if (!profile.canSee(_market)) _putInView(PlatformMarketCode.all);
   }
 
   /// What was counted for the market the viewer was looking at.
@@ -2784,30 +2929,32 @@ class PlatformAdminController with ChangeNotifier {
     _loadingAlerts = null;
     _loadingMoreAlerts = false;
     _alertsFailure = null;
+    _openingAlertId = null;
+    _openAlertFailure = null;
     _acknowledgingAlertId = null;
     _acknowledgeFailure = null;
     _orders.clear();
-    _ordersEnvelope = null;
+    _ordersEnvelopes.clear();
     _loadingOrders = null;
     _loadingMoreOrders = false;
     _ordersFailure = null;
     _returns.clear();
-    _returnsEnvelope = null;
+    _returnsEnvelopes.clear();
     _loadingReturns = null;
     _loadingMoreReturns = false;
     _returnsFailure = null;
     _products.clear();
-    _productsEnvelope = null;
+    _productsEnvelopes.clear();
     _loadingProducts = null;
     _loadingMoreProducts = false;
     _productsFailure = null;
     _inventory.clear();
-    _inventoryEnvelope = null;
+    _inventoryEnvelopes.clear();
     _loadingInventory = null;
     _loadingMoreInventory = false;
     _inventoryFailure = null;
     _sellers.clear();
-    _sellersEnvelope = null;
+    _sellersEnvelopes.clear();
     _loadingSellers = null;
     _loadingMoreSellers = false;
     _sellersFailure = null;
@@ -2863,7 +3010,7 @@ class PlatformAdminController with ChangeNotifier {
   void _forgetEverything() {
     _forgetResponses();
     _profile = null;
-    _market = PlatformMarketCode.all;
+    _putInView(PlatformMarketCode.all);
     _windowDays = null;
     _alertSeverity = null;
     _backgroundedAt = null;

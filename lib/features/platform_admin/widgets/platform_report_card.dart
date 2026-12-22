@@ -38,7 +38,10 @@ class PlatformReportCard extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeSmall),
           PlatformAdminPanel(child: _Sold(sales: report.sales)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
-          PlatformAdminPanel(child: _Took(payments: report.payments)),
+          PlatformAdminPanel(
+              child: _Took(
+                  payments: report.payments,
+                  marketplaceOrdersCounted: report.marketplaceOrdersCounted)),
           const SizedBox(height: Dimensions.paddingSizeSmall),
           PlatformAdminPanel(
               child: _Tax(
@@ -239,8 +242,9 @@ class _Combined extends StatelessWidget {
 /// What arrived, by the method it arrived through.
 class _Took extends StatelessWidget {
   final PlatformReportRows<PlatformPaymentRow> payments;
+  final bool? marketplaceOrdersCounted;
 
-  const _Took({required this.payments});
+  const _Took({required this.payments, this.marketplaceOrdersCounted});
 
   @override
   Widget build(BuildContext context) {
@@ -282,6 +286,10 @@ class _Took extends StatelessWidget {
                       emphasised: true),
               ],
             ),
+        if (rows != null && marketplaceOrdersCounted == false)
+          PlatformFigureNote(
+              text: getTranslated(
+                  'platform_admin_marketplace_orders_not_counted', context)!),
       ],
     );
   }

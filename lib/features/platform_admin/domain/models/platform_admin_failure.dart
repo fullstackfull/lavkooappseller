@@ -36,6 +36,10 @@ enum PlatformAdminFailureKind {
   /// one the session has already forgotten.
   deviceNotFound,
 
+  /// 404 from the alerts: what the alert counted is over, or it is of a market
+  /// the viewer may not see. The API does not say which, and nor does this.
+  alertNotFound,
+
   /// Any other 404: the API is switched off, or the router has no such route.
   notAvailable,
 
@@ -132,6 +136,7 @@ class PlatformAdminFailure {
           switch (code) {
             'session_not_found' => PlatformAdminFailureKind.sessionNotFound,
             'device_not_found' => PlatformAdminFailureKind.deviceNotFound,
+            'alert_not_found' => PlatformAdminFailureKind.alertNotFound,
             // The API is switched off, or the router has no such route.
             _ => PlatformAdminFailureKind.notAvailable,
           },

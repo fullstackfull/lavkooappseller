@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_staff_panel.dart';
@@ -31,6 +32,7 @@ class PlatformAdminSellersScreen extends StatelessWidget {
 
         return PlatformAdminMarketDrilldown(
           controller: controller,
+          place: PlatformAlertPlace.sellers,
           failure: controller.sellersFailure,
           hasList: controller.hasSellerList,
           needOneMarket: controller.sellersNeedOneMarket,
