@@ -13,6 +13,8 @@ import 'package:syriacosmeticsmanger/features/shop/domain/models/withdrawal_meth
 import 'package:syriacosmeticsmanger/features/shop/screens/vacation_mode_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/shop_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/markets_on_offer.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -37,6 +39,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
 
   final FocusNode _methodNameFocus = FocusNode();
   final FocusNode _cNumberFocus = FocusNode();
+  String? _market;
   ShopController shopController = Provider.of<ShopController>(Get.context!, listen: false);
 
 
@@ -44,14 +47,17 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
   void initState() {
     shopController.resetPaymentInfoData();
     // shopController.setMethodCountryCode(index, countryCode.code ?? '');
+    _market = widget.formUpdate ? _markets?.choiceOf(widget.paymentInfoData?.country) : _markets?.firstChoice;
     if(widget.formUpdate && widget.paymentInfoData != null) {
       _methodNameController.text = widget.paymentInfoData?.methodName ?? '';
       shopController.setPaymentStatus(widget.paymentInfoData?.isActive ?? false, isUpdate: false);
-      shopController.setSelectedPaymentMethod(widget.paymentInfoData?.withdrawMethod?.methodName ?? '');
+      shopController.setSelectedPaymentMethod(widget.paymentInfoData?.withdrawMethod?.methodName ?? '', isUpdate: false);
       setDynamicFieldValues();
     }
     super.initState();
   }
+
+  MarketsOnOffer? get _markets => shopController.paymentInformationModel?.markets;
 
   void setDynamicFieldValues() {
     for(MethodFields methodField in  shopController.paymentMethodFields) {
@@ -151,6 +157,13 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                               ),
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
+
+                              MarketOfARowWidget(
+                                offered: _markets,
+                                chosen: _market,
+                                onChanged: (value) => setState(() => _market = value),
+                                help: 'the_payouts_of_this_market_are_sent_to_this_account',
+                              ),
 
                               TitledBorder(
                                 title: getTranslated('payment_status', context) ?? '',
@@ -292,12 +305,15 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                                   showCustomSnackBarWidget(getTranslated('please_select_payment_method', context), context, isError: false, sanckBarType: SnackBarType.warning);
                                 } else if (isMethodFieldEmpty) {
                                   showCustomSnackBarWidget(getTranslated('check_all_method_field_is_empty', context), context, isError: false, sanckBarType: SnackBarType.warning);
+                                } else if (!widget.formUpdate && _market == null && (_markets?.asksForOne ?? false)) {
+                                  showCustomSnackBarWidget(getTranslated('choose_the_market', context), context, isError: false, sanckBarType: SnackBarType.warning);
                                 } else {
                                   WithdrawAddModel  withdrawAddModel = WithdrawAddModel(
                                     withdrawMethodId: shopProvider.getPaymentMethodId(shopProvider.selectedPaymentMethod ?? ''),
                                     methodName: _methodNameController.text,
                                     isActive: (shopProvider.selectedPaymentStatus ?? false) ? 1 : 0,
-                                    methodInfo: methodInfo
+                                    methodInfo: methodInfo,
+                                    market: _market
                                   );
 
                                   if(!widget.formUpdate) {

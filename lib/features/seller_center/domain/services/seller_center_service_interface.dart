@@ -11,12 +11,13 @@ abstract class SellerCenterServiceInterface {
     required String documentType,
     String? documentNumber,
     String? expiresAt,
+    String? market,
     XFile? documentFile,
   });
 
   Future<dynamic> getPayouts({int offset = 1});
 
-  Future<dynamic> requestPayout({required double amount, String? method, String? payoutCurrency});
+  Future<dynamic> requestPayout({required double amount, String? method, String? payoutCurrency, String? account});
 
   Future<dynamic> cancelPayout(int id);
 

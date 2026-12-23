@@ -2248,5 +2248,11 @@
   "platform_admin_approve_seller_task": "Approve",
   "platform_admin_withhold_seller_task": "Withhold",
   "platform_admin_seller_task_approved": "Approved",
-  "platform_admin_seller_task_withheld": "Withheld"
+  "platform_admin_seller_task_withheld": "Withheld",
+  "every_market": "Every market",
+  "choose_the_market": "Choose the market",
+  "balance_to_be_paid_from": "Balance to be paid from",
+  "choose_the_balance_to_be_paid_from": "Choose the balance to be paid from.",
+  "the_payouts_of_this_market_are_sent_to_this_account": "The payouts of this market are sent to this account.",
+  "this_document_counts_for_the_payouts_of_this_market": "This document counts for the payouts of this market."
 }

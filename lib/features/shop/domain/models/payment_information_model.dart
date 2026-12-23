@@ -1,10 +1,15 @@
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/markets_on_offer.dart';
+
 class PaymentInformationModel {
   List<PaymentInfoData>? data;
   int? totalSize;
   int? limit;
   int? offset;
 
-  PaymentInformationModel({this.data, this.totalSize, this.limit, this.offset});
+  /// The markets an account may be for, or null while accounts name none.
+  MarketsOnOffer? markets;
+
+  PaymentInformationModel({this.data, this.totalSize, this.limit, this.offset, this.markets});
 
   PaymentInformationModel.fromJson(Map<String, dynamic> json) {
     if (json['data'] != null) {
@@ -16,6 +21,7 @@ class PaymentInformationModel {
     totalSize = json['total_size'];
     limit = json['limit'];
     offset = json['offset'];
+    markets = MarketsOnOffer.fromJson(json);
   }
 
   Map<String, dynamic> toJson() {
@@ -42,6 +48,9 @@ class PaymentInfoData {
   String? updatedAt;
   WithdrawMethod? withdrawMethod;
 
+  /// The market whose payouts are sent to it, or null for all of them.
+  String? country;
+
   PaymentInfoData(
       {this.id,
         this.userId,
@@ -52,7 +61,8 @@ class PaymentInfoData {
         this.isDefault,
         this.createdAt,
         this.updatedAt,
-        this.withdrawMethod});
+        this.withdrawMethod,
+        this.country});
 
   PaymentInfoData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -69,6 +79,7 @@ class PaymentInfoData {
     withdrawMethod = json['withdraw_method'] != null
       ? WithdrawMethod.fromJson(json['withdraw_method'])
       : null;
+    country = json['country']?.toString();
   }
 
   Map<String, dynamic> toJson() {
