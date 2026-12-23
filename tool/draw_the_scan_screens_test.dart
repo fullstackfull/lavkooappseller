@@ -39,7 +39,9 @@ const List<ScanCandidateModel> _oneCountry = <ScanCandidateModel>[
 
 /// The test engine draws every letter as a box until the app's own fonts are given to it.
 Future<void> _loadTheFontsOfTheApp() async {
-  final List<dynamic> families = json.decode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>;
+  final List<dynamic> families =
+      json.decode(await rootBundle.loadString('FontManifest.json'))
+          as List<dynamic>;
 
   for (final dynamic family in families) {
     final FontLoader loader = FontLoader(family['family'] as String);
@@ -51,12 +53,15 @@ Future<void> _loadTheFontsOfTheApp() async {
 }
 
 Future<void> _keep(WidgetTester tester, String name) async {
-  final String folder = Platform.environment['SCAN_PICTURES'] ?? 'build/scan-pictures';
-  final RenderRepaintBoundary screen = tester.renderObject(find.byKey(const ValueKey<String>('screen')));
+  final String folder =
+      Platform.environment['SCAN_PICTURES'] ?? 'build/scan-pictures';
+  final RenderRepaintBoundary screen =
+      tester.renderObject(find.byKey(const ValueKey<String>('screen')));
 
   await tester.runAsync(() async {
     final ui.Image picture = await screen.toImage(pixelRatio: 2);
-    final ByteData? bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? bytes =
+        await picture.toByteData(format: ui.ImageByteFormat.png);
     File('$folder/$name.png')
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
@@ -66,7 +71,8 @@ Future<void> _keep(WidgetTester tester, String name) async {
 void main() {
   setUpAll(_loadTheFontsOfTheApp);
 
-  final Map<String, void Function(BuildContext)> screens = <String, void Function(BuildContext)>{
+  final Map<String, void Function(BuildContext)> screens =
+      <String, void Function(BuildContext)>{
     'choose-a-country': (BuildContext context) => showAmbiguousCodeSheet(
           context: context,
           candidates: _everyCountry,
@@ -81,16 +87,19 @@ void main() {
           onCountryChosen: (_) {},
           onOpenProductList: () {},
         ),
-    'empty-till-and-refused-market': (BuildContext context) => showCustomSnackBarWidget(
+    'empty-till-and-refused-market': (BuildContext context) =>
+        showCustomSnackBarWidget(
           getTranslated('scan_market_unavailable', context),
           context,
           sanckBarType: SnackBarType.error,
         ),
   };
 
-  for (final MapEntry<String, void Function(BuildContext)> screen in screens.entries) {
+  for (final MapEntry<String, void Function(BuildContext)> screen
+      in screens.entries) {
     for (final double textScale in <double>[1, 2]) {
-      testWidgets('${screen.key} at ${textScale}x', (WidgetTester tester) async {
+      testWidgets('${screen.key} at ${textScale}x',
+          (WidgetTester tester) async {
         PosScanHarness.useScreen(tester, _smallPhone);
         final Widget app = await PosScanHarness.app(
           tester,
@@ -109,7 +118,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
 
         // The icons of the app are files, which a widget test does not wait for.
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 200)));
         await tester.pump();
 
         expect(tester.takeException(), isNull);
