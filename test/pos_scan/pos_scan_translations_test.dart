@@ -51,6 +51,30 @@ void main() {
     }
   });
 
+  // A native reader approves these on a sheet of the lavkoo repository, docs/gcc/audits/2026-11-26-arabic-native-read-sheet.md. A text that
+  // changes here changes there too, and its answer is asked for again.
+  test('the Arabic is the text the reading sheet shows the native reader', () {
+    const Map<String, String> onTheSheet = <String, String>{
+      'scan_shared_code_title': 'هذا الرمز مشترك بين عدة منتجات',
+      'scan_shared_code_choose_country': 'الرمز نفسه مستخدم في دول مختلفة. اضغط على المنتج الذي تريد إضافته.',
+      'scan_shared_code_open_list': 'لا يمكن للمسح أن يختار بينها. افتح قائمة المنتجات واختر المنتج المناسب.',
+      'scan_open_product_list': 'فتح قائمة المنتجات',
+      'scan_market_unavailable': 'المسح غير متاح لهذا السوق.',
+      'scan_country_sa': 'السعودية',
+      'scan_country_ae': 'الإمارات',
+      'scan_country_kw': 'الكويت',
+      'scan_country_qa': 'قطر',
+      'scan_country_bh': 'البحرين',
+      'scan_country_om': 'عُمان',
+      'scan_item_or_add_from_item': 'مسح العناصر ضوئيًا أو\nإضافة من العناصر',
+    };
+
+    expect(onTheSheet.keys, containsAll(_keys));
+    for (final MapEntry<String, String> row in onTheSheet.entries) {
+      expect(arabic[row.key], row.value, reason: row.key);
+    }
+  });
+
   test('a market has a name for each of the six countries the server configures', () {
     final Set<String> keysOfMarkets =
         MarketScope.gccMarkets.map((MarketScope market) => 'scan_country_${market.countryCode!.toLowerCase()}').toSet();
