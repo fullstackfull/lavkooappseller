@@ -1156,7 +1156,7 @@
   "benefit": "Benefit",
   "benefit_description": "- Save your withdrawal methods securely for faster and smoother payouts\n\n - View and manage your saved withdrawal methods with account details, status, and quick actions like edit or delete.",
   "order_setup_description": "Configure minimum order amount, free delivery threshold, and product reorder level to optimize order flow and stock management.",
-  "business_tin_description": "Add your TIN number, upload the certificate, and set the expiry date to stay tax compliant.",
+  "business_tin_description": "Add your TIN, upload the certificate and set its expiry date.",
   "you_have_setup_any_payment_information": "You don’t have setup any payment information. You must setup at least one payment information to send withdraw request to Admin. To setup Payment Information visit ",
   "payment_options": "Payment Options ",
   "page": "page.",

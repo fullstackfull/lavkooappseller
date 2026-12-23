@@ -159,6 +159,26 @@ class LocationController with ChangeNotifier {
   }
 
 
+  /// The point of an address somebody typed, asked of the platform's own server and of no map service directly: the address is a customer's, and which service it
+  /// is looked up in is for the platform to decide. Null when the server finds none.
+  Future<GeoPoint?> findAddress(String address) async {
+    final ApiResponse found = await locationServiceInterface.searchLocation(address);
+    final Object? answer = found.response?.data;
+    final String? placeId = answer is Map<String, dynamic>
+        ? PredictionListModel.fromJson(answer).suggestions?.firstOrNull?.placePrediction?.placeId
+        : null;
+    if (placeId == null) return null;
+
+    final ApiResponse details = await locationServiceInterface.getPlaceDetails(placeId);
+    final Object? place = details.response?.data;
+    final location = place is Map<String, dynamic> ? PlaceDetailsModel.fromJson(place).location : null;
+    final double? latitude = location?.latitude;
+    final double? longitude = location?.longitude;
+
+    return latitude == null || longitude == null ? null : GeoPoint(latitude: latitude, longitude: longitude);
+  }
+
+
   void updateInitialPosition(LatLng latLng){
     _position = GeoPoint.fromLatLng(latLng);
   }
