@@ -32,7 +32,8 @@ class PlatformSellerTaskApprovalModel {
     this.note,
   });
 
-  factory PlatformSellerTaskApprovalModel.fromJson(Map<String, dynamic> json) => PlatformSellerTaskApprovalModel(
+  factory PlatformSellerTaskApprovalModel.fromJson(Map<String, dynamic> json) =>
+      PlatformSellerTaskApprovalModel(
         id: PlatformJson.integer(json['id']) ?? 0,
         market: PlatformJson.string(json['market']) ?? '',
         sellerId: PlatformJson.integer(json['seller_id']) ?? 0,
@@ -93,7 +94,8 @@ class PlatformSellerTaskApprovalPage {
     this.hasMore = false,
   });
 
-  factory PlatformSellerTaskApprovalPage.fromJson(List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
+  factory PlatformSellerTaskApprovalPage.fromJson(
+          List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
       PlatformSellerTaskApprovalPage(
         approvals: data.map(PlatformSellerTaskApprovalModel.fromJson).toList(),
         market: PlatformJson.string(meta['market']) ?? '',
@@ -114,8 +116,9 @@ class PlatformSellerTaskApprovalPage {
       );
 
   static Map<String, String> _sentences(dynamic given) => given is Map
-      ? PlatformJson.map(given).map<String, String>(
-          (String key, dynamic sentence) => MapEntry<String, String>(key, PlatformJson.string(sentence) ?? ''))
+      ? PlatformJson.map(given).map<String, String>((String key,
+              dynamic sentence) =>
+          MapEntry<String, String>(key, PlatformJson.string(sentence) ?? ''))
       : const <String, String>{};
 }
 
@@ -137,7 +140,8 @@ class PlatformSellerTaskDecided {
     this.from,
   });
 
-  factory PlatformSellerTaskDecided.fromJson(Map<String, dynamic> json) => PlatformSellerTaskDecided(
+  factory PlatformSellerTaskDecided.fromJson(Map<String, dynamic> json) =>
+      PlatformSellerTaskDecided(
         id: PlatformJson.integer(json['id']) ?? 0,
         market: PlatformJson.string(json['market']) ?? '',
         sellerId: PlatformJson.integer(json['seller_id']) ?? 0,

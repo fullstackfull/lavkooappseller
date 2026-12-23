@@ -247,8 +247,11 @@ void main() {
       expect(saudi!.market, 'SA');
     });
 
-    test('counts the webhook events that came to nothing, and says what each count is', () {
-      final PlatformHealthModel health = PlatformHealthModel.fromJson(contractData('health'));
+    test(
+        'counts the webhook events that came to nothing, and says what each count is',
+        () {
+      final PlatformHealthModel health =
+          PlatformHealthModel.fromJson(contractData('health'));
 
       expect(health.marketOf('SA')!.webhooks, isNotNull);
       expect(health.marketOf('SA')!.webhooks!.failedEvents, 0);
@@ -258,7 +261,8 @@ void main() {
         'failed_payment_events',
         'failed_shop_deliveries',
       ]) {
-        expect(health.means['integrations.webhooks.$figure'], isNotEmpty, reason: figure);
+        expect(health.means['integrations.webhooks.$figure'], isNotEmpty,
+            reason: figure);
       }
     });
   });
@@ -277,7 +281,9 @@ void main() {
       expect(page.scope, PlatformScope.all);
     });
 
-    test('GET /alerts says how many each alert counted and which list holds them', () {
+    test(
+        'GET /alerts says how many each alert counted and which list holds them',
+        () {
       final PlatformAlertPage page = PlatformAlertPage.fromJson(
         contractRows('alerts'),
         contractMeta('alerts'),
@@ -288,14 +294,18 @@ void main() {
 
         expect(alert.count, 1, reason: alert.market);
         expect(way.kind, 'order', reason: alert.market);
-        expect(way.link!.place, PlatformAlertPlace.orders, reason: alert.market);
+        expect(way.link!.place, PlatformAlertPlace.orders,
+            reason: alert.market);
         expect(way.link!.market, alert.market);
-        expect(way.link!.narrowing, (condition: 'pending_too_long', id: null), reason: alert.market);
-        expect(alert.link!.place, PlatformAlertPlace.market, reason: 'an older build opens the market from the same answer');
+        expect(way.link!.narrowing, (condition: 'pending_too_long', id: null),
+            reason: alert.market);
+        expect(alert.link!.place, PlatformAlertPlace.market,
+            reason: 'an older build opens the market from the same answer');
       }
     });
 
-    test('GET /alerts/{id} names the order behind an alert, and its list under the condition holds that one and no other',
+    test(
+        'GET /alerts/{id} names the order behind an alert, and its list under the condition holds that one and no other',
         () {
       final PlatformAlertPage alerts = PlatformAlertPage.fromJson(
         contractRows('alerts'),
@@ -310,16 +320,23 @@ void main() {
         contractMeta('orders_sa_pending_too_long'),
       );
 
-      expect(behind.alertId, alerts.alerts.firstWhere((PlatformAlertModel alert) => alert.market == 'SA').id);
+      expect(
+          behind.alertId,
+          alerts.alerts
+              .firstWhere((PlatformAlertModel alert) => alert.market == 'SA')
+              .id);
       expect(behind.market, 'SA');
       expect(<int>[behind.count, behind.total], <int>[1, 1]);
       expect(behind.withheld, isEmpty);
       expect(behind.onlyOneOf(PlatformAlertPlace.orders)!.narrowing,
           (condition: 'pending_too_long', id: behind.entities.single.id));
-      expect(list.orders.map((PlatformOrderModel order) => order.id), <int?>[behind.entities.single.id]);
+      expect(list.orders.map((PlatformOrderModel order) => order.id),
+          <int?>[behind.entities.single.id]);
     });
 
-    test('an acknowledged alert is STILL in the list, and carries who saw it (L2-3)', () {
+    test(
+        'an acknowledged alert is STILL in the list, and carries who saw it (L2-3)',
+        () {
       // The server's own answer holds both shapes on purpose: the Saudi alert was
       // acknowledged and the Kuwaiti one was not. A reader written from one example
       // gets the other wrong, and `acknowledged` is a member that is sometimes an
@@ -328,15 +345,19 @@ void main() {
         contractRows('alerts'),
         contractMeta('alerts'),
       );
-      final PlatformAlertModel saudi = page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'SA');
-      final PlatformAlertModel kuwait = page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'KW');
+      final PlatformAlertModel saudi =
+          page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'SA');
+      final PlatformAlertModel kuwait =
+          page.alerts.firstWhere((PlatformAlertModel a) => a.market == 'KW');
 
       expect(saudi.acknowledged, isNotNull);
       expect(saudi.acknowledged!.by, 4);
       expect(saudi.acknowledged!.note, 'Chased the courier, waiting on them');
       expect(saudi.acknowledged!.at, isNotNull);
-      expect(saudi.severity, 'info', reason: 'acknowledging silences nothing and changes no severity');
-      expect(kuwait.acknowledged, isNull, reason: 'acknowledging one condition acknowledges no other');
+      expect(saudi.severity, 'info',
+          reason: 'acknowledging silences nothing and changes no severity');
+      expect(kuwait.acknowledged, isNull,
+          reason: 'acknowledging one condition acknowledges no other');
     });
 
     test('GET /audit-logs is read as its lines', () {
@@ -540,8 +561,11 @@ void main() {
       expect(report.orders.total, 0);
     });
 
-    test('says nothing of the orders of a marketplace where it could not say what a market took', () {
-      final PlatformReportState report = PlatformReportState.fromJson(contractData('reports_sa'));
+    test(
+        'says nothing of the orders of a marketplace where it could not say what a market took',
+        () {
+      final PlatformReportState report =
+          PlatformReportState.fromJson(contractData('reports_sa'));
 
       expect(report.payments.rows, isNull);
       expect(report.payments.reason, isNotNull);
@@ -627,7 +651,8 @@ void main() {
   });
 
   group('GET /support-issues', () {
-    test('is read as one market\'s issues, with the count of what is waiting', () {
+    test('is read as one market\'s issues, with the count of what is waiting',
+        () {
       final PlatformSupportIssuePage page = PlatformSupportIssuePage.fromJson(
         contractRows('support_issues_sa'),
         contractMeta('support_issues_sa'),
@@ -671,45 +696,66 @@ void main() {
   });
 
   group('GET /market-settings', () {
-    test('is read as the three settings, with the server\'s own sentence and limit for each', () {
-      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+    test(
+        'is read as the three settings, with the server\'s own sentence and limit for each',
+        () {
+      final PlatformMarketSettingsPage page =
+          PlatformMarketSettingsPage.fromJson(
         contractRows('market_settings_sa'),
         contractMeta('market_settings_sa'),
       );
 
       expect(page.market, 'SA');
-      expect(page.settingsInScope, <String>['support_telephone', 'delivery_window', 'order_note_template']);
-      expect(page.settings.map((PlatformMarketSettingModel one) => one.setting).toList(), page.settingsInScope);
+      expect(page.settingsInScope, <String>[
+        'support_telephone',
+        'delivery_window',
+        'order_note_template'
+      ]);
+      expect(
+          page.settings
+              .map((PlatformMarketSettingModel one) => one.setting)
+              .toList(),
+          page.settingsInScope);
 
       for (final PlatformMarketSettingModel setting in page.settings) {
-        expect(setting.means, isNotEmpty, reason: 'the app shows the server\'s sentence, so it must have one');
+        expect(setting.means, isNotEmpty,
+            reason:
+                'the app shows the server\'s sentence, so it must have one');
         expect(setting.limit, greaterThan(0));
       }
     });
 
-    test('a setting that was set and two that never were are told apart (L2-5)', () {
-      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+    test('a setting that was set and two that never were are told apart (L2-5)',
+        () {
+      final PlatformMarketSettingsPage page =
+          PlatformMarketSettingsPage.fromJson(
         contractRows('market_settings_sa'),
         contractMeta('market_settings_sa'),
       );
-      final PlatformMarketSettingModel telephone =
-          page.settings.firstWhere((PlatformMarketSettingModel one) => one.setting == 'support_telephone');
-      final PlatformMarketSettingModel window =
-          page.settings.firstWhere((PlatformMarketSettingModel one) => one.setting == 'delivery_window');
+      final PlatformMarketSettingModel telephone = page.settings.firstWhere(
+          (PlatformMarketSettingModel one) =>
+              one.setting == 'support_telephone');
+      final PlatformMarketSettingModel window = page.settings.firstWhere(
+          (PlatformMarketSettingModel one) => one.setting == 'delivery_window');
 
       expect(telephone.set, isTrue);
       expect(telephone.value, '+966 11 800 1000');
       expect(telephone.changedBy, 4);
       expect(telephone.cleared, isFalse);
 
-      expect(window.set, isFalse, reason: 'nobody has set it, which is not the same as having cleared it');
+      expect(window.set, isFalse,
+          reason:
+              'nobody has set it, which is not the same as having cleared it');
       expect(window.value, isNull);
       expect(window.changedAt, isNull);
       expect(window.cleared, isFalse);
     });
 
-    test('the scope the screen may NOT change comes from the server, with a reason each', () {
-      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+    test(
+        'the scope the screen may NOT change comes from the server, with a reason each',
+        () {
+      final PlatformMarketSettingsPage page =
+          PlatformMarketSettingsPage.fromJson(
         contractRows('market_settings_sa'),
         contractMeta('market_settings_sa'),
       );
@@ -718,25 +764,31 @@ void main() {
       expect(page.notInScope.keys, contains('active'));
       expect(page.notInScope.keys, contains('tax'));
       for (final String why in page.notInScope.values) {
-        expect(why, isNotEmpty, reason: 'a thing out of scope must say why, or the screen cannot explain itself');
+        expect(why, isNotEmpty,
+            reason:
+                'a thing out of scope must say why, or the screen cannot explain itself');
       }
     });
 
-    test('a market nobody has configured still answers all three, never set', () {
-      final PlatformMarketSettingsPage page = PlatformMarketSettingsPage.fromJson(
+    test('a market nobody has configured still answers all three, never set',
+        () {
+      final PlatformMarketSettingsPage page =
+          PlatformMarketSettingsPage.fromJson(
         contractRows('market_settings_qa'),
         contractMeta('market_settings_qa'),
       );
 
       expect(page.market, 'QA');
       expect(page.settings, hasLength(3));
-      expect(page.settings.every((PlatformMarketSettingModel one) => !one.set), isTrue);
+      expect(page.settings.every((PlatformMarketSettingModel one) => !one.set),
+          isTrue);
     });
   });
 
   group('GET /seller-task-approvals', () {
     test('is read as the WHOLE log of one market, newest first', () {
-      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+      final PlatformSellerTaskApprovalPage page =
+          PlatformSellerTaskApprovalPage.fromJson(
         contractRows('seller_task_approvals_sa'),
         contractMeta('seller_task_approvals_sa'),
       );
@@ -749,25 +801,38 @@ void main() {
       expect(page.approvals.single.isApproved, isTrue);
       expect(page.approvals.single.decidedBy, 4);
       expect(page.approvals.single.decidedAt, isNotNull);
-      expect(page.approvals.single.note, 'Their finance lead has been with the shop two years');
-      expect(page.approvals.single.means, isNotEmpty, reason: 'the row carries the server\'s own sentence about the task');
+      expect(page.approvals.single.note,
+          'Their finance lead has been with the shop two years');
+      expect(page.approvals.single.means, isNotEmpty,
+          reason: 'the row carries the server\'s own sentence about the task');
     });
 
-    test('the three tasks and the two decisions are the server\'s, not the app\'s', () {
-      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+    test(
+        'the three tasks and the two decisions are the server\'s, not the app\'s',
+        () {
+      final PlatformSellerTaskApprovalPage page =
+          PlatformSellerTaskApprovalPage.fromJson(
         contractRows('seller_task_approvals_sa'),
         contractMeta('seller_task_approvals_sa'),
       );
 
-      expect(page.tasksInScope.keys.toList(), <String>['payouts.request', 'promotions.manage', 'staff.manage']);
-      expect(page.decisions, <String>[PlatformSellerTaskDecision.approved, PlatformSellerTaskDecision.withheld]);
+      expect(page.tasksInScope.keys.toList(),
+          <String>['payouts.request', 'promotions.manage', 'staff.manage']);
+      expect(page.decisions, <String>[
+        PlatformSellerTaskDecision.approved,
+        PlatformSellerTaskDecision.withheld
+      ]);
       for (final String means in page.tasksInScope.values) {
-        expect(means, isNotEmpty, reason: 'a task the screen offers must say what it is');
+        expect(means, isNotEmpty,
+            reason: 'a task the screen offers must say what it is');
       }
     });
 
-    test('what this action may NOT decide about comes from the server, with a reason each', () {
-      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+    test(
+        'what this action may NOT decide about comes from the server, with a reason each',
+        () {
+      final PlatformSellerTaskApprovalPage page =
+          PlatformSellerTaskApprovalPage.fromJson(
         contractRows('seller_task_approvals_sa'),
         contractMeta('seller_task_approvals_sa'),
       );
@@ -776,17 +841,25 @@ void main() {
       expect(page.notInScope.keys, contains('orders.manage'));
       expect(page.notInScope.keys, contains('shop_settings.manage'));
       for (final String why in page.notInScope.values) {
-        expect(why, isNotEmpty, reason: 'a task out of scope must say why, or the screen cannot explain itself');
+        expect(why, isNotEmpty,
+            reason:
+                'a task out of scope must say why, or the screen cannot explain itself');
       }
     });
 
-    test('the server says the enforcement is OFF, and the screen has to be able to say so', () {
+    test(
+        'the server says the enforcement is OFF, and the screen has to be able to say so',
+        () {
       // The platform ships with `gcc.seller.task_approvals` off: a decision is
       // recorded and read by nothing, so a shop's team is held to exactly what
       // its owner granted. A screen that could not read this would promise
       // something the platform does not do.
-      for (final String name in <String>['seller_task_approvals_sa', 'seller_task_approvals_qa']) {
-        final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+      for (final String name in <String>[
+        'seller_task_approvals_sa',
+        'seller_task_approvals_qa'
+      ]) {
+        final PlatformSellerTaskApprovalPage page =
+            PlatformSellerTaskApprovalPage.fromJson(
           contractRows(name),
           contractMeta(name),
         );
@@ -796,7 +869,8 @@ void main() {
     });
 
     test('a market with no decision is an empty log and not a failure', () {
-      final PlatformSellerTaskApprovalPage page = PlatformSellerTaskApprovalPage.fromJson(
+      final PlatformSellerTaskApprovalPage page =
+          PlatformSellerTaskApprovalPage.fromJson(
         contractRows('seller_task_approvals_qa'),
         contractMeta('seller_task_approvals_qa'),
       );
@@ -805,7 +879,8 @@ void main() {
       expect(page.approvals, isEmpty);
       expect(page.total, 0);
       expect(page.hasMore, isFalse);
-      expect(page.tasksInScope, hasLength(3), reason: 'the scope is the same whether or not anybody has decided');
+      expect(page.tasksInScope, hasLength(3),
+          reason: 'the scope is the same whether or not anybody has decided');
     });
   });
 
@@ -820,7 +895,8 @@ void main() {
       expect(page.total, 1);
       expect(page.notes.single.writtenBy, 4);
       expect(page.notes.single.writtenAt, isNotNull);
-      expect(page.notes.single.note, 'Courier late this week; chased them on Tuesday and again on Thursday');
+      expect(page.notes.single.note,
+          'Courier late this week; chased them on Tuesday and again on Thursday');
     });
 
     test('a market with no notes is an empty log and not a failure', () {
@@ -836,7 +912,9 @@ void main() {
   });
 
   group('GET /stock-reviews', () {
-    test('is read as one market\'s asks, with the note and whether each still stands', () {
+    test(
+        'is read as one market\'s asks, with the note and whether each still stands',
+        () {
       final PlatformStockReviewPage page = PlatformStockReviewPage.fromJson(
         contractRows('stock_reviews_sa'),
         contractMeta('stock_reviews_sa'),
@@ -847,7 +925,8 @@ void main() {
       expect(page.reviews.single.productId, 1);
       expect(page.reviews.single.sellerId, 10);
       expect(page.reviews.single.market, 'SA');
-      expect(page.reviews.single.note, 'Two customers say this is out of stock');
+      expect(
+          page.reviews.single.note, 'Two customers say this is out of stock');
       expect(page.reviews.single.open, isTrue);
       expect(page.reviews.single.closedAt, isNull);
     });

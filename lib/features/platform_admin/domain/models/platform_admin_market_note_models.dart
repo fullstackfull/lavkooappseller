@@ -21,7 +21,8 @@ class PlatformMarketNoteModel {
     this.writtenAt,
   });
 
-  factory PlatformMarketNoteModel.fromJson(Map<String, dynamic> json) => PlatformMarketNoteModel(
+  factory PlatformMarketNoteModel.fromJson(Map<String, dynamic> json) =>
+      PlatformMarketNoteModel(
         id: PlatformJson.integer(json['id']) ?? 0,
         market: PlatformJson.string(json['market']) ?? '',
         writtenBy: PlatformJson.integer(json['written_by']) ?? 0,
@@ -53,7 +54,8 @@ class PlatformMarketNotePage {
     this.hasMore = false,
   });
 
-  factory PlatformMarketNotePage.fromJson(List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
+  factory PlatformMarketNotePage.fromJson(
+          List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
       PlatformMarketNotePage(
         notes: data.map(PlatformMarketNoteModel.fromJson).toList(),
         market: PlatformJson.string(meta['market']) ?? '',

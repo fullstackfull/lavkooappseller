@@ -44,7 +44,8 @@ class PlatformSupportIssueModel {
     this.updatedAt,
   });
 
-  factory PlatformSupportIssueModel.fromJson(Map<String, dynamic> json) => PlatformSupportIssueModel(
+  factory PlatformSupportIssueModel.fromJson(Map<String, dynamic> json) =>
+      PlatformSupportIssueModel(
         id: PlatformJson.count(json['id']),
         market: PlatformJson.string(json['market']) ?? '',
         subject: PlatformJson.string(json['subject']),
@@ -91,7 +92,8 @@ class PlatformSupportIssuePage {
     this.hasMore = false,
   });
 
-  factory PlatformSupportIssuePage.fromJson(List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
+  factory PlatformSupportIssuePage.fromJson(
+          List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
       PlatformSupportIssuePage(
         issues: data.map(PlatformSupportIssueModel.fromJson).toList(),
         market: PlatformJson.string(meta['market']) ?? '',
@@ -103,7 +105,8 @@ class PlatformSupportIssuePage {
       );
 
   /// The page with another one's rows after its own, for a screen that asks for more.
-  PlatformSupportIssuePage followedBy(PlatformSupportIssuePage next) => PlatformSupportIssuePage(
+  PlatformSupportIssuePage followedBy(PlatformSupportIssuePage next) =>
+      PlatformSupportIssuePage(
         issues: <PlatformSupportIssueModel>[...issues, ...next.issues],
         market: next.market,
         generatedAt: next.generatedAt,
@@ -121,9 +124,11 @@ class PlatformSupportAssignment {
   final int? from;
   final int to;
 
-  const PlatformSupportAssignment({required this.id, required this.market, required this.to, this.from});
+  const PlatformSupportAssignment(
+      {required this.id, required this.market, required this.to, this.from});
 
-  factory PlatformSupportAssignment.fromJson(Map<String, dynamic> json) => PlatformSupportAssignment(
+  factory PlatformSupportAssignment.fromJson(Map<String, dynamic> json) =>
+      PlatformSupportAssignment(
         id: PlatformJson.count(json['id']),
         market: PlatformJson.string(json['market']) ?? '',
         from: PlatformJson.integer(json['from']),

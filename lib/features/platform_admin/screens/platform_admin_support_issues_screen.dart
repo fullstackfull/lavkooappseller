@@ -42,7 +42,8 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
     return Consumer<PlatformAdminController>(
       builder: (BuildContext context, PlatformAdminController controller, _) {
         final PlatformAdminFailure? failure = controller.supportIssuesFailure;
-        final List<PlatformSupportIssueModel>? issues = controller.supportIssues;
+        final List<PlatformSupportIssueModel>? issues =
+            controller.supportIssues;
 
         return RefreshIndicator(
           onRefresh: () => controller.loadSupportIssues(force: true),
@@ -52,7 +53,9 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             children: [
-              PlatformMarketSelector(controller: controller, onChanged: () => controller.loadSupportIssues()),
+              PlatformMarketSelector(
+                  controller: controller,
+                  onChanged: () => controller.loadSupportIssues()),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               if (failure != null && issues != null) ...[
                 PlatformAdminFailureBanner(failure: failure),
@@ -77,7 +80,8 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
           child: Text(
-            getTranslated('platform_admin_support_issues_choose_market', context)!,
+            getTranslated(
+                'platform_admin_support_issues_choose_market', context)!,
             textAlign: TextAlign.center,
             style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
           ),
@@ -101,7 +105,8 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
       ];
     }
 
-    if (issues == null) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+    if (issues == null)
+      return const [SizedBox(height: 320, child: PlatformAdminLoader())];
 
     if (issues.isEmpty) {
       return [
@@ -130,7 +135,9 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           child: _SupportIssueTile(
             issue: issue,
             busy: controller.assigningIssueId == issue.id,
-            onAssign: controller.assigningIssueId == null ? () => _assign(context, controller, issue) : null,
+            onAssign: controller.assigningIssueId == null
+                ? () => _assign(context, controller, issue)
+                : null,
           ),
         ),
       if (controller.supportIssuesHaveMore)
@@ -138,7 +145,10 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           child: controller.isLoadingMoreSupportIssues
               ? const Padding(
                   padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : TextButton(
                   onPressed: controller.loadMoreSupportIssues,
@@ -159,15 +169,17 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
     final int? assignee = await _askWhichEmployee(context, issue);
     if (assignee == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure =
-        await controller.assignSupportIssue(issueId: issue.id, assigneeId: assignee);
+    final PlatformAdminFailure? failure = await controller.assignSupportIssue(
+        issueId: issue.id, assigneeId: assignee);
 
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired || !context.mounted) return;
+    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
+        !context.mounted) return;
 
     final bool? proved = await showPlatformStepUpDialog(context, controller);
     if (proved != true || !context.mounted) return;
 
-    await controller.assignSupportIssue(issueId: issue.id, assigneeId: assignee);
+    await controller.assignSupportIssue(
+        issueId: issue.id, assigneeId: assignee);
   }
 
   /// The employee an issue is to be given to, by the id the platform knows them
@@ -177,36 +189,48 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   /// a row with a 422 naming the field, and the keyboard is asked for digits so
   /// that the refusal is the server's answer to a real mistake rather than to a
   /// stray character.
-  Future<int?> _askWhichEmployee(BuildContext context, PlatformSupportIssueModel issue) {
+  Future<int?> _askWhichEmployee(
+      BuildContext context, PlatformSupportIssueModel issue) {
     final TextEditingController typed = TextEditingController();
 
     return showDialog<int>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(getTranslated('platform_admin_assign_support_issue', dialogContext)!),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(
-            '${getTranslated('platform_admin_support_issue', dialogContext)!} #${issue.id}'
-            ' · ${PlatformAdminTexts.marketName(dialogContext, issue.market)}',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          TextField(
-            controller: typed,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: getTranslated('platform_admin_assignee_id', dialogContext)!,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text(
-            getTranslated('platform_admin_assignee_id_hint', dialogContext)!,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(dialogContext).hintColor),
-          ),
-        ]),
+        title: Text(getTranslated(
+            'platform_admin_assign_support_issue', dialogContext)!),
+        content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${getTranslated('platform_admin_support_issue', dialogContext)!} #${issue.id}'
+                ' · ${PlatformAdminTexts.marketName(dialogContext, issue.market)}',
+                style:
+                    robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              TextField(
+                controller: typed,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.digitsOnly
+                ],
+                decoration: InputDecoration(
+                  labelText: getTranslated(
+                      'platform_admin_assignee_id', dialogContext)!,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              Text(
+                getTranslated(
+                    'platform_admin_assignee_id_hint', dialogContext)!,
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(dialogContext).hintColor),
+              ),
+            ]),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -215,7 +239,8 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           TextButton(
             onPressed: () {
               final int? given = int.tryParse(typed.text.trim());
-              Navigator.of(dialogContext).pop(given != null && given > 0 ? given : null);
+              Navigator.of(dialogContext)
+                  .pop(given != null && given > 0 ? given : null);
             },
             child: Text(getTranslated('platform_admin_assign', dialogContext)!),
           ),
@@ -231,7 +256,8 @@ class _SupportIssueTile extends StatelessWidget {
   final bool busy;
   final VoidCallback? onAssign;
 
-  const _SupportIssueTile({required this.issue, required this.busy, this.onAssign});
+  const _SupportIssueTile(
+      {required this.issue, required this.busy, this.onAssign});
 
   @override
   Widget build(BuildContext context) {
@@ -244,7 +270,8 @@ class _SupportIssueTile extends StatelessWidget {
           Expanded(
             child: Text(
               issue.subject ?? '#${issue.id}',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+              style:
+                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
           ),
           PlatformAdminTag(
@@ -253,27 +280,35 @@ class _SupportIssueTile extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-          // Status and type are the server's own words and this app reads neither,
-          // so neither is coloured as though it had been judged. The priority goes
-          // through the alert tile's reader, which colours the three severities it
-          // knows and leaves every other word at the quiet default -- the app must
-          // not invent an urgency out of a word it has never seen.
-          if (issue.status != null)
-            PlatformAdminTag(label: issue.status!, color: Theme.of(context).primaryColor),
-          if (issue.priority != null)
-            PlatformAdminTag(
-              label: issue.priority!,
-              color: PlatformSeverityStyle.color(context, issue.priority!),
-            ),
-          if (issue.type != null)
-            PlatformAdminTag(label: issue.type!, color: Theme.of(context).hintColor),
-        ]),
+        Wrap(
+            spacing: Dimensions.paddingSizeExtraSmall,
+            runSpacing: Dimensions.paddingSizeExtraSmall,
+            children: [
+              // Status and type are the server's own words and this app reads neither,
+              // so neither is coloured as though it had been judged. The priority goes
+              // through the alert tile's reader, which colours the three severities it
+              // knows and leaves every other word at the quiet default -- the app must
+              // not invent an urgency out of a word it has never seen.
+              if (issue.status != null)
+                PlatformAdminTag(
+                    label: issue.status!,
+                    color: Theme.of(context).primaryColor),
+              if (issue.priority != null)
+                PlatformAdminTag(
+                  label: issue.priority!,
+                  color: PlatformSeverityStyle.color(context, issue.priority!),
+                ),
+              if (issue.type != null)
+                PlatformAdminTag(
+                    label: issue.type!, color: Theme.of(context).hintColor),
+            ]),
         if (raised != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(
             PlatformAdminTexts.moment(raised),
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).hintColor),
           ),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -281,18 +316,24 @@ class _SupportIssueTile extends StatelessWidget {
           Expanded(
             child: Text(
               assignedTo == null
-                  ? getTranslated('platform_admin_support_issue_unassigned', context)!
+                  ? getTranslated(
+                      'platform_admin_support_issue_unassigned', context)!
                   : '${getTranslated('platform_admin_support_issue_assigned_to', context)!} #$assignedTo',
               style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
             ),
           ),
           if (busy)
-            const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2))
+            const SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(strokeWidth: 2))
           else
             TextButton(
               onPressed: onAssign,
               child: Text(getTranslated(
-                assignedTo == null ? 'platform_admin_assign' : 'platform_admin_reassign',
+                assignedTo == null
+                    ? 'platform_admin_assign'
+                    : 'platform_admin_reassign',
                 context,
               )!),
             ),

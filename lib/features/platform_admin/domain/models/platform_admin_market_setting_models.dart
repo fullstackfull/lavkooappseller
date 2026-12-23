@@ -28,7 +28,8 @@ class PlatformMarketSettingModel {
     this.changedAt,
   });
 
-  factory PlatformMarketSettingModel.fromJson(Map<String, dynamic> json) => PlatformMarketSettingModel(
+  factory PlatformMarketSettingModel.fromJson(Map<String, dynamic> json) =>
+      PlatformMarketSettingModel(
         setting: PlatformJson.string(json['setting']) ?? '',
         means: PlatformJson.string(json['means']) ?? '',
         limit: PlatformJson.integer(json['limit']) ?? 0,
@@ -62,7 +63,8 @@ class PlatformMarketSettingsPage {
     this.generatedAt,
   });
 
-  factory PlatformMarketSettingsPage.fromJson(List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
+  factory PlatformMarketSettingsPage.fromJson(
+          List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
       PlatformMarketSettingsPage(
         settings: data.map(PlatformMarketSettingModel.fromJson).toList(),
         market: PlatformJson.string(meta['market']) ?? '',
@@ -74,7 +76,8 @@ class PlatformMarketSettingsPage {
             : const <String>[],
         notInScope: meta['not_in_scope'] is Map
             ? PlatformJson.map(meta['not_in_scope']).map<String, String>(
-                (String key, dynamic why) => MapEntry<String, String>(key, PlatformJson.string(why) ?? ''))
+                (String key, dynamic why) => MapEntry<String, String>(
+                    key, PlatformJson.string(why) ?? ''))
             : const <String, String>{},
         generatedAt: PlatformJson.moment(meta['generated_at']),
       );
@@ -96,7 +99,8 @@ class PlatformMarketSettingChanged {
     this.to,
   });
 
-  factory PlatformMarketSettingChanged.fromJson(Map<String, dynamic> json) => PlatformMarketSettingChanged(
+  factory PlatformMarketSettingChanged.fromJson(Map<String, dynamic> json) =>
+      PlatformMarketSettingChanged(
         id: PlatformJson.integer(json['id']) ?? 0,
         market: PlatformJson.string(json['market']) ?? '',
         setting: PlatformJson.string(json['setting']) ?? '',

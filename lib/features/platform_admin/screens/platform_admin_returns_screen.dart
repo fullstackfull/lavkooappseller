@@ -33,12 +33,14 @@ class PlatformAdminReturnsScreen extends StatelessWidget {
           loadingMore: controller.isLoadingMoreReturns,
           window: controller.returnsWindow,
           generatedAt: controller.returnsGeneratedAt,
-          chooseOneMarket: getTranslated('platform_admin_returns_one_market', context)!,
+          chooseOneMarket:
+              getTranslated('platform_admin_returns_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_returns', context)!,
           rows: <Widget>[
             for (final PlatformReturnModel request in controller.returns)
               Padding(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                padding:
+                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                 child: PlatformReturnTile(request: request),
               ),
           ],

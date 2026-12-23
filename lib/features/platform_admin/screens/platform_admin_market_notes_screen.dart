@@ -22,10 +22,12 @@ class PlatformAdminMarketNotesScreen extends StatefulWidget {
   const PlatformAdminMarketNotesScreen({super.key});
 
   @override
-  State<PlatformAdminMarketNotesScreen> createState() => _PlatformAdminMarketNotesScreenState();
+  State<PlatformAdminMarketNotesScreen> createState() =>
+      _PlatformAdminMarketNotesScreenState();
 }
 
-class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNotesScreen> {
+class _PlatformAdminMarketNotesScreenState
+    extends State<PlatformAdminMarketNotesScreen> {
   final TextEditingController _note = TextEditingController();
 
   @override
@@ -37,12 +39,14 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
   @override
   Widget build(BuildContext context) {
     return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, Widget? child) {
+      builder: (BuildContext context, PlatformAdminController controller,
+          Widget? child) {
         if (controller.marketNotesNeedOneMarket) {
           return Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             child: Text(
-              getTranslated('platform_admin_market_notes_choose_market', context)!,
+              getTranslated(
+                  'platform_admin_market_notes_choose_market', context)!,
               textAlign: TextAlign.center,
               style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
             ),
@@ -58,12 +62,15 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             children: <Widget>[
               Text(
-                getTranslated('platform_admin_market_notes_explainer', context)!,
+                getTranslated(
+                    'platform_admin_market_notes_explainer', context)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(context).hintColor),
               ),
               const SizedBox(height: Dimensions.paddingSizeDefault),
-              if (controller.canWriteMarketNotes) ..._writer(context, controller),
+              if (controller.canWriteMarketNotes)
+                ..._writer(context, controller),
               if (failure != null) ...<Widget>[
                 PlatformAdminFailureBanner(failure: failure),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -76,21 +83,25 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
                   child: Text(
                     getTranslated('platform_admin_no_market_notes', context)!,
                     textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+                    style: robotoRegular.copyWith(
+                        color: Theme.of(context).hintColor),
                   ),
                 )
               else
-                ...notes.map((PlatformMarketNoteModel note) => _tile(context, note)),
+                ...notes.map(
+                    (PlatformMarketNoteModel note) => _tile(context, note)),
               if (controller.marketNotesHaveMore)
                 Center(
                   child: controller.isLoadingMoreMarketNotes
                       ? const Padding(
-                          padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
+                          padding:
+                              EdgeInsets.all(Dimensions.paddingSizeDefault),
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : TextButton(
                           onPressed: controller.loadMoreMarketNotes,
-                          child: Text(getTranslated('platform_admin_load_more', context)!),
+                          child: Text(getTranslated(
+                              'platform_admin_load_more', context)!),
                         ),
                 ),
               const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -101,7 +112,9 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
     );
   }
 
-  List<Widget> _writer(BuildContext context, PlatformAdminController controller) => <Widget>[
+  List<Widget> _writer(
+          BuildContext context, PlatformAdminController controller) =>
+      <Widget>[
         TextField(
           controller: _note,
           maxLines: 3,
@@ -117,12 +130,19 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
           child: controller.isWritingMarketNote
               ? const Padding(
                   padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : TextButton.icon(
-                  onPressed: _note.text.trim().isEmpty ? null : () => _write(context, controller),
-                  icon: const Icon(Icons.add_comment_outlined, size: Dimensions.fontSizeDefault),
-                  label: Text(getTranslated('platform_admin_write_market_note', context)!),
+                  onPressed: _note.text.trim().isEmpty
+                      ? null
+                      : () => _write(context, controller),
+                  icon: const Icon(Icons.add_comment_outlined,
+                      size: Dimensions.fontSizeDefault),
+                  label: Text(getTranslated(
+                      'platform_admin_write_market_note', context)!),
                 ),
         ),
         if (controller.writeNoteFailure != null) ...<Widget>[
@@ -138,23 +158,31 @@ class _PlatformAdminMarketNotesScreenState extends State<PlatformAdminMarketNote
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .2)),
+            border: Border.all(
+                color: Theme.of(context).hintColor.withValues(alpha: .2)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text(note.note, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(
-              '#${note.writtenBy}'
-              '${note.writtenAt == null ? '' : ' · ${PlatformAdminTexts.moment(note.writtenAt!)}'}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-            ),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(note.note,
+                    style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeDefault)),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  '#${note.writtenBy}'
+                  '${note.writtenAt == null ? '' : ' · ${PlatformAdminTexts.moment(note.writtenAt!)}'}',
+                  style: robotoRegular.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: Theme.of(context).hintColor),
+                ),
+              ]),
         ),
       );
 
-  Future<void> _write(BuildContext context, PlatformAdminController controller) async {
-    final PlatformAdminFailure? failure = await controller.writeMarketNote(note: _note.text.trim());
+  Future<void> _write(
+      BuildContext context, PlatformAdminController controller) async {
+    final PlatformAdminFailure? failure =
+        await controller.writeMarketNote(note: _note.text.trim());
 
     if (!context.mounted || failure != null) return;
 

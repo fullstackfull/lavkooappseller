@@ -31,10 +31,12 @@ class PlatformAdminSellerTaskApprovalsScreen extends StatefulWidget {
   const PlatformAdminSellerTaskApprovalsScreen({super.key});
 
   @override
-  State<PlatformAdminSellerTaskApprovalsScreen> createState() => _PlatformAdminSellerTaskApprovalsScreenState();
+  State<PlatformAdminSellerTaskApprovalsScreen> createState() =>
+      _PlatformAdminSellerTaskApprovalsScreenState();
 }
 
-class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSellerTaskApprovalsScreen> {
+class _PlatformAdminSellerTaskApprovalsScreenState
+    extends State<PlatformAdminSellerTaskApprovalsScreen> {
   final TextEditingController _sellerId = TextEditingController();
   final TextEditingController _note = TextEditingController();
   String? _task;
@@ -49,21 +51,26 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
   @override
   Widget build(BuildContext context) {
     return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, Widget? child) {
+      builder: (BuildContext context, PlatformAdminController controller,
+          Widget? child) {
         if (controller.sellerTaskApprovalsNeedOneMarket) {
           return Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             child: Text(
-              getTranslated('platform_admin_seller_tasks_choose_market', context)!,
+              getTranslated(
+                  'platform_admin_seller_tasks_choose_market', context)!,
               textAlign: TextAlign.center,
               style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
             ),
           );
         }
 
-        final List<PlatformSellerTaskApprovalModel>? approvals = controller.sellerTaskApprovals;
-        final PlatformSellerTaskApprovalPage? scope = controller.sellerTaskApprovalScope;
-        final PlatformAdminFailure? failure = controller.sellerTaskApprovalsFailure;
+        final List<PlatformSellerTaskApprovalModel>? approvals =
+            controller.sellerTaskApprovals;
+        final PlatformSellerTaskApprovalPage? scope =
+            controller.sellerTaskApprovalScope;
+        final PlatformAdminFailure? failure =
+            controller.sellerTaskApprovalsFailure;
 
         return RefreshIndicator(
           onRefresh: () => controller.loadSellerTaskApprovals(force: true),
@@ -71,20 +78,25 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             children: <Widget>[
               Text(
-                getTranslated('platform_admin_seller_tasks_explainer', context)!,
+                getTranslated(
+                    'platform_admin_seller_tasks_explainer', context)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(context).hintColor),
               ),
               if (scope != null && !scope.enforced) ...<Widget>[
                 const SizedBox(height: Dimensions.paddingSizeSmall),
                 Text(
-                  getTranslated('platform_admin_seller_tasks_not_enforced', context)!,
+                  getTranslated(
+                      'platform_admin_seller_tasks_not_enforced', context)!,
                   style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.primary),
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: Theme.of(context).colorScheme.primary),
                 ),
               ],
               const SizedBox(height: Dimensions.paddingSizeDefault),
-              if (controller.canDecideSellerTasks && scope != null) ..._decider(context, controller, scope),
+              if (controller.canDecideSellerTasks && scope != null)
+                ..._decider(context, controller, scope),
               if (failure != null) ...<Widget>[
                 PlatformAdminFailureBanner(failure: failure),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -95,26 +107,32 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
                 Padding(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
                   child: Text(
-                    getTranslated('platform_admin_no_seller_task_decisions', context)!,
+                    getTranslated(
+                        'platform_admin_no_seller_task_decisions', context)!,
                     textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+                    style: robotoRegular.copyWith(
+                        color: Theme.of(context).hintColor),
                   ),
                 )
               else
-                ...approvals.map((PlatformSellerTaskApprovalModel one) => _tile(context, one)),
+                ...approvals.map((PlatformSellerTaskApprovalModel one) =>
+                    _tile(context, one)),
               if (controller.sellerTaskApprovalsHaveMore)
                 Center(
                   child: controller.isLoadingMoreSellerTaskApprovals
                       ? const Padding(
-                          padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
+                          padding:
+                              EdgeInsets.all(Dimensions.paddingSizeDefault),
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : TextButton(
                           onPressed: controller.loadMoreSellerTaskApprovals,
-                          child: Text(getTranslated('platform_admin_load_more', context)!),
+                          child: Text(getTranslated(
+                              'platform_admin_load_more', context)!),
                         ),
                 ),
-              if (scope != null && scope.notInScope.isNotEmpty) ..._outOfScope(context, scope),
+              if (scope != null && scope.notInScope.isNotEmpty)
+                ..._outOfScope(context, scope),
               const SizedBox(height: Dimensions.paddingSizeLarge),
             ],
           ),
@@ -132,9 +150,12 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
         TextField(
           controller: _sellerId,
           keyboardType: TextInputType.number,
-          inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly
+          ],
           decoration: InputDecoration(
-            labelText: getTranslated('platform_admin_seller_task_shop', context),
+            labelText:
+                getTranslated('platform_admin_seller_task_shop', context),
             border: const OutlineInputBorder(),
           ),
           onChanged: (String _) => setState(() {}),
@@ -142,7 +163,8 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
         const SizedBox(height: Dimensions.paddingSizeSmall),
         PlatformChipRow<String>(
           options: scope.tasksInScope.keys
-              .map((String task) => PlatformChipOption<String>(value: task, label: task))
+              .map((String task) =>
+                  PlatformChipOption<String>(value: task, label: task))
               .toList(),
           selected: _task,
           onSelected: (String task) => setState(() => _task = task),
@@ -152,7 +174,8 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
           Text(
             scope.tasksInScope[_task] ?? '',
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).hintColor),
           ),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -161,7 +184,8 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
           maxLines: 2,
           maxLength: 2000,
           decoration: InputDecoration(
-            labelText: getTranslated('platform_admin_seller_task_reason', context),
+            labelText:
+                getTranslated('platform_admin_seller_task_reason', context),
             border: const OutlineInputBorder(),
           ),
         ),
@@ -170,110 +194,146 @@ class _PlatformAdminSellerTaskApprovalsScreenState extends State<PlatformAdminSe
             padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
             child: Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+              child: SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2)),
             ),
           )
         else
           Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
             TextButton.icon(
-              onPressed: _canDecide ? () => _decide(context, controller, PlatformSellerTaskDecision.withheld) : null,
-              icon: const Icon(Icons.block_outlined, size: Dimensions.fontSizeDefault),
-              label: Text(getTranslated('platform_admin_withhold_seller_task', context)!),
+              onPressed: _canDecide
+                  ? () => _decide(
+                      context, controller, PlatformSellerTaskDecision.withheld)
+                  : null,
+              icon: const Icon(Icons.block_outlined,
+                  size: Dimensions.fontSizeDefault),
+              label: Text(getTranslated(
+                  'platform_admin_withhold_seller_task', context)!),
             ),
             TextButton.icon(
-              onPressed: _canDecide ? () => _decide(context, controller, PlatformSellerTaskDecision.approved) : null,
-              icon: const Icon(Icons.verified_user_outlined, size: Dimensions.fontSizeDefault),
-              label: Text(getTranslated('platform_admin_approve_seller_task', context)!),
+              onPressed: _canDecide
+                  ? () => _decide(
+                      context, controller, PlatformSellerTaskDecision.approved)
+                  : null,
+              icon: const Icon(Icons.verified_user_outlined,
+                  size: Dimensions.fontSizeDefault),
+              label: Text(getTranslated(
+                  'platform_admin_approve_seller_task', context)!),
             ),
           ]),
         if (controller.decideSellerTaskFailure != null) ...<Widget>[
-          PlatformAdminFailureBanner(failure: controller.decideSellerTaskFailure!),
+          PlatformAdminFailureBanner(
+              failure: controller.decideSellerTaskFailure!),
           const SizedBox(height: Dimensions.paddingSizeSmall),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
       ];
 
-  List<Widget> _outOfScope(BuildContext context, PlatformSellerTaskApprovalPage scope) => <Widget>[
+  List<Widget> _outOfScope(
+          BuildContext context, PlatformSellerTaskApprovalPage scope) =>
+      <Widget>[
         const SizedBox(height: Dimensions.paddingSizeDefault),
         Text(
           getTranslated('platform_admin_seller_tasks_not_in_scope', context)!,
           style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
         ),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        ...scope.notInScope.entries.map((MapEntry<String, String> entry) => Padding(
-              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-              child: Text(
-                '${entry.key} — ${entry.value}',
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-              ),
-            )),
+        ...scope.notInScope.entries
+            .map((MapEntry<String, String> entry) => Padding(
+                  padding: const EdgeInsets.only(
+                      bottom: Dimensions.paddingSizeExtraSmall),
+                  child: Text(
+                    '${entry.key} — ${entry.value}',
+                    style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).hintColor),
+                  ),
+                )),
       ];
 
-  Widget _tile(BuildContext context, PlatformSellerTaskApprovalModel approval) => Padding(
+  Widget _tile(
+          BuildContext context, PlatformSellerTaskApprovalModel approval) =>
+      Padding(
         padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
         child: Container(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .2)),
+            border: Border.all(
+                color: Theme.of(context).hintColor.withValues(alpha: .2)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Row(children: <Widget>[
-              Icon(
-                approval.isApproved ? Icons.verified_user_outlined : Icons.block_outlined,
-                size: Dimensions.fontSizeLarge,
-                color: approval.isApproved
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-              Expanded(
-                child: Text(
-                  '#${approval.sellerId} · ${approval.task}',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(children: <Widget>[
+                  Icon(
+                    approval.isApproved
+                        ? Icons.verified_user_outlined
+                        : Icons.block_outlined,
+                    size: Dimensions.fontSizeLarge,
+                    color: approval.isApproved
+                        ? Theme.of(context).colorScheme.primary
+                        : Theme.of(context).colorScheme.error,
+                  ),
+                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+                  Expanded(
+                    child: Text(
+                      '#${approval.sellerId} · ${approval.task}',
+                      style: robotoMedium.copyWith(
+                          fontSize: Dimensions.fontSizeDefault),
+                    ),
+                  ),
+                  Text(
+                    getTranslated(
+                      approval.isApproved
+                          ? 'platform_admin_seller_task_approved'
+                          : 'platform_admin_seller_task_withheld',
+                      context,
+                    )!,
+                    style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: approval.isApproved
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.error,
+                    ),
+                  ),
+                ]),
+                if (approval.means.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  Text(
+                    approval.means,
+                    style: robotoRegular.copyWith(
+                        fontSize: Dimensions.fontSizeSmall,
+                        color: Theme.of(context).hintColor),
+                  ),
+                ],
+                if (approval.note != null &&
+                    approval.note!.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                  Text(approval.note!,
+                      style: robotoRegular.copyWith(
+                          fontSize: Dimensions.fontSizeSmall)),
+                ],
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  '#${approval.decidedBy}'
+                  '${approval.decidedAt == null ? '' : ' · ${PlatformAdminTexts.moment(approval.decidedAt!)}'}',
+                  style: robotoRegular.copyWith(
+                      fontSize: Dimensions.fontSizeSmall,
+                      color: Theme.of(context).hintColor),
                 ),
-              ),
-              Text(
-                getTranslated(
-                  approval.isApproved ? 'platform_admin_seller_task_approved' : 'platform_admin_seller_task_withheld',
-                  context,
-                )!,
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: approval.isApproved
-                      ? Theme.of(context).colorScheme.primary
-                      : Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ]),
-            if (approval.means.isNotEmpty) ...<Widget>[
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(
-                approval.means,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-              ),
-            ],
-            if (approval.note != null && approval.note!.isNotEmpty) ...<Widget>[
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(approval.note!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-            ],
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(
-              '#${approval.decidedBy}'
-              '${approval.decidedAt == null ? '' : ' · ${PlatformAdminTexts.moment(approval.decidedAt!)}'}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-            ),
-          ]),
+              ]),
         ),
       );
 
   /// A decision needs a shop and a task; the reason is the operator's to give or not.
-  bool get _canDecide => _task != null && int.tryParse(_sellerId.text.trim()) != null;
+  bool get _canDecide =>
+      _task != null && int.tryParse(_sellerId.text.trim()) != null;
 
-  Future<void> _decide(BuildContext context, PlatformAdminController controller, String decision) async {
+  Future<void> _decide(BuildContext context, PlatformAdminController controller,
+      String decision) async {
     final int? sellerId = int.tryParse(_sellerId.text.trim());
     final String? task = _task;
     if (sellerId == null || task == null) return;

@@ -42,15 +42,21 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             children: [
-              PlatformMarketSelector(controller: controller, onChanged: () => controller.loadStockReviews()),
+              PlatformMarketSelector(
+                  controller: controller,
+                  onChanged: () => controller.loadStockReviews()),
               const SizedBox(height: Dimensions.paddingSizeSmall),
               if (!controller.stockReviewsNeedOneMarket)
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton.icon(
-                    onPressed: controller.askingAboutProductId == null ? () => _ask(context, controller) : null,
-                    icon: const Icon(Icons.add_comment_outlined, size: Dimensions.iconSizeDefault),
-                    label: Text(getTranslated('platform_admin_ask_for_a_stock_review', context)!),
+                    onPressed: controller.askingAboutProductId == null
+                        ? () => _ask(context, controller)
+                        : null,
+                    icon: const Icon(Icons.add_comment_outlined,
+                        size: Dimensions.iconSizeDefault),
+                    label: Text(getTranslated(
+                        'platform_admin_ask_for_a_stock_review', context)!),
                   ),
                 ),
               if (controller.askFailure != null) ...[
@@ -80,7 +86,8 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
           child: Text(
-            getTranslated('platform_admin_stock_reviews_choose_market', context)!,
+            getTranslated(
+                'platform_admin_stock_reviews_choose_market', context)!,
             textAlign: TextAlign.center,
             style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
           ),
@@ -104,7 +111,8 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
       ];
     }
 
-    if (reviews == null) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+    if (reviews == null)
+      return const [SizedBox(height: 320, child: PlatformAdminLoader())];
 
     if (reviews.isEmpty) {
       return [
@@ -130,7 +138,10 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
           child: controller.isLoadingMoreStockReviews
               ? const Padding(
                   padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: SizedBox(height: 24, width: 24, child: CircularProgressIndicator(strokeWidth: 2)),
+                  child: SizedBox(
+                      height: 24,
+                      width: 24,
+                      child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : TextButton(
                   onPressed: controller.loadMoreStockReviews,
@@ -142,58 +153,74 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
 
   /// Asks which product, asks the seller, and -- where the server asked for the
   /// second factor again -- offers the dialog and asks once more.
-  Future<void> _ask(BuildContext context, PlatformAdminController controller) async {
-    final ({int product, String? note})? asked = await _askWhichProduct(context);
+  Future<void> _ask(
+      BuildContext context, PlatformAdminController controller) async {
+    final ({int product, String? note})? asked =
+        await _askWhichProduct(context);
     if (asked == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure =
-        await controller.askForAStockReview(productId: asked.product, note: asked.note);
+    final PlatformAdminFailure? failure = await controller.askForAStockReview(
+        productId: asked.product, note: asked.note);
 
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired || !context.mounted) return;
+    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
+        !context.mounted) return;
 
     final bool? proved = await showPlatformStepUpDialog(context, controller);
     if (proved != true || !context.mounted) return;
 
-    await controller.askForAStockReview(productId: asked.product, note: asked.note);
+    await controller.askForAStockReview(
+        productId: asked.product, note: asked.note);
   }
 
   /// The product to ask about and the note to attach, or null where the operator
   /// closed the dialog. A product is named by its number: the server refuses
   /// anything that is not the id of a row.
-  Future<({int product, String? note})?> _askWhichProduct(BuildContext context) {
+  Future<({int product, String? note})?> _askWhichProduct(
+      BuildContext context) {
     final TextEditingController product = TextEditingController();
     final TextEditingController note = TextEditingController();
 
     return showDialog<({int product, String? note})>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
-        title: Text(getTranslated('platform_admin_ask_for_a_stock_review', dialogContext)!),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          TextField(
-            controller: product,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.digitsOnly],
-            decoration: InputDecoration(
-              labelText: getTranslated('platform_admin_product_number', dialogContext)!,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          TextField(
-            controller: note,
-            maxLines: 3,
-            maxLength: 2000,
-            decoration: InputDecoration(
-              labelText: getTranslated('platform_admin_stock_review_note', dialogContext)!,
-              border: const OutlineInputBorder(),
-            ),
-          ),
-          Text(
-            getTranslated('platform_admin_stock_review_writes_no_stock', dialogContext)!,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(dialogContext).hintColor),
-          ),
-        ]),
+        title: Text(getTranslated(
+            'platform_admin_ask_for_a_stock_review', dialogContext)!),
+        content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: product,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                inputFormatters: <TextInputFormatter>[
+                  FilteringTextInputFormatter.digitsOnly
+                ],
+                decoration: InputDecoration(
+                  labelText: getTranslated(
+                      'platform_admin_product_number', dialogContext)!,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              TextField(
+                controller: note,
+                maxLines: 3,
+                maxLength: 2000,
+                decoration: InputDecoration(
+                  labelText: getTranslated(
+                      'platform_admin_stock_review_note', dialogContext)!,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              Text(
+                getTranslated('platform_admin_stock_review_writes_no_stock',
+                    dialogContext)!,
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: Theme.of(dialogContext).hintColor),
+              ),
+            ]),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
@@ -204,7 +231,9 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
               final int? given = int.tryParse(product.text.trim());
               final String trimmed = note.text.trim();
               Navigator.of(dialogContext).pop(
-                given != null && given > 0 ? (product: given, note: trimmed.isEmpty ? null : trimmed) : null,
+                given != null && given > 0
+                    ? (product: given, note: trimmed.isEmpty ? null : trimmed)
+                    : null,
               );
             },
             child: Text(getTranslated('platform_admin_ask', dialogContext)!),
@@ -235,7 +264,8 @@ class _StockReviewTile extends StatelessWidget {
           Expanded(
             child: Text(
               '${getTranslated('platform_admin_product_number', context)!} #${review.productId}',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+              style:
+                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
             ),
           ),
           PlatformAdminTag(
@@ -252,12 +282,16 @@ class _StockReviewTile extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(
             PlatformAdminTexts.moment(asked),
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall,
+                color: Theme.of(context).hintColor),
           ),
         ],
         if (note != null && note.isNotEmpty) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Text(note, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+          Text(note,
+              style:
+                  robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
         // An ask that still stands is what this screen is for, so it carries the
@@ -266,10 +300,14 @@ class _StockReviewTile extends StatelessWidget {
         // one is not a fault.
         PlatformAdminTag(
           label: getTranslated(
-            review.open ? 'platform_admin_stock_review_open' : 'platform_admin_stock_review_closed',
+            review.open
+                ? 'platform_admin_stock_review_open'
+                : 'platform_admin_stock_review_closed',
             context,
           )!,
-          color: review.open ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+          color: review.open
+              ? Theme.of(context).primaryColor
+              : Theme.of(context).hintColor,
         ),
       ]),
     );

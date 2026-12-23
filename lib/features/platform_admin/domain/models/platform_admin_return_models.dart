@@ -32,7 +32,8 @@ class PlatformReturnModel {
     this.productId,
   });
 
-  factory PlatformReturnModel.fromJson(Map<String, dynamic> json) => PlatformReturnModel(
+  factory PlatformReturnModel.fromJson(Map<String, dynamic> json) =>
+      PlatformReturnModel(
         id: PlatformJson.count(json['id']),
         status: PlatformJson.string(json['status']) ?? '',
         requestedAt: PlatformJson.moment(json['requested_at']),
@@ -68,11 +69,17 @@ class PlatformReturnPage {
     this.window,
   });
 
-  factory PlatformReturnPage.fromJson(Map<String, dynamic> data, Map<String, dynamic> meta) => PlatformReturnPage(
-        returns: PlatformJson.maps(data['returns']).map(PlatformReturnModel.fromJson).toList(),
+  factory PlatformReturnPage.fromJson(
+          Map<String, dynamic> data, Map<String, dynamic> meta) =>
+      PlatformReturnPage(
+        returns: PlatformJson.maps(data['returns'])
+            .map(PlatformReturnModel.fromJson)
+            .toList(),
         market: PlatformJson.string(data['market']) ?? PlatformMarketCode.all,
         generatedAt: PlatformJson.moment(data['generated_at']),
-        window: data['window'] is Map ? PlatformWindowModel.fromJson(PlatformJson.map(data['window'])) : null,
+        window: data['window'] is Map
+            ? PlatformWindowModel.fromJson(PlatformJson.map(data['window']))
+            : null,
         page: PlatformJson.integer(meta['page']) ?? 1,
         perPage: PlatformJson.count(meta['per_page']),
         hasMore: PlatformJson.flag(meta['has_more']),

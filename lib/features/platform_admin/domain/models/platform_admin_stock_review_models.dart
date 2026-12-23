@@ -46,7 +46,8 @@ class PlatformStockReviewModel {
     this.closedAt,
   });
 
-  factory PlatformStockReviewModel.fromJson(Map<String, dynamic> json) => PlatformStockReviewModel(
+  factory PlatformStockReviewModel.fromJson(Map<String, dynamic> json) =>
+      PlatformStockReviewModel(
         id: PlatformJson.count(json['id']),
         productId: PlatformJson.count(json['product_id']),
         sellerId: PlatformJson.count(json['seller_id']),
@@ -83,7 +84,8 @@ class PlatformStockReviewPage {
     this.hasMore = false,
   });
 
-  factory PlatformStockReviewPage.fromJson(List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
+  factory PlatformStockReviewPage.fromJson(
+          List<Map<String, dynamic>> data, Map<String, dynamic> meta) =>
       PlatformStockReviewPage(
         reviews: data.map(PlatformStockReviewModel.fromJson).toList(),
         market: PlatformJson.string(meta['market']) ?? '',
@@ -112,7 +114,8 @@ class PlatformStockReviewAsked {
     this.legalEntityId,
   });
 
-  factory PlatformStockReviewAsked.fromJson(Map<String, dynamic> json) => PlatformStockReviewAsked(
+  factory PlatformStockReviewAsked.fromJson(Map<String, dynamic> json) =>
+      PlatformStockReviewAsked(
         id: PlatformJson.count(json['id']),
         productId: PlatformJson.count(json['product_id']),
         sellerId: PlatformJson.count(json['seller_id']),

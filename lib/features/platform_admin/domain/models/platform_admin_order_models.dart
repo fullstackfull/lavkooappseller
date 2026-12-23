@@ -41,7 +41,8 @@ class PlatformOrderModel {
     this.legalEntityId,
   });
 
-  factory PlatformOrderModel.fromJson(Map<String, dynamic> json) => PlatformOrderModel(
+  factory PlatformOrderModel.fromJson(Map<String, dynamic> json) =>
+      PlatformOrderModel(
         id: PlatformJson.count(json['id']),
         status: PlatformJson.string(json['status']) ?? '',
         lines: PlatformJson.count(json['lines']),
@@ -71,7 +72,8 @@ class PlatformOrderCompany {
 
   const PlatformOrderCompany({required this.recorded, this.id, this.name});
 
-  factory PlatformOrderCompany.fromJson(Map<String, dynamic> json) => PlatformOrderCompany(
+  factory PlatformOrderCompany.fromJson(Map<String, dynamic> json) =>
+      PlatformOrderCompany(
         id: PlatformJson.integer(json['id']),
         name: PlatformJson.string(json['name']),
         recorded: PlatformJson.flag(json['recorded']),
@@ -114,13 +116,20 @@ class PlatformOrderPage {
     this.legalEntity,
   });
 
-  factory PlatformOrderPage.fromJson(Map<String, dynamic> data, Map<String, dynamic> meta) => PlatformOrderPage(
-        orders: PlatformJson.maps(data['orders']).map(PlatformOrderModel.fromJson).toList(),
+  factory PlatformOrderPage.fromJson(
+          Map<String, dynamic> data, Map<String, dynamic> meta) =>
+      PlatformOrderPage(
+        orders: PlatformJson.maps(data['orders'])
+            .map(PlatformOrderModel.fromJson)
+            .toList(),
         market: PlatformJson.string(data['market']) ?? PlatformMarketCode.all,
         generatedAt: PlatformJson.moment(data['generated_at']),
-        window: data['window'] is Map ? PlatformWindowModel.fromJson(PlatformJson.map(data['window'])) : null,
+        window: data['window'] is Map
+            ? PlatformWindowModel.fromJson(PlatformJson.map(data['window']))
+            : null,
         legalEntity: data['legal_entity'] is Map
-            ? PlatformOrderCompany.fromJson(PlatformJson.map(data['legal_entity']))
+            ? PlatformOrderCompany.fromJson(
+                PlatformJson.map(data['legal_entity']))
             : null,
         page: PlatformJson.integer(meta['page']) ?? 1,
         perPage: PlatformJson.count(meta['per_page']),

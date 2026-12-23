@@ -36,7 +36,8 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
           loadingMore: controller.isLoadingMoreOrders,
           window: controller.ordersWindow,
           generatedAt: controller.ordersGeneratedAt,
-          chooseOneMarket: getTranslated('platform_admin_orders_one_market', context)!,
+          chooseOneMarket:
+              getTranslated('platform_admin_orders_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_orders', context)!,
           // The file is of every order of the window, so it is not offered over the
           // orders one alert counted.
@@ -46,7 +47,8 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
           rows: <Widget>[
             for (final PlatformOrderModel order in controller.orders)
               Padding(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                padding:
+                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                 child: PlatformOrderTile(order: order),
               ),
           ],

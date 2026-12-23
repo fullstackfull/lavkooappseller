@@ -23,12 +23,14 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, Widget? child) {
+      builder: (BuildContext context, PlatformAdminController controller,
+          Widget? child) {
         if (controller.marketSettingsNeedOneMarket) {
           return Padding(
             padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
             child: Text(
-              getTranslated('platform_admin_market_settings_choose_market', context)!,
+              getTranslated(
+                  'platform_admin_market_settings_choose_market', context)!,
               textAlign: TextAlign.center,
               style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
             ),
@@ -47,7 +49,8 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
             ),
           );
         }
-        if (page == null) return const SizedBox(height: 320, child: PlatformAdminLoader());
+        if (page == null)
+          return const SizedBox(height: 320, child: PlatformAdminLoader());
 
         return RefreshIndicator(
           onRefresh: () => controller.loadMarketSettings(force: true),
@@ -59,10 +62,12 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
                 const SizedBox(height: Dimensions.paddingSizeSmall),
               ],
               if (controller.changeSettingFailure != null) ...<Widget>[
-                PlatformAdminFailureBanner(failure: controller.changeSettingFailure!),
+                PlatformAdminFailureBanner(
+                    failure: controller.changeSettingFailure!),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
               ],
-              ...page.settings.map((PlatformMarketSettingModel setting) => _SettingTile(setting: setting)),
+              ...page.settings.map((PlatformMarketSettingModel setting) =>
+                  _SettingTile(setting: setting)),
               const SizedBox(height: Dimensions.paddingSizeDefault),
               _outOfScope(context, page),
               const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -74,27 +79,35 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
   }
 
   /// What this screen cannot change, as the SERVER lists it, and why.
-  Widget _outOfScope(BuildContext context, PlatformMarketSettingsPage page) => Container(
+  Widget _outOfScope(BuildContext context, PlatformMarketSettingsPage page) =>
+      Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .2)),
+          border: Border.all(
+              color: Theme.of(context).hintColor.withValues(alpha: .2)),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Text(
-            getTranslated('platform_admin_market_settings_not_in_scope', context)!,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          ...page.notInScope.entries.map((MapEntry<String, String> entry) => Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text(
-                  '${entry.key} — ${entry.value}',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                ),
-              )),
-        ]),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                getTranslated(
+                    'platform_admin_market_settings_not_in_scope', context)!,
+                style:
+                    robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              ...page.notInScope.entries
+                  .map((MapEntry<String, String> entry) => Padding(
+                        padding: const EdgeInsets.only(bottom: 2),
+                        child: Text(
+                          '${entry.key} — ${entry.value}',
+                          style: robotoRegular.copyWith(
+                              fontSize: Dimensions.fontSizeSmall,
+                              color: Theme.of(context).hintColor),
+                        ),
+                      )),
+            ]),
       );
 }
 
@@ -109,7 +122,8 @@ class _SettingTile extends StatefulWidget {
 }
 
 class _SettingTileState extends State<_SettingTile> {
-  late final TextEditingController _value = TextEditingController(text: widget.setting.value ?? '');
+  late final TextEditingController _value =
+      TextEditingController(text: widget.setting.value ?? '');
 
   @override
   void didUpdateWidget(covariant _SettingTile old) {
@@ -117,7 +131,8 @@ class _SettingTileState extends State<_SettingTile> {
 
     // The server's value is the truth after a change; an operator who is not typing
     // in this box should see what the market now holds.
-    if (old.setting.value != widget.setting.value && !FocusScope.of(context).hasFocus) {
+    if (old.setting.value != widget.setting.value &&
+        !FocusScope.of(context).hasFocus) {
       _value.text = widget.setting.value ?? '';
     }
   }
@@ -130,52 +145,69 @@ class _SettingTileState extends State<_SettingTile> {
 
   @override
   Widget build(BuildContext context) {
-    final PlatformAdminController controller = Provider.of<PlatformAdminController>(context);
+    final PlatformAdminController controller =
+        Provider.of<PlatformAdminController>(context);
     final bool busy = controller.changingSetting == widget.setting.setting;
     final bool mayChange = controller.canChangeMarketSettings;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text(widget.setting.setting, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-        Text(
-          widget.setting.means,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(
-          _state(context),
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-        ),
-        if (mayChange) ...<Widget>[
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          TextField(
-            controller: _value,
-            maxLength: widget.setting.limit,
-            maxLines: widget.setting.limit > 200 ? 3 : 1,
-            decoration: const InputDecoration(border: OutlineInputBorder()),
-          ),
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
-            if (busy)
-              const Padding(
-                padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
-              )
-            else ...<Widget>[
-              TextButton(
-                onPressed: () => controller.changeMarketSetting(setting: widget.setting.setting, value: null),
-                child: Text(getTranslated('platform_admin_clear_setting', context)!),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(widget.setting.setting,
+                style: robotoMedium.copyWith(
+                    fontSize: Dimensions.fontSizeDefault)),
+            Text(
+              widget.setting.means,
+              style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: Theme.of(context).hintColor),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            Text(
+              _state(context),
+              style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: Theme.of(context).hintColor),
+            ),
+            if (mayChange) ...<Widget>[
+              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              TextField(
+                controller: _value,
+                maxLength: widget.setting.limit,
+                maxLines: widget.setting.limit > 200 ? 3 : 1,
+                decoration: const InputDecoration(border: OutlineInputBorder()),
               ),
-              TextButton(
-                onPressed: () => controller.changeMarketSetting(
-                    setting: widget.setting.setting,
-                    value: _value.text.trim().isEmpty ? null : _value.text.trim()),
-                child: Text(getTranslated('platform_admin_save_setting', context)!),
-              ),
+              Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
+                if (busy)
+                  const Padding(
+                    padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
+                    child: SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2)),
+                  )
+                else ...<Widget>[
+                  TextButton(
+                    onPressed: () => controller.changeMarketSetting(
+                        setting: widget.setting.setting, value: null),
+                    child: Text(getTranslated(
+                        'platform_admin_clear_setting', context)!),
+                  ),
+                  TextButton(
+                    onPressed: () => controller.changeMarketSetting(
+                        setting: widget.setting.setting,
+                        value: _value.text.trim().isEmpty
+                            ? null
+                            : _value.text.trim()),
+                    child: Text(
+                        getTranslated('platform_admin_save_setting', context)!),
+                  ),
+                ],
+              ]),
             ],
           ]),
-        ],
-      ]),
     );
   }
 
@@ -183,7 +215,8 @@ class _SettingTileState extends State<_SettingTile> {
   /// not two, because a setting nobody has touched and one an operator CLEARED are
   /// different facts (L2-5).
   String _state(BuildContext context) {
-    if (!widget.setting.set) return getTranslated('platform_admin_setting_never_set', context)!;
+    if (!widget.setting.set)
+      return getTranslated('platform_admin_setting_never_set', context)!;
 
     final String who = '#${widget.setting.changedBy ?? 0}'
         '${widget.setting.changedAt == null ? '' : ' · ${PlatformAdminTexts.moment(widget.setting.changedAt!)}'}';

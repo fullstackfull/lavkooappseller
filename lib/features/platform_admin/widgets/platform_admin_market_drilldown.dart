@@ -126,7 +126,8 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
         children: [
-          PlatformMarketSelector(controller: controller, onChanged: () => onLoad()),
+          PlatformMarketSelector(
+              controller: controller, onChanged: () => onLoad()),
           const SizedBox(height: Dimensions.paddingSizeDefault),
           if (narrowing != null) ...[
             PlatformAdminNote(
@@ -172,7 +173,8 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
         ),
       ];
     }
-    if (!hasList) return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+    if (!hasList)
+      return const [SizedBox(height: 320, child: PlatformAdminLoader())];
 
     final String? note = this.note;
     final Widget? header = this.header;
@@ -201,7 +203,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
                   padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
                   child: CircularProgressIndicator(strokeWidth: 2))
               : TextButton(
-                  onPressed: onLoadMore, child: Text(getTranslated('platform_admin_load_more', context)!)),
+                  onPressed: onLoadMore,
+                  child: Text(
+                      getTranslated('platform_admin_load_more', context)!)),
         ),
       const SizedBox(height: Dimensions.paddingSizeLarge),
     ];
@@ -232,14 +236,18 @@ class _Provenance extends StatelessWidget {
   Widget build(BuildContext context) {
     final PlatformWindowModel? window = this.window;
     final DateTime? generatedAt = this.generatedAt;
-    final TextStyle style =
-        robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor);
+    final TextStyle style = robotoRegular.copyWith(
+        fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (window != null) Text(PlatformAdminTexts.windowSummary(context, window), style: style),
-      if (window != null && window.clamped) Text(getTranslated('platform_admin_window_cut', context)!, style: style),
+      if (window != null)
+        Text(PlatformAdminTexts.windowSummary(context, window), style: style),
+      if (window != null && window.clamped)
+        Text(getTranslated('platform_admin_window_cut', context)!,
+            style: style),
       if (generatedAt != null)
-        Text('${getTranslated('platform_admin_updated', context)!} ${PlatformAdminTexts.moment(generatedAt)}',
+        Text(
+            '${getTranslated('platform_admin_updated', context)!} ${PlatformAdminTexts.moment(generatedAt)}',
             style: style),
     ]);
   }
