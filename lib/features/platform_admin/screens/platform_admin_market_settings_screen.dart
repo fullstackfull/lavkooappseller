@@ -49,8 +49,9 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
             ),
           );
         }
-        if (page == null)
+        if (page == null) {
           return const SizedBox(height: 320, child: PlatformAdminLoader());
+        }
 
         return RefreshIndicator(
           onRefresh: () => controller.loadMarketSettings(force: true),
@@ -215,8 +216,9 @@ class _SettingTileState extends State<_SettingTile> {
   /// not two, because a setting nobody has touched and one an operator CLEARED are
   /// different facts (L2-5).
   String _state(BuildContext context) {
-    if (!widget.setting.set)
+    if (!widget.setting.set) {
       return getTranslated('platform_admin_setting_never_set', context)!;
+    }
 
     final String who = '#${widget.setting.changedBy ?? 0}'
         '${widget.setting.changedAt == null ? '' : ' · ${PlatformAdminTexts.moment(widget.setting.changedAt!)}'}';

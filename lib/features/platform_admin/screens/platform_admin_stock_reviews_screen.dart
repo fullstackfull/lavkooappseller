@@ -111,8 +111,9 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
       ];
     }
 
-    if (reviews == null)
+    if (reviews == null) {
       return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+    }
 
     if (reviews.isEmpty) {
       return [
@@ -163,7 +164,9 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
         productId: asked.product, note: asked.note);
 
     if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-        !context.mounted) return;
+        !context.mounted) {
+      return;
+    }
 
     final bool? proved = await showPlatformStepUpDialog(context, controller);
     if (proved != true || !context.mounted) return;

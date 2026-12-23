@@ -173,8 +173,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
         ),
       ];
     }
-    if (!hasList)
+    if (!hasList) {
       return const [SizedBox(height: 320, child: PlatformAdminLoader())];
+    }
 
     final String? note = this.note;
     final Widget? header = this.header;
