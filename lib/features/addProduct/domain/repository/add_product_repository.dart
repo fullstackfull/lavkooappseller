@@ -122,7 +122,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
     http.MultipartRequest request = http.MultipartRequest(
         'POST',
         Uri.parse(
-          '${AppConstants.baseUrl}${AppConstants.uploadProductImageUri}',
+          '${dioClient!.baseUrl}${AppConstants.uploadProductImageUri}',
         ));
     if (kDebugMode) {
       print('==image is exist or not=${imageForUpload.image!.path}');
@@ -409,7 +409,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
             await processItems(digitalVariationModel);
 
         Response response = await dioClient!.postMultipart(
-          '${AppConstants.baseUrl}${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
+          '${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
           data: requestData,
           files: multiPartFiles,
         );
@@ -421,7 +421,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
     } else {
       try {
         Response response = await dioClient!.post(
-          '${AppConstants.baseUrl}${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
+          '${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
           data: requestData,
         );
 
@@ -468,7 +468,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
     http.MultipartRequest request = http.MultipartRequest(
         'POST',
         Uri.parse(
-            '${AppConstants.baseUrl}${AppConstants.digitalProductUpload}'));
+            '${dioClient!.baseUrl}${AppConstants.digitalProductUpload}'));
     request.headers.addAll(dioClient!.multipartHeaders(token: token));
     if (filePath != null) {
       Uint8List list = await filePath.readAsBytes();
