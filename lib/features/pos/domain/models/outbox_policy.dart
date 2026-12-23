@@ -1,4 +1,17 @@
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_order.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/unsent_sale_authority.dart';
+
+/// How a sale that was not sent may leave the device.
+enum SaleRemoval {
+  /// By the person who took it, on this device alone.
+  byWhoTookIt,
+
+  /// Through the server, which writes down who let it go and why.
+  writtenOff,
+
+  /// Not by this person.
+  none,
+}
 
 /// What the offline outbox does with a sale it could not send. A queued sale is the only record of money taken at the counter, so it is never dropped: after [maxAttempts] failed replays it stops
 /// being replayed by itself and stays on the device, with its last error, until the seller retries it or removes it. An earlier version deleted it after the tenth failure without a word, and the
@@ -38,26 +51,35 @@ class OutboxPolicy {
   static List<PendingPosOrder> overdueAmong(List<PendingPosOrder> pending, {required DateTime now}) =>
       pending.where((PendingPosOrder order) => isOverdue(order, now: now)).toList();
 
-  /// Whether the seller who took the sale may take it off the device themselves.
+  /// How the sale may leave the device without being sent, for the person who is signed in.
   ///
-  /// They may, until it is overdue. An overdue sale is the one record of money the
-  /// shop has not accounted for, and the owner's answer is that it is then the
-  /// store MANAGER's to write off and not the person's who rang it up.
+  /// Whoever took a sale removes it until it is overdue. After that it is the shop's to account for: the owner writes it off, or
+  /// somebody the owner lets, and the server keeps the line that says who (K-12). A sale of another person, and one that names
+  /// nobody, is treated the same way from the first minute.
   ///
-  /// **The manager half is not built, and this refusal is not it.** This app has no
-  /// manager, staff or role of any kind -- the only grant it knows is the signed-in
-  /// seller -- so the authority has to come from the server, which is a backend and
-  /// a contract change and not this round's. What is built is the refusal: an
-  /// overdue sale cannot be discarded by the till, and it can still be RETRIED, so
-  /// nothing is stranded that the server would accept.
-  static bool mayBeRemovedBySeller(PendingPosOrder order, {required DateTime now}) =>
-      !isOverdue(order, now: now);
+  /// A server that takes no write-offs leaves the rule as it was before it could: any fresh sale of the shop may be removed, and an
+  /// overdue one by nobody.
+  static SaleRemoval removalOf(PendingPosOrder order, {required DateTime now, required UnsentSaleAuthority authority}) {
+    final bool overdue = isOverdue(order, now: now);
+    if (!authority.serverTakesWriteOffs) {
+      return overdue ? SaleRemoval.none : SaleRemoval.byWhoTookIt;
+    }
+    if (!overdue && order.takenBy != null && order.takenBy == authority.person) {
+      return SaleRemoval.byWhoTookIt;
+    }
+
+    return authority.mayWriteOffIn(order.storefront) ? SaleRemoval.writtenOff : SaleRemoval.none;
+  }
 
   /// Whether the sale has used its attempts: it is shown to the seller as a sale that could not be sent.
   static bool hasFailed(PendingPosOrder order) => order.attempts >= maxAttempts;
 
   /// A sale that has failed is not replayed by every return of the connection; the seller decides.
   static bool isReplayedAutomatically(PendingPosOrder order) => !hasFailed(order);
+
+  /// The sales the shop has to look at: those that could not be sent and those that have waited too long, whichever came first.
+  static List<PendingPosOrder> needingAttentionAmong(List<PendingPosOrder> pending, {required DateTime now}) =>
+      pending.where((PendingPosOrder order) => hasFailed(order) || isOverdue(order, now: now)).toList();
 
   static List<PendingPosOrder> failedAmong(List<PendingPosOrder> pending) => pending.where(hasFailed).toList();
 

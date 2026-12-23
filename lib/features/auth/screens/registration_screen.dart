@@ -214,7 +214,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                             showCustomSnackBarWidget(getTranslated('shop_logo_is_required', context), context,  sanckBarType: SnackBarType.warning);
                             }else if(authController.shopBanner == null){
                             showCustomSnackBarWidget(getTranslated('shop_banner_is_required', context), context,  sanckBarType: SnackBarType.warning);
-                            }else if(authController.secondaryBanner == null && ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAskedOf(Provider.of<SplashController>(context,listen: false).configModel!)){
+                            }else if(authController.secondaryBanner == null && ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked){
                               showCustomSnackBarWidget(getTranslated('secondary_banner_is_required', context), context,  sanckBarType: SnackBarType.warning);
                             }else if(Provider.of<ShopController>(context, listen: false).tinCertificateFile != null && (( await Provider.of<ShopController>(context, listen: false).tinCertificateFile?.length() ?? 0) > (2 * 1024 * 1024)) ) {
                               showCustomSnackBarWidget(getTranslated('single_file_size_can_not_be_more_than', Get.context!), Get.context!,  sanckBarType: SnackBarType.warning);

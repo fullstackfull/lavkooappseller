@@ -133,6 +133,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_depe
 import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/repository/cart_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
@@ -442,7 +443,7 @@ Future<void> init() async {
   // service actually asks for). The concrete-class registrations that used to
   // sit here built a second, unreachable object graph.
 
-  sl.registerLazySingleton(() => OfflineSalesController(cartServiceInterface: sl(), sharedPreferences: sl()));
+  sl.registerLazySingleton(() => OfflineSalesController(cartServiceInterface: sl(), sharedPreferences: sl(), server: SellerApiUnsentSaleServer(sl())));
 
   // Controller
   sl.registerFactory(() => AuthController(authServiceInterface: sl()));

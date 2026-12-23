@@ -257,6 +257,8 @@ class AppConstants {
   static const String sellerPayoutsUri = '/api/v3/seller/seller-center/payouts';
 
   /// Who is signed in: the principal, what it may do, and the markets it carries (K-09).
+  static const String unsentSaleWriteOffUri =
+      '/api/v3/seller/pos/unsent-sales/write-off';
   static const String sellerPrincipalUri =
       '/api/v3/seller/seller-center/security/me';
 

@@ -12,7 +12,6 @@ import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
@@ -547,8 +546,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
 
 
 
-                      if(ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner)
-                          .isAskedOf(Provider.of<SplashController>(context, listen: false).configModel))
+                      if(ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner).isAsked)
                           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
                                 right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
@@ -624,8 +622,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                           ],),
 
 
-                      if(ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner)
-                          .isAskedOf(Provider.of<SplashController>(context, listen: false).configModel))
+                      if(ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner).isAsked)
                         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Padding(padding: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,top: Dimensions.paddingSizeDefault,
                               right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),

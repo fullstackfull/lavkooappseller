@@ -14,8 +14,8 @@ import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_i
 /// had NO rule in time at all -- `OutboxPolicy.maxAttempts` bounds the REPLAYS and `PendingPosOrder.createdAt` was recorded
 /// and read by nothing for a limit -- and whoever had the till open could discard any failed sale of their own.
 ///
-/// What these pin is the half that is buildable in this app. The MANAGER is not: there is no manager, staff member or role
-/// anywhere in `lib/`, so the authority has to come from the server. What is built is the refusal, and the refusal alone.
+/// These pin the phone's half against a server that takes no write-offs. What the owner and the store manager do when it does
+/// is `offline_sale_write_off_test.dart`.
 ///
 /// **Nothing here deletes a sale.** Every case below ends with the sale still on the device, which is the property the whole
 /// outbox exists for: an earlier version dropped a sale after its tenth failure without a word, and the seller never learned

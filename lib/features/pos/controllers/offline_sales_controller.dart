@@ -9,7 +9,9 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/outbox_policy.da
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_order.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_idempotency_key.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_order_answer.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/unsent_sale_authority.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 
@@ -31,6 +33,9 @@ import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart'
 class OfflineSalesController extends ChangeNotifier {
   final CartServiceInterface cartServiceInterface;
   final SharedPreferences sharedPreferences;
+
+  /// Who is asked about a sale that was never sent; a container without one keeps the rule the app had before the server took write-offs.
+  final UnsentSaleServer? _server;
 
   /// Whether there is a session to replay sales under. The app reads it from the signed-in seller; a test says it.
   final bool Function()? _hasSessionOverride;
@@ -54,14 +59,19 @@ class OfflineSalesController extends ChangeNotifier {
     String? Function()? signedInSellerId,
     int Function()? sessionsEnded,
     DateTime Function()? now,
+    UnsentSaleServer? server,
     bool storefrontsEnabled = StorefrontConfig.enabled,
-  })  : _hasSessionOverride = hasSession,
+  })  : _server = server,
+        _hasSessionOverride = hasSession,
         _signedInSellerIdOverride = signedInSellerId,
         _sessionsEndedOverride = sessionsEnded,
         _now = now ?? DateTime.now,
         _marketChoice = SellerMarketChoice(sharedPreferences, enabled: storefrontsEnabled);
 
   static const String _storageKey = 'offline_pos_orders';
+
+  /// Whether the server took write-offs when it was last asked, so that a phone without a connection does not fall back to the older, wider rule.
+  static const String _writeOffsKey = 'unsent_sales_can_be_written_off';
 
   /// The last error of a sale that the server refused without saying why; the sheet shows a general message for it.
   static const String refusedWithoutReason = 'sale_refused';
@@ -72,6 +82,13 @@ class OfflineSalesController extends ChangeNotifier {
   /// The sales that name no seller, each with the session that rang it up: the seller of that session is given to it when the app learns who it is, and until then no other session may send it. The entry of a
   /// sale whose session has ended stays, so that reading the queue again does not hand the sale to the session that is signed in now.
   final Map<String, int> _awaitingSeller = <String, int>{};
+
+  /// The sales that name no person yet, each with the session that rang it up, for the same reason.
+  final Map<String, int> _awaitingPerson = <String, int>{};
+
+  UnsentSaleAuthority? _authority;
+  int? _sessionOfAuthority;
+  bool _isReadingAuthority = false;
 
   /// The profile of the app, once it has been found. The controller follows it, because its answer is what tells the app who is signed in.
   ProfileController? _profile;
@@ -109,6 +126,9 @@ class OfflineSalesController extends ChangeNotifier {
       final bool cameBackOnline = online && !_isOnline;
       _isOnline = online;
       notifyListeners();
+      if (cameBackOnline) {
+        _readAuthorityOnce();
+      }
       if (cameBackOnline && hasPending) {
         syncPending();
       }
@@ -147,6 +167,7 @@ class OfflineSalesController extends ChangeNotifier {
     String? idempotencyKey,
   }) async {
     final String? sellerId = _signedInSellerId();
+    final String? person = authority.person;
     final PendingPosOrder order = PendingPosOrder(
       id: DateTime.now().microsecondsSinceEpoch.toString(),
       body: orderBody,
@@ -156,7 +177,11 @@ class OfflineSalesController extends ChangeNotifier {
       idempotencyKey: idempotencyKey ?? PosIdempotencyKey.generate(),
       sellerId: sellerId,
       storefront: _marketChoice.storefrontCode(),
+      takenBy: person,
     );
+    if (person == null && _server != null) {
+      _awaitingPerson[order.id] = _sessionsEnded();
+    }
     if (sellerId == null) {
       _awaitingSeller[order.id] = _sessionsEnded();
     }
@@ -168,27 +193,110 @@ class OfflineSalesController extends ChangeNotifier {
 
   /// Removes a sale of the session that is signed in; the id of a sale another seller took, or one that no session can name, removes nothing.
   ///
-  /// An OVERDUE sale is not removed either, and that is the owner's answer to who may remove a failed sale rather than a second
-  /// owner check: past `OutboxPolicy.overdueAfter` the sale is the shop's to account for and the store manager's to write off, and
-  /// this app has no manager to ask. It can still be retried, so nothing the server would accept is stranded by this. The caller is
+  /// An OVERDUE sale is not removed either: past `OutboxPolicy.overdueAfter` the sale is the shop's to account for, and it leaves the
+  /// device through [writeOff]. It can still be retried, so nothing the server would accept is stranded by this. The caller is
   /// told whether the sale went, because a dialog that says yes and then does nothing is the silence this whole outbox exists to end.
   Future<bool> remove(String id) async {
     final PendingPosOrder? asked = _ownSales.where((PendingPosOrder order) => order.id == id).firstOrNull;
-    if (asked == null || !OutboxPolicy.mayBeRemovedBySeller(asked, now: _now())) {
+    if (asked == null || !mayRemove(asked)) {
       return false;
     }
 
+    await _drop(id);
+    return true;
+  }
+
+  Future<void> _drop(String id) async {
     _pending = _pending.where((PendingPosOrder order) => order.id != id).toList();
     await _persist();
     notifyListeners();
-    return true;
+  }
+
+  /// Writes a sale off through the server, for the reason the person gives. It leaves the device only when the server answers that it was let go, or that it had been recorded after all; any other
+  /// answer, and no answer, leaves it where it is.
+  Future<WriteOffAnswer> writeOff(String id, {required String reason, required String amountAsShown}) async {
+    final UnsentSaleServer? server = _server;
+    PendingPosOrder? asked = _ownSales.where((PendingPosOrder order) => order.id == id).firstOrNull;
+    if (server == null || asked == null || removalOf(asked) != SaleRemoval.writtenOff) {
+      return WriteOffAnswer.refused;
+    }
+
+    if (asked.idempotencyKey == null) {
+      final PendingPosOrder named = asked.copyWith(idempotencyKey: PosIdempotencyKey.generate());
+      _pending = _pending.map((PendingPosOrder order) => order.id == id ? named : order).toList();
+      await _persist();
+      asked = named;
+    }
+
+    final WriteOffAnswer answer = await server.writeOff(asked, reason: reason, amountAsShown: amountAsShown);
+    if (answer != WriteOffAnswer.refused) {
+      await _drop(id);
+    }
+
+    return answer;
+  }
+
+  /// Who is signed in, as the server last answered in this session. Before it has answered nobody is named.
+  UnsentSaleAuthority get authority {
+    final UnsentSaleAuthority? read = _authority;
+
+    return read != null && _sessionOfAuthority == _sessionsEnded()
+        ? read
+        : UnsentSaleAuthority.unread(serverTakesWriteOffs: _server != null && (sharedPreferences.getBool(_writeOffsKey) ?? false));
+  }
+
+  /// Asks the server who is signed in. The sales this session rang up before the answer are given the person it names.
+  Future<void> readAuthority() async {
+    final UnsentSaleServer? server = _server;
+    if (server == null || _isReadingAuthority || !_hasSession()) {
+      return;
+    }
+
+    _isReadingAuthority = true;
+    final int session = _sessionsEnded();
+    final UnsentSaleAuthority? answer = await server.authority();
+    _isReadingAuthority = false;
+    if (answer == null || session != _sessionsEnded()) {
+      return;
+    }
+
+    _authority = answer;
+    _sessionOfAuthority = session;
+    await sharedPreferences.setBool(_writeOffsKey, answer.serverTakesWriteOffs);
+
+    final Set<String> ofThisSession = <String>{
+      for (final MapEntry<String, int> sale in _awaitingPerson.entries)
+        if (sale.value == session) sale.key,
+    };
+    if (answer.person != null && ofThisSession.isNotEmpty) {
+      _awaitingPerson.removeWhere((String id, int _) => ofThisSession.contains(id));
+      _pending = _pending.map((PendingPosOrder order) => ofThisSession.contains(order.id) ? order.copyWith(takenBy: answer.person) : order).toList();
+      await _persist();
+    }
+    notifyListeners();
+  }
+
+  void _readAuthorityOnce() {
+    if (_signedInSellerId() != null && (_authority == null || _sessionOfAuthority != _sessionsEnded())) {
+      readAuthority();
+    }
   }
 
   /// The sales of this session that have waited past `OutboxPolicy.overdueAfter`, whether or not they have used their replays.
   List<PendingPosOrder> get overdueSales => OutboxPolicy.overdueAmong(_ownSales, now: _now());
 
-  /// Whether this sale may be taken off the device by the seller who is signed in.
-  bool mayRemove(PendingPosOrder order) => OutboxPolicy.mayBeRemovedBySeller(order, now: _now());
+  /// The sales of this session the shop has to look at: the failed ones, and the overdue ones that have not failed yet.
+  List<PendingPosOrder> get salesNeedingAttention => OutboxPolicy.needingAttentionAmong(_ownSales, now: _now());
+
+  bool isOverdue(PendingPosOrder order) => OutboxPolicy.isOverdue(order, now: _now());
+
+  /// How many whole days the sale has waited.
+  int daysWaited(PendingPosOrder order) => _now().difference(order.createdAt).inDays;
+
+  SaleRemoval removalOf(PendingPosOrder order) => OutboxPolicy.removalOf(order, now: _now(), authority: authority);
+
+  /// Whether the person who is signed in may take this sale off the device by themselves.
+  bool mayRemove(PendingPosOrder order) => removalOf(order) == SaleRemoval.byWhoTookIt;
 
   /// Whether there is a session to replay these sales under.
   ///
@@ -237,6 +345,7 @@ class OfflineSalesController extends ChangeNotifier {
 
   void _sellerMayHaveChanged() {
     _giveSellerToSalesAwaitingIt();
+    _readAuthorityOnce();
     notifyListeners();
   }
 

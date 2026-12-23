@@ -26,6 +26,10 @@ class PendingPosOrder {
   /// works in when it is sent, as every sale was before; with storefronts off the entry is written exactly as it always was.
   final String? storefront;
 
+  /// The person who took the sale: `UnsentSaleAuthority.owner` or the id of an employee, because [sellerId] is the shop for everybody who works in it. A sale taken before the app knew who was signed in,
+  /// or by an earlier version, names nobody and is nobody's own.
+  final String? takenBy;
+
   const PendingPosOrder({
     required this.id,
     required this.body,
@@ -37,12 +41,13 @@ class PendingPosOrder {
     this.idempotencyKey,
     this.sellerId,
     this.storefront,
+    this.takenBy,
   });
 
   /// Whether this sale names the seller who is signed in (null while the app does not know). A sale that names no seller belongs to none by name: whose session may send it is for the outbox to say.
   bool belongsTo(String? signedInSellerId) => sellerId != null && sellerId == signedInSellerId;
 
-  PendingPosOrder copyWith({int? attempts, String? lastError, String? idempotencyKey, String? sellerId}) => PendingPosOrder(
+  PendingPosOrder copyWith({int? attempts, String? lastError, String? idempotencyKey, String? sellerId, String? takenBy}) => PendingPosOrder(
         id: id,
         body: body,
         createdAt: createdAt,
@@ -53,6 +58,7 @@ class PendingPosOrder {
         idempotencyKey: idempotencyKey ?? this.idempotencyKey,
         sellerId: sellerId ?? this.sellerId,
         storefront: storefront,
+        takenBy: takenBy ?? this.takenBy,
       );
 
   Map<String, dynamic> toJson() => {
@@ -66,6 +72,7 @@ class PendingPosOrder {
         'idempotency_key': idempotencyKey,
         'seller_id': sellerId,
         if (storefront != null) 'storefront': storefront,
+        if (takenBy != null) 'taken_by': takenBy,
       };
 
   factory PendingPosOrder.fromJson(Map<String, dynamic> json) => PendingPosOrder(
@@ -79,6 +86,7 @@ class PendingPosOrder {
         idempotencyKey: json['idempotency_key']?.toString(),
         sellerId: json['seller_id']?.toString(),
         storefront: json['storefront']?.toString(),
+        takenBy: json['taken_by']?.toString(),
       );
 
   String encode() => jsonEncode(toJson());
