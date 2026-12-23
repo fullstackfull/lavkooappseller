@@ -37,7 +37,7 @@ class OfferedMarket {
       currency: currency,
       // An answer with no scale is read as two, which is what every currency outside the three dinar-and-rial markets uses and what
       // `StorefrontCurrency` itself falls back to. A server too old to send the key is therefore read, not refused.
-      decimals: _decimals(entry['currency_decimals']),
+      decimals: decimalsFrom(entry['currency_decimals']),
       active: entry['active'] == true,
       isDefault: entry['is_default'] == true,
     );
@@ -95,7 +95,8 @@ class OfferedMarket {
 
   static String _text(Object? value) => value is String ? value.trim() : '';
 
-  static int _decimals(Object? value) {
+  /// How many decimals a currency is written with, as an answer gives it.
+  static int decimalsFrom(Object? value) {
     if (value is int) {
       return value < 0 ? 2 : value;
     }

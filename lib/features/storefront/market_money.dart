@@ -87,6 +87,12 @@ class MarketMoney {
   /// currency settings of the config write the money.
   static MarketMoney? current() => _lookUp();
 
+  /// The money the amounts of a product are written, typed and sent in: the one
+  /// the server names beside them, or [current] for an answer that names none.
+  /// Null when the shared currency settings of the config write them.
+  static MarketMoney? of(ProductMoney? money) =>
+      money == null ? current() : money.market;
+
   /// Makes [current] answer with [lookUp] until it is given null again, so that
   /// a test works in a market without storing one.
   @visibleForTesting
@@ -169,6 +175,42 @@ class MarketMoney {
     final String guarded = amount.toStringAsFixed(decimals + _guardDigits);
 
     return guarded.substring(0, guarded.length - _guardDigits);
+  }
+}
+
+/// The money the amounts of ONE product are in, as the server says it beside
+/// them.
+///
+/// One list holds the products of several markets while the app works in one of
+/// them, so the market the app works in does not name the money of a row. The
+/// server does, with the keys its list of markets has: `currency` and
+/// `currency_decimals`.
+class ProductMoney {
+  const ProductMoney._(this.market);
+
+  /// The money of the product's own market, or null when the platform's
+  /// settings price the product: its amounts are written at the rate and with
+  /// the symbol of the config then, whichever market the app works in.
+  final MarketMoney? market;
+
+  /// What [answer] says of a product's money, or null when it says nothing, as
+  /// a server that has not learnt the keys does. The amounts are then written
+  /// as they always were, in the money of the market the app works in.
+  static ProductMoney? fromJson(Map<String, dynamic> answer) {
+    if (!answer.containsKey('currency')) {
+      return null;
+    }
+
+    final Object? currency = answer['currency'];
+
+    return ProductMoney._(
+      currency is String && currency.trim().isNotEmpty
+          ? MarketMoney._(
+              currencyCode: currency.trim().toUpperCase(),
+              decimals: OfferedMarket.decimalsFrom(answer['currency_decimals']),
+            )
+          : null,
+    );
   }
 }
 
