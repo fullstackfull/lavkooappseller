@@ -1,4 +1,3 @@
-
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -11,7 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart';
 import 'package:http/http.dart' as http;
 
-class DeliveryManRepository implements DeliveryManRepositoryInterface{
+class DeliveryManRepository implements DeliveryManRepositoryInterface {
   final DioClient? dioClient;
   DeliveryManRepository({required this.dioClient});
 
@@ -28,7 +27,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> deliveryManWithdrawList(int offset, String status) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManWithdrawList}?limit=10&offset=$offset&status=$status');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManWithdrawList}?limit=10&offset=$offset&status=$status');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -38,7 +38,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> getDeliveryManReviewList(int offset, int? id) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManReviewList}$id?limit=10&offset=$offset');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManReviewList}$id?limit=10&offset=$offset');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -48,7 +49,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> deliveryManWithdrawDetails(int? id) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManWithdrawDetails}$id');
+      final response =
+          await dioClient!.get('${AppConstants.deliveryManWithdrawDetails}$id');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -56,15 +58,16 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> deliveryManWithdrawApprovedDenied(int? id, String note, int approved) async {
+  Future<ApiResponse> deliveryManWithdrawApprovedDenied(
+      int? id, String note, int approved) async {
     try {
-      final response = await dioClient!.post(AppConstants.deliveryManWithdrawApprovedRejected,
-          data: {
-            '_method':"put",
-            'id':id,
-            'note':note,
-            'approved':approved
-          });
+      final response = await dioClient!
+          .post(AppConstants.deliveryManWithdrawApprovedRejected, data: {
+        '_method': "put",
+        'id': id,
+        'note': note,
+        'approved': approved
+      });
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -74,7 +77,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> deliveryManSearchList(int offset, String search) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManListUri}?limit=10&offset=$offset&search=$search');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManListUri}?limit=10&offset=$offset&search=$search');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -84,7 +88,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> deliveryManDetails(int? deliveryManId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManDetails}$deliveryManId');
+      final response = await dioClient!
+          .get('${AppConstants.deliveryManDetails}$deliveryManId');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -92,9 +97,11 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> deliveryManOrderList(int offset, int? deliverymanId) async {
+  Future<ApiResponse> deliveryManOrderList(
+      int offset, int? deliverymanId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManOrderHistory}$deliverymanId?limit=10&offset=$offset');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManOrderHistory}$deliverymanId?limit=10&offset=$offset');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -102,9 +109,11 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> deliveryManEarningList(int offset, int? deliverymanId) async {
+  Future<ApiResponse> deliveryManEarningList(
+      int offset, int? deliverymanId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManEarning}$deliverymanId?limit=10&offset=$offset');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManEarning}$deliverymanId?limit=10&offset=$offset');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -121,15 +130,12 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
     }
   }
 
-
   @override
   Future<ApiResponse> deliveryManStatusOnOff(int? id, int status) async {
     try {
-      final response = await dioClient!.post(AppConstants.deliveryManStatusOnOff,
-          data: {
-            'id' : id,
-            'status' : status
-      });
+      final response = await dioClient!.post(
+          AppConstants.deliveryManStatusOnOff,
+          data: {'id': id, 'status': status});
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -137,13 +143,19 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> collectCashFromDeliveryMan(int? deliveryManId, String amount) async {
+  Future<ApiResponse> collectCashFromDeliveryMan(
+      int? deliveryManId, String amount,
+      {String? currencyCode}) async {
     try {
       if (kDebugMode) {
         print('====>id==$deliveryManId== and amount ===$amount');
       }
-      final response = await dioClient!.post(AppConstants.collectCashFromDeliveryMan,
-          data: {'deliveryman_id' : deliveryManId, 'amount': amount});
+      final response =
+          await dioClient!.post(AppConstants.collectCashFromDeliveryMan, data: {
+        'deliveryman_id': deliveryManId,
+        'amount': amount,
+        if (currencyCode != null) 'currency_code': currencyCode
+      });
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -153,7 +165,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> deleteDeliveryMan(int? deliveryManId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deleteDeliveryman}$deliveryManId');
+      final response = await dioClient!
+          .get('${AppConstants.deleteDeliveryman}$deliveryManId');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -163,7 +176,8 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   @override
   Future<ApiResponse> getDeliverymanOrderHistoryLog(int? orderId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManOrderChangeLog}$orderId');
+      final response = await dioClient!
+          .get('${AppConstants.deliveryManOrderChangeLog}$orderId');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -171,34 +185,37 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> addNewDeliveryMan(XFile? profileImage, List<XFile?> identityImage, DeliveryManBody deliveryManBody,String token,{bool isUpdate = false}) async {
-    http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse(
-        isUpdate?
-        '${AppConstants.baseUrl}${AppConstants.updateDeliveryMan}/${deliveryManBody.id}':
-        '${AppConstants.baseUrl}${AppConstants.addDeliveryMan}'
-    )
-    );
+  Future<ApiResponse> addNewDeliveryMan(XFile? profileImage,
+      List<XFile?> identityImage, DeliveryManBody deliveryManBody, String token,
+      {bool isUpdate = false}) async {
+    http.MultipartRequest request = http.MultipartRequest(
+        'POST',
+        Uri.parse(isUpdate
+            ? '${AppConstants.baseUrl}${AppConstants.updateDeliveryMan}/${deliveryManBody.id}'
+            : '${AppConstants.baseUrl}${AppConstants.addDeliveryMan}'));
     request.headers.addAll(dioClient!.multipartHeaders(token: token));
-    if(profileImage != null) {
+    if (profileImage != null) {
       Uint8List list = await profileImage.readAsBytes();
-      var part = http.MultipartFile('image', profileImage.readAsBytes().asStream(), list.length, filename: basename(profileImage.path));
+      var part = http.MultipartFile(
+          'image', profileImage.readAsBytes().asStream(), list.length,
+          filename: basename(profileImage.path));
       request.files.add(part);
-    } if(identityImage.isNotEmpty) {
+    }
+    if (identityImage.isNotEmpty) {
       if (kDebugMode) {
         print('========Identity image========>${identityImage.length}');
       }
 
-
-     for(int i = 0; i< identityImage.length; i++){
-       Uint8List list = await identityImage[i]!.readAsBytes();
-       var part = http.MultipartFile(
-           'identity_image[]', identityImage[i]!.readAsBytes().asStream(),
-           list.length,
-           filename: basename(identityImage[i]!.path),
-       );
-       request.files.add(part);
-     }
-
+      for (int i = 0; i < identityImage.length; i++) {
+        Uint8List list = await identityImage[i]!.readAsBytes();
+        var part = http.MultipartFile(
+          'identity_image[]',
+          identityImage[i]!.readAsBytes().asStream(),
+          list.length,
+          filename: basename(identityImage[i]!.path),
+        );
+        request.files.add(part);
+      }
     }
 
     Map<String, String> fields = {};
@@ -208,13 +225,12 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
       'address': deliveryManBody.address!,
       'phone': deliveryManBody.phone!,
       'email': deliveryManBody.email!,
-      'country_code' : deliveryManBody.countryCode!,
-      'identity_number' : deliveryManBody.identityNumber!,
-      'identity_type' : deliveryManBody.identityType!,
+      'country_code': deliveryManBody.countryCode!,
+      'identity_number': deliveryManBody.identityNumber!,
+      'identity_type': deliveryManBody.identityType!,
       'password': deliveryManBody.password!,
       'confirm_password': deliveryManBody.confirmPassword!,
-      '_method': isUpdate? 'put': 'post'
-
+      '_method': isUpdate ? 'put' : 'post'
     });
 
     request.fields.addAll(fields);
@@ -229,17 +245,22 @@ class DeliveryManRepository implements DeliveryManRepositoryInterface{
     }
 
     try {
-      return ApiResponse.withSuccess(Response(statusCode: response.statusCode,
-          requestOptions: RequestOptions(path: ''), statusMessage: response.reasonPhrase, data: res.body));
+      return ApiResponse.withSuccess(Response(
+          statusCode: response.statusCode,
+          requestOptions: RequestOptions(path: ''),
+          statusMessage: response.reasonPhrase,
+          data: res.body));
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
   }
 
   @override
-  Future<ApiResponse> getDeliveryManCollectedCashList(int? id, int offset) async {
+  Future<ApiResponse> getDeliveryManCollectedCashList(
+      int? id, int offset) async {
     try {
-      final response = await dioClient!.get('${AppConstants.deliveryManCollectedCashList}$id?limit=10&offset=$offset');
+      final response = await dioClient!.get(
+          '${AppConstants.deliveryManCollectedCashList}$id?limit=10&offset=$offset');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

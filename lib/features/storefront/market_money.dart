@@ -43,6 +43,18 @@ class MarketMoney {
     return MarketMoney._(currencyCode: currencyCode, decimals: decimals);
   }
 
+  /// The money of an amount that names its own currency, whatever market the
+  /// seller works in. Without [decimals] they are those of the market this build
+  /// knows the currency from, and two for any other.
+  static MarketMoney forCurrency(String currencyCode, {int? decimals}) {
+    final Iterable<MarketScope> known = MarketScope.gccMarkets
+        .where((MarketScope scope) => scope.currencyCode == currencyCode);
+
+    return MarketMoney._(
+        currencyCode: currencyCode,
+        decimals: decimals ?? (known.isEmpty ? 2 : known.first.decimals!));
+  }
+
   /// The money of the market [preferences] hold, or null when they hold no
   /// market this app can write money in.
   ///

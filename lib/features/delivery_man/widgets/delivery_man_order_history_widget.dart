@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
@@ -99,7 +99,7 @@ class DeliveryManOrderHistoryWidget extends StatelessWidget {
                               style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)):const SizedBox(),
                           Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: Text(PriceConverter.convertPrice(context, orderModel.orderAmount ?? 0),
+                            child: Text(RiderMoney.ofRow(context, orderModel.orderAmount, orderModel.currencyCode),
                               style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
                           ),
 
