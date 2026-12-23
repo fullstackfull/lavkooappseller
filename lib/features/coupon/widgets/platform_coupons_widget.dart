@@ -13,13 +13,17 @@ class PlatformCouponsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.only(
+          top: Dimensions.paddingSizeDefault,
+          bottom: Dimensions.paddingSizeSmall),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-            child: Text(getTranslated('coupons_of_the_platform', context) ?? '', style: robotoBold),
+            padding: const EdgeInsets.symmetric(
+                horizontal: Dimensions.paddingSizeDefault),
+            child: Text(getTranslated('coupons_of_the_platform', context) ?? '',
+                style: robotoBold),
           ),
           for (final Coupons coupon in coupons) ...[
             CouponCardWidget(coupons: coupon),
@@ -32,11 +36,14 @@ class PlatformCouponsWidget extends StatelessWidget {
               ),
               child: Text(
                 getTranslated(
-                      coupon.couponBearer == 'seller' ? 'discount_paid_by_your_shop' : 'discount_paid_by_the_platform',
+                      coupon.couponBearer == 'seller'
+                          ? 'discount_paid_by_your_shop'
+                          : 'discount_paid_by_the_platform',
                       context,
                     ) ??
                     '',
-                style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
+                style:
+                    robotoRegular.copyWith(color: Theme.of(context).hintColor),
               ),
             ),
           ],
