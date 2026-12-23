@@ -39,6 +39,11 @@ rm -f "$target_dir"/*.json
 
 cp "$source_dir"/*.json "$target_dir"/
 
+# Two whole answers of a server that serves a market this app was not built for (ASeventhMarketIsToldToBothAppsTest).
+seventh_dir="$(dirname "$target_dir")/a_seventh_market"
+mkdir -p "$seventh_dir"
+cp "$backend"/docs/gcc/a-seventh-market/{storefronts,seller-markets}.json "$seventh_dir"/
+
 {
   echo "The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_seller_v3_shapes.sh."
   echo "Do not edit them here: edit the answer, re-record them there, and run the script again."
@@ -49,4 +54,4 @@ cp "$source_dir"/*.json "$target_dir"/
 } > "$target_dir/SOURCE.txt"
 
 echo "copied $(ls -1 "$target_dir"/*.json | grep -v '/MANIFEST.json$' | wc -l | tr -d ' ') shapes and their manifest into test/fixtures/seller_v3_shapes"
-echo "now run: flutter test test/seller_v3_answer_shapes_test.dart"
+echo "now run: flutter test test/seller_v3_answer_shapes_test.dart test/a_seventh_market_over_the_servers_answer_test.dart"

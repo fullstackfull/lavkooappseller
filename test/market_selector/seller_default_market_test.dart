@@ -106,7 +106,7 @@ void main() {
     test('an answer that names no market the app can serve forgets the one it remembered', () async {
       for (final String body in <String>[
         _answerNaming(null),
-        _answerNaming('ZZ'),
+        _answerNaming('Zanzibar'),
         '{"default_country":7}',
         '{"storefronts":[]}',
       ]) {
@@ -118,6 +118,21 @@ void main() {
         expect(controller.market, MarketScope.saudiArabia, reason: 'a withdrawn default stops moving sellers: [$body]');
         expect(preferences.getString(AppConstants.storefrontDefaultCountry), isNull, reason: body);
       }
+    });
+
+    test('a market this device has not been told of is kept, and worked in once the server lists it', () async {
+      final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontDefaultCountry: 'KW'});
+      final SellerMarketController controller = _controllerAnswering(preferences, _AnsweringAdapter(body: _answerNaming('JO')));
+
+      await controller.refreshPlatformDefault();
+
+      expect(preferences.getString(AppConstants.storefrontDefaultCountry), 'JO');
+      expect(controller.market, MarketScope.defaultScope, reason: 'its money is not known yet, and Kuwait is no longer the default');
+
+      await preferences.setString(
+          AppConstants.storefrontServerMarkets, '[{"country":"JO","currency":"JOD","currency_decimals":3}]');
+
+      expect(controller.market.currencyCode, 'JOD');
     });
 
     test('a body that is not an answer at all leaves the market as it was', () async {

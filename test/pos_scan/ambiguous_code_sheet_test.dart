@@ -206,20 +206,20 @@ void main() {
       expect(find.text('UAE'), findsNothing, reason: 'the sheet is closed');
     });
 
-    testWidgets('a product whose country the app cannot name is shown as the server wrote it and cannot be chosen',
+    testWidgets('a product whose country is no country code is shown as the server wrote it and cannot be chosen',
         (WidgetTester tester) async {
       final _Taps taps = await _open(
         tester,
         candidates: const <ScanCandidateModel>[
           _serumSaudi,
           _serumKuwait,
-          ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XX'),
+          ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XXL'),
           ScanCandidateModel(id: 10, name: 'Homeless Serum', country: null),
         ],
         canChooseCountry: true,
       );
 
-      expect(find.text('XX'), findsOneWidget);
+      expect(find.text('XXL'), findsOneWidget);
       expect(find.byIcon(Icons.chevron_right), findsNWidgets(2));
 
       await tester.tap(find.text('Strange Serum'));
@@ -273,7 +273,7 @@ void main() {
         candidates: const <ScanCandidateModel>[
           _serumSaudi,
           _serumKuwait,
-          ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XX'),
+          ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XXL'),
         ],
         canChooseCountry: true,
       );
@@ -297,7 +297,7 @@ void main() {
           candidates: const <ScanCandidateModel>[
             _serumSaudi,
             _serumKuwait,
-            ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XX'),
+            ScanCandidateModel(id: 9, name: 'Strange Serum', country: 'XXL'),
           ],
           canChooseCountry: true,
           darkTheme: darkTheme,

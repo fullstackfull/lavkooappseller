@@ -47,8 +47,9 @@ class NotificationMarketDecision {
 ///    one of them would silently show them the wrong market's screen. The grant is a courtesy here as everywhere -- the server is the
 ///    boundary -- but obeying it is how the app avoids walking into a 403 it could see coming.
 ///
-/// A market the app does not know (a code from a newer server, a typo) is the same as naming none: it is not a market this build can switch
-/// to, so it opens where it is rather than refusing a notification it simply cannot place.
+/// The market is looked for in the list the server sent this device first, so one the shop opened after this release is switched to like any
+/// other. A code neither that list nor this build knows is the same as naming none: there is no market to switch to, so it opens where it
+/// is rather than refusing a notification it simply cannot place.
 class NotificationMarket {
   const NotificationMarket._();
 
@@ -59,12 +60,14 @@ class NotificationMarket {
     bool storefrontsEnabled = StorefrontConfig.enabled,
     required MarketScope current,
     required SellerMarketGrant grant,
+    MarketScope? Function(String? code) marketNamed =
+        MarketScope.fromCountryCode,
   }) {
     if (!storefrontsEnabled) {
       return const NotificationMarketDecision(MarketVerdict.openHere);
     }
 
-    final MarketScope? named = MarketScope.fromCountryCode(payload?.storefront);
+    final MarketScope? named = marketNamed(payload?.storefront);
 
     if (named == null || named == current) {
       return const NotificationMarketDecision(MarketVerdict.openHere);

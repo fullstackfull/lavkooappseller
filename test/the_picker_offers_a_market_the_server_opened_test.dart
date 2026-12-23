@@ -86,19 +86,20 @@ void main() {
   });
 
   test(
-      'a market the build DOES carry answers its own constant, even when the answer differs',
+      'a market the build carries as well is offered as the server describes it',
       () async {
     final SellerMarketController controller =
         await _controller(preferences: <String, Object>{
-      // The server contradicting the build about one of the six: the build wins, because it is what an offline device has.
       'storefront_server_markets':
-          '[{"country":"KW","currency":"WRONG","currency_decimals":1,"active":true,"is_default":false}]',
+          '[{"country":"KW","currency":"USD","currency_decimals":2,"active":true,"is_default":false}]',
     });
 
     final MarketScope kuwait = controller.markets.single;
 
-    expect(kuwait.currencyCode, MarketScope.kuwait.currencyCode);
-    expect(kuwait.decimals, MarketScope.kuwait.decimals);
+    expect(kuwait.currencyCode, 'USD',
+        reason:
+            'what a market sells in is the shop\'s to say, and the constants are what a device it has never answered has');
+    expect(kuwait.decimals, 2);
     expect(kuwait.isCompiledIntoThisBuild, isTrue);
   });
 

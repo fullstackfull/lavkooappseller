@@ -115,14 +115,21 @@ abstract final class FlowHarness {
     addTearDown(tester.view.reset);
   }
 
+  /// A handler may start a read it does not wait for. What that read needs is turns of the event loop and not time: on a busy machine one long
+  /// wait is over before the answer has come through, and the controller is put away under it.
+  static Future<void> _letTheRestAnswer() async {
+    for (int turn = 0; turn < 30; turn++) {
+      await Future<void>.delayed(const Duration(milliseconds: 1));
+    }
+  }
+
   /// Runs what the seller's tap would run, on the real clock, and lets the screen settle on what the seller would see:
   /// a snack bar is shown for a moment and then gone, so the screen is stepped to the moment it is on show.
-  /// The real clock runs a moment longer than the call, because a handler may start a read it does not wait for.
   /// A call that throws fails the test.
   static Future<T> call<T>(WidgetTester tester, Future<T> Function() call) async {
     final T result = (await tester.runAsync(() async {
       final T answer = await call();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await _letTheRestAnswer();
       return answer;
     })) as T;
     await tester.pump();
@@ -137,7 +144,7 @@ abstract final class FlowHarness {
   static Future<Object?> callThatThrows(WidgetTester tester, Future<void> Function() call) async {
     await tester.runAsync(() async {
       await call();
-      await Future<void>.delayed(const Duration(milliseconds: 30));
+      await _letTheRestAnswer();
     });
     final Object? thrown = tester.takeException();
     await tester.pump();

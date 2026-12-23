@@ -1,6 +1,5 @@
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/error_response.dart';
-import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 
 /// One product a scanned code could stand for, as the server names it in the answer that refuses to pick one.
 class ScanCandidateModel {
@@ -21,8 +20,15 @@ class ScanCandidateModel {
   final String name;
   final String? country;
 
-  /// The upper-case code of the GCC market the product belongs to, or null when the server named no country the app knows.
-  String? get marketCode => MarketScope.fromCountryCode(country)?.countryCode;
+  static final RegExp _marketCode = RegExp(r'^[A-Z]{2}$');
+
+  /// The upper-case code of the market the product belongs to, or null when the server named none. The server decides what its markets
+  /// are, so a code this build has never heard of is a market like the others.
+  String? get marketCode {
+    final String code = (country ?? '').trim().toUpperCase();
+
+    return _marketCode.hasMatch(code) ? code : null;
+  }
 }
 
 /// The answers of `GET api/v3/seller/pos/products` that are neither a product nor an empty list and that this app knows

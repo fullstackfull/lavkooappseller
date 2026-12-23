@@ -251,6 +251,7 @@ class MyNotification {
       payload,
       current: markets.market,
       grant: markets.grant,
+      marketNamed: markets.marketNamed,
     );
 
     if (!decision.mayOpen) {

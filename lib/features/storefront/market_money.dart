@@ -47,43 +47,25 @@ class MarketMoney {
   /// seller works in. Without [decimals] they are those of the market this build
   /// knows the currency from, and two for any other.
   static MarketMoney forCurrency(String currencyCode, {int? decimals}) {
-    final Iterable<MarketScope> known = MarketScope.gccMarkets
-        .where((MarketScope scope) => scope.currencyCode == currencyCode);
-
     return MarketMoney._(
         currencyCode: currencyCode,
-        decimals: decimals ?? (known.isEmpty ? 2 : known.first.decimals!));
+        decimals: decimals ?? MarketScope.decimalsOfCurrency(currencyCode));
   }
 
   /// The money of the market [preferences] hold, or null when they hold no
   /// market this app can write money in.
   ///
-  /// Two places are read, in this order, and the order is the point: the six
-  /// markets COMPILED into [MarketScope], and then the markets the SERVER last
-  /// listed ([StoredServerMarkets]). A seventh market the shop opens is listed
-  /// by the server, chosen and stored, and the build has no constant for it --
-  /// so without the second read the code is held and no amount in it can be
-  /// printed, which is the half of A1-429 that lives in this app. The compiled
-  /// six stay FIRST and stay the floor for a device that has never been online.
+  /// The markets the SERVER last listed say what money it is (A1-429), and the
+  /// six COMPILED into [MarketScope] stay the floor for a device that has never
+  /// been online: [StoredServerMarkets.marketNamed] reads them in that order.
   static MarketMoney? fromPreferences(SharedPreferences preferences) {
     final Object? stored = preferences.get(AppConstants.storefrontCountry);
     final String? country = stored is String ? stored : null;
-    final MarketScope? scope = MarketScope.fromCountryCode(country);
+    final MarketScope? scope =
+        StoredServerMarkets(preferences).marketNamed(country);
 
-    if (scope != null) {
-      return forScope(scope);
-    }
-
-    return forOfferedMarket(StoredServerMarkets(preferences).of(country));
+    return scope == null ? null : forScope(scope);
   }
-
-  /// The money of a market the SERVER described, or null when it described
-  /// none. The currency and its scale are the server's own answer, so a market
-  /// this build never heard of is written in its own money rather than in the
-  /// platform's.
-  static MarketMoney? forOfferedMarket(OfferedMarket? market) => market == null
-      ? null
-      : MarketMoney._(currencyCode: market.currency, decimals: market.decimals);
 
   /// The money of the market the app has stored in the preferences registered
   /// with the service locator, or null when none are registered.

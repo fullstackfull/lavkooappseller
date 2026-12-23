@@ -45,6 +45,9 @@ class SellerMarketController extends ChangeNotifier {
 
   SellerMarketGrant get grant => _grant;
 
+  /// The market [code] names, out of the markets the server listed and then of those this build carries; null for a code neither knows.
+  MarketScope? marketNamed(String? code) => _marketChoice.marketNamed(code);
+
   /// The markets to offer: the markets the token carries, out of the markets the SERVER lists, and every GCC market this build
   /// carries while the server has listed none — which is what the app has always offered. Narrowing by the grant keeps a seller
   /// from picking a market the server would refuse; it is not what stops them reaching it.
@@ -52,7 +55,7 @@ class SellerMarketController extends ChangeNotifier {
   /// The server's list comes FIRST once there is one (A1-429), which is the whole point: a market the shop opens after this release
   /// is in that answer and in no constant of this build, and the app can now offer it because `MarketScope.ofOfferedMarket()` makes
   /// a market out of the answer's own country, currency and scale. The six stay the floor for a device that has never been online,
-  /// and a market the build DOES carry answers its own constant even when the answer differs.
+  /// and every market is offered as the answer describes it, one of the six included.
   List<MarketScope> get markets => _grant.narrow(_offered());
 
   /// Every market the app may offer, before the grant narrows it.
@@ -136,7 +139,7 @@ class SellerMarketController extends ChangeNotifier {
     }
 
     final MarketScope marketBefore = market;
-    await _marketChoice.rememberPlatformDefault(answer.market);
+    await _marketChoice.rememberPlatformDefault(answer.countryCode);
 
     if (market != marketBefore) {
       notifyListeners();

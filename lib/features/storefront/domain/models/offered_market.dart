@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+
 /// One market the SERVER says this seller may work in, exactly as it answered it.
 ///
 /// The app compiles the six GCC markets into [MarketScope] with their currencies and their decimals, which is why a seventh market the
@@ -35,9 +37,10 @@ class OfferedMarket {
     return OfferedMarket(
       country: country,
       currency: currency,
-      // An answer with no scale is read as two, which is what every currency outside the three dinar-and-rial markets uses and what
-      // `StorefrontCurrency` itself falls back to. A server too old to send the key is therefore read, not refused.
-      decimals: decimalsFrom(entry['currency_decimals']),
+      // A server too old to send the scale is read, not refused: a dinar keeps the three decimals this build knows it by.
+      decimals: entry['currency_decimals'] == null
+          ? MarketScope.decimalsOfCurrency(currency)
+          : decimalsFrom(entry['currency_decimals']),
       active: entry['active'] == true,
       isDefault: entry['is_default'] == true,
     );

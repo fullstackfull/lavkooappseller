@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_mark
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/storefront_pause.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/paused_market_notice.dart';
+import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 import 'market_selector/support/harness.dart';
 import 'market_selector/support/market_support.dart';
@@ -126,10 +127,19 @@ void main() {
       expect(find.text('Back on Sunday'), findsOneWidget);
     });
 
-    testWidgets('a market this build does not know is still said to be paused, without a name it cannot give', (WidgetTester tester) async {
-      await show(tester, stopped: StorefrontPause.mapFromJson(<String, dynamic>{'ZZ': pauseOf('ZZ')}), market: MarketScope.kuwait);
+    testWidgets('a market this build was not made for is said by its code when it is the one that stopped', (WidgetTester tester) async {
+      const MarketScope jordan = MarketScope(countryCode: 'JO', currencyCode: 'JOD', decimals: 3);
+      await preferences.setString(
+          AppConstants.storefrontServerMarkets, '[{"country":"JO","currency":"JOD","currency_decimals":3}]');
+      await show(tester, stopped: StorefrontPause.mapFromJson(<String, dynamic>{'JO': pauseOf('JO')}), market: jordan);
 
-      expect(find.byType(Text), findsNothing, reason: 'it is not the market the seller works in, so there is nothing to say');
+      expect(find.textContaining('JO'), findsOneWidget);
+    });
+
+    testWidgets('and nothing is said of it to a seller who works in another', (WidgetTester tester) async {
+      await show(tester, stopped: StorefrontPause.mapFromJson(<String, dynamic>{'JO': pauseOf('JO')}), market: MarketScope.kuwait);
+
+      expect(find.byType(Text), findsNothing);
     });
   });
 
