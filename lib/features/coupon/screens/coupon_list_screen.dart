@@ -9,6 +9,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/coupon/widgets/platform_coupons_widget.dart';
+import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
@@ -48,10 +50,11 @@ class _CouponListScreenState extends State<CouponListScreen> {
       appBar: CustomAppBarWidget(title: getTranslated('coupon_list', context)),
       body: Consumer<CouponController>(
         builder: (context, couponProvider,_) {
-          return couponProvider.couponModel != null? (couponProvider.couponModel!.coupons != null && couponProvider.couponModel!.coupons!.isNotEmpty) ?
+          final List<Coupons> platformCoupons = couponProvider.couponModel?.platformCoupons ?? [];
+          return couponProvider.couponModel != null? ((couponProvider.couponModel!.coupons?.isNotEmpty ?? false) || platformCoupons.isNotEmpty) ?
           SingleChildScrollView(
             controller: scrollController,
-            child: PaginatedListViewWidget(
+            child: Column(children: [PaginatedListViewWidget(
               reverse: false,
               scrollController: scrollController,
               totalSize: couponProvider.couponModel!.totalSize,
@@ -77,7 +80,8 @@ class _CouponListScreenState extends State<CouponListScreen> {
                 }
               ),
             ),
-          ) : const NoDataScreen(): const OrderShimmer();
+            if (platformCoupons.isNotEmpty) PlatformCouponsWidget(coupons: platformCoupons),
+          ])) : const NoDataScreen(): const OrderShimmer();
 
         }
       ),

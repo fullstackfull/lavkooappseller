@@ -2254,5 +2254,8 @@
   "balance_to_be_paid_from": "الرصيد المراد الصرف منه",
   "choose_the_balance_to_be_paid_from": "اختر الرصيد الذي يُصرف منه المبلغ.",
   "the_payouts_of_this_market_are_sent_to_this_account": "تُحوَّل مستحقات هذا السوق إلى هذا الحساب.",
-  "this_document_counts_for_the_payouts_of_this_market": "تُحتسب هذه الوثيقة لمستحقات هذا السوق."
+  "this_document_counts_for_the_payouts_of_this_market": "تُحتسب هذه الوثيقة لمستحقات هذا السوق.",
+  "coupons_of_the_platform": "قسائم المنصة التي تنطبق على متجرك",
+  "discount_paid_by_your_shop": "يتحمّل متجرك الخصم",
+  "discount_paid_by_the_platform": "تتحمّل المنصة الخصم"
 }

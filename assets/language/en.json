@@ -2254,5 +2254,8 @@
   "balance_to_be_paid_from": "Balance to be paid from",
   "choose_the_balance_to_be_paid_from": "Choose the balance to be paid from.",
   "the_payouts_of_this_market_are_sent_to_this_account": "The payouts of this market are sent to this account.",
-  "this_document_counts_for_the_payouts_of_this_market": "This document counts for the payouts of this market."
+  "this_document_counts_for_the_payouts_of_this_market": "This document counts for the payouts of this market.",
+  "coupons_of_the_platform": "Platform coupons that apply to your shop",
+  "discount_paid_by_your_shop": "The discount is paid by your shop",
+  "discount_paid_by_the_platform": "The discount is paid by the platform"
 }
