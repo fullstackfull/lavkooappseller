@@ -2,6 +2,18 @@
 
 import '../../../product/domain/models/product_model.dart';
 
+/// One line of who sold the goods, in the words every other copy of the order's invoice prints it with.
+class InvoiceIssuerLine {
+  final String? label;
+  final String value;
+
+  InvoiceIssuerLine.fromJson(Map<String, dynamic> json)
+      : label = json['label']?.toString(),
+        value = json['value']?.toString() ?? '';
+
+  String get asPrinted => label == null ? value : '$label : $value';
+}
+
 class InvoiceModel {
   double? orderAmount;
   double? paidAmount;
@@ -12,6 +24,11 @@ class InvoiceModel {
   String? paymentMethod;
   List<Details>? details;
   double? totalTaxAmount;
+
+  /// The legal company that sold it and the number of that company's invoice (GCC-13, D1-03). The server names neither for a sale that records no
+  /// company, nor a number while numbering is off, and the receipt then says what it always said.
+  List<InvoiceIssuerLine> issuerLines = const <InvoiceIssuerLine>[];
+  String? invoiceNumber;
 
   InvoiceModel(
     {
@@ -80,6 +97,11 @@ class InvoiceModel {
 
     if (json['total_tax_amount'] != null) {
       totalTaxAmount = double.tryParse(json['total_tax_amount'].toString())  ;
+    }
+
+    invoiceNumber = json['invoice_number']?.toString();
+    if (json['invoice_issuer'] != null) {
+      issuerLines = <InvoiceIssuerLine>[for (final dynamic line in json['invoice_issuer']) InvoiceIssuerLine.fromJson(line)];
     }
   }
 

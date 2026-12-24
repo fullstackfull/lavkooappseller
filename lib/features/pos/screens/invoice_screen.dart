@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/invoice_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/invoice_element_widget.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
@@ -188,6 +189,15 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                       style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
                     const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
+                    for (final line in cartController.invoice?.issuerLines ?? const <InvoiceIssuerLine>[])
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
+                        child: Text(line.asPrinted,
+                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+
                   ],).animateSectionEntrance(index: 2),
 
 
@@ -201,13 +211,23 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           const SizedBox(height: Dimensions.paddingSizeDefault),
 
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text('${getTranslated('invoice', context)!.toUpperCase()} # ${widget.orderId}',
+                            // Where the company numbers its invoices, the number of the order is not called an invoice as well.
+                            Text('${getTranslated(cartController.invoice!.invoiceNumber == null ? 'invoice' : 'order_id', context)!.toUpperCase()} # ${widget.orderId}',
                                 style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color )),
 
                             Text(getTranslated('payment_method', context)!,
                                 style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
                           ],),
                           const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                          if (cartController.invoice!.invoiceNumber != null)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                              child: Align(alignment: AlignmentDirectional.centerStart,
+                                child: Text('${getTranslated('invoice_number', context)} : ${cartController.invoice!.invoiceNumber}',
+                                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                              ),
+                            ),
 
                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                             Text(DateConverter.dateTimeStringToMonthAndTime(cartController.invoice!.createdAt!),
