@@ -409,7 +409,9 @@ class AddProductRepository implements AddProductRepositoryInterface {
             await processItems(digitalVariationModel);
 
         Response response = await dioClient!.postMultipart(
-          '${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
+          isAdd
+              ? AppConstants.addProductUri
+              : '${AppConstants.updateProductUri}/${product.id}',
           data: requestData,
           files: multiPartFiles,
         );
@@ -421,7 +423,9 @@ class AddProductRepository implements AddProductRepositoryInterface {
     } else {
       try {
         Response response = await dioClient!.post(
-          '${isAdd ? AppConstants.addProductUri : '${AppConstants.updateProductUri}/${product.id}'}',
+          isAdd
+              ? AppConstants.addProductUri
+              : '${AppConstants.updateProductUri}/${product.id}',
           data: requestData,
         );
 

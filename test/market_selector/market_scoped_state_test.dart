@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/material.dart' show Scaffold;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
@@ -13,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_orde
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/repository/cart_repository.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_scoped_state.dart';
@@ -268,6 +271,20 @@ void main() {
     });
   });
 
+  testWidgets('the first product of a session is added from the product list, before the cart\'s own screen was opened', (WidgetTester tester) async {
+    final SharedPreferences preferences = await preferencesWith(<String, Object>{});
+    final CartService cartService = CartService(
+      cartRepositoryInterface: CartRepository(dioClient: clientOn(preferences, RecordingAdapter()), sharedPreferences: preferences),
+    );
+    final CartController cart = _ATillThatAsksForNoTax(cartServiceInterface: cartService);
+    await FakeScreens(preferences, cart: cart, customer: CustomerController(cartServiceInterface: cartService)).mount(tester, home: const Scaffold());
+
+    cart.addToCart(Get.context!, CartModel(12, 0, 1, 0, null, null, null, null, Product(id: 811, unitPrice: 12, tax: 0), null));
+    await tester.pump(const Duration(seconds: 5));
+
+    expect(cart.currentCartModel!.cart!.single.product!.id, 811);
+  });
+
   group('one switch of market, with the real cart and the real queue of sales made offline', () {
     testWidgets('drops the cart in hand, the carts on hold and the cart on the device, and leaves the sale queued in Saudi Arabia owed to Saudi Arabia, which is where it is replayed from Kuwait',
         (WidgetTester tester) async {
@@ -335,4 +352,12 @@ void main() {
       expect(marketsSent, <Object?>['SA'], reason: 'the seller works in Kuwait by now, and the sale still goes to Saudi Arabia');
     });
   });
+}
+
+/// The tax of a sale is asked of the server half a second after a product is added, with the whole checkout: not what is looked at here.
+class _ATillThatAsksForNoTax extends CartController {
+  _ATillThatAsksForNoTax({required super.cartServiceInterface});
+
+  @override
+  Future<void> getTaxAmount() async {}
 }

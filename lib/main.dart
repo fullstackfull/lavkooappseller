@@ -132,10 +132,12 @@ Future<void> main() async {
     );
 
     // TLS verification stays on in release; verbose download logging is debug-only.
-    await FlutterDownloader.initialize(
-      debug: kDebugMode,
-      ignoreSsl: false,
-    );
+    if (!FlutterDownloader.initialized) {
+      await FlutterDownloader.initialize(
+        debug: kDebugMode,
+        ignoreSsl: false,
+      );
+    }
 
     await di.init();
     await AppVersion.load();

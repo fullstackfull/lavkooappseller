@@ -8,7 +8,9 @@ class AppConstants {
   static const bool demo = false;
   static const int imageQuality = 100;
 
-  static const String baseUrl = 'https://lavkoo.com';
+  /// The live shop, in every build but one made for another server: `--dart-define=SHOP_ADDRESS=…`.
+  static const String baseUrl = String.fromEnvironment('SHOP_ADDRESS',
+      defaultValue: 'https://lavkoo.com');
 
   static const String loginUri = '/api/v3/seller/auth/login';
 
