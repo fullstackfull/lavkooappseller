@@ -1,0 +1,22 @@
+{
+  "data": {
+    "market": "KW",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {"from": "2026-10-19", "to": "2026-11-17", "days": 30, "clamped": false, "timezone": "Asia/Kuwait"},
+    "legal_entity": {"id": null, "name": null, "reason": "no_company_recorded_for_this_market"},
+    "orders": {
+      "total": 38,
+      "by_status": {"canceled": 31, "pending": 7}
+    },
+    "returns": {"refund_requests": 0, "pending": 0},
+    "sales": {
+      "by_currency": null,
+      "unpriced": {"orders": null, "reason": null},
+      "combined": null,
+      "reason": "order_currency_not_recorded"
+    },
+    "payments": {"by_method": null, "reason": "order_payment_not_recorded"},
+    "tax": {"by_currency": null, "included_recorded": null, "reason": "order_tax_not_recorded"},
+    "settlements": {"by_currency": null, "reason": "settlement_ledger_not_present"}
+  }
+}

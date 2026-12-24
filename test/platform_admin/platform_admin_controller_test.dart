@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
@@ -879,6 +883,437 @@ void main() {
     });
   });
 
+  group('the phones these alerts reach', () {
+    /// A phone of the build given, with a token to register it by. Both are handed in from outside the feature, so a
+    /// test can be a build the API refuses, or a build with no way to receive a push at all.
+    Future<PlatformAdminController> signedInOn(TargetPlatform platform, {String? pushToken = 'a-push-token'}) async {
+      final PlatformAdminController controller = PlatformAdminController(
+        platformAdminServiceInterface: service,
+        now: () => now,
+        buildPlatform: platform,
+        readPushToken: () async => pushToken,
+      );
+      service.onRestore = () async => PlatformAdminResult<PlatformAdminProfile?>.success(ownerProfile());
+      await controller.restoreSession();
+      service.calls.clear();
+      return controller;
+    }
+
+    test('load, and are not asked for again while held', () async {
+      final PlatformAdminController controller = await signedIn();
+
+      await controller.loadDevices();
+      await controller.loadDevices();
+
+      expect(controller.devices, hasLength(1));
+      expect(controller.hasDevices, isTrue);
+      expect(service.count('devices'), 1);
+    });
+
+    test('registering this one sends the build and the token, and reads the list again', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      await controller.loadDevices();
+      service.calls.clear();
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(failure, isNull);
+      expect(service.calls, <String>['registerDevice android 12', 'devices']);
+      expect(controller.isRegisteringDevice, isFalse);
+      expect(controller.deviceObstacle, isNull);
+    });
+
+    test('the phone the server answered is the one this run registered', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+
+      await controller.registerThisDevice();
+
+      // `devices_registered` answers id 9. Nothing else can say which row is this phone: the API answers no push
+      // token, by design.
+      expect(controller.thisPhoneId, 9);
+    });
+
+    test('a build the API does not push to is not offered, and nothing is sent', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.macOS);
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.canRegisterThisDevice, isFalse);
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.notAPhone);
+      expect(failure, isNull, reason: 'no call was made, so no call failed');
+      expect(service.calls, isEmpty);
+    });
+
+    test('a build with no token to give says so, and sends nothing', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android, pushToken: null);
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.noPushToken);
+      expect(failure, isNull);
+      expect(service.calls, isEmpty);
+    });
+
+    test('a controller given no way to read a token reports that, and does not throw', () async {
+      // The default: the shell hands the reader in, and a build that does not is a build with no push. It must not
+      // be a crash on the first tap.
+      final PlatformAdminController controller = await signedIn();
+
+      final PlatformAdminFailure? failure = await controller.registerThisDevice();
+
+      expect(controller.deviceObstacle, PlatformDeviceObstacle.noPushToken);
+      expect(failure, isNull);
+      expect(service.calls, isEmpty);
+    });
+
+    test('forgetting one asks for it by its id, and reads the list again', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure, isNull);
+      expect(service.calls, <String>['forgetDevice 4', 'devices']);
+      expect(controller.forgettingDeviceId, isNull);
+    });
+
+    test('forgetting one that was already forgotten reads the list again, so that it is gone from it', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+      service.onForgetDevice = (int id) async => refused<int>('error_device_not_found');
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure!.kind, PlatformAdminFailureKind.deviceNotFound);
+      expect(service.calls, <String>['forgetDevice 4', 'devices']);
+    });
+
+    test('forgetting this phone stops it being this phone', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+      await controller.registerThisDevice();
+
+      await controller.forgetDevice(controller.thisPhoneId!);
+
+      expect(controller.thisPhoneId, isNull);
+    });
+
+    test('one that cannot be reached leaves the list alone and does not read it again', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.calls.clear();
+      service.onForgetDevice = (int id) async => unreachable<int>();
+
+      final PlatformAdminFailure? failure = await controller.forgetDevice(4);
+
+      expect(failure!.kind, PlatformAdminFailureKind.network);
+      expect(service.calls, <String>['forgetDevice 4']);
+      expect(controller.devices, hasLength(1));
+    });
+
+    test('one write at a time: a second is not sent while the first is waiting', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      await controller.loadDevices();
+      final Gate<PlatformAdminResult<int>> gate = Gate<PlatformAdminResult<int>>();
+      service.onForgetDevice = (int id) => gate.future;
+      service.calls.clear();
+
+      final Future<PlatformAdminFailure?> first = controller.forgetDevice(4);
+      final PlatformAdminFailure? second = await controller.registerThisDevice();
+
+      expect(controller.forgettingDeviceId, 4);
+      expect(second, isNull);
+      gate.open(const PlatformAdminResult<int>.success(4));
+      await first;
+      expect(service.count('registerDevice'), 0);
+    });
+
+    test('a list that cannot be read keeps the one that was held', () async {
+      final PlatformAdminController controller = await signedIn();
+      await controller.loadDevices();
+      service.onDevices = () async => unreachable<PlatformDeviceList>();
+
+      await controller.loadDevices(force: true);
+
+      expect(controller.devicesFailure!.kind, PlatformAdminFailureKind.network);
+      expect(controller.devices, hasLength(1));
+    });
+
+    test('signing out leaves no phone, no obstacle and no failure behind', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.iOS);
+      await controller.registerThisDevice();
+
+      await controller.signOut();
+
+      expect(controller.hasDevices, isFalse);
+      expect(controller.devices, isEmpty);
+      expect(controller.thisPhoneId, isNull);
+      expect(controller.deviceObstacle, isNull);
+      expect(controller.devicesFailure, isNull);
+      expect(controller.forgettingDeviceId, isNull);
+      expect(controller.isRegisteringDevice, isFalse);
+    });
+
+    test('an answer still on its way when the session ended does not land on the next one', () async {
+      final PlatformAdminController controller = await signedInOn(TargetPlatform.android);
+      final Gate<PlatformAdminResult<PlatformDeviceList>> gate = Gate<PlatformAdminResult<PlatformDeviceList>>();
+      service.onDevices = () => gate.future;
+
+      final Future<void> loading = controller.loadDevices();
+      await controller.signOut();
+      gate.open(PlatformAdminResult<PlatformDeviceList>.success(FakePlatformAdminService.devicesOf('one')));
+      await loading;
+
+      expect(controller.hasDevices, isFalse);
+    });
+  });
+
+  group('one market of orders, taken off the platform', () {
+    /// Signed in with ONE market chosen, which is the only state the file can be
+    /// asked for in: the server refuses `all` with a 422 this screen predicts.
+    Future<PlatformAdminController> onOneMarket() async {
+      final PlatformAdminController controller = await signedIn();
+      controller.selectMarket('SA');
+      service.calls.clear();
+      return controller;
+    }
+
+    test('asks for the market in view and the window in view', () async {
+      final PlatformAdminController controller = await onOneMarket();
+      controller.selectWindow(7);
+
+      final PlatformExportFile? file = await controller.exportOrders();
+
+      expect(service.calls, <String>['exportOrders SA d7']);
+      expect(file!.rowCount, 3);
+      expect(controller.isExporting, isFalse);
+      expect(controller.exportFailure, isNull);
+    });
+
+    test('with no window chosen sends the one the server would have used anyway', () async {
+      final PlatformAdminController controller = await onOneMarket();
+
+      await controller.exportOrders();
+
+      // The list on the screen is showing the server's default window, so that
+      // is the window the file has to cover: a file of a different window to
+      // the figures above it would be read as the figures above it.
+      expect(controller.windowDays, isNull);
+      expect(service.calls, <String>['exportOrders SA d${PlatformWindows.defaultDays}']);
+    });
+
+    test('is not asked for at all while every market is in view', () async {
+      final PlatformAdminController controller = await signedIn();
+      service.calls.clear();
+
+      final PlatformExportFile? file = await controller.exportOrders();
+
+      expect(controller.ordersNeedOneMarket, isTrue);
+      expect(file, isNull);
+      expect(service.calls, isEmpty);
+    });
+
+    test('the file is handed back and held nowhere', () async {
+      final PlatformAdminController controller = await onOneMarket();
+
+      final PlatformExportFile? file = await controller.exportOrders();
+
+      // A market's own rows are not a figure on a screen. Were a field to hold
+      // them, every screen of this shell would be keeping one market's orders
+      // in memory for as long as the admin stayed signed in.
+      expect(file, isNotNull);
+      expect(controller.toString(), isNot(contains('order_id')));
+    });
+
+    test('one at a time: a second is not sent while the first is waiting', () async {
+      final PlatformAdminController controller = await onOneMarket();
+      final Gate<PlatformAdminResult<PlatformExportFile>> gate = Gate<PlatformAdminResult<PlatformExportFile>>();
+      service.onExportOrders = (String market, int windowDays) => gate.future;
+
+      final Future<PlatformExportFile?> first = controller.exportOrders();
+      final PlatformExportFile? second = await controller.exportOrders();
+
+      expect(controller.isExporting, isTrue);
+      expect(second, isNull);
+      gate.open(PlatformAdminResult<PlatformExportFile>.success(FakePlatformAdminService.exportOf('SA')));
+      await first;
+      expect(service.count('exportOrders'), 1);
+    });
+
+    test('a market that was never recorded on an order says so, and is not a fault', () async {
+      final PlatformAdminController controller = await onOneMarket();
+      service.onExportOrders =
+          (String market, int windowDays) async => refused<PlatformExportFile>('error_order_market_not_recorded');
+
+      final PlatformExportFile? file = await controller.exportOrders();
+
+      expect(file, isNull);
+      expect(controller.exportFailure!.kind, PlatformAdminFailureKind.orderMarketNotRecorded);
+      expect(controller.exportNeedsStepUp, isFalse);
+    });
+
+    test('a refusal that is not about a market leaves the session alone', () async {
+      final PlatformAdminController controller = await onOneMarket();
+      service.onExportOrders = (String market, int windowDays) async => unreachable<PlatformExportFile>();
+
+      await controller.exportOrders();
+
+      expect(controller.exportFailure!.kind, PlatformAdminFailureKind.network);
+      expect(controller.stage, PlatformAdminStage.signedIn);
+    });
+
+    test('an answer still on its way when the session ended does not land on the next one', () async {
+      final PlatformAdminController controller = await onOneMarket();
+      final Gate<PlatformAdminResult<PlatformExportFile>> gate = Gate<PlatformAdminResult<PlatformExportFile>>();
+      service.onExportOrders = (String market, int windowDays) => gate.future;
+
+      final Future<PlatformExportFile?> exporting = controller.exportOrders();
+      await controller.signOut();
+      gate.open(PlatformAdminResult<PlatformExportFile>.success(FakePlatformAdminService.exportOf('SA')));
+
+      expect(await exporting, isNull);
+      expect(controller.isExporting, isFalse);
+      expect(controller.exportFailure, isNull);
+    });
+  });
+
+  group('proving the second factor again, for the file', () {
+    Future<PlatformAdminController> refusedForWantOfAStepUp() async {
+      final PlatformAdminController controller = await signedIn();
+      controller.selectMarket('SA');
+      service.onExportOrders =
+          (String market, int windowDays) async => refused<PlatformExportFile>('error_step_up_required');
+      await controller.exportOrders();
+      service.calls.clear();
+      return controller;
+    }
+
+    test('the file refused for want of one says so, where no other refusal does', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+
+      expect(controller.exportNeedsStepUp, isTrue);
+      expect(controller.exportFailure!.kind, PlatformAdminFailureKind.stepUpRequired);
+      expect(controller.stepUpFailure, isNull, reason: 'no code has been typed yet');
+      expect(controller.stage, PlatformAdminStage.signedIn);
+    });
+
+    test('a code accepted clears the refusal it answers, and says how long it is good for', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+
+      final PlatformAdminFailure? failure =
+          await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+
+      expect(failure, isNull);
+      expect(service.calls, <String>['stepUp totp 6']);
+      expect(controller.exportNeedsStepUp, isFalse);
+      expect(controller.exportFailure, isNull);
+      expect(controller.stepUpFreshUntil, DateTime.utc(2026, 11, 17, 9, 5));
+      expect(controller.isSteppingUp, isFalse);
+    });
+
+    test('and the file asked for again is answered', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      service.onExportOrders = (String market, int windowDays) async =>
+          PlatformAdminResult<PlatformExportFile>.success(FakePlatformAdminService.exportOf(market));
+
+      final PlatformExportFile? file = await controller.exportOrders();
+
+      expect(file!.rowCount, 3);
+      expect(controller.exportFailure, isNull);
+    });
+
+    test('a server that asks for no second factor says why, and counts down nothing', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      service.onStepUp = (PlatformAdminMfaMethod method, String code) async =>
+          PlatformAdminResult<PlatformStepUp>.success(PlatformStepUp.fromJson(fixtureData('step_up_not_required')));
+
+      await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+
+      expect(controller.stepUpFreshUntil, isNull);
+      expect(controller.exportNeedsStepUp, isFalse, reason: 'there was nothing to prove, so nothing is still refused');
+    });
+
+    test('a wrong code does NOT sign the admin out, and leaves the file still refused', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      service.onStepUp =
+          (PlatformAdminMfaMethod method, String code) async => refused<PlatformStepUp>('error_unauthenticated');
+
+      final PlatformAdminFailure? failure =
+          await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '000000');
+
+      // The server answers a wrong code with the same `401 platform_admin_auth`
+      // it answers a dead token with. Ending the session here would sign an
+      // admin out for mistyping a digit; the next ordinary call ends it if the
+      // token really has gone.
+      expect(failure!.kind, PlatformAdminFailureKind.unauthenticated);
+      expect(controller.stage, PlatformAdminStage.signedIn);
+      expect(controller.stepUpFailure!.kind, PlatformAdminFailureKind.unauthenticated);
+      expect(controller.exportNeedsStepUp, isTrue, reason: 'the file is still refused: nothing was proved');
+      expect(controller.stepUpFreshUntil, isNull);
+    });
+
+    test('the code is sent and kept nowhere', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+
+      await controller.stepUp(method: PlatformAdminMfaMethod.recoveryCode, code: 'abcd-efgh-ijkl');
+
+      // The fake records the code's LENGTH and never the code, so that no test
+      // of this feature can be the thing that writes one down.
+      expect(service.calls, <String>['stepUp recoveryCode 14']);
+      expect(controller.toString(), isNot(contains('abcd-efgh-ijkl')));
+    });
+
+    test('one at a time: a second code is not sent while the first is waiting', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      final Gate<PlatformAdminResult<PlatformStepUp>> gate = Gate<PlatformAdminResult<PlatformStepUp>>();
+      service.onStepUp = (PlatformAdminMfaMethod method, String code) => gate.future;
+
+      final Future<PlatformAdminFailure?> first =
+          controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      final PlatformAdminFailure? second =
+          await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '654321');
+
+      expect(controller.isSteppingUp, isTrue);
+      expect(second, isNull);
+      gate.open(PlatformAdminResult<PlatformStepUp>.success(
+          PlatformStepUp.fromJson(fixtureData('step_up_fresh'))));
+      await first;
+      expect(service.count('stepUp'), 1);
+    });
+
+    test('signing out leaves no proof, no refusal and nothing in flight', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      await controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+
+      await controller.signOut();
+
+      expect(controller.isExporting, isFalse);
+      expect(controller.isSteppingUp, isFalse);
+      expect(controller.exportFailure, isNull);
+      expect(controller.stepUpFailure, isNull);
+      expect(controller.stepUpFreshUntil, isNull);
+      expect(controller.exportNeedsStepUp, isFalse);
+    });
+
+    test('an answer still on its way when the session ended does not clear the next one', () async {
+      final PlatformAdminController controller = await refusedForWantOfAStepUp();
+      final Gate<PlatformAdminResult<PlatformStepUp>> gate = Gate<PlatformAdminResult<PlatformStepUp>>();
+      service.onStepUp = (PlatformAdminMfaMethod method, String code) => gate.future;
+
+      final Future<PlatformAdminFailure?> stepping =
+          controller.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      await controller.signOut();
+      gate.open(PlatformAdminResult<PlatformStepUp>.success(
+          PlatformStepUp.fromJson(fixtureData('step_up_fresh'))));
+      await stepping;
+
+      expect(controller.stepUpFreshUntil, isNull);
+      expect(controller.isSteppingUp, isFalse);
+    });
+  });
+
   group('the audit log', () {
     test('loads the newest page, and the next is added to it', () async {
       final PlatformAdminController controller = await signedIn();
@@ -1314,6 +1749,81 @@ void main() {
           expect(controller.sessionEnded, isFalse, reason: 'the admin signed out; the server did not end anything');
         });
       }
+    });
+  });
+
+  group('the market a change is made in', () {
+    /// The three acts that are of a market and of nothing else: what the operator does, and what is then sent.
+    final Map<
+        String,
+        ({
+          Future<PlatformAdminFailure?> Function(PlatformAdminController controller) act,
+          String Function(String market) sent,
+        })> acts = <String,
+        ({
+      Future<PlatformAdminFailure?> Function(PlatformAdminController controller) act,
+      String Function(String market) sent,
+    })>{
+      'a line of the market\'s log': (
+        act: (PlatformAdminController controller) => controller.writeMarketNote(note: 'A handover'),
+        sent: (String market) => 'writeMarketNote $market 10',
+      ),
+      'an operational setting': (
+        act: (PlatformAdminController controller) =>
+            controller.changeMarketSetting(setting: 'support_hours', value: 'Closed on Friday'),
+        sent: (String market) => 'writeMarketSetting $market support_hours set',
+      ),
+      'a decision about a shop\'s task': (
+        act: (PlatformAdminController controller) =>
+            controller.decideSellerTask(sellerId: 7, task: 'orders', decision: 'approved'),
+        sent: (String market) => 'decideSellerTask $market #7 orders approved',
+      ),
+    };
+
+    /// What was sent to be changed, without the reads around it.
+    List<String> changesSent() => service.calls
+        .where((String call) => call.startsWith('write') || call.startsWith('decide'))
+        .toList();
+
+    acts.forEach((String name, act) {
+      test('$name is made in the market in view, and after a switch the next one is made in the new market', () async {
+        final PlatformAdminController controller = await signedIn();
+        controller.selectMarket('SA');
+
+        expect((await act.act(controller))!.kind, PlatformAdminFailureKind.network, reason: 'it was sent');
+        expect(changesSent(), <String>[act.sent('SA')]);
+
+        controller.selectMarket('KW');
+        await act.act(controller);
+
+        expect(changesSent(), <String>[act.sent('SA'), act.sent('KW')]);
+      });
+
+      test('$name is not sent at all while every market is in view, at the start or after a market was in view',
+          () async {
+        final PlatformAdminController controller = await signedIn();
+
+        expect(controller.market, PlatformMarketCode.all);
+        expect(await act.act(controller), isNull);
+
+        controller.selectMarket('SA');
+        controller.selectMarket(PlatformMarketCode.all);
+        expect(await act.act(controller), isNull);
+
+        expect(changesSent(), isEmpty);
+      });
+
+      test('$name that is still on its way when the market is switched is not made again in the new one', () async {
+        final PlatformAdminController controller = await signedIn();
+        controller.selectMarket('SA');
+
+        final Future<PlatformAdminFailure?> sent = act.act(controller);
+        controller.selectMarket('KW');
+        await sent;
+
+        expect(changesSent(), <String>[act.sent('SA')]);
+        expect(controller.market, 'KW');
+      });
     });
   });
 

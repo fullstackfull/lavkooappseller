@@ -112,13 +112,16 @@ class SplashScreenState extends State<SplashScreen> {
                 return;
               }
 
-              await auth.updateToken(context);
+              unawaited(auth.updateToken(context));
               Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
             } else {
               // A deep link or a push lands here too when there is no session: every one of those screens fetches on open, so following it
               // signed out meant a 401 and a bounce, rather than a login screen.
               Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const AuthScreen()));
             }
+
+            // A push of the platform that started the app asks for the platform's own session, whoever the shop is or is not.
+            MyNotification.openWhatThePlatformSent();
           }
         });
       }

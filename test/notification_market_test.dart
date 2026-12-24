@@ -98,11 +98,11 @@ void main() {
       );
     });
 
-    test('a market this build does not know is read as naming none', () {
+    test('a market neither the server\'s list nor this build knows is read as naming none', () {
       expect(
         decide(pushFrom('ZZ'), current: MarketScope.saudiArabia).verdict,
         MarketVerdict.openHere,
-        reason: 'it is not a market this build can switch to, so it opens where it is rather than refusing a notification it cannot place',
+        reason: 'there is no market to switch to, so it opens where it is rather than refusing a notification it cannot place',
       );
     });
 

@@ -48,7 +48,7 @@ class OfflineSalesBanner extends StatelessWidget {
               Expanded(
                 child: Text(
                   offline.hasPending
-                      ? '${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}${offline.failedCount > 0 ? '\n${getTranslated('sales_not_sent', context)}: ${offline.failedCount}' : ''}'
+                      ? '${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}${offline.failedCount > 0 ? '\n${getTranslated('sales_not_sent', context)}: ${offline.failedCount}' : ''}${offline.overdueSales.isEmpty ? '' : '\n${getTranslated('sales_waiting_too_long', context)}: ${offline.overdueSales.length}'}'
                       : getTranslated('working_offline', context) ?? '',
                   style: robotoMedium.copyWith(
                     fontSize: Dimensions.fontSizeSmall,
@@ -56,7 +56,7 @@ class OfflineSalesBanner extends StatelessWidget {
                   ),
                 ),
               ),
-              if (offline.failedCount > 0)
+              if (offline.salesNeedingAttention.isNotEmpty)
                 TextButton(
                   onPressed: () => FailedSalesSheet.show(context),
                   style: TextButton.styleFrom(

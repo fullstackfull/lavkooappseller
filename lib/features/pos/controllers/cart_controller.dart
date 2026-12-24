@@ -145,6 +145,9 @@ class CartController extends ChangeNotifier{
 
     _amount = 0;
 
+    // The first product of a session is added from the product list, before the cart's own screen was ever opened.
+    _currentCartModel ??= getInitialTempCartData();
+
     if(_currentCartModel != null) {
       _currentCartModel?.couponAmount = 0;
       _currentCartModel?.extraDiscount = 0;

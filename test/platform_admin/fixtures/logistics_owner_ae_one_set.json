@@ -1,0 +1,18 @@
+{
+  "data": {
+    "market": "AE",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "delivery": {
+      "methods_kept_per_market": false,
+      "has_methods_of_its_own": null,
+      "can_quote_a_delivery_charge": true,
+      "reason": "shipping_methods_are_not_kept_per_storefront_yet_so_every_market_reads_the_one_set",
+      "asked_before_a_market_may_sell": true
+    },
+    "fulfillment_sources": {"in_house": 1, "unknown": 4},
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  }
+}

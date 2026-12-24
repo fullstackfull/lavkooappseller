@@ -1,5 +1,3 @@
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-
 /// An image a seller is asked for. The two forms that ask for shop images, registration and the shop form, name their
 /// own slots from this list.
 enum ShopImageSlot {
@@ -10,29 +8,12 @@ enum ShopImageSlot {
   offerBanner,
 }
 
-/// The storefronts a slot is asked on.
+/// What a form tells a seller about one slot: the ratio it wants, the file size it allows, and whether it is asked at all.
 ///
-/// Today the backend serves one theme to the whole platform, so the answer is read from the config the app already
-/// holds. Once a theme is served per country (GCC-07) that value stops being single, and this class is the only place
-/// in the app that has to be told where a seller's theme comes from. The seller's own bundled light and dark theme is
-/// a different thing and is untouched by it; the scope of the seller app's theme is owner decision R-117, still open.
-class ShopImageAudience {
-  const ShopImageAudience.everyStorefront()
-      : _themes = const <String>{},
-        _asksWhenNamed = false;
-
-  const ShopImageAudience.themes(this._themes) : _asksWhenNamed = true;
-
-  const ShopImageAudience.everyStorefrontExcept(this._themes) : _asksWhenNamed = false;
-
-  final Set<String> _themes;
-  final bool _asksWhenNamed;
-
-  bool asks(String? activeTheme) => _themes.contains(activeTheme) == _asksWhenNamed;
-}
-
-/// What a form tells a seller about one slot: the ratio it wants, the file size it allows, and the storefronts it is
-/// asked on.
+/// [isAsked] is stated here and read from nowhere. It used to follow `active_theme`, the one theme of the whole platform:
+/// a shop sells in several markets and each of them has a theme of its own, so no theme may decide what a shop is asked
+/// for (K-413). The answers are the ones the shop has always been given, because the server names no other theme than
+/// `default`. A banner that is not asked for keeps its texts, and one that a shop stored earlier stays where it is.
 ///
 /// A form that translates the ratio carries [ratioLabelKey]. The two extra banners of the shop form write the ratio the
 /// same way in every language and carry [ratioLabel] instead. [sizeLabelKey] is always a translation key.
@@ -40,25 +21,23 @@ class ShopImageRule {
   const ShopImageRule.translatedRatio({
     required String this.ratioLabelKey,
     required this.sizeLabelKey,
-    this.audience = const ShopImageAudience.everyStorefront(),
+    this.isAsked = true,
   }) : ratioLabel = null;
 
   const ShopImageRule.writtenRatio({
     required String this.ratioLabel,
     required this.sizeLabelKey,
-    this.audience = const ShopImageAudience.everyStorefront(),
+    this.isAsked = true,
   }) : ratioLabelKey = null;
 
   final String? ratioLabelKey;
   final String? ratioLabel;
   final String sizeLabelKey;
-  final ShopImageAudience audience;
-
-  bool isAskedOf(ConfigModel? config) => audience.asks(config?.activeTheme);
+  final bool isAsked;
 }
 
 /// The image rules of the two seller forms, keyed by image slot. A form reads its rule from here, so that a ratio, a
-/// size and the storefronts a slot is asked on are stated once, in one table, and no widget tree decides one for
+/// size and whether a slot is asked for are stated once, in one table, and no widget tree decides one for
 /// itself.
 ///
 /// The two forms disagree about the shop banner: registration states a ratio of 3:1 for it and the shop form 4:1. The
@@ -82,7 +61,7 @@ class ShopImageRules {
     ShopImageSlot.secondaryBanner: ShopImageRule.translatedRatio(
       ratioLabelKey: 'image_ratio3',
       sizeLabelKey: 'image_size_2_mb',
-      audience: ShopImageAudience.everyStorefrontExcept(<String>{'default'}),
+      isAsked: false,
     ),
   };
 
@@ -98,12 +77,12 @@ class ShopImageRules {
     ShopImageSlot.secondaryBanner: ShopImageRule.writtenRatio(
       ratioLabel: '(3:1)',
       sizeLabelKey: 'image_size',
-      audience: ShopImageAudience.themes(<String>{'theme_aster'}),
+      isAsked: false,
     ),
     ShopImageSlot.offerBanner: ShopImageRule.writtenRatio(
       ratioLabel: '(7:1)',
       sizeLabelKey: 'image_size',
-      audience: ShopImageAudience.themes(<String>{'theme_fashion'}),
+      isAsked: false,
     ),
   };
 

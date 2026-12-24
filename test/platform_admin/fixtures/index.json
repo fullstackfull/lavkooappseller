@@ -132,6 +132,30 @@
     "retry_after": "840",
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, delivery 2"
   },
+  "orders_owner_kw_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
+  "returns_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /returns"
+  },
+  "returns_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /returns"
+  },
+  "returns_owner_kw_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /returns"
+  },
+  "orders_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
+  "orders_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /orders"
+  },
   "overview_no_markets": {
     "status": 200
   },
@@ -173,5 +197,159 @@
   "sessions_with_mfa_method": {
     "status": 200,
     "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, delivery 2"
+  },
+  "products_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /products"
+  },
+  "products_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /products"
+  },
+  "products_owner_kw_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /products"
+  },
+  "inventory_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_ae_holds_only": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "inventory_owner_kw_not_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /inventory"
+  },
+  "sellers_owner_sa_page_1_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /sellers"
+  },
+  "sellers_owner_sa_page_2_of_2": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /sellers"
+  },
+  "sellers_owner_ae_scopes_off": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /sellers"
+  },
+  "sellers_owner_kw_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /sellers"
+  },
+  "logistics_owner_sa_not_asked": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_ae_one_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_kw_no_method": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "logistics_owner_qa_sources_not_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /logistics"
+  },
+  "configuration_owner_sa_fully_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_ae_one_set": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_kw_paused": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "configuration_owner_qa_nothing_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /configuration"
+  },
+  "report_owner_sa_everything_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_ae_two_currencies_no_combined": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_kw_nothing_recorded": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "report_owner_qa_sold_nothing": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, GET /reports"
+  },
+  "devices_owner_one_phone": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_owner_none": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_owner_two_phones": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "devices_registered": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "error_device_not_found": {
+    "status": 404,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "error_invalid_device_platform": {
+    "status": 422,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the three devices routes"
+  },
+  "step_up_fresh": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "step_up_not_required": {
+    "status": 200,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_step_up_required": {
+    "status": 403,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_one_market_only": {
+    "status": 422,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "error_order_market_not_recorded": {
+    "status": 409,
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "export_orders_sa": {
+    "status": 200,
+    "body": "csv",
+    "filename": "lavkoo-orders-sa-2026-10-19-to-2026-11-17.csv",
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "export_orders_kw_none": {
+    "status": 200,
+    "body": "csv",
+    "filename": "lavkoo-orders-kw-2026-10-19-to-2026-11-17.csv",
+    "source": "hand-written from GCC-20-PLATFORM-ADMIN-API.md, the step-up and the orders export"
+  },
+  "health_owner_all": {
+    "status": 200
+  },
+  "health_owner_kw": {
+    "status": 200
   }
 }

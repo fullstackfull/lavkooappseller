@@ -1,0 +1,15 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "products": [
+      {"id": 9, "name": "Nearly Out Toner", "stock": 2, "stock_limit": 5, "low": true, "oversold": false, "fulfillment_source": "unknown"},
+      {"id": 11, "name": "Well Stocked Cream", "stock": 40, "stock_limit": 5, "low": false, "oversold": false, "fulfillment_source": null}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 2, "per_page": 50, "has_more": false}
+}

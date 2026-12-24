@@ -13,14 +13,51 @@ enum PlatformAdminFailureKind {
   /// 403: the part of the API the call belongs to is not in the viewer's grant. The token is good.
   capabilityNotAllowed,
 
+  /// 403 from the export: the token is good and so is the grant, and what is
+  /// missing is the second factor proved again within the last few minutes.
+  /// `POST /auth/step-up` answers it without signing in again, so this is the
+  /// one refusal the app can clear from the screen it happened on.
+  stepUpRequired,
+
+  /// 403: the token is good, the grant is good and the part of the API is in it,
+  /// and the grant is not of the CLASS the act belongs to (GCC-20 level 2).
+  ///
+  /// A capability is not a level, and this is the refusal that says so: an
+  /// operator who monitors holds the key to a part and may not act in it. There
+  /// is nothing the app can do about it -- no code, no retry, no other screen --
+  /// and a grant is changed by the platform's operator and never from a phone.
+  levelNotAllowed,
+
   /// 404 from the sessions route: not one of the viewer's own open sessions.
   sessionNotFound,
+
+  /// 404 from the devices route: not a phone THIS session registered. A device
+  /// belongs to the session, so another session's is not found either, and so is
+  /// one the session has already forgotten.
+  deviceNotFound,
+
+  /// 404 from the alerts: what the alert counted is over, or it is of a market
+  /// the viewer may not see. The API does not say which, and nor does this.
+  alertNotFound,
 
   /// Any other 404: the API is switched off, or the router has no such route.
   notAvailable,
 
   /// 422: the API could not read what it was asked.
   invalidRequest,
+
+  /// 409 from the export: this installation's orders do not record which market
+  /// they were sold in, so there is nothing to export BY market. The API is
+  /// serving and the request was well formed: this one answer cannot be given,
+  /// and no retry changes that.
+  orderMarketNotRecorded,
+
+  /// 409 from the orders list: this installation's orders do not record which
+  /// COMPANY sold them, so a list cannot be divided by one. A different fact
+  /// from [orderMarketNotRecorded] and a different migration: a platform can
+  /// record the market of an order and not its selling company, and the list is
+  /// served either way -- it is the narrowing alone that cannot be given.
+  orderLegalEntityNotRecorded,
 
   /// 426: this build speaks an older contract level than the oldest the server
   /// answers, so it would not understand what it was given. It is the one
@@ -89,12 +126,33 @@ class PlatformAdminFailure {
             PlatformAdminFailure._(PlatformAdminFailureKind.marketNotAllowed, statusCode: statusCode, code: code),
           'capability_not_allowed' => PlatformAdminFailure._(PlatformAdminFailureKind.capabilityNotAllowed,
               statusCode: statusCode, code: code, capability: _firstErrorCapability(body)),
+          'step_up_required' =>
+            PlatformAdminFailure._(PlatformAdminFailureKind.stepUpRequired, statusCode: statusCode, code: code),
+          'level_not_allowed' =>
+            PlatformAdminFailure._(PlatformAdminFailureKind.levelNotAllowed, statusCode: statusCode, code: code),
           _ => PlatformAdminFailure._(PlatformAdminFailureKind.server, statusCode: statusCode, code: code),
         },
       404 => PlatformAdminFailure._(
-          code == 'session_not_found'
-              ? PlatformAdminFailureKind.sessionNotFound
-              : PlatformAdminFailureKind.notAvailable,
+          switch (code) {
+            'session_not_found' => PlatformAdminFailureKind.sessionNotFound,
+            'device_not_found' => PlatformAdminFailureKind.deviceNotFound,
+            'alert_not_found' => PlatformAdminFailureKind.alertNotFound,
+            // The API is switched off, or the router has no such route.
+            _ => PlatformAdminFailureKind.notAvailable,
+          },
+          statusCode: statusCode,
+          code: code,
+        ),
+      409 => PlatformAdminFailure._(
+          // Only the 409s the contract names, each as its own. Another would be
+          // a conflict this app has not been taught, and reading it as one of
+          // these would put a sentence about markets, or about companies, in
+          // front of something else entirely.
+          switch (code) {
+            'order_market_not_recorded' => PlatformAdminFailureKind.orderMarketNotRecorded,
+            'order_legal_entity_not_recorded' => PlatformAdminFailureKind.orderLegalEntityNotRecorded,
+            _ => PlatformAdminFailureKind.server,
+          },
           statusCode: statusCode,
           code: code,
         ),

@@ -5,9 +5,11 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_account_model.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/request_payout_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
+import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -64,8 +66,16 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
               children: [
-                _WithdrawableCardWidget(payouts: payouts, canRequest: canRequest),
+                _WithdrawableCardWidget(
+                    payouts: payouts,
+                    canRequest: payouts.choosesAnAccount ? payouts.askableAccounts.isNotEmpty : canRequest),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
+
+                if (payouts.choosesAnAccount)
+                  ...payouts.accounts.map((account) => Padding(
+                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    child: _AccountCardWidget(account: account, payouts: payouts),
+                  )),
 
                 // Every bucket the ledger reports, including the ones it returns
                 // as negatives (money held for a request, money already paid
@@ -88,14 +98,14 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
                   ]),
 
                 // A refusal the seller can act on beats a disabled button with no reason.
-                if (!payouts.payoutEligible) ...[
+                if (!payouts.payoutEligible && !payouts.choosesAnAccount) ...[
                   const SizedBox(height: Dimensions.paddingSizeSmall),
                   _NoticeWidget(
                     message: getTranslated('kyc_verification_required', context)!,
                     color: Theme.of(context).colorScheme.tertiary,
                   ),
                 ],
-                if (payouts.inCoolingPeriod) ...[
+                if (payouts.inCoolingPeriod && !payouts.choosesAnAccount) ...[
                   const SizedBox(height: Dimensions.paddingSizeSmall),
                   _NoticeWidget(
                     message: getTranslated('bank_details_recently_changed', context)!,
@@ -117,7 +127,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
                 else
                   ...payouts.requests.map((request) => Padding(
                     padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: _PayoutRequestCardWidget(request: request),
+                    child: _PayoutRequestCardWidget(request: request, inOwnCurrency: payouts.choosesAnAccount),
                   )),
               ],
             );
@@ -214,16 +224,55 @@ class _WithdrawableCardWidget extends StatelessWidget {
   }
 }
 
+/// One balance of a shop that has several: what may be asked from it, and what stands in the way.
+class _AccountCardWidget extends StatelessWidget {
+  final PayoutAccountModel account;
+  final PayoutOverviewModel payouts;
+  const _AccountCardWidget({required this.account, required this.payouts});
+
+  @override
+  Widget build(BuildContext context) {
+    final String name = account.nameIn(context);
+
+    return _CardWidget(children: [
+      Text(name.isEmpty ? account.currency : name,
+          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+      Text('${getTranslated('withdrawable_balance', context)}: ${account.ceilingWithCurrency}',
+          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+      if (!payouts.isEligible(account)) ...[
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _NoticeWidget(
+          message: getTranslated('kyc_verification_required', context)!,
+          color: Theme.of(context).colorScheme.tertiary,
+        ),
+      ],
+      if (payouts.isHeldUp(account)) ...[
+        const SizedBox(height: Dimensions.paddingSizeSmall),
+        _NoticeWidget(
+          message: getTranslated('bank_details_recently_changed', context)!,
+          color: Theme.of(context).colorScheme.error,
+        ),
+      ],
+    ]);
+  }
+}
+
 class _PayoutRequestCardWidget extends StatelessWidget {
   final PayoutRequestModel request;
-  const _PayoutRequestCardWidget({required this.request});
+
+  /// Whether the shop is owed several currencies, so that each request is written in the one it was made in.
+  final bool inOwnCurrency;
+  const _PayoutRequestCardWidget({required this.request, this.inOwnCurrency = false});
 
   @override
   Widget build(BuildContext context) {
     return _CardWidget(children: [
       Row(children: [
         Expanded(
-          child: Text(PriceConverter.convertPrice(context, request.amount),
+          child: Text(inOwnCurrency && (request.currency ?? '').isNotEmpty
+              ? MarketMoney.forCurrency(request.currency!).amountWithCurrency(request.amount, markOnRight: true)
+              : PriceConverter.convertPrice(context, request.amount),
               style: robotoMedium.copyWith(
                   fontSize: Dimensions.fontSizeLarge,
                   color: Theme.of(context).textTheme.bodyLarge?.color)),

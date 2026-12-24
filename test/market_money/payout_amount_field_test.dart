@@ -22,10 +22,12 @@ ApiResponse _answer(Map<String, dynamic> body) =>
 /// The seller center's API as far as a payout request reaches it, keeping the amount each request carried.
 class _RecordingSellerCenterService implements SellerCenterServiceInterface {
   final List<double> requestedAmounts = <double>[];
+  final List<String?> requestedAccounts = <String?>[];
 
   @override
-  Future<dynamic> requestPayout({required double amount, String? method, String? payoutCurrency}) async {
+  Future<dynamic> requestPayout({required double amount, String? method, String? payoutCurrency, String? account}) async {
     requestedAmounts.add(amount);
+    requestedAccounts.add(account);
     return _answer(<String, dynamic>{'message': 'requested'});
   }
 
@@ -42,7 +44,7 @@ class _RecordingSellerCenterService implements SellerCenterServiceInterface {
   Future<dynamic> getVerification() => throw UnimplementedError();
 
   @override
-  Future<dynamic> submitVerificationDocument({required String documentType, String? documentNumber, String? expiresAt, XFile? documentFile}) =>
+  Future<dynamic> submitVerificationDocument({required String documentType, String? documentNumber, String? expiresAt, String? market, XFile? documentFile}) =>
       throw UnimplementedError();
 
   @override

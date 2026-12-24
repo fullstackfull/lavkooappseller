@@ -2,32 +2,19 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
 
 /// What the two seller forms tell a seller about each image they ask for, as they told it on main (d556fb4), before the
 /// rules were moved out of the widget trees. A seller on a Saudi shop must read exactly this after the move.
 ///
 /// Registration (info_field_widget.dart): the profile image and the shop logo say `image_ratio`, the shop banner and
-/// the secondary banner say `image_ratio3`, and all four say `image_size_2_mb`. The secondary banner is asked for, and
-/// required (registration_screen.dart), while the config's active theme is not `default`.
+/// the secondary banner say `image_ratio3`, and all four say `image_size_2_mb`. The secondary banner is not asked for.
 ///
 /// The shop form (shop_update_screen.dart): the logo says `jpg_png_less_then_1_mb` and `ratio_1_1`, the cover the same
-/// size and `ratio_4_1`; the secondary banner says `image_size` and the written `(3:1)` and is asked for on
-/// `theme_aster` only; the offer banner says `image_size` and the written `(7:1)` and is asked for on `theme_fashion`
-/// only.
-const List<String?> _everyThemeTheConfigCanHold = <String?>[
-  'theme_aster',
-  'theme_fashion',
-  'default',
-  'a_theme_the_app_has_never_heard_of',
-  '',
-  null,
-];
-
+/// size and `ratio_4_1`; the secondary banner says `image_size` and the written `(3:1)`, the offer banner
+/// `image_size` and the written `(7:1)`, and neither is asked for: the server names one theme, `default`, and on it
+/// neither ever was.
 const List<String> _languages = <String>['en', 'ar'];
-
-ConfigModel _configOfTheme(String? activeTheme) => ConfigModel()..activeTheme = activeTheme;
 
 Map<String, dynamic> _languageFile(String code) =>
     jsonDecode(File('assets/language/$code.json').readAsStringSync()) as Map<String, dynamic>;
@@ -126,68 +113,22 @@ void main() {
     });
   });
 
-  group('the storefronts a slot is asked on', () {
-    test('registration asks for the profile image, the logo and the banner whatever the config holds', () {
-      for (final String? theme in _everyThemeTheConfigCanHold) {
-        for (final ShopImageSlot slot in <ShopImageSlot>[
-          ShopImageSlot.profileImage,
-          ShopImageSlot.logo,
-          ShopImageSlot.banner,
-        ]) {
-          expect(ShopImageRules.inRegistration(slot).isAskedOf(_configOfTheme(theme)), isTrue, reason: '$slot: $theme');
-        }
-      }
+  group('the images a shop is asked for', () {
+    List<ShopImageSlot> asked(Iterable<ShopImageSlot> slots, ShopImageRule Function(ShopImageSlot) ruleOf) =>
+        slots.where((ShopImageSlot slot) => ruleOf(slot).isAsked).toList();
+
+    test('registration asks for the profile image, the logo and the banner, and for no second banner', () {
+      expect(
+        asked(ShopImageRules.registrationSlots, ShopImageRules.inRegistration),
+        <ShopImageSlot>[ShopImageSlot.profileImage, ShopImageSlot.logo, ShopImageSlot.banner],
+      );
     });
 
-    test('registration asks for the secondary banner on every theme but the default one', () {
-      bool asked(String? theme) =>
-          ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAskedOf(_configOfTheme(theme));
-
-      expect(asked('theme_aster'), isTrue);
-      expect(asked('theme_fashion'), isTrue);
-      expect(asked('a_theme_the_app_has_never_heard_of'), isTrue);
-      expect(asked(''), isTrue);
-      expect(asked(null), isTrue);
-      expect(asked('default'), isFalse);
-    });
-
-    test('the shop form asks for the logo and the cover whatever the config holds', () {
-      for (final String? theme in _everyThemeTheConfigCanHold) {
-        for (final ShopImageSlot slot in <ShopImageSlot>[ShopImageSlot.logo, ShopImageSlot.banner]) {
-          expect(ShopImageRules.inShopUpdate(slot).isAskedOf(_configOfTheme(theme)), isTrue, reason: '$slot: $theme');
-        }
-      }
-    });
-
-    test('the shop form asks for the secondary banner on theme_aster and on nothing else', () {
-      bool asked(String? theme) =>
-          ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner).isAskedOf(_configOfTheme(theme));
-
-      expect(asked('theme_aster'), isTrue);
-      expect(asked('theme_fashion'), isFalse);
-      expect(asked('default'), isFalse);
-      expect(asked('a_theme_the_app_has_never_heard_of'), isFalse);
-      expect(asked(''), isFalse);
-      expect(asked(null), isFalse);
-    });
-
-    test('the shop form asks for the offer banner on theme_fashion and on nothing else', () {
-      bool asked(String? theme) =>
-          ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner).isAskedOf(_configOfTheme(theme));
-
-      expect(asked('theme_fashion'), isTrue);
-      expect(asked('theme_aster'), isFalse);
-      expect(asked('default'), isFalse);
-      expect(asked('a_theme_the_app_has_never_heard_of'), isFalse);
-      expect(asked(''), isFalse);
-      expect(asked(null), isFalse);
-    });
-
-    test('a config the app has not loaded yet is read as a config that names no theme', () {
-      expect(ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner).isAskedOf(null), isFalse);
-      expect(ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner).isAskedOf(null), isFalse);
-      expect(ShopImageRules.inShopUpdate(ShopImageSlot.logo).isAskedOf(null), isTrue);
-      expect(ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAskedOf(null), isTrue);
+    test('the shop form asks for the logo and the cover, and for neither extra banner', () {
+      expect(
+        asked(ShopImageRules.shopUpdateSlots, ShopImageRules.inShopUpdate),
+        <ShopImageSlot>[ShopImageSlot.logo, ShopImageSlot.banner],
+      );
     });
   });
 }

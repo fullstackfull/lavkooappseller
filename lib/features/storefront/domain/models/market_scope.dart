@@ -27,24 +27,31 @@ class MarketScope {
 
   /// A market the SERVER listed, which this build may have no constant for. The
   /// currency and its scale come from the answer, so the market can be named,
-  /// priced and worked in without a release.
-  ///
-  /// A market the build DOES know answers its own constant, so a server that
-  /// contradicts the build about one of the six changes nothing: the constants
-  /// are what an offline device has.
+  /// priced and worked in without a release -- one of the six as much as a
+  /// seventh. The constants are what a device the server has never answered has.
   static MarketScope ofOfferedMarket({
     required String country,
     required String currency,
     required int decimals,
   }) {
-    final String code = country.trim().toUpperCase();
+    return MarketScope(
+      countryCode: country.trim().toUpperCase(),
+      currencyCode: currency.trim().toUpperCase(),
+      decimals: decimals,
+    );
+  }
 
-    return fromCountryCode(code) ??
-        MarketScope(
-          countryCode: code,
-          currencyCode: currency.trim().toUpperCase(),
-          decimals: decimals,
-        );
+  /// The digits after the decimal point of [currencyCode] for an answer that
+  /// does not say: those of the market this build knows the currency from, and
+  /// two for any other.
+  static int decimalsOfCurrency(String currencyCode) {
+    for (final MarketScope scope in gccMarkets) {
+      if (scope.currencyCode == currencyCode) {
+        return scope.decimals!;
+      }
+    }
+
+    return 2;
   }
 
   final String? countryCode;
@@ -89,9 +96,9 @@ class MarketScope {
       values.where((MarketScope scope) => scope.countryCode != null).toList();
 
   /// The GCC market for [code] that this BUILD carries, or null when [code] is
-  /// missing or names none of them. A market only the server knows answers
-  /// null here on purpose: a caller that wants it has the server's answer and
-  /// uses [ofOfferedMarket].
+  /// missing or names none of them. It is the floor under
+  /// `StoredServerMarkets.marketNamed`, which asks the server's answer first
+  /// and is what a caller that was handed a code uses.
   static MarketScope? fromCountryCode(String? code) {
     final String normalized = (code ?? '').trim().toUpperCase();
     for (final MarketScope scope in gccMarkets) {

@@ -8,10 +8,9 @@ const String _registrationFormPath = 'lib/features/auth/widgets/info_field_widge
 const String _registrationScreenPath = 'lib/features/auth/screens/registration_screen.dart';
 const String _shopFormPath = 'lib/features/shop/screens/shop_update_screen.dart';
 
-/// The only two files of the app that may name the one global active theme: the table that holds the image rules, and
-/// the model the config is parsed into.
+/// The only file of the app that may name the one global active theme: the model the config is parsed into. The table
+/// of the image rules states its answers itself and reads no theme.
 const List<String> _mayNameTheGlobalTheme = <String>[
-  'lib/utill/shop_image_rules.dart',
   'lib/features/splash/domain/models/config_model.dart',
 ];
 
@@ -19,8 +18,7 @@ const List<String> _mayNameTheGlobalTheme = <String>[
 /// offers the uploader and the screen that refuses a registration without the image. One string, so a test cannot pin
 /// one half to an answer the other half does not read.
 const String _registrationSecondaryBannerAnswer =
-    'ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner)'
-    '.isAskedOf(Provider.of<SplashController>(context,listen: false).configModel!)';
+    'ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked';
 
 /// Each slot of a form, as the block of the form that asks for it: from the label of the slot, or the condition that
 /// offers it, to the start of the next slot.
@@ -182,13 +180,11 @@ void main() {
     });
   });
 
-  group('the storefronts each form asks a slot on', () {
+  group('whether a form asks for a slot', () {
     test('the shop form asks the table whether to offer its two extra banners', () {
       for (final String condition in <String>[
-        'if(ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner)'
-            '.isAskedOf(Provider.of<SplashController>(context, listen: false).configModel))',
-        'if(ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner)'
-            '.isAskedOf(Provider.of<SplashController>(context, listen: false).configModel))',
+        'if(ShopImageRules.inShopUpdate(ShopImageSlot.secondaryBanner).isAsked)',
+        'if(ShopImageRules.inShopUpdate(ShopImageSlot.offerBanner).isAsked)',
       ]) {
         _expectCondition(_shopFormPath, condition);
       }
@@ -206,7 +202,7 @@ void main() {
     });
 
     test('the condition check sees what is put in front of a condition (it guards the guard)', () {
-      const String condition = 'ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAskedOf(config) ?';
+      const String condition = 'ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked ?';
 
       expect(_opensAnExpressionWith('children: [ $condition offered : hidden ],', condition), isTrue);
       expect(_opensAnExpressionWith('children: [ !$condition offered : hidden ],', condition), isFalse);
@@ -252,7 +248,7 @@ void main() {
   });
 
   group('no file of the app decides an image rule from the one global theme', () {
-    test('the table and the config model are the only files under lib that name it', () {
+    test('the config model is the only file under lib that names it', () {
       final List<String> offenders = <String>[];
       final List<String> allowed = <String>[];
 
@@ -277,7 +273,7 @@ void main() {
             'reads it picks another market\'s image rule. Offending lines:\n${offenders.join('\n')}',
       );
       expect(allowed..sort(), _mayNameTheGlobalTheme.toList()..sort(),
-          reason: 'the scan did not reach the two files that do name it, so it proves nothing');
+          reason: 'the scan did not reach the file that does name it, so it proves nothing');
     });
 
     test('the scan sees a theme read when one is written (it guards the guard)', () {

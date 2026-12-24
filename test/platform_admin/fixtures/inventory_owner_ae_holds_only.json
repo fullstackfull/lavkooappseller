@@ -1,0 +1,16 @@
+{
+  "data": {
+    "market": "AE",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "recorded": {"holds": true, "pools": false},
+    "reason": null,
+    "products": [
+      {"product_id": 11, "stock": 6, "fulfillment_source": "unknown", "holds": 1, "reserved_units": 6, "pools": null, "short_units": null}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": false}
+}

@@ -196,22 +196,25 @@ void main() {
     });
   });
 
-  group('the markets this build was released with are unchanged', () {
+  group('the markets this build was released with', () {
     test(
-        'a compiled market is read from the enum and not from the stored answer',
+        'are written in the money the server names, and in their own while it names none',
         () async {
-      final SharedPreferences preferences =
-          await _preferencesWith(<String, Object>{
+      final MarketMoney told =
+          MarketMoney.fromPreferences(await _preferencesWith(<String, Object>{
         AppConstants.storefrontCountry: 'KW',
-        // The server contradicting the build: the enum wins for the six, because it is the floor a device offline still has.
         AppConstants.storefrontServerMarkets:
-            '[{"country":"KW","currency":"WRONG","currency_decimals":1,"active":true,"is_default":false}]',
-      });
+            '[{"country":"KW","currency":"USD","currency_decimals":2,"active":true,"is_default":false}]',
+      }))!;
+      expect(told.currencyCode, 'USD');
+      expect(told.decimals, 2);
 
-      final MarketMoney money = MarketMoney.fromPreferences(preferences)!;
-
-      expect(money.currencyCode, MarketScope.kuwait.currencyCode);
-      expect(money.decimals, MarketScope.kuwait.decimals,
+      final MarketMoney untold =
+          MarketMoney.fromPreferences(await _preferencesWith(<String, Object>{
+        AppConstants.storefrontCountry: 'KW',
+      }))!;
+      expect(untold.currencyCode, MarketScope.kuwait.currencyCode);
+      expect(untold.decimals, MarketScope.kuwait.decimals,
           reason: 'three places for the dinar, from the build');
     });
 

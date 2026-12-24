@@ -4,22 +4,92 @@
 /// What the server enforces is what `GET /me` lists, so the app offers a screen
 /// only when its capability is listed, and never decides this for itself.
 enum PlatformCapability {
-  overview,
-  markets,
-  alerts,
-  audit,
-  sessions,
-  health;
+  overview('overview'),
+  markets('markets'),
+  alerts('alerts'),
+  audit('audit'),
+  sessions('sessions'),
+  health('health'),
+  reports('reports'),
+  export('export'),
+  orders('orders'),
+  returns('returns'),
+  products('products'),
+  inventory('inventory'),
+  sellers('sellers'),
+  logistics('logistics'),
+  configuration('configuration'),
+
+  /// Assigning a support issue of one market to a named employee (GCC-20 level 2,
+  /// L2-1). The first part of this API that is not a read, and the first whose
+  /// name on the wire is not the name of its enum value -- which is why every
+  /// value now carries its own.
+  supportAssignment('support_assignment'),
+
+  /// Asking a seller to review the stock of one of their products (GCC-20 level 2,
+  /// L2-2). A request, never a write of stock, and apart from `products` and
+  /// `inventory`, which READ the same rows.
+  stockReviews('stock_reviews'),
+
+  /// Recording that an operator has SEEN one of a market's alerts (GCC-20 level 2,
+  /// L2-3). Apart from `alerts`, which is the READ: being shown every alert is not
+  /// being trusted to put your name against one. It silences nothing.
+  alertAcknowledgement('alert_acknowledgement'),
+
+  /// Writing and reading one market's operational log -- the handover note one
+  /// operator leaves the next (GCC-20 level 2, L2-4). Nothing is derived from a
+  /// note, and the key is still its own: a log a stranger can write into is not
+  /// a log.
+  marketNotes('market_notes'),
+
+  /// Changing one of a market's OPERATIONAL settings -- the three the server names
+  /// and no other (GCC-20 level 2, L2-5). Apart from `configuration`, which READS
+  /// a market's setup: being shown how a market is configured is not being trusted
+  /// to change part of it.
+  marketSettings('market_settings'),
+
+  /// Deciding whether one shop's own DELEGATED tasks may be carried out by its
+  /// team, in one market (GCC-20 level 2, L2-6). **The key buys a REQUIREMENT and
+  /// never a grant**: an approval lets a permission the shop's owner already
+  /// delegated go on applying, and withholding one only narrows. Apart from
+  /// `sellers`, which READS a market's shops: being shown which shops sell in a
+  /// market is not being trusted to decide what their teams may do in it.
+  sellerTaskApprovals('seller_task_approvals');
+
+  const PlatformCapability(this.wireName);
+
+  /// The name the SERVER uses, which is what `GET /me` lists and what the app
+  /// must compare against. It is given per value rather than derived from the
+  /// enum's own name, because the server's names are its own: `support_assignment`
+  /// is two words to a reader and one identifier to Dart, and a comparison that
+  /// guessed between them would silently withhold a part of the API an operator
+  /// holds.
+  final String wireName;
 
   /// What a grant that names NO capability has.
   ///
-  /// Not every capability this version of the app knows: `health` is left out,
-  /// to match the server, where a capability added after the first grant was
-  /// made is given only to a grant that names it
-  /// (`PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT`). The same answer also fits a
-  /// server too old to have capabilities at all, which is the other way this
-  /// set is reached: such a server has no health endpoint, so offering its
-  /// screen would be offering a 404.
+  /// NOT every capability this version of the app knows, and it must never
+  /// become that. The server gives a grant that names none only the five parts
+  /// that existed when grants began; everything added since is in
+  /// `PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT` and is given only to a grant
+  /// that NAMES it, so that nobody acquires a part of the API because a release
+  /// shipped. Adding a name to the enum above therefore adds nothing here. The
+  /// same answer also fits a server too old to have capabilities at all, which
+  /// is the other way this set is reached: such a server serves none of the
+  /// later endpoints, so offering their screens would be offering a 404.
+  ///
+  /// The enum above is the server's parts (`PlatformAdminGrant::CAPABILITIES`) in
+  /// the server's own order. `export`
+  /// is among them and is NOT among the five: it is the one part that takes a
+  /// market's rows off the platform, so a grant acquires it by naming it and
+  /// in no other way. A name this version has not got is dropped by [parse],
+  /// which is the safe reading -- a part the app cannot show is a part it must
+  /// not offer.
+  ///
+  /// A capability is not a tab. The screens are a hand-written list of their
+  /// own, so naming a part here lets the app ASK for it and puts nothing in
+  /// front of anyone; `markets` has been named here with no tab of its own
+  /// since the shell began.
   static const Set<PlatformCapability> every = <PlatformCapability>{
     PlatformCapability.overview,
     PlatformCapability.markets,
@@ -31,7 +101,7 @@ enum PlatformCapability {
   /// The capability the server named, or null for a name this version of the app has never heard of.
   static PlatformCapability? parse(Object? value) {
     for (final PlatformCapability capability in PlatformCapability.values) {
-      if (capability.name == value) return capability;
+      if (capability.wireName == value) return capability;
     }
     return null;
   }

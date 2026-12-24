@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -97,6 +98,21 @@ class _OrdersFlow {
   /// routes rather than from the screen.
   Future<void> loadListWithoutDrawing(WidgetTester tester) =>
       tester.runAsync(() => orders.getOrderList(Get.context, 1, 'all', null));
+
+  /// A tab starts its read and does not wait for it, so the answer is waited for here: it has to find the controller alive.
+  Future<void> openTab(int index) async {
+    final Completer<void> answered = Completer<void>();
+    void listen() {
+      if (orders.orderModel != null && !answered.isCompleted) {
+        answered.complete();
+      }
+    }
+
+    orders.addListener(listen);
+    orders.setIndex(Get.context!, index);
+    await answered.future;
+    orders.removeListener(listen);
+  }
 
   Future<void> loadList(
     WidgetTester tester, {
@@ -227,8 +243,7 @@ void main() {
                 ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[]))),
           );
 
-          await FlowHarness.call(
-              tester, () async => flow.orders.setIndex(Get.context!, tab.key));
+          await FlowHarness.call(tester, () => flow.openTab(tab.key));
 
           final Map<String, Object?> body = flow.adapter.only.fields;
           expect(flow.adapter.only.path, _listPath);

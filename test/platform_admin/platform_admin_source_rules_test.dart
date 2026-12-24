@@ -105,10 +105,28 @@ void main() {
       expect(offences(RegExp(r'(?<!mfa_)[cC]hallenge'), except: mayKnowTheChallenge), isEmpty);
     });
 
+    /// `.settings` is matched only where it can be a ROUTE's settings, and not
+    /// wherever the word appears.
+    ///
+    /// It used to be a bare `\.settings\b`, which was enough until a feature
+    /// arrived whose subject is settings: L2-5 gives a market a page of
+    /// operational settings, and `required this.settings` on that page's model
+    /// and `page.settings.map(...)` on its screen are a field and a field's use,
+    /// not a route's payload. The rule stayed red on both for six commits.
+    ///
+    /// What it asks for now is the route itself: `settingsOf(`, the settings of
+    /// a `ModalRoute.of(...)`, or the settings of anything whose name holds
+    /// `route`. That is narrower in one way and WIDER in two: `settingsOf(` is
+    /// the modern spelling of this read and the bare `\.settings\b` never
+    /// mentioned it, and an alias such as `adminRoute.settings` is now named
+    /// where before only the dot was. A route's payload reached through a
+    /// variable of some other name still has to spell `arguments` to be read,
+    /// which is the first alternative of this same pattern.
     test('nothing the shell holds is carried by a route: no argument, no named route, no route settings', () {
       expect(
-          offences(RegExp(
-              r'\barguments\b|RouteSettings|\.settings\b|pushNamed|pushReplacementNamed|onGenerateRoute|routeName')),
+          offences(RegExp(r'\barguments\b|RouteSettings|settingsOf\(|ModalRoute\.of\([^)]*\)[!?]*\.settings'
+              r'|\b[A-Za-z_]*[Rr]oute[A-Za-z_]*[!?]*\.settings\b'
+              r'|pushNamed|pushReplacementNamed|onGenerateRoute|routeName')),
           isEmpty);
     });
 
@@ -121,20 +139,45 @@ void main() {
           "'token': session.token,\n            'expires_at': session.expiresAt?.toUtc().toIso8601String(),");
     });
 
-    test('no field of the shell takes part in autofill, and the fields of the second step correct and suggest nothing',
+    /// Every file of the shell with a field an admin types a second factor into: the second step of the sign-in, and
+    /// the step-up the export asks for. The rules below are read from each of them, and the list is held to the source
+    /// itself by the test under it, so a third such field cannot be added without being held to them too.
+    const List<String> codeFields = <String>[
+      'lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart',
+      'lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart',
+    ];
+
+    test('the fields an admin types a code into are the two the rules below are read from, and no others', () {
+      final RegExp readsATypedCode = RegExp(r'PlatformSecondFactorInput\.(code|recoveryCode)\(');
+      final List<String> reading = <String>[
+        for (final MapEntry<String, List<(int, String)>> file in code.entries)
+          if (file.value.any(((int, String) line) => line.$2.contains(readsATypedCode))) file.key,
+      ]..sort();
+
+      expect(reading, codeFields);
+    });
+
+    test(
+        'no field of the shell takes part in autofill, and a code field corrects, suggests and remembers nothing',
         () {
       expect(offences(RegExp(r'autofillHints\s*:|AutofillGroup|AutofillHints\.|autofillConfiguration')), isEmpty);
 
-      final String screen =
-          File('lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart').readAsStringSync();
-      expect(screen, contains('autocorrect: false'));
-      expect(screen, contains('enableSuggestions: false'));
-      expect(screen, contains('enableIMEPersonalizedLearning: false'));
+      for (final String path in codeFields) {
+        final String source = File(path).readAsStringSync();
+        expect(source, contains('autocorrect: false'), reason: path);
+        expect(source, contains('enableSuggestions: false'), reason: path);
+        expect(source, contains('enableIMEPersonalizedLearning: false'), reason: path);
+      }
     });
 
     test(
         'what is typed is emptied when the screen is left, and the one timer of the shell is cancelled with its screen',
         () {
+      for (final String path in codeFields) {
+        expect(RegExp(r'void dispose\(\) \{[^}]*_code\.clear\(\);').hasMatch(File(path).readAsStringSync()), isTrue,
+            reason: path);
+      }
+
       final String screen =
           File('lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart').readAsStringSync();
 
@@ -147,7 +190,8 @@ void main() {
   });
 
   group('the rest of the app', () {
-    test('reaches the shell through two files only: the registration of its objects and the entry on the login screen',
+    test(
+        'reaches the shell through three files only: the registration of its objects, the entry on the login screen and the opening of a push',
         () {
       final List<String> reaching = <String>[
         for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true))
@@ -158,7 +202,13 @@ void main() {
             entity.path,
       ]..sort();
 
-      expect(reaching, <String>['lib/di_container.dart', 'lib/features/auth/screens/login_screen.dart']);
+      // The third is the seller's own push handler. A push of the platform arrives there with the shop's, and handing
+      // it to the shell is how it is kept from being opened as one of theirs.
+      expect(reaching, <String>[
+        'lib/di_container.dart',
+        'lib/features/auth/screens/login_screen.dart',
+        'lib/notification/my_notification.dart',
+      ]);
     });
 
     test('and the one shared widget the shell asks more of keeps what it did for everyone else', () {
@@ -216,6 +266,219 @@ void main() {
           offences(
               RegExp(r'CacheInterceptor|CacheOptions|dio_cache|http_cache|DioCacheInterceptor', caseSensitive: false)),
           isEmpty);
+    });
+  });
+
+  group('the market a read is bound to', () {
+    /// The repository rebuilt from the lines the rules above are read from, so a market named in a comment is never
+    /// mistaken for a market the server is sent.
+    final String repository = code[
+            'lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+        .map(((int, String) line) => line.$2)
+        .join('\n');
+
+    /// One record per method of the repository that reaches the server: its name, the path it asks for, whether it
+    /// DECLARES a market of its caller, and whether it SENDS one to the server. Read from the source, so a method
+    /// added tomorrow is in it without anybody adding it.
+    final List<({String method, String path, bool declares, bool sends})> calls =
+        <({String method, String path, bool declares, bool sends})>[];
+
+    for (final String chunk in repository.split(RegExp(r'\n  (?=Future<|@override)'))) {
+      final RegExpMatch? path = RegExp("apiClient\\.\\w+\\(\\s*'([^']+)'").firstMatch(chunk);
+      final RegExpMatch? method = RegExp(r'Future<[^(]*>\s+(\w+)\(').firstMatch(chunk);
+      if (path == null || method == null) {
+        continue;
+      }
+
+      calls.add((
+        method: method.group(1)!,
+        path: path.group(1)!,
+        declares: chunk.contains('required String market'),
+        sends: chunk.contains("'market': market"),
+      ));
+    }
+
+    /// Every call of the shell that asks for nothing a market scopes, and why.
+    ///
+    /// This is the other end of the wire from `WITHOUT_A_MARKET_PARAMETER` in the backend's
+    /// `tests/Feature/PlatformAdmin/RoutesTest.php`. That test catches a ROUTE that reads market data and forgets
+    /// `MarketSelector`; this one catches the CALL that asks for such data and names no market, which is the same
+    /// mistake made from the phone. A drill-down added to either side without the other noticing fails here.
+    const Map<String, String> sendNoMarket = <String, String>{
+      'signIn': '/auth/login -- no grant exists yet for a market to come out of',
+      'signInWithSecondFactor': '/auth/mfa -- the second step of that same sign-in',
+      'stepUp': '/auth/step-up -- proving the person again, which belongs to the session and not to a market',
+      'restore': '/me -- who the viewer is and which markets they may see, which is where the markets below come from',
+      'profile': '/me -- the same read, asked for again',
+      'signOut': '/auth/logout -- ending this session',
+      'markets': '/markets -- the markets themselves, bounded by the grant rather than by a parameter',
+      'sessions': "/sessions -- this admin's own sessions, which belong to a person and not to a market",
+      'endSession': '/sessions/{id} -- ending one of them',
+      'endOtherSessions': '/sessions -- ending the rest of them',
+      'devices': "/devices -- this admin's own phones, for the reason the sessions are",
+      'registerDevice': '/devices -- registering this phone; the server names its topics from the grant',
+      'forgetDevice': '/devices/{id} -- forgetting one of them',
+      'auditLogs': "/audit-logs -- the viewer's own actions, already bounded by the grant",
+      // The calls whose market is the ROW'S and not the caller's: three acts of daily operations and one read. Each
+      // names the row in its path and nothing else, and the server resolves that row against the live grant, which IS
+      // the market check. A client that could name a market here could name another market's row (GCC-20 level 2).
+      //
+      // They are not an exception to the rule above; they are the rule read the other way. A market is named where
+      // there is no row to take one from -- a note, a setting, a seller-task decision -- and never where there is.
+      'assignSupportIssue': "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
+      'askStockReview': "/stock-reviews -- the product's own market, read off the row (L2-2)",
+      'acknowledgeAlert': "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
+      'alertEntities': "/alerts/{id} -- the alert's own market too: what is behind it is read for that market alone",
+    };
+
+    test('the calls that send no market are these, and every other call sends one', () {
+      final Map<String, String> sending = <String, String>{
+        for (final ({String method, String path, bool declares, bool sends}) call in calls)
+          if (!call.sends)
+            call.method: sendNoMarket[call.method] ?? 'ASKS THE SERVER FOR MARKET DATA AND NAMES NO MARKET',
+      };
+
+      // Both halves, as the backend's own list is: a call that reads a market and forgets to name one appears here
+      // with the shouting line beside it, and a call that stops naming one cannot quietly leave the list either.
+      expect(sending, sendNoMarket);
+    });
+
+    test('a call that takes a market from its caller sends that market, and no other call sends one', () {
+      expect(calls, isNotEmpty);
+
+      for (final ({String method, String path, bool declares, bool sends}) call in calls) {
+        expect(call.sends, call.declares,
+            reason: '${call.method} (${call.path}) declares=${call.declares} sends=${call.sends}');
+      }
+    });
+  });
+
+  group('the acts of daily operations (GCC-20 level 2)', () {
+    /// One call of the repository, read from the lines `code` holds rather than from the file.
+    ///
+    /// The difference is the comments, and it is the whole difference: these rules ask whether a call SENDS a market,
+    /// and three of these calls carry a comment that says, in English, why they send none. `// No market: the alert's
+    /// market is the alert's own` contains `market:`, so the assertion that the call has no `market:` in it matched
+    /// the sentence explaining that it has none. The file's own `code` map already drops comments, for exactly this
+    /// reason, and these six reads were the ones that went round it to `readAsStringSync()`.
+    String theCall(String method) {
+      final String repository = code['lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+          .map(((int, String) line) => line.$2)
+          .join('\n');
+      final int start = repository.indexOf(method);
+      expect(start, greaterThan(-1), reason: '$method is not in the repository at all');
+
+      return repository.substring(start, repository.indexOf('      );', start));
+    }
+
+    test('are reached only by a grant that holds the capability AND is of the class', () {
+      // A capability is not a level, and the home screen is where the app says so:
+      // a tab whose actions belong to a class is offered when `can()` AND
+      // `isAtLeast()` are both true, never on the capability alone.
+      final String home = File('lib/features/platform_admin/screens/platform_admin_home_screen.dart').readAsStringSync();
+
+      expect(home, contains('_controller.can(tab.capability) && _controller.isAtLeast(tab.level)'));
+      expect(home, contains('PlatformAdminLevel.dailyOperations'));
+    });
+
+    test('send no market with an assignment: it is the issue\'s own', () {
+      // The server reads the market off the row and checks it against the grant, so
+      // the app has nothing to claim and must claim nothing. A `market` in the body
+      // of this call would be a second answer to a question the server already has
+      // one for, and the one that is wrong is the one nobody tested.
+      final String call = theCall('assignSupportIssue');
+
+      expect(call, contains("'assignee_id': assigneeId"));
+      expect(call, isNot(contains("'market'")));
+      expect(call, isNot(contains('market:')));
+    });
+
+    test('send no market with a stock review either: it is the product\'s own', () {
+      final String call = theCall('askStockReview');
+
+      expect(call, contains("'product_id': productId"));
+      expect(call, isNot(contains("'market'")));
+      expect(call, isNot(contains('market:')));
+    });
+
+    test('a market note DOES send a market, because a note is about one', () {
+      // The exception that makes the rule readable: there is no row to take the market from, so the
+      // market is named and the server validates it against the grant through MarketSelector (L2-4).
+      final String call = theCall('writeMarketNote');
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'note': note"));
+    });
+
+    test('send no market with an alert acknowledgement either: it is the alert\'s own', () {
+      // The server resolves the id in the path against the live list for this grant, which IS the
+      // market check. A client that could name a market could name another's (L2-3).
+      final String call = theCall('acknowledgeAlert');
+
+      expect(call, contains("/alerts/\$alertId/acknowledgement"));
+      expect(call, isNot(contains("'market'")));
+      expect(call, isNot(contains('market:')));
+    });
+
+    test('a market setting change sends a market AND sends `value` even when it is null', () {
+      // The market, because a setting is OF a market and there is no row to take one from. And `value`
+      // unconditionally, because null is how a setting is CLEARED -- a decision, not an omission, and a
+      // body that left the key out would be asking the server to guess which (L2-5).
+      final String call = theCall('writeMarketSetting');
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'setting': setting"));
+      expect(call, contains("'value': value"));
+      expect(call, isNot(contains('if (value')), reason: 'null must be SENT, not left out');
+    });
+
+    test('a seller-task decision sends a market, a shop, a task and a decision, and the reason only when given', () {
+      // The market, because a decision is OF a market and there is no row to take one from -- unlike the
+      // stock review and the alert acknowledgement, whose market is the row's. The note is left OUT when
+      // there is none, which is the opposite call from `value` above and for the opposite reason: an
+      // absent reason is not a cleared one, and a setting's null IS the clearing (L2-6).
+      final String call = theCall('decideSellerTask');
+
+      expect(call, contains("'market': market"));
+      expect(call, contains("'seller_id': sellerId"));
+      expect(call, contains("'task': task"));
+      expect(call, contains("'decision': decision"));
+      expect(call, contains("if (note != null && note.isNotEmpty) 'note': note"));
+    });
+
+    test('the app never decides for itself which tasks may be decided about', () {
+      // The three tasks, the two decisions and the out-of-scope list are all read from the server's meta.
+      // A list hard-coded here would be a second answer to the question the server already answers, and the
+      // one that is wrong is the one nobody tested (L2-6).
+      final String screen = File(
+              'lib/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart')
+          .readAsStringSync();
+
+      expect(screen, contains('scope.tasksInScope'));
+      expect(screen, contains('scope.notInScope'));
+      expect(screen, isNot(contains("'payouts.request'")), reason: 'the tasks are the server\'s list, never the app\'s');
+      expect(screen, isNot(contains("'promotions.manage'")));
+      expect(screen, isNot(contains("'staff.manage'")));
+    });
+
+    test('name the capability by the word the server uses, not by the enum\'s own', () {
+      final String capabilities =
+          File('lib/features/platform_admin/domain/models/platform_admin_capability_models.dart').readAsStringSync();
+
+      expect(capabilities, contains("supportAssignment('support_assignment')"));
+      expect(capabilities, contains('capability.wireName == value'));
+    });
+
+    test('are refused by a class the app has never heard of, rather than compared as numbers', () {
+      final String level = File('lib/features/platform_admin/domain/models/platform_admin_level.dart').readAsStringSync();
+      final String profile =
+          File('lib/features/platform_admin/domain/models/platform_admin_session_models.dart').readAsStringSync();
+
+      // `parse` answers null for a level this build does not know, and `isAtLeast`
+      // reads that null as false: a grant row at a level nobody implemented is
+      // offered nothing, which is what the server does with one too.
+      expect(level, contains('static PlatformAdminLevel? parse(int value)'));
+      expect(profile, contains('return held != null && held.value >= needed.value;'));
     });
   });
 }

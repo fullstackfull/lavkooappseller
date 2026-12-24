@@ -1,0 +1,45 @@
+{
+  "data": {
+    "market": "AE",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {"from": "2026-11-11", "to": "2026-11-17", "days": 7, "clamped": false, "timezone": "Asia/Dubai"},
+    "legal_entity": {"id": 7, "name": "Lavkoo Emirates DMCC", "trade_name": null},
+    "orders": {
+      "total": 96,
+      "by_status": {"delivered": 61, "out_for_delivery": 12, "pending": 23}
+    },
+    "returns": {"refund_requests": 3, "pending": 3},
+    "sales": {
+      "by_currency": [
+        {"currency": "AED", "legal_entity_id": 7, "legal_entity": "Lavkoo Emirates DMCC", "orders": 71, "gross": "48310.00"},
+        {"currency": "USD", "legal_entity_id": 7, "legal_entity": "Lavkoo Emirates DMCC", "orders": 14, "gross": "6120.40"},
+        {"currency": "AED", "legal_entity_id": 11, "legal_entity": "Lavkoo Free Zone FZ-LLC", "orders": 11, "gross": "9870.00"}
+      ],
+      "unpriced": {"orders": 0, "reason": null},
+      "combined": null,
+      "reason": "no_conversion_rate_for_every_currency"
+    },
+    "payments": {
+      "by_method": [
+        {"method": "card", "currency": "AED", "orders": 82, "paid_orders": 80, "unpaid_orders": 2, "paid": "55910.00"},
+        {"method": "card", "currency": "USD", "orders": 14, "paid_orders": 14, "unpaid_orders": 0, "paid": "6120.40"}
+      ],
+      "reason": null
+    },
+    "tax": {
+      "by_currency": [
+        {"currency": "AED", "legal_entity_id": 7, "legal_entity": "Lavkoo Emirates DMCC", "orders": 71, "charged": "2301.00", "included": null, "tax_included_orders": null, "included_not_recorded": null},
+        {"currency": "AED", "legal_entity_id": 11, "legal_entity": "Lavkoo Free Zone FZ-LLC", "orders": 11, "charged": "470.00", "included": null, "tax_included_orders": null, "included_not_recorded": null}
+      ],
+      "included_recorded": false,
+      "reason": null
+    },
+    "settlements": {
+      "by_currency": [
+        {"legal_entity_id": 7, "legal_entity": "Lavkoo Emirates DMCC", "currency": "AED", "settlements": 4, "net": "40120.00"},
+        {"legal_entity_id": 11, "legal_entity": "Lavkoo Free Zone FZ-LLC", "currency": "AED", "settlements": 1, "net": "8200.00"}
+      ],
+      "reason": null
+    }
+  }
+}

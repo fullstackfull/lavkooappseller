@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_c
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/verification_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/submit_document_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -80,6 +81,20 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   ],
                 ]),
 
+                if (verification.statusByMarket.length > 1) ...[
+                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  _CardWidget(children: verification.statusByMarket.entries.map((standing) => Padding(
+                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(MarketOfARowWidget.nameOf(standing.key, context),
+                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+                      ),
+                      StatusPillWidget(status: standing.value),
+                    ]),
+                  )).toList()),
+                ],
+
                 if (verification.outstandingDocuments.isNotEmpty) ...[
                   const SizedBox(height: Dimensions.paddingSizeSmall),
                   _CardWidget(children: [
@@ -120,7 +135,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
                 else
                   ...verification.documents.map((document) => Padding(
                     padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: _DocumentCardWidget(document: document),
+                    child: _DocumentCardWidget(
+                      document: document,
+                      market: MarketOfARowWidget.lineOf(
+                          offered: verification.markets, country: document.country, context: context),
+                    ),
                   )),
               ],
             );
@@ -133,7 +152,10 @@ class _VerificationScreenState extends State<VerificationScreen> {
 
 class _DocumentCardWidget extends StatelessWidget {
   final VerificationDocumentModel document;
-  const _DocumentCardWidget({required this.document});
+
+  /// The market it was sent for, as the list writes it.
+  final String? market;
+  const _DocumentCardWidget({required this.document, this.market});
 
   @override
   Widget build(BuildContext context) {
@@ -145,6 +167,13 @@ class _DocumentCardWidget extends StatelessWidget {
         ),
         StatusPillWidget(status: document.status),
       ]),
+
+      if (market != null) ...[
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        Text(market!,
+            style: robotoRegular.copyWith(
+                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+      ],
 
       if (document.documentNumber != null && document.documentNumber!.isNotEmpty) ...[
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),

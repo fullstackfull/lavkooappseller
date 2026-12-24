@@ -277,7 +277,10 @@ class _WatchedOutbox extends OfflineSalesController {
   }
 
   @override
-  Future<void> remove(String id) async => _calls.add('outbox.remove');
+  Future<bool> remove(String id) async {
+    _calls.add('outbox.remove');
+    return true;
+  }
 
   @override
   Future<int> syncPending() async {

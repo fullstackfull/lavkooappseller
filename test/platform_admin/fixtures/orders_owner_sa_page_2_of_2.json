@@ -1,0 +1,21 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {
+      "from": "2026-10-19",
+      "to": "2026-11-17",
+      "days": 30,
+      "clamped": false,
+      "timezone": "Asia/Riyadh"
+    },
+    "orders": [
+      {"id": 9, "status": "canceled", "placed_at": "2026-11-13T07:00:00Z", "lines": 2}
+    ],
+    "attribution": {
+      "rule": "all_lines_one_market",
+      "via": "order_details.product_id > products.storefront_country"
+    }
+  },
+  "meta": {"page": 2, "per_page": 50, "has_more": false}
+}

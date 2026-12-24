@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -114,8 +115,7 @@ class AuthController with ChangeNotifier {
     _isLoading = false;
     notifyListeners();
     if (apiResponse.response?.statusCode == 200) {
-      await Provider.of<AuthController>(Get.context!, listen: false)
-          .updateToken(Get.context!);
+      unawaited(updateToken(Get.context!));
       setCurrentLanguage(
           Provider.of<LocalizationController>(Get.context!, listen: false)
               .getCurrentLanguage());
@@ -288,6 +288,8 @@ class AuthController with ChangeNotifier {
   }
  */
 
+  /// Tells the server where this phone's notices go. Nobody waits for it before the app opens: a phone without Google's services is answered after
+  /// ten seconds or not at all.
   Future<void> updateToken(BuildContext context) async {
     await authServiceInterface.updateToken();
   }

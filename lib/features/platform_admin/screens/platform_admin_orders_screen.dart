@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_export_panel.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+
+/// One market's orders, newest first: the list behind the counts on its card.
+///
+/// Everything this screen has in common with the other drill-downs -- one market
+/// at a time, the shell's own window, a page at a time, and what to say while
+/// each of those is missing -- is [PlatformAdminMarketDrilldown]. What is this
+/// screen's own is the rows, the two sentences, and the one way off the platform
+/// these rows have: [PlatformAdminExportPanel], which draws nothing at all
+/// unless the grant holds `export`.
+class PlatformAdminOrdersScreen extends StatelessWidget {
+  const PlatformAdminOrdersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<PlatformAdminController>(
+      builder: (BuildContext context, PlatformAdminController controller, _) {
+        return PlatformAdminMarketDrilldown(
+          controller: controller,
+          place: PlatformAlertPlace.orders,
+          failure: controller.ordersFailure,
+          hasList: controller.hasOrderList,
+          needOneMarket: controller.ordersNeedOneMarket,
+          onLoad: controller.loadOrders,
+          onLoadMore: controller.loadMoreOrders,
+          haveMore: controller.ordersHaveMore,
+          loadingMore: controller.isLoadingMoreOrders,
+          window: controller.ordersWindow,
+          generatedAt: controller.ordersGeneratedAt,
+          chooseOneMarket:
+              getTranslated('platform_admin_orders_one_market', context)!,
+          nothingHere: getTranslated('platform_admin_no_orders', context)!,
+          // The file is of every order of the window, so it is not offered over the
+          // orders one alert counted.
+          header: controller.narrowingOf(PlatformAlertPlace.orders) == null
+              ? PlatformAdminExportPanel(controller: controller)
+              : null,
+          rows: <Widget>[
+            for (final PlatformOrderModel order in controller.orders)
+              Padding(
+                padding:
+                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                child: PlatformOrderTile(order: order),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}

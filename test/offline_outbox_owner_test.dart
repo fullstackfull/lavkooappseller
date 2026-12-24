@@ -45,6 +45,14 @@ ApiResponse _placed(int orderId) => ApiResponse.withSuccess(Response<dynamic>(
 
 ApiResponse _failed(String reason) => ApiResponse.withError(reason);
 
+/// When the sales of this file were rung up, and the moment its worlds are read at: the outbox now has a rule in TIME as
+/// well as one in attempts, and a sale past `OutboxPolicy.overdueAfter` is no longer the seller's to remove (K-06/K-12).
+/// Against the real clock every sale here would be overdue and the removals these cases are about would be refused, which
+/// would make this file a second measurement of that rule rather than of whose sale a queued sale is. That rule has its own
+/// file, `offline_outbox_overdue_test.dart`.
+final DateTime _saleTakenAt = DateTime(2026, 11, 18, 10);
+final DateTime _theMoment = _saleTakenAt;
+
 /// A sale the way the queue holds it: its id and its key are the same word, which is also what its body lists as its cart, so a test can say which sale a request carried.
 PendingPosOrder _sale(String key,
         {String? seller,
@@ -57,7 +65,7 @@ PendingPosOrder _sale(String key,
         'user_id': 0,
         'cart': <String>[key]
       },
-      createdAt: DateTime(2026, 11, 18, 10),
+      createdAt: _saleTakenAt,
       orderAmount: 25,
       customerName: customer,
       attempts: attempts,
@@ -183,6 +191,7 @@ class _Device extends _Terminal {
       hasSession: () => hasSession,
       signedInSellerId: () => sellerId,
       sessionsEnded: () => sessionsEnded,
+      now: () => _theMoment,
       storefrontsEnabled: false,
     )..loadFromStorage();
   }
@@ -243,6 +252,7 @@ class _App extends _Terminal {
   late final OfflineSalesController controller = OfflineSalesController(
       cartServiceInterface: service,
       sharedPreferences: preferences,
+      now: () => _theMoment,
       storefrontsEnabled: storefrontsEnabled)
     ..loadFromStorage();
 

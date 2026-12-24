@@ -1,4 +1,3 @@
-
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_detail_model.dart';
 
 class DeliveryManWithdrawDetailModel {
@@ -8,7 +7,7 @@ class DeliveryManWithdrawDetailModel {
 
   DeliveryManWithdrawDetailModel.fromJson(Map<String, dynamic> json) {
     details =
-    json['details'] != null ? Details.fromJson(json['details']) : null;
+        json['details'] != null ? Details.fromJson(json['details']) : null;
   }
 
   Map<String, dynamic> toJson() {
@@ -27,23 +26,27 @@ class Details {
   int? approved;
   String? createdAt;
   String? updatedAt;
+
+  /// The currency asked for, or null for the platform's own.
+  String? currencyCode;
   DeliveryMan? deliveryMen;
 
   Details(
       {this.id,
-        this.amount,
-        this.transactionNote,
-        this.approved,
-        this.createdAt,
-        this.updatedAt,
-        this.deliveryMen});
+      this.amount,
+      this.transactionNote,
+      this.approved,
+      this.createdAt,
+      this.updatedAt,
+      this.currencyCode,
+      this.deliveryMen});
 
   Details.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    if(json['amount'] != null){
-      try{
+    if (json['amount'] != null) {
+      try {
         amount = json['amount'].toDouble();
-      }catch(e){
+      } catch (e) {
         amount = double.parse(json['amount'].toString());
       }
     }
@@ -52,6 +55,7 @@ class Details {
     approved = json['approved'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    currencyCode = json['currency_code'];
     deliveryMen = json['delivery_man'] != null
         ? DeliveryMan.fromJson(json['delivery_man'])
         : null;
@@ -71,5 +75,3 @@ class Details {
     return data;
   }
 }
-
-

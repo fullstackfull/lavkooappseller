@@ -3,12 +3,27 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_configuration_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_inventory_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_logistics_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_orders_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_products_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_returns_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sellers_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_notes_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_settings_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
@@ -18,24 +33,105 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 enum _Tab {
   overview(Icons.dashboard_outlined, PlatformCapability.overview),
+  orders(Icons.receipt_long_outlined, PlatformCapability.orders),
+  returns(Icons.assignment_return_outlined, PlatformCapability.returns),
+  products(Icons.inventory_2_outlined, PlatformCapability.products),
+  inventory(Icons.inventory_outlined, PlatformCapability.inventory),
+  sellers(Icons.storefront_outlined, PlatformCapability.sellers),
+  logistics(Icons.local_shipping_outlined, PlatformCapability.logistics),
+  configuration(Icons.tune_outlined, PlatformCapability.configuration),
+  reports(Icons.summarize_outlined, PlatformCapability.reports),
   alerts(Icons.notifications_none_rounded, PlatformCapability.alerts),
   health(Icons.monitor_heart_outlined, PlatformCapability.health),
   sessions(Icons.devices_other_outlined, PlatformCapability.sessions),
-  auditLog(Icons.history_rounded, PlatformCapability.audit);
+  auditLog(Icons.history_rounded, PlatformCapability.audit),
 
-  const _Tab(this.icon, this.capability);
+  /// The first tab of the DAILY OPERATIONS class (GCC-20 level 2, L2-1), and the
+  /// first of this shell that changes anything but the session itself.
+  supportIssues(
+    Icons.support_agent_outlined,
+    PlatformCapability.supportAssignment,
+    PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The second act of the class (GCC-20 level 2, L2-2): asking a seller to review
+  /// the stock of one of their products. It writes no stock.
+  stockReviews(
+    Icons.fact_check_outlined,
+    PlatformCapability.stockReviews,
+    PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The fourth act of the class (GCC-20 level 2, L2-4): one market's operational
+  /// log -- the handover note one operator leaves the next. Nothing is derived
+  /// from a note.
+  marketNotes(
+    Icons.sticky_note_2_outlined,
+    PlatformCapability.marketNotes,
+    PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The fifth act of the class (GCC-20 level 2, L2-5): one of three NAMED
+  /// operational settings of one market. The scope is the server's, and the screen
+  /// shows what it deliberately cannot change as well as what it can.
+  marketSettings(
+    Icons.tune_outlined,
+    PlatformCapability.marketSettings,
+    PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// The sixth and last act of the class (GCC-20 level 2, L2-6): the platform's
+  /// decision about one shop's DELEGATED tasks. A decision GRANTS NOTHING -- it
+  /// makes the shop owner's own delegation necessary and no longer sufficient.
+  sellerTaskApprovals(
+    Icons.assignment_turned_in_outlined,
+    PlatformCapability.sellerTaskApprovals,
+    PlatformAdminLevel.dailyOperations,
+  );
+
+  const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
+
+  /// The tab that shows where an alert leads. A market is shown by its card, which is on the overview.
+  static _Tab ofPlace(PlatformAlertPlace place) => switch (place) {
+        PlatformAlertPlace.market => _Tab.overview,
+        PlatformAlertPlace.orders => _Tab.orders,
+        PlatformAlertPlace.returns => _Tab.returns,
+        PlatformAlertPlace.products => _Tab.products,
+        PlatformAlertPlace.inventory => _Tab.inventory,
+        PlatformAlertPlace.sellers => _Tab.sellers,
+      };
 
   final IconData icon;
 
   /// The part of the API the tab is made of: without it in the grant, the tab is not offered.
   final PlatformCapability capability;
 
+  /// The CLASS of act the tab belongs to. A capability is not a level: an operator
+  /// may hold the key to a part of the API and not be of the class that acts in
+  /// it, which the server answers with a 403 of its own, so a tab whose actions
+  /// belong to a class is offered only to a grant of that class. Monitoring is
+  /// what every tab before this one belongs to.
+  final PlatformAdminLevel level;
+
   String title(BuildContext context) => switch (this) {
         _Tab.overview => getTranslated('overview', context)!,
+        _Tab.orders => getTranslated('orders', context)!,
+        _Tab.returns => getTranslated('returns', context)!,
+        _Tab.products => getTranslated('products', context)!,
+        _Tab.inventory => getTranslated('inventory', context)!,
+        _Tab.sellers => getTranslated('seller', context)!,
+        _Tab.logistics => getTranslated('shipping', context)!,
+        _Tab.configuration => getTranslated('settings', context)!,
+        _Tab.reports => getTranslated('reports', context)!,
         _Tab.alerts => getTranslated('platform_admin_alerts', context)!,
         _Tab.health => getTranslated('platform_admin_health', context)!,
         _Tab.sessions => getTranslated('sessions', context)!,
         _Tab.auditLog => getTranslated('platform_admin_audit_log', context)!,
+        _Tab.supportIssues => getTranslated('platform_admin_support_issues', context)!,
+        _Tab.stockReviews => getTranslated('platform_admin_stock_reviews', context)!,
+        _Tab.marketNotes => getTranslated('platform_admin_market_notes', context)!,
+        _Tab.marketSettings => getTranslated('platform_admin_market_settings', context)!,
+        _Tab.sellerTaskApprovals => getTranslated('platform_admin_seller_task_approvals', context)!,
       };
 }
 
@@ -46,14 +142,18 @@ enum _Tab {
 /// time away, what had been held has been thrown away, and the tab in front asks
 /// again; so it does when what the grant includes changed. A part of the API
 /// the server stops including takes its tab with it, and the admin lands on the
-/// first one that is left. An alert opens the overview of its market, and the alert
-/// counts of a market card open the alerts of that market.
+/// first one that is left. An alert opens the list it leads to, narrowed to what it
+/// counted, or the overview of its market, and the alert counts of a market card open
+/// the alerts of that market.
 ///
 /// Below the bar: when the grant ends, if it does, and the warning that few recovery
 /// codes are left, if they are. Signing out is on the sessions tab; a grant without
 /// it gets a way out in the bar, because the server never withholds one.
 class PlatformAdminHomeScreen extends StatefulWidget {
-  const PlatformAdminHomeScreen({super.key});
+  /// Whether the alerts are shown first, which is what a push of the platform opens.
+  final bool atAlerts;
+
+  const PlatformAdminHomeScreen({super.key, this.atAlerts = false});
 
   @override
   State<PlatformAdminHomeScreen> createState() => _PlatformAdminHomeScreenState();
@@ -68,7 +168,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   /// The tabs the grant includes, in their order.
   List<_Tab> get _tabs => <_Tab>[
         for (final _Tab tab in _Tab.values)
-          if (_controller.can(tab.capability)) tab,
+          if (_controller.can(tab.capability) && _controller.isAtLeast(tab.level)) tab,
       ];
 
   @override
@@ -77,7 +177,8 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     _controller = Provider.of<PlatformAdminController>(context, listen: false);
     WidgetsBinding.instance.addObserver(this);
     _seenAccessEpoch = _controller.accessEpoch;
-    _current = _tabs.firstOrNull;
+    final List<_Tab> tabs = _tabs;
+    _current = widget.atAlerts && tabs.contains(_Tab.alerts) ? _Tab.alerts : tabs.firstOrNull;
     if (_current != null) _opened.add(_current!);
     _controller.addListener(_onControllerChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) => _loadCurrent());
@@ -131,14 +232,44 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     switch (tab) {
       case _Tab.overview:
         _controller.loadOverview();
+      case _Tab.orders:
+        _controller.loadOrders();
+      case _Tab.returns:
+        _controller.loadReturns();
+      case _Tab.products:
+        _controller.loadProducts();
+      case _Tab.inventory:
+        _controller.loadInventory();
+      case _Tab.sellers:
+        _controller.loadSellers();
+      case _Tab.logistics:
+        _controller.loadLogistics();
+      case _Tab.configuration:
+        _controller.loadConfiguration();
+      case _Tab.reports:
+        _controller.loadReport();
       case _Tab.alerts:
         _controller.loadAlerts();
+        // The phones the alerts are pushed to belong to this part of the API
+        // too, and are asked for beside them rather than on opening a screen of
+        // their own.
+        _controller.loadDevices();
       case _Tab.health:
         _controller.loadHealth();
       case _Tab.sessions:
         _controller.loadSessions();
       case _Tab.auditLog:
         _controller.loadAuditLog();
+      case _Tab.supportIssues:
+        _controller.loadSupportIssues();
+      case _Tab.stockReviews:
+        _controller.loadStockReviews();
+      case _Tab.marketNotes:
+        _controller.loadMarketNotes();
+      case _Tab.marketSettings:
+        _controller.loadMarketSettings();
+      case _Tab.sellerTaskApprovals:
+        _controller.loadSellerTaskApprovals();
     }
   }
 
@@ -150,9 +281,10 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     _load(tab);
   }
 
-  void _openOverviewOf(String market) {
-    _controller.selectMarket(market);
-    _open(_Tab.overview);
+  /// Goes where an alert leads: the controller puts its market in view and narrows its list, and the tab shows it.
+  void _follow(PlatformDeepLink link) {
+    _controller.follow(link);
+    _open(_Tab.ofPlace(link.place));
   }
 
   /// Every alert of the market is shown, whatever severity was being looked at: the
@@ -165,10 +297,23 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
   Widget _screenOf(_Tab tab) => switch (tab) {
         _Tab.overview => PlatformAdminOverviewScreen(onOpenAlerts: _openAlertsOf),
-        _Tab.alerts => PlatformAdminAlertsScreen(onOpenMarket: _openOverviewOf),
+        _Tab.orders => const PlatformAdminOrdersScreen(),
+        _Tab.returns => const PlatformAdminReturnsScreen(),
+        _Tab.products => const PlatformAdminProductsScreen(),
+        _Tab.inventory => const PlatformAdminInventoryScreen(),
+        _Tab.sellers => const PlatformAdminSellersScreen(),
+        _Tab.logistics => const PlatformAdminLogisticsScreen(),
+        _Tab.configuration => const PlatformAdminConfigurationScreen(),
+        _Tab.reports => const PlatformAdminReportScreen(),
+        _Tab.alerts => PlatformAdminAlertsScreen(onOpen: _follow),
         _Tab.health => const PlatformAdminHealthScreen(),
         _Tab.sessions => const PlatformAdminSessionsScreen(),
         _Tab.auditLog => const PlatformAdminAuditScreen(),
+        _Tab.supportIssues => const PlatformAdminSupportIssuesScreen(),
+        _Tab.stockReviews => const PlatformAdminStockReviewsScreen(),
+        _Tab.marketNotes => const PlatformAdminMarketNotesScreen(),
+        _Tab.marketSettings => const PlatformAdminMarketSettingsScreen(),
+        _Tab.sellerTaskApprovals => const PlatformAdminSellerTaskApprovalsScreen(),
       };
 
   Future<void> _confirmSignOut() async {

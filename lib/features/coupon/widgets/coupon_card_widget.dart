@@ -299,13 +299,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
 
   @override
   Widget build(BuildContext context) {
-    bool adminCoupon = false;
-    if ((widget.coupons!.addedBy == 'seller' || (widget.coupons!.addedBy == 'admin' && widget.coupons!.couponBearer == 'seller' &&
-        widget.coupons!.sellerId == Provider.of<ProfileController>(context, listen: false).userId))) {
-      adminCoupon = false;
-    } else {
-      adminCoupon = true;
-    }
+    final bool adminCoupon = !widget.coupons!.mayBeChangedBy(Provider.of<ProfileController>(context, listen: false).userId);
 
     return Padding(
       padding: const EdgeInsets.only(
@@ -350,6 +344,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
                   ],
                 ),
 
+                if (widget.coupons!.mayChange != false)
                 Consumer<CouponController>(
                     builder: (context, couponProvider, _) {
                       return SizedBox(

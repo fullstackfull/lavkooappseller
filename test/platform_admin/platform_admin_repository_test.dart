@@ -4,8 +4,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -59,6 +61,8 @@ void main() {
     'DELETE /sessions/2': 'session_revoked',
     'DELETE /sessions': 'sessions_end_others',
     'GET /audit-logs': 'audit_logs_owner',
+    'POST /auth/step-up': 'step_up_fresh',
+    'GET /exports/orders': 'export_orders_sa',
   };
 
   group('signing in', () {
@@ -505,6 +509,7 @@ void main() {
         await repository.markets(),
         await repository.overview(market: 'all'),
         await repository.alerts(market: 'all', page: 1, perPage: 50),
+        await repository.alertEntities(alertId: 'b7d0c2f1a4e85936'),
         await repository.sessions(),
         await repository.endSession(2),
         await repository.endOtherSessions(),
@@ -558,6 +563,80 @@ void main() {
       expect(adapter.requests.last.uri.query, 'market=all&page=1&per_page=50&severity=critical');
     });
 
+    test('the orders ask for the market, the page and its size, and a company only when one was chosen', () async {
+      // The empty value is the one that must never be sent: the server reads an
+      // empty `legal_entity` as no company asked for, exactly as it reads an
+      // empty `market` as no market, so sending one would say the opposite of
+      // what a narrowed call means and would be answered as the whole list.
+      final ScriptedAdapter adapter =
+          ScriptedAdapter.routing(<String, String>{...routes, 'GET /orders': 'orders_owner_sa_page_1_of_2'});
+      final PlatformAdminRepository repository = await signedIn(adapter);
+
+      await repository.orders(market: 'SA', page: 1, perPage: 50);
+      await repository.orders(market: 'SA', page: 1, perPage: 50, legalEntity: 2);
+
+      expect(adapter.requests.first.uri.query, 'market=SA&page=1&per_page=50');
+      expect(adapter.requests.last.uri.query, 'market=SA&page=1&per_page=50&legal_entity=2');
+    });
+
+    test('what is behind an alert is asked for by the alert, and no market is claimed for it', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.replyingWithBody(
+          '{"data": {"alert_id": "b7d0c2f1a4e85936", "alert_code": "stock_oversold", "market": "KW", '
+          '"severity": "critical", "count": 2, "entities": [{"kind": "product", "id": 7, "market": "KW", '
+          '"link": "products?market=KW&condition=oversold&id=7"}], "generated_at": "2026-11-17T09:00:00Z"}, '
+          '"meta": {"page": 1, "per_page": 25, "total": 1, "has_more": false, "withheld": ["seller"]}}');
+      await store.write(StoredPlatformSession(token: fixtureToken, expiresAt: DateTime.utc(2026, 11, 17, 14)));
+      final PlatformAdminRepository repository = repositoryOn(adapter);
+      await repository.restore();
+
+      final PlatformAlertEntities behind = (await repository.alertEntities(alertId: 'b7d0c2f1a4e85936')).value!;
+
+      expect(adapter.requests.last.method, 'GET');
+      expect(adapter.requests.last.uri.path, '/api/platform-admin/v1/alerts/b7d0c2f1a4e85936');
+      expect(adapter.requests.last.uri.query, isEmpty);
+      expect(behind.market, 'KW');
+      expect(behind.count, 2);
+      expect(behind.entities.single.id, 7);
+      expect(behind.withheld, <String>['seller']);
+    });
+
+    test('a list an alert led to asks for the condition and the one row, and a list nothing led to asks for neither',
+        () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = await signedIn(adapter);
+      final Map<String, Future<void> Function(PlatformListNarrowing? narrowing)> lists =
+          <String, Future<void> Function(PlatformListNarrowing? narrowing)>{
+        '/orders': (PlatformListNarrowing? narrowing) =>
+            repository.orders(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/returns': (PlatformListNarrowing? narrowing) =>
+            repository.returns(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/products': (PlatformListNarrowing? narrowing) =>
+            repository.products(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/inventory': (PlatformListNarrowing? narrowing) =>
+            repository.inventory(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+        '/sellers': (PlatformListNarrowing? narrowing) =>
+            repository.sellers(market: 'KW', page: 1, perPage: 50, narrowing: narrowing),
+      };
+
+      for (final MapEntry<String, Future<void> Function(PlatformListNarrowing? narrowing)> list in lists.entries) {
+        adapter.requests.clear();
+        await list.value(null);
+        await list.value((condition: 'oversold', id: null));
+        await list.value((condition: 'oversold', id: 7));
+
+        expect(adapter.requests.map((RecordedRequest request) => request.uri.path).toSet(),
+            <String>{'/api/platform-admin/v1${list.key}'});
+        expect(
+            adapter.requests.map((RecordedRequest request) => request.uri.query),
+            <String>[
+              'market=KW&page=1&per_page=50',
+              'market=KW&page=1&per_page=50&condition=oversold',
+              'market=KW&page=1&per_page=50&condition=oversold&id=7',
+            ],
+            reason: list.key);
+      }
+    });
+
     test('the audit log asks for the page and its size, and a session is ended by its own id', () async {
       final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
       final PlatformAdminRepository repository = await signedIn(adapter);
@@ -596,6 +675,7 @@ void main() {
         await repository.markets(),
         await repository.overview(market: 'all'),
         await repository.alerts(market: 'all', page: 1, perPage: 50),
+        await repository.alertEntities(alertId: 'b7d0c2f1a4e85936'),
         await repository.sessions(),
         await repository.endSession(2),
         await repository.endOtherSessions(),
@@ -670,6 +750,123 @@ void main() {
       expect(logins, 2);
       expect((await store.read())?.token, secondToken, reason: 'the old session was refused, the new one is not');
       expect((await repository.profile()).isSuccess, isTrue);
+    });
+  });
+
+  group('proving it is you again, and the file that leaves', () {
+    test('sends the code under the name the method is asked for by', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = await signedIn(adapter);
+
+      await repository.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      await repository.stepUp(method: PlatformAdminMfaMethod.recoveryCode, code: 'abcd-efgh');
+
+      expect(adapter.requests.first.uri.path, '/api/platform-admin/v1/auth/step-up');
+      expect(adapter.requests.first.data, <String, Object?>{'code': '123456'});
+      expect(adapter.requests.last.data, <String, Object?>{'recovery_code': 'abcd-efgh'});
+      for (final RecordedRequest request in adapter.requests) {
+        expect(request.header('Authorization'), 'Bearer $fixtureToken');
+      }
+    });
+
+    test('reads how long the step-up is good for, and why there was nothing to do', () async {
+      final PlatformAdminRepository repository = await signedIn(ScriptedAdapter.routing(routes));
+      final PlatformAdminResult<PlatformStepUp> fresh =
+          await repository.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+
+      final PlatformAdminRepository second = await signedIn(
+          ScriptedAdapter.routing(<String, String>{...routes, 'POST /auth/step-up': 'step_up_not_required'}));
+      final PlatformAdminResult<PlatformStepUp> notRequired =
+          await second.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+
+      expect(fresh.value!.freshUntil, DateTime.utc(2026, 11, 17, 9, 5));
+      expect(fresh.value!.reason, isNull);
+      expect(notRequired.value!.freshUntil, isNull);
+      expect(notRequired.value!.reason, 'second_factor_not_required');
+    });
+
+    test('a wrong code does NOT end the session, where a wrong token on any other call does', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(
+          <String, String>{...routes, 'POST /auth/step-up': 'error_unauthenticated'});
+      final PlatformAdminRepository repository = await signedIn(adapter);
+
+      final PlatformAdminResult<PlatformStepUp> refused =
+          await repository.stepUp(method: PlatformAdminMfaMethod.totp, code: '000000');
+
+      // The server answers a wrong, replayed or mistyped code with the SAME
+      // `401 platform_admin_auth` it answers a dead token with -- the two are
+      // byte-identical, so the app cannot tell them apart. Were this to end
+      // the session, an admin would be signed out for mistyping a digit. The
+      // cost of the other reading is one wrong message: if the token really
+      // had died, the next ordinary call ends the session then.
+      expect(refused.failure!.kind, PlatformAdminFailureKind.unauthenticated);
+      expect((await store.read())?.token, fixtureToken);
+      expect((await repository.profile()).isSuccess, isTrue);
+    });
+
+    test('an export asks for one market and both ends of its window, and comes back as the file', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = await signedIn(adapter);
+
+      final PlatformAdminResult<PlatformExportFile> result =
+          await repository.exportOrders(market: 'SA', from: '2026-10-19', to: '2026-11-17');
+
+      expect(adapter.requests.single.uri.query, 'market=SA&from=2026-10-19&to=2026-11-17');
+      expect(adapter.requests.single.header('Authorization'), 'Bearer $fixtureToken');
+      expect(result.value!.name, 'lavkoo-orders-sa-2026-10-19-to-2026-11-17.csv');
+      expect(result.value!.rowCount, 3);
+      expect(result.value!.watermark, hasLength(5));
+    });
+
+    test('an export of a market with no orders is a file with no rows, not a failure', () async {
+      final PlatformAdminRepository repository = await signedIn(
+          ScriptedAdapter.routing(<String, String>{...routes, 'GET /exports/orders': 'export_orders_kw_none'}));
+
+      final PlatformAdminResult<PlatformExportFile> result =
+          await repository.exportOrders(market: 'KW', from: '2026-10-19', to: '2026-11-17');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.value!.rowCount, 0);
+      expect(result.value!.watermark, isNotEmpty);
+    });
+
+    test('an export refused for want of a step-up leaves the session alone', () async {
+      final PlatformAdminRepository repository = await signedIn(
+          ScriptedAdapter.routing(<String, String>{...routes, 'GET /exports/orders': 'error_step_up_required'}));
+
+      final PlatformAdminResult<PlatformExportFile> result =
+          await repository.exportOrders(market: 'SA', from: '2026-10-19', to: '2026-11-17');
+
+      expect(result.failure!.kind, PlatformAdminFailureKind.stepUpRequired);
+      expect((await store.read())?.token, fixtureToken);
+    });
+
+    test('neither call is sent without a session', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = repositoryOn(adapter);
+
+      final PlatformAdminResult<PlatformStepUp> stepped =
+          await repository.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      final PlatformAdminResult<PlatformExportFile> exported =
+          await repository.exportOrders(market: 'SA', from: '2026-10-19', to: '2026-11-17');
+
+      expect(adapter.requests, isEmpty);
+      expect(stepped.failure!.kind, PlatformAdminFailureKind.unauthenticated);
+      expect(exported.failure!.kind, PlatformAdminFailureKind.unauthenticated);
+    });
+
+    test('neither call carries the password that opened the session', () async {
+      final ScriptedAdapter adapter = ScriptedAdapter.routing(routes);
+      final PlatformAdminRepository repository = repositoryOn(adapter);
+      await repository.signIn(email: _email, password: _password, deviceName: 'Pixel 9');
+      adapter.requests.clear();
+
+      await repository.stepUp(method: PlatformAdminMfaMethod.totp, code: '123456');
+      await repository.exportOrders(market: 'SA', from: '2026-10-19', to: '2026-11-17');
+
+      for (final RecordedRequest request in adapter.requests) {
+        expect(request.everything, isNot(contains(_password)));
+      }
     });
   });
 

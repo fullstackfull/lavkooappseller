@@ -1,0 +1,15 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "products": [
+      {"id": 7, "name": "Shelf Empty Serum", "stock": 0, "stock_limit": 5, "low": false, "oversold": false, "fulfillment_source": "in_house"},
+      {"id": 4, "name": "Oversold Cleanser", "stock": -3, "stock_limit": 5, "low": false, "oversold": true, "fulfillment_source": "aramex"}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": true}
+}

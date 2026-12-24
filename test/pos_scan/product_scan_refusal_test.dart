@@ -106,13 +106,13 @@ void main() {
       expect(ambiguity.candidates[2].country, isNull);
     });
 
-    test('a candidate is a market only when its country is one of the six, in any spelling', () {
-      const List<String?> known = <String?>['SA', 'ae', ' Kw ', 'QA', 'bh', 'OM'];
+    test('a candidate is in the market the server names, in any spelling of a country code', () {
+      const List<String?> known = <String?>['SA', 'ae', ' Kw ', 'QA', 'bh', 'OM', 'jo'];
       for (final String? country in known) {
         expect(ScanCandidateModel(id: 1, name: 'x', country: country).marketCode, isNotNull, reason: '$country');
       }
       expect(const ScanCandidateModel(id: 1, name: 'x', country: ' kw ').marketCode, 'KW');
-      for (final String? country in <String?>[null, '', 'US', 'KWT', 'Kuwait']) {
+      for (final String? country in <String?>[null, '', 'KWT', 'Kuwait']) {
         expect(ScanCandidateModel(id: 1, name: 'x', country: country).marketCode, isNull, reason: '$country');
       }
     });
@@ -138,7 +138,7 @@ void main() {
       expect(
           AmbiguousScanCodeError(
               errors: const <Errors>[],
-              candidates: <ScanCandidateModel>[candidate('SA'), candidate('US')]).spansCountries,
+              candidates: <ScanCandidateModel>[candidate('SA'), candidate('KWT')]).spansCountries,
           isFalse);
       expect(
           AmbiguousScanCodeError(errors: const <Errors>[], candidates: <ScanCandidateModel>[candidate('SA')])

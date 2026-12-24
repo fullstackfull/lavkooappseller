@@ -1,0 +1,19 @@
+{
+  "data": {
+    "market": "AE",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "sellers": [
+      {"seller_id": 12, "shop_id": null, "shop_name": null, "status": null, "live_products": 2}
+    ],
+    "in_house_products": 0,
+    "allowed_staff": {
+      "admin": {"recorded": true, "enforced": false, "scoped_to_this_market": 1, "without_a_scope": 2, "reason": "scopes_are_not_enforced_so_every_principal_reaches_every_market"},
+      "seller": {"recorded": false, "enforced": false, "shops_granted_this_market": null, "staff_granted_this_market": null, "reason": "not_recorded"}
+    },
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": false}
+}

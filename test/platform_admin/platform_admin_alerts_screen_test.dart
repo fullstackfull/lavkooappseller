@@ -14,6 +14,9 @@ import 'support/fixtures.dart';
 import 'support/harness.dart';
 
 /// The alerts, as the platform owner and a country manager meet them.
+///
+/// The rows here are of a server that says no more of an alert than its market, so each opens its market. What an alert
+/// opens when the server names what it counted is in `platform_admin_alert_ways_test`.
 void main() {
   late FakePlatformAdminService service;
   late PlatformAdminController controller;
@@ -43,7 +46,7 @@ void main() {
     PlatformAdminHarness.useScreen(tester, size);
     await tester.pumpWidget(await PlatformAdminHarness.app(
       tester,
-      home: Scaffold(body: PlatformAdminAlertsScreen(onOpenMarket: opened.add)),
+      home: Scaffold(body: PlatformAdminAlertsScreen(onOpen: (PlatformDeepLink link) => opened.add(link.market))),
       controller: controller,
       locale: locale,
       textScale: textScale,

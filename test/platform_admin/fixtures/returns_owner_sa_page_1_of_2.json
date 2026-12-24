@@ -1,0 +1,22 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {
+      "from": "2026-10-19",
+      "to": "2026-11-17",
+      "days": 30,
+      "clamped": false,
+      "timezone": "Asia/Riyadh"
+    },
+    "returns": [
+      {"id": 3, "status": "pending", "requested_at": "2026-11-16T07:00:00Z", "order_id": 12, "product_id": 1},
+      {"id": 2, "status": "refunded", "requested_at": "2026-11-15T11:30:00Z", "order_id": 9, "product_id": 4}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "refund_requests.product_id > products.storefront_country"
+    }
+  },
+  "meta": {"page": 1, "per_page": 50, "has_more": true}
+}

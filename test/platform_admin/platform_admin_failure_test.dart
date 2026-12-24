@@ -45,6 +45,90 @@ void main() {
       expect(failureOf('error_capability_not_allowed_markets').capability, PlatformCapability.markets);
     });
 
+    test('being asked to prove it is you again is its own failure, not a refusal', () {
+      final PlatformAdminFailure failure = failureOf('error_step_up_required');
+
+      // This is the one 403 the admin can do something about from the screen
+      // they are on. Read as `server` it would be shown as a fault, and the
+      // dialog that clears it would never open.
+      expect(failure.kind, PlatformAdminFailureKind.stepUpRequired);
+      expect(failure.code, 'step_up_required');
+      expect(failure.statusCode, 403);
+    });
+
+    test('an order whose market was never recorded is its own failure', () {
+      final PlatformAdminFailure failure = failureOf('error_order_market_not_recorded');
+
+      expect(failure.kind, PlatformAdminFailureKind.orderMarketNotRecorded);
+      expect(failure.code, 'order_market_not_recorded');
+      expect(failure.statusCode, 409);
+    });
+
+    test('an export of every market at once is a request the API will not take', () {
+      final PlatformAdminFailure failure = failureOf('error_one_market_only');
+
+      expect(failure.kind, PlatformAdminFailureKind.invalidRequest);
+      expect(failure.code, 'one_market_only');
+      expect(failure.statusCode, 422);
+    });
+
+    test('orders that record no selling company is its own 409, not the market one', () {
+      // Two 409s, two migrations, two sentences. A platform can record the
+      // market an order was sold in and not the company that sold it, so
+      // reading this as `orderMarketNotRecorded` would tell an operator that
+      // orders carry no market when they do.
+      final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+        statusCode: 409,
+        body: <String, dynamic>{
+          'errors': <Object?>[
+            <String, dynamic>{'code': 'order_legal_entity_not_recorded', 'message': 'x'},
+          ],
+        },
+        now: now,
+      );
+
+      expect(failure.kind, PlatformAdminFailureKind.orderLegalEntityNotRecorded);
+      expect(failure.code, 'order_legal_entity_not_recorded');
+      expect(failure.statusCode, 409);
+    });
+
+    test('a company no order of the market was sold by is a request the API will not take', () {
+      // A 422 like any other, and the code is what a screen keys on. The body
+      // also carries `valid`, the ids that would have been taken; this app
+      // keeps no such member yet, and a screen that offers the division is
+      // what would need one.
+      final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
+        statusCode: 422,
+        body: <String, dynamic>{
+          'errors': <Object?>[
+            <String, dynamic>{'code': 'invalid_legal_entity', 'message': 'x', 'valid': <int>[1]},
+          ],
+        },
+        now: now,
+      );
+
+      expect(failure.kind, PlatformAdminFailureKind.invalidRequest);
+      expect(failure.code, 'invalid_legal_entity');
+      expect(failure.statusCode, 422);
+    });
+
+    test('a 409 that is not the one the contract names is not claimed to be', () {
+      expect(
+        PlatformAdminFailure.fromResponse(
+          statusCode: 409,
+          body: <String, dynamic>{
+            'errors': <Object?>[
+              <String, dynamic>{'code': 'something_else', 'message': 'x'},
+            ],
+          },
+          now: now,
+        ).kind,
+        PlatformAdminFailureKind.server,
+      );
+      expect(PlatformAdminFailure.fromResponse(statusCode: 409, body: null, now: now).kind,
+          PlatformAdminFailureKind.server);
+    });
+
     test('a part the app has never heard of is still a part the grant leaves out, and is named by nothing', () {
       final PlatformAdminFailure failure = PlatformAdminFailure.fromResponse(
         statusCode: 403,
@@ -67,6 +151,29 @@ void main() {
 
     test('a session that is not one of mine is not found, and is not the API missing', () {
       expect(failureOf('error_session_not_found').kind, PlatformAdminFailureKind.sessionNotFound);
+    });
+
+    test('a phone that is not one of this session\'s is not found either', () {
+      // The two 404s the API promises are told apart by their code, so that a
+      // forgotten phone is not reported as the API having gone away.
+      expect(failureOf('error_device_not_found').kind, PlatformAdminFailureKind.deviceNotFound);
+      expect(failureOf('error_device_not_found').code, 'device_not_found');
+      expect(failureOf('error_device_not_found').kind, isNot(PlatformAdminFailureKind.notAvailable));
+    });
+
+    test('an alert that no longer stands is not found, and is not the API missing', () {
+      final PlatformAdminFailure over = PlatformAdminFailure.fromResponse(
+        statusCode: 404,
+        body: <String, dynamic>{
+          'errors': <Map<String, dynamic>>[
+            <String, dynamic>{'code': 'alert_not_found', 'message': 'No such alert.'},
+          ],
+        },
+        now: now,
+      );
+
+      expect(over.kind, PlatformAdminFailureKind.alertNotFound);
+      expect(over.code, 'alert_not_found');
     });
 
     test('an API that is switched off is the router saying it has no such route', () {

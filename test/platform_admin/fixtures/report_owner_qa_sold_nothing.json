@@ -1,0 +1,24 @@
+{
+  "data": {
+    "market": "QA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {"from": "2026-11-14", "to": "2026-11-17", "days": 4, "clamped": true, "timezone": "Asia/Qatar"},
+    "legal_entity": {"id": 9, "name": "Lavkoo Qatar W.L.L.", "trade_name": "Lavkoo"},
+    "orders": {"total": 6, "by_status": {"pending": 6}},
+    "returns": {"refund_requests": 0, "pending": 0},
+    "sales": {
+      "by_currency": [],
+      "unpriced": {"orders": 6, "reason": "order_currency_not_recorded"},
+      "combined": null,
+      "reason": "no_conversion_rule_recorded"
+    },
+    "payments": {
+      "by_method": [
+        {"method": null, "currency": null, "orders": 6, "paid_orders": 0, "unpaid_orders": 6, "paid": null}
+      ],
+      "reason": null
+    },
+    "tax": {"by_currency": [], "included_recorded": true, "reason": null},
+    "settlements": {"by_currency": [], "reason": null}
+  }
+}

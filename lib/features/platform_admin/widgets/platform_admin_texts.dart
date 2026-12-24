@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -51,6 +53,223 @@ abstract final class PlatformAdminTexts {
         _ => status.toTitleCase(),
       };
 
+  /// Where a refund request stands, in the reader's language. The four the server
+  /// can send are `pending`, `approved`, `rejected` and `refunded`; a word a later
+  /// server adds is shown as the word it sent.
+  static String returnStatus(BuildContext context, String status) => switch (status) {
+        'pending' => getTranslated('pending', context)!,
+        'approved' => getTranslated('approved', context)!,
+        'rejected' => getTranslated('rejected', context)!,
+        'refunded' => getTranslated('refunded', context)!,
+        _ => status.toTitleCase(),
+      };
+
+  /// What a product's shelf says, in the reader's language, or nothing at all.
+  ///
+  /// Three answers and never two: oversold is below zero, out of stock is zero,
+  /// low is at or under the limit with some left. [PlatformProductModel.low] and
+  /// [PlatformProductModel.oversold] are the SERVER's readings and are used as
+  /// they came, because the counts this list drills into were made from them;
+  /// zero is read from the figure itself, which is the same figure the market's
+  /// `stock_zero` count was made from.
+  ///
+  /// A product with enough on the shelf gets no word, because having stock is the
+  /// absence of a problem and not a state worth labelling.
+  static String? stockState(BuildContext context, PlatformProductModel product) {
+    if (product.oversold) return getTranslated('platform_admin_product_oversold', context)!;
+    if (product.stock == 0) return getTranslated('out_of_stock', context)!;
+    if (product.low) return getTranslated('platform_admin_product_low', context)!;
+
+    return null;
+  }
+
+  /// Where a product would ship from. A carrier is shown by its own code, which
+  /// is what the platform calls it; the two answers that are not carriers are
+  /// translated.
+  static String fulfillmentSource(BuildContext context, String source) => switch (source) {
+        'in_house' => getTranslated('platform_admin_fulfillment_in_house', context)!,
+        'unknown' => getTranslated('platform_admin_fulfillment_unknown', context)!,
+        _ => source,
+      };
+
+  /// The word for a product, wherever a row names one by its id alone. One
+  /// reader for the one key, so that rewording it rewords every list at once.
+  static String product(BuildContext context) => getTranslated('platform_admin_return_product', context)!;
+
+  /// Where a shop's approval stands. The three the platform publishes are
+  /// translated; a word this version has not heard of is shown as the platform's
+  /// own, because guessing at it would be a claim about a shop.
+  static String shopStatus(BuildContext context, String status) => switch (status) {
+        'approved' => getTranslated('approved', context)!,
+        'pending' => getTranslated('pending', context)!,
+        'rejected' => getTranslated('rejected', context)!,
+        _ => status,
+      };
+
+  /// Why a count of who may reach a market does not mean what it appears to.
+  ///
+  /// A market with nobody scoped to it and a market where scopes are switched off
+  /// are opposite facts that look identical in a number, so the one that applies
+  /// is said beside the figures. A reason this version has never heard of is
+  /// shown as the server's own word for it.
+  /// A fact the server states as true or false, in the reader's language.
+  ///
+  /// The two words are the app's existing ones, so this adds no wording of its
+  /// own; what it adds is that one answer is rendered one way everywhere.
+  static String yesOrNo(BuildContext context, bool answer) =>
+      getTranslated(answer ? 'yes' : 'no', context)!;
+
+  /// Why a market can or cannot be quoted a delivery charge, in the selling
+  /// gate's own word for it.
+  ///
+  /// Every one of these is shown, `ready` included: a market that is ready
+  /// because a method of its own is offered and one that is ready because
+  /// nobody is asking yet are the same verdict for opposite reasons, and an
+  /// operator acts on them differently. A word this version has not heard of is
+  /// shown as the server said it, because inventing a sentence for it would be
+  /// inventing the state it describes.
+  static String deliveryReason(BuildContext context, String reason) => switch (reason) {
+        'not_asked' => getTranslated('platform_admin_delivery_not_asked', context)!,
+        'shipping_methods_are_not_kept_per_storefront_yet_so_every_market_reads_the_one_set' =>
+          getTranslated('platform_admin_delivery_one_set_of_methods', context)!,
+        'no_shipping_type_is_order_wise_so_a_delivery_charge_comes_from_the_products_and_not_from_a_method' =>
+          getTranslated('platform_admin_delivery_charged_per_product', context)!,
+        'ready' => getTranslated('platform_admin_delivery_ready', context)!,
+        'no_shipping_method_of_this_storefront_is_one_a_customer_of_it_could_be_offered' =>
+          getTranslated('platform_admin_delivery_no_method', context)!,
+        _ => reason,
+      };
+
+  /// The activation state a market is recorded in, in the lifecycle's own word.
+  ///
+  /// A word this version has not heard of is shown as the server said it: a
+  /// state the app cannot name is still a state the operator should see, and
+  /// guessing at it would be inventing a verdict.
+  static String lifecycleState(BuildContext context, String state) => switch (state) {
+        'draft' => getTranslated('platform_admin_lifecycle_draft', context)!,
+        'ready' => getTranslated('platform_admin_lifecycle_ready', context)!,
+        'active' => getTranslated('active', context)!,
+        'paused' => getTranslated('platform_admin_lifecycle_paused', context)!,
+        _ => state,
+      };
+
+  /// How a paused market is stopped: what its visitors get instead of a shop.
+  static String stopMode(BuildContext context, String mode) => switch (mode) {
+        'browse_only' => getTranslated('platform_admin_stop_browse_only', context)!,
+        'maintenance' => getTranslated('platform_admin_stop_maintenance', context)!,
+        'redirect' => getTranslated('platform_admin_stop_redirect', context)!,
+        _ => mode,
+      };
+
+  /// Why a market's pages do or do not have a theme, in the theme gate's own
+  /// word, `ready` included and for the reason the delivery gate's is.
+  static String themeReason(BuildContext context, String reason) => switch (reason) {
+        'not_asked' => getTranslated('platform_admin_theme_not_asked', context)!,
+        'ready' => getTranslated('platform_admin_theme_ready_reason', context)!,
+        'no_theme_of_this_storefront_or_of_the_default_storefront_has_a_published_version' =>
+          getTranslated('platform_admin_theme_no_published', context)!,
+        _ => reason,
+      };
+
+  /// How a customer of a market reaches support, in the API's own word.
+  ///
+  /// There is one sentence today and it is a fact about the platform rather than
+  /// a gap in the answer: one help desk serves every market. A word this version
+  /// has not heard of is shown as the server said it.
+  static String supportReason(BuildContext context, String reason) => switch (reason) {
+        'customer_service_is_not_kept_per_market_on_this_installation' =>
+          getTranslated('platform_admin_support_not_per_market', context)!,
+        _ => reason,
+      };
+
+  /// Why a block of a market's configuration carries no figures.
+  ///
+  /// The "one set for the platform" word the server sends names campaigns, and
+  /// it is sent for the marketplace accounts too, so the sentence here names
+  /// neither: it says what the word means -- these are not kept per market --
+  /// which is true of every block that carries it. Naming campaigns under the
+  /// accounts would be a sentence the server did not say.
+  static String? recordReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'not_recorded' => getTranslated('platform_admin_record_not_kept', context)!,
+        'campaigns_are_not_kept_per_market_so_every_market_reads_the_one_set' =>
+          getTranslated('platform_admin_one_set_for_the_platform', context)!,
+        _ => reason,
+      };
+
+  /// Why a block of a market's summary carries no figures at all.
+  ///
+  /// Each of these says that a question cannot be ASKED on this installation --
+  /// the column, the ledger or the record is not there -- which is a different
+  /// fact from a market that sold nothing, settled nothing or has no company.
+  /// A zero in their place would be the one reading that is certainly false.
+  static String? reportReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'order_currency_not_recorded' => getTranslated('platform_admin_no_order_currency', context)!,
+        'order_payment_not_recorded' => getTranslated('platform_admin_no_order_payment', context)!,
+        'order_tax_not_recorded' => getTranslated('platform_admin_no_order_tax', context)!,
+        'settlement_ledger_not_present' => getTranslated('platform_admin_no_settlement_ledger', context)!,
+        'no_company_recorded_for_this_market' => getTranslated('platform_admin_no_legal_entity', context)!,
+        _ => reason,
+      };
+
+  /// Why there is no one figure across the currencies.
+  ///
+  /// Both reasons name something the OWNER has not written down, not something
+  /// the app could work out: the currency to convert into, a rate for every
+  /// currency the window holds, where the rates came from and the day they are
+  /// from. Anything missing and there is no figure, because an unlabelled total
+  /// of six currencies looks like money and is none.
+  static String? combinedReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'no_conversion_rule_recorded' => getTranslated('platform_admin_no_conversion_rule', context)!,
+        'no_conversion_rate_for_every_currency' =>
+          getTranslated('platform_admin_no_conversion_rate', context)!,
+        _ => reason,
+      };
+
+  /// The payment method money arrived through, as the market records it.
+  ///
+  /// Null is its OWN answer and not a missing one: these are the orders that
+  /// record no method at all. Calling them "other" would put them with methods
+  /// the market does take, and which methods it takes is the question the figure
+  /// is read for.
+  static String paymentMethod(BuildContext context, String? method) =>
+      method ?? getTranslated('platform_admin_method_not_recorded', context)!;
+
+  static String? marketScopeReason(BuildContext context, String? reason) => switch (reason) {
+        null => null,
+        'not_recorded' => getTranslated('platform_admin_scopes_not_recorded', context)!,
+        'scopes_are_not_enforced_so_every_principal_reaches_every_market' =>
+          getTranslated('platform_admin_scopes_not_enforced', context)!,
+        _ => reason,
+      };
+
+  /// Why a market's list of promised stock is empty.
+  ///
+  /// An installation that keeps neither holds nor pools is told apart from a
+  /// market that holds nothing: the first is a fact about the platform and the
+  /// second about the market, and a reader who was shown one for the other would
+  /// draw the wrong conclusion. A reason this version of the app has never heard
+  /// of is shown as the server's own word for it rather than as "nothing here".
+  static String inventoryEmpty(BuildContext context, String? reason) => switch (reason) {
+        null => getTranslated('platform_admin_no_inventory', context)!,
+        'inventory_not_recorded' => getTranslated('platform_admin_inventory_none_recorded', context)!,
+        _ => reason,
+      };
+
+  /// What to say about a half of the promised-stock question this installation
+  /// does not keep, so that a figure nobody can see is SAID and never drawn as a
+  /// zero. Null while both halves are kept, or while neither is: with neither
+  /// there are no rows to explain and [inventoryEmpty] says it instead.
+  static String? inventoryUnrecordedHalf(BuildContext context, {required bool holds, required bool pools}) {
+    if (holds == pools) return null;
+
+    return holds
+        ? getTranslated('platform_admin_pools_not_recorded', context)!
+        : getTranslated('platform_admin_holds_not_recorded', context)!;
+  }
+
   static String severity(BuildContext context, String severity) => switch (severity) {
         PlatformSeverity.critical => getTranslated('platform_admin_severity_critical', context)!,
         PlatformSeverity.warning => getTranslated('platform_admin_severity_warning', context)!,
@@ -63,8 +282,9 @@ abstract final class PlatformAdminTexts {
   static String alertTitle(BuildContext context, String code) => switch (code) {
         'legal_not_ready' => getTranslated('platform_admin_alert_legal_not_ready', context)!,
         'stock_zero' => getTranslated('platform_admin_alert_stock_zero', context)!,
+        'stock_oversold' => getTranslated('platform_admin_alert_stock_oversold', context)!,
         'orders_pending_too_long' => getTranslated('platform_admin_alert_orders_pending_too_long', context)!,
-        // The six operational health signals (L-09). An operator who does not hold
+        // The eight operational health signals (L-09). An operator who does not hold
         // the health capability never receives any of these, so a title for one is
         // never drawn for them.
         'payments_stuck' => getTranslated('platform_admin_alert_payments_stuck', context)!,
@@ -74,7 +294,38 @@ abstract final class PlatformAdminTexts {
         'books_need_a_person' => getTranslated('platform_admin_alert_books_need_a_person', context)!,
         'shop_issues_open' => getTranslated('platform_admin_alert_shop_issues_open', context)!,
         'approvals_pending' => getTranslated('platform_admin_alert_approvals_pending', context)!,
+        'webhooks_failing' => getTranslated('platform_admin_alert_webhooks_failing', context)!,
         _ => code.toTitleCase(),
+      };
+
+  /// What the rows of a list have in common when an alert led to it, in the words that alert is titled with, so that
+  /// the list says what the alert said. A condition the app has not heard of is written out from its own name.
+  static String condition(BuildContext context, String condition) => switch (condition) {
+        'zero_stock' => alertTitle(context, 'stock_zero'),
+        'oversold' => alertTitle(context, 'stock_oversold'),
+        'pending_too_long' => alertTitle(context, 'orders_pending_too_long'),
+        'payment_stuck' => alertTitle(context, 'payments_stuck'),
+        'webhook_failed' => alertTitle(context, 'webhooks_failing'),
+        'open_issue' => alertTitle(context, 'shop_issues_open'),
+        'awaiting_approval' => alertTitle(context, 'approvals_pending'),
+        _ => condition.toTitleCase(),
+      };
+
+  /// What a list was narrowed to, said over its rows: the condition, and the one row when it is of one.
+  static String narrowing(BuildContext context, PlatformListNarrowing narrowing) => <String>[
+        getTranslated('platform_admin_only_what_the_alert_counted', context)!,
+        if (narrowing.condition != null) condition(context, narrowing.condition!),
+        if (narrowing.id != null) '#${narrowing.id}',
+      ].join(' \u00b7 ');
+
+  /// A place an alert leads to, by the name its tab has.
+  static String place(BuildContext context, PlatformAlertPlace place) => switch (place) {
+        PlatformAlertPlace.market => getTranslated('platform_admin_open_market', context)!,
+        PlatformAlertPlace.orders => getTranslated('orders', context)!,
+        PlatformAlertPlace.returns => getTranslated('returns', context)!,
+        PlatformAlertPlace.products => getTranslated('products', context)!,
+        PlatformAlertPlace.inventory => getTranslated('inventory', context)!,
+        PlatformAlertPlace.sellers => getTranslated('seller', context)!,
       };
 
   /// What a line of the audit log says was done. An action the app has not heard of
@@ -90,6 +341,7 @@ abstract final class PlatformAdminTexts {
         'markets.view' => getTranslated('platform_admin_action_markets_view', context)!,
         'overview.view' => getTranslated('platform_admin_action_overview_view', context)!,
         'alerts.view' => getTranslated('platform_admin_action_alerts_view', context)!,
+        'alerts.entities' => getTranslated('platform_admin_action_alerts_entities', context)!,
         'audit_logs.view' => getTranslated('platform_admin_action_audit_logs_view', context)!,
         'grant.created' => getTranslated('platform_admin_action_grant_created', context)!,
         'grant.updated' => getTranslated('platform_admin_action_grant_updated', context)!,
@@ -165,7 +417,15 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.appTooOld => getTranslated('platform_admin_app_too_old', context)!,
         PlatformAdminFailureKind.throttled => _tryAgain(context, failure),
         PlatformAdminFailureKind.unauthenticated => getTranslated('platform_admin_session_ended', context)!,
+        PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required', context)!,
+        PlatformAdminFailureKind.levelNotAllowed => getTranslated('platform_admin_level_not_allowed', context)!,
+        PlatformAdminFailureKind.orderMarketNotRecorded =>
+          getTranslated('platform_admin_export_market_not_recorded', context)!,
+        PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
+          getTranslated('platform_admin_orders_company_not_recorded', context)!,
+        PlatformAdminFailureKind.alertNotFound => getTranslated('platform_admin_alert_over', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
+        PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||
         PlatformAdminFailureKind.server ||
         PlatformAdminFailureKind.malformed =>
@@ -180,6 +440,12 @@ abstract final class PlatformAdminTexts {
   static String? failureHint(BuildContext context, PlatformAdminFailure failure) => switch (failure.kind) {
         PlatformAdminFailureKind.network => getTranslated('connection_failed_message', context),
         PlatformAdminFailureKind.appTooOld => getTranslated('platform_admin_app_too_old_hint', context),
+        PlatformAdminFailureKind.stepUpRequired => getTranslated('platform_admin_step_up_required_hint', context),
+        PlatformAdminFailureKind.levelNotAllowed => getTranslated('platform_admin_level_not_allowed_hint', context),
+        PlatformAdminFailureKind.orderMarketNotRecorded =>
+          getTranslated('platform_admin_export_market_not_recorded_hint', context),
+        PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
+          getTranslated('platform_admin_orders_company_not_recorded_hint', context),
         _ => null,
       };
 
@@ -187,6 +453,8 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.network => Icons.wifi_off_rounded,
         PlatformAdminFailureKind.marketNotAllowed ||
         PlatformAdminFailureKind.capabilityNotAllowed ||
+        PlatformAdminFailureKind.stepUpRequired ||
+        PlatformAdminFailureKind.levelNotAllowed ||
         PlatformAdminFailureKind.unauthenticated =>
           Icons.lock_outline,
         PlatformAdminFailureKind.notAvailable => Icons.block_outlined,
@@ -210,6 +478,35 @@ abstract final class PlatformAdminTexts {
       failure.kind == PlatformAdminFailureKind.unauthenticated
           ? '${getTranslated('platform_admin_mfa_wrong_code', context)!}\n${getTranslated('platform_admin_mfa_tries_left', context)!}: $triesLeft'
           : failureTitle(context, failure);
+
+  /// What the step-up says when a code did not prove the second factor again.
+  ///
+  /// A wrong code is the same 401 a dead token is, and the session is NOT ended on it, so the sentence that kind says
+  /// everywhere else -- that the session has ended -- would be plainly untrue here. Nor is there a count of tries: a
+  /// step-up has no challenge to use one of, and what ends it is the server's own lockout, which answers 429.
+  static String stepUpFailure(BuildContext context, PlatformAdminFailure failure) =>
+      failure.kind == PlatformAdminFailureKind.unauthenticated
+          ? getTranslated('platform_admin_mfa_wrong_code', context)!
+          : failureTitle(context, failure);
+
+  /// What a registered phone is called, by the word the server sent for it.
+  ///
+  /// Falls through to the server's own word title-cased, as a status does: the
+  /// two the API takes today are `android` and `ios`, and a third it adds later
+  /// must draw as itself rather than as nothing.
+  static String devicePlatform(BuildContext context, String platform) => switch (platform) {
+        'android' => getTranslated('platform_admin_device_android', context)!,
+        'ios' => getTranslated('platform_admin_device_ios', context)!,
+        '' => getTranslated('platform_admin_device_platform_unknown', context)!,
+        _ => platform.toTitleCase(),
+      };
+
+  /// Why this phone cannot be registered for alerts. Neither reason is a failure
+  /// of a call: nothing was sent.
+  static String deviceObstacle(BuildContext context, PlatformDeviceObstacle obstacle) => switch (obstacle) {
+        PlatformDeviceObstacle.notAPhone => getTranslated('platform_admin_device_not_a_phone', context)!,
+        PlatformDeviceObstacle.noPushToken => getTranslated('platform_admin_device_no_push_token', context)!,
+      };
 
   /// How a session passed the second factor.
   static String mfaMethodName(BuildContext context, PlatformAdminMfaMethod method) => switch (method) {

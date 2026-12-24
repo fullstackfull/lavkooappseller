@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
@@ -9,6 +11,19 @@ class PlatformAdminReply {
   final Map<String, dynamic> meta;
 
   const PlatformAdminReply({required this.data, required this.meta});
+}
+
+/// What a successful call answered when it answered a FILE and not JSON: the
+/// name the server gave it, and its text exactly as it arrived.
+class PlatformAdminFileReply {
+  /// From `Content-Disposition`, or null where the server named none. Never
+  /// invented from what was asked for: a name the app makes up would say the
+  /// window the app asked about and not the window the server exported.
+  final String? name;
+
+  final String text;
+
+  const PlatformAdminFileReply({required this.name, required this.text});
 }
 
 /// The app's only way to the platform admin API.
@@ -65,15 +80,83 @@ class PlatformAdminApiClient {
   }) =>
       _send('GET', path, bearerToken: bearerToken, query: query);
 
+  /// A write takes a query as well as a body, because the market a write is OF
+  /// is a query parameter on this API and not a field of the thing written. The
+  /// server's market selector reads `$request->query('market')` -- the query
+  /// string and nothing else -- so a market sent in the body is not read at all,
+  /// and the three write routes that need one (`/market-notes`,
+  /// `/market-settings`, `/seller-task-approvals`) then see no market, which they
+  /// refuse with `422 one_market_only`. Dropping the query to satisfy the
+  /// analyzer would have turned every level-2 write into that refusal.
   Future<PlatformAdminResult<PlatformAdminReply>> post(
     String path, {
     String? bearerToken,
+    Map<String, String>? query,
     Map<String, Object?>? body,
   }) =>
-      _send('POST', path, bearerToken: bearerToken, body: body);
+      _send('POST', path, bearerToken: bearerToken, query: query, body: body);
 
   Future<PlatformAdminResult<PlatformAdminReply>> delete(String path, {String? bearerToken}) =>
       _send('DELETE', path, bearerToken: bearerToken);
+
+  /// The one call of this API that does not answer JSON: the orders export is a
+  /// CSV, streamed and stored nowhere, so it is asked for and read as text.
+  ///
+  /// A REFUSAL of it is still JSON, and because the whole answer was asked for as
+  /// text the refusal arrives as the TEXT of that JSON. It is decoded here before
+  /// the failure is read from it, so that `step_up_required` is not lost to a
+  /// response type -- the one refusal this route has that the app must act on
+  /// rather than merely report.
+  Future<PlatformAdminResult<PlatformAdminFileReply>> getFile(
+    String path, {
+    String? bearerToken,
+    Map<String, String>? query,
+  }) async {
+    try {
+      final Response<String> response = await dio.get<String>(
+        path,
+        queryParameters: query,
+        options: Options(
+          headers: <String, Object>{
+            Headers.acceptHeader: 'text/csv, application/json',
+            'Accept-Language': _languageCode(),
+            if (bearerToken != null) 'Authorization': 'Bearer $bearerToken',
+          },
+          responseType: ResponseType.plain,
+        ),
+      );
+      final String? text = response.data;
+      if (text == null) {
+        return const PlatformAdminResult<PlatformAdminFileReply>.failure(PlatformAdminFailure.malformed());
+      }
+      return PlatformAdminResult<PlatformAdminFileReply>.success(
+        PlatformAdminFileReply(
+          name: _fileName(response.headers.value('content-disposition')),
+          text: text,
+        ),
+      );
+    } on DioException catch (error) {
+      return PlatformAdminResult<PlatformAdminFileReply>.failure(_failureOf(error, decodeTextBody: true));
+    }
+  }
+
+  /// The name out of `attachment; filename=lavkoo-orders-sa-...csv`, quoted or
+  /// not. Null for a header that carries none, and never a path: a name with a
+  /// separator in it is the server's to answer and not a place to write.
+  ///
+  /// The quoted alternative takes an EMPTY name as well, so that `filename=""`
+  /// reads as no name at all. Were it to take one character at least, an empty
+  /// one would fall through to the unquoted alternative, which would read the
+  /// pair of quote marks itself as the name.
+  static String? _fileName(String? contentDisposition) {
+    if (contentDisposition == null) return null;
+
+    final RegExpMatch? match =
+        RegExp(r'filename\*?=(?:"([^"]*)"|([^;]+))', caseSensitive: false).firstMatch(contentDisposition);
+    final String? name = (match?.group(1) ?? match?.group(2))?.trim();
+    if (name == null || name.isEmpty || name.contains('/') || name.contains(r'\')) return null;
+    return name;
+  }
 
   Future<PlatformAdminResult<PlatformAdminReply>> _send(
     String method,
@@ -110,13 +193,13 @@ class PlatformAdminApiClient {
     );
   }
 
-  PlatformAdminFailure _failureOf(DioException error) {
+  PlatformAdminFailure _failureOf(DioException error, {bool decodeTextBody = false}) {
     final Response<Object?>? response = error.response;
 
     if (response != null) {
       return PlatformAdminFailure.fromResponse(
         statusCode: response.statusCode ?? 0,
-        body: response.data,
+        body: decodeTextBody ? _decoded(response.data) : response.data,
         retryAfter: response.headers.value('retry-after'),
       );
     }
@@ -125,5 +208,19 @@ class PlatformAdminApiClient {
     return error.error is FormatException
         ? const PlatformAdminFailure.malformed()
         : const PlatformAdminFailure.network();
+  }
+
+  /// The body of a call asked for as text, read as the JSON it is when it is
+  /// JSON. A body that is not -- an HTML error page from in front of the API --
+  /// is handed on as it came, and is read as a refusal with no code, which is
+  /// what it is.
+  static Object? _decoded(Object? body) {
+    if (body is! String) return body;
+
+    try {
+      return jsonDecode(body);
+    } on FormatException {
+      return body;
+    }
   }
 }

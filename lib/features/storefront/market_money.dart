@@ -43,35 +43,29 @@ class MarketMoney {
     return MarketMoney._(currencyCode: currencyCode, decimals: decimals);
   }
 
+  /// The money of an amount that names its own currency, whatever market the
+  /// seller works in. Without [decimals] they are those of the market this build
+  /// knows the currency from, and two for any other.
+  static MarketMoney forCurrency(String currencyCode, {int? decimals}) {
+    return MarketMoney._(
+        currencyCode: currencyCode,
+        decimals: decimals ?? MarketScope.decimalsOfCurrency(currencyCode));
+  }
+
   /// The money of the market [preferences] hold, or null when they hold no
   /// market this app can write money in.
   ///
-  /// Two places are read, in this order, and the order is the point: the six
-  /// markets COMPILED into [MarketScope], and then the markets the SERVER last
-  /// listed ([StoredServerMarkets]). A seventh market the shop opens is listed
-  /// by the server, chosen and stored, and the build has no constant for it --
-  /// so without the second read the code is held and no amount in it can be
-  /// printed, which is the half of A1-429 that lives in this app. The compiled
-  /// six stay FIRST and stay the floor for a device that has never been online.
+  /// The markets the SERVER last listed say what money it is (A1-429), and the
+  /// six COMPILED into [MarketScope] stay the floor for a device that has never
+  /// been online: [StoredServerMarkets.marketNamed] reads them in that order.
   static MarketMoney? fromPreferences(SharedPreferences preferences) {
     final Object? stored = preferences.get(AppConstants.storefrontCountry);
     final String? country = stored is String ? stored : null;
-    final MarketScope? scope = MarketScope.fromCountryCode(country);
+    final MarketScope? scope =
+        StoredServerMarkets(preferences).marketNamed(country);
 
-    if (scope != null) {
-      return forScope(scope);
-    }
-
-    return forOfferedMarket(StoredServerMarkets(preferences).of(country));
+    return scope == null ? null : forScope(scope);
   }
-
-  /// The money of a market the SERVER described, or null when it described
-  /// none. The currency and its scale are the server's own answer, so a market
-  /// this build never heard of is written in its own money rather than in the
-  /// platform's.
-  static MarketMoney? forOfferedMarket(OfferedMarket? market) => market == null
-      ? null
-      : MarketMoney._(currencyCode: market.currency, decimals: market.decimals);
 
   /// The money of the market the app has stored in the preferences registered
   /// with the service locator, or null when none are registered.
@@ -86,6 +80,12 @@ class MarketMoney {
   /// The money of the market the seller works in now, or null when the shared
   /// currency settings of the config write the money.
   static MarketMoney? current() => _lookUp();
+
+  /// The money the amounts of a product are written, typed and sent in: the one
+  /// the server names beside them, or [current] for an answer that names none.
+  /// Null when the shared currency settings of the config write them.
+  static MarketMoney? of(ProductMoney? money) =>
+      money == null ? current() : money.market;
 
   /// Makes [current] answer with [lookUp] until it is given null again, so that
   /// a test works in a market without storing one.
@@ -169,6 +169,42 @@ class MarketMoney {
     final String guarded = amount.toStringAsFixed(decimals + _guardDigits);
 
     return guarded.substring(0, guarded.length - _guardDigits);
+  }
+}
+
+/// The money the amounts of ONE product are in, as the server says it beside
+/// them.
+///
+/// One list holds the products of several markets while the app works in one of
+/// them, so the market the app works in does not name the money of a row. The
+/// server does, with the keys its list of markets has: `currency` and
+/// `currency_decimals`.
+class ProductMoney {
+  const ProductMoney._(this.market);
+
+  /// The money of the product's own market, or null when the platform's
+  /// settings price the product: its amounts are written at the rate and with
+  /// the symbol of the config then, whichever market the app works in.
+  final MarketMoney? market;
+
+  /// What [answer] says of a product's money, or null when it says nothing, as
+  /// a server that has not learnt the keys does. The amounts are then written
+  /// as they always were, in the money of the market the app works in.
+  static ProductMoney? fromJson(Map<String, dynamic> answer) {
+    if (!answer.containsKey('currency')) {
+      return null;
+    }
+
+    final Object? currency = answer['currency'];
+
+    return ProductMoney._(
+      currency is String && currency.trim().isNotEmpty
+          ? MarketMoney._(
+              currencyCode: currency.trim().toUpperCase(),
+              decimals: OfferedMarket.decimalsFrom(answer['currency_decimals']),
+            )
+          : null,
+    );
   }
 }
 

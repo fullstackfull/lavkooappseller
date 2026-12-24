@@ -526,8 +526,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
                       ),
 
 
-                      ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner)
-                          .isAskedOf(Provider.of<SplashController>(context,listen: false).configModel!) ?
+                      ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked ?
                       Padding(
                         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                         child: Container(

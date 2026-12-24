@@ -86,6 +86,7 @@ class SellerCenterController extends ChangeNotifier {
     required String documentType,
     String? documentNumber,
     String? expiresAt,
+    String? market,
   }) async {
     _isSubmitting = true;
     notifyListeners();
@@ -94,6 +95,7 @@ class SellerCenterController extends ChangeNotifier {
       documentType: documentType,
       documentNumber: documentNumber,
       expiresAt: expiresAt,
+      market: market,
       documentFile: _pickedDocument,
     );
     _isSubmitting = false;
@@ -121,12 +123,12 @@ class SellerCenterController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> requestPayout({required double amount, String? method, String? payoutCurrency}) async {
+  Future<bool> requestPayout({required double amount, String? method, String? payoutCurrency, String? account}) async {
     _isSubmitting = true;
     notifyListeners();
 
     ApiResponse apiResponse = await sellerCenterServiceInterface.requestPayout(
-      amount: amount, method: method, payoutCurrency: payoutCurrency,
+      amount: amount, method: method, payoutCurrency: payoutCurrency, account: account,
     );
     _isSubmitting = false;
 

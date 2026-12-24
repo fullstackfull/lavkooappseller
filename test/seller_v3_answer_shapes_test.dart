@@ -568,8 +568,10 @@ const List<_Binding> _bindings = <_Binding>[
     model: 'lib/features/seller_center/domain/models/payout_models.dart',
     endpoints: <String>['seller-center-payouts'],
     noRowOfThatKindReason:
-        'a payout request row and the multi-currency block; the world has the balance and no request',
+        'a payout request row, the multi-currency block and the balances told apart by company, which a setting that ships off '
+        'adds; the world has the one balance and no request',
     noRowOfThatKind: <String>[
+      'accounts',
       'amount',
       'balances_by_currency',
       'created_at',

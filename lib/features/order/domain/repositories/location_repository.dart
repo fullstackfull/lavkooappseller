@@ -25,7 +25,7 @@ class LocationRepository implements LocationRepositoryInterface{
   @override
   Future<ApiResponse> searchLocation(String text) async {
     try {
-      Response response = await dioClient!.get('${AppConstants.searchLocationUri}?search_text=$text');
+      Response response = await dioClient!.get('${AppConstants.searchLocationUri}?search_text=${Uri.encodeQueryComponent(text)}');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

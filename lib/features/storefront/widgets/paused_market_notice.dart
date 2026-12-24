@@ -3,7 +3,6 @@ import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
-import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/storefront_pause.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -44,8 +43,7 @@ class PausedMarketNotice extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final MarketScope? scope = MarketScope.fromCountryCode(pause.country);
-    final String? market = scope == null ? null : MarketNames.of(scope, context);
+    final String? market = MarketNames.ofCode(pause.country, context);
 
     return Padding(
       padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),

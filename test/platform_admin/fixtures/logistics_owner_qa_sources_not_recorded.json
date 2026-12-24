@@ -1,0 +1,18 @@
+{
+  "data": {
+    "market": "QA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "delivery": {
+      "methods_kept_per_market": true,
+      "has_methods_of_its_own": true,
+      "can_quote_a_delivery_charge": true,
+      "reason": "ready",
+      "asked_before_a_market_may_sell": true
+    },
+    "fulfillment_sources": null,
+    "attribution": {
+      "rule": "product_market",
+      "via": "products.storefront_country"
+    }
+  }
+}

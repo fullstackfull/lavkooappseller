@@ -1,0 +1,21 @@
+{
+  "data": {
+    "market": "SA",
+    "generated_at": "2026-11-17T09:00:00Z",
+    "window": {
+      "from": "2026-10-19",
+      "to": "2026-11-17",
+      "days": 30,
+      "clamped": false,
+      "timezone": "Asia/Riyadh"
+    },
+    "returns": [
+      {"id": 1, "status": "rejected", "requested_at": "2026-11-14T06:00:00Z", "order_id": null, "product_id": null}
+    ],
+    "attribution": {
+      "rule": "product_market",
+      "via": "refund_requests.product_id > products.storefront_country"
+    }
+  },
+  "meta": {"page": 2, "per_page": 50, "has_more": false}
+}

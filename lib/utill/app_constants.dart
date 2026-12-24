@@ -8,7 +8,9 @@ class AppConstants {
   static const bool demo = false;
   static const int imageQuality = 100;
 
-  static const String baseUrl = 'https://lavkoo.com';
+  /// The live shop, in every build but one made for another server: `--dart-define=SHOP_ADDRESS=…`.
+  static const String baseUrl = String.fromEnvironment('SHOP_ADDRESS',
+      defaultValue: 'https://lavkoo.com');
 
   static const String loginUri = '/api/v3/seller/auth/login';
 
@@ -257,6 +259,8 @@ class AppConstants {
   static const String sellerPayoutsUri = '/api/v3/seller/seller-center/payouts';
 
   /// Who is signed in: the principal, what it may do, and the markets it carries (K-09).
+  static const String unsentSaleWriteOffUri =
+      '/api/v3/seller/pos/unsent-sales/write-off';
   static const String sellerPrincipalUri =
       '/api/v3/seller/seller-center/security/me';
 

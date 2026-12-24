@@ -10,15 +10,18 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// The root of everything the platform admin sees.
 ///
-/// It is its own route, opened from the seller's login screen and left with its
-/// back: while it is open the seller app's tabs, menus and screens are not part
-/// of it, and the seller's session, if it ever has one, is not read here. Which
-/// screen is shown follows the state of the platform session alone: looking for
-/// the session of an earlier launch, the sign-in, its second step, or the signed-in screens. A
-/// session the server ends puts the admin back at the sign-in, from wherever
-/// they were.
+/// It is its own route, opened from the seller's login screen, or by a push of the
+/// platform while the session is open, and left with its back: while it is shown
+/// the seller app's tabs, menus and screens are not part of it, and the seller's
+/// session, if it ever has one, is not read here. Which screen is shown follows the
+/// state of the platform session alone: looking for the session of an earlier
+/// launch, the sign-in, its second step, or the signed-in screens. A session the
+/// server ends puts the admin back at the sign-in, from wherever they were.
 class PlatformAdminShellScreen extends StatefulWidget {
-  const PlatformAdminShellScreen({super.key});
+  /// Whether the shell opens on the alerts, which is what a push of the platform is about.
+  final bool atAlerts;
+
+  const PlatformAdminShellScreen({super.key, this.atAlerts = false});
 
   @override
   State<PlatformAdminShellScreen> createState() => _PlatformAdminShellScreenState();
@@ -28,9 +31,13 @@ class _PlatformAdminShellScreenState extends State<PlatformAdminShellScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => Provider.of<PlatformAdminController>(context, listen: false).restoreSession(),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => _restoreSession());
+  }
+
+  /// Looks for the session of an earlier launch, unless whoever opened the shell has found it already.
+  void _restoreSession() {
+    final PlatformAdminController controller = Provider.of<PlatformAdminController>(context, listen: false);
+    if (controller.stage != PlatformAdminStage.signedIn) controller.restoreSession();
   }
 
   @override
@@ -47,7 +54,7 @@ class _PlatformAdminShellScreenState extends State<PlatformAdminShellScreen> {
           ),
         PlatformAdminStage.signedOut || PlatformAdminStage.signingIn => const PlatformAdminSignInScreen(),
         PlatformAdminStage.secondFactor => const PlatformAdminSecondFactorScreen(),
-        PlatformAdminStage.signedIn => const PlatformAdminHomeScreen(),
+        PlatformAdminStage.signedIn => PlatformAdminHomeScreen(atAlerts: widget.atAlerts),
       },
     );
   }

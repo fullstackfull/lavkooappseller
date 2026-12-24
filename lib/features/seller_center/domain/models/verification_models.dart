@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/markets_on_offer.dart';
+
 /// The seller's KYC standing, as `GET /api/v3/seller/seller-center/verification`
 /// returns it. Admin review internals are never sent, so a document reports
 /// [hasFile] instead of a storage path.
@@ -7,11 +9,18 @@ class VerificationStatusModel {
   final List<String> requiredDocuments;
   final List<VerificationDocumentModel> documents;
 
+  /// The markets a document may be sent for, and the standing of the shop in each. Null and empty while the papers of a shop
+  /// name no market.
+  final MarketsOnOffer? markets;
+  final Map<String, String> statusByMarket;
+
   VerificationStatusModel({
     this.overallStatus = 'unverified',
     this.kycRequiredForPayout = false,
     this.requiredDocuments = const [],
     this.documents = const [],
+    this.markets,
+    this.statusByMarket = const {},
   });
 
   factory VerificationStatusModel.fromJson(Map<String, dynamic> json) {
@@ -25,6 +34,10 @@ class VerificationStatusModel {
           ? List<VerificationDocumentModel>.from(
               json['documents'].map((document) => VerificationDocumentModel.fromJson(document)))
           : const [],
+      markets: MarketsOnOffer.fromJson(json),
+      statusByMarket: json['status_by_market'] is Map
+          ? Map<String, String>.from(json['status_by_market'].map((market, status) => MapEntry('$market', '$status')))
+          : const {},
     );
   }
 
@@ -44,6 +57,9 @@ class VerificationDocumentModel {
   final String? expiresAt;
   final bool hasFile;
 
+  /// The market it was sent for, or null for all of them.
+  final String? country;
+
   VerificationDocumentModel({
     this.id,
     this.documentType,
@@ -52,6 +68,7 @@ class VerificationDocumentModel {
     this.rejectionReason,
     this.expiresAt,
     this.hasFile = false,
+    this.country,
   });
 
   factory VerificationDocumentModel.fromJson(Map<String, dynamic> json) {
@@ -63,6 +80,7 @@ class VerificationDocumentModel {
       rejectionReason: json['rejection_reason'],
       expiresAt: json['expires_at'],
       hasFile: json['has_file'] == true,
+      country: json['country']?.toString(),
     );
   }
 }

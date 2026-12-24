@@ -45,6 +45,7 @@ class SellerCenterRepository implements SellerCenterRepositoryInterface {
     required String documentType,
     String? documentNumber,
     String? expiresAt,
+    String? market,
     XFile? documentFile,
   }) async {
     try {
@@ -52,6 +53,7 @@ class SellerCenterRepository implements SellerCenterRepositoryInterface {
         'document_type': documentType,
         if (documentNumber != null && documentNumber.isNotEmpty) 'document_number': documentNumber,
         if (expiresAt != null && expiresAt.isNotEmpty) 'expires_at': expiresAt,
+        if (market != null) 'market': market,
       };
 
       final response = await dioClient!.postMultipart(
@@ -87,12 +89,13 @@ class SellerCenterRepository implements SellerCenterRepositoryInterface {
   }
 
   @override
-  Future<ApiResponse> requestPayout({required double amount, String? method, String? payoutCurrency}) async {
+  Future<ApiResponse> requestPayout({required double amount, String? method, String? payoutCurrency, String? account}) async {
     try {
       final response = await dioClient!.post(AppConstants.sellerPayoutsUri, data: {
         'amount': amount,
         if (method != null && method.isNotEmpty) 'method': method,
         if (payoutCurrency != null && payoutCurrency.isNotEmpty) 'payout_currency': payoutCurrency,
+        if (account != null) 'account': account,
       });
       return ApiResponse.withSuccess(response);
     } catch (e) {

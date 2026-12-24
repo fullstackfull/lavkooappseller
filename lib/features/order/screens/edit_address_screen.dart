@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart' as fm;
 import 'package:latlong2/latlong.dart' as latlng2;
 import 'package:syriacosmeticsmanger/features/order/domain/models/geo_point.dart';
-import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
@@ -126,43 +124,24 @@ class EditAddressScreenState extends State<EditAddressScreen> {
     });
 
     try {
-      final encodedAddress = Uri.encodeComponent(address);
-      final url = Uri.parse(
-        'https://nominatim.openstreetmap.org/search?q=$encodedAddress&format=json&limit=1',
-      );
+      final GeoPoint? found = await context.read<LocationController>().findAddress(address);
 
-      final response = await http.get(
-        url,
-        headers: {
-          'User-Agent': 'LavkooSeller/1.0',
-        },
-      );
+      if (found != null && mounted) {
+        setState(() {
+          _newLat = found.latitude.toString();
+          _newLng = found.longitude.toString();
+          _isManualTextChange = true;
+        });
 
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
+        _mapController.move(found.toLatLng(), 16.0);
 
-        if (data != null && data is List && data.isNotEmpty) {
-          final lat = double.parse(data[0]['lat'].toString());
-          final lng = double.parse(data[0]['lon'].toString());
-
+        Future.delayed(const Duration(seconds: 1), () {
           if (mounted) {
             setState(() {
-              _newLat = lat.toString();
-              _newLng = lng.toString();
-              _isManualTextChange = true;
-            });
-
-            _mapController.move(latlng2.LatLng(lat, lng), 16.0);
-
-            Future.delayed(const Duration(seconds: 1), () {
-              if (mounted) {
-                setState(() {
-                  _isManualTextChange = false;
-                });
-              }
+              _isManualTextChange = false;
             });
           }
-        }
+        });
       }
     } catch (e) {
       debugPrint('خطأ في البحث عن العنوان: $e');

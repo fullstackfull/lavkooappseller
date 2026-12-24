@@ -125,8 +125,11 @@ class WithdrawAddModel {
   Map<String, dynamic>? methodInfo;
   int? id;
 
+  /// The market the account is for, empty for all of them, and null where nobody was asked.
+  String? market;
+
   WithdrawAddModel(
-    {this.withdrawMethodId, this.methodName, this.isActive, this.methodInfo, this.id});
+    {this.withdrawMethodId, this.methodName, this.isActive, this.methodInfo, this.id, this.market});
 
   WithdrawAddModel.fromJson(Map<String, dynamic> json) {
     withdrawMethodId = json['withdraw_method_id'];
@@ -143,6 +146,9 @@ class WithdrawAddModel {
     data['is_active'] = isActive;
     data['method_info'] = methodInfo;
     data['id'] = id;
+    if (market != null) {
+      data['market'] = market;
+    }
     return data;
   }
 }

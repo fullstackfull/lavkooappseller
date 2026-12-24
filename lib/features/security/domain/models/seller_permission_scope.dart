@@ -3,6 +3,8 @@
 /// The eleven keys are `SellerPermissionService::catalog()` of the backend, in its order. The owner holds every one of them; a
 /// staff member holds what their role grants, read from the role on every request, so a role changed on the server shows on the
 /// next answer.
+///
+/// A twelfth, `unsent_sales.write_off`, is offered only by a server that takes write-offs. It opens no screen, so it is not one of these: `UnsentSaleAuthority` reads it.
 enum SellerPermission {
   productsView('products.view'),
   productsManage('products.manage'),

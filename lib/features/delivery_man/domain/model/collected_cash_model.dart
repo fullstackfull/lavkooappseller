@@ -25,8 +25,7 @@ class CollectedCashModel {
     data['limit'] = limit;
     data['offset'] = offset;
     if (collectedCash != null) {
-      data['collected_cash'] =
-          collectedCash!.map((v) => v.toJson()).toList();
+      data['collected_cash'] = collectedCash!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -39,12 +38,16 @@ class CollectedCash {
   String? createdAt;
   String? updatedAt;
 
+  /// The currency handed over, or null for the platform's own.
+  String? currencyCode;
+
   CollectedCash(
       {this.id,
-        this.credit,
-        this.transactionType,
-        this.createdAt,
-        this.updatedAt});
+      this.credit,
+      this.transactionType,
+      this.createdAt,
+      this.updatedAt,
+      this.currencyCode});
 
   CollectedCash.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -52,6 +55,7 @@ class CollectedCash {
     transactionType = json['transaction_type'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
+    currencyCode = json['currency_code'];
   }
 
   Map<String, dynamic> toJson() {

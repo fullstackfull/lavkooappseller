@@ -12,12 +12,13 @@ abstract class SellerCenterRepositoryInterface {
     required String documentType,
     String? documentNumber,
     String? expiresAt,
+    String? market,
     XFile? documentFile,
   });
 
   Future<ApiResponse> getPayouts({int offset = 1});
 
-  Future<ApiResponse> requestPayout({required double amount, String? method, String? payoutCurrency});
+  Future<ApiResponse> requestPayout({required double amount, String? method, String? payoutCurrency, String? account});
 
   Future<ApiResponse> cancelPayout(int id);
 

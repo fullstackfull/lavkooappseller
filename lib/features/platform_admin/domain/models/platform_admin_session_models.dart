@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 
@@ -53,6 +54,22 @@ class PlatformAdminProfile {
 
   /// Whether the grant includes this part of the API.
   bool can(PlatformCapability capability) => capabilities.contains(capability);
+
+  /// The CLASS this grant belongs to, or null for a level this build has never
+  /// heard of -- which reaches nothing, exactly as the server treats such a row.
+  PlatformAdminLevel? get levelClass => PlatformAdminLevel.parse(level);
+
+  /// Whether the grant is of a class that reaches acts of [needed].
+  ///
+  /// A capability is not a level, and this is the app saying so: an operator may
+  /// hold the key to a part of the API and not be of the class that ACTS on it.
+  /// A level the app does not know answers false rather than being compared as a
+  /// number, so a row at a level nobody implemented is offered nothing.
+  bool isAtLeast(PlatformAdminLevel needed) {
+    final PlatformAdminLevel? held = levelClass;
+
+    return held != null && held.value >= needed.value;
+  }
 
   /// `all` is never refused: it means all of the viewer's own.
   bool canSee(String market) => market == PlatformMarketCode.all || markets.contains(market);

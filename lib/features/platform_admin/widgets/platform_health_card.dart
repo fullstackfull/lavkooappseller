@@ -9,10 +9,11 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// One market's operational health, or the rows whose market the platform does
 /// not record (L-09).
 ///
-/// Three groups, never added together: the payment attempts that never came
-/// back, the sales channels, and the carriers. Each figure carries the SERVER'S
-/// sentence about what it means, shown under it, so the screen explains a number
-/// in the words of the thing that counted it.
+/// Its groups are never added together: the payment attempts that never came
+/// back, the sales channels, the carriers, the webhook events, the books and the
+/// open issues. Each figure carries the SERVER'S sentence about what it means,
+/// shown under it, so the screen explains a number in the words of the thing that
+/// counted it. Of webhooks nothing is drawn for a server that counts none.
 ///
 /// No figure is coloured and none is called bad: the thresholds belong to
 /// whoever is watching, and this card has no ruling on when a count becomes an
@@ -28,6 +29,7 @@ class PlatformHealthCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final PlatformWebhookHealth? webhooks = health.webhooks;
     final Color border = health.needsAttention
         ? Theme.of(context).colorScheme.error.withValues(alpha: .35)
         : Theme.of(context).hintColor.withValues(alpha: .2);
@@ -80,6 +82,10 @@ class PlatformHealthCard extends StatelessWidget {
             lateMeaning: means['integrations.carriers.late_capabilities'],
             lastSuccessAt: health.carriers.lastSuccessAt,
           ),
+          if (webhooks != null) ...[
+            const Divider(height: Dimensions.paddingSizeLarge),
+            _webhooks(context, webhooks),
+          ],
           const Divider(height: Dimensions.paddingSizeLarge),
           Text(
             getTranslated('platform_admin_books', context)!,
@@ -197,6 +203,44 @@ class PlatformHealthCard extends StatelessWidget {
                 : '${getTranslated('platform_admin_last_success', context)!}: ${PlatformAdminTexts.moment(lastSuccessAt)}',
             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
           ),
+        ),
+      ],
+    );
+  }
+
+  /// The events by who sent them, under the total the alert is raised on.
+  Widget _webhooks(BuildContext context, PlatformWebhookHealth webhooks) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          getTranslated('webhooks', context)!,
+          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+        ),
+        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        _figure(
+          context,
+          label: getTranslated('platform_admin_failed_webhook_events', context)!,
+          value: webhooks.failedEvents,
+          meaning: means['integrations.webhooks.failed_events'],
+        ),
+        _figure(
+          context,
+          label: getTranslated('platform_admin_failed_carrier_events', context)!,
+          value: webhooks.failedCarrierEvents,
+          meaning: means['integrations.webhooks.failed_carrier_events'],
+        ),
+        _figure(
+          context,
+          label: getTranslated('platform_admin_failed_payment_events', context)!,
+          value: webhooks.failedPaymentEvents,
+          meaning: means['integrations.webhooks.failed_payment_events'],
+        ),
+        _figure(
+          context,
+          label: getTranslated('platform_admin_failed_shop_deliveries', context)!,
+          value: webhooks.failedShopDeliveries,
+          meaning: means['integrations.webhooks.failed_shop_deliveries'],
         ),
       ],
     );

@@ -26,12 +26,14 @@ class SellerCenterService implements SellerCenterServiceInterface {
     required String documentType,
     String? documentNumber,
     String? expiresAt,
+    String? market,
     XFile? documentFile,
   }) {
     return sellerCenterRepoInterface.submitVerificationDocument(
       documentType: documentType,
       documentNumber: documentNumber,
       expiresAt: expiresAt,
+      market: market,
       documentFile: documentFile,
     );
   }
@@ -42,9 +44,9 @@ class SellerCenterService implements SellerCenterServiceInterface {
   }
 
   @override
-  Future requestPayout({required double amount, String? method, String? payoutCurrency}) {
+  Future requestPayout({required double amount, String? method, String? payoutCurrency, String? account}) {
     return sellerCenterRepoInterface.requestPayout(
-      amount: amount, method: method, payoutCurrency: payoutCurrency,
+      amount: amount, method: method, payoutCurrency: payoutCurrency, account: account,
     );
   }
 

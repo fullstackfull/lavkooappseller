@@ -3,7 +3,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 
 /// Whether a market's machinery is working: the payment attempts that never came
-/// back, and the integrations that have stopped syncing (L-09).
+/// back, the integrations that have stopped syncing and the webhook events that
+/// came to nothing (L-09).
 ///
 /// Counts and timestamps, and nothing else. The server sends no amount, no
 /// customer, no gateway reference and no credential, so there is nothing here to
@@ -152,6 +153,35 @@ class PlatformBooksHealth {
   bool get hasTrouble => postingsNeedingAPerson > 0 || overduePostings > 0;
 }
 
+/// The webhook events of a market that came to nothing: what a carrier or a
+/// payment gateway told the platform, and what the platform told a shop.
+///
+/// Its own group and not a figure of the channels or of the carriers. Those say
+/// when a sync last succeeded, and an event that arrived and could not be used
+/// moves neither. The total is the server's, beside the three it is made of.
+class PlatformWebhookHealth {
+  final int failedEvents;
+  final int failedCarrierEvents;
+  final int failedPaymentEvents;
+  final int failedShopDeliveries;
+
+  const PlatformWebhookHealth({
+    this.failedEvents = 0,
+    this.failedCarrierEvents = 0,
+    this.failedPaymentEvents = 0,
+    this.failedShopDeliveries = 0,
+  });
+
+  factory PlatformWebhookHealth.fromJson(Map<String, dynamic> json) => PlatformWebhookHealth(
+        failedEvents: PlatformJson.count(json['failed_events']),
+        failedCarrierEvents: PlatformJson.count(json['failed_carrier_events']),
+        failedPaymentEvents: PlatformJson.count(json['failed_payment_events']),
+        failedShopDeliveries: PlatformJson.count(json['failed_shop_deliveries']),
+      );
+
+  bool get hasTrouble => failedEvents > 0;
+}
+
 /// One market's health, or the rows whose market the platform does not record.
 class PlatformMarketHealth {
   /// Null for the unattributed row.
@@ -163,6 +193,10 @@ class PlatformMarketHealth {
   final PlatformBooksHealth books;
   final PlatformIssueHealth issues;
 
+  /// Null from a server that counts no webhook events: it said nothing of them,
+  /// which is not that none failed.
+  final PlatformWebhookHealth? webhooks;
+
   /// Why these rows are apart, which the server sends only for the unattributed row.
   final String? reason;
 
@@ -172,6 +206,7 @@ class PlatformMarketHealth {
     required this.carriers,
     this.books = const PlatformBooksHealth(),
     this.issues = const PlatformIssueHealth(),
+    this.webhooks,
     this.market,
     this.legalEntity,
     this.reason,
@@ -185,8 +220,12 @@ class PlatformMarketHealth {
         carriers: PlatformCarrierHealth.fromJson(PlatformJson.map(PlatformJson.map(json['integrations'])['carriers'])),
         books: PlatformBooksHealth.fromJson(PlatformJson.map(PlatformJson.map(json['integrations'])['books'])),
         issues: PlatformIssueHealth.fromJson(PlatformJson.map(json['issues'])),
+        webhooks: _webhooksOf(PlatformJson.map(json['integrations'])['webhooks']),
         reason: PlatformJson.string(json['reason']),
       );
+
+  static PlatformWebhookHealth? _webhooksOf(Object? value) =>
+      value is Map ? PlatformWebhookHealth.fromJson(PlatformJson.map(value)) : null;
 
   bool get isUnattributed => market == null;
 
@@ -195,7 +234,12 @@ class PlatformMarketHealth {
   /// Every group is asked, the issues included: a market whose shops are out of
   /// policy and whose payments are fine was drawn as though nothing were on it.
   bool get needsAttention =>
-      payments.hasTrouble || channels.hasTrouble || carriers.hasTrouble || books.hasTrouble || issues.hasTrouble;
+      payments.hasTrouble ||
+      channels.hasTrouble ||
+      carriers.hasTrouble ||
+      books.hasTrouble ||
+      issues.hasTrouble ||
+      (webhooks?.hasTrouble ?? false);
 }
 
 /// The whole answer of `GET /health`.

@@ -26,28 +26,27 @@ class VariationController extends ChangeNotifier {
   List<AttributeModel>? _attributeList = [];
   List<AttributeModel>? get attributeList => _attributeList;
 
-
-
   List<int> _selectedColor = [];
-  List<int> get selectedColor =>_selectedColor;
+  List<int> get selectedColor => _selectedColor;
 
-  List<VariantTypeModel> _variantTypeList =[];
+  List<VariantTypeModel> _variantTypeList = [];
   List<VariantTypeModel> get variantTypeList => _variantTypeList;
 
   int _totalVariationQuantity = 0;
-  int get totalVariationQuantity  => _totalVariationQuantity;
+  int get totalVariationQuantity => _totalVariationQuantity;
 
-  final TextEditingController _totalQuantityController = TextEditingController(text: '1');
+  final TextEditingController _totalQuantityController =
+      TextEditingController(text: '1');
   TextEditingController get totalQuantityController => _totalQuantityController;
 
-  List<String?> _colorCodeList =[];
+  List<String?> _colorCodeList = [];
   List<String?> get colorCodeList => _colorCodeList;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-
-  Future<void> getAttributeList(BuildContext context, Product? product, String language) async {
+  Future<void> getAttributeList(
+      BuildContext context, Product? product, String language) async {
     _attributeList = null;
     _totalVariationQuantity = 0;
     _selectedColor = [];
@@ -55,19 +54,22 @@ class VariationController extends ChangeNotifier {
 
     _isLoading = true;
 
-    Provider.of<AddProductImageController>(Get.context!, listen: false).removeProductImage();
-    Provider.of<AddProductController>(context,listen: false).resetDiscountTypeIndex();
+    Provider.of<AddProductImageController>(Get.context!, listen: false)
+        .removeProductImage();
+    Provider.of<AddProductController>(context, listen: false)
+        .resetDiscountTypeIndex();
 
-    ApiResponse response = await addProductServiceInterface.getAttributeList(language);
+    ApiResponse response =
+        await addProductServiceInterface.getAttributeList(language);
 
     if (response.response != null || response.response!.statusCode != 200) {
-
-
       _attributeList = _initializeAttributeList();
 
-      Provider.of<AddProductImageController>(Get.context!, listen: false).emptyWithColorImage();
+      Provider.of<AddProductImageController>(Get.context!, listen: false)
+          .emptyWithColorImage();
 
-      List<Map<String, dynamic>> attributes = response.response!.data.cast<Map<String, dynamic>>();
+      List<Map<String, dynamic>> attributes =
+          response.response!.data.cast<Map<String, dynamic>>();
 
       attributes.sort((a, b) {
         return b['name'].toString().compareTo(a['name'].toString());
@@ -81,19 +83,25 @@ class VariationController extends ChangeNotifier {
       int addColor = 0;
       _colorCodeList = [];
 
-      if (product != null && _attributeList != null && _attributeList!.isNotEmpty) {
-        if(addColor==0) {
+      if (product != null &&
+          _attributeList != null &&
+          _attributeList!.isNotEmpty) {
+        if (addColor == 0) {
           addColor++;
-          if ( product.colors != null && product.colors!.isNotEmpty) {
+          if (product.colors != null && product.colors!.isNotEmpty) {
             Future.delayed(Duration.zero, () async {
-              Provider.of<VariationController>(Get.context!, listen: false).setAttribute();
-              Provider.of<VariationController>(Get.context!, listen: false).attributeList![0].variants = [];
+              Provider.of<VariationController>(Get.context!, listen: false)
+                  .setAttribute();
+              Provider.of<VariationController>(Get.context!, listen: false)
+                  .attributeList![0]
+                  .variants = [];
             });
           }
           for (int index = 0; index < product.colors!.length; index++) {
             colors.add(index);
             Future.delayed(Duration.zero, () async {
-              addVariant(Get.context!, 0, product.colors![index].name, product, false);
+              addVariant(
+                  Get.context!, 0, product.colors![index].name, product, false);
               addColorCode(product.colors![index].code, index: index);
             });
           }
@@ -101,7 +109,6 @@ class VariationController extends ChangeNotifier {
       }
 
       _isLoading = false;
-
     } else {
       ApiChecker.checkApi(response);
     }
@@ -124,7 +131,9 @@ class VariationController extends ChangeNotifier {
     bool active = product?.attributes?.contains(attr.id) ?? false;
 
     List<String> options = [];
-    if (active && product?.choiceOptions != null && product!.choiceOptions!.isNotEmpty) {
+    if (active &&
+        product?.choiceOptions != null &&
+        product!.choiceOptions!.isNotEmpty) {
       int index = product.attributes!.indexOf(attr.id);
       options = product.choiceOptions![index].options ?? [];
     }
@@ -141,14 +150,12 @@ class VariationController extends ChangeNotifier {
     }
   }
 
-
-
-
   void calculateVariationQuantity() {
-    if(_variantTypeList.isNotEmpty) {
+    if (_variantTypeList.isNotEmpty) {
       _totalVariationQuantity = 0;
-      for(int i=0; i<_variantTypeList.length; i++) {
-        _totalVariationQuantity = _totalVariationQuantity + int.parse(_variantTypeList[i].qtyController.text);
+      for (int i = 0; i < _variantTypeList.length; i++) {
+        _totalVariationQuantity = _totalVariationQuantity +
+            int.parse(_variantTypeList[i].qtyController.text);
       }
     }
     _totalQuantityController.text = _totalVariationQuantity.toString();
@@ -159,34 +166,42 @@ class VariationController extends ChangeNotifier {
     _attributeList![0].active = true;
   }
 
-  void setCurrentStock(String stock){
+  void setCurrentStock(String stock) {
     _totalQuantityController.text = stock;
   }
 
-  void toggleAttribute(BuildContext context,int index, Product? product) {
+  void toggleAttribute(BuildContext context, int index, Product? product) {
     _attributeList![index].active = !_attributeList![index].active;
-    generateVariantTypes(context,product);
+    generateVariantTypes(context, product);
     notifyListeners();
   }
 
-  void addVariant(BuildContext context, int index, String? variant, Product? product, bool notify, {List<GenereateVariation>? genereateVariation}) {
+  void addVariant(BuildContext context, int index, String? variant,
+      Product? product, bool notify,
+      {List<GenereateVariation>? genereateVariation}) {
     _attributeList![index].variants.add(variant);
-    generateVariantTypes(context,product, genereateVariation: genereateVariation);
-    if(notify) {
+    generateVariantTypes(context, product,
+        genereateVariation: genereateVariation);
+    if (notify) {
       notifyListeners();
     }
   }
 
-  void removeVariant(BuildContext context,int mainIndex, int index, Product? product) {
+  void removeVariant(
+      BuildContext context, int mainIndex, int index, Product? product) {
     _attributeList![mainIndex].variants.removeAt(index);
-    generateVariantTypes(context, product, genereateVariation:  Provider.of<AiController>(context, listen: false).aiVariationModel?.data?.genereateVariation);
+    generateVariantTypes(context, product,
+        genereateVariation: Provider.of<AiController>(context, listen: false)
+            .aiVariationModel
+            ?.data
+            ?.genereateVariation);
     notifyListeners();
   }
 
   bool hasAttribute() {
     bool hasData = false;
-    for(AttributeModel attribute in _attributeList!) {
-      if(attribute.active) {
+    for (AttributeModel attribute in _attributeList!) {
+      if (attribute.active) {
         hasData = true;
         break;
       }
@@ -194,10 +209,8 @@ class VariationController extends ChangeNotifier {
     return hasData;
   }
 
-
-
-
-  void generateVariantTypes(BuildContext context, Product? product, {List<GenereateVariation>? genereateVariation}) {
+  void generateVariantTypes(BuildContext context, Product? product,
+      {List<GenereateVariation>? genereateVariation}) {
     List<List<String?>> mainList = [];
     int length = 1;
     bool hasData = false;
@@ -205,7 +218,7 @@ class VariationController extends ChangeNotifier {
     _variantTypeList = [];
 
     for (var attribute in _attributeList!) {
-      if(attribute.active) {
+      if (attribute.active) {
         hasData = true;
         mainList.add(attribute.variants);
         length = length * attribute.variants.length;
@@ -213,50 +226,73 @@ class VariationController extends ChangeNotifier {
       }
     }
 
-
-    if(!hasData) {
+    if (!hasData) {
       length = 0;
     }
-    for(int i=0; i<length; i++) {
+    for (int i = 0; i < length; i++) {
       String value = '';
-      for(int j=0; j<mainList.length; j++) {
-        value = value + (value.isEmpty ? '' : '-') + mainList[j][indexList[j]]!.trim();
+      for (int j = 0; j < mainList.length; j++) {
+        value = value +
+            (value.isEmpty ? '' : '-') +
+            mainList[j][indexList[j]]!.trim();
       }
-      if(product != null && genereateVariation == null) {
+      if (product != null && genereateVariation == null) {
         double? price = 0;
         int? quantity = 0;
-        for(Variation variation in product.variation!) {
-          if(variation.type == value) {
+        for (Variation variation in product.variation!) {
+          if (variation.type == value) {
             price = variation.price;
             quantity = variation.qty;
             break;
           }
         }
         _variantTypeList.add(VariantTypeModel(
-          variantType: value, controller: TextEditingController(text: price! > 0 ? PriceConverter.convertPriceWithoutSymbol(context,price) : ''), node: FocusNode(),
-          qtyController: TextEditingController(text: quantity.toString()), qtyNode: FocusNode(),
+          variantType: value,
+          controller: TextEditingController(
+              text: price! > 0
+                  ? PriceConverter.convertPriceWithoutSymbol(context, price,
+                      money: product.money)
+                  : ''),
+          node: FocusNode(),
+          qtyController: TextEditingController(text: quantity.toString()),
+          qtyNode: FocusNode(),
         ));
       } else {
         if (genereateVariation != null) {
-          for(GenereateVariation gVariation in genereateVariation) {
-            if(value == gVariation.option) {
-              _variantTypeList.add(VariantTypeModel(variantType: value, controller: TextEditingController(text: gVariation.price.toString()), node: FocusNode(),qtyController: TextEditingController(text: gVariation.stock.toString()),qtyNode: FocusNode()));
+          for (GenereateVariation gVariation in genereateVariation) {
+            if (value == gVariation.option) {
+              _variantTypeList.add(VariantTypeModel(
+                  variantType: value,
+                  controller:
+                      TextEditingController(text: gVariation.price.toString()),
+                  node: FocusNode(),
+                  qtyController:
+                      TextEditingController(text: gVariation.stock.toString()),
+                  qtyNode: FocusNode()));
             }
           }
         } else {
-          _variantTypeList.add(VariantTypeModel(variantType: value,
-            controller: TextEditingController(text: Provider.of<AddProductController>(context,listen: false).unitPriceController.text), node: FocusNode(),
-            qtyController: TextEditingController(text: '1'),qtyNode: FocusNode())
-          );
+          _variantTypeList.add(VariantTypeModel(
+              variantType: value,
+              controller: TextEditingController(
+                  text:
+                      Provider.of<AddProductController>(context, listen: false)
+                          .unitPriceController
+                          .text),
+              node: FocusNode(),
+              qtyController: TextEditingController(text: '1'),
+              qtyNode: FocusNode()));
         }
       }
 
-      for(int j=0; j<mainList.length; j++) {
-        if(indexList[indexList.length-(1+j)] < mainList[mainList.length-(1+j)].length-1) {
-          indexList[indexList.length-(1+j)] = indexList[indexList.length-(1+j)] + 1;
+      for (int j = 0; j < mainList.length; j++) {
+        if (indexList[indexList.length - (1 + j)] <
+            mainList[mainList.length - (1 + j)].length - 1) {
+          indexList[indexList.length - (1 + j)] =
+              indexList[indexList.length - (1 + j)] + 1;
           break;
-        }else {
-          indexList[indexList.length-(1+j)] = 0;
+        } else {
+          indexList[indexList.length - (1 + j)] = 0;
         }
       }
     }
@@ -270,31 +306,32 @@ class VariationController extends ChangeNotifier {
     // debugPrint("====TotalVariationCount=====>${_variationTotalQuantity}");
   }
 
-
-  void addColorCode(String? colorCode, {int? index}){
-    if(index == 0){
+  void addColorCode(String? colorCode, {int? index}) {
+    if (index == 0) {
       _colorCodeList = [];
-      Provider.of<AddProductImageController>(Get.context!, listen: false).emptyWithColorImage();
+      Provider.of<AddProductImageController>(Get.context!, listen: false)
+          .emptyWithColorImage();
     }
     _colorCodeList.add(colorCode);
-    Provider.of<AddProductImageController>(Get.context!, listen: false).addWithColorImage(colorCode, isUpdate: true);
+    Provider.of<AddProductImageController>(Get.context!, listen: false)
+        .addWithColorImage(colorCode, isUpdate: true);
     notifyListeners();
   }
 
-  void removeColorCode(int index){
+  void removeColorCode(int index) {
     _colorCodeList.removeAt(index);
-    Provider.of<AddProductImageController>(Get.context!, listen: false).removeWithColorImage(index);
+    Provider.of<AddProductImageController>(Get.context!, listen: false)
+        .removeWithColorImage(index);
     notifyListeners();
   }
 
-  void initColorCode(){
+  void initColorCode() {
     _colorCodeList = [];
-    Provider.of<AddProductImageController>(Get.context!,listen: false).emptyWithColorImage();
+    Provider.of<AddProductImageController>(Get.context!, listen: false)
+        .emptyWithColorImage();
   }
 
-
-
-  Map<String, dynamic> processVariantData (BuildContext context) {
+  Map<String, dynamic> processVariantData(BuildContext context) {
     Map<String, dynamic> fields = {};
     int totalQuantity = 0;
 
@@ -333,17 +370,18 @@ class VariationController extends ChangeNotifier {
       // Process variant type list
       for (int index = 0; index < _variantTypeList.length; index++) {
         fields.addAll(<String, dynamic>{
-          'price_${_variantTypeList[index].variantType}': PriceConverter
-              .systemCurrencyToDefaultCurrency(
-              double.parse(_variantTypeList[index].controller.text), context),
+          'price_${_variantTypeList[index].variantType}':
+              PriceConverter.systemCurrencyToDefaultCurrency(
+                  double.parse(_variantTypeList[index].controller.text),
+                  context),
         });
         fields.addAll(<String, dynamic>{
           'qty_${_variantTypeList[index].variantType}':
-          int.parse(_variantTypeList[index].qtyController.text),
+              int.parse(_variantTypeList[index].qtyController.text),
         });
         fields.addAll(<String, dynamic>{
           'sku_${_variantTypeList[index].variantType}':
-          "sku_${_variantTypeList[index].variantType}",
+              "sku_${_variantTypeList[index].variantType}",
         });
 
         // Update total quantity
@@ -359,50 +397,47 @@ class VariationController extends ChangeNotifier {
     return fields;
   }
 
-void onClearColorVariations(AddProductModel addProduct) {
-
-  if(_attributeList?.isNotEmpty ?? false) {
-    if(!(_attributeList?.first.active ?? false)) {
-      addProduct.colorCodeList = [];
+  void onClearColorVariations(AddProductModel addProduct) {
+    if (_attributeList?.isNotEmpty ?? false) {
+      if (!(_attributeList?.first.active ?? false)) {
+        addProduct.colorCodeList = [];
+      }
     }
   }
-}
 
-
-
-  void addAiAttribute(List<ChoiceAttributes>? choiceAttribute, Product? product, List<GenereateVariation>? genereateVariation) {
-    for(ChoiceAttributes attribute in choiceAttribute ?? []) {
-      for(int i = 0; i< _attributeList!.length; i++) {
-        if(attribute.id == _attributeList?[i].attribute.id) {
-          if(!_attributeList![i].active) {
+  void addAiAttribute(List<ChoiceAttributes>? choiceAttribute, Product? product,
+      List<GenereateVariation>? genereateVariation) {
+    for (ChoiceAttributes attribute in choiceAttribute ?? []) {
+      for (int i = 0; i < _attributeList!.length; i++) {
+        if (attribute.id == _attributeList?[i].attribute.id) {
+          if (!_attributeList![i].active) {
             _attributeList![i].active = true;
           }
 
-          if(product != null) {
+          if (product != null) {
             generateVariantTypes(Get.context!, product);
           }
 
-          for(String option in attribute.values ?? []) {
-            if(!checkExistVariant(_attributeList![i].variants,  option)) {
-              addVariant(Get.context!, i, option, product, true, genereateVariation: genereateVariation);
+          for (String option in attribute.values ?? []) {
+            if (!checkExistVariant(_attributeList![i].variants, option)) {
+              addVariant(Get.context!, i, option, product, true,
+                  genereateVariation: genereateVariation);
             }
           }
-
-
         }
       }
     }
     notifyListeners();
   }
 
-
-  void addAiColorVariation(int? isColorActive, List<AiColors> aiColors, Product? product) {
-    if((isColorActive == 0 ? false : true) != _attributeList![0].active) {
+  void addAiColorVariation(
+      int? isColorActive, List<AiColors> aiColors, Product? product) {
+    if ((isColorActive == 0 ? false : true) != _attributeList![0].active) {
       toggleAttribute(Get.context!, 0, product);
     }
 
-    for(AiColors aiColor in aiColors) {
-      if(!checkExistVariant(_attributeList![0].variants, aiColor.name!)) {
+    for (AiColors aiColor in aiColors) {
+      if (!checkExistVariant(_attributeList![0].variants, aiColor.name!)) {
         addVariant(Get.context!, 0, aiColor.name, product, true);
         addColorCode(aiColor.code);
       }
@@ -411,12 +446,11 @@ void onClearColorVariations(AddProductModel addProduct) {
   }
 
   bool checkExistVariant(List<String?> variants, String value) {
-    for(int index = 0; index< (variants.length); index++) {
-      if(variants[index] == value) {
+    for (int index = 0; index < (variants.length); index++) {
+      if (variants[index] == value) {
         return true;
       }
     }
     return false;
   }
-
 }

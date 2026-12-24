@@ -1,0 +1,9 @@
+# LAVKOO platform export
+# operator: 4 Admin 0GFmZ
+# market: SA
+# window: 2026-10-19 to 2026-11-17
+# taken_at: 2026-11-17T09:00:00Z
+order_id,placed_on,status,market,legal_entity_id,currency,amount
+100245,2026-11-16 18:42:00,delivered,SA,3,SAR,412.50
+100246,2026-11-16 19:03:00,pending,SA,3,SAR,89.00
+100247,2026-11-17 07:11:00,canceled,SA,,SAR,1250.00

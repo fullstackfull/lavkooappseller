@@ -48,7 +48,8 @@ class LoginScreenState extends State<LoginScreen> {
       // The password now lives in the Keystore/Keychain, which is async-only,
       // so prefill it once the secure store has been read.
       authController.primeCredentialCache().then((_) {
-        if (mounted) {
+        // On a slow phone the store answers after the seller has begun to type: what they typed stays.
+        if (mounted && _passwordController!.text.isEmpty) {
           setState(() => _passwordController!.text = authController.getUserPassword());
         }
       });

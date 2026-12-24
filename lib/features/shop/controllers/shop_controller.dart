@@ -383,10 +383,12 @@ class ShopController extends ChangeNotifier {
   }
 
 
-  void setSelectedPaymentMethod (String method) {
+  void setSelectedPaymentMethod (String method, {bool isUpdate = true}) {
     _selectedPaymentMethod = method;
     setMethodFields(method);
-    notifyListeners();
+    if(isUpdate) {
+      notifyListeners();
+    }
   }
 
 

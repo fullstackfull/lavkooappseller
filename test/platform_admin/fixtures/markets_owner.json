@@ -10,7 +10,9 @@
         "active": true,
         "storefront_enabled": true,
         "legal_ready": true,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Arabia Trading Co.",
+        "legal_entity_id": 1,
+        "legal_entity_trade_name": "Lavkoo"
       },
       {
         "code": "AE",
@@ -19,7 +21,9 @@
         "active": true,
         "storefront_enabled": true,
         "legal_ready": true,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Emirates FZ-LLC",
+        "legal_entity_id": 2,
+        "legal_entity_trade_name": "Lavkoo"
       },
       {
         "code": "KW",
@@ -28,7 +32,9 @@
         "active": true,
         "storefront_enabled": true,
         "legal_ready": false,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Kuwait W.L.L.",
+        "legal_entity_id": 3,
+        "legal_entity_trade_name": null
       },
       {
         "code": "QA",
@@ -37,7 +43,9 @@
         "active": false,
         "storefront_enabled": true,
         "legal_ready": false,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Qatar W.L.L.",
+        "legal_entity_id": 4,
+        "legal_entity_trade_name": "Lavkoo Qatar"
       },
       {
         "code": "BH",
@@ -46,7 +54,9 @@
         "active": false,
         "storefront_enabled": true,
         "legal_ready": false,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Bahrain W.L.L.",
+        "legal_entity_id": 5,
+        "legal_entity_trade_name": "Lavkoo"
       },
       {
         "code": "OM",
@@ -55,7 +65,9 @@
         "active": false,
         "storefront_enabled": true,
         "legal_ready": false,
-        "legal_entity": "Lavkoo Trading Co."
+        "legal_entity": "Lavkoo Oman L.L.C.",
+        "legal_entity_id": 6,
+        "legal_entity_trade_name": "Lavkoo"
       }
     ]
   }

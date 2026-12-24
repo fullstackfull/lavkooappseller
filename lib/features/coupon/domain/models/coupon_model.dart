@@ -4,7 +4,10 @@ class CouponModel {
   String? offset;
   List<Coupons>? coupons;
 
-  CouponModel({this.totalSize, this.limit, this.offset, this.coupons});
+  /// The platform's coupons that apply to the shop, which it reads and does not change. Null from a server that answers one list.
+  List<Coupons>? platformCoupons;
+
+  CouponModel({this.totalSize, this.limit, this.offset, this.coupons, this.platformCoupons});
 
   CouponModel.fromJson(Map<String, dynamic> json) {
     totalSize = json['total_size'];
@@ -16,6 +19,7 @@ class CouponModel {
         coupons!.add(Coupons.fromJson(v));
       });
     }
+    platformCoupons = (json['platform_coupons'] as List?)?.map((v) => Coupons.fromJson(v)).toList();
   }
 
   Map<String, dynamic> toJson() {
@@ -25,6 +29,9 @@ class CouponModel {
     data['offset'] = offset;
     if (coupons != null) {
       data['coupons'] = coupons!.map((v) => v.toJson()).toList();
+    }
+    if (platformCoupons != null) {
+      data['platform_coupons'] = platformCoupons!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -51,6 +58,9 @@ class Coupons {
   double? limit;
   int? orderCount;
 
+  /// Whether the server lets this shop change the coupon. Null from a server that does not say.
+  bool? mayChange;
+
   Coupons(
       {this.id,
         this.addedBy,
@@ -70,7 +80,8 @@ class Coupons {
         this.createdAt,
         this.updatedAt,
         this.limit,
-        this.orderCount});
+        this.orderCount,
+        this.mayChange});
 
   Coupons.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -92,6 +103,7 @@ class Coupons {
     updatedAt = json['updated_at'];
     limit = json['limit'] != null ? double.tryParse(json['limit'].toString()) : null;
     orderCount = json['order_count'];
+    mayChange = json['may_change'];
   }
 
   Map<String, dynamic> toJson() {
@@ -117,4 +129,9 @@ class Coupons {
     data['order_count'] = orderCount;
     return data;
   }
+
+  /// The server's word where it gives one. A server that gives none is read as before: a coupon the shop made, or one the
+  /// platform made for this shop at the shop's own cost.
+  bool mayBeChangedBy(int? shopId) =>
+      mayChange ?? (addedBy == 'seller' || (addedBy == 'admin' && couponBearer == 'seller' && sellerId == shopId));
 }

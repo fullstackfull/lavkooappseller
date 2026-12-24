@@ -1,4 +1,4 @@
-
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/rider_balance_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_detail_model.dart';
 
 class DeliveryManEarningModel {
@@ -10,37 +10,43 @@ class DeliveryManEarningModel {
   DeliveryMan? deliveryMan;
   List<Earning>? orders;
 
+  /// Each currency the delivery man earned in, or none where the figures beside it are all there is.
+  List<RiderBalance> balances = <RiderBalance>[];
+
   DeliveryManEarningModel(
       {this.totalSize,
-        this.limit,
-        this.offset,
-        this.totalEarn,
-        this.withdrawableBalance,
-        this.deliveryMan,
-        this.orders});
+      this.limit,
+      this.offset,
+      this.totalEarn,
+      this.withdrawableBalance,
+      this.deliveryMan,
+      this.orders});
 
   DeliveryManEarningModel.fromJson(Map<String, dynamic> json) {
     totalSize = json['total_size'];
     limit = json['limit'];
     offset = json['offset'];
-    if(json['total_earn'] != null){
-      try{
+    if (json['total_earn'] != null) {
+      try {
         totalEarn = json['total_earn'].toDouble;
-      }catch(e){
+      } catch (e) {
         totalEarn = double.parse(json['total_earn'].toString());
       }
     }
 
-    if(json['withdrawable_balance'] != null){
-      try{
+    if (json['withdrawable_balance'] != null) {
+      try {
         withdrawableBalance = json['withdrawable_balance'].toDouble();
-      }catch(e){
-        withdrawableBalance = double.parse(json['withdrawable_balance'].toString());
+      } catch (e) {
+        withdrawableBalance =
+            double.parse(json['withdrawable_balance'].toString());
       }
     }
 
-
-    deliveryMan = json['delivery_man'] != null ? DeliveryMan.fromJson(json['delivery_man']) : null;
+    balances = RiderBalance.listOf(json);
+    deliveryMan = json['delivery_man'] != null
+        ? DeliveryMan.fromJson(json['delivery_man'])
+        : null;
     if (json['orders'] != null) {
       orders = <Earning>[];
       json['orders'].forEach((v) {
@@ -66,8 +72,6 @@ class DeliveryManEarningModel {
   }
 }
 
-
-
 class Earning {
   int? id;
   double? deliverymanCharge;
@@ -75,27 +79,34 @@ class Earning {
   int? deliveryManId;
   String? updatedAt;
 
+  /// The currency the amounts of the order are in, or null where the order does not say.
+  String? currencyCode;
+
   Earning(
       {this.id,
-        this.deliverymanCharge,
-        this.orderStatus,
-        this.deliveryManId,
-        this.updatedAt});
+      this.deliverymanCharge,
+      this.orderStatus,
+      this.deliveryManId,
+      this.updatedAt,
+      this.currencyCode});
 
   Earning.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    if(json['deliveryman_charge'] != null){
-      try{
+    if (json['deliveryman_charge'] != null) {
+      try {
         deliverymanCharge = json['deliveryman_charge'].toDouble();
-      }catch(e){
+      } catch (e) {
         deliverymanCharge = double.parse(json['deliveryman_charge'].toString());
       }
-
     }
 
     orderStatus = json['order_status'];
     deliveryManId = int.parse(json['delivery_man_id'].toString());
     updatedAt = json['updated_at'];
+    // An amount converted at a rate is not in the currency the order names.
+    currencyCode = double.tryParse('${json['currency_rate']}') == 1
+        ? json['currency_code']
+        : null;
   }
 
   Map<String, dynamic> toJson() {

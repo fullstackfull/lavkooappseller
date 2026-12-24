@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/markets_on_offer.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -21,6 +23,7 @@ class SubmitDocumentSheetWidget extends StatefulWidget {
 class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
   final TextEditingController _numberController = TextEditingController();
   String? _documentType;
+  String? _market;
 
   @override
   void initState() {
@@ -67,6 +70,8 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
         if (_documentType == null || !types.contains(_documentType)) {
           _documentType = types.first;
         }
+        final MarketsOnOffer? markets = sellerCenter.verification?.markets;
+        final String? market = _market ?? markets?.firstChoice;
 
         return Padding(
           padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
@@ -116,6 +121,13 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
                   ),
                 ),
                 const SizedBox(height: Dimensions.paddingSizeDefault),
+
+                MarketOfARowWidget(
+                  offered: markets,
+                  chosen: market,
+                  onChanged: (value) => setState(() => _market = value),
+                  help: 'this_document_counts_for_the_payouts_of_this_market',
+                ),
 
                 Text(getTranslated('document_number', context)!,
                     style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
@@ -180,9 +192,14 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
                       showCustomSnackBarWidget(getTranslated('document_type', context), context);
                       return;
                     }
+                    if (markets != null && markets.asksForOne && market == null) {
+                      showCustomSnackBarWidget(getTranslated('choose_the_market', context), context);
+                      return;
+                    }
                     final bool submitted = await sellerCenter.submitVerificationDocument(
                       documentType: _documentType!,
                       documentNumber: _numberController.text.trim(),
+                      market: market,
                     );
                     if (submitted && context.mounted) {
                       Navigator.pop(context);

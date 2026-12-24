@@ -93,7 +93,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(service.calls, <String>['overview all null', 'alerts all p1 null']);
+      expect(service.calls, <String>['overview all null', 'alerts all p1 null', 'devices']);
     });
 
     testWidgets('chooses between the two markets of the grant, without the directory of markets',
@@ -189,7 +189,7 @@ void main() {
       expect(find.byType(BottomNavigationBar), findsNothing);
       expect(inTitle('Alerts'), findsOneWidget);
       expect(signOutInTheBar(), findsOneWidget);
-      expect(service.calls, <String>['alerts all p1 null']);
+      expect(service.calls, <String>['alerts all p1 null', 'devices']);
     });
 
     testWidgets('only the sessions is the screen with its own sign-out, and none is added',

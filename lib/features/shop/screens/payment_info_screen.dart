@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/guideline_warn
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/add_payment_info_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
@@ -229,6 +230,12 @@ class PaymentInfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return  Consumer<ShopController>(
       builder: (context, shopController, child) {
+        final String? market = MarketOfARowWidget.lineOf(
+          offered: shopController.paymentInformationModel?.markets,
+          country: shopController.paymentInformationModel?.data?[index].country,
+          context: context,
+        );
+
         return Container(
           padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
           decoration: BoxDecoration(
@@ -384,6 +391,12 @@ class PaymentInfoWidget extends StatelessWidget {
                   )
                 ],
               ),
+
+              if(market != null)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(market, style: robotoRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeSmall)),
+                ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
 
               Container(

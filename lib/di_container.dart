@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
@@ -132,6 +133,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_depe
 import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/repository/cart_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
@@ -441,7 +443,7 @@ Future<void> init() async {
   // service actually asks for). The concrete-class registrations that used to
   // sit here built a second, unreachable object graph.
 
-  sl.registerLazySingleton(() => OfflineSalesController(cartServiceInterface: sl(), sharedPreferences: sl()));
+  sl.registerLazySingleton(() => OfflineSalesController(cartServiceInterface: sl(), sharedPreferences: sl(), server: SellerApiUnsentSaleServer(sl())));
 
   // Controller
   sl.registerFactory(() => AuthController(authServiceInterface: sl()));
@@ -500,5 +502,8 @@ Future<void> init() async {
   sl.registerFactory(() => AiController(aiServiceInterface: sl()));
   sl.registerFactory(() => OrderEditController(orderEditServiceInterface: sl()));
 
-  registerPlatformAdminDependencies(sl);
+  // The shell is handed the push token rather than reading it: no file of
+  // `features/platform_admin` may name the push service, so that it can never
+  // subscribe a phone to a topic of its own. The topics are the server's.
+  registerPlatformAdminDependencies(sl, readPushToken: () => FirebaseMessaging.instance.getToken());
 }

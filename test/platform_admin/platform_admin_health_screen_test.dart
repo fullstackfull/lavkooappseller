@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_health_card.dart';
 
 import 'support/fake_service.dart';
+import 'support/fixtures.dart';
 import 'support/harness.dart';
 
 /// Operational health, as the platform owner meets it (L-09).
@@ -166,6 +167,70 @@ void main() {
         findsOneWidget,
         reason: 'the reconciliation figure is a backlog, and the screen says so in the server\'s words',
       );
+    });
+
+    testWidgets('sees the webhook events that came to nothing, by who sent them, in the server\'s words',
+        (WidgetTester tester) async {
+      final Map<String, dynamic> answer = fixtureData('health_owner_all');
+      final List<Map<String, dynamic>> markets = <Map<String, dynamic>>[
+        for (final Map<String, dynamic> market in (answer['markets'] as List<dynamic>).cast<Map<String, dynamic>>())
+          <String, dynamic>{
+            ...market,
+            'integrations': <String, dynamic>{
+              ...market['integrations'] as Map<String, dynamic>,
+              'webhooks': <String, dynamic>{
+                'failed_events': market['market'] == 'SA' ? 41 : 0,
+                'failed_carrier_events': market['market'] == 'SA' ? 23 : 0,
+                'failed_payment_events': market['market'] == 'SA' ? 11 : 0,
+                'failed_shop_deliveries': market['market'] == 'SA' ? 7 : 0,
+              },
+            },
+          },
+      ];
+      service.onHealth = (String market, int? windowDays) async =>
+          PlatformAdminResult<PlatformHealthModel>.success(PlatformHealthModel.fromJson(<String, dynamic>{
+            ...answer,
+            'markets': markets,
+            'means': <String, dynamic>{
+              ...answer['means'] as Map<String, dynamic>,
+              'integrations.webhooks.failed_shop_deliveries': 'an event whose endpoint never accepted it',
+            },
+          }));
+      await pumpHealth(tester);
+
+      expect(inCard('SA', find.text('Webhooks')), findsOneWidget);
+      for (final MapEntry<String, String> line in <String, String>{
+        'Failed events': '41',
+        'From carriers': '23',
+        'From payment gateways': '11',
+        'To shops': '7',
+      }.entries) {
+        expect(inCard('SA', find.text(line.key)), findsOneWidget, reason: line.key);
+        expect(inCard('SA', find.text(line.value)), findsOneWidget, reason: line.key);
+      }
+      expect(inCard('SA', find.text('an event whose endpoint never accepted it')), findsOneWidget);
+    });
+
+    testWidgets('says nothing of webhooks for a server that counts none, which is not that none failed',
+        (WidgetTester tester) async {
+      await pumpHealth(tester);
+
+      expect(tester.widget<PlatformHealthCard>(card('SA')).health.webhooks, isNull);
+      expect(find.text('Webhooks'), findsNothing);
+      expect(find.text('Failed events'), findsNothing);
+    });
+
+    test('a market whose webhook events fail is marked as needing attention for that alone', () {
+      PlatformMarketHealth marketWith(PlatformWebhookHealth webhooks) => PlatformMarketHealth(
+            payments: const PlatformPaymentHealth(),
+            channels: const PlatformChannelHealth(),
+            carriers: const PlatformCarrierHealth(),
+            webhooks: webhooks,
+            market: 'BH',
+          );
+
+      expect(marketWith(const PlatformWebhookHealth(failedEvents: 1)).needsAttention, isTrue);
+      expect(marketWith(const PlatformWebhookHealth()).needsAttention, isFalse);
     });
 
     testWidgets('a market with nothing wrong reads zero rather than nothing at all', (WidgetTester tester) async {
