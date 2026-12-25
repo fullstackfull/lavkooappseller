@@ -49,7 +49,8 @@ import 'package:syriacosmeticsmanger/features/delivery_man/screens/add_new_deliv
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
-import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart' hide DeliveryMan;
+import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart'
+    hide DeliveryMan;
 import 'package:syriacosmeticsmanger/features/chat/screens/chat_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:flutter/rendering.dart';
@@ -95,7 +96,8 @@ import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dar
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/reports/screens/order_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart'
+    as seller_center;
 import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_add_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
@@ -184,8 +186,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'order-report': () => const OrderReportScreen(),
   'statement': () => const StatementScreen(),
   'action-center': () => const ActionCenterScreen(),
-  'withdraw': () =>
-      _sheet(const CustomEditDialogWidget(totalEarning: 8450)),
+  'withdraw': () => _sheet(const CustomEditDialogWidget(totalEarning: 8450)),
   'transactions': () => const TransactionScreen(),
   'transaction': () => _sheet(TransactionDetailsWidget(
       transactionModel: TransactionModel(
@@ -202,21 +203,33 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'shop-other': () => const ShopScreen(tabIndex: 2),
   'shop-edit': () => const ShopUpdateScreen(),
   'my-profile': () => const ProfileScreenView(),
-  'conversation': () => ChatScreen(userId: 5, name: 'نورة العتيبي', chat: Chat(userId: 5)),
-  'notice': () => _sheet(const NotificationDialog(title: 'Theme', subTitle: '2026-12-20T10:00:00Z')),
+  'conversation': () =>
+      ChatScreen(userId: 5, name: 'نورة العتيبي', chat: Chat(userId: 5)),
+  'notice': () => _sheet(const NotificationDialog(
+      title: 'Theme', subTitle: '2026-12-20T10:00:00Z')),
   'payment-add': () => const AddPaymentInfoScreen(),
   'riders': () => const DeliveryManListScreen(),
   'rider-add': () => const AddNewDeliveryManScreen(),
   'rider': () => DeliveryManDetailsScreen(deliveryMan: _rider),
-  'rider-orders': () => _RiderTab(child: DeliveryManOrderListScreen(deliveryMan: _rider)),
-  'rider-earnings': () => _RiderTab(child: DeliveryManEarningListWidget(deliveryMan: _rider)),
-  'rider-reviews': () => _RiderTab(child: DeliveryManReviewListWidget(deliveryMan: _rider)),
-  'rider-cash': () => _RiderTab(child: CollectedCashFromDeliveryManScreen(deliveryMan: _rider)),
+  'rider-orders': () =>
+      _RiderTab(child: DeliveryManOrderListScreen(deliveryMan: _rider)),
+  'rider-earnings': () =>
+      _RiderTab(child: DeliveryManEarningListWidget(deliveryMan: _rider)),
+  'rider-reviews': () =>
+      _RiderTab(child: DeliveryManReviewListWidget(deliveryMan: _rider)),
+  'rider-cash': () =>
+      _RiderTab(child: CollectedCashFromDeliveryManScreen(deliveryMan: _rider)),
   'rider-log': () => _sheet(const OrderChangeLogWidget(orderId: 1105)),
-  'rider-collect': () => _sheet(const CollectedCashFromDeliveryManDialog(deliveryManId: 1, totalCashInHand: 1250)),
+  'rider-collect': () => _sheet(const CollectedCashFromDeliveryManDialog(
+      deliveryManId: 1, totalCashInHand: 1250)),
   'rider-withdraws': () => const DeliveryManWithdrawScreen(),
   'rider-withdraw': () => WithdrawDetailsScreen(
-      withdraw: Withdraws(id: 7, amount: 80, approved: 0, createdAt: '2026-12-17T12:00:00.000000Z'), index: 0),
+      withdraw: Withdraws(
+          id: 7,
+          amount: 80,
+          approved: 0,
+          createdAt: '2026-12-17T12:00:00.000000Z'),
+      index: 0),
   'contacts': () => const EmergencyContactScreen(),
   'shipping-order': () => const OrderWiseShippingScreen(),
   'shipping-category': () => const CategoryWiseShippingScreen(),
@@ -227,17 +240,30 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'vat-report': () => const VatReportScreen(),
   'vat-filter': () => _sheet(const VatFilterBottomSheet()),
   'vat-order': () => _sheet(TaxDetailBottomSheetWidget(
-      orderModel: OrderTransactions(orderId: 1105, tax: 45, taxType: 'order_wise', createdAt: '2026-12-20T09:30:00.000000Z',
+      orderModel: OrderTransactions(
+          orderId: 1105,
+          tax: 45,
+          taxType: 'order_wise',
+          createdAt: '2026-12-20T09:30:00.000000Z',
           vatAmountFormats: VatAmountFormats(allVatGroups: <AllVatGroups>[
-            AllVatGroups(groupName: 'ضريبة الطلب', data: <TaxItem>[TaxItem(name: 'ضريبة القيمة المضافة', taxAmount: 45, taxRate: 15, totalAmount: 45)]),
+            AllVatGroups(groupName: 'ضريبة الطلب', data: <TaxItem>[
+              TaxItem(
+                  name: 'ضريبة القيمة المضافة',
+                  taxAmount: 45,
+                  taxRate: 15,
+                  totalAmount: 45)
+            ]),
           ])))),
   'scorecard': () => const ScorecardScreen(),
   'analytics': () => const AnalyticsScreen(),
-  'verification': () => const VerificationScreen(),
+  'verification': () => const seller_center.VerificationScreen(),
   'verification-send': () => _sheet(const SubmitDocumentSheetWidget()),
   'payouts': () => const PayoutsScreen(),
   'payout-ask': () => _sheet(RequestPayoutSheetWidget(
-      payouts: PayoutOverviewModel(withdrawable: 598, payoutEligible: true, payoutCurrencies: const <String>['SAR', 'USD']))),
+      payouts: PayoutOverviewModel(
+          withdrawable: 598,
+          payoutEligible: true,
+          payoutCurrencies: const <String>['SAR', 'USD']))),
   'security': () => const SecurityScreen(),
   'security-roles': () => const SecurityScreen(part: 'roles'),
   'security-keys': () => const SecurityScreen(part: 'keys'),
@@ -247,7 +273,10 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'security-key': () => _SecuritySheet(open: showKeySheet),
   'security-address': () => _SecuritySheet(open: showWebhookSheet),
   'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
-      title: 'إغلاق المتجر', subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.', onYesPressed: () {}, onNoPressed: () {})),
+      title: 'إغلاق المتجر',
+      subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.',
+      onYesPressed: () {},
+      onNoPressed: () {})),
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
 };
@@ -499,14 +528,16 @@ class _RiderTabState extends State<_RiderTab> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: widget.child));
+  Widget build(BuildContext context) =>
+      Scaffold(body: SafeArea(child: widget.child));
 }
 
 /// The page of who can act as the shop with one of its sheets over it, once what the sheet offers has come.
 class _SecuritySheet extends StatefulWidget {
   const _SecuritySheet({required this.open});
 
-  final Future<void> Function(BuildContext context, SecurityController security) open;
+  final Future<void> Function(BuildContext context, SecurityController security)
+      open;
 
   @override
   State<_SecuritySheet> createState() => _SecuritySheetState();
@@ -517,7 +548,9 @@ class _SecuritySheetState extends State<_SecuritySheet> {
   void initState() {
     super.initState();
     Timer(const Duration(seconds: 1), () {
-      if (mounted) widget.open(context, Provider.of<SecurityController>(context, listen: false));
+      if (mounted)
+        widget.open(
+            context, Provider.of<SecurityController>(context, listen: false));
     });
   }
 

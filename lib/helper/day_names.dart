@@ -51,10 +51,18 @@ abstract final class DayNames {
   static String moment(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
     if (read == null) return '';
-    final int daysAgo = DateUtils.dateOnly(DateTime.now()).difference(DateUtils.dateOnly(read)).inDays;
+    final int daysAgo = DateUtils.dateOnly(DateTime.now())
+        .difference(DateUtils.dateOnly(read))
+        .inDays;
     if (daysAgo <= 0) return hour(context, read);
     if (daysAgo == 1) return getTranslated('yesterday', context) ?? '';
-    return DateFormat(daysAgo < 7 ? 'EEEE' : daysAgo < 300 ? 'd MMMM' : 'd MMM yyyy', _language(context))
+    return DateFormat(
+            daysAgo < 7
+                ? 'EEEE'
+                : daysAgo < 300
+                    ? 'd MMMM'
+                    : 'd MMM yyyy',
+            _language(context))
         .format(read);
   }
 
