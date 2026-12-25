@@ -4,11 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/features/refund/widgets/refund_status_widget.dart';
 
 
 class ChangeLogWidget extends StatelessWidget {
@@ -17,105 +20,77 @@ class ChangeLogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('change_log', context),),
       body: Consumer<RefundController>(
         builder: (context, refundReq, _) {
-          String payment = paidBy.replaceAll('_', ' ');
+          if (refundReq.refundDetailsModel == null) return const LavkooBonesWidget(height: 110, count: 4);
 
-          return Container(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-            decoration: LavkooShape.paper(context),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-              child: Column( children: [
-                if(refundReq.refundDetailsModel != null && refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                    child: ItemWidget(
-                      lestValue: 'refund_request',
-                      rightValue: DateConverter.localDateToIsoStringDate(DateTime.parse(refundReq.refundDetailsModel!.refundRequest![0].createdAt!)),
-                    ),
-                  ),
-                ItemWidget(lestValue: 'paid_by', rightValue: payment.capitalize(), isPayment: true,),
-                const SizedBox(height: Dimensions.paddingSizeButton),
+          final request = refundReq.refundDetailsModel!.refundRequest?.firstOrNull;
+          final steps = request?.refundStatus ?? [];
 
-                refundReq.refundDetailsModel != null? (refundReq.refundDetailsModel!.refundRequest != null && refundReq.refundDetailsModel!.refundRequest!.isNotEmpty) ?
-                Expanded(
-                  child: ListView.builder(
-                      shrinkWrap: true,
-                      physics: const BouncingScrollPhysics(),
-                      itemCount: refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length,
-                      itemBuilder: (context,index) {
-                        return IntrinsicHeight(
-                          child: Row(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Expanded(flex: 1, child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
-                                  color: Theme.of(context).primaryColor,),
-                                child: Icon(Icons.info_outline,color: Theme.of(context).cardColor),
-                              ),
-                          
-                              index == refundReq.refundDetailsModel!.refundRequest![0].refundStatus!.length - 1 ?
-                              const SizedBox() : Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
-                          
-                            ])),
-                          
-                          
-                            Expanded(flex:6,
-                              child: Container(
-                                margin: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeExtraSmall, end: Dimensions.paddingSizeExtraSmall),
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          
-                                  ItemWidget(lestValue: 'status',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].status!.capitalize()),
-                          
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                                    child: ItemWidget(lestValue: 'updated_by',rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].changeBy ?? ''),
-                                  ),
-                          
-                                  ItemWidget(lestValue: 'reason', rightValue: refundReq.refundDetailsModel!.refundRequest![0].refundStatus![index].message ?? ''),
-
-                                  const SizedBox(height: Dimensions.paddingSizeSmall)
-                          
-                                ]),
-                              ),
-                            ),
-
-                          ],
-                          ),
-                        );
-                      }
-                  ),
-                ) : const NoDataScreen(): const Expanded(child: Center(child: CircularProgressIndicator())),
-              ],
-              ),
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), children: [
+            LavkooCardWidget(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Column(children: [
+                if (request?.createdAt != null)
+                  LavkooFactWidget(name: getTranslated('refund_requested_on', context)!, value: DateConverter.localDateToIsoStringDate(DateTime.parse(request!.createdAt!))),
+                LavkooFactWidget(name: getTranslated('paid_by', context)!, value: getTranslated(paidBy, context) ?? paidBy.replaceAll('_', ' ').capitalize()),
+              ]),
             ),
-          );
+            if (steps.isEmpty)
+              const Padding(padding: EdgeInsets.only(top: 40), child: NoDataScreen(title: 'refund_no_change_yet', padding: EdgeInsets.zero))
+            else
+              LavkooCardWidget(
+                child: Column(children: [
+                  for (final (int index, step) in steps.indexed)
+                    _StepWidget(status: step.status ?? '', by: step.changeBy, reason: step.message, at: step.createdAt, isLast: index == steps.length - 1),
+                ]),
+              ),
+          ]);
         }
       ),
     );
   }
 }
 
-class ItemWidget extends StatelessWidget {
-  final String? lestValue;
-  final String? rightValue;
-  final bool isPayment;
-  const ItemWidget({super.key, required this.lestValue, required this.rightValue,  this.isPayment = false});
+class _StepWidget extends StatelessWidget {
+  const _StepWidget({required this.status, required this.by, required this.reason, required this.at, required this.isLast});
+
+  final String status;
+  final String? by;
+  final String? reason;
+  final String? at;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('${getTranslated(lestValue, context)} : ',
-          style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
-              fontSize: Dimensions.fontSizeDefault)),
-      Expanded(
-        child: Text(rightValue ?? '', style: robotoBold.copyWith(color: rightValue! == 'Pending'? Theme.of(context).primaryColor : rightValue! == 'Refunded'? Theme.of(context).colorScheme.onTertiaryContainer : rightValue! == 'Rejected'? Theme.of(context).colorScheme.error : rightValue! == 'Approved'? Theme.of(context).colorScheme.onTertiaryContainer : isPayment? Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).textTheme.bodyLarge?.color,
-                fontSize: Dimensions.fontSizeDefault), maxLines: 30, overflow: TextOverflow.ellipsis),
-      )]);
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText);
+
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Column(children: [
+          Container(
+            width: 14, height: 14,
+            margin: const EdgeInsets.only(top: 5),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: RefundStatusWidget.colorOf(context, status)),
+          ),
+          if (!isLast) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 4), color: palette.border)),
+        ]),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: isLast ? 0 : 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated(status, context) ?? status, style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+              if (at != null) Text(DateConverter.isoStringToLocalDateAndTime(at!), style: quiet),
+              if (by?.isNotEmpty ?? false) Text('${getTranslated('updated_by', context)}: ${getTranslated(by, context)}', style: quiet),
+              if (reason?.isNotEmpty ?? false) Text('${getTranslated('reason', context)}: $reason', style: quiet.copyWith(color: palette.text)),
+            ]),
+          ),
+        ),
+      ]),
+    );
   }
 }

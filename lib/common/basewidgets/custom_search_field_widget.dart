@@ -13,6 +13,9 @@ class CustomSearchFieldWidget extends StatefulWidget {
   final Function? onChanged;
   final Function? filterAction;
   final bool isFilter;
+
+  /// While a search is on, the way to leave it.
+  final VoidCallback? onClear;
   const CustomSearchFieldWidget({super.key,
     required this.controller,
     required this.hint,
@@ -22,6 +25,7 @@ class CustomSearchFieldWidget extends StatefulWidget {
     this.onChanged,
     this.filterAction,
     this.isFilter = false,
+    this.onClear,
   });
 
   @override
@@ -49,6 +53,11 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
               tooltip: getTranslated('search', context),
               onPressed: () => widget.iconPressed(),
               icon: Icon(Icons.search_rounded, color: palette.primary, size: 22),
+            ),
+            suffixIcon: widget.onClear == null ? null : IconButton(
+              tooltip: getTranslated('clear', context),
+              onPressed: widget.onClear,
+              icon: Icon(Icons.close_rounded, color: palette.mutedText, size: 20),
             ),
           ),
           onSubmitted: widget.onSubmit,

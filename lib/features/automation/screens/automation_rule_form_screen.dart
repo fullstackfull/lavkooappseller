@@ -6,8 +6,12 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/features/automation/controllers/automation_controller.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
 
 /// Writing or rewriting one rule.
 ///
@@ -76,123 +80,117 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
       body: Consumer<AutomationController>(
         builder: (context, automation, _) {
           final AutomationCatalogueModel? catalogue = automation.catalogue;
-
           if (catalogue == null) {
-            return Center(
-              child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-            );
+            return const LavkooBonesWidget(height: 150, count: 4, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
           }
 
           final AutomationTriggerOption? trigger =
               _trigger == null ? null : catalogue.trigger(_trigger!);
           final AutomationActionOption? action = _action == null ? null : catalogue.action(_action!);
 
-          return ListView(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            children: [
-              _field(context, _name, 'rule_name', automation.fieldErrors['name']),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
+          return Column(children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                children: [
+                  _field(context, _name, 'rule_name', automation.fieldErrors['name']),
+                  const SizedBox(height: 14),
 
-              _dropdown(
-                context,
-                label: 'when',
-                value: _trigger,
-                options: catalogue.triggers.map((t) => t.key).toList(),
-                prefix: 'trigger_',
-                error: automation.fieldErrors['trigger'],
-                onChanged: (value) => setState(() {
-                  _trigger = value;
-                  // The action may no longer be legal for the new trigger. Kept
-                  // when it still is, so changing a threshold's trigger does not
-                  // silently discard the action the seller already chose.
-                  final AutomationTriggerOption? next = catalogue.trigger(value ?? '');
-                  if (next != null && _action != null && !next.actions.contains(_action)) {
-                    _action = null;
-                  }
-                }),
+                  LavkooGroupWidget(
+                    title: getTranslated('when', context) ?? '',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      _dropdown(
+                        context,
+                        label: 'rule_watches',
+                        value: _trigger,
+                        options: catalogue.triggers.map((t) => t.key).toList(),
+                        prefix: 'trigger_',
+                        error: automation.fieldErrors['trigger'],
+                        onChanged: (value) => setState(() {
+                          _trigger = value;
+                          // The action may no longer be legal for the new trigger. Kept
+                          // when it still is, so changing a threshold's trigger does not
+                          // silently discard the action the seller already chose.
+                          final AutomationTriggerOption? next = catalogue.trigger(value ?? '');
+                          if (next != null && _action != null && !next.actions.contains(_action)) {
+                            _action = null;
+                          }
+                        }),
+                      ),
+                      if (trigger != null) ..._settingFields(context, automation, 'trigger_settings', trigger.fields),
+                    ]),
+                  ),
+
+                  LavkooGroupWidget(
+                    title: getTranslated('then', context) ?? '',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      _dropdown(
+                        context,
+                        label: 'rule_does',
+                        value: _action,
+                        // Only the actions this trigger accepts: the server refuses the rest.
+                        options: trigger?.actions ?? const <String>[],
+                        prefix: 'action_',
+                        error: automation.fieldErrors['action'],
+                        onChanged: (value) => setState(() => _action = value),
+                      ),
+                      if (action != null) ...[
+                        _classification(context, action.classification),
+                        ..._settingFields(context, automation, 'action_settings', action.fields),
+                      ],
+                    ]),
+                  ),
+
+                  LavkooGroupWidget(
+                    title: getTranslated('limits', context) ?? '',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      _note('limits_explained'),
+                      _field(context, _cap, 'most_changes_in_one_run',
+                          automation.fieldErrors['max_actions_per_run'], numeric: true),
+                      const SizedBox(height: 14),
+                      _field(context, _cooldown, 'wait_between_runs_minutes',
+                          automation.fieldErrors['cooldown_minutes'], numeric: true),
+                    ]),
+                  ),
+
+                  LavkooGroupWidget(
+                    title: getTranslated('scope', context) ?? '',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      _note('scope_explained'),
+                      ..._settingFields(context, automation, 'scope', catalogue.scope),
+                    ]),
+                  ),
+
+                  if (widget.rule != null)
+                    TextButton.icon(
+                      style: TextButton.styleFrom(foregroundColor: LavkooPalette.of(context).error),
+                      onPressed: automation.isBusy ? null : () => _confirmDelete(context, automation),
+                      icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                      label: Text(getTranslated('delete_rule', context) ?? ''),
+                    ),
+                ],
               ),
-
-              if (trigger != null) ..._settingFields(context, automation, 'trigger_settings', trigger.fields),
-
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              _dropdown(
-                context,
-                label: 'then',
-                value: _action,
-                // Only the actions this trigger accepts. The server refuses the
-                // rest, and offering them would be an invitation to be refused.
-                options: trigger?.actions ?? const <String>[],
-                prefix: 'action_',
-                error: automation.fieldErrors['action'],
-                onChanged: (value) => setState(() => _action = value),
+            ),
+            LavkooBottomBarWidget(children: [
+              LavkooBusyButtonWidget(
+                text: getTranslated('save', context) ?? '',
+                isBusy: automation.isBusy,
+                // The server refuses an action its safety table does not allow.
+                onPressed: !(action?.classification.isSafe ?? true) ? null : () => _save(context, automation),
               ),
-
-              if (action != null) ...[
-                // The safety class is the server's answer, shown where the
-                // choice is made rather than discovered when saving is refused.
-                _classification(context, action.classification),
-                ..._settingFields(context, automation, 'action_settings', action.fields),
-              ],
-
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-              Text(getTranslated('limits', context) ?? '',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(getTranslated('limits_explained', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _field(context, _cap, 'most_changes_in_one_run',
-                  automation.fieldErrors['max_actions_per_run'], numeric: true),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _field(context, _cooldown, 'wait_between_runs_minutes',
-                  automation.fieldErrors['cooldown_minutes'], numeric: true),
-
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-              Text(getTranslated('scope', context) ?? '',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(getTranslated('scope_explained', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              ..._settingFields(context, automation, 'scope', catalogue.scope),
-
-              const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-              SizedBox(
-                height: 48,
-                child: ElevatedButton(
-                  onPressed: automation.isBusy || !(action?.classification.isSafe ?? true)
-                      ? null
-                      : () => _save(context, automation),
-                  style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).primaryColor),
-                  child: Text(getTranslated('save', context) ?? '',
-                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
-                ),
-              ),
-
-              if (widget.rule != null) ...[
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                TextButton(
-                  onPressed: automation.isBusy ? null : () => _confirmDelete(context, automation),
-                  child: Text(getTranslated('delete_rule', context) ?? '',
-                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error)),
-                ),
-              ],
-            ],
-          );
+            ]),
+          ]);
         },
       ),
     );
   }
 
-  /// One control per setting, each of the kind the server said it needs.
-  ///
-  /// Nothing here knows what a threshold or a discount is. Before the server
-  /// described its fields this method had to name `discount_type` as the one
-  /// setting that is not a number, which meant the app carried a fact about the
-  /// domain that only the server should own — and rendered a free-text box for
-  /// a value with exactly two legal answers.
+  Widget _note(String words) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Text(getTranslated(words, context) ?? '',
+        style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: LavkooPalette.of(context).mutedText)),
+  );
+
   List<Widget> _settingFields(
     BuildContext context,
     AutomationController automation,
@@ -201,7 +199,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
   ) =>
       fields
           .map((field) => Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
+                padding: const EdgeInsets.only(top: 14),
                 child: field.isChoice
                     ? _dropdown(
                         context,
@@ -249,31 +247,21 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
     return value == value.roundToDouble() ? '${value.toInt()}' : '$value';
   }
 
-  Widget _classification(BuildContext context, AutomationClassification classification) => Padding(
-        padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(
-            classification.isSafe ? Icons.check_circle_outline : Icons.block,
-            size: Dimensions.fontSizeDefault,
-            color: classification.isSafe ? LavkooPalette.of(context).success : Theme.of(context).hintColor,
-          ),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                getTranslated('automation_class_${classification.type}', context) ?? '',
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
-              ),
-              if (classification.reason != null)
-                Text(
-                  getTranslated(classification.reason!, context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                ),
-            ]),
-          ),
-        ]),
-      );
+  /// The safety class is the server's answer, shown where the choice is made
+  /// rather than discovered when saving is refused.
+  Widget _classification(BuildContext context, AutomationClassification classification) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooNoticeWidget(
+      icon: classification.isSafe ? Icons.check_circle_outline_rounded : Icons.block_rounded,
+      color: classification.isSafe ? palette.success : palette.warning,
+      margin: const EdgeInsets.only(top: 12),
+      child: Text([
+        getTranslated('automation_class_${classification.type}', context) ?? '',
+        if (classification.reason != null) getTranslated(classification.reason!, context) ?? '',
+      ].join('\n')),
+    );
+  }
 
   Widget _field(
     BuildContext context,
@@ -293,15 +281,10 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
             // because the server refuses it at the validator.
             ? [FilteringTextInputFormatter.allow(decimals ? RegExp(r'[0-9.]') : RegExp(r'[0-9]'))]
             : const <TextInputFormatter>[],
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
         decoration: InputDecoration(
           labelText: getTranslated(label, context) ?? label,
           helperText: help,
-          helperStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
-          // The server said which field was wrong, so the form points at it
-          // rather than showing a toast the seller has to map back themselves.
           errorText: error,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
         ),
       );
 
@@ -314,24 +297,19 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
     required ValueChanged<String?> onChanged,
     String? error,
   }) =>
-      DropdownButtonFormField<String>(
-        initialValue: options.contains(value) ? value : null,
-        isExpanded: true,
-        decoration: InputDecoration(
-          labelText: getTranslated(label, context) ?? label,
-          errorText: error,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        LavkooSelectWidget<String>(
+          label: getTranslated(label, context) ?? label,
+          options: {for (final String option in options) option: getTranslated('$prefix$option', context) ?? option},
+          chosen: options.contains(value) ? value : null,
+          onChosen: options.isEmpty ? null : onChanged,
         ),
-        items: options
-            .map((option) => DropdownMenuItem<String>(
-                  value: option,
-                  child: Text(getTranslated('$prefix$option', context) ?? option,
-                      overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                ))
-            .toList(),
-        onChanged: onChanged,
-      );
+        if (error != null)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16, top: 6),
+            child: Text(error, style: robotoRegular.copyWith(fontSize: 12.5, color: LavkooPalette.of(context).error)),
+          ),
+      ]);
 
   Future<void> _save(BuildContext context, AutomationController automation) async {
     final Map<String, Map<String, dynamic>> bags = <String, Map<String, dynamic>>{
@@ -391,7 +369,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(getTranslated('delete', context) ?? '',
-                style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error)),
+                style: robotoMedium.copyWith(color: LavkooPalette.of(context).error)),
           ),
         ],
       ),

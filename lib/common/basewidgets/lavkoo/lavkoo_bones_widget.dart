@@ -21,7 +21,8 @@ class LavkooBonesWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return ExcludeSemantics(
-      child: Padding(
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
         padding: padding,
         child: Shimmer.fromColors(
           enabled: !LavkooMotion.isReducedByDevice(context),

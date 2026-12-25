@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/restock/controllers/restock_contro
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
 import '../../../localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 
 class StockOutProductWidget extends StatefulWidget {
   final Product productModel;
@@ -70,9 +71,9 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
   }
 
   void _showRestockDialog(BuildContext context, RestockController productProvider) {
-    showDialog(
-      context: context,
-      builder: (BuildContext dialogContext) {
+    showLavkooSheet(
+      context,
+      (BuildContext dialogContext) {
         return LimitedStockQuantityUpdateDialogWidget(
           stockQuantityController: _stockQuantityController,
           product: widget.productModel,

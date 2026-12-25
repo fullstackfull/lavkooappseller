@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/attribute_model.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/variant_type_model.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_names_field_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
@@ -8,389 +11,152 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/add_product_sec
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-class AttributeViewWidget extends StatefulWidget {
+/// What the product differs in besides its colour, each with the variants it comes in.
+class AttributeViewWidget extends StatelessWidget {
   final Product? product;
   final bool colorOn;
   final bool onlyQuantity;
   const AttributeViewWidget({super.key, required this.product, required this.colorOn, this.onlyQuantity = false});
-  @override
-  State<AttributeViewWidget> createState() => _AttributeViewWidgetState();
-}
 
-class _AttributeViewWidgetState extends State<AttributeViewWidget> {
-  bool? colorONOFF;
-  int addVar = 0;
+  void _addVariant(BuildContext context, VariationController variations, int index) {
+    final AttributeModel attribute = variations.attributeList![index];
+    final String variant = attribute.controller.text.trim();
 
-  void _load(){
-    Provider.of<VariationController>(context,listen: false).selectedColor;
+    if (variant.isEmpty) {
+      showCustomSnackBarWidget(getTranslated('enter_a_variant_name', context), context, sanckBarType: SnackBarType.warning);
+    } else if (attribute.variants.contains(variant)) {
+      showCustomSnackBarWidget(getTranslated('variant_already_exist', context) ?? 'Variant already exists', context, sanckBarType: SnackBarType.warning);
+    } else {
+      attribute.controller.text = '';
+      variations.addVariant(context, index, variant, product, true);
+    }
   }
-
-  @override
-  void dispose() {
-    super.dispose();
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
 
   @override
   Widget build(BuildContext context) {
-    colorONOFF = widget.colorOn;
-    return Consumer<VariationController>(
-      builder: (context, variationController, child){
-        return Consumer<AddProductController>(
-          builder: (context, resProvider, child){
+    if (onlyQuantity) return const SizedBox();
 
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-              widget.onlyQuantity ? const SizedBox():
-
-              DropdownButtonHideUnderline(
-                child: PopupMenuButton<int>(
-                  offset: const Offset(0, 55),
-                  elevation: 3,
-                  constraints: BoxConstraints(
-                    minWidth: MediaQuery.of(context).size.width - (Dimensions.paddingSizeExtraLarge * 2),
-                    maxWidth: MediaQuery.of(context).size.width - (Dimensions.paddingSizeExtraLarge * 2),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                  ),
-
-                  child: Container(
-                    height: 50,
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                      border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.3)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          getTranslated('select_attribute', context) ?? '',
-                          style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeDefault,
-                            color: Theme.of(context).hintColor,
-                          ),
-                        ),
-                        Icon(Icons.arrow_drop_down, color: Theme.of(context).hintColor),
-                      ],
-                    ),
-                  ),
-
-                  onSelected: (int index) {
-                    variationController.toggleAttribute(context, index, widget.product);
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      FocusManager.instance.primaryFocus?.unfocus();
-                    });
-                  },
-
-                  itemBuilder: (context) {
-                    return variationController.attributeList!.asMap().entries.map((entry) {
-                      int index = entry.key;
-                      var attributeModel = entry.value;
-
-                      if (index == 0) {
-                        return null;
-                      }
-
-                      return PopupMenuItem<int>(
-                        value: index,
-                        child: Row(
-                          children: [
-                            Text(
-                              attributeModel.attribute.name!,
-                              style: robotoRegular.copyWith(
-                                color: attributeModel.active ? Theme.of(context).primaryColor : Theme.of(context).textTheme.bodyLarge?.color,
-                              ),
-                            ),
-                          ],
-                        ),
-                      );
-                    }).whereType<PopupMenuItem<int>>().toList(); // Filter out nulls
-                  },
-                ),
+    return Consumer2<VariationController, AddProductController>(
+      builder: (context, variations, _, __) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // The first attribute is the colour, which has a place of its own.
+        Semantics(container: true, label: getTranslated('select_attribute', context), child: Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (int index, AttributeModel attribute) in variations.attributeList!.indexed)
+            if (index != 0)
+              FilterChip(
+                label: Text(attribute.attribute.name!),
+                tooltip: '${getTranslated('attribute', context)}: ${attribute.attribute.name!}',
+                selected: attribute.active,
+                onSelected: (_) => variations.toggleAttribute(context, index, product),
               ),
-
-              if (variationController.attributeList != null && variationController.attributeList!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                child: Wrap(
-                  spacing: 0,
-                  runSpacing: Dimensions.paddingSizeSmall,
-                  children: variationController.attributeList!.asMap().entries.map((entry) {
-                    int index = entry.key;
-                    var attributeModel = entry.value;
-
-                    if ((index == 0 && widget.colorOn) || !attributeModel.active) {
-                      return const SizedBox.shrink();
-                    }
-
-                    return Container(
-                      margin: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeExtraSmall),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Dimensions.paddingSizeSmall,
-                        vertical: Dimensions.paddingSizeExtraSmall
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            attributeModel.attribute.name!,
-                            style: robotoRegular.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge!.color,
-                            ),
-                          ),
-
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                          InkWell(
-                            onTap: () {
-                              variationController.toggleAttribute(context, index, widget.product);
-                            },
-                            child: Icon(Icons.close, size: 16, color: Theme.of(context).hintColor),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
+        ])),
+        if (variations.hasAttribute()) const SizedBox(height: 4),
+        for (final (int index, AttributeModel attribute) in variations.attributeList!.indexed)
+          if (index != 0 && attribute.active)
+            Padding(
+              padding: const EdgeInsets.only(top: 18),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                ProductAddFieldWidget(
+                  label: '${getTranslated('add_an_option_of', context)}: ${attribute.attribute.name!}',
+                  controller: attribute.controller,
+                  capitalization: TextCapitalization.words,
+                  onAdd: (_) => _addVariant(context, variations, index),
                 ),
-              ),
-
-              SizedBox(height: variationController.attributeList!.where((element) => element.active).isNotEmpty ?
-              Dimensions.paddingSizeLarge : 0),
-
-              widget.onlyQuantity ? const SizedBox() :
-              variationController.attributeList!.isNotEmpty?
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: variationController.attributeList!.length,
-                itemBuilder: (context, index) {
-
-                  return (variationController.attributeList![index].active && index != 0) ?
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                    Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(
-                        '${variationController.attributeList![index].attribute.name!} ${getTranslated('attribute', context)}', maxLines: 2, textAlign: TextAlign.center,
-                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
+                const SizedBox(height: 8),
+                attribute.variants.isEmpty
+                    ? Text(getTranslated('no_variant_added_yet', context)!,
+                        style: robotoRegular.copyWith(fontSize: 13, color: LavkooPalette.of(context).error))
+                    : ProductChosenWidget(
+                        names: [for (final String? variant in attribute.variants) variant!],
+                        onRemoved: (int place) => variations.removeVariant(context, index, place, product),
                       ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Row(children: [
-                        Expanded(child: CustomTextFieldWidget(
-                          border: true,
-                          controller: variationController.attributeList![index].controller,
-                          textInputAction: TextInputAction.done,
-                          capitalization: TextCapitalization.words,
-                        )),
-                        const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                        InkWell(
-                          onTap: () {
-                            String variant = variationController.attributeList![index].controller.text.trim();
-                            if(variant.isEmpty) {
-                              showCustomSnackBarWidget(getTranslated('enter_a_variant_name', context), context, sanckBarType: SnackBarType.warning);
-                            } else if(variationController.attributeList![index].variants.contains(variant)) {
-                              showCustomSnackBarWidget(getTranslated('variant_already_exist', context) ?? 'Variant already exists', context, sanckBarType: SnackBarType.warning);
-                            } else {
-                              variationController.attributeList![index].controller.text = '';
-                              variationController.addVariant(context,index, variant, widget.product, true);
-                            }
-                          },
-                          child: Container(height: 50, width : 50,
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            ),
-                            child: const SizedBox(height: 20, width : 20, child: CustomAssetImageWidget(Images.addAttribuiteIcon)),
-                          ),
-                        ),
-
-                      ]),
-                    ]),
-
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    SizedBox(
-                      height: 30,
-                      child: variationController.attributeList![index].variants.isNotEmpty? ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-                        itemCount: variationController.attributeList![index].variants.length,
-                        itemBuilder: (context, i) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                            margin: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).hintColor.withValues(alpha:0.2),
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                            ),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.center,children: [
-                              Text(variationController.attributeList![index].variants[i]!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              InkWell(
-                                splashColor: Colors.transparent,
-                                onTap: () => variationController.removeVariant(context,index, i, widget.product),
-                                child: const Icon(Icons.close, size: 15),
-                              ),
-                            ]),
-                          );
-                        },
-                      ) : Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Text(
-                          getTranslated('no_variant_added_yet', context)!,
-                          style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error.withValues(alpha:.8)),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  ]) : const SizedBox();
-                },
-              ) : const SizedBox(),
-            ]);
-          },
-        );
-      }
+              ]),
+            ),
+      ]),
     );
   }
 }
 
-
-
-
-
-
-class AttributePricingWidget extends StatefulWidget {
+/// The price and the stock of each variant or, where only the stock is being changed, its stock alone.
+class AttributePricingWidget extends StatelessWidget {
   final Product? product;
   final bool colorOn;
   final bool onlyQuantity;
   const AttributePricingWidget({super.key, this.product, required this.colorOn, this.onlyQuantity = false});
 
   @override
-  State<AttributePricingWidget> createState() => _AttributePricingWidgetState();
-}
-
-class _AttributePricingWidgetState extends State<AttributePricingWidget> {
-  @override
   Widget build(BuildContext context) {
-    return  Builder(
-      builder: (context) {
-        return Consumer<VariationController>(
-            builder: (context, variationController, child){
-            return Consumer<AddProductController>(
-              builder: (context, resProvider, child){
-                return AddProductSectionWidget(
-                  title: getTranslated('variation_wise_price', context)!,
-                  childrens: [
-                    variationController.variantTypeList.isNotEmpty ?
-                    ListView.builder(
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: variationController.variantTypeList.length,
-                      itemBuilder: (context, index) {
-                        return Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                          decoration: BoxDecoration(
-                            color: index.isEven ? Theme.of(context).cardColor
-                              : Theme.of(context).primaryColor.withValues(alpha: 0.03),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
+    return Consumer2<VariationController, AddProductController>(
+      builder: (context, variations, _, __) {
+        final List<Widget> rows = [
+          for (int index = 0; index < variations.variantTypeList.length; index++) ...[
+            if (index > 0) const Divider(height: 28),
+            onlyQuantity ? _quantityAlone(context, variations, index) : _priceAndQuantity(context, variations, index),
+          ],
+        ];
 
-                              Text(
-                                variationController.variantTypeList[index].variantType,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeDefault,
-                                  color: Theme.of(context).textTheme.bodyLarge!.color,
-                                ),
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
+        return onlyQuantity
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: rows)
+            : AddProductSectionWidget(title: getTranslated('variation_wise_price', context)!, childrens: rows);
+      },
+    );
+  }
 
-                              Row(
-                                children: [
-                                  if (!widget.onlyQuantity)
-                                    Expanded(
-                                      child: CustomTextFieldWidget(
-                                        variant: true,
-                                        border: true,
-                                        hintText: getTranslated('price', context),
-                                        controller: variationController.variantTypeList[index].controller,
-                                        focusNode: variationController.variantTypeList[index].node,
-                                        nextNode: index != variationController.variantTypeList.length - 1
-                                          ? variationController.variantTypeList[index + 1].node
-                                          : null,
-                                        textInputAction: TextInputAction.next,
-                                        isAmount: true,
-                                        textInputType: TextInputType.number,
-                                        amountIcon: true,
-                                      ),
-                                    ),
+  Widget _nameOf(BuildContext context, VariationController variations, int index) => Text(
+        variations.variantTypeList[index].variantType,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: robotoMedium.copyWith(fontSize: 14.5, color: LavkooPalette.of(context).text),
+      );
 
-                                  if (!widget.onlyQuantity)
-                                    const SizedBox(width: Dimensions.paddingSizeSmall),
+  Widget _quantityAlone(BuildContext context, VariationController variations, int index) => Row(children: [
+        Expanded(flex: 3, child: _nameOf(context, variations, index)),
+        const SizedBox(width: 12),
+        Expanded(flex: 2, child: _quantity(context, variations, index)),
+      ]);
 
+  Widget _priceAndQuantity(BuildContext context, VariationController variations, int index) {
+    final VariantTypeModel variant = variations.variantTypeList[index];
 
-                                  Expanded(
-                                    child: CustomTextFieldWidget(
-                                      variant: true,
-                                      border: true,
-                                      hintText: getTranslated('quantity', context),
-                                      controller: variationController.variantTypeList[index].qtyController,
-                                      focusNode: variationController.variantTypeList[index].qtyNode,
-                                      nextNode: null,
-                                      textInputAction: index != variationController.variantTypeList.length - 1
-                                          ? TextInputAction.next
-                                          : TextInputAction.done,
-                                      isAmount: true,
-                                      amountIcon: false,
-                                      textInputType: TextInputType.number,
-                                      onChanged: (String cng) {
-                                        variationController.calculateVariationQuantity();
-                                      },
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        );
-                      },
-                    ) : const SizedBox(),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _nameOf(context, variations, index),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(
+          child: CustomTextFieldWidget(
+            border: true,
+            formProduct: true,
+            hintText: getTranslated('price', context),
+            controller: variant.controller,
+            focusNode: variant.node,
+            nextNode: index != variations.variantTypeList.length - 1 ? variations.variantTypeList[index + 1].node : null,
+            textInputAction: TextInputAction.next,
+            isAmount: true,
+            textInputType: TextInputType.number,
+            amountIcon: true,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: _quantity(context, variations, index)),
+      ]),
+    ]);
+  }
 
-                    SizedBox(height: variationController.hasAttribute() ? Dimensions.paddingSizeExtraSmall : 0),
-                  ],
-                );
-              }
-            );
-          }
-        );
-      }
+  Widget _quantity(BuildContext context, VariationController variations, int index) {
+    final VariantTypeModel variant = variations.variantTypeList[index];
+
+    return CustomTextFieldWidget(
+      border: true,
+      formProduct: true,
+      hintText: getTranslated('quantity', context),
+      controller: variant.qtyController,
+      focusNode: variant.qtyNode,
+      textInputAction: index != variations.variantTypeList.length - 1 ? TextInputAction.next : TextInputAction.done,
+      isAmount: true,
+      amountIcon: false,
+      textInputType: TextInputType.number,
+      onChanged: (String cng) => variations.calculateVariationQuantity(),
     );
   }
 }
-

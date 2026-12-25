@@ -10,7 +10,6 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/add_product_tab
 import 'package:syriacosmeticsmanger/features/ai/widgets/genertate_count_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 class AddProductTabView extends StatefulWidget {
   final Product? product;
@@ -56,9 +55,6 @@ class _AddProductTabViewState extends State<AddProductTabView>  with SingleTicke
       productGeneralInfoData = latestData;
     });
 
-    debugPrint("---->>$productCombinedData");
-    debugPrint("---->>${productCombinedData?.title}");
-    debugPrint("---->>${productCombinedData?.description}");
   }
 
   void _fetchDataFromSecondTab() {
@@ -78,27 +74,13 @@ class _AddProductTabViewState extends State<AddProductTabView>  with SingleTicke
 
   @override
   Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context);
-
-    debugPrint("Current Locale: ${locale.languageCode}");
-
-    final List<Tab> productTabs = [
-      Tab(
-        text: getTranslated('general_info', context),
-      ),
-      Tab(
-        text: getTranslated('variations', context),
-      ),
-      Tab(
-        text: getTranslated('seo', context),
-      ),
+    final List<String> steps = <String>[
+      getTranslated('step_basics', context)!,
+      getTranslated('step_price_and_variations', context)!,
+      getTranslated('seo', context)!,
     ];
-    debugPrint("general_info => ${getTranslated('general_info', context)}");
-    debugPrint("variations => ${getTranslated('variations', context)}");
-    debugPrint("seo => ${getTranslated('seo', context)}");
-    return DefaultTabController(
-      length: productTabs.length,
-      child: Scaffold(
+
+    return Scaffold(
         appBar: CustomAppBarWidget(
           centerTitle: false,
           title: widget.product != null ? getTranslated('update_product', context) : getTranslated('add_product', context),
@@ -111,14 +93,7 @@ class _AddProductTabViewState extends State<AddProductTabView>  with SingleTicke
         ),
         body: Column(
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-              height: 60,
-              child: AddProductTitleBar(
-                tabController: _tabController,
-                tabs: productTabs,
-              ),
-            ),
+            AddProductTitleBar(tabController: _tabController, steps: steps),
 
             Flexible(
               child: TabBarView(
@@ -164,11 +139,6 @@ class _AddProductTabViewState extends State<AddProductTabView>  with SingleTicke
 
           ],
         ),
-
-
-
-
-      ),
     );
   }
 }

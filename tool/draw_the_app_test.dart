@@ -79,22 +79,37 @@ import 'package:syriacosmeticsmanger/features/auth/screens/otp_verification_scre
 import 'package:syriacosmeticsmanger/features/auth/screens/registration_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/info_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
+import 'package:syriacosmeticsmanger/features/automation/screens/automation_screen.dart';
+import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
+import 'package:syriacosmeticsmanger/features/brand_claims/screens/brand_claims_screen.dart';
+import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_edit_screen.dart';
+import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_jobs_screen.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/inbox_screen.dart';
+import 'package:syriacosmeticsmanger/features/clearance_sale/screens/clearance_sale_screen.dart';
+import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
+import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/restock/widgets/product_filter_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/reports/screens/order_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/restock/screens/restock_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/restock/widgets/product_filter_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/returns/screens/returns_screen.dart';
+import 'package:syriacosmeticsmanger/features/review/screens/product_review_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart'
     as seller_center;
@@ -131,6 +146,26 @@ final Size _phone =
     Size(392, double.parse(Platform.environment['TALL'] ?? '850'));
 
 final Map<String, String> _asked = Platform.environment;
+
+/// For the pages that are opened with a product in hand.
+const Map<String, dynamic> _aProduct = <String, dynamic>{
+  'id': 1,
+  'name': 'سيروم فيتامين سي للإشراقة 30 مل',
+  'code': 'LVK001',
+  'product_type': 'physical',
+  'unit_price': 89,
+  'purchase_price': 50,
+  'shipping_cost': 0,
+  'tax': 0,
+  'discount': 0,
+  'discount_type': 'flat',
+  'current_stock': 4,
+  'minimum_order_qty': 1,
+  'request_status': 1,
+  'status': 1,
+};
+
+Product get _product => Product.fromJson(_aProduct);
 
 final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'language': () => const ChooseLanguageScreen(),
@@ -181,6 +216,37 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'inbox': () => const InboxScreen(),
   'refunds': () => const RefundScreen(fromNotification: false),
   'coupons': () => const CouponListScreen(),
+  'coupon-form': () => const AddNewCouponScreen(),
+  'product-details': () => ProductDetailsScreen(productModel: _product),
+  'top-selling': () => const ProductListScreen(title: 'top_selling_products'),
+  'most-popular': () =>
+      const ProductListScreen(isPopular: true, title: 'most_popular_products'),
+  'returns': () => const ReturnsScreen(),
+  'restock': () => const RestockListScreen(),
+  'clearance-sale': () => const ClearanceSaleScreen(),
+  'reviews': () => const ProductReviewScreen(),
+  'inventory': () => const InventoryScreen(),
+  'barcode': () => BarCodeGenerateScreen(product: _product),
+  'bulk-jobs': () => const BulkJobsScreen(),
+  'bulk-edit': () => const BulkEditScreen(),
+  'brands': () => const BrandClaimsScreen(),
+  'automation': () => const AutomationScreen(),
+  'order-edit': () => EditProductScreen(orderDetails: <OrderDetailsModel>[
+        OrderDetailsModel.fromJson(<String, dynamic>{
+          'id': 1,
+          'order_id': 1105,
+          'product_id': _aProduct['id'],
+          'product_details': _aProduct,
+          'product_all_status': _aProduct,
+          'qty': 2,
+          'price': 89,
+          'tax': 0,
+          'discount': 0,
+          'variant': '',
+          'current_stock': 4,
+          'current_price': 89,
+        })
+      ]),
   'shipping': () => const ShippingMainScreen(),
   'delivery': () => const DeliveryManSetupScreen(),
   'order-report': () => const OrderReportScreen(),

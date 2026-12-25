@@ -61,6 +61,33 @@ const Map<String, String> movedTo = <String, String>{
   'transaction/word/clear_filter': 'shared',
   // LavkooSheetWidget has the head of a sheet.
   'transaction/sheet/BottomSheetTopBarWidget': 'shared',
+  // The button that has the assistant write a part of the product form stands beside the assistant.
+  'addProduct/word/generating': 'ai',
+  // The list of coupons listened to its own scrolling to take the add button off the last coupon. The
+  // button has a bar of its own now, and only the shared paged list still has to listen.
+  'coupon/action/addListener': 'shared',
+  // A product that a search found, or that a sale or an order holds, is written by one head: its picture,
+  // its category, its brand and its stock.
+  'clearance_sale/word/category': 'product',
+  'clearance_sale/word/brand': 'product',
+  'clearance_sale/word/stock': 'product',
+  'order_edit/word/category': 'product',
+  'order_edit/word/brand': 'product',
+  'order_edit/word/stock': 'product',
+  // The page that changes an order is called that, with the number of the order.
+  'order_edit/word/edit_product': 'product',
+  'order_edit/word/order': 'order_details',
+  // Its buttons speak of the order; a cart is what the till has.
+  'order_edit/word/update_cart': 'pos',
+  // The labels are shown, not generated; the word stays with the assistant that writes texts.
+  'barcode/word/generate': 'ai',
+  // The stock of a product and of its choices is written in one sheet, which restock owns.
+  'product/action/calculateVariationQuantity': 'restock',
+  // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.
+  'refund/action/removeListener': 'shared',
+  // Under this name a refund showed the date it was asked for. It says so now, and only the page of
+  // an order speaks of the date of the order.
+  'refund/word/order_date_details': 'order_details',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;

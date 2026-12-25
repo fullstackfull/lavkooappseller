@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -7,11 +8,13 @@ import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/models/bulk_job_m
 import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_edit_screen.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_job_receipt_screen.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/widgets/bulk_job_widgets.dart';
-import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 
 /// Every bulk change this shop has run.
 ///
@@ -48,68 +51,71 @@ class _BulkJobsScreenState extends State<BulkJobsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('bulk_operations', context)),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _startNew,
-        backgroundColor: Theme.of(context).primaryColor,
-        icon: Icon(Icons.edit_note, color: Theme.of(context).colorScheme.onPrimary),
-        label: Text(getTranslated('bulk_new_change', context) ?? '',
-            style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
-      ),
-      body: Consumer<BulkJobController>(
-        builder: (context, bulk, _) {
-          final List<BulkJobModel> jobs = bulk.jobList?.jobs ?? const <BulkJobModel>[];
+      body: Column(children: [
+        Expanded(
+          child: Consumer<BulkJobController>(
+            builder: (context, bulk, _) {
+              final List<BulkJobModel> jobs = bulk.jobList?.jobs ?? const <BulkJobModel>[];
 
-          return RefreshIndicator(
-            onRefresh: () => bulk.getBulkJobs(),
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
-            child: jobs.isEmpty
-                ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
-                    SizedBox(
-                      height: MediaQuery.of(context).size.height * .7,
-                      child: Center(child: bulk.isLoadingJobs
-                          ? CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                          : const NoDataScreen()),
-                    ),
-                  ])
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
-                        Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, 80),
-                    itemCount: jobs.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: Dimensions.paddingSizeSmall),
-                    itemBuilder: (context, index) {
-                      final BulkJobModel job = jobs[index];
-                      return InkWell(
-                        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => BulkJobReceiptScreen(jobId: job.id, initialJob: job),
-                        )),
-                        child: ReportCardWidget(children: [
-                          Row(children: [
-                            Expanded(
-                              child: Text(getTranslated('bulk_type_${job.type}', context) ?? job.type,
-                                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                            ),
-                            BulkJobStatusChip(status: job.status),
-                          ]),
-                          if (job.createdAt != null) ...[
-                            const SizedBox(height: 2),
-                            Text(DateConverter.isoStringToLocalDateOnly(job.createdAt!),
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeExtraSmall,
-                                    color: Theme.of(context).hintColor)),
-                          ],
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                          BulkJobProgressWidget(job: job),
-                        ]),
-                      );
-                    },
-                  ),
-          );
-        },
-      ),
+              if (jobs.isEmpty && bulk.isLoadingJobs) {
+                return const LavkooBonesWidget(height: 130, count: 4, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
+              }
+
+              return RefreshIndicator(
+                onRefresh: () => bulk.getBulkJobs(),
+                child: jobs.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(vertical: 96),
+                        children: const [NoDataScreen(title: 'bulk_no_changes_yet', padding: EdgeInsets.zero)],
+                      )
+                    : ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        itemCount: jobs.length,
+                        itemBuilder: (context, index) => _job(jobs[index]).animateListEntrance(index),
+                      ),
+              );
+            },
+          ),
+        ),
+        LavkooBottomBarWidget(children: [
+          FilledButton.icon(
+            onPressed: _startNew,
+            icon: const Icon(Icons.playlist_add_check_rounded),
+            label: Text(getTranslated('bulk_new_change', context) ?? ''),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _job(BulkJobModel job) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => BulkJobReceiptScreen(jobId: job.id, initialJob: job),
+      )),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated('bulk_type_${job.type}', context) ?? job.type,
+                  maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
+              if (job.createdAt != null)
+                Text(DateConverter.isoStringToLocalDateOnly(job.createdAt!),
+                    style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          BulkJobStatusChip(status: job.status),
+        ]),
+        const SizedBox(height: 14),
+        BulkJobProgressWidget(job: job),
+      ]),
     );
   }
 }

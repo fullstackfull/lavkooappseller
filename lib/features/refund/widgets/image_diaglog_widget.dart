@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 
 
 
@@ -11,37 +11,30 @@ class ImageDialogWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(10.0))),
-      child: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ),
-
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: Theme.of(context).primaryColor.withValues(alpha:0.20)),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: FadeInImage.assetNetwork(
-                  placeholder: Images.placeholderImage, image: imageUrl, fit: BoxFit.contain,
-                  imageErrorBuilder: (c, o, s) => Image.asset(
-                    Images.placeholderImage, height: MediaQuery.of(context).size.width - 130,
-                    width: MediaQuery.of(context).size.width, fit: BoxFit.cover,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          ],
+      insetPadding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: IconButton(
+            tooltip: getTranslated('close', context),
+            icon: const Icon(Icons.close_rounded),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
         ),
-      ),
+        Flexible(
+          child: InteractiveViewer(
+            maxScale: 4,
+            child: CustomImageWidget(
+              image: imageUrl,
+              fit: BoxFit.contain,
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).height * .6,
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+      ]),
     );
   }
 }

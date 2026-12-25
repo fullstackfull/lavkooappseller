@@ -26,7 +26,7 @@ class ReviewFullViewScreen extends StatelessWidget {
             Provider.of<ProductReviewController>(context, listen: false).reviewStatusOnOff(context, reviewModel!.id, 0, index);
           }
       },),
-      body: ReviewWidget(reviewModel: reviewModel, isDetails: isDetails),
+      body: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 24), child: ReviewWidget(reviewModel: reviewModel, isDetails: isDetails)),
     );
   }
 }
