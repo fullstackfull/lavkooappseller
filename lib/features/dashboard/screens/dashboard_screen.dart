@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
@@ -178,7 +179,7 @@ class DashboardScreenState extends State<DashboardScreen> {
 
 
   Future<bool> _onWillPop(BuildContext context) async {
-    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut,
+    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut, color: LavkooPalette.of(context).primary,
       title: getTranslated('exit_app', context),
       description: getTranslated('do_you_want_to_exit_the_app', context),
       onYesPressed: () {

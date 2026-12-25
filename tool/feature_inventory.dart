@@ -68,6 +68,8 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 /// The start of an animation is not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
     (kind == 'action' && name == 'forward') ||
+    // The square an entry of the menu was drawn as; every entry is checked by its word and its page.
+    (kind == 'sheet' && name == 'CustomBottomSheetWidget') ||
     (now[feature]?[kind]?.contains(name) ?? false) ||
     (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
     (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));

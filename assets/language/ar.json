@@ -75,7 +75,7 @@
   "finance_and_reports": "المالية والتقارير",
   "app_and_policies": "التطبيق والسياسات",
   "message": "رسالة",
-  "bank_info": "معلومات البنك",
+  "bank_info": "الحساب البنكي",
   "balance": "الرصيد",
   "order_no": "طلب رقم",
   "items": "أصناف",
@@ -201,7 +201,7 @@
   "monthly_earning": "الأرباح الشهرية",
   "vendor": "البائع",
   "all": "الجميع",
-  "inbox": "البريد الوارد",
+  "inbox": "الرسائل",
   "address": "العنوان",
   "edit": "تعديل",
   "currency": "العملة",
@@ -2271,5 +2271,6 @@
   "place_office": "العمل",
   "place_permanent": "عنوان دائم",
   "place_others": "عنوان آخر",
-  "update_stock": "تحديث المخزون"
+  "update_stock": "تحديث المخزون",
+  "find_in_the_menu": "ابحث في القائمة"
 }
