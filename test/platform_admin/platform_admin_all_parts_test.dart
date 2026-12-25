@@ -20,7 +20,7 @@ void main() {
     'Returns',
     'Products',
     'Inventory',
-    'Vendor',
+    'Vendors',
     'Shipping',
     'Alerts',
     'Health',
@@ -104,7 +104,7 @@ void main() {
       'Overview',
       'Orders',
       'Alerts',
-      'Vendor',
+      'Vendors',
       'More'
     ]) {
       expect(inBar(label), findsOneWidget, reason: label);
@@ -127,7 +127,7 @@ void main() {
       expect(inTitle(label), findsOneWidget, reason: label);
       expect(
           tester.widget<BottomNavigationBar>(bar()).currentIndex,
-          <String>['Overview', 'Orders', 'Alerts', 'Vendor'].contains(label)
+          <String>['Overview', 'Orders', 'Alerts', 'Vendors'].contains(label)
               ? lessThan(4)
               : 4,
           reason: 'the bar shows where the reader is: $label');

@@ -704,6 +704,7 @@
   "order_status": "Order Status",
   "delivery_type": "Delivery Type",
   "seller": "Vendor",
+  "sellers": "Vendors",
   "app": "APP",
   "invalid_credential_or_account_not_verified_yet": "Invalid credential or account not verified yet",
   "been_sent": "been sent",

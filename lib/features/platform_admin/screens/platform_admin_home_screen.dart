@@ -121,7 +121,7 @@ enum _Tab {
         _Tab.returns => getTranslated('returns', context)!,
         _Tab.products => getTranslated('products', context)!,
         _Tab.inventory => getTranslated('inventory', context)!,
-        _Tab.sellers => getTranslated('seller', context)!,
+        _Tab.sellers => getTranslated('sellers', context)!,
         _Tab.logistics => getTranslated('shipping', context)!,
         _Tab.configuration => getTranslated('settings', context)!,
         _Tab.reports => getTranslated('reports', context)!,

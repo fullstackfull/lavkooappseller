@@ -703,6 +703,7 @@
   "order_status": "حالة الطلب",
   "delivery_type": "نوع التوصيل",
   "seller": "البائع",
+  "sellers": "البائعون",
   "app": "التطبيق",
   "invalid_credential_or_account_not_verified_yet": "بيانات اعتماد غير صالحة أو لم يتم التحقق من الحساب بعد",
   "been_sent": "تم الإرسال",

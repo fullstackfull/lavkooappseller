@@ -325,7 +325,7 @@ abstract final class PlatformAdminTexts {
         PlatformAlertPlace.returns => getTranslated('returns', context)!,
         PlatformAlertPlace.products => getTranslated('products', context)!,
         PlatformAlertPlace.inventory => getTranslated('inventory', context)!,
-        PlatformAlertPlace.sellers => getTranslated('seller', context)!,
+        PlatformAlertPlace.sellers => getTranslated('sellers', context)!,
       };
 
   /// What a line of the audit log says was done. An action the app has not heard of

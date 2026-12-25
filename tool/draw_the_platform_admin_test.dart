@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -96,6 +97,7 @@ void main() {
         platformAdminServiceInterface: service,
         now: () => DateTime.utc(2026, 11, 17, 10));
     await controller.restoreSession();
+    LavkooType.readIn(locale.languageCode);
 
     PlatformAdminHarness.useScreen(tester, phone);
     await tester.pumpWidget(await _app(tester,
