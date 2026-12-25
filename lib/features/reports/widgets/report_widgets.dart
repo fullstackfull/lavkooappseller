@@ -1,8 +1,14 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The pieces every report page is built from, so the three read as one feature
@@ -17,7 +23,7 @@ class ReportCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: padding ?? const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      padding: padding ?? const EdgeInsets.all(16),
       decoration: LavkooShape.paper(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
@@ -48,36 +54,14 @@ class ReportPeriodPickerWidget extends StatelessWidget {
         ? period.dateTypes
         : const ['today', 'this_week', 'this_month', 'this_year', 'custom_date'];
 
-    return SizedBox(
-      height: 36,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: types.length,
-        separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-        itemBuilder: (context, index) {
-          final String type = types[index];
-          final bool isSelected = type == selected;
-          return InkWell(
-            onTap: () => type == 'custom_date' && onPickRange != null ? onPickRange!() : onChanged(type),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Theme.of(context).primaryColor
-                    : Theme.of(context).hintColor.withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-              ),
-              child: Text(getTranslated('period_$type', context) ?? type,
-                  style: (isSelected ? robotoBold : robotoRegular).copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-            ),
-          );
-        },
-      ),
+    return LavkooChoicesWidget<String>(
+      padding: EdgeInsets.zero,
+      choices: <String, String>{
+        for (final String type in types) type: getTranslated('period_$type', context) ?? type,
+      },
+      chosen: selected,
+      onChosen: (String type) =>
+          type == 'custom_date' && onPickRange != null ? onPickRange!() : onChanged(type),
     );
   }
 }
@@ -90,28 +74,35 @@ class ReportMetricWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: LavkooShape.paper(context),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: LavkooShape.paper(context, corner: 20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value,
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeExtraLarge,
-                  color: valueColor ?? Theme.of(context).textTheme.bodyLarge?.color)),
-          const SizedBox(height: 2),
           Text(getTranslated(title, context) ?? title,
               maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
+              style: robotoRegular.copyWith(fontSize: 12.5, height: 1.35, color: palette.mutedText)),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(value,
+                maxLines: 1,
+                style: robotoBold.copyWith(
+                    fontSize: 19,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: valueColor ?? palette.text)),
+          ),
         ]),
       ),
     );
   }
 }
 
-/// A bar per bucket, scrollable, drawn from the series the server sent.
+/// A bar per bucket, drawn from the series the server sent, with its amounts on the side and the exact
+/// one under the finger.
 ///
 /// The server builds that series from the calendar rather than from the rows,
 /// so a period with nothing in it draws a flat line — which reads as "nothing
@@ -133,68 +124,53 @@ class ReportChartWidget extends StatelessWidget {
       return const SizedBox();
     }
 
-    final double peak = chart.peak;
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle axis = robotoRegular.copyWith(fontSize: 12, color: palette.mutedText);
 
-    return ReportCardWidget(children: [
-      Row(children: [
-        Text(getTranslated(title, context) ?? title,
-            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-        if (subtitle != null) ...[
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Text(subtitle!,
-              style: robotoBold.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-        ],
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeDefault),
-      SizedBox(
-        height: 140,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: chart.length,
-          separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          itemBuilder: (context, index) {
-            final double value = chart.values[index];
-            // Every bucket keeps a visible foot, so an empty one is a bar of
-            // height zero rather than a gap in the row.
-            final double fraction = peak <= 0 ? 0 : value / peak;
-
-            return Column(mainAxisAlignment: MainAxisAlignment.end, children: [
-              Text(value <= 0 ? '' : _short(value),
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              const SizedBox(height: 2),
-              Container(
-                width: 22,
-                height: 8 + (92 * fraction),
-                decoration: BoxDecoration(
-                  color: value > 0
-                      ? Theme.of(context).primaryColor
-                      : Theme.of(context).hintColor.withValues(alpha: .15),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              SizedBox(
-                width: 34,
-                child: Text(chart.labels[index],
-                    textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              ),
-            ]);
-          },
+    return LavkooGroupWidget(
+      margin: EdgeInsets.zero,
+      title: getTranslated(title, context) ?? title,
+      trailing: subtitle == null
+          ? null
+          : LavkooPillWidget(text: subtitle!, color: palette.primary),
+      child: SizedBox(
+        height: 210,
+        child: SfCartesianChart(
+          plotAreaBorderWidth: 0,
+          margin: EdgeInsets.zero,
+          tooltipBehavior: TooltipBehavior(
+              enable: true,
+              header: '',
+              color: palette.primary,
+              textStyle: robotoMedium.copyWith(color: palette.onPrimary)),
+          primaryXAxis: CategoryAxis(
+              labelStyle: axis,
+              labelIntersectAction: AxisLabelIntersectAction.hide,
+              majorGridLines: const MajorGridLines(width: 0),
+              majorTickLines: const MajorTickLines(size: 0),
+              axisLine: AxisLine(color: palette.border)),
+          primaryYAxis: NumericAxis(
+              labelStyle: axis,
+              minimum: 0,
+              maximum: chart.peak <= 0 ? 1 : null,
+              numberFormat: NumberFormat.compact(locale: 'en'),
+              axisLine: const AxisLine(width: 0),
+              majorTickLines: const MajorTickLines(size: 0),
+              majorGridLines: MajorGridLines(color: palette.border, dashArray: const <double>[4, 4])),
+          series: <CartesianSeries<int, String>>[
+            ColumnSeries<int, String>(
+              animationDuration: LavkooMotion.isReducedByDevice(context) ? 0 : 600,
+              color: palette.primary,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
+              width: .62,
+              dataSource: <int>[for (int index = 0; index < chart.length; index++) index],
+              xValueMapper: (int index, _) => chart.labels[index],
+              yValueMapper: (int index, _) => chart.values[index],
+            ),
+          ],
         ),
       ),
-    ]);
-  }
-
-  /// Bar captions have room for a few characters, not for a full currency
-  /// string; the exact figures are in the cards above.
-  String _short(double value) {
-    if (value >= 1000000) return '${(value / 1000000).toStringAsFixed(1)}M';
-    if (value >= 1000) return '${(value / 1000).toStringAsFixed(1)}k';
-    return value.toStringAsFixed(0);
+    );
   }
 }
 
@@ -205,22 +181,16 @@ class ReportRowWidget extends StatelessWidget {
   const ReportRowWidget({super.key, required this.label, required this.value, this.valueColor});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Expanded(
-          child: Text(getTranslated(label, context) ?? label,
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-        ),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        Text(value,
-            style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: valueColor ?? Theme.of(context).textTheme.bodyLarge?.color)),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => LavkooFactWidget(
+      name: getTranslated(label, context) ?? label, value: value, color: valueColor);
+}
+
+/// Why there is no one figure, where the figure would have stood.
+class ReportRefusalWidget extends StatelessWidget {
+  final String reason;
+  const ReportRefusalWidget({super.key, required this.reason});
+
+  @override
+  Widget build(BuildContext context) =>
+      LavkooNoticeWidget(icon: Icons.info_outline_rounded, child: Text(reason));
 }

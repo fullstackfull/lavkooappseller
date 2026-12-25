@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/markets_on_offer.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_list_field_widget.dart';
 
 /// Which market a bank account or a document of the shop is for. It draws nothing where there is nothing to choose.
 class MarketOfARowWidget extends StatelessWidget {
@@ -43,44 +43,15 @@ class MarketOfARowWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
-    final TextStyle style = robotoRegular.copyWith(
-        color: Theme.of(context).textTheme.bodyLarge?.color);
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(getTranslated('market', context) ?? '', style: style),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Container(
-          height: 50,
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            border: Border.all(
-                color: Theme.of(context).hintColor.withValues(alpha: .3)),
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          ),
-          child: DropdownButton<String>(
-            value: chosen,
-            isExpanded: true,
-            underline: const SizedBox(),
-            hint: Text(getTranslated('choose_the_market', context) ?? '',
-                style:
-                    robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-            items: offered.choices
-                .map((String choice) => DropdownMenuItem<String>(
-                    value: choice,
-                    child: Text(nameOf(choice, context), style: style)))
-                .toList(),
-            onChanged: onChanged,
-          ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(getTranslated(help, context) ?? '',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).hintColor)),
-      ]),
+    return LavkooFieldWidget(
+      name: getTranslated('market', context) ?? '',
+      note: getTranslated(help, context),
+      child: LavkooListFieldWidget<String>(
+        choices: <String, String>{for (final String choice in offered.choices) choice: nameOf(choice, context)},
+        chosen: chosen,
+        hint: getTranslated('choose_the_market', context),
+        onChosen: onChanged,
+      ),
     );
   }
 }

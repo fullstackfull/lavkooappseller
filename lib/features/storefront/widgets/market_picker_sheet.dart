@@ -5,8 +5,10 @@ import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_mark
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The markets a seller can work in, the one worked in now marked. Choosing one closes the sheet and saves the choice, and says so when
 /// the choice could not be saved.
@@ -17,41 +19,23 @@ class MarketPickerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
-        color: theme.brightness == Brightness.dark ? theme.cardColor : theme.highlightColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusDefault)),
+        color: LavkooPalette.of(context).background,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(LavkooShape.card)),
       ),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              child: Text(
-                getTranslated('select_market', context)!,
-                textAlign: TextAlign.center,
-                style: titilliumSemiBold.copyWith(color: theme.textTheme.bodyLarge?.color),
+        child: LavkooSheetWidget(
+          title: getTranslated('select_market', context)!,
+          child: LavkooRowsWidget(margin: EdgeInsets.zero, children: [
+            for (final MarketScope scope in marketController.markets)
+              _MarketOption(
+                scope: scope,
+                selected: scope == marketController.market,
+                onTap: () => _choose(context, scope),
               ),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final MarketScope scope in marketController.markets)
-                    _MarketOption(
-                      scope: scope,
-                      selected: scope == marketController.market,
-                      onTap: () => _choose(context, scope),
-                    ),
-                ],
-              ),
-            ),
-          ],
+          ]),
         ),
       ),
     );
@@ -75,7 +59,7 @@ class _MarketOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
+    final LavkooPalette palette = LavkooPalette.of(context);
 
     return Semantics(
       button: true,
@@ -83,33 +67,18 @@ class _MarketOption extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: Dimensions.paddingSizeDefault,
-            vertical: Dimensions.paddingSize,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      MarketNames.of(scope, context)!,
-                      style: titilliumRegular.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: theme.textTheme.bodyLarge?.color,
-                      ),
-                    ),
-                    Text(
-                      '${scope.countryCode} · ${scope.currencyCode}',
-                      style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: theme.hintColor),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) Icon(Icons.check_circle, color: theme.primaryColor, size: Dimensions.iconSizeLarge),
-            ],
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(MarketNames.of(scope, context)!,
+                    style: (selected ? robotoBold : robotoMedium).copyWith(fontSize: 15.5, color: palette.text)),
+                Text('${scope.countryCode} · ${scope.currencyCode}',
+                    style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+              ]),
+            ),
+            if (selected) Icon(Icons.check_circle, color: palette.primary, size: 22),
+          ]),
         ),
       ),
     );

@@ -3,12 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/action_center/widgets/action_center_widgets.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/domain/models/control_tower_models.dart';
-import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 
 /// One issue in the tower, with what can be done about it.
 ///
@@ -32,231 +37,212 @@ class IssueCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final Color color = InsightSeverity.color(context, issue.severity);
 
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: color.withValues(alpha: .25)),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 4, height: 40,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(getTranslated(issue.title, context) ?? issue.title,
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: color)),
-                  ),
-                  // The number that turns "1 issue" into something actionable.
-                  if (issue.affectedCount > 1)
-                    Text('${issue.affectedCount}',
-                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: color)),
-                ]),
-                if (issue.body != null && issue.body!.isNotEmpty)
-                  Text(issue.body!,
-                      maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-
-                const SizedBox(height: 2),
-                Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: 2, children: [
-                  if (issue.impact != null && issue.impact! > 0)
-                    _tag(context, PriceConverter.convertPrice(context, issue.impact), color),
-                  if (issue.dueAt != null)
-                    _tag(
-                      context,
-                      issue.isOverdue
-                          ? getTranslated('overdue', context) ?? ''
-                          : '${getTranslated('due', context) ?? ''} ${DateConverter.isoStringToLocalDateOnly(issue.dueAt!)}',
-                      issue.isOverdue ? Theme.of(context).colorScheme.error : Theme.of(context).hintColor,
-                    ),
-                  // Promoted because nobody answered it, said plainly.
-                  if (issue.wasEscalated)
-                    _tag(context, getTranslated('escalated', context) ?? '', LavkooPalette.of(context).warning),
-                  if (issue.status != 'open')
-                    _tag(context, getTranslated('issue_status_${issue.status}', context) ?? issue.status,
-                        Theme.of(context).primaryColor),
-                ]),
-              ]),
-            ),
-
-            if (onStatus != null)
-              isUpdating
-                  ? const Padding(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                    )
-                  : PopupMenuButton<String>(
-                      onSelected: onStatus,
-                      tooltip: getTranslated('update_status', context),
-                      icon: Icon(Icons.more_vert, size: 18, color: Theme.of(context).hintColor),
-                      itemBuilder: (context) => [
-                        // Only what a seller may set. Resolution is the detector's to declare, and
-                        // offering it here would make the list a matter of opinion.
-                        for (final String status in ['acknowledged', 'in_progress', 'waiting', 'open'])
-                          PopupMenuItem<String>(
-                            value: status,
-                            child: Text(getTranslated('issue_status_$status', context) ?? status),
-                          ),
-                      ],
-                    ),
+    return LavkooCardWidget(
+      onTap: onTap,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsetsDirectional.fromSTEB(14, 12, onStatus == null ? 14 : 2, 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SeverityMarkWidget(severity: issue.severity),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated(issue.title, context) ?? issue.title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+            if (issue.body?.isNotEmpty ?? false)
+              Text(issue.body!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText)),
+            const SizedBox(height: 6),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              // The number that turns "1 issue" into something actionable.
+              if (issue.affectedCount > 1)
+                LavkooPillWidget(
+                    text: '${getTranslated('affected', context)}: ${issue.affectedCount}', color: color),
+              if (issue.impact != null && issue.impact! > 0)
+                LavkooPillWidget(text: PriceConverter.convertPrice(context, issue.impact), color: color),
+              if (issue.dueAt != null)
+                LavkooPillWidget(
+                  text: issue.isOverdue
+                      ? getTranslated('overdue', context)!
+                      : '${getTranslated('due', context)} ${DayNames.day(context, issue.dueAt)}',
+                  color: issue.isOverdue ? palette.error : palette.mutedText,
+                ),
+              // Promoted because nobody answered it, said plainly.
+              if (issue.wasEscalated)
+                LavkooPillWidget(text: getTranslated('escalated', context)!, color: palette.warning),
+              if (issue.status != 'open')
+                LavkooPillWidget(
+                    text: getTranslated('issue_status_${issue.status}', context) ?? issue.status,
+                    color: palette.primary),
+            ]),
           ]),
         ),
-      ),
+        if (onStatus != null)
+          isUpdating
+              ? const Padding(
+                  padding: EdgeInsets.all(14),
+                  child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                )
+              : PopupMenuButton<String>(
+                  onSelected: onStatus,
+                  tooltip: getTranslated('update_status', context),
+                  icon: Icon(Icons.more_vert_rounded, size: 21, color: palette.mutedText),
+                  itemBuilder: (context) => [
+                    // Only what a seller may set. Resolution is the detector's to declare, and
+                    // offering it here would make the list a matter of opinion.
+                    for (final String status in ['acknowledged', 'in_progress', 'waiting', 'open'])
+                      PopupMenuItem<String>(
+                        value: status,
+                        child: Text(getTranslated('issue_status_$status', context) ?? status),
+                      ),
+                  ],
+                ),
+      ]),
     );
   }
-
-  Widget _tag(BuildContext context, String label, Color color) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: 1),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: .10),
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-        ),
-        child: Text(label,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-      );
 }
 
-/// The day, in numbers that were counted.
+/// What the day has brought so far, beside the day before it.
 ///
-/// A change against a day with nothing in it is shown as a dash rather than a
-/// percentage, because the server sends null there and inventing one on the
-/// client would undo the point of it being null.
-class DailyBriefingWidget extends StatelessWidget {
+/// A change against a day with nothing in it is not written at all, because the
+/// server sends null there and inventing one on the client would undo the point
+/// of it being null.
+class TowerDayWidget extends StatelessWidget {
   final DailyBriefingModel briefing;
-  const DailyBriefingWidget({super.key, required this.briefing});
+  const TowerDayWidget({super.key, required this.briefing});
 
   @override
   Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(getTranslated('today', context) ?? '',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
+    return LavkooNightPanelWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Builder(builder: (BuildContext context) {
+        final LavkooPalette palette = LavkooPalette.of(context);
 
-      Row(children: [
-        ReportMetricWidget(title: 'orders', value: '${briefing.orders}'),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        ReportMetricWidget(
-          title: 'revenue',
-          value: PriceConverter.convertPrice(context, briefing.revenue),
-        ),
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-      Row(children: [
-        _change(context, 'orders', briefing.ordersChange),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        _change(context, 'revenue', briefing.revenueChange),
-      ]),
-
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ReportCardWidget(children: [
-        ReportRowWidget(
-          label: 'awaiting_shipment', value: '${briefing.awaitingShipment}',
-          valueColor: briefing.awaitingShipment > 0 ? Theme.of(context).primaryColor : null,
-        ),
-        ReportRowWidget(
-          label: 'sla_at_risk', value: '${briefing.slaAtRisk}',
-          valueColor: briefing.slaAtRisk > 0 ? Theme.of(context).colorScheme.error : null,
-        ),
-        ReportRowWidget(label: 'returns_to_answer', value: '${briefing.returnsToAnswer}'),
-        ReportRowWidget(label: 'low_stock_products', value: '${briefing.lowStockProducts}'),
-        // A dash where the server refused to add two currencies, and the reason under the card: the same choice the changes
-        // above make for a figure the server deliberately did not produce. A zero here is a figure a seller acts on (K-04.2).
-        ReportRowWidget(
-          label: 'withdrawable_balance',
-          value: briefing.withdrawable == null ? '—' : PriceConverter.convertPrice(context, briefing.withdrawable),
-        ),
-      ]),
-
-      if (briefing.totalsRefused) ...[
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        ReportCardWidget(children: [
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooMainFigureWidget(
+            name: getTranslated('revenue_today', context)!,
+            value: PriceConverter.convertPrice(context, briefing.revenue),
+            trailing: _change(context, briefing.revenueChange),
+          ),
+          Divider(height: 28, color: palette.border),
           Row(children: [
-            Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.error),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
             Expanded(
-              child: Text(
-                getTranslated(briefing.totalsRefusedBecause!, context) ?? briefing.totalsRefusedBecause!,
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-              ),
+              child: Text(getTranslated('orders_today', context)!,
+                  style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText)),
             ),
+            if (_change(context, briefing.ordersChange) case final Widget change) ...[
+              change,
+              const SizedBox(width: 10),
+            ],
+            Text('${briefing.orders}', style: robotoBold.copyWith(fontSize: 20, color: palette.text)),
           ]),
-          for (final CurrencyFiguresModel group in briefing.balanceByCurrency)
-            ReportRowWidget(
-              label: group.currencyCode,
-              value: group['withdrawable'] == null ? '—' : group['withdrawable']!.toStringAsFixed(2),
-            ),
-        ]),
-      ],
-    ]);
+        ]);
+      }),
+    );
   }
 
-  Widget _change(BuildContext context, String label, double? percent) {
-    // Null means the previous day had nothing to compare against. A dash says so;
-    // a number here would be one the server deliberately refused to produce.
-    final String text = percent == null
-        ? '—'
-        : '${percent > 0 ? '+' : ''}${percent.toStringAsFixed(percent.abs() < 10 ? 1 : 0)}%';
+  Widget? _change(BuildContext context, double? percent) {
+    if (percent == null) return null;
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-    final Color color = percent == null || percent == 0
-        ? Theme.of(context).hintColor
-        : (percent > 0 ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error);
-
-    return Expanded(
-      child: Text('${getTranslated(label, context) ?? label} $text',
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
+    return LavkooPillWidget(
+      about: getTranslated('beside_yesterday', context),
+      text: '\u2066${percent > 0 ? '+' : ''}${percent.toStringAsFixed(percent.abs() < 10 ? 1 : 0)}%\u2069',
+      color: percent == 0 ? palette.mutedText : (percent > 0 ? palette.success : palette.error),
     );
+  }
+}
+
+/// What waits for the seller, in numbers that were counted.
+class TowerWaitingWidget extends StatelessWidget {
+  final DailyBriefingModel briefing;
+  const TowerWaitingWidget({super.key, required this.briefing});
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooRowsWidget(title: getTranslated('waiting_for_you', context), children: [
+        for (final (String name, int count, IconData icon, Color color) in <(String, int, IconData, Color)>[
+          ('awaiting_shipment', briefing.awaitingShipment, Icons.local_shipping_outlined, palette.primary),
+          ('sla_at_risk', briefing.slaAtRisk, Icons.timer_outlined, palette.error),
+          ('returns_to_answer', briefing.returnsToAnswer, Icons.assignment_return_outlined, palette.primary),
+          ('low_stock_products', briefing.lowStockProducts, Icons.inventory_2_outlined, palette.primary),
+        ])
+          LavkooRowWidget(
+            icon: icon,
+            title: getTranslated(name, context)!,
+            trailing: Text('$count',
+                style: robotoBold.copyWith(fontSize: 17, color: count > 0 ? color : palette.mutedText)),
+          ),
+        LavkooRowWidget(
+          icon: Icons.account_balance_wallet_outlined,
+          title: getTranslated('withdrawable_balance', context)!,
+          // A dash where the server refused to add two currencies, and the reason under it: a zero here is a
+          // figure a seller acts on (K-04.2).
+          trailing: Text(
+              briefing.withdrawable == null ? '—' : PriceConverter.convertPrice(context, briefing.withdrawable),
+              style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+        ),
+      ]),
+      if (briefing.totalsRefused)
+        LavkooNoticeWidget(
+          icon: Icons.info_outline_rounded,
+          color: palette.error,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(getTranslated(briefing.totalsRefusedBecause!, context) ?? briefing.totalsRefusedBecause!),
+            for (final CurrencyFiguresModel group in briefing.balanceByCurrency)
+              LavkooFactWidget(
+                name: group.currencyCode,
+                value: group['withdrawable'] == null ? '—' : group['withdrawable']!.toStringAsFixed(2),
+              ),
+          ]),
+        ),
+    ]);
   }
 }
 
 /// How each domain is doing, at a glance.
-class DomainHealthGridWidget extends StatelessWidget {
+class DomainHealthWidget extends StatelessWidget {
   final List<DomainHealthModel> health;
-  const DomainHealthGridWidget({super.key, required this.health});
+  const DomainHealthWidget({super.key, required this.health});
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: Dimensions.paddingSizeExtraSmall,
-      runSpacing: Dimensions.paddingSizeExtraSmall,
-      children: health.map((domain) {
-        final Color color = switch (domain.state) {
-          'critical' => Theme.of(context).colorScheme.error,
-          'degraded' => LavkooPalette.of(context).warning,
-          'watch' => LavkooPalette.of(context).warning,
-          _ => LavkooPalette.of(context).success,
-        };
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-        return Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: .10),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+    return LavkooRowsWidget(title: getTranslated('system_health', context), children: [
+      for (final DomainHealthModel domain in health)
+        LavkooRowWidget(
+          leading: SizedBox(
+            width: 24,
+            child: Icon(
+              switch (domain.state) {
+                'critical' => Icons.error_outline_rounded,
+                'degraded' || 'watch' => Icons.warning_amber_rounded,
+                _ => Icons.check_circle_outline_rounded,
+              },
+              size: 21,
+              color: switch (domain.state) {
+                'critical' => palette.error,
+                'degraded' || 'watch' => palette.warning,
+                _ => palette.success,
+              },
+            ),
           ),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-            Text(getTranslated('domain_${domain.domain}', context) ?? domain.domain,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-            if (domain.open > 0)
-              Text('  ${domain.open}',
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-          ]),
-        );
-      }).toList(),
-    );
+          title: getTranslated('domain_${domain.domain}', context) ?? domain.domain,
+          trailing: domain.open > 0
+              ? Text('${getTranslated('open_issues', context)}: ${domain.open}',
+                  style: robotoMedium.copyWith(fontSize: 13.5, color: palette.mutedText))
+              : null,
+        ),
+    ]);
   }
 }

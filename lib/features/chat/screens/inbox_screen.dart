@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/chat/widgets/inbox_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/widgets/chat_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/widgets/chat_header_widget.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 
 class InboxScreen extends StatefulWidget {
   final bool isBackButtonExist;
@@ -39,8 +39,6 @@ class _InboxScreenState extends State<InboxScreen> {
 
   @override
   Widget build(BuildContext context) {
-  final Size size = MediaQuery.of(context).size;
-
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (canPop, _) async {
@@ -54,7 +52,6 @@ class _InboxScreenState extends State<InboxScreen> {
         return;
       },
       child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
         appBar: CustomAppBarWidget(
           title: getTranslated('inbox', context),
           onBackPressed: () {
@@ -66,59 +63,48 @@ class _InboxScreenState extends State<InboxScreen> {
           },
         ),
         body: Consumer<ChatController>(builder: (context, chatProvider, child) {
+          final List<Chat>? chats = chatProvider.chatModel?.chat;
 
           return Column(children: [
-
-            Container(padding: const EdgeInsets.symmetric(vertical:Dimensions.paddingSizeExtraSmall),
-                child:  const ChatHeaderWidget()),
-
-            chatProvider.chatModel == null ?
-            const InboxShimmerWidget() :
-            (chatProvider.chatModel?.chat?.isNotEmpty ?? false) ?
+            const ChatHeaderWidget(),
             Expanded(
-              child:  RefreshIndicator(
-                onRefresh: () async {
-                  chatProvider.getChatList(context,1);
-                },
-                child: Scrollbar(child: CustomScrollView(slivers: [
-                  SliverToBoxAdapter(child: Center(child: SizedBox(width: 1170,
-                    child: PaginatedListViewWidget(
-                      reverse: false,
-                      scrollController: _scrollController,
-                      onPaginate: (int? offset) => chatProvider.getChatList(context,offset!, reload: false),
-                      totalSize: chatProvider.chatModel!.totalSize,
-                      offset: int.parse(chatProvider.chatModel!.offset!),
-                      enabledPagination: chatProvider.chatModel == null,
-                      itemView: ListView.builder(
-                        itemCount: chatProvider.chatModel!.chat!.length,
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) {
-                          return ChatCardWidget(
-                            chat: chatProvider.chatModel!.chat![index],
-                            callBack: (){
-                              chatProvider.updateMessageSeen(index);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  )),)
-                ])),
-              ),
-            ) :
-            Expanded(child: NoDataScreen(
-              padding: EdgeInsets.only(top: size.height * 0.15),
-              title: chatProvider.userTypeIndex == 0 ? 'no_customer_found' : 'no_deliveryman_found',
-              image: chatProvider.userTypeIndex == 0 ? Images.noCustomerPlaceHolder : Images.deliverymanPlaceHolder,
-            )),
+              child: chatProvider.chatModel == null
+                  ? const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: LavkooBonesWidget(height: 74, count: 8, padding: EdgeInsets.fromLTRB(16, 4, 16, 16)))
+                  : (chats?.isEmpty ?? true)
+                      ? LavkooEmptyWidget(
+                          icon: Icons.forum_outlined,
+                          title: getTranslated(chatProvider.userTypeIndex == 0 ? 'no_customer_found' : 'no_deliveryman_talks', context)!,
+                          note: getTranslated('no_conversations_note', context),
+                        )
+                      : RefreshIndicator(
+                          onRefresh: () async {
+                            chatProvider.getChatList(context,1);
+                          },
+                          child: Scrollbar(
+                            controller: _scrollController,
+                            child: SingleChildScrollView(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                              child: PaginatedListViewWidget(
+                                reverse: false,
+                                scrollController: _scrollController,
+                                onPaginate: (int? offset) => chatProvider.getChatList(context,offset!, reload: false),
+                                totalSize: chatProvider.chatModel!.totalSize,
+                                offset: int.parse(chatProvider.chatModel!.offset!),
+                                enabledPagination: chatProvider.chatModel == null,
+                                itemView: LavkooRowsWidget(margin: EdgeInsets.zero, children: [
+                                  for (final (int index, Chat chat) in chats!.indexed)
+                                    ChatCardWidget(chat: chat, callBack: () => chatProvider.updateMessageSeen(index)),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        ),
+            ),
           ]);
         }),
       ),
     );
   }
 }
-
-
-

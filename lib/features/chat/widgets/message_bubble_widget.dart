@@ -9,11 +9,12 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_model.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/media_viewer_screen.dart';
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class MessageBubbleWidget extends StatelessWidget {
   final Message message;
@@ -26,103 +27,59 @@ class MessageBubbleWidget extends StatelessWidget {
 
     return Consumer<ChatController>(
         builder: (context, chatProvider,child) {
-          bool isMe = message.sentBySeller!;
-
-
-
-          String? image =  _getAvatarImage(userTypeIndex: Provider.of<ChatController>(context, listen: false).userTypeIndex);
-
-          String chatTime  = chatProvider.getChatTime(message.createdAt!, message.createdAt);
-          bool isSameUserWithPreviousMessage = chatProvider.isSameUserWithPreviousMessage(previous, message);
-          bool isSameUserWithNextMessage = chatProvider.isSameUserWithNextMessage(message, next);
-          bool isLTR = Provider.of<LocalizationController>(context, listen: false).isLtr;
-          String previousMessageHasChatTime = previous != null ? chatProvider.getChatTime(previous!.createdAt!, message.createdAt) : "";
+          final bool isMe = message.sentBySeller!;
+          final bool isSameUserWithPreviousMessage = chatProvider.isSameUserWithPreviousMessage(previous, message);
+          final bool isSameUserWithNextMessage = chatProvider.isSameUserWithNextMessage(message, next);
+          final bool endsARun = !isSameUserWithPreviousMessage || chatProvider.getChatTimeWithPrevious(message, previous).isNotEmpty;
 
           final List<Attachment> images = message.attachment?.where((a) => a.type == 'media').toList() ?? [];
           final List<Attachment> files = message.attachment?.where((a) => a.type == 'file').toList() ?? [];
 
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingEye),
-            child: Column(crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            padding: EdgeInsets.only(
+                top: isSameUserWithNextMessage && chatProvider.getChatTime(message.createdAt!, next?.createdAt).isEmpty ? 0 : 10),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
               children: [
-                Row( crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: isMe ? MainAxisAlignment.end : MainAxisAlignment.start,
-                  children: [
-                    if (_isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider))
-                    _UserAvatar(image: image),
+                if (!isMe)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8, bottom: 4),
+                    child: endsARun
+                        ? LavkooFaceWidget(name: '', address: _getAvatarImage(userTypeIndex: chatProvider.userTypeIndex), size: 30)
+                        : const SizedBox(width: 30),
+                  ),
+                Flexible(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .76),
+                    child: Column(
+                      crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                      children: [
+                        if (message.message?.isNotEmpty ?? false)
+                          _MessageText(message: message, isMe: isMe, endsARun: endsARun, chatProvider: chatProvider),
 
-                    !(_isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider)) &&
-                    !isMe ? const SizedBox(width: Dimensions.paddingSizeExtraLarge + 5) : const SizedBox(),
-
-                    if (message.message?.isNotEmpty ?? false)
-                      _MessageText(
-                        message: message,
-                        isMe: isMe,
-                        isLTR: isLTR,
-                        isSameUserWithNextMessage: isSameUserWithNextMessage,
-                        isSameUserWithPreviousMessage: isSameUserWithPreviousMessage,
-                        chatTime: chatTime,
-                        previousMessageHasChatTime: previousMessageHasChatTime,
-                        chatProvider: chatProvider,
-                        isProfileAvatarActive: _isUserAvatarActive(isMe, isSameUserWithPreviousMessage, chatProvider),
-                      ),
-
-                  ],
-                ),
-
-                _MessageTime(chatProvider: chatProvider, message: message),
-
-                if(images.isNotEmpty) const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Align(
-                  alignment: isMe ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-                  child: Row(mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (isMe && images.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: InkWell(
-                            onTap: () => _downloadMediaForAll(context, images),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor),
-                              ),
-                            ),
+                        if (images.isNotEmpty) ...[
+                          const SizedBox(height: 4),
+                          _MediaGridWidget(images: images, isMe: isMe),
+                          TextButton.icon(
+                            onPressed: () => _downloadMediaForAll(context, images),
+                            icon: const Icon(Icons.file_download_outlined, size: 19),
+                            label: Text(getTranslated('download', context)!,
+                                style: robotoMedium.copyWith(fontSize: 13)),
                           ),
-                        ),
-                      ],
+                        ],
 
-                      _MediaGridWidget(images: images, isMe: isMe),
+                        for (final Attachment file in files)
+                          Padding(padding: const EdgeInsets.only(top: 6), child: _FileItem(file: file)),
 
-                      if (!isMe && images.isNotEmpty) ...[
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: InkWell(
-                            onTap: () => _downloadMediaForAll(context, images),
-                            child: Container(
-                              decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha: 0.01),
-                                borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                              ),
-                              child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                        if (!(message.message?.isNotEmpty ?? false))
+                          Text(DayNames.hour(context, message.createdAt),
+                              style: robotoRegular.copyWith(fontSize: 12, color: LavkooPalette.of(context).mutedText)),
+                        const SizedBox(height: 4),
                       ],
-                    ],
-                  )
+                    ),
+                  ),
                 ),
-
-
-                if (files.isNotEmpty) _FileGridWidget(files: files, isMe: isMe, isLTR: isLTR),
-
-
               ],
             ),
           );
@@ -134,9 +91,6 @@ class MessageBubbleWidget extends StatelessWidget {
     return userTypeIndex == 0 ?
     message.customer != null? message.customer?.imageFullUrl?.path :'' : message.deliveryMan?.imageFullUrl?.path;
   }
-
-  bool _isUserAvatarActive(bool isMe, bool isSameUserWithPreviousMessage, ChatController chatProvider) =>
-      !isMe && (!isSameUserWithPreviousMessage || chatProvider.getChatTimeWithPrevious(message, previous).isNotEmpty);
 
   Future<void> _downloadMediaForAll(BuildContext context, List<Attachment> mediaList) async {
     if (mediaList.isEmpty) return;
@@ -153,7 +107,10 @@ class MessageBubbleWidget extends StatelessWidget {
 
       if (directory == null || !context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Downloading ${mediaList.length} files...'), backgroundColor: Colors.black54, duration: const Duration(seconds: 3)),
+        SnackBar(
+          content: Text('${getTranslated('downloading_files', context)} (${mediaList.length})'),
+          duration: const Duration(seconds: 3),
+        ),
       );
 
       for (var media in mediaList) {
@@ -172,186 +129,59 @@ class MessageBubbleWidget extends StatelessWidget {
 
 }
 
-class _UserAvatar extends StatelessWidget {
-  final String? image;
-
-  const _UserAvatar({required this.image});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 3),
-      child: Container(
-        height: 30, width: 30,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.3), width: 1), // Blue border with 2px width
-        ),
-        child: ClipOval(child: CustomImageWidget(image: '$image', width: 30, height: 30)),
-      ),
-    );
-  }
-}
 
 class _MessageText extends StatelessWidget {
   final Message message;
   final bool isMe;
-  final bool isLTR;
-  final bool isSameUserWithNextMessage;
-  final bool isSameUserWithPreviousMessage;
-  final String chatTime;
-  final String previousMessageHasChatTime;
+
+  /// The last of what one side said in a row, which is where the bubble points.
+  final bool endsARun;
   final ChatController chatProvider;
-  final bool isProfileAvatarActive;
 
   const _MessageText({
     required this.message,
     required this.isMe,
-    required this.isLTR,
-    required this.isSameUserWithNextMessage,
-    required this.isSameUserWithPreviousMessage,
-    required this.chatTime,
-    required this.previousMessageHasChatTime,
+    required this.endsARun,
     required this.chatProvider,
-    required this.isProfileAvatarActive,
   });
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Color ink = isMe ? palette.onPrimary : palette.text;
+    final bool saysWhen = chatProvider.onMessageTimeShowID == message.id.toString();
 
-    return Flexible(child: Column(crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
-      if(message.message != null && message.message!.isNotEmpty)
-        InkWell(
-          onTap: (){
-            chatProvider.toggleOnClickMessage(onMessageTimeShowID :
-            message.id.toString());
-          },
-          child: Container(
-            margin: isMe && isLTR ? const EdgeInsets.fromLTRB(70, 2, 2, 2) : EdgeInsets.fromLTRB(10, 2, isLTR ? 70 : 2, 2),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(
-              borderRadius: _getBorderRadius(),
-              color: isMe ? Provider.of<ThemeController>(context).darkTheme ?
-              Theme.of(context).cardColor : Theme.of(context).primaryColor : Theme.of(context).primaryColor.withValues(alpha: 0.15),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              (message.message != null && message.message!.isNotEmpty) ? Text(message.message!,
-                  style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: isMe ? Theme.of(context).cardColor: Theme.of(context).textTheme.bodyLarge?.color)
-              ) : const SizedBox.shrink(),
-            ]),
-          ),
-        ),
+    const Radius round = Radius.circular(18);
+    final Radius tail = Radius.circular(endsARun ? 5 : 18);
+    final BorderRadiusDirectional shape = BorderRadiusDirectional.only(
+      topStart: round,
+      topEnd: round,
+      bottomStart: isMe ? round : tail,
+      bottomEnd: isMe ? tail : round,
+    );
 
-    ]));
-  }
-
-  BorderRadius _getBorderRadius() {
-
-    if (isMe && (isSameUserWithNextMessage || isSameUserWithPreviousMessage)) {
-      return BorderRadius.only(
-        topRight: Radius.circular(isSameUserWithNextMessage && isLTR && chatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        bottomRight: Radius.circular(isSameUserWithPreviousMessage && isLTR && previousMessageHasChatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        topLeft: Radius.circular(isSameUserWithNextMessage && !isLTR && chatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        bottomLeft: Radius.circular(isSameUserWithPreviousMessage && !isLTR && previousMessageHasChatTime == "" ? Dimensions.radiusSmall :Dimensions.radiusExtraLarge + 5),
-      );
-
-    } else if (!isMe && (isSameUserWithNextMessage || isSameUserWithPreviousMessage)) {
-      return BorderRadius.only(
-        topLeft: Radius.circular(isSameUserWithNextMessage && isLTR && chatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        bottomLeft: Radius.circular( isSameUserWithPreviousMessage && isLTR && previousMessageHasChatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        topRight: Radius.circular(isSameUserWithNextMessage && !isLTR && chatTime == "" ? Dimensions.radiusSmall : Dimensions.radiusExtraLarge + 5),
-        bottomRight: Radius.circular(isSameUserWithPreviousMessage && !isLTR && previousMessageHasChatTime == "" ? Dimensions.radiusSmall :Dimensions.radiusExtraLarge + 5),
-      );
-
-    } else {
-      return BorderRadius.circular(Dimensions.radiusExtraLarge + 5);
-    }
-  }
-}
-
-class _MessageTime extends StatelessWidget {
-  final ChatController chatProvider;
-  final Message message;
-
-  const _MessageTime({required this.chatProvider, required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      child: AnimatedContainer(
-        curve: Curves.fastOutSlowIn,
-        duration: const Duration(milliseconds: 500),
-        height: chatProvider.onMessageTimeShowID == message.id.toString() ? 25.0 : 0.0,
+    return Material(
+      color: isMe ? palette.primary : palette.surface,
+      shape: RoundedRectangleBorder(
+          borderRadius: shape.resolve(Directionality.of(context)),
+          side: isMe ? BorderSide.none : BorderSide(color: palette.border)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => chatProvider.toggleOnClickMessage(onMessageTimeShowID : message.id.toString()),
         child: Padding(
-          padding: EdgeInsets.only(
-            top: chatProvider.onMessageTimeShowID == message.id.toString() ? Dimensions.paddingSizeExtraSmall : 0.0,
-          ),
-          child: Text(
-            chatProvider.getOnPressChatTime(message) ?? "",
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-
-class _DownloadButtonWidget extends StatelessWidget {
-  const _DownloadButtonWidget();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-        child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor),
-      ),
-    );
-  }
-}
-
-
-class _FileGridWidget extends StatelessWidget {
-  final List<Attachment> files;
-  final bool isMe;
-  final bool isLTR;
-
-  const _FileGridWidget({required this.files, required this.isMe, required this.isLTR});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: [
-        Directionality(
-          textDirection: isMe && isLTR ? TextDirection.rtl : !isLTR && !isMe ? TextDirection.rtl : TextDirection.ltr,
-          child: Padding(
-            padding: EdgeInsets.only(left: (!isMe && isLTR) ? 40 : 0, right: (!isMe && !isLTR) ? 40 : 0),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: files.length,
-              padding: files.isNotEmpty ? const EdgeInsets.only(top: Dimensions.paddingSizeSmall) : EdgeInsets.zero,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                mainAxisExtent: 60,
-                crossAxisCount: 2,
-                mainAxisSpacing: Dimensions.paddingSizeExtraSmall,
-                crossAxisSpacing: Dimensions.paddingSizeExtraSmall,
-              ),
-              itemBuilder: (context, index) => _FileItem(file: files[index]),
+          padding: const EdgeInsets.fromLTRB(14, 9, 14, 7),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(message.message!, style: robotoRegular.copyWith(fontSize: 15, height: 1.5, color: ink)),
+            Text(
+              saysWhen
+                  ? chatProvider.getOnPressChatTime(message) ?? DayNames.dayAndHour(context, message.createdAt)
+                  : DayNames.hour(context, message.createdAt),
+              style: robotoRegular.copyWith(
+                  fontSize: 12, height: 1.6, color: isMe ? ink.withValues(alpha: .8) : palette.mutedText),
             ),
-          ),
+          ]),
         ),
-
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-      ],
+      ),
     );
   }
 }
@@ -364,8 +194,10 @@ class _FileItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ChatController chatController = Provider.of<ChatController>(context, listen: false);
+    final LavkooPalette palette = LavkooPalette.of(context);
 
     return InkWell(
+      borderRadius: BorderRadius.circular(LavkooShape.card),
       onTap: () async {
         final status = await Permission.notification.request();
         if (kDebugMode) {
@@ -385,38 +217,26 @@ class _FileItem extends StatelessWidget {
         }
       },
       child: Container(
-        width: 180, height: 60,
-        decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha:0.2),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: Directionality(textDirection: TextDirection.ltr, child: Row(
+        width: 250,
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 12, 8),
+        decoration: LavkooShape.paper(context),
+        child: Row(children: [
+          Icon(Icons.description_outlined, color: palette.primary),
+          const SizedBox(width: 10),
+          Expanded(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Image(image: AssetImage(Images.fileIcon), height: 30, width: 30),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-              Expanded(child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    file.key.toString(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-                  ),
-                  Text(
-                    "${file.size}",
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
-                  ),
-                ],
-              )),
-              const _DownloadButtonWidget(),
+              Text(file.key.toString(), maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
+                  style: robotoMedium.copyWith(fontSize: 13.5, color: palette.text)),
+              Text("${file.size}", textDirection: TextDirection.ltr,
+                  style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
             ],
           )),
-        ),
+          const SizedBox(width: 8),
+          Icon(Icons.file_download_outlined, size: 21, color: palette.primary, semanticLabel: getTranslated('download', context)),
+        ]),
       ),
     );
   }
@@ -479,12 +299,11 @@ class _MediaGridWidgetState extends State<_MediaGridWidget> {
     if (widget.images.isEmpty) return const SizedBox.shrink();
 
     final chatController = Provider.of<ChatController>(context, listen: false);
-    final isLtr = Provider.of<LocalizationController>(context, listen: false).isLtr;
 
     final hasVideo = widget.images.any((a) => chatController.isVideoExtension(a.path ?? ''));
 
     return hasVideo ? VideoLayout(images: widget.images, isMe: widget.isMe, videoThumbnails: _videoThumbnails,)
-        : ImageGridLayout(images: widget.images, isMe: widget.isMe, isLtr: isLtr);
+        : ImageGridLayout(images: widget.images, isMe: widget.isMe);
   }
 }
 
@@ -503,7 +322,7 @@ class VideoLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final chatController = Provider.of<ChatController>(context, listen: false);
-    final isLtr = Provider.of<LocalizationController>(context, listen: false).isLtr;
+    final LavkooPalette palette = LavkooPalette.of(context);
     final videoIndex = images.indexWhere((a) => chatController.isVideoExtension(a.path ?? ''));
     final mainVideo = images[videoIndex];
     final remainingEntries = images.asMap().entries.where((e) => e.key != videoIndex).toList();
@@ -512,15 +331,14 @@ class VideoLayout extends StatelessWidget {
     final mainThumbnail = videoThumbnails.isNotEmpty && videoIndex < videoThumbnails.length ? videoThumbnails[videoIndex] : null;
 
     return Padding(
-      padding: EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall, left: (!isMe && isLtr) ? 40 : 0, right: (!isMe && !isLtr) ? 40 : 0,
-      ),
-      child: SizedBox(width: MediaQuery.of(context).size.width / 2,
+      padding: const EdgeInsets.only(bottom: 4),
+      child: SizedBox(width: MediaQuery.of(context).size.width / 1.8,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             InkWell(
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: videoIndex, serverMedia: images)),),
-              child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+              child: ClipRRect(borderRadius: BorderRadius.circular(LavkooShape.inner),
                 child: AspectRatio(aspectRatio: 16 / 9,
                   child: Stack(
                     fit: StackFit.expand,
@@ -528,7 +346,7 @@ class VideoLayout extends StatelessWidget {
                       if (mainThumbnail != null && mainThumbnail.isNotEmpty) Image.file(File(mainThumbnail), fit: BoxFit.cover)
                       else CustomImageWidget(image: mainVideo.path ?? '', fit: BoxFit.cover),
 
-                      Center(child: Icon(Icons.play_circle_fill, size: 50, color: Theme.of(context).cardColor)),
+                      Center(child: _play(palette, 48)),
                     ],
                   ),
                 ),
@@ -550,23 +368,23 @@ class VideoLayout extends StatelessWidget {
                       final showOverlay = isLast && extraCount > 0;
 
                       return Expanded(
-                        child: Padding(padding: EdgeInsets.only(left: i == 0 ? 0 : Dimensions.paddingSizeSmall),
+                        child: Padding(padding: EdgeInsetsDirectional.only(start: i == 0 ? 0 : 8),
                           child: InkWell(
                             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: originalIndex, serverMedia: images))),
                             child: ClipRRect(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+                              borderRadius: BorderRadius.circular(LavkooShape.inner),
                               child: Stack(fit: StackFit.expand,
                                 children: [
                                   if (isVideo && thumbnail != null && thumbnail.isNotEmpty) Image.file(File(thumbnail), fit: BoxFit.cover)
                                   else CustomImageWidget(image: attachment.path ?? '', fit: BoxFit.cover),
 
-                                  if (isVideo) Center(child: Icon(Icons.play_circle_fill, color: Theme.of(context).cardColor, size: Dimensions.iconSizeExtraLarge)),
+                                  if (isVideo) Center(child: _play(palette, 32)),
 
                                   if (showOverlay)
-                                    Container(color: Theme.of(context).disabledColor.withValues(alpha: 0.6),
+                                    Container(color: palette.primary.withValues(alpha: .72),
                                       child: Center(
-                                        child: Text('+$extraCount',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).cardColor, fontSize: Dimensions.fontSizeLarge),
+                                        child: Text('+$extraCount', textDirection: TextDirection.ltr,
+                                          style: robotoBold.copyWith(color: palette.onPrimary, fontSize: 18),
                                         ),
                                       ),
                                     ),
@@ -588,78 +406,60 @@ class VideoLayout extends StatelessWidget {
   }
 }
 
+Widget _play(LavkooPalette palette, double size) => Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(color: palette.primary.withValues(alpha: .85), shape: BoxShape.circle),
+      child: Icon(Icons.play_arrow_rounded, size: size * .65, color: palette.onPrimary),
+    );
+
 class ImageGridLayout extends StatelessWidget {
   final List<Attachment> images;
   final bool isMe;
-  final bool isLtr;
 
   const ImageGridLayout({
     required this.images,
     required this.isMe,
-    required this.isLtr,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        bottom: Dimensions.paddingSizeExtraSmall,
-        left: (!isMe && isLtr) ? 40 : 0,
-        right: (!isMe && !isLtr) ? 40 : 0,
-      ),
-      child: Directionality(textDirection: isLtr ? (isMe ? TextDirection.rtl : TextDirection.ltr) : (isMe ? TextDirection.ltr : TextDirection.rtl),
-        child: SizedBox(
-          width: MediaQuery.of(context).size.width / 2,
-          child: GridView.builder(
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              childAspectRatio: 1,
-              crossAxisCount: 2,
-              mainAxisSpacing: Dimensions.paddingSizeSmall,
-              crossAxisSpacing: Dimensions.paddingSizeSmall,
-            ),
-            shrinkWrap: true,
-            padding: EdgeInsets.zero,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: min(images.length, 4),
-            itemBuilder: (context, index) {
-              final isShowMore = images.length > 4 && index == (isMe ? 2 : 3);
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final double width = MediaQuery.sizeOf(context).width / 1.8;
 
-              return Stack(
-                children: [
-                  InkWell(
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      child: CustomImageWidget(
-                        height: 200, width: 200, fit: BoxFit.cover,
-                        image: images[index].path ?? '',
-                      ),
-                    ),
+    void open(int index) => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images)));
+
+    return SizedBox(
+      width: width,
+      child: GridView.builder(
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          childAspectRatio: images.length == 1 ? 1.25 : 1,
+          crossAxisCount: images.length == 1 ? 1 : 2,
+          mainAxisSpacing: 6,
+          crossAxisSpacing: 6,
+        ),
+        shrinkWrap: true,
+        padding: EdgeInsets.zero,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: min(images.length, 4),
+        itemBuilder: (context, index) => Material(
+          color: palette.surfaceAlt,
+          borderRadius: BorderRadius.circular(LavkooShape.inner),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => open(index),
+            child: Stack(fit: StackFit.expand, children: [
+              CustomImageWidget(fit: BoxFit.cover, image: images[index].path ?? ''),
+              if (images.length > 4 && index == 3)
+                ColoredBox(
+                  color: palette.primary.withValues(alpha: .72),
+                  child: Center(
+                    child: Text('+${images.length - 3}', textDirection: TextDirection.ltr,
+                        style: robotoBold.copyWith(fontSize: 20, color: palette.onPrimary)),
                   ),
-                  if (isShowMore)
-                    Positioned.fill(
-                      child: InkWell(
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => MediaViewerScreen(clickedIndex: index, serverMedia: images))),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                          child: Container(
-                            width: MediaQuery.of(context).size.width / 4.2,
-                            height: MediaQuery.of(context).size.width / 4.2,
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).disabledColor.withValues(alpha: 0.75),
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            ),
-                            child: Center(
-                              child: Text('+${images.length - 3}', style: robotoRegular.copyWith(color: Theme.of(context).cardColor)),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              );
-            },
+                ),
+            ]),
           ),
         ),
       ),

@@ -1,102 +1,79 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-class OrderChangeLogWidget extends StatelessWidget {
+/// What happened to an order, one step under the other, by whom and when.
+class OrderChangeLogWidget extends StatefulWidget {
   final int? orderId;
   const OrderChangeLogWidget({super.key, this.orderId});
 
   @override
+  State<OrderChangeLogWidget> createState() => _OrderChangeLogWidgetState();
+}
+
+class _OrderChangeLogWidgetState extends State<OrderChangeLogWidget> {
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<DeliveryManController>(context, listen: false)
+        .getDeliveryManOrderHistoryLogList(context, widget.orderId);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    Provider.of<DeliveryManController>(context, listen: false).getDeliveryManOrderHistoryLogList(context, orderId);
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Dialog(
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall))),
-      child: Consumer<DeliveryManController>(
-          builder: (context, changelog,_) {
-            return Container(
-              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-              decoration: LavkooShape.paper(context),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+    return LavkooSheetWidget(
+      title: '${getTranslated('history_of_order_no', context)} #${widget.orderId}',
+      child: Consumer<DeliveryManController>(builder: (context, deliveryManController, _) {
+        final steps = deliveryManController.changeLogList;
 
-                  Text('${getTranslated('history_of_order_no', context)} : $orderId',
-                      style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
+        if (steps == null) return const LavkooBonesWidget(height: 56, count: 4, padding: EdgeInsets.zero);
+        if (steps.isEmpty) {
+          return LavkooEmptyWidget(
+              icon: Icons.history_rounded, title: getTranslated('no_data_found', context) ?? '');
+        }
 
-                  (changelog.changeLogList != null) ?
-                    (changelog.changeLogList!.isNotEmpty) ?
-                    Expanded(
-                    child: ListView.builder(
-                        shrinkWrap: true,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: changelog.changeLogList?.length,
-                        itemBuilder: (context,index) {
-
-                          return IntrinsicHeight(
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-
-                                Expanded(flex: 2,
-                                  child:Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.start, children: [
-                                    Container(
-                                      width: 30,height: 30,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
-                                        color: Theme.of(context).primaryColor,
-                                      ),
-                                      child: Icon(Icons.info_outline,size: Dimensions.iconSizeDefault, color: Theme.of(context).cardColor),
-                                    ),
-                                    index == (changelog.changeLogList?.length ?? 0) - 1 ? const SizedBox() :
-                                    Expanded(child: Container(width: 2, color: Theme.of(context).primaryColor)),
-                                  ]),
-                                ),
-
-
-                                Expanded(flex:6,
-                                  child: Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeExtraSmall,
-                                      right: Dimensions.paddingSizeExtraSmall),
-
-                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-                                      Text(getTranslated(changelog.changeLogList?[index].status, context)!,
-                                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-
-                                      Text(changelog.changeLogList?[index].userType ?? '',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-
-                                      Text(DateConverter.isoStringToDateTimeString(changelog.changeLogList?[index].createdAt ?? ''),
-                                          style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    ]),
-                                  ),
-                                ),
-                              ],
-                            ),
-
-                          );
-                        }
-                    ),
-                  ) :
-                    Text(getTranslated('no_data_found', context) ?? '',
-                      style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodySmall?.color)
-                    ) : CustomLoaderWidget(height: MediaQuery.of(context).size.height / 2),
+        return Column(children: [
+          for (final (int index, step) in steps.indexed)
+            IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Column(children: [
+                  Container(
+                    width: 12, height: 12, margin: const EdgeInsets.only(top: 6),
+                    decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
+                  ),
+                  if (index < steps.length - 1) Expanded(child: Container(width: 2, color: palette.border)),
                 ]),
-              ),
-            );
-          }
-      ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(getTranslated(step.status, context) ?? step.status ?? '',
+                          style: robotoMedium.copyWith(fontSize: 15, color: palette.text)),
+                      Text(
+                        [
+                          if (step.userType?.isNotEmpty ?? false) getTranslated(step.userType == 'customer' ? 'the_customer' : step.userType, context) ?? step.userType!,
+                          DayNames.dayAndHour(context, step.createdAt),
+                        ].join(' · '),
+                        style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText),
+                      ),
+                    ]),
+                  ),
+                ),
+              ]),
+            ),
+        ]);
+      }),
     );
   }
 }

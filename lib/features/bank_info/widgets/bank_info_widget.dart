@@ -1,214 +1,52 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
+/// The account the shop is paid into, by its facts; what has not been given yet says so.
 class BankInfoWidget extends StatelessWidget {
   final String? name;
   final String? bank;
   final String? branch;
   final String? accountNo;
 
-  const BankInfoWidget({
-    super.key,
-    this.name,
-    this.bank,
-    this.branch,
-    this.accountNo,
-  });
+  const BankInfoWidget({super.key, this.name, this.bank, this.branch, this.accountNo});
 
   @override
   Widget build(BuildContext context) {
-
-    final bool isDark =
-        Theme.of(context).brightness == Brightness.dark;
-
-    return Padding(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-
-      child: Container(
-        width: MediaQuery.of(context).size.width,
-
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(
-            Dimensions.paddingSizeSmall,
-          ),
-
-          image: const DecorationImage(
-            image: AssetImage(Images.bankInfoBg),
-            fit: BoxFit.cover,
-          ),
-        ),
-
-
-        child: Container(
-
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(
-              Dimensions.paddingSizeSmall,
-            ),
-
-            color: isDark
-                ? Colors.black.withValues(alpha: 0.55)
-                : Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.20),
-          ),
-
-
-          child: Column(
-            children: [
-
-              const SizedBox(
-                height: Dimensions.paddingSizeDefault,
-              ),
-
-
-              Row(
-                children: [
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Dimensions.paddingSizeDefault,
-                    ),
-
-                    child: SizedBox(
-                      width: 40,
-                      child: Image.asset(
-                        Images.accountHolder,
-                        color: isDark
-                            ? Theme.of(context).colorScheme.onPrimary
-                            : null,
-                      ),
-                    ),
-                  ),
-
-
-                  Expanded(
-                    child: CardItem(
-                      title: 'ac_holder',
-                      value: name,
-                    ),
-                  ),
-
-                ],
-              ),
-
-
-
-              Divider(
-                color: isDark
-                    ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.30)
-                    : Colors.black.withValues(alpha: 0.15),
-
-                thickness: 1,
-              ),
-
-
-
-              CardItem(
-                title: 'bank',
-                value: bank,
-              ),
-
-
-              CardItem(
-                title: 'branch',
-                value: branch,
-              ),
-
-
-              CardItem(
-                title: 'account_no',
-                value: accountNo,
-              ),
-
-
-
-              const SizedBox(
-                height: Dimensions.paddingSizeDefault,
-              ),
-
-            ],
-          ),
-        ),
-      ),
-    );
+    return LavkooRowsWidget(margin: EdgeInsets.zero, children: [
+      _fact(context, Icons.person_outline_rounded, 'account_holder', name),
+      _fact(context, Icons.account_balance_outlined, 'bank', bank),
+      _fact(context, Icons.location_on_outlined, 'branch_name', branch),
+      _fact(context, Icons.numbers_rounded, 'account_number', accountNo, isNumber: true),
+    ]);
   }
-}
 
-
-
-class CardItem extends StatelessWidget {
-
-  final String? title;
-  final String? value;
-
-
-  const CardItem({
-    super.key,
-    this.title,
-    this.value,
-  });
-
-
-
-  @override
-  Widget build(BuildContext context) {
-
-    final bool isDark =
-        Theme.of(context).brightness == Brightness.dark;
-
-
-    final Color textColor = isDark
-        ? Theme.of(context).colorScheme.onPrimary
-        : Colors.black87;
-
+  Widget _fact(BuildContext context, IconData icon, String title, String? value, {bool isNumber = false}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isGiven = value?.trim().isNotEmpty ?? false;
 
     return Padding(
-
-      padding: const EdgeInsets.fromLTRB(
-        Dimensions.paddingSizeDefault,
-        Dimensions.paddingSizeSmall,
-        Dimensions.paddingSizeDefault,
-        Dimensions.paddingSizeSmall,
-      ),
-
-
-      child: Row(
-
-        children: [
-
-
-          Text(
-            '${getTranslated(title, context)} : ',
-
-            style: robotoRegular.copyWith(
-              color: textColor.withValues(alpha: 0.85),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      child: Row(children: [
+        Icon(icon, size: 22, color: palette.primary),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated(title, context)!,
+                style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+            const SizedBox(height: 2),
+            Text(
+              isGiven ? value! : getTranslated('not_given_yet', context)!,
+              textDirection: isGiven && isNumber ? TextDirection.ltr : null,
+              style: isGiven
+                  ? robotoBold.copyWith(fontSize: 16, color: palette.text)
+                  : robotoRegular.copyWith(fontSize: 14.5, color: palette.mutedText),
             ),
-          ),
-
-
-
-          Expanded(
-
-            child: Text(
-
-              value ?? '',
-
-              maxLines: 1,
-
-              overflow: TextOverflow.ellipsis,
-
-
-              style: robotoMedium.copyWith(
-                color: textColor,
-              ),
-
-            ),
-          ),
-
-        ],
-      ),
+          ]),
+        ),
+      ]),
     );
   }
 }

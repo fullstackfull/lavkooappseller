@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -21,12 +22,54 @@ import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen
 import 'package:syriacosmeticsmanger/features/pos/screens/hold_order_page.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/control_tower/screens/control_tower_screen.dart';
+import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/security_sheets.dart';
+import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/security/screens/security_screen.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/request_payout_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/screens/payouts_screen.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/submit_document_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/screens/analytics_screen.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/screens/scorecard_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
+import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/add_emergency_contact_widget.dart';
+import 'package:syriacosmeticsmanger/features/emergency_contract/screens/emergency_contact_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/delivery_man_collect_cash_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/widgets/order_change_log_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/collect_cash_from_delivery_man_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_review_list_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_earning_list_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_order_history_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/add_new_delivery_man_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
+import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart' hide DeliveryMan;
+import 'package:syriacosmeticsmanger/features/chat/screens/chat_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/finance_control/screens/finance_control_screen.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_info_screen.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_editing_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
+import 'package:syriacosmeticsmanger/features/shop/screens/shop_update_screen.dart';
+import 'package:syriacosmeticsmanger/features/shop/screens/add_payment_info_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/features/reports/screens/product_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/reports/screens/stock_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
+import 'package:syriacosmeticsmanger/features/transaction/screens/transaction_screen.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/action_center/screens/action_center_screen.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/forget_password_screen.dart';
@@ -52,7 +95,18 @@ import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dar
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/reports/screens/order_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart';
+import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_add_screen.dart';
+import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/shipping/screens/category_wise_shipping_screen.dart';
 import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
+import 'package:syriacosmeticsmanger/features/shipping/widgets/product_wise_shipping_widget.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_management_screen.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_filter_bottomsheet.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/shop_screen.dart';
 import 'package:syriacosmeticsmanger/features/statement/screens/statement_screen.dart';
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
@@ -130,7 +184,76 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'order-report': () => const OrderReportScreen(),
   'statement': () => const StatementScreen(),
   'action-center': () => const ActionCenterScreen(),
+  'withdraw': () =>
+      _sheet(const CustomEditDialogWidget(totalEarning: 8450)),
+  'transactions': () => const TransactionScreen(),
+  'transaction': () => _sheet(TransactionDetailsWidget(
+      transactionModel: TransactionModel(
+          id: 41,
+          amount: 600,
+          approved: 0,
+          createdAt: '2026-12-20T09:30:00.000000Z'))),
+  'product-report': () => const ProductReportScreen(),
+  'stock-report': () => const StockReportScreen(),
+  'money-control': () => const FinanceControlScreen(),
+  'bank': () => const BankInfoScreen(),
+  'bank-edit': () => BankEditingScreen(sellerModel: ProfileInfoModel()),
+  'shop-payment': () => const ShopScreen(tabIndex: 1),
+  'shop-other': () => const ShopScreen(tabIndex: 2),
+  'shop-edit': () => const ShopUpdateScreen(),
+  'my-profile': () => const ProfileScreenView(),
+  'conversation': () => ChatScreen(userId: 5, name: 'نورة العتيبي', chat: Chat(userId: 5)),
+  'notice': () => _sheet(const NotificationDialog(title: 'Theme', subTitle: '2026-12-20T10:00:00Z')),
+  'payment-add': () => const AddPaymentInfoScreen(),
+  'riders': () => const DeliveryManListScreen(),
+  'rider-add': () => const AddNewDeliveryManScreen(),
+  'rider': () => DeliveryManDetailsScreen(deliveryMan: _rider),
+  'rider-orders': () => _RiderTab(child: DeliveryManOrderListScreen(deliveryMan: _rider)),
+  'rider-earnings': () => _RiderTab(child: DeliveryManEarningListWidget(deliveryMan: _rider)),
+  'rider-reviews': () => _RiderTab(child: DeliveryManReviewListWidget(deliveryMan: _rider)),
+  'rider-cash': () => _RiderTab(child: CollectedCashFromDeliveryManScreen(deliveryMan: _rider)),
+  'rider-log': () => _sheet(const OrderChangeLogWidget(orderId: 1105)),
+  'rider-collect': () => _sheet(const CollectedCashFromDeliveryManDialog(deliveryManId: 1, totalCashInHand: 1250)),
+  'rider-withdraws': () => const DeliveryManWithdrawScreen(),
+  'rider-withdraw': () => WithdrawDetailsScreen(
+      withdraw: Withdraws(id: 7, amount: 80, approved: 0, createdAt: '2026-12-17T12:00:00.000000Z'), index: 0),
+  'contacts': () => const EmergencyContactScreen(),
+  'shipping-order': () => const OrderWiseShippingScreen(),
+  'shipping-category': () => const CategoryWiseShippingScreen(),
+  'shipping-product': () => const ProductWiseShippingWidget(),
+  'shipping-choose': () => _sheet(const ChooseShippingDialogWidget()),
+  'shipping-add': () => _sheet(const OrderWiseShippingAddScreen()),
+  'vat': () => const VatManagementScreen(),
+  'vat-report': () => const VatReportScreen(),
+  'vat-filter': () => _sheet(const VatFilterBottomSheet()),
+  'vat-order': () => _sheet(TaxDetailBottomSheetWidget(
+      orderModel: OrderTransactions(orderId: 1105, tax: 45, taxType: 'order_wise', createdAt: '2026-12-20T09:30:00.000000Z',
+          vatAmountFormats: VatAmountFormats(allVatGroups: <AllVatGroups>[
+            AllVatGroups(groupName: 'ضريبة الطلب', data: <TaxItem>[TaxItem(name: 'ضريبة القيمة المضافة', taxAmount: 45, taxRate: 15, totalAmount: 45)]),
+          ])))),
+  'scorecard': () => const ScorecardScreen(),
+  'analytics': () => const AnalyticsScreen(),
+  'verification': () => const VerificationScreen(),
+  'verification-send': () => _sheet(const SubmitDocumentSheetWidget()),
+  'payouts': () => const PayoutsScreen(),
+  'payout-ask': () => _sheet(RequestPayoutSheetWidget(
+      payouts: PayoutOverviewModel(withdrawable: 598, payoutEligible: true, payoutCurrencies: const <String>['SAR', 'USD']))),
+  'security': () => const SecurityScreen(),
+  'security-roles': () => const SecurityScreen(part: 'roles'),
+  'security-keys': () => const SecurityScreen(part: 'keys'),
+  'security-log': () => const SecurityScreen(part: 'log'),
+  'security-person': () => _SecuritySheet(open: showStaffSheet),
+  'security-role': () => _SecuritySheet(open: showRoleSheet),
+  'security-key': () => _SecuritySheet(open: showKeySheet),
+  'security-address': () => _SecuritySheet(open: showWebhookSheet),
+  'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
+      title: 'إغلاق المتجر', subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.', onYesPressed: () {}, onNoPressed: () {})),
+  'control-tower': () => const ControlTowerScreen(),
+  'contact-add': () => _sheet(const AddEmergencyContactWidget()),
 };
+
+final DeliveryMan _rider = DeliveryMan(
+    id: 1, fName: 'سالم', lName: 'الحربي', isOnline: 1, rating: [], orders: []);
 
 /// A sheet that rises from the foot of a page, drawn on its own.
 Widget _sheet(Widget sheet) => Scaffold(
@@ -351,4 +474,53 @@ class _APainter {
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
   }
+}
+
+/// A part of a delivery man's page on its own, with what the page asks for before it shows one.
+class _RiderTab extends StatefulWidget {
+  const _RiderTab({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_RiderTab> createState() => _RiderTabState();
+}
+
+class _RiderTabState extends State<_RiderTab> {
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<DeliveryManController>(context, listen: false)
+      ..getDeliveryManDetails(1)
+      ..getDeliveryManOrderList(context, 1, 1, reload: false)
+      ..getDeliveryManEarningList(context, 1, 1)
+      ..getDeliveryManReviewList(context, 1, 1)
+      ..getDeliveryCollectedCashList(context, 1, 1);
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(body: SafeArea(child: widget.child));
+}
+
+/// The page of who can act as the shop with one of its sheets over it, once what the sheet offers has come.
+class _SecuritySheet extends StatefulWidget {
+  const _SecuritySheet({required this.open});
+
+  final Future<void> Function(BuildContext context, SecurityController security) open;
+
+  @override
+  State<_SecuritySheet> createState() => _SecuritySheetState();
+}
+
+class _SecuritySheetState extends State<_SecuritySheet> {
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(seconds: 1), () {
+      if (mounted) widget.open(context, Provider.of<SecurityController>(context, listen: false));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SecurityScreen(part: 'keys');
 }

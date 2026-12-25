@@ -1,181 +1,83 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_details_screen.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
 
+/// What a delivery man asks to be paid, and what was answered.
 class WithdrawCardWidget extends StatelessWidget {
   final Withdraws? withdraw;
   final int? index;
   final bool isDetails;
-  const WithdrawCardWidget(
-      {super.key, this.withdraw, this.index, this.isDetails = false});
+  const WithdrawCardWidget({super.key, this.withdraw, this.index, this.isDetails = false});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        if (!isDetails) {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => WithdrawDetailsScreen(
-                        withdraw: withdraw,
-                        index: index,
-                      )));
-        }
-      },
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall, 0,
-            Dimensions.paddingSizeExtraSmall, Dimensions.paddingSizeSmall),
-        child: Container(
-          decoration: LavkooShape.paper(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.only(
-                        topLeft:
-                            Radius.circular(Dimensions.paddingSizeExtraSmall),
-                        topRight:
-                            Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                    color: Theme.of(context).cardColor,
-                    boxShadow: [
-                      BoxShadow(
-                          color: Theme.of(context)
-                              .primaryColor
-                              .withValues(alpha: .07),
-                          blurRadius: 1,
-                          spreadRadius: 1,
-                          offset: const Offset(0, 1))
-                    ]),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(
-                              text: '${getTranslated('xid', context)}# ',
-                              style: robotoRegular),
-                          TextSpan(
-                            text: withdraw!.id.toString(),
-                            style: robotoMedium,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(
-                          Dimensions.paddingSizeExtraSmall),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: .07),
-                        borderRadius: BorderRadius.circular(
-                            Dimensions.paddingSizeExtraSmall),
-                      ),
-                      child: Text(
-                        RiderMoney.ofRow(
-                            context, withdraw!.amount, withdraw!.currencyCode),
-                        style: robotoMedium.copyWith(
-                            color: Theme.of(context).primaryColor),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-              const SizedBox(
-                height: Dimensions.paddingSizeSmall,
-              ),
-              Padding(
-                padding: const EdgeInsets.only(
-                    right: Dimensions.paddingSizeSmall,
-                    left: Dimensions.paddingSizeSmall,
-                    top: Dimensions.paddingSizeExtraSmall,
-                    bottom: Dimensions.paddingSizeExtraSmall),
-                child: Text(
-                    DateConverter.localDateToIsoStringAMPM(
-                        DateTime.parse(withdraw!.createdAt!)),
-                    style: robotoRegular.copyWith(
-                        color: Theme.of(context).hintColor)),
-              ),
-              const SizedBox(
-                height: Dimensions.paddingSizeExtraSmall,
-              ),
-              Padding(
-                padding: isDetails
-                    ? const EdgeInsets.fromLTRB(
-                        Dimensions.paddingSizeSmall,
-                        0,
-                        Dimensions.paddingSizeSmall,
-                        Dimensions.paddingSizeDefault)
-                    : const EdgeInsets.only(
-                        left: Dimensions.paddingSizeSmall,
-                        bottom: Dimensions.paddingSizeSmall,
-                        right: Dimensions.paddingSizeSmall),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    withdraw!.approved == 1
-                        ? Icon(Icons.check_circle,
-                            size: Dimensions.iconSizeSmall, color: LavkooPalette.of(context).success)
-                        : withdraw!.approved == 2
-                            ? Icon(Icons.cancel,
-                                size: Dimensions.iconSizeSmall,
-                                color: Theme.of(context).colorScheme.error)
-                            : Icon(Icons.watch_later,
-                                size: Dimensions.iconSizeSmall,
-                                color: Theme.of(context).primaryColor),
-                    Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeSmall),
-                        child: Text(
-                            withdraw!.approved == 1
-                                ? getTranslated('approved', context)!
-                                : withdraw!.approved == 2
-                                    ? getTranslated('denied', context)!
-                                    : getTranslated('pending', context)!,
-                            style: robotoRegular.copyWith(
-                                color: withdraw!.approved == 1
-                                    ? LavkooPalette.of(context).success
-                                    : withdraw!.approved == 2
-                                        ? Theme.of(context).colorScheme.error
-                                        : Theme.of(context).primaryColor)))
-                  ],
-                ),
-              ),
-              withdraw!.transactionNote != null
-                  ? Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          Dimensions.paddingSizeSmall,
-                          Dimensions.paddingSizeSmall,
-                          Dimensions.paddingSizeSmall,
-                          Dimensions.paddingSizeSmall),
-                      child: Text(
-                        '${getTranslated('note', context)} : ${withdraw!.transactionNote}',
-                        maxLines: isDetails ? 50 : 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoRegular.copyWith(
-                            color: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
-                                ?.color
-                                ?.withValues(alpha: .9)),
-                      ),
-                    )
-                  : const SizedBox()
-            ],
-          ),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Withdraws request = withdraw!;
+    final String amount = RiderMoney.ofRow(context, request.amount, request.currencyCode);
+    final String number = '${getTranslated('xid', context)} #${request.id}';
+    final String asked = DayNames.dayAndHour(context, request.createdAt);
+    final Widget answer = Builder(builder: (BuildContext context) {
+      final LavkooPalette palette = LavkooPalette.of(context);
+      final (String word, Color color) = switch (request.approved) {
+        1 => ('approved', palette.success),
+        2 => ('denied', palette.error),
+        _ => ('pending', palette.warning),
+      };
+
+      return LavkooPillWidget(text: getTranslated(word, context)!, color: color);
+    });
+    final bool hasNote = request.transactionNote?.isNotEmpty ?? false;
+
+    if (isDetails) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        LavkooNightPanelWidget(
+          margin: EdgeInsets.zero,
+          child: LavkooMainFigureWidget(name: number, value: amount, note: asked, trailing: answer),
         ),
-      ),
+        const SizedBox(height: 12),
+        if (hasNote)
+          LavkooNoticeWidget(
+            icon: Icons.sticky_note_2_outlined,
+            title: getTranslated('note', context)!,
+            margin: const EdgeInsets.only(bottom: 12),
+            child: Text(request.transactionNote!,
+                style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: palette.text)),
+          ),
+      ]);
+    }
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      onTap: () => Navigator.push(
+          context, MaterialPageRoute(builder: (_) => WithdrawDetailsScreen(withdraw: request, index: index))),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(amount, style: robotoBold.copyWith(fontSize: 18, color: palette.text)),
+              Text('$number · $asked',
+                  style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          answer,
+        ]),
+        if (hasNote) ...[
+          const SizedBox(height: 8),
+          Text(request.transactionNote!, maxLines: 1, overflow: TextOverflow.ellipsis,
+              style: robotoRegular.copyWith(fontSize: 13.5, color: palette.text)),
+        ],
+      ]),
     );
   }
 }

@@ -6,8 +6,10 @@ import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Turns an insight's action into somewhere to go.
 ///
@@ -74,44 +76,46 @@ class InsightActionHandler {
         : const <String>[];
     final String? note = insight.actionParams['note']?.toString();
 
-    return showDialog<bool>(
+    return showModalBottomSheet<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(getTranslated('insight_product_rejected', dialogContext) ?? '',
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (insight.body != null)
-            Text(insight.body!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          ...codes.map((code) => Padding(
-                padding: const EdgeInsets.only(bottom: 2),
-                child: Text('• ${getTranslated(code, dialogContext) ?? code}',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-              )),
-          if (note != null && note.isNotEmpty) ...[
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(note,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(dialogContext).hintColor)),
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        final LavkooPalette palette = LavkooPalette.of(sheetContext);
+        final TextStyle style = robotoRegular.copyWith(fontSize: 14.5, height: 1.6, color: palette.text);
+
+        return LavkooSheetWidget(
+          title: getTranslated('insight_product_rejected', sheetContext)!,
+          actions: [
+            CustomButtonWidget(
+              btnTxt: getTranslated('close', sheetContext),
+              backgroundColor: palette.surfaceAlt,
+              fontColor: palette.text,
+              onTap: () => Navigator.of(sheetContext).pop(false),
+            ),
+            CustomButtonWidget(
+              btnTxt: getTranslated('fix_listing', sheetContext),
+              onTap: () => Navigator.of(sheetContext).pop(true),
+            ),
           ],
-          // Said plainly rather than left blank: a refusal with no recorded
-          // reason is a fact about the record, not a rendering failure.
-          if (codes.isEmpty && (note == null || note.isEmpty))
-            Text(getTranslated('no_rejection_reason_recorded', dialogContext) ?? '',
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(dialogContext).hintColor)),
-        ]),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(getTranslated('close', dialogContext) ?? ''),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(getTranslated('fix_listing', dialogContext) ?? ''),
-          ),
-        ],
-      ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (insight.body != null)
+              Text(insight.body!, style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
+            const SizedBox(height: 10),
+            for (final String code in codes)
+              Text('• ${getTranslated(code, sheetContext) ?? code}', style: style),
+            if (note != null && note.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(note, style: style.copyWith(color: palette.mutedText)),
+              ),
+            // Said plainly rather than left blank: a refusal with no recorded
+            // reason is a fact about the record, not a rendering failure.
+            if (codes.isEmpty && (note == null || note.isEmpty))
+              Text(getTranslated('no_rejection_reason_recorded', sheetContext)!,
+                  style: style.copyWith(color: palette.mutedText)),
+          ]),
+        );
+      },
     );
   }
 

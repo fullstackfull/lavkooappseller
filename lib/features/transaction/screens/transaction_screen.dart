@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_days_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
 import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
@@ -71,126 +72,113 @@ class _TransactionScreenState extends State<TransactionScreen> {
     );
   }
 
-  double filterHeight = 45;
-
+  static const Map<int, String> _states = <int, String>{
+    0: 'all',
+    1: 'pending',
+    2: 'approved',
+    3: 'denied',
+  };
 
   TextEditingController searchController = TextEditingController();
-
 
   @override
   void initState() {
     super.initState();
-    _loadData(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _loadData(context);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) async {},
-      child: Scaffold(
-        appBar: CustomAppBarWidget(title: getTranslated('transactions', context), isAction: true),
-        body: Consumer<TransactionController>(
-          builder: (context, transactionProvider, child) {
+    return Consumer<TransactionController>(
+      builder: (BuildContext context, TransactionController transactions, _) {
+        final List<TransactionModel>? list = transactions.transactionList;
+        final bool isFiltered =
+            transactions.hasDateFilter || transactions.transactionTypeIndex != 0;
 
-            return Column(children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    Dimensions.paddingSize, Dimensions.paddingSizeSmall, Dimensions.paddingSize, 0),
-                  child: Row(children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _pickDateRange(context, transactionProvider),
-                        icon: const Icon(Icons.date_range_rounded, size: Dimensions.iconSizeDefault),
-                        label: Text(
-                          transactionProvider.hasDateFilter
-                              ? '${DateFormat('yyyy/MM/dd').format(transactionProvider.fromDate!)} - ${DateFormat('yyyy/MM/dd').format(transactionProvider.toDate!)}'
-                              : getTranslated('select_date_range', context) ?? '',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-                        ),
-                      ),
-                    ),
-                    if (transactionProvider.hasDateFilter)
-                      IconButton(
-                        tooltip: getTranslated('clear_filter', context),
-                        onPressed: () => transactionProvider.applyDateRange(context, null, null),
-                        icon: const Icon(Icons.filter_alt_off_rounded, size: Dimensions.iconSizeMedium),
-                      ),
-                    IconButton(
-                      tooltip: getTranslated('export_csv', context),
-                      onPressed: (transactionProvider.transactionList?.isEmpty ?? true)
-                          ? null
-                          : () => _export(context, transactionProvider),
-                      icon: const Icon(Icons.ios_share_rounded, size: Dimensions.iconSizeMedium),
-                    ),
-                  ]),
-                ),
-                SizedBox(height: 65,
-                  child: ListView(
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    children: const [
-                      TransactionTypeButton(text: 'all', index: 0),
-                      TransactionTypeButton(text: 'pending', index: 1),
-                      TransactionTypeButton(text: 'approved', index: 2),
-                      TransactionTypeButton(text: 'denied', index: 3),
-                    ],
-                  )),
-
-                Expanded(child: transactionProvider.transactionList != null ? transactionProvider.transactionList!.isNotEmpty ?
-
-                 ListView.builder(
-                     itemCount: transactionProvider.transactionList!.length,
-                    itemBuilder: (context, index) => TransactionWidget(transactionModel: transactionProvider.transactionList![index]).animateListEntrance(index),
-                 ) : const NoDataScreen() : const TransactionShimmerWidget(),
-                ),
-              ],
-            );
-          }
-        ),
-      ),
+        return Scaffold(
+          appBar: CustomAppBarWidget(
+            title: getTranslated('transactions', context),
+            isAction: true,
+            isFilter: true,
+            widget: IconButton(
+              tooltip: getTranslated('export_csv', context),
+              onPressed: (list?.isEmpty ?? true)
+                  ? null
+                  : () => _export(context, transactions),
+              icon: const Icon(Icons.ios_share_rounded, size: 21),
+            ),
+          ),
+          body: Column(children: <Widget>[
+            const SizedBox(height: 6),
+            LavkooChoicesWidget<int>(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              choices: <int, String>{
+                for (final MapEntry<int, String> state in _states.entries)
+                  state.key: getTranslated(state.value, context) ?? '',
+              },
+              chosen: transactions.transactionTypeIndex,
+              onChosen: (int index) => transactions.setIndex(context, index),
+            ),
+            LavkooDaysWidget(
+              from: transactions.fromDate,
+              to: transactions.toDate,
+              onPick: () => _pickDateRange(context, transactions),
+              onClear: () => transactions.applyDateRange(context, null, null),
+            ),
+            Expanded(
+              child: list == null
+                  ? const SingleChildScrollView(
+                      child: TransactionShimmerWidget())
+                  : list.isEmpty
+                      ? LavkooEmptyWidget(
+                          icon: Icons.receipt_long_outlined,
+                          title: getTranslated('no_withdrawals_yet', context)!,
+                          note: getTranslated(
+                              isFiltered
+                                  ? 'nothing_for_this_choice'
+                                  : 'withdrawals_will_stand_here',
+                              context),
+                        )
+                      : _list(context, list),
+            ),
+          ]),
+        );
+      },
     );
   }
-}
 
-class TransactionTypeButton extends StatelessWidget {
-  final String text;
-  final int index;
-  const TransactionTypeButton({super.key, required this.text, required this.index,});
+  /// By day, the newest on top as the server sends them.
+  Widget _list(BuildContext context, List<TransactionModel> list) {
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: list.length,
+      itemBuilder: (BuildContext context, int index) {
+        final DateTime? day = DayNames.dateOnly(list[index].createdAt);
+        final bool startsADay = day != null &&
+            (index == 0 ||
+                day != DayNames.dateOnly(list[index - 1].createdAt));
 
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeMedium),
-        child: InkWell(
-          onTap: (){
-            Provider.of<TransactionController>(context, listen: false).setIndex(context, index);
-          },
-          child: Consumer<TransactionController>(builder: (context, transactionProvider, child) {
-            return Container(
-              height: 45,
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge,),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: transactionProvider.transactionTypeIndex == index ? Theme.of(context).primaryColor : Provider.of<ThemeController>(context).darkTheme ?
-                Theme.of(context).highlightColor :
-                Theme.of(context).colorScheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
-              ),
-              child: Text(getTranslated(text, context)!, style: transactionProvider.transactionTypeIndex == index
-                  ? titilliumBold.copyWith(color: transactionProvider.transactionTypeIndex == index
-                  ? Theme.of(context).colorScheme.secondaryContainer : Theme.of(context).textTheme.bodyLarge?.color):
-              robotoRegular.copyWith(color: transactionProvider.transactionTypeIndex == index
-                  ? Theme.of(context).colorScheme.secondaryContainer : Theme.of(context).textTheme.bodyLarge?.color)),
-            );
-          },
-          ),
-        ),
-      ),
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              if (startsADay)
+                Padding(
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                      20, index == 0 ? 4 : 14, 20, 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(DayNames.near(context, day),
+                        style: robotoMedium.copyWith(
+                            fontSize: 13.5,
+                            color: LavkooPalette.of(context).mutedText)),
+                  ),
+                ),
+              TransactionWidget(transactionModel: list[index])
+                  .animateListEntrance(index),
+            ]);
+      },
     );
   }
 }

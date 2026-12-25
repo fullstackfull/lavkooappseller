@@ -6,8 +6,7 @@ import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_mark
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/storefront_pause.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 
 /// Which market is stopped, said on the screen that stops the seller (K-V4).
 ///
@@ -45,26 +44,13 @@ class PausedMarketNotice extends StatelessWidget {
 
     final String? market = MarketNames.ofCode(pause.country, context);
 
-    return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-      child: Column(
-        children: <Widget>[
-          Text(
-            market == null
-                ? getTranslated('this_market_is_paused', context)!
-                : '${getTranslated('market_paused', context)!}: $market',
-            textAlign: TextAlign.center,
-            style: titilliumBold.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-            ),
-          ),
-          if (pause.message != null) ...<Widget>[
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(pause.message!, textAlign: TextAlign.center, style: titilliumRegular),
-          ],
-        ],
-      ),
+    return LavkooNoticeWidget(
+      icon: Icons.pause_circle_outline_rounded,
+      margin: const EdgeInsets.only(top: 12),
+      title: market == null
+          ? getTranslated('this_market_is_paused', context)!
+          : '${getTranslated('market_paused', context)!}: $market',
+      child: pause.message == null ? const SizedBox.shrink() : Text(pause.message!),
     );
   }
 

@@ -1,14 +1,13 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_earning_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_divider_widget.dart';
 
+/// What an order brought him.
 class EarningCardWidget extends StatelessWidget {
   final Earning earning;
   final int? index;
@@ -16,114 +15,29 @@ class EarningCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          decoration:
-              LavkooShape.paper(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    vertical: Dimensions.paddingSizeMedium,
-                    horizontal: Dimensions.paddingSizeMedium),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Text(
-                          '${getTranslated('order_no', context)}# ',
-                          style: titilliumSemiBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color),
-                        ),
-                        Text(
-                          '${earning.id}',
-                          style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color:
-                                  Theme.of(context).textTheme.bodyLarge?.color),
-                        ),
-                      ],
-                    ),
-                    Container(
-                      decoration: BoxDecoration(
-                          color: LavkooPalette.of(context).success.withValues(alpha: .125),
-                          borderRadius: BorderRadius.circular(100)),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeSmall,
-                            vertical: Dimensions.paddingEye),
-                        child: Text(
-                          RiderMoney.ofRow(context, earning.deliverymanCharge,
-                              earning.currencyCode),
-                          style: robotoMedium.copyWith(color: LavkooPalette.of(context).success),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeMedium),
-                child: Text(
-                    DateConverter.localDateToIsoStringAMPM(
-                        DateTime.parse(earning.updatedAt!)),
-                    style: titilliumRegular.copyWith(
-                        color: Theme.of(context).hintColor)),
-              ),
-              Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: const BorderRadius.only(
-                        bottomLeft:
-                            Radius.circular(Dimensions.paddingSizeSmall),
-                        bottomRight:
-                            Radius.circular(Dimensions.paddingSizeSmall))),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: Dimensions.paddingSizeSmall,
-                      horizontal: Dimensions.paddingSizeMedium),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            height: Dimensions.iconSizeSmall,
-                            width: Dimensions.iconSizeSmall,
-                            child: Image.asset(Images.orderPendingIcon),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: Text(
-                                getTranslated(earning.orderStatus, context)!,
-                                style: robotoRegular.copyWith(
-                                    color: Theme.of(context).primaryColor)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    ],
-                  ),
-                ),
-              )
-            ],
-          ),
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${getTranslated('order_no', context)} #${earning.id}',
+                style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+            Text(DayNames.dayAndHour(context, earning.updatedAt),
+                style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+          ]),
         ),
-        const Padding(
-          padding:
-              EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-          child: CustomDividerWidget(
-            height: .5,
-          ),
-        )
-      ],
+        const SizedBox(width: 12),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(RiderMoney.ofRow(context, earning.deliverymanCharge, earning.currencyCode),
+              style: robotoBold.copyWith(fontSize: 16, color: palette.success)),
+          const SizedBox(height: 4),
+          LavkooPillWidget.ofOrder(context,
+              status: earning.orderStatus,
+              text: getTranslated(earning.orderStatus, context) ?? earning.orderStatus ?? ''),
+        ]),
+      ]),
     );
   }
 }

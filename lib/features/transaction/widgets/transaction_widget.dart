@@ -1,175 +1,136 @@
-
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
 
+/// One request to take money out: what was asked for and how it was answered, then its number and when.
 class TransactionWidget extends StatelessWidget {
   final TransactionModel transactionModel;
   const TransactionWidget({super.key, required this.transactionModel});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-    return GestureDetector(
-      onTap:()=> _onTap(context),
-      child: Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall,0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
-        decoration: LavkooShape.paper(context),
-        child: Column(crossAxisAlignment : CrossAxisAlignment.start, children: [
-
-          Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            decoration: BoxDecoration(
-              color: Provider.of<ThemeController>(context).darkTheme ?
-              Theme.of(context).highlightColor :
-              Theme.of(context).colorScheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            ),
-            child: Row(
-              children: [
-
-                Expanded(child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Row(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                      Text(getTranslated('transaction_id', context)!, style: robotoMedium.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeSmall,
-                      )),
-
-                      Text.rich(
-                        style: robotoMedium.copyWith(
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                          fontSize: Dimensions.fontSizeSmall,
-                        ),
-                        TextSpan(children: [
-                          const TextSpan(text: ' # ',),
-                          TextSpan(text: '${transactionModel.id}'),
-                        ]),
-                      ),
-                    ]),
-
-                    Text(
-                      DateConverter.isoStringToLocalDateAndTime(transactionModel.createdAt!),
-                      style: titilliumRegular.copyWith(
-                        color: Theme.of(context).hintColor.withValues(),
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                      ),
-                    ),
-
-                  ],
-                ),),
-
-                Center(
-                  child: Row(children: [
-
-                    SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(
-                      transactionModel.approved == 1 ? Images.approveIcon:transactionModel.approved == 2? Images.declineIcon : Images.pendingIcon,
-                    )),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
-                        style: robotoMedium.copyWith(color: transactionModel.approved == 1 ? LavkooPalette.of(context).success : transactionModel.approved == 2 ?
-                        Theme.of(context).colorScheme.error : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
-                      ),
-                    ),
-                  ]))
-              ],
-            ),
+    return LavkooCardWidget(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 13, 16, 13),
+      corner: 20,
+      onTap: () => _onTap(context),
+      child: Column(children: <Widget>[
+        Row(children: <Widget>[
+          Expanded(
+            child: Text(
+                PriceConverter.convertPrice(context, transactionModel.amount),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: 17, color: palette.text)),
           ),
-
-          const SizedBox(
-            height: Dimensions.paddingSizeSmall,
-          ),
-
-          Row(
-            children: [
-              Text(PriceConverter.convertPrice(context, transactionModel.amount), style: robotoBold.copyWith(
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-                fontSize: Dimensions.fontSizeDefault,
-              )),
-
-              const Spacer(),
-
-              if(transactionModel.approved != 1 && transactionModel.approved != 2)
-                Consumer<WalletController>(
-                  builder: (context, walletController, child) {
-                    return InkWell(
-                      onTap:()=> cancelTransaction(context, transactionModel),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium ,vertical: Dimensions.paddingSizeOrder),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.error.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        ),
-                        alignment: Alignment.center,
-                        child: Text(getTranslated('cancel', context)!, style: robotoRegular.copyWith(
-                          color: Theme.of(context).colorScheme.error,
-                          fontSize: Dimensions.fontSizeSmall,
-                        )),
-                      ),
-                    );
-                  },
-                ),
-
-            ],
-          ),
-
+          const SizedBox(width: 12),
+          WithdrawStatePill(approved: transactionModel.approved),
         ]),
-      ),
+        const SizedBox(height: 4),
+        Row(children: <Widget>[
+          Expanded(
+            child: Text(
+              '#${transactionModel.id} · ${DayNames.dayAndHour(context, transactionModel.createdAt)}',
+              style: robotoRegular.copyWith(
+                  fontSize: 13, color: palette.mutedText),
+            ),
+          ),
+          if (transactionModel.approved != 1 && transactionModel.approved != 2)
+            TextButton(
+              onPressed: () => cancelTransaction(context, transactionModel),
+              style: TextButton.styleFrom(
+                foregroundColor: palette.error,
+                minimumSize: const Size(LavkooShape.touch, 40),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+              ),
+              child: Text(getTranslated('cancel', context)!),
+            ),
+        ]),
+      ]),
     );
   }
 
-  void _onTap(BuildContext context){
-    showModalBottomSheet(
-      backgroundColor: Colors.transparent,
-      context: context, builder: (_) =>  Wrap(
-        children: [
-          TransactionDetailsWidget(transactionModel: transactionModel,),
-        ],
-      ),
+  void _onTap(BuildContext context) {
+    showModalBottomSheet<void>(
+      backgroundColor: LavkooPalette.of(context).surface,
+      isScrollControlled: true,
+      context: context,
+      builder: (_) =>
+          TransactionDetailsWidget(transactionModel: transactionModel),
     );
   }
 }
 
-void cancelTransaction (BuildContext context, TransactionModel transactionModel) {
-  showDialog(context: context,barrierDismissible: false, builder: (BuildContext context){
-    return Consumer<WalletController>(
-      builder: (context, walletController, child) {
-        return ConfirmationDialogWidget(
-          icon: Images.deleteIcon,
-          description: getTranslated('are_you_sure_you_want', context),
-          refund: false,
-          isLoading: walletController.isLoading,
-          onYesPressed: () {
-            walletController.isLoading ?
-            const Center(child: CircularProgressIndicator()) : walletController.closeWithdrawRequest(transactionModel.id ?? 0, transactionModel.amount.toString()).then((value) {
-              if(value.response?.statusCode == 200) {
-                Navigator.pop(Get.context!);
-                Provider.of<TransactionController>(Get.context!, listen: false).getTransactionList(Get.context!, 'all','','');
-                showCustomSnackBarWidget(getTranslated('withdraw_request_deleted', Get.context!), Get.context!, isError: false);
-              }
-            });
+/// How the request was answered.
+class WithdrawStatePill extends StatelessWidget {
+  const WithdrawStatePill({super.key, required this.approved});
+
+  final int? approved;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final (String word, Color color) = switch (approved) {
+      1 => ('approved', palette.success),
+      2 => ('denied', palette.error),
+      _ => ('pending', palette.warning),
+    };
+
+    return LavkooPillWidget(text: getTranslated(word, context)!, color: color);
+  }
+}
+
+void cancelTransaction(
+    BuildContext context, TransactionModel transactionModel) {
+  showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Consumer<WalletController>(
+          builder: (context, walletController, child) {
+            return ConfirmationDialogWidget(
+              icon: Images.deleteIcon,
+              description: getTranslated('are_you_sure_you_want', context),
+              refund: false,
+              isLoading: walletController.isLoading,
+              onYesPressed: () {
+                walletController.isLoading
+                    ? const Center(child: CircularProgressIndicator())
+                    : walletController
+                        .closeWithdrawRequest(transactionModel.id ?? 0,
+                            transactionModel.amount.toString())
+                        .then((value) {
+                        if (value.response?.statusCode == 200) {
+                          Navigator.pop(Get.context!);
+                          Provider.of<TransactionController>(Get.context!,
+                                  listen: false)
+                              .getTransactionList(Get.context!, 'all', '', '');
+                          showCustomSnackBarWidget(
+                              getTranslated(
+                                  'withdraw_request_deleted', Get.context!),
+                              Get.context!,
+                              isError: false);
+                        }
+                      });
+              },
+            );
           },
         );
-      },
-    );
-  });
+      });
 }

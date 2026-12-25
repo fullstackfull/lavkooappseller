@@ -1,349 +1,120 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/guideline_warning_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/features/shop/domain/models/shop_model.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/vacation_mode_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/shop_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/shop/widgets/shop_state_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_row_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-
-class ShopDetailsWidget extends StatefulWidget {
+class ShopDetailsWidget extends StatelessWidget {
   const ShopDetailsWidget({super.key});
 
   @override
-  State<ShopDetailsWidget> createState() => _ShopDetailsWidgetState();
-}
-
-class _ShopDetailsWidgetState extends State<ShopDetailsWidget> {
-  String sellerId = '0';
-
-  TextEditingController vacationNote = TextEditingController();
-
-  bool freeDeliveryOver = false;
-
-  TextEditingController minimumOrderAmountController = TextEditingController();
-
-  TextEditingController freeDeliveryOverAmountController = TextEditingController();
-
-  bool freeDeliveryOn = false;
-
-  @override
   Widget build(BuildContext context) {
-    return Consumer<ShopController>(
-      builder: (context, shopInfo, child) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-          child: SingleChildScrollView(
-            child: Column(
+    return Consumer<ShopController>(builder: (context, shopInfo, _) {
+      final ShopModel? shop = shopInfo.shopModel;
+      final bool isOpen = shop?.temporaryClose ?? false;
+
+      return ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+          children: [
+            const ShopCardWidget().animateSectionEntrance(index: 0),
+            ShopStateNoticeWidget(shop: shop).animateSectionEntrance(index: 1),
+            if (shopInfo.showAddProductWarning &&
+                shop?.totalProducts != null &&
+                (shop?.totalProducts ?? 0) < 1)
+              _firstProduct(context, shopInfo),
+            LavkooRowsWidget(
+              title: getTranslated('setup_store_mode', context),
+              margin: const EdgeInsets.only(top: 12),
               children: [
-
-                if(shopInfo.showAddProductWarning && shopInfo.shopModel?.totalProducts != null && ((shopInfo.shopModel?.totalProducts ?? 0) < 1))
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: GuidelineWarningWidget(
-                    guidelineStatus: GuidelineStatus.warning,
-                    content: RichText(
-                      text: TextSpan(
-                        style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                        children: <InlineSpan>[
-                          TextSpan(text: getTranslated('manage_your_shop_decoration', context) ?? ''),
-                          const WidgetSpan(child: SizedBox(width: Dimensions.paddingSizeSmall)),
-            
-                          WidgetSpan(
-                            child: InkWell(
-                              onTap: () {
-                                Navigator.push(context, MaterialPageRoute(builder: (_)=> const AddProductTabView(fromHome: false,)));
-                              },
-                              child: Text(
-                                getTranslated('add_new_product', context) ?? '',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  decoration: TextDecoration.underline,
-                                  color: Theme.of(context).primaryColor,
-                                  decorationColor: Theme.of(context).primaryColor,
-                                ),
-                              ),
-                            )
-                          ),
-                        ],
-                      ),
-                      textAlign: TextAlign.justify,
-                    ),
-                    showCrossButton: true,
-                    onPressed: () => shopInfo.setShowAddProductWarning(false),
-                  ),
-                ).animateSectionEntrance(index: 0),
-            
-                const ShopCardWidget().animateSectionEntrance(index: 1),
-
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: GuidelineWarningWidget(
-                    guidelineStatus: ((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))
-                     ? GuidelineStatus.success :
-                     (shopInfo.shopModel?.vacationStatus ?? false) ?
-                     GuidelineStatus.error :
-                     GuidelineStatus.warning,
-
-                    content: RichText(
-                      text: TextSpan(
-                        style: DefaultTextStyle.of(context).style.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                        children: <InlineSpan>[
-                          if(!(shopInfo.shopModel!.temporaryClose ?? false))...[
-                            TextSpan(text: getTranslated('your_shop_is_currently', context) ?? ''),
-                            TextSpan(
-                              text: getTranslated('shop_availability_status', context) ?? '',
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            TextSpan(text: getTranslated('is_turned_off', context) ?? ''),
-                          ],
-
-                          if((shopInfo.shopModel?.temporaryClose ?? false) && !(shopInfo.shopModel?.vacationStatus ?? false))...[
-                            TextSpan(
-                              text: getTranslated('your_shop_is_running_up_do_date', context) ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer),
-                            ),
-                          ],
-
-                          if((shopInfo.shopModel?.vacationStatus ?? false) && (shopInfo.shopModel?.temporaryClose ?? false))...[
-                            TextSpan(
-                              text: getTranslated('you_have_scheduled_shop', context) ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                            ),
-
-                            TextSpan(
-                              text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
-                            ),
-
-                            TextSpan(
-                              text: getTranslated('to', context) ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                            ),
-
-                            TextSpan(
-                              text: DateConverter.localToIsoString(DateTime.tryParse(shopInfo.shopModel?.vacationStartDate ?? '') ?? DateTime.now()),
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.error),
-                            ),
-
-                            TextSpan(
-                              text: getTranslated('if_you_wish_to_reopen_your_shop', context) ?? '',
-                              style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                            ),
-                          ]
-                        ],
-                      ),
-                      textAlign: TextAlign.justify,
-                    ),
-                    showCrossButton: false,
-                  ),
-                ).animateSectionEntrance(index: 2),
-
-            
-                Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: LavkooShape.paper(context), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(getTranslated('setup_store_mode', context) ?? '',
-                      style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).hintColor.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                        // boxShadow: ThemeShadow.getShadow(context)
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(getTranslated('store_availability', context) ?? '',
-                            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          Text(
-                            getTranslated('turning_off_the_status_will', context) ?? '',
-                            style: robotoRegular.copyWith(
-                              color: Theme.of(context).brightness == Brightness.dark
-                                  ? Colors.white70
-                                  : Colors.black87,
-                              fontSize: Dimensions.fontSizeDefault,
-                            ),
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          shopInfo.shopModel != null?
-                          ShopSettingWidget(
-                            title: 'statuss', mode: shopInfo.shopModel?.temporaryClose != null ?
-                          shopInfo.shopModel!.temporaryClose : false,
-                            onTap: (value){
-                              showModalBottomSheet(context: context, isScrollControlled: true,
-                                backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
-                                builder: (con) => StatusChangeBottomSheetWidget(
-                                  title: !(shopInfo.shopModel?.temporaryClose ?? false) ?
-                                  ((getTranslated('do_you_want_to_make_your_store_unavailable', context) ?? ''))
-                                  : (getTranslated('do_you_want_to_make_your_store', context) ?? ''),
-                                  subtitle: !(shopInfo.shopModel?.temporaryClose ?? false) ?
-                                  getTranslated('turning_on_the_status_will_deactivate', context) :
-                                  getTranslated('turning_on_the_status_will_activate', context) ,
-                                  onNoPressed: () {},
-                                  onYesPressed: () {
-                                    shopInfo.shopTemporaryClose(context, shopInfo.shopModel!.temporaryClose! ? 1 : 0);
-                                  } ,
-                                )
-                              );
-                            },
-                          ): const SizedBox(),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                    Opacity(
-                      opacity: !(shopInfo.shopModel?.temporaryClose ?? false) ?  0.4 : 1.0,
-                      child: IgnorePointer(
-                        ignoring: !(shopInfo.shopModel?.temporaryClose ?? false),
-                        child: Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).hintColor.withValues(alpha: 0.10),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          ),
-
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text(getTranslated('go_vacation_mode', context) ?? '',
-                                    style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                                  ),
-                                  const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                  if(shopInfo.shopModel?.vacationStatus ?? false)
-                                  Text(getTranslated('active', context) ?? '',
-                                    style: robotoBold.copyWith(color: Theme.of(context).colorScheme.onTertiaryContainer, fontSize: Dimensions.fontSizeSmall)
-                                  ),
-                                ],
-                              ),
-
-
-
-                              Text(getTranslated('if_you_turn_on_your_shop', context) ?? '',
-                                style: robotoRegular.copyWith(
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                    fontSize: Dimensions.fontSizeDefault)
-                              ),
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                              CustomButtonWidget(
-                                btnTxt: getTranslated('setup_vacation_mode', context),
-                                onTap: () {
-                                  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VacationModeScreen()));
-                                }
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-
-                  ],
-                  ),
+                LavkooSwitchRowWidget(
+                  icon: Icons.storefront_outlined,
+                  title: getTranslated('store_availability', context)!,
+                  note: getTranslated('turning_off_the_status_will', context),
+                  value: isOpen,
+                  onChanged: (_) => _askToTurn(context, shopInfo),
+                ),
+                Semantics(
+                  hint: getTranslated('setup_vacation_mode', context),
+                  child: LavkooRowWidget(
+                    icon: Icons.beach_access_outlined,
+                    color: isOpen ? null : LavkooPalette.of(context).mutedText,
+                    title: getTranslated('go_vacation_mode', context)!,
+                    note: getTranslated('if_you_turn_on_your_shop', context),
+                    trailing: shop?.vacationStatus ?? false
+                        ? LavkooPillWidget(
+                            text: getTranslated('active', context)!,
+                            color: LavkooPalette.of(context).success)
+                        : null,
+                    onTap: isOpen
+                        ? () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                                builder: (_) => const VacationModeScreen()))
+                        : null,
                   ),
                 ),
-            
-
-            
-            
-            
-            
-            
-            
-            
-            
               ],
-            ),
-          ),
-        );
-      }
+            ).animateSectionEntrance(index: 2),
+          ]);
+    });
+  }
+
+  Widget _firstProduct(BuildContext context, ShopController shopInfo) {
+    return LavkooNoticeWidget(
+      icon: Icons.inventory_2_outlined,
+      margin: const EdgeInsets.only(top: 12),
+      action: LavkooIconButtonWidget(
+        icon: Icons.close_rounded,
+        label: getTranslated('close', context)!,
+        onTap: () => shopInfo.setShowAddProductWarning(false),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(getTranslated('manage_your_shop_decoration', context)!),
+        TextButton(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+          onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                  builder: (_) => const AddProductTabView(fromHome: false))),
+          child: Text(getTranslated('add_new_product', context)!),
+        ),
+      ]),
     );
   }
-}
 
+  void _askToTurn(BuildContext context, ShopController shopInfo) {
+    final bool isOpen = shopInfo.shopModel?.temporaryClose ?? false;
 
-
-
-
-class ShopSettingWidget extends StatelessWidget {
-  final String? title;
-  final String? icon;
-  final bool? mode;
-  final Function(bool value)? onTap;
-  final Function()? onPress;
-  final bool dateSelection;
-  final bool showBorder;
-  final Color? borderColor;
-  const ShopSettingWidget({super.key, this.title, this.icon, this.mode, this.onTap, this.dateSelection = false, this.onPress, this.showBorder = true, this.borderColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<ShopController>(
-        builder: (context, shop,_) {
-          return Container(
-            padding: showBorder ? const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSize) : null,
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              border: showBorder ? Border.all(color: borderColor ?? Theme.of(context).hintColor.withValues(alpha: 0.50), width: 1.5) : null,
-            ),
-            child: Row(children: [
-              Expanded(child: Text(getTranslated(title, context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-
-              dateSelection ?
-              InkWell(onTap: onPress ,
-                child: Container(decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor, width: .25),
-                    borderRadius: BorderRadius.circular(50)),
-                  child: Padding(padding: const EdgeInsets.all(8.0),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text((shop.shopModel != null && shop.shopModel!.vacationStartDate != null) ? shop.shopModel!.vacationStartDate!:'${getTranslated('start_date', context)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                          child: Icon(Icons.arrow_forward_rounded,size: Dimensions.iconSizeDefault,
-                              color:  Theme.of(context).primaryColor)),
-                      Text((shop.shopModel != null && shop.shopModel!.vacationEndDate != null)? shop.shopModel!.vacationEndDate! : '${getTranslated("end_date", context)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    ],
-                    ),
-                  ),
-                ),
-              ):
-              FlutterSwitch(
-                value: mode!,
-                width: 40,
-                height: 27,
-                activeColor: Theme.of(context).primaryColor,
-                toggleSize: 20,
-                padding: 2,
-                onToggle: onTap!
-              )
-
-            ],),
-          );
-        }
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => StatusChangeBottomSheetWidget(
+        title: getTranslated(
+            isOpen
+                ? 'do_you_want_to_make_your_store'
+                : 'do_you_want_to_make_your_store_unavailable',
+            context)!,
+        subtitle: getTranslated(
+            isOpen
+                ? 'turning_on_the_status_will_activate'
+                : 'turning_on_the_status_will_deactivate',
+            context),
+        onNoPressed: () {},
+        onYesPressed: () => shopInfo.shopTemporaryClose(
+            context, shopInfo.shopModel!.temporaryClose! ? 1 : 0),
+      ),
     );
   }
 }
