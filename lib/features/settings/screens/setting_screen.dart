@@ -1,8 +1,8 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -57,12 +57,7 @@ class TitleButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap as void Function()?,
         child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(color:Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-            Theme.of(context).dividerColor,
-                spreadRadius: 0.5, blurRadius: 0.3)],
-          ),
+          decoration: LavkooShape.paper(context),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeLarge),
             child: Row(children: [

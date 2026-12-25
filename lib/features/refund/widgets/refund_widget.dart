@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
@@ -46,18 +47,7 @@ class RefundWidget extends StatelessWidget {
 
                 Container(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                        blurRadius: 10,
-                        spreadRadius: 1,
-                        offset: const Offset(0, 2),
-                      )
-                    ],
-                  ),
+                  decoration: LavkooShape.paper(context),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

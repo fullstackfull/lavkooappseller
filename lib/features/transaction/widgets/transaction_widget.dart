@@ -29,16 +29,7 @@ class TransactionWidget extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
         margin: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall,0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(
-              offset: const Offset(0, 3),
-              blurRadius: 8,
-              spreadRadius: 0,
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.15),
-            )]
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(crossAxisAlignment : CrossAxisAlignment.start, children: [
 
           Container(

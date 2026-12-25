@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
@@ -23,10 +24,7 @@ class OrderWiseShippingCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeMedium,0,Dimensions.paddingSizeMedium,Dimensions.paddingSizeSmall,),
       child: Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault,Dimensions.paddingSizeDefault,Dimensions.paddingSizeSmall,),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-          boxShadow: ThemeShadow.getShadow(context),),
+        decoration: LavkooShape.paper(context),
         child: Stack(
           children: [
             Column(children: [
@@ -80,11 +78,7 @@ class OrderWiseShippingCardWidget extends StatelessWidget {
                         );});
                     },
                     child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        boxShadow: ThemeShadow.getShadow(context),
-                        borderRadius: BorderRadius.circular(100)
-                      ),
+                      decoration: LavkooShape.paper(context),
                         child: Padding(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                           child: Image.asset(Images.delete,  width: Dimensions.iconSizeMedium),
@@ -95,11 +89,7 @@ class OrderWiseShippingCardWidget extends StatelessWidget {
                     showDialog(context: context, builder: (_)=>OrderWiseShippingAddScreen(shipping: shippingModel));
                   },
                   child: Container(
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          boxShadow: ThemeShadow.getShadow(context),
-                          borderRadius: BorderRadius.circular(100)
-                      ),
+                      decoration: LavkooShape.paper(context),
                       child: Padding(
                         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                         child: Image.asset(Images.editIcon, width: Dimensions.iconSizeMedium, color: Theme.of(context).primaryColor),

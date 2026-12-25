@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -59,6 +60,7 @@ class OrderTypeButtonWidget extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 44),
                 child: Text('$numberOfOrder',
+ semanticsLabel: '$numberOfOrder ${getTranslated('orders', context)}',
                     textAlign: TextAlign.end,
                     style: robotoBold.copyWith(
                         fontSize: Dimensions.fontSizeLarge,

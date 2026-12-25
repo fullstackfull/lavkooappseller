@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -101,12 +102,7 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
                                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                                 child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
                                   child: Container(width: MediaQuery.of(context).size.width,
-                                    decoration: BoxDecoration(
-                                      border: Border.all(width: .25, color: Theme.of(context).hintColor.withValues(alpha:.75)),
-                                      color: Theme.of(context).cardColor,
-                                      boxShadow: ThemeShadow.getShadow(context),
-                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                                    ),
+                                    decoration: LavkooShape.paper(context),
                                     child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
                                       child: Row(children: [
                                         Expanded(child: Text(cartController.searchCustomerController.text.trim().isNotEmpty?

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -190,11 +191,7 @@ class _ReviewReplyScreenState extends State<ReviewReplyScreen> {
 
               Provider.of<SplashController>(context, listen: false).configModel!.reviewReplyStatus == true ?
               Container(height: 70,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125),
-                      spreadRadius: 2, blurRadius: 5, offset: Offset.fromDirection(1,2))],
-                ),
+                decoration: LavkooShape.bar(context),
                 padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
                 width: MediaQuery.of(context).size.width,
                 child: !review.isLoading

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:isolate';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -101,14 +102,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                         /// General Information
                         Container(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [BoxShadow(
-                              offset: const Offset(0, 3),
-                              blurRadius: 8,
-                              color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                            )],
-                          ),
+                          decoration: LavkooShape.paper(context),
                           child: Column(children: [
                             _InformationTitleWidget(title: getTranslated('general_information', context)!),
                             const SizedBox(height: Dimensions.paddingSizeMedium),
@@ -147,14 +141,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                         /// Price Information
                         Container(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [BoxShadow(
-                              offset: const Offset(0, 3),
-                              blurRadius: 8,
-                              color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                            )],
-                          ),
+                          decoration: LavkooShape.paper(context),
                           child: Column(children: [
                             _InformationTitleWidget(title: getTranslated('price_information', context)!),
                             const SizedBox(height: Dimensions.paddingSizeMedium),
@@ -203,14 +190,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                         if((widget.productModel?.variation?.isNotEmpty ?? false) || (widget.productModel?.digitalVariation?.isNotEmpty ?? false))...[
                           Container(
                             padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              boxShadow: [BoxShadow(
-                                offset: const Offset(0, 3),
-                                blurRadius: 8,
-                                color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                              )],
-                            ),
+                            decoration: LavkooShape.paper(context),
                             child: Column(children: [
                               _InformationTitleWidget(title: getTranslated('variation', context)!),
                               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -325,14 +305,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
 
                             Container(
                               padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                boxShadow: [BoxShadow(
-                                  offset: const Offset(0, 3),
-                                  blurRadius: 8,
-                                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                                )],
-                              ),
+                              decoration: LavkooShape.paper(context),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
 
                                 _InformationTitleWidget(title: getTranslated('product_seo_and_meta_data', context)!),
@@ -379,14 +352,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
 
                             Container(
                               padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                boxShadow: [BoxShadow(
-                                  offset: const Offset(0, 3),
-                                  blurRadius: 8,
-                                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                                )],
-                              ),
+                              decoration: LavkooShape.paper(context),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
 
                                 _InformationTitleWidget(title: getTranslated('product_video', context)!),
@@ -421,10 +387,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
 
                     Container(
                       height: 70,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        boxShadow: ThemeShadow.getShadow(context),
-                      ),
+                      decoration: LavkooShape.paper(context),
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeSmall,vertical: Dimensions.paddingSizeSmall),
                       child: CustomButtonWidget(
                         btnTxt: getTranslated('edit_product', context),
@@ -522,14 +485,7 @@ class _ProductWidget extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        boxShadow: [BoxShadow(
-          offset: const Offset(0, 3),
-          blurRadius: 8,
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-        )],
-      ),
+      decoration: LavkooShape.paper(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
@@ -1025,17 +981,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: [
-          BoxShadow(
-          offset: const Offset(0, 3),
-          blurRadius: 8,
-          color: Theme.of(context).primaryColor.withValues(alpha: 0.05)
-          )
-        ],
-      ),
+      decoration: LavkooShape.paper(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1122,18 +1068,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).dividerColor,
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: const Offset(0, 2)
-              )
-            ],
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          ),
+          decoration: LavkooShape.paper(context),
           child: Text(
             title.isNotEmpty ? title : (getTranslated('no_title', context) ?? 'No Title'),
             style: robotoRegular.copyWith(
@@ -1218,18 +1153,7 @@ class _ExpandableHtmlTextState extends State<ExpandableHtmlText> {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).dividerColor,
-                spreadRadius: 1,
-                blurRadius: 5,
-                offset: const Offset(0, 2)
-              ),
-            ],
-          ),
+          decoration: LavkooShape.paper(context),
           child: _expanded ? Html(
             data: widget.htmlData,
             style: {

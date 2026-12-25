@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -25,24 +26,7 @@ class AddProductSectionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget widget = Container(
       margin: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      decoration: isDecoration ? BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          color: Theme.of(context).cardColor,
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).dividerColor,
-              offset: Offset(0, 6),
-              blurRadius: 12,
-              spreadRadius: -3,
-            ),
-            BoxShadow(
-              color: Theme.of(context).dividerColor,
-              offset: Offset(0, -6),
-              blurRadius: 12,
-              spreadRadius: -3,
-            ),
-          ]
-      ) : null,
+      decoration: isDecoration ? LavkooShape.paper(context) : null,
 
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if(title != null)

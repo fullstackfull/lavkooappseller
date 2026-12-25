@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
@@ -305,11 +306,7 @@ class ProfileScreenState extends State<ProfileScreen> {
       bottomNavigationBar: Consumer<ProfileController>(
         builder: (context, profile, child) {
           return Container(height: 70,
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125),
-                    spreadRadius: 2, blurRadius: 5, offset: Offset.fromDirection(1,2))],
-            ),
+            decoration: LavkooShape.paper(context),
             padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
             width: MediaQuery.of(context).size.width,
             child: !profile.isLoading

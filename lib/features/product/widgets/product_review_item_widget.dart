@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
@@ -25,13 +26,7 @@ class ProductReviewItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
       child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-          boxShadow: [
-            BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:0.10), offset: const Offset(0, 6), blurRadius: 15, spreadRadius: -3),
-          ],
-        ),
+        decoration: LavkooShape.paper(context),
 
         child: Column(mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.start, children: [

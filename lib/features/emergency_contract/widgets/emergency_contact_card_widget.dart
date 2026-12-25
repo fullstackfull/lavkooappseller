@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -84,10 +85,7 @@ class EmergencyContactCardWidget extends StatelessWidget {
             child: Stack(
               children: [
                 Container(padding: const EdgeInsets.symmetric(vertical:Dimensions.paddingSizeMedium),
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                      boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]),
+                  decoration: LavkooShape.paper(context),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.center,
                     children: [Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                         child: SizedBox(width: Dimensions.iconSizeExtraLarge,

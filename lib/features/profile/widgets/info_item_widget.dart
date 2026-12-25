@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -18,12 +19,7 @@ class InfoItemWidget extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeExtraSmall),
       child: Container(height: 120,
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05),
-              spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0,6))],
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [

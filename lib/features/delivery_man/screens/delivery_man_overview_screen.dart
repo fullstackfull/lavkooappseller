@@ -44,14 +44,7 @@ class DeliveryManOverViewScreen extends StatelessWidget {
             const SizedBox(height: Dimensions.paddingSizeDefault),
             Container(
               decoration:
-                  BoxDecoration(color: Theme.of(context).cardColor, boxShadow: [
-                BoxShadow(
-                    color:
-                        Theme.of(context).primaryColor.withValues(alpha: .125),
-                    blurRadius: 1,
-                    spreadRadius: 1,
-                    offset: const Offset(0, 1))
-              ]),
+                  LavkooShape.paper(context),
               child: Column(
                 children: [
                   BalanceStatementWidget(
@@ -136,19 +129,7 @@ class DeliveryManOverViewScreen extends StatelessWidget {
               ),
             ),
             Container(
-              decoration: BoxDecoration(
-                  color: Theme.of(context).cardColor,
-                  borderRadius:
-                      BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  boxShadow: [
-                    BoxShadow(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: .125),
-                        blurRadius: 1,
-                        spreadRadius: 1,
-                        offset: const Offset(0, 1))
-                  ]),
+              decoration: LavkooShape.paper(context),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

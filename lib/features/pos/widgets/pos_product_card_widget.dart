@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
@@ -60,12 +61,7 @@ class _ProductWidgetState extends State<POSProductWidget> {
                 },
                 child: Stack(children: [
                   Container(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(color: Theme.of(context).cardColor,
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                      boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05),
-                      spreadRadius: 1, blurRadius: 1, offset: const Offset(1,2))
-                      ]
-                    ),
+                    decoration: LavkooShape.paper(context),
 
                     child: Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.start, children: [
 

@@ -20,6 +20,10 @@ import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_w
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/restock/widgets/product_filter_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dart';
@@ -44,12 +48,18 @@ import '../test/served_world/served_world.dart';
 ///       --dart-define=SHOP_ADDRESS=http://127.0.0.1:8811 --dart-define=GCC_STOREFRONTS_ENABLED=true tool/draw_the_app_test.dart
 ///
 /// `ONLY=home,orders` draws those pages alone.
-const Size _phone = Size(392, 850);
+/// `TALL=2400` draws a longer screen, to see a whole page at once.
+final Size _phone =
+    Size(392, double.parse(Platform.environment['TALL'] ?? '850'));
 
 final Map<String, String> _asked = Platform.environment;
 
 final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'order-details': () => const OrderDetailsScreen(orderId: 1105),
+  'orders-filter': () => _sheet(const OrderListFilterBottomSheet()),
+  'products-filter': () => _sheet(const ProductFilterBottomSheet()),
+  'stock': () => const StockOutProductScreen(),
+  'restock-filter': () => _sheet(const ProductFilterDialog()),
   'pos-cart': () => const PosScreen(),
   'add-product': () => const AddProductTabView(fromHome: false),
   'wallet': () => const WalletScreen(),
@@ -66,6 +76,13 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'statement': () => const StatementScreen(),
   'action-center': () => const ActionCenterScreen(),
 };
+
+/// A sheet that rises from the foot of a page, drawn on its own.
+Widget _sheet(Widget sheet) => Scaffold(
+    body: Align(
+        alignment: Alignment.bottomCenter,
+        child: BottomSheet(
+            enableDrag: false, onClosing: () {}, builder: (_) => sheet)));
 
 void main() {
   final LiveTestWidgetsFlutterBinding binding = LiveTestWidgetsFlutterBinding()

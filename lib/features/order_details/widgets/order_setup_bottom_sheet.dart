@@ -1,7 +1,8 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_drop_down_item_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
@@ -12,7 +13,6 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class OrderSetupBottomSheet extends StatefulWidget {
@@ -81,25 +81,10 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
   final double keyBoardHeight = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
+      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
 
-        InkWell(
-          onTap: () => Navigator.pop(context),
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: Icon(Icons.cancel_outlined,
-              size: Dimensions.iconSizeMedium,
-              color: Theme.of(context).hintColor,
-            ),
-          ),
-        ),
-
-        Text(
-          getTranslated('order_setup', context)!,
-          style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeMedium),
+        LavkooSheetHeadWidget(title: getTranslated('order_setup', context)!),
 
         Consumer<OrderDetailsController>(
           builder: (_, orderDetailsController, __) {
@@ -177,24 +162,10 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
 
 
                       if(widget.orderModel?.shippingResponsibility == 'inhouse_shipping')...[
-                        Container(
-                          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.onSecondary.withValues(alpha: 0.2),
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                          ),
-                          child: Row(
-                            children: [
-                              const CustomAssetImageWidget(Images.infoIcon, height: 15, width: 15),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-                              Expanded(
-                                child: Text(getTranslated('this_order_was_placed_with_the_inhouse_shipping', context)!,
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                ),
-                              )
-                            ],
-                          ),
+                        LavkooNoticeWidget(
+                          icon: Icons.info_outline_rounded,
+                          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+                          child: Text(getTranslated('this_order_was_placed_with_the_inhouse_shipping', context)!),
                         ),
 
                         const SizedBox(height: Dimensions.paddingSizeSmall)

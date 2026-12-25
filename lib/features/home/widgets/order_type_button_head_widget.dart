@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -45,6 +46,7 @@ class OrderTypeButtonHeadWidget extends StatelessWidget {
                   height: 22, width: 22, color: palette.primary),
               const SizedBox(height: 6),
               Text('$numberOfOrder',
+ semanticsLabel: '$numberOfOrder ${getTranslated('orders', context)}',
                   style: robotoBold.copyWith(
                       fontSize: 26,
                       height: 1.2,

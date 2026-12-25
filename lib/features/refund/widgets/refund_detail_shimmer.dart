@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -15,17 +16,7 @@ class RefundDetailShimmer extends StatelessWidget {
     final baseColor = Theme.of(context).disabledColor.withValues(alpha: 0.2);
     final highlightColor = Theme.of(context).disabledColor.withValues(alpha: 0.1);
 
-    BoxDecoration boxDecoration = BoxDecoration(
-      borderRadius: BorderRadius.circular(10),
-      color: Theme.of(context).cardColor,
-      boxShadow: [
-        BoxShadow(
-          color: Theme.of(context).dividerColor,
-          spreadRadius: 1,
-          blurRadius: 5,
-        )
-      ],
-    );
+    BoxDecoration boxDecoration = LavkooShape.paper(context);
 
     return Column(
       children: [

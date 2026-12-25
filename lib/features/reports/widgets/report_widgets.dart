@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -17,14 +18,7 @@ class ReportCardWidget extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: padding ?? const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: [
-          BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-              spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-        ],
-      ),
+      decoration: LavkooShape.paper(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
     );
   }
@@ -99,14 +93,7 @@ class ReportMetricWidget extends StatelessWidget {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-                spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-          ],
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(value,
               maxLines: 1, overflow: TextOverflow.ellipsis,

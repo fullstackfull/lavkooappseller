@@ -5,9 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../tool/feature_inventory.dart';
 
-/// What was moved on purpose: its name, and where it is now.
-const Map<String, String> _movedTo = <String, String>{};
-
 void main() {
   test('everything the app could do before the redesign can still be done', () {
     final Map<String, dynamic> before =
@@ -19,8 +16,8 @@ void main() {
     before.forEach((String feature, dynamic kinds) {
       (kinds as Map<String, dynamic>).forEach((String kind, dynamic names) {
         for (final String name in (names as List<dynamic>).cast<String>()) {
-          final String place = _movedTo['$feature/$kind/$name'] ?? feature;
-          if (!(now[place]?[kind]?.contains(name) ?? false)) {
+          final String place = movedTo['$feature/$kind/$name'] ?? feature;
+          if (!isStillThere(now, place, kind, name)) {
             lost.add('$place: the $kind "$name"');
           }
         }

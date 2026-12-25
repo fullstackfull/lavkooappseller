@@ -21,13 +21,7 @@ class EarningCardWidget extends StatelessWidget {
       children: [
         Container(
           decoration:
-              BoxDecoration(color: Theme.of(context).cardColor, boxShadow: [
-            BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: .09),
-                blurRadius: 5,
-                spreadRadius: 1,
-                offset: const Offset(1, 2))
-          ]),
+              LavkooShape.paper(context),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

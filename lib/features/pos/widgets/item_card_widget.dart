@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
@@ -51,16 +52,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
           Provider.of<CartController>(context, listen: false).getTaxAmount();
         },
         child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            // borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-              )
-            ]
-          ),
+          decoration: LavkooShape.paper(context),
           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

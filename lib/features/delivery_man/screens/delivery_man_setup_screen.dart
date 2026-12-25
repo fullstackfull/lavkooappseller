@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -43,11 +44,7 @@ class DeliveryManSetupCard extends StatelessWidget {
         onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=>widget!)),
         child: Container(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.09), blurRadius: 1,spreadRadius: 1, offset: const Offset(1,1))]
-          ),
+          decoration: LavkooShape.paper(context),
           child: Column(children: [
             SizedBox(width: Dimensions.deliveryManIconSize,
                 child: Image.asset(icon!)),

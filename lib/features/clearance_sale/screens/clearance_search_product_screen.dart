@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -100,12 +101,7 @@ class _ClearanceSearchProductScreenState extends State<ClearanceSearchProductScr
                   absorbing: clearanceSaleController.selectedProductModel!.isEmpty,
                   child: Container(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 0.5, blurRadius: 0.3)
-                      ],
-                    ),
+                    decoration: LavkooShape.bar(context),
                     height: 80,child: Row(children: [
                       Expanded(child: InkWell(
                         splashColor: Colors.transparent,

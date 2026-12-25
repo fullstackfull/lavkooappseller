@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
@@ -152,12 +153,7 @@ class _ShopDetailsWidgetState extends State<ShopDetailsWidget> {
                 Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                   child: Container(
                     padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                    boxShadow: ThemeShadow.getShadow(context)
-                  ), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    decoration: LavkooShape.paper(context), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(getTranslated('setup_store_mode', context) ?? '',
                       style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
                     ),

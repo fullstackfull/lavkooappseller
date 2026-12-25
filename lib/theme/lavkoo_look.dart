@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 /// The colours of LAVKOO Signature Glass, in the light or in the dark.
 ///
@@ -104,6 +105,25 @@ abstract final class LavkooShape {
   /// The least height of anything that is touched.
   static const double touch = 48;
 
+  /// A slab of paper: what every group of facts or fields of a page lies on. Solid, with a hairline for
+  /// its edge and no shadow, so a page full of them stays quiet and quick to draw.
+  static BoxDecoration paper(BuildContext context, {double corner = card}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    return BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(corner),
+        border: Border.all(color: palette.border));
+  }
+
+  /// A bar at the foot or the head of a page: paper from edge to edge, with one hairline to the page.
+  static BoxDecoration bar(BuildContext context, {bool isAtFoot = true}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final BorderSide line = BorderSide(color: palette.border);
+    return BoxDecoration(
+        color: palette.surface,
+        border: isAtFoot ? Border(top: line) : Border(bottom: line));
+  }
+
   /// The line around a field.
   static OutlineInputBorder field(Color color, [double width = 1]) =>
       OutlineInputBorder(
@@ -129,5 +149,9 @@ abstract final class LavkooType {
 
   static String get family => _languageCode == 'ar' ? arabic : latin;
 
-  static void readIn(String languageCode) => _languageCode = languageCode;
+  /// Dates are written in the same digits as prices and counts, in every language.
+  static void readIn(String languageCode) {
+    _languageCode = languageCode;
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
+  }
 }

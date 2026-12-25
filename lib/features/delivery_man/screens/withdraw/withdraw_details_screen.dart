@@ -44,11 +44,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
               
                   Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
                     child: Container(
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]
-                      ),
+                      decoration: LavkooShape.paper(context),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
               
                         Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
@@ -83,12 +79,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
                     child: Container(
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]
-              
-                      ),
+                      decoration: LavkooShape.paper(context),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
               
                         Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),

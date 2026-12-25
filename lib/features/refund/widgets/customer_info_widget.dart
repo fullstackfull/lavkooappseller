@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
@@ -18,15 +19,7 @@ class CustomerInfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric( vertical: Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-          boxShadow: [BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            offset: const Offset(0, 1),
-            blurRadius: 7,
-          )]
-      ),
+      decoration: LavkooShape.paper(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
 
         Padding(

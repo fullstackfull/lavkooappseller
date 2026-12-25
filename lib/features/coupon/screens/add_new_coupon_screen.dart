@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -269,10 +270,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
             ),
           
             Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    boxShadow: ThemeShadow.getShadow(context)
-                ),
+                decoration: LavkooShape.bar(context),
                 child: Consumer<CouponController>(
                     builder: (context, coupon,_) {
                       return Consumer<CartController>(

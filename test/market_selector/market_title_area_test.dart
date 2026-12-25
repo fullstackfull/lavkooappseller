@@ -7,7 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/home_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
@@ -113,10 +113,7 @@ void main() {
 
   final Finder dashboardAction = find.descendant(of: find.byType(SliverAppBar), matching: find.byType(InkWell));
   final Finder dashboardLogo = find.descendant(of: find.byType(SliverAppBar), matching: find.byType(LavkooLogoWidget));
-  final Finder orderListAction = find.ancestor(
-    of: find.descendant(of: find.byType(AppBar), matching: find.byType(CustomAssetImageWidget)),
-    matching: find.byType(InkWell),
-  );
+  final Finder orderListAction = find.descendant(of: find.byType(AppBar), matching: find.byType(LavkooIconButtonWidget));
 
   for (final Locale locale in <Locale>[MarketHarness.english, MarketHarness.arabic]) {
     final bool leftToRight = locale == MarketHarness.english;

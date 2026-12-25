@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/collected_cash_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -18,17 +19,7 @@ class DeliveryManCollectedCashCardWidget extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,
           Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
       child: Container(
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius:
-                BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            boxShadow: [
-              BoxShadow(
-                  color: Theme.of(context).primaryColor.withValues(alpha: .125),
-                  blurRadius: 1,
-                  spreadRadius: 1,
-                  offset: const Offset(1, 2))
-            ]),
+        decoration: LavkooShape.paper(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -28,7 +28,7 @@ class HomeAppBarWidget extends StatelessWidget {
       centerTitle: false,
       automaticallyImplyLeading: false,
       toolbarHeight: 68,
-      titleSpacing: 26,
+      titleSpacing: 20,
       flexibleSpace: const SafeArea(
         bottom: false,
         child: Padding(
@@ -36,7 +36,7 @@ class HomeAppBarWidget extends StatelessWidget {
           child: LavkooGlass(child: SizedBox.expand()),
         ),
       ),
-      title: const LavkooLogoWidget(height: 24),
+      title: const LavkooLogoWidget(height: 30),
       actions: [
         MarketLabeledAction(
           enabled: storefrontsEnabled,

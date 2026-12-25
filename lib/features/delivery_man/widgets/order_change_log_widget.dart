@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
@@ -22,10 +23,7 @@ class OrderChangeLogWidget extends StatelessWidget {
           builder: (context, changelog,_) {
             return Container(
               padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
-                    spreadRadius: 0.5, blurRadius: 0.3)],),
+              decoration: LavkooShape.paper(context),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

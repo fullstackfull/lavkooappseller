@@ -19,13 +19,7 @@ class ReviewWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 1, blurRadius: 1)
-          ],
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(
           children: [
             Container(

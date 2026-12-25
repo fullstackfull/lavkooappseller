@@ -10,6 +10,27 @@
 import 'dart:convert';
 import 'dart:io';
 
+/// What was moved on purpose, and the feature it is in now.
+const Map<String, String> movedTo = <String, String>{
+  // The card of a product in the list, its four actions and the question before deleting it: they
+  // stood in the shop feature and only the product list ever used them.
+  'shop/action/deleteProduct': 'product',
+  'shop/action/getSellerProductList': 'product',
+  'shop/action/setBarCodeQuantity': 'product',
+  'shop/page/BarCodeGenerateScreen': 'product',
+  'shop/page/ProductDetailsScreen': 'product',
+  'shop/sheet/ConfirmationDialogWidget': 'product',
+  'shop/word/approved': 'product',
+  'shop/word/are_you_sure_want_to_delete_this_product': 'product',
+  'shop/word/denied': 'product',
+  'shop/word/new_request': 'product',
+  'shop/word/product_type': 'product',
+  // Was only in a layout of that card that no page showed; the page of the product has it.
+  'shop/word/see_preview': 'product_details',
+  // The way to all of them is now the link every section of the home page has.
+  'action_center/word/view_all': 'shared',
+};
+
 typedef Inventory = Map<String, Map<String, Set<String>>>;
 
 final Map<String, List<RegExp>> _kinds = <String, List<RegExp>>{
@@ -37,6 +58,20 @@ final Map<String, List<RegExp>> _kinds = <String, List<RegExp>>{
   ],
 };
 
+/// Every method a feature reaches for, whatever the variable in front of it is called.
+final RegExp _member = RegExp(r'\.([a-z]\w*)\b');
+
+/// Every quoted name. A word that used to be translated where it is written may now be handed over by a
+/// list or a function; it is still said as long as the feature names it.
+final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
+
+/// The start of an animation is not something a seller does.
+bool isStillThere(Inventory now, String feature, String kind, String name) =>
+    (kind == 'action' && name == 'forward') ||
+    (now[feature]?[kind]?.contains(name) ?? false) ||
+    (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
+    (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));
+
 final RegExp _comment = RegExp(r'(?<!:)//.*$|/\*[\s\S]*?\*/', multiLine: true);
 
 Inventory readTheApp({String root = 'lib'}) {
@@ -48,7 +83,11 @@ Inventory readTheApp({String root = 'lib'}) {
     final int at = path.lastIndexOf('features');
     final String feature = at < 0 ? 'shared' : path[at + 1];
     final String source = entity.readAsStringSync().replaceAll(_comment, '');
-    _kinds.forEach((String kind, List<RegExp> patterns) {
+    <String, List<RegExp>>{
+      ..._kinds,
+      'literal': <RegExp>[_literal],
+      'member': <RegExp>[_member],
+    }.forEach((String kind, List<RegExp> patterns) {
       for (final RegExp pattern in patterns) {
         for (final RegExpMatch match in pattern.allMatches(source)) {
           found
@@ -98,7 +137,12 @@ when anything of it is no longer reached, and names it.
       for (final MapEntry<String, dynamic> kind
           in (kinds as Map<String, dynamic>).entries)
         for (final dynamic name in kind.value as List<dynamic>)
-          if (!(now[feature]?[kind.key]?.contains(name) ?? false)) '$name',
+          if (!isStillThere(
+              now,
+              movedTo['$feature/${kind.key}/$name'] ?? feature,
+              kind.key,
+              name as String))
+            name,
     ];
     page.writeln(
         '| $feature | ${count('page')} | ${count('sheet')} | ${count('action')} | '

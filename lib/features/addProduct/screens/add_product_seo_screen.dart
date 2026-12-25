@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -600,11 +601,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                       builder: (context, addProductImageController, _) {
                                         return Container(height: 80,
                                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                          decoration: BoxDecoration(
-                                            color: Theme.of(context).cardColor,
-                                            boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
-                                                spreadRadius: 0.5, blurRadius: 0.3)],
-                                          ),
+                                          decoration: LavkooShape.bar(context),
                                           child: aiController.addProductMetaScreenLoading ?
                                           Container(width: MediaQuery.of(context).size.width, height: 40,
                                               margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),

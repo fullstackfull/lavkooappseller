@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
@@ -44,16 +45,7 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
       padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(
-              color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-              spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-            )
-          ],
-        ),
+        decoration: LavkooShape.paper(context),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -20,9 +21,7 @@ class DeliveryManInfoWidget extends StatelessWidget {
 
       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,
           vertical: Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(color: Theme.of(context).cardColor,
-        boxShadow: ThemeShadow.getShadow(context),
-       ),
+      decoration: LavkooShape.paper(context),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(getTranslated('deliveryman_contact_details', context)!,
             style: titilliumBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),

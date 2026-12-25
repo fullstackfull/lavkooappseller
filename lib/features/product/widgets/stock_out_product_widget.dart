@@ -80,7 +80,7 @@ class StockOutProductView extends StatelessWidget {
 
           prodProvider.stockOutProductList != null ? productList.isNotEmpty ?
           Expanded(child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+            padding: EdgeInsets.zero,
             child: ListView.builder(
               controller: scrollController,
               padding: EdgeInsets.zero,

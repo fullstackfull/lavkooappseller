@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
@@ -7,7 +8,6 @@ import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controll
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
@@ -48,10 +48,7 @@ class _ApprovedAndRejectWidgetState extends State<ApprovedAndRejectWidget> {
           }
           return Container(
             height: 80,
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              boxShadow: ThemeShadow.getShadow(context),
-            ),
+            decoration: LavkooShape.bar(context),
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeSmall, vertical: Dimensions.paddingSizeSmall),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
 

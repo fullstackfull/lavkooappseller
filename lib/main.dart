@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_guide_button_widget.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
@@ -16,7 +17,6 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -83,7 +83,6 @@ import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/splash/screens/splash_screen.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 export 'package:syriacosmeticsmanger/core/app_context.dart' show Get, navigatorKey, flutterLocalNotificationsPlugin;
 
@@ -316,27 +315,9 @@ class MyApp extends StatelessWidget {
                                         Selector<TutorialController, bool>(
                                           selector: (_, provider) => provider.isVisible,
                                           builder: (_, isVisible, __) {
-                                            return isVisible ? Container(
-                                              margin: EdgeInsets.only(
-                                                top: Dimensions.radiusDefault,
-                                                right: isLtr ? Dimensions.radiusDefault : 0,
-                                                left: isLtr ? 0 : Dimensions.radiusDefault
-                                              ),
-                                              height: 50, width: 50,
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).cardColor,
-                                                borderRadius: BorderRadius.only(
-                                                  topRight: Radius.circular(TutorialDialogController().isDialogOpen && isLtr ? Dimensions.radiusDefault : 0),
-                                                  topLeft: Radius.circular(TutorialDialogController().isDialogOpen && isLtr ? 0 : Dimensions.radiusDefault),
-                                                  bottomLeft: const Radius.circular(Dimensions.radiusDefault),
-                                                  bottomRight: const Radius.circular(Dimensions.radiusDefault),
-                                                ),
-                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, blurRadius: 3, spreadRadius: 1)],
-                                              ),
-                                              child: const Padding(
-                                                padding: EdgeInsets.all(Dimensions.paddingSize),
-                                                child: CustomAssetImageWidget(Images.tutorialFlowIcon, width: 20, height: 20)
-                                              ),
+                                            return isVisible ? const Padding(
+                                              padding: EdgeInsetsDirectional.only(top: 6, end: 6),
+                                              child: SetupGuideButtonWidget(),
                                             ) : const SizedBox();
                                           }
                                         ) ,

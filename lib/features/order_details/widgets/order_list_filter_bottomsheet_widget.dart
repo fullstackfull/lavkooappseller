@@ -1,8 +1,12 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_list_filter_model.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_date_picker_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_drop_down_item_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -86,68 +90,30 @@ class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet>
     return GestureDetector(
       onTap: ()=> _onCloseKeyboard(minPriceController, maxPriceController),
       child: Consumer<OrderController>(builder: (context, orderController, _) {
-        return Container(
+        final OrderListFilterModel filter = orderController.filterModel;
+
+        return ConstrainedBox(
           constraints: BoxConstraints(maxHeight: size.height * 0.95),
-          decoration: BoxDecoration(
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(Dimensions.radiusDefault),
-              topRight: Radius.circular(Dimensions.radiusDefault),
-            ),
-            color: Theme.of(context).cardColor,
-          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            LavkooSheetHeadWidget(title: getTranslated('filter_data', context)!),
 
-          child: Column(children: [
-            const FilterTitleWidget(),
-            Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: .15), thickness: 1),
-
-            Expanded(
+            Flexible(
               child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  LavkooFilterPartWidget(title: getTranslated('date_type', context)!, children: [
+                    for (final String type in filterDateType)
+                      ChoiceChip(
+                        label: Text(getTranslated(type, context)!),
+                        selected: (filter.filterDateType ?? filterDateType[0]) == type,
+                        onSelected: (_) => setState(() => filter.filterDateType = type),
+                      ),
+                  ]),
+                  if (filter.filterDateType == 'custom_date')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Row(children: [
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-
-                            CustomDropDownItemWidget(
-                              title: 'date_type',
-                              borderRadius: Dimensions.radiusDefault,
-                              widget: DropdownButtonFormField<String>(
-                                initialValue: orderController.filterModel.filterDateType ?? filterDateType[0],
-                                isExpanded: true,
-                                decoration: const InputDecoration(border: InputBorder.none),
-                                iconSize: 24, elevation: 16, style: robotoRegular,
-                                onChanged:  (value) {
-                                  orderController.filterModel.filterDateType = value;
-                                  setState(() {});
-                                },
-                                items: filterDateType.map<DropdownMenuItem<String>>((String value) {
-                                  return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(
-                                    getTranslated(value, context)!,
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                            ),
-
-                            if(orderController.filterModel.filterDateType == 'custom_date')...[
-                              const SizedBox(height: Dimensions.paddingSizeSmall),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                child: Row(children: [
                                   Expanded(child: CustomDatePickerWidget(
                                     prefixIcon: false,
                                     fromClearance: true,
@@ -175,387 +141,63 @@ class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet>
                                     isTitleTransparent: true,
                                   )),
 
-                                ]),
-                              ),
-                            ]
+                      ]),
+                    ),
 
-                          ],
+                  LavkooFilterPartWidget(title: getTranslated('show_order_for', context)!, children: [
+                    _toggle('only_pos_orders', filter.onlyPosOrder, (value) => filter.onlyPosOrder = value),
+                    _toggle('only_website_orders', filter.onlyWebsiteOrders, (value) => filter.onlyWebsiteOrders = value),
+                  ]),
+
+                  LavkooFilterPartWidget(title: getTranslated('edit_order_amount_settlement', context)!, children: [
+                    _toggle('has_return_amount', filter.hasReturnAmount, (value) => filter.hasReturnAmount = value),
+                    _toggle('has_due_amount', filter.hasDueAmount, (value) => filter.hasDueAmount = value),
+                  ]),
+
+                  if (orderController.orderType == 'all')
+                    LavkooFilterPartWidget(title: getTranslated('order_status', context)!, children: [
+                      for (final (String status, String name) in const [
+                        ('pending', 'pending'),
+                        ('confirmed', 'confirmed'),
+                        ('processing', 'packaging'),
+                        ('out_for_delivery', 'out_for_delivery'),
+                        ('delivered', 'delivered'),
+                        ('canceled', 'canceled'),
+                        ('returned', 'returned'),
+                        ('failed', 'failed'),
+                      ])
+                        FilterChip(
+                          label: Text(getTranslated(name, context)!),
+                          selected: filter.orderStatus.contains(status),
+                          onSelected: (bool isChosen) => setState(() => isChosen
+                              ? filter.orderStatus.add(status)
+                              : filter.orderStatus.remove(status)),
                         ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                    ]),
 
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('show_order_for', context)!),
+                  LavkooFilterPartWidget(title: getTranslated('payment_status', context)!, children: [
+                    _toggle('paid', filter.paymentStatusPaid, (value) => filter.paymentStatusPaid = value),
+                    _toggle('unpaid', filter.paymentStatusUnpaid, (value) => filter.paymentStatusUnpaid = value),
+                  ]),
 
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: Column(
-                                children: [
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('only_pos_orders', context),
-                                    checked: orderController.filterModel.onlyPosOrder == 1,
-                                    onTap: () {
-                                      if(orderController.filterModel.onlyPosOrder == 1) {
-                                        orderController.filterModel.onlyPosOrder = 0;
-                                      } else{
-                                        orderController.filterModel.onlyPosOrder = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  LavkooFilterPartWidget(title: getTranslated('customer', context)!, children: const []),
+                  Consumer<CartController>(builder: (context, cartController, _) {
+                    final String customer = cartController.searchCustomerController.text.trim();
 
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('only_website_orders', context),
-                                    checked: orderController.filterModel.onlyWebsiteOrders == 1,
-                                    onTap: () {
-                                      if(orderController.filterModel.onlyWebsiteOrders == 1) {
-                                        orderController.filterModel.onlyWebsiteOrders = 0;
-                                      } else {
-                                        orderController.filterModel.onlyWebsiteOrders = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('edit_order_amount_settlement', context)!),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: Column(
-                                children: [
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('has_return_amount', context),
-                                    checked: orderController.filterModel.hasReturnAmount == 1,
-                                    onTap: () {
-                                      debugPrint('${orderController.filterModel.hasReturnAmount}');
-
-                                      if(orderController.filterModel.hasReturnAmount == 1) {
-                                        orderController.filterModel.hasReturnAmount = 0;
-                                      } else{
-                                        orderController.filterModel.hasReturnAmount = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('has_due_amount', context),
-                                    checked: orderController.filterModel.hasDueAmount == 1,
-                                    onTap: () {
-                                      debugPrint('${orderController.filterModel.hasDueAmount}');
-
-                                      if(orderController.filterModel.hasDueAmount == 1) {
-                                        orderController.filterModel.hasDueAmount = 0;
-                                      } else{
-                                        orderController.filterModel.hasDueAmount = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                      if(orderController.orderType == 'all')...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TitleWidget(title: getTranslated('order_status', context)!),
-
-                              Container(
-                                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).cardColor,
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                ),
-                                child: Column(
-                                  children: [
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('pending', context),
-                                      checked: orderController.filterModel.orderStatus.contains('pending'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('pending')) {
-                                          orderController.filterModel.orderStatus.remove('pending');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('pending');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('confirmed', context),
-                                      checked: orderController.filterModel.orderStatus.contains('confirmed'),
-                                      onTap: () {
-                                        if( orderController.filterModel.orderStatus.contains('confirmed')) {
-                                          orderController.filterModel.orderStatus.remove('confirmed');
-                                        } else{
-                                          orderController.filterModel.orderStatus.add('confirmed');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('packaging', context),
-                                      checked: orderController.filterModel.orderStatus.contains('processing'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('processing')) {
-                                          orderController.filterModel.orderStatus.remove('processing');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('processing');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('out_for_delivery', context),
-                                      checked: orderController.filterModel.orderStatus.contains('out_for_delivery'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('out_for_delivery')) {
-                                          orderController.filterModel.orderStatus.remove('out_for_delivery');
-                                        } else{
-                                          orderController.filterModel.orderStatus.add('out_for_delivery');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('delivered', context),
-                                      checked: orderController.filterModel.orderStatus.contains('delivered'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('delivered')) {
-                                          orderController.filterModel.orderStatus.remove('delivered');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('delivered');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('canceled', context),
-                                      checked: orderController.filterModel.orderStatus.contains('canceled'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('canceled')) {
-                                          orderController.filterModel.orderStatus.remove('canceled');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('canceled');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('returned', context),
-                                      checked: orderController.filterModel.orderStatus.contains('returned'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('returned')) {
-                                          orderController.filterModel.orderStatus.remove('returned');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('returned');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                                    _CheckboxItem(
-                                      isStart: false,
-                                      title: getTranslated('failed', context),
-                                      checked: orderController.filterModel.orderStatus.contains('failed'),
-                                      onTap: () {
-                                        if(orderController.filterModel.orderStatus.contains('failed')) {
-                                          orderController.filterModel.orderStatus.remove('failed');
-                                        } else {
-                                          orderController.filterModel.orderStatus.add('failed');
-                                        }
-                                        setState(() {});
-                                      },
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-                      ],
-
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            TitleWidget(title: getTranslated('payment_status', context)!),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              ),
-                              child: Column(
-                                children: [
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('paid', context),
-                                    checked: orderController.filterModel.paymentStatusPaid == 1,
-                                    onTap: () {
-                                      if(orderController.filterModel.paymentStatusPaid == 1) {
-                                        orderController.filterModel.paymentStatusPaid = 0;
-                                      } else {
-                                        orderController.filterModel.paymentStatusPaid = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                  _CheckboxItem(
-                                    isStart: false,
-                                    title: getTranslated('unpaid', context),
-                                    checked: orderController.filterModel.paymentStatusUnpaid == 1,
-                                    onTap: () {
-                                      if(orderController.filterModel.paymentStatusUnpaid == 1) {
-                                        orderController.filterModel.paymentStatusUnpaid = 0;
-                                      } else {
-                                        orderController.filterModel.paymentStatusUnpaid = 1;
-                                      }
-                                      setState(() {});
-                                    },
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Container(
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CustomDropDownItemWidget(
-                              title: 'customer',
-                              widget: Consumer<CartController>(
-                                builder: (context,cartController,_) {
-                                  return InkWell(
-                                    onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen(fromOrderFilter: true))),
-                                    child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                      child: Container(width: MediaQuery.of(context).size.width,
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).cardColor,
-                                          boxShadow: ThemeShadow.getShadow(context),
-                                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                                        ),
-                                        child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                          child: Row(children: [
-                                            Expanded(child: Text(cartController.searchCustomerController.text.trim().isNotEmpty?
-                                            cartController.searchCustomerController.text: '${getTranslated('select_customer', context)}',
-                                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-                                            const Icon(Icons.arrow_drop_down_sharp)
-                                          ],
-                                          ),
-                                        )),
-                                    )
-                                  );
-                                }
-                              ),
-                            ),
-
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    ],
-                  ),
-                ),
+                    return LavkooCardWidget(
+                      corner: LavkooShape.input,
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen(fromOrderFilter: true))),
+                      child: Row(children: [
+                        Icon(Icons.person_search_outlined, size: 20, color: LavkooPalette.of(context).primary),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(customer.isNotEmpty ? customer : '${getTranslated('select_customer', context)}',
+                          style: robotoRegular.copyWith(color: customer.isNotEmpty ? LavkooPalette.of(context).text : LavkooPalette.of(context).mutedText))),
+                        Icon(Icons.expand_more_rounded, color: LavkooPalette.of(context).mutedText),
+                      ]),
+                    );
+                  }),
+                ]),
               ),
             ),
 
@@ -566,130 +208,13 @@ class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet>
       }),
     );
   }
-}
 
-
-
-class _CheckboxItem extends StatelessWidget {
-  final String? title;
-  final bool checked;
-  final bool? isStart;
-  final Function()? onTap;
-  const _CheckboxItem({required this.title, required this.checked, this.onTap, this.isStart = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-      child: InkWell(
-        onTap: onTap,
-        child: Row(
-          mainAxisAlignment: isStart!
-              ? MainAxisAlignment.start
-              : MainAxisAlignment.spaceBetween,
-          children: [
-            if (isStart!) ...[
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: checked
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).hintColor.withValues(alpha: 0.5),
-                    width: 1.5,
-                  ),
-                  color: checked
-                      ? Theme.of(context).primaryColor
-                      : Colors.transparent,
-                ),
-                child: checked
-                    ? Icon(Icons.check, size: 14, color: Theme.of(context).colorScheme.onPrimary)
-                    : null,
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-            ],
-
-            Expanded(
-              child: Row(
-                children: [
-                  Flexible(
-                    child: Text(
-                      title ?? '',
-                      style: robotoRegular.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-
-            if (!isStart!)
-              Container(
-                width: 20,
-                height: 20,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(4),
-                  border: Border.all(
-                    color: checked ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: 0.5),
-                    width: 1.5,
-                  ),
-                  color: checked ? Theme.of(context).primaryColor : Colors.transparent,
-                ),
-                child: checked ? Icon(Icons.check, size: 14, color: Theme.of(context).colorScheme.onPrimary) : null,
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-
-
-class TitleWidget extends StatelessWidget {
-  final String title;
-  const TitleWidget({super.key, required this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: Dimensions.paddingSizeExtraSmall),
-      child: Text(title, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-    );
-  }
-}
-
-class FilterTitleWidget extends StatelessWidget {
-  const FilterTitleWidget({super.key});
-
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const SizedBox(width: 30),
-          Text(getTranslated('filter_data', context)!, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-          InkWell(
-            onTap: () => Navigator.of(context).pop(),
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Theme.of(context).hintColor.withValues(alpha: .1)),
-              child: const Icon(Icons.close, size: 18),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  /// A yes-or-no part of the filter: the server reads 1 and 0.
+  Widget _toggle(String name, int? value, ValueChanged<int> onChanged) => FilterChip(
+        label: Text(getTranslated(name, context)!),
+        selected: value == 1,
+        onSelected: (bool isChosen) => setState(() => onChanged(isChosen ? 1 : 0)),
+      );
 }
 
 class _ButtonWidget extends StatelessWidget {
@@ -704,10 +229,7 @@ class _ButtonWidget extends StatelessWidget {
       builder: (context, orderController, _) {
         return Container(
           padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 0.5, blurRadius: 0.3)],
-          ),
+          decoration: LavkooShape.bar(context),
           child: Consumer<ProductController>(builder: (ctx, productController, _) {
             return Row(children: [
               Expanded(child: CustomButtonWidget(

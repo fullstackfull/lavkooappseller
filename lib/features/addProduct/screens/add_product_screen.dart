@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'dart:math';
 import 'package:dotted_border/dotted_border.dart';
@@ -670,12 +671,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                               height:  (keyboardHeight == 0 &&  (_authorFocus.hasFocus)) ? 155 : 250,
                                                               padding: const EdgeInsetsDirectional.only(end: 8.0), // Add padding to the right
                                                               width: MediaQuery.of(context).size.width * 0.9, // Adjust the width if needed
-                                                              decoration: BoxDecoration(
-                                                                color: Theme.of(context).cardColor,
-                                                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
-                                                                    spreadRadius: 0.5, blurRadius: 0.3)],
-                                                              ),
+                                                              decoration: LavkooShape.paper(context),
                                                               child: ListView.builder(
                                                                 padding: EdgeInsets.zero,
                                                                 itemCount: options.length,
@@ -804,12 +800,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                             child: Container(
                                                               padding: const EdgeInsetsDirectional.only(end: 8.0), // Add padding to the right
                                                               width: MediaQuery.of(context).size.width * 0.9, //
-                                                              decoration: BoxDecoration(
-                                                                color: Theme.of(context).cardColor,
-                                                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
-                                                                    spreadRadius: 0.5, blurRadius: 0.3)],
-                                                              ),
+                                                              decoration: LavkooShape.paper(context),
 
                                                               // Adjust the width if needed
                                                               child: ListView.builder(

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
@@ -20,15 +21,7 @@ class RefundPricingWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-        boxShadow: [BoxShadow(
-          color: Colors.black.withValues(alpha: 0.1),
-          offset: const Offset(0, 1),
-          blurRadius: 7,
-        )]
-      ),
+      decoration: LavkooShape.paper(context),
       child: Consumer<RefundController>(
         builder: (context, refund,_) {
             return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault),
@@ -106,15 +99,7 @@ class RefundDataWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
 
-      decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-          boxShadow: [BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            offset: const Offset(0, 1),
-            blurRadius: 7,
-          )]
-      ),
+      decoration: LavkooShape.paper(context),
       child: Consumer<RefundController>(
           builder: (context, refund,_) {
             return Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault),

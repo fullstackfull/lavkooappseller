@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lazy_paginated_list_view.dart';
 import 'package:flutter/material.dart';
@@ -9,20 +10,18 @@ import 'package:syriacosmeticsmanger/features/product/controllers/product_contro
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
-import 'package:syriacosmeticsmanger/features/shop/widgets/animated_floating_button_widget.dart';
-import 'package:syriacosmeticsmanger/features/shop/widgets/shop_product_card_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 class ProductViewWidget extends StatefulWidget {
   final int? sellerId;
   final bool fromNotification;
   final double keyboardHeight;
-  const ProductViewWidget({super.key, required this.sellerId, this.fromNotification = false, required this.keyboardHeight});
+
+  /// Stands above the bar at the foot of the app.
+  final bool isTab;
+  const ProductViewWidget({super.key, required this.sellerId, this.fromNotification = false, required this.keyboardHeight, this.isTab = false});
 
   @override
   State<ProductViewWidget> createState() => _ProductViewWidgetState();
@@ -136,56 +135,27 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                         },
 
                         itemBuilder: (BuildContext context, int index) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                            child: ShopProductWidget(productModel: prodProvider.sellerProductModel!.products![index]),
-                          ).animateListEntrance(index);
+                          return ProductRowWidget(product: prodProvider.sellerProductModel!.products![index]).animateListEntrance(index);
                         },
                     ),
                   ) : const NoDataScreen() : const OrderShimmer(),
 
 
-               if(widget.keyboardHeight == 0)...[
-                 if(!endScroll)
-                   Positioned(
-                     bottom: 20,
-                     right: Provider.of<LocalizationController>(context, listen: false).isLtr ? 20: null,
-                     left: Provider.of<LocalizationController>(context, listen: false).isLtr ? null: 20,
-                     child: Align(
-                       alignment: AlignmentDirectional.bottomEnd,
-                       child: ScrollingFabAnimated(
-                         width: 150,
-                         color: Theme.of(context).cardColor,
-                         icon: SizedBox(width: Dimensions.iconSizeExtraLarge,child: Image.asset(Images.addIcon)),
-                         text: Text(getTranslated('add_new', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                         onPress: (){
-                           Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddProductTabView(product: null, addProduct: null, fromHome: false,)));
-                         },
-                         animateIcon: true,
-                         inverted: false,
-                         scrollController: scrollController,
-                         radius: 10.0,
-                       ),
-                     ),
-                   ),
-
-                 if(!endScroll)
-                   Positioned(bottom: 100,
-                     right: Provider.of<LocalizationController>(context, listen: false).isLtr ? 22: null,
-                     left: Provider.of<LocalizationController>(context, listen: false).isLtr ? null: 22,
-                     child: ScrollingFabAnimated(width: 200, color: Theme.of(context).cardColor,
-                       icon: SizedBox(width: Dimensions.iconSizeExtraLarge,child: Image.asset(Images.limitedStockIcon)),
-                       text: Text(getTranslated('limited_stocks', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                       onPress: () {
-                         Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StockOutProductScreen()));
-                       },
-                       animateIcon: true,
-                       inverted: false,
-                       scrollController: scrollController,
-                       radius: 10.0,
-                     ),
-                   ),
-               ],
+                if (widget.keyboardHeight == 0)
+                  PositionedDirectional(
+                    end: 16,
+                    bottom: widget.isTab ? Dimensions.floatingNavClearance : 20 + MediaQuery.paddingOf(context).bottom,
+                    child: AnimatedScale(
+                      scale: endScroll ? 0 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      child: FloatingActionButton.extended(
+                        heroTag: null,
+                        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AddProductTabView(product: null, addProduct: null, fromHome: false))),
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(getTranslated('add_new', context)!),
+                      ),
+                    ),
+                  ),
               ],
             ),
           );

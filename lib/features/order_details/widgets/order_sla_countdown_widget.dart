@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -5,8 +6,6 @@ import 'package:syriacosmeticsmanger/features/order_details/controllers/order_de
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_breakdown_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// How long the seller has to get this order moving.
 ///
@@ -31,34 +30,15 @@ class OrderSlaCountdownWidget extends StatelessWidget {
             ? Theme.of(context).colorScheme.error
             : (hours <= 6 ? LavkooPalette.of(context).warning : Theme.of(context).primaryColor);
 
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: .08),
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: color.withValues(alpha: .3)),
-          ),
-          child: Row(children: [
-            Icon(isLate ? Icons.warning_amber_rounded : Icons.schedule, size: 18, color: color),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  isLate
-                      ? '${getTranslated('order_is_late_by', context) ?? ''} ${_hours(hours)} ${getTranslated('hours', context) ?? ''}'
-                      : '${_hours(hours)} ${getTranslated('hours_left_to_process', context) ?? ''}',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: color),
-                ),
-                if (sla.deadline != null)
-                  Text(
-                    '${getTranslated('due', context) ?? ''} ${DateConverter.isoStringToLocalDateAndTime(sla.deadline!)}',
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                  ),
-              ]),
-            ),
-          ]),
+        return LavkooNoticeWidget(
+          icon: isLate ? Icons.warning_amber_rounded : Icons.schedule_rounded,
+          color: color,
+          title: isLate
+              ? '${getTranslated('order_is_late_by', context) ?? ''} ${_hours(hours)} ${getTranslated('hours', context) ?? ''}'
+              : '${_hours(hours)} ${getTranslated('hours_left_to_process', context) ?? ''}',
+          child: sla.deadline == null
+              ? const SizedBox()
+              : Text('${getTranslated('due', context) ?? ''} ${DateConverter.isoStringToLocalDateAndTime(sla.deadline!)}'),
         );
       },
     );

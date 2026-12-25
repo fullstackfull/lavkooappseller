@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:intl/intl.dart';
@@ -176,25 +177,7 @@ class InfoItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: 120,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).primaryColor.withValues(alpha:.05),
-            spreadRadius: 0,
-            blurRadius: 2,
-            offset: Offset.fromDirection(0,0),
-          ),
-
-          BoxShadow(
-            color: Theme.of(context).primaryColor.withValues(alpha:.05),
-            spreadRadius: -5,
-            blurRadius: 12,
-            offset: Offset.fromDirection(0,6),
-          ),
-        ],
-      ),
+      decoration: LavkooShape.paper(context),
       child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
 
         CustomAssetImageWidget(icon!, width: Dimensions.iconSizeExtraLarge, height: Dimensions.iconSizeExtraLarge),

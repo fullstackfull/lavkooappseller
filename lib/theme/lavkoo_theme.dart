@@ -193,13 +193,22 @@ ThemeData _make(Brightness brightness, String languageCode) {
       foregroundColor: palette.onPrimary,
       elevation: 3,
       focusElevation: 3,
+      extendedTextStyle: buttonText,
+      shape: const StadiumBorder(),
     ),
     chipTheme: ChipThemeData(
       backgroundColor: palette.surface,
       selectedColor: palette.primary,
       side: BorderSide(color: palette.border),
-      labelStyle: TextStyle(color: palette.text, fontSize: 13),
-      secondaryLabelStyle: TextStyle(color: palette.onPrimary, fontSize: 13),
+      labelStyle: TextStyle(
+          fontFamily: family,
+          fontFamilyFallback: LavkooType.fallback,
+          fontSize: 13.5,
+          color: WidgetStateColor.resolveWith((Set<WidgetState> states) =>
+              states.contains(WidgetState.selected)
+                  ? palette.onPrimary
+                  : palette.text)),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
       checkmarkColor: palette.onPrimary,
       shape: const StadiumBorder(),
     ),

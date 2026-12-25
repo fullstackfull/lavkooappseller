@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/rider_balance_model.dart';
@@ -103,17 +104,7 @@ class EarningItemCard extends StatelessWidget {
           Dimensions.paddingSizeMedium, Dimensions.paddingSizeSmall),
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius:
-                BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            boxShadow: [
-              BoxShadow(
-                  color: Theme.of(context).primaryColor.withValues(alpha: .125),
-                  blurRadius: 1,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 1))
-            ]),
+        decoration: LavkooShape.paper(context),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           crossAxisAlignment: CrossAxisAlignment.center,

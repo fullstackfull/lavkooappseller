@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:async';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
@@ -359,16 +360,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                   left: 10,
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).cardColor,
-                                      borderRadius: BorderRadius.circular(20),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.1),
-                                          blurRadius: 4,
-                                        ),
-                                      ],
-                                    ),
+                                    decoration: LavkooShape.paper(context),
                                     child: SizedBox(
                                       width: 20,
                                       height: 20,

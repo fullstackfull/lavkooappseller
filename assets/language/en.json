@@ -2266,5 +2266,10 @@
   "coupons_of_the_platform": "Platform coupons that apply to your shop",
   "discount_paid_by_your_shop": "The discount is paid by your shop",
   "discount_paid_by_the_platform": "The discount is paid by the platform",
-  "options": "Options"
+  "options": "Options",
+  "place_home": "Home",
+  "place_office": "Office",
+  "place_permanent": "Permanent address",
+  "place_others": "Other address",
+  "update_stock": "Update stock"
 }

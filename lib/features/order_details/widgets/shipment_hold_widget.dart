@@ -1,10 +1,10 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/shipment_hold_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Why a shipment of this order has not left (H1-04, H1-06).
 ///
@@ -28,38 +28,15 @@ class ShipmentHoldWidget extends StatelessWidget {
           return const SizedBox();
         }
 
-        final Color warning = Theme.of(context).colorScheme.error;
-
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: warning.withValues(alpha: .4)),
-          ),
+        return LavkooNoticeWidget(
+          icon: Icons.pause_circle_outline_rounded,
+          color: LavkooPalette.of(context).error,
+          title: getTranslated('shipment_on_hold', context) ?? '',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Row(children: <Widget>[
-                Icon(Icons.pause_circle_outline, size: 18, color: warning),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Expanded(
-                  child: Text(
-                    getTranslated('shipment_on_hold', context) ?? '',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: warning),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
               for (final ShipmentHoldModel hold in holds)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text(
-                    hold.reason ?? getTranslated('the_reason_was_not_recorded', context) ?? '',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-                  ),
-                ),
+                Text(hold.reason ?? getTranslated('the_reason_was_not_recorded', context) ?? ''),
             ],
           ),
         );

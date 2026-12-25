@@ -268,6 +268,7 @@
 //   }
 // }
 
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_switch/flutter_switch.dart';
@@ -309,18 +310,7 @@ class _CouponCardWidgetState extends State<CouponCardWidget> {
       ),
       child: Container(
         padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                blurRadius: 10,
-                spreadRadius: 1,
-                offset: const Offset(0, 2)
-            )
-          ],
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

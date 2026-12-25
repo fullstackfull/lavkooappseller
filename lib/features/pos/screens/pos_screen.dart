@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/offline_sales_banner.dart';
 import 'package:provider/provider.dart';
@@ -14,7 +15,6 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -268,11 +268,7 @@ class PosScreenState extends State<PosScreen> {
                       Padding(
                         padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
                         child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                            Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,0))]
-                          ),
+                          decoration: LavkooShape.bar(context),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
                     
                             const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -474,15 +470,7 @@ class PosScreenState extends State<PosScreen> {
                             Container(
                               padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,
                               Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                boxShadow: [
-                                  BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                                  Theme.of(context).primaryColor.withValues(alpha:.10),
-                                    offset: const Offset(0, 2.0), blurRadius: 4.0,
-                                  )
-                                ]
-                              ),
+                              decoration: LavkooShape.bar(context),
 
                               height: 50,child: Row(children: [
                                 Expanded(

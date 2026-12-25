@@ -1,8 +1,7 @@
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomSearchFieldWidget extends StatefulWidget {
@@ -32,70 +31,38 @@ class CustomSearchFieldWidget extends StatefulWidget {
 class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Row(children: [
       Expanded(
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
-          ),
-          child: TextField(
-            controller: widget.controller,
-            textInputAction: TextInputAction.search,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-            decoration: InputDecoration(
-              hintText: widget.hint,
-              hintStyle: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeDefault,
-                color: Theme.of(context).hintColor
-              ),
-              border: InputBorder.none,
-              filled: true,
-              fillColor: Colors.transparent, // Handled by Container
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 12),
-
-              // The Search Button inside the field
-              suffixIcon: InkWell(
-                onTap: () => widget.iconPressed(),
-                child: Container(
-                  margin: const EdgeInsets.all(4), // Padding around the button inside the field
-                  padding: const EdgeInsets.all(8), // Padding inside the button
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor,
-                    borderRadius: BorderRadius.circular(Dimensions.radiusSmall), // Slightly smaller radius for inner button
-                  ),
-                  child: Icon(Icons.search, color: Theme.of(context).colorScheme.onPrimary, size: 20),
-                ),
-              ),
+        child: TextField(
+          controller: widget.controller,
+          textInputAction: TextInputAction.search,
+          style: robotoRegular.copyWith(fontSize: 14.5, color: palette.text),
+          decoration: InputDecoration(
+            hintText: widget.hint,
+            hintMaxLines: 1,
+            isDense: true,
+            fillColor: palette.surface,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            prefixIcon: IconButton(
+              tooltip: getTranslated('search', context),
+              onPressed: () => widget.iconPressed(),
+              icon: Icon(Icons.search_rounded, color: palette.primary, size: 22),
             ),
-            onSubmitted: widget.onSubmit,
-            onChanged: widget.onChanged as void Function(String)?,
           ),
+          onSubmitted: widget.onSubmit,
+          onChanged: widget.onChanged as void Function(String)?,
         ),
       ),
-
-
-      widget.isFilter ? Padding(
-        padding:  EdgeInsets.only(
-          left :  Provider.of<LocalizationController>(context, listen: false).isLtr? Dimensions.paddingSizeSmall : 0,
-          right :  Provider.of<LocalizationController>(context, listen: false).isLtr? 0 : Dimensions.paddingSizeSmall
-        ),
-        child: GestureDetector(
+      if (widget.isFilter) Padding(
+        padding: const EdgeInsetsDirectional.only(start: 10),
+        child: LavkooIconButtonWidget(
+          icon: Icons.tune_rounded,
+          label: getTranslated('filter_data', context) ?? '',
           onTap: widget.filterAction as void Function()?,
-          child: Container(
-            height: 48,
-            width: 48,
-            decoration: BoxDecoration(
-              color: Theme.of(context).primaryColor, // Solid blue background
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            ),
-            padding: const EdgeInsets.all(12),
-            child: Image.asset(Images.filterIcon, color: Theme.of(context).colorScheme.onPrimary), // Ensure icon is white
-          ),
         ),
-      ) : const SizedBox(),
-    ],);
+      ),
+    ]);
   }
 }

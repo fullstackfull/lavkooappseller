@@ -1,10 +1,9 @@
 
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'dart:math' as math;
 
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Widget to animate the button when scroll down
 class ScrollingFabAnimated extends StatefulWidget {
@@ -120,11 +119,7 @@ class ScrollingFabAnimatedState extends State<ScrollingFabAnimated> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        boxShadow: ThemeShadow.getShadow(context)
-      ),
+      decoration: LavkooShape.paper(context),
       child: TweenAnimationBuilder(
         tween: Tween<double>(begin: 0, end: _endTween),
         duration: widget.duration,

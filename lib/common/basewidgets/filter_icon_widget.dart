@@ -1,8 +1,7 @@
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class FilterIconWidget extends StatelessWidget {
   final int? filterCount;
@@ -14,24 +13,15 @@ class FilterIconWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(onTap: onTap, child: Stack(children: [
-      CustomAssetImageWidget(Images.productFilter, width: width, height: height),
-
-      if(filterCount! > 0) Positioned(right: 0, top: 0, child: Container(
-        width: 17, height: 17,
-        transform: Matrix4.translationValues(6, -6, 0),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.error,
-          border: Border.all(color: Theme.of(context).highlightColor, width: 2,),
-          borderRadius: BorderRadius.circular(Dimensions.productImageSize),
-        ),
-        child: Center(
-          child: Text('$filterCount', style: robotoRegular.copyWith(
-            fontSize: Dimensions.paddingSizeSmall,
-            color: Theme.of(context).highlightColor,
-          )),
-        ),
-      )),
-    ]));
+    return Badge(
+      isLabelVisible: (filterCount ?? 0) > 0,
+      label: Text('$filterCount'),
+      backgroundColor: LavkooPalette.of(context).error,
+      child: LavkooIconButtonWidget(
+        icon: Icons.tune_rounded,
+        label: getTranslated('filter_data', context) ?? '',
+        onTap: onTap,
+      ),
+    );
   }
 }

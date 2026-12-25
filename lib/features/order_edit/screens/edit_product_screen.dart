@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -161,12 +162,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
                   absorbing: false,
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 0.5, blurRadius: 0.3)
-                      ],
-                    ),
+                    decoration: LavkooShape.bar(context),
                     height: 100,
                     child:  Column(
                       children: [

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -15,23 +16,7 @@ class ClearanceSaleSectionWidget extends StatelessWidget {
           child: Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge))),
 
       Container(
-        decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).dividerColor, // 0x0D is the hex value for 5% opacity
-                offset: Offset(0, 6),
-                blurRadius: 12,
-                spreadRadius: -3,
-              ),
-              BoxShadow(
-                color: Theme.of(context).dividerColor, // 0x0D is the hex value for 5% opacity
-                offset: Offset(0, -6),
-                blurRadius: 12,
-                spreadRadius: -3,
-              ),
-            ]
-        ),
+        decoration: LavkooShape.paper(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: childrens,

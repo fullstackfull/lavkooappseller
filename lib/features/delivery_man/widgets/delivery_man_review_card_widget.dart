@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_review_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -16,9 +17,7 @@ class DeliveryManReviewCardWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
       child: Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            color: Theme.of(context).cardColor,
-            boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.07), blurRadius: 1,spreadRadius: 1)]),
+        decoration: LavkooShape.paper(context),
         child: Column(mainAxisAlignment: MainAxisAlignment.start, crossAxisAlignment: CrossAxisAlignment.start, children: [
 
 

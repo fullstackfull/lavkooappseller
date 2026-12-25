@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
@@ -23,9 +24,7 @@ class ThemeChangerWidget extends StatelessWidget {
       children: [
 
         Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          boxShadow: ThemeShadow.getShadow(context),),
+        decoration: LavkooShape.paper(context),
         height : Dimensions.profileCardHeight,
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault,),
           child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -98,9 +97,7 @@ class SectionItemWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onTap as void Function()?,
       child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          boxShadow: ThemeShadow.getShadow(context)),
+        decoration: LavkooShape.paper(context),
         height: Dimensions.profileCardHeight,
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
           child: Row(children: [SizedBox(width: Dimensions.iconSizeDefault, height: Dimensions.iconSizeDefault,
