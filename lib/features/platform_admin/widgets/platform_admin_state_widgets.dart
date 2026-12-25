@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -52,8 +53,8 @@ class PlatformAdminFailureView extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(PlatformAdminTexts.failureIcon(failure),
-              size: 44, color: Theme.of(context).hintColor),
+          PlatformAdminEmblem(
+              icon: PlatformAdminTexts.failureIcon(failure), size: 72),
           const SizedBox(height: Dimensions.paddingSize),
           Text(
             PlatformAdminTexts.failureTitle(context, failure),
@@ -68,7 +69,7 @@ class PlatformAdminFailureView extends StatelessWidget {
               textAlign: TextAlign.center,
               style: robotoRegular.copyWith(
                   color: Theme.of(context).hintColor,
-                  fontSize: Dimensions.fontSizeSmall),
+                  fontSize: 13.5),
             ),
           ],
           const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -89,6 +90,68 @@ class PlatformAdminFailureView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The sign of a thing in a soft round: at the head of a row, and large over an empty page.
+class PlatformAdminEmblem extends StatelessWidget {
+  final IconData icon;
+  final Color? color;
+  final double size;
+
+  const PlatformAdminEmblem(
+      {super.key, required this.icon, this.color, this.size = 42});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = this.color ?? LavkooPalette.of(context).primary;
+
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+          color: color.withValues(alpha: .09), shape: BoxShape.circle),
+      child: Icon(icon, size: size * .48, color: color),
+    );
+  }
+}
+
+/// What a page says when it has nothing to list, or needs a choice first.
+class PlatformAdminEmpty extends StatelessWidget {
+  final String text;
+  final IconData icon;
+
+  const PlatformAdminEmpty(
+      {super.key, required this.text, this.icon = Icons.inbox_outlined});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          PlatformAdminEmblem(icon: icon, size: 72),
+          const SizedBox(height: 16),
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(
+                fontSize: 14.5,
+                height: 1.6,
+                color: LavkooPalette.of(context).mutedText),
+          ),
+        ]),
+      );
+}
+
+/// The button of the one thing a panel of the shell is there to do.
+ButtonStyle platformActionStyle(BuildContext context, {Color? color}) {
+  final Color ink = color ?? LavkooPalette.of(context).primary;
+
+  return TextButton.styleFrom(
+    foregroundColor: ink,
+    backgroundColor: ink.withValues(alpha: .09),
+    minimumSize: const Size(0, 44),
+    padding: const EdgeInsets.symmetric(horizontal: 14),
+  );
 }
 
 /// A line of context above the content: a note that is not an error.
@@ -122,7 +185,7 @@ class PlatformAdminNote extends StatelessWidget {
         Expanded(
             child: Text(text,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall))),
+                    fontSize: 13.5))),
         if (onDismiss != null)
           InkWell(
             onTap: onDismiss,
@@ -152,13 +215,8 @@ class PlatformAdminPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(
-              color: Theme.of(context).hintColor.withValues(alpha: .15)),
-        ),
+        padding: const EdgeInsets.all(16),
+        decoration: LavkooShape.paper(context),
         child: child,
       );
 }
@@ -184,8 +242,8 @@ class PlatformAdminPanelHeading extends StatelessWidget {
       Row(children: [
         Expanded(
           child: Text(title,
-              style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+              style: robotoBold.copyWith(
+                  fontSize: 16, color: LavkooPalette.of(context).text)),
         ),
         if (beside != null) beside,
       ]),
@@ -217,10 +275,11 @@ class PlatformAdminTag extends StatelessWidget {
             vertical: Dimensions.paddingSizeOrder),
         decoration: BoxDecoration(
             color: color.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
+            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+            border: Border.all(color: color.withValues(alpha: .25))),
         child: Text(label,
             style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: color)),
+                fontSize: 12.5, color: color)),
       );
 }
 
@@ -254,7 +313,7 @@ class PlatformAdminFailureBanner extends StatelessWidget {
           child: Text(
             message ?? PlatformAdminTexts.failureTitle(context, failure),
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: color),
+                fontSize: 13.5, color: color),
           ),
         ),
       ]),

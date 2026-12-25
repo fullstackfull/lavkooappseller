@@ -62,7 +62,7 @@ class PlatformDevicePanel extends StatelessWidget {
               Text(
                 getTranslated('platform_admin_devices_none', context)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(context).hintColor),
               )
             else
@@ -96,7 +96,8 @@ class PlatformDevicePanel extends StatelessWidget {
                             child: CircularProgressIndicator(strokeWidth: 2)),
                       )
                     : TextButton.icon(
-                        onPressed: controller.forgettingDeviceId == null
+                        style: platformActionStyle(context),
+                      onPressed: controller.forgettingDeviceId == null
                             ? () => _register(context)
                             : null,
                         icon: const Icon(Icons.notifications_active_outlined,
@@ -111,7 +112,7 @@ class PlatformDevicePanel extends StatelessWidget {
             Text(
               getTranslated('platform_admin_devices_server_topics', context)!,
               style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall,
+                  fontSize: 12.5,
                   color: Theme.of(context).hintColor),
             ),
           ],
@@ -209,7 +210,7 @@ class _Device extends StatelessWidget {
                   Text(
                     PlatformAdminTexts.devicePlatform(context, device.platform),
                     style: robotoMedium.copyWith(
-                        fontSize: Dimensions.fontSizeSmall),
+                        fontSize: 13.5),
                   ),
                   if (isThisPhone)
                     PlatformAdminTag(
@@ -239,14 +240,14 @@ class _Device extends StatelessWidget {
           Text(
             '${getTranslated('platform_admin_device_registered_at', context)!}: ${PlatformAdminTexts.moment(registeredAt)}',
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall,
+                fontSize: 12.5,
                 color: Theme.of(context).hintColor),
           ),
         if (device.topics.isNotEmpty)
           Text(
             '${getTranslated('platform_admin_device_topics', context)!}: ${device.topics.join(', ')}',
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall,
+                fontSize: 12.5,
                 color: Theme.of(context).hintColor),
           ),
       ]),

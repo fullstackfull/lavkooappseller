@@ -51,7 +51,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               PlatformMarketSelector(
                   controller: controller,
@@ -77,15 +77,8 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   ) {
     if (controller.supportIssuesNeedOneMarket) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Text(
-            getTranslated(
-                'platform_admin_support_issues_choose_market', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ),
+        PlatformAdminEmpty(text: getTranslated(
+                'platform_admin_support_issues_choose_market', context)!),
       ];
     }
 
@@ -111,14 +104,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
 
     if (issues.isEmpty) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Text(
-            getTranslated('platform_admin_no_support_issues', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ),
+        PlatformAdminEmpty(text: getTranslated('platform_admin_no_support_issues', context)!),
       ];
     }
 
@@ -127,7 +113,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
         child: Text(
           '${getTranslated('platform_admin_support_issues_waiting', context)!}: ${controller.supportIssuesTotal}',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+          style: robotoMedium.copyWith(fontSize: 13.5),
         ),
       ),
       for (final PlatformSupportIssueModel issue in issues)
@@ -209,7 +195,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                 '${getTranslated('platform_admin_support_issue', dialogContext)!} #${issue.id}'
                 ' · ${PlatformAdminTexts.marketName(dialogContext, issue.market)}',
                 style:
-                    robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+                    robotoRegular.copyWith(fontSize: 13.5),
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
               TextField(
@@ -222,7 +208,6 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: getTranslated(
                       'platform_admin_assignee_id', dialogContext)!,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -230,7 +215,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                 getTranslated(
                     'platform_admin_assignee_id_hint', dialogContext)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(dialogContext).hintColor),
               ),
             ]),
@@ -274,7 +259,7 @@ class _SupportIssueTile extends StatelessWidget {
             child: Text(
               issue.subject ?? '#${issue.id}',
               style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  robotoMedium.copyWith(fontSize: 15),
             ),
           ),
           PlatformAdminTag(
@@ -310,7 +295,7 @@ class _SupportIssueTile extends StatelessWidget {
           Text(
             PlatformAdminTexts.moment(raised),
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
+                fontSize: 13.5,
                 color: Theme.of(context).hintColor),
           ),
         ],
@@ -322,7 +307,7 @@ class _SupportIssueTile extends StatelessWidget {
                   ? getTranslated(
                       'platform_admin_support_issue_unassigned', context)!
                   : '${getTranslated('platform_admin_support_issue_assigned_to', context)!} #$assignedTo',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+              style: robotoRegular.copyWith(fontSize: 13.5),
             ),
           ),
           if (busy)
@@ -332,7 +317,8 @@ class _SupportIssueTile extends StatelessWidget {
                 child: CircularProgressIndicator(strokeWidth: 2))
           else
             TextButton(
-              onPressed: onAssign,
+              style: platformActionStyle(context),
+                    onPressed: onAssign,
               child: Text(getTranslated(
                 assignedTo == null
                     ? 'platform_admin_assign'

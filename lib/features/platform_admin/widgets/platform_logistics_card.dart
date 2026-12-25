@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_logistics_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
@@ -49,14 +50,14 @@ class _Delivery extends StatelessWidget {
         Expanded(
           child: Text(
             getTranslated('platform_admin_can_quote_delivery', context)!,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+            style: robotoMedium.copyWith(fontSize: 15),
           ),
         ),
         PlatformAdminTag(
           label: PlatformAdminTexts.yesOrNo(
               context, delivery.canQuoteADeliveryCharge),
           color: delivery.canQuoteADeliveryCharge
-              ? Colors.green.shade700
+              ? LavkooPalette.of(context).success
               : Theme.of(context).colorScheme.error,
         ),
       ]),
@@ -103,7 +104,7 @@ class _Sources extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         getTranslated('platform_admin_where_stock_ships_from', context)!,
-        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+        style: robotoMedium.copyWith(fontSize: 15),
       ),
       const SizedBox(height: Dimensions.paddingSizeExtraSmall),
       // An installation that records no source says so, rather than being drawn

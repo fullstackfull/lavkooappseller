@@ -212,14 +212,7 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     ];
   }
 
-  Widget _sentence(BuildContext context, String words) => Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Text(
-          words,
-          textAlign: TextAlign.center,
-          style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-        ),
-      );
+  Widget _sentence(BuildContext context, String words) => PlatformAdminEmpty(text: words);
 }
 
 /// Which days the list covers, and when it was worked out.
@@ -238,7 +231,7 @@ class _Provenance extends StatelessWidget {
     final PlatformWindowModel? window = this.window;
     final DateTime? generatedAt = this.generatedAt;
     final TextStyle style = robotoRegular.copyWith(
-        fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor);
+        fontSize: 13.5, color: Theme.of(context).hintColor);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (window != null)

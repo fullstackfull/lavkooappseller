@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class PlatformChipOption<T> {
@@ -21,14 +22,13 @@ class PlatformChipRow<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      spacing: Dimensions.paddingSizeExtraSmall,
-      runSpacing: Dimensions.paddingSizeExtraSmall,
-      children: options.map((PlatformChipOption<T> option) => _chip(context, option)).toList(),
-    );
+    final List<Widget> chips = options.map((PlatformChipOption<T> option) => _chip(context, option)).toList();
+
+    return Wrap(spacing: 6, runSpacing: 6, children: chips);
   }
 
   Widget _chip(BuildContext context, PlatformChipOption<T> option) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final bool isSelected = option.value == selected;
 
     return Semantics(
@@ -36,21 +36,25 @@ class PlatformChipRow<T> extends StatelessWidget {
       selected: isSelected,
       child: InkWell(
         onTap: () => onSelected(option.value),
-        borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-        child: Container(
+        borderRadius: BorderRadius.circular(LavkooShape.button),
+        child: AnimatedContainer(
+          duration: LavkooMotion.of(context).duration,
           constraints: const BoxConstraints(minHeight: 40),
-          alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
           decoration: BoxDecoration(
-            color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+            color: isSelected ? palette.primary : palette.surface,
+            borderRadius: BorderRadius.circular(LavkooShape.button),
+            border: Border.all(color: isSelected ? palette.primary : palette.border),
           ),
-          child: Text(
-            option.label,
-            style: (isSelected ? robotoBold : robotoRegular).copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              option.label,
+              style: (isSelected ? robotoBold : robotoMedium).copyWith(
+                fontSize: 13,
+                color: isSelected ? palette.onPrimary : palette.text,
+              ),
             ),
           ),
         ),

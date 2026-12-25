@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
@@ -135,7 +137,43 @@ enum _Tab {
       };
 }
 
+/// The four families the parts of the platform are found under when there are more of them than the bar can hold.
+enum _Family {
+  trade(<_Tab>[
+    _Tab.overview,
+    _Tab.orders,
+    _Tab.returns,
+    _Tab.products,
+    _Tab.inventory,
+    _Tab.sellers,
+    _Tab.logistics,
+  ]),
+  watch(<_Tab>[_Tab.alerts, _Tab.health, _Tab.reports, _Tab.configuration]),
+  daily(<_Tab>[
+    _Tab.supportIssues,
+    _Tab.stockReviews,
+    _Tab.marketNotes,
+    _Tab.marketSettings,
+    _Tab.sellerTaskApprovals,
+  ]),
+  access(<_Tab>[_Tab.sessions, _Tab.auditLog]);
+
+  const _Family(this.tabs);
+
+  final List<_Tab> tabs;
+
+  String name(BuildContext context) => switch (this) {
+        trade => getTranslated('platform_admin_family_trade', context)!,
+        watch => getTranslated('platform_admin_family_watch', context)!,
+        daily => getTranslated('platform_admin_family_daily', context)!,
+        access => getTranslated('platform_admin_family_access', context)!,
+      };
+}
+
 /// The platform admin's own home: the screens of the shell, one tab each, and only the ones the grant includes.
+///
+/// Up to five of them stand in the bar. With more, the bar keeps the ones an operator returns to all day and its last
+/// place opens all the others, sorted by what they are for.
 ///
 /// A tab is built, and asks for its figures, the first time it is opened; the
 /// ones that were not opened cost nothing. When the app comes back after a long
@@ -316,6 +354,44 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.sellerTaskApprovals => const PlatformAdminSellerTaskApprovalsScreen(),
       };
 
+  static const int _mostInTheBar = 5;
+
+  /// What stands in the bar when the grant holds more parts than it has places for.
+  static const List<_Tab> _daily = <_Tab>[_Tab.overview, _Tab.orders, _Tab.alerts, _Tab.sellers];
+
+  List<_Tab> _inTheBar(List<_Tab> tabs) {
+    if (tabs.length <= _mostInTheBar) return tabs;
+
+    return <_Tab>{..._daily.where(tabs.contains), ...tabs}.take(_mostInTheBar - 1).toList();
+  }
+
+  Future<void> _chooseAPart(List<_Tab> tabs) async {
+    final _Tab? chosen = await showModalBottomSheet<_Tab>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext sheetContext) => LavkooSheetWidget(
+        title: getTranslated('platform_admin_all_parts', sheetContext)!,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final _Family family in _Family.values)
+            if (family.tabs.any(tabs.contains)) ...[
+              Padding(
+                padding: const EdgeInsets.only(top: 8, bottom: 10),
+                child: Text(family.name(sheetContext),
+                    style: robotoBold.copyWith(fontSize: 14, color: LavkooPalette.of(sheetContext).mutedText)),
+              ),
+              _Parts(
+                tabs: family.tabs.where(tabs.contains).toList(),
+                current: _current,
+                onOpen: (_Tab tab) => Navigator.pop(sheetContext, tab),
+              ),
+              const SizedBox(height: 12),
+            ],
+        ]),
+      ),
+    );
+    if (chosen != null && mounted) _open(chosen);
+  }
+
   Future<void> _confirmSignOut() async {
     final bool? confirmed = await showDialog<bool>(
       context: context,
@@ -339,6 +415,9 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     final _Tab? current = tabs.contains(_current) ? _current : tabs.firstOrNull;
     final DateTime? grantEnd = controller.profile?.grantExpiresAt;
     final int? recoveryCodesLeft = controller.recoveryCodesWarning;
+    final List<_Tab> bar = _inTheBar(tabs);
+    final bool hasMore = bar.length < tabs.length;
+    final bool isElsewhere = current != null && !bar.contains(current);
 
     return Scaffold(
       appBar: CustomAppBarWidget(
@@ -390,19 +469,84 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
       // A bar with fewer than two places to go has nothing to choose between.
       bottomNavigationBar: tabs.length < 2
           ? null
-          : BottomNavigationBar(
-              type: BottomNavigationBarType.fixed,
-              currentIndex: tabs.indexOf(current!),
-              onTap: (int index) => _open(tabs[index]),
-              backgroundColor: Theme.of(context).cardColor,
-              selectedItemColor: Theme.of(context).primaryColor,
-              unselectedItemColor: Theme.of(context).hintColor,
-              selectedFontSize: Dimensions.fontSizeSmall,
-              unselectedFontSize: Dimensions.fontSizeSmall,
-              items: [
-                for (final _Tab tab in tabs) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
-              ],
+          : DecoratedBox(
+              decoration: LavkooShape.bar(context),
+              child: BottomNavigationBar(
+                type: BottomNavigationBarType.fixed,
+                elevation: 0,
+                backgroundColor: Colors.transparent,
+                currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
+                onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
+                selectedItemColor: LavkooPalette.of(context).primary,
+                unselectedItemColor: LavkooPalette.of(context).mutedText,
+                selectedFontSize: 12.5,
+                unselectedFontSize: 12.5,
+                selectedLabelStyle: robotoBold,
+                unselectedLabelStyle: robotoMedium,
+                items: [
+                  for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
+                  if (hasMore)
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.apps_rounded),
+                      label: getTranslated('more', context)!,
+                      tooltip: getTranslated('platform_admin_all_parts', context),
+                    ),
+                ],
+              ),
             ),
+    );
+  }
+}
+
+/// The parts of one family, two to a line.
+class _Parts extends StatelessWidget {
+  final List<_Tab> tabs;
+  final _Tab? current;
+  final ValueChanged<_Tab> onOpen;
+
+  const _Parts({required this.tabs, required this.current, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 13;
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints room) => Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final _Tab tab in tabs)
+          SizedBox(
+            width: isLarge ? room.maxWidth : ((room.maxWidth - 8) / 2).floorToDouble(),
+            child: Semantics(
+              button: true,
+              selected: tab == current,
+              child: Material(
+                color: tab == current ? palette.primary : palette.surfaceAlt.withValues(alpha: .6),
+                borderRadius: BorderRadius.circular(LavkooShape.inner),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(LavkooShape.inner),
+                  onTap: () => onOpen(tab),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 60),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      child: Row(children: [
+                        Icon(tab.icon, size: 22, color: tab == current ? palette.onPrimary : palette.primary),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(tab.title(context),
+                              style: robotoMedium.copyWith(
+                                  fontSize: 14,
+                                  height: 1.35,
+                                  color: tab == current ? palette.onPrimary : palette.text)),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ]),
     );
   }
 }
@@ -424,7 +568,7 @@ class _AccessEnds extends StatelessWidget {
         Expanded(
           child: Text(
             '${getTranslated('platform_admin_access_ends', context)!}: ${PlatformAdminTexts.moment(end)}',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+            style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
           ),
         ),
       ]),
@@ -439,17 +583,9 @@ class _NoAccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(Icons.lock_outline, size: 44, color: Theme.of(context).hintColor),
-          const SizedBox(height: Dimensions.paddingSize),
-          Text(
-            getTranslated('platform_admin_no_access', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ]),
+      child: PlatformAdminEmpty(
+        icon: Icons.lock_outline,
+        text: getTranslated('platform_admin_no_access', context)!,
       ),
     );
   }

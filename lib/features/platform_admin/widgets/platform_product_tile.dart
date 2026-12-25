@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One live product of one market and the state of its shelf, as the platform
 /// admin API names it.
@@ -26,45 +26,23 @@ class PlatformProductTile extends StatelessWidget {
     final String? state = PlatformAdminTexts.stockState(context, product);
     final String? source = product.fulfillmentSource;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(
-            color: Theme.of(context).hintColor.withValues(alpha: .15)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(
-          spacing: Dimensions.paddingSizeExtraSmall,
-          runSpacing: Dimensions.paddingSizeExtraSmall,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(product.name,
-                style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault)),
-            // Nothing is said about a shelf that is not short: a tile with no tag
-            // is a product with enough of it.
-            if (state != null)
-              PlatformAdminTag(label: state, color: _stateColor(context)),
-          ],
-        ),
-        const SizedBox(height: 2),
-        // The limit is beside the figure it was read against, so that "low" can
-        // be checked by a reader rather than taken on trust.
-        Text(
-          [
-            '${getTranslated('stock', context)!}: ${product.stock}',
-            '${getTranslated('platform_admin_stock_limit', context)!} ${product.stockLimit}',
-            if (source != null)
-              PlatformAdminTexts.fulfillmentSource(context, source),
-          ].join(' \u00b7 '),
-          style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).hintColor),
-        ),
-      ]),
+    return PlatformRowWidget(
+      icon: Icons.inventory_2_outlined,
+      tone: state == null ? null : _stateColor(context),
+      title: product.name,
+      tags: [
+        // Nothing is said about a shelf that is not short: a tile with no tag is a product with enough of it.
+        if (state != null) PlatformAdminTag(label: state, color: _stateColor(context)),
+      ],
+      facts: [
+        // The limit is beside the figure it was read against, so that "low" can be checked by a reader rather than
+        // taken on trust.
+        [
+          '${getTranslated('stock', context)!}: ${product.stock}',
+          '${getTranslated('platform_admin_stock_limit', context)!} ${product.stockLimit}',
+          if (source != null) PlatformAdminTexts.fulfillmentSource(context, source),
+        ].join(' \u00b7 '),
+      ],
     );
   }
 
@@ -73,5 +51,5 @@ class PlatformProductTile extends StatelessWidget {
   Color _stateColor(BuildContext context) =>
       product.oversold || product.stock == 0
           ? Theme.of(context).colorScheme.error
-          : Colors.orange.shade800;
+          : LavkooPalette.of(context).warning;
 }

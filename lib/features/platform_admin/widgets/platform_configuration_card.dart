@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_configuration_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
@@ -72,7 +73,7 @@ class _Verdict extends StatelessWidget {
   Widget build(BuildContext context) => PlatformAdminTag(
         label: PlatformAdminTexts.yesOrNo(context, answer),
         color: answer
-            ? Colors.green.shade700
+            ? LavkooPalette.of(context).success
             : Theme.of(context).colorScheme.error,
       );
 }

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One product whose stock is promised to an order or divided between channels,
 /// as the platform admin API names it.
@@ -32,42 +31,24 @@ class PlatformInventoryTile extends StatelessWidget {
     final int? holds = row.holds;
     final int? pools = row.pools;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(
-            color: Theme.of(context).hintColor.withValues(alpha: .15)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(
-          spacing: Dimensions.paddingSizeExtraSmall,
-          runSpacing: Dimensions.paddingSizeExtraSmall,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              '${PlatformAdminTexts.product(context)} #${row.productId}',
-              style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-            ),
-            // Only a pool that could not give every channel its share is marked.
-            // A market whose pools all gave their shares is the absence of a
-            // problem, and an installation that keeps no pools is not a market
-            // whose pools are fine.
-            if (row.isShort)
-              PlatformAdminTag(
-                label: getTranslated('platform_admin_short_units', context)!,
-                color: Theme.of(context).colorScheme.error,
-              ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        _Figures(text: _shelf(context, source)),
-        if (holds != null) _Figures(text: _held(context, holds)),
-        if (pools != null) _Figures(text: _divided(context, pools)),
-      ]),
+    return PlatformRowWidget(
+      icon: Icons.inventory_outlined,
+      tone: row.isShort ? Theme.of(context).colorScheme.error : null,
+      title: '${PlatformAdminTexts.product(context)} #${row.productId}',
+      tags: [
+        // Only a pool that could not give every channel its share is marked. A market whose pools all gave their shares
+        // is the absence of a problem, and an installation that keeps no pools is not a market whose pools are fine.
+        if (row.isShort)
+          PlatformAdminTag(
+            label: getTranslated('platform_admin_short_units', context)!,
+            color: Theme.of(context).colorScheme.error,
+          ),
+      ],
+      facts: [
+        _shelf(context, source),
+        if (holds != null) _held(context, holds),
+        if (pools != null) _divided(context, pools),
+      ],
     );
   }
 
@@ -94,19 +75,4 @@ class PlatformInventoryTile extends StatelessWidget {
         '${getTranslated('platform_admin_pools', context)!}: $pools',
         '${getTranslated('platform_admin_short_units', context)!}: ${row.shortUnits ?? 0}',
       ].join(' \u00b7 ');
-}
-
-/// One line of a row's figures, in the small print every drill-down row uses.
-class _Figures extends StatelessWidget {
-  final String text;
-
-  const _Figures({required this.text});
-
-  @override
-  Widget build(BuildContext context) => Text(
-        text,
-        style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).hintColor),
-      );
 }

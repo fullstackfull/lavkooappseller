@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One refund request of one market, as the platform admin API names it.
 ///
@@ -28,49 +28,20 @@ class PlatformReturnTile extends StatelessWidget {
     final int? productId = request.productId;
     final Color statusColor = _statusColor(context, request.status);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(
-            color: Theme.of(context).hintColor.withValues(alpha: .15)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Wrap(
-          spacing: Dimensions.paddingSizeExtraSmall,
-          runSpacing: Dimensions.paddingSizeExtraSmall,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              '${getTranslated('platform_admin_return', context)!} #${request.id}',
-              style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
-            ),
-            PlatformAdminTag(
-                label: PlatformAdminTexts.returnStatus(context, request.status),
-                color: statusColor),
-          ],
-        ),
-        const SizedBox(height: 2),
-        // The order and the product are what an operator follows a return back
-        // through, and each is left out when the row it pointed at is gone: a
-        // return of a deleted product says nothing about a product rather than
-        // naming one that is not there.
-        Text(
-          [
-            if (requestedAt != null) PlatformAdminTexts.moment(requestedAt),
-            if (orderId != null)
-              '${getTranslated('order_id', context)!} #$orderId',
-            if (productId != null)
-              '${PlatformAdminTexts.product(context)} #$productId',
-          ].join(' · '),
-          style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).hintColor),
-        ),
-      ]),
+    return PlatformRowWidget(
+      icon: Icons.assignment_return_outlined,
+      title: '${getTranslated('platform_admin_return', context)!} #${request.id}',
+      tags: [PlatformAdminTag(label: PlatformAdminTexts.returnStatus(context, request.status), color: statusColor)],
+      facts: [
+        // The order and the product are what an operator follows a return back through, and each is left out when the
+        // row it pointed at is gone: a return of a deleted product says nothing about a product rather than naming one
+        // that is not there.
+        [
+          if (requestedAt != null) PlatformAdminTexts.moment(requestedAt),
+          if (orderId != null) '${getTranslated('order_id', context)!} #$orderId',
+          if (productId != null) '${PlatformAdminTexts.product(context)} #$productId',
+        ].join(' · '),
+      ],
     );
   }
 
@@ -79,7 +50,7 @@ class PlatformReturnTile extends StatelessWidget {
   /// status this version of the app has not heard of is shown without a claim
   /// about it.
   Color _statusColor(BuildContext context, String status) => switch (status) {
-        'refunded' => Colors.green.shade700,
+        'refunded' => LavkooPalette.of(context).success,
         'rejected' => Theme.of(context).colorScheme.error,
         _ => Theme.of(context).hintColor,
       };

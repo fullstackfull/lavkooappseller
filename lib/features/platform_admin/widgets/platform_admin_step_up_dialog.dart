@@ -105,7 +105,7 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
                     getTranslated(
                         'platform_admin_step_up_required_hint', context)!,
                     style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
+                        fontSize: 13.5,
                         color: Theme.of(context).hintColor),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeDefault),
@@ -147,8 +147,7 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
   Widget _codeField(BuildContext context) {
     return CustomTextFieldWidget(
       key: ValueKey<PlatformAdminMfaMethod>(_method),
-      border: false,
-      fillColor: Theme.of(context).primaryColor.withValues(alpha: 0.04),
+      border: true,
       prefixIcon:
           _usingRecoveryCode ? Icons.vpn_key_outlined : Icons.pin_outlined,
       hintText: _usingRecoveryCode

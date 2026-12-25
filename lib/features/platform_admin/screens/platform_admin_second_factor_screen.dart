@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
@@ -82,80 +82,61 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (!didPop) _controller.cancelSecondFactor();
       },
-      child: Scaffold(
-        appBar: CustomAppBarWidget(
-          title: getTranslated('platform_admin_title', context),
-          onBackPressed: _controller.cancelSecondFactor,
-        ),
-        body: SafeArea(
-          child: Consumer<PlatformAdminController>(
-            builder: (BuildContext context, PlatformAdminController controller, _) {
-              final PlatformAdminFailure? failure = controller.secondFactorFailure;
-              final bool waiting = controller.secondFactorWait != null;
-              final bool canSwitch = controller.secondFactorMethods.length == PlatformAdminMfaMethod.values.length;
+      child: Consumer<PlatformAdminController>(
+        builder: (BuildContext context, PlatformAdminController controller, _) {
+          final PlatformAdminFailure? failure = controller.secondFactorFailure;
+          final bool waiting = controller.secondFactorWait != null;
+          final bool canSwitch = controller.secondFactorMethods.length == PlatformAdminMfaMethod.values.length;
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(
-                    getTranslated('platform_admin_mfa_title', context)!,
-                    style: titilliumBold.copyWith(
-                      fontSize: Dimensions.fontSizeOverlarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
+          return LavkooGateWidget(
+            title: getTranslated('platform_admin_mfa_title', context)!,
+            note: _usingRecoveryCode
+                ? getTranslated('platform_admin_mfa_subtitle_recovery', context)
+                : getTranslated('platform_admin_mfa_subtitle_totp', context),
+            onBack: _controller.cancelSecondFactor,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (failure != null) ...[
+                PlatformAdminFailureBanner(
+                  failure: failure,
+                  message: PlatformAdminTexts.secondFactorFailure(context, failure,
+                      triesLeft: controller.secondFactorTriesLeft),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeDefault),
+              ],
+              _codeField(context),
+              const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+              CustomButtonWidget(
+                backgroundColor: waiting ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
+                btnTxt: getTranslated('platform_admin_mfa_verify_button', context),
+                isLoading: controller.isVerifyingSecondFactor,
+                onTap: waiting ? null : _submit,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeSmall),
+              if (canSwitch)
+                Center(
+                  child: TextButton(
+                    onPressed: controller.isVerifyingSecondFactor ? null : _switchMethod,
+                    child: Text(
+                      _usingRecoveryCode
+                          ? getTranslated('platform_admin_mfa_use_code', context)!
+                          : getTranslated('platform_admin_mfa_use_recovery', context)!,
+                      textAlign: TextAlign.center,
                     ),
                   ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text(
-                    _usingRecoveryCode
-                        ? getTranslated('platform_admin_mfa_subtitle_recovery', context)!
-                        : getTranslated('platform_admin_mfa_subtitle_totp', context)!,
-                    style: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
+                ),
+              Center(
+                child: TextButton(
+                  onPressed: controller.isVerifyingSecondFactor ? null : controller.cancelSecondFactor,
+                  child: Text(
+                    getTranslated('platform_admin_mfa_back_to_sign_in', context)!,
+                    textAlign: TextAlign.center,
+                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
                   ),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                  if (failure != null) ...[
-                    PlatformAdminFailureBanner(
-                      failure: failure,
-                      message: PlatformAdminTexts.secondFactorFailure(context, failure,
-                          triesLeft: controller.secondFactorTriesLeft),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                  ],
-                  _codeField(context),
-                  const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                  CustomButtonWidget(
-                    backgroundColor: waiting ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                    btnTxt: getTranslated('platform_admin_mfa_verify_button', context),
-                    isLoading: controller.isVerifyingSecondFactor,
-                    onTap: waiting ? null : _submit,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  if (canSwitch)
-                    Center(
-                      child: TextButton(
-                        onPressed: controller.isVerifyingSecondFactor ? null : _switchMethod,
-                        child: Text(
-                          _usingRecoveryCode
-                              ? getTranslated('platform_admin_mfa_use_code', context)!
-                              : getTranslated('platform_admin_mfa_use_recovery', context)!,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  Center(
-                    child: TextButton(
-                      onPressed: controller.isVerifyingSecondFactor ? null : controller.cancelSecondFactor,
-                      child: Text(
-                        getTranslated('platform_admin_mfa_back_to_sign_in', context)!,
-                        textAlign: TextAlign.center,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                      ),
-                    ),
-                  ),
-                ]),
-              );
-            },
-          ),
-        ),
+                ),
+              ),
+            ]),
+          );
+        },
       ),
     );
   }
@@ -163,8 +144,7 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
   Widget _codeField(BuildContext context) {
     return CustomTextFieldWidget(
       key: ValueKey<PlatformAdminMfaMethod>(_method),
-      border: false,
-      fillColor: Theme.of(context).primaryColor.withValues(alpha: 0.04),
+      border: true,
       prefixIcon: _usingRecoveryCode ? Icons.vpn_key_outlined : Icons.pin_outlined,
       hintText: _usingRecoveryCode
           ? getTranslated('platform_admin_mfa_recovery_hint', context)

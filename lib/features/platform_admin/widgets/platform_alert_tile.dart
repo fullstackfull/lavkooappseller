@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
@@ -53,49 +55,49 @@ class PlatformAlertTile extends StatelessWidget {
               opensItsMarket ? 'platform_admin_open_market' : 'platform_admin_open_what_it_counted', context),
       child: Material(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        borderRadius: BorderRadius.circular(LavkooShape.card),
         child: InkWell(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+          borderRadius: BorderRadius.circular(LavkooShape.card),
           onTap: onOpen,
           child: Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              border: Border.all(color: color.withValues(alpha: .25)),
+              borderRadius: BorderRadius.circular(LavkooShape.card),
+              border: Border.all(color: color.withValues(alpha: .35)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(PlatformSeverityStyle.icon(alert.severity), color: color, size: Dimensions.iconSizeDefault),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+              PlatformAdminEmblem(icon: PlatformSeverityStyle.icon(alert.severity), color: color),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     PlatformAdminTexts.alertTitle(context, alert.code),
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+                    style: robotoBold.copyWith(fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     alert.message,
                     style:
-                        robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                        robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
                   ),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   Wrap(
                       spacing: Dimensions.paddingSizeExtraSmall,
                       runSpacing: Dimensions.paddingSizeExtraSmall,
                       children: [
-                        _tag(PlatformAdminTexts.severity(context, alert.severity), color),
-                        _tag(PlatformAdminTexts.marketName(context, alert.market), Theme.of(context).hintColor),
+                        PlatformAdminTag(label: PlatformAdminTexts.severity(context, alert.severity), color: color),
+                        PlatformAdminTag(label: PlatformAdminTexts.marketName(context, alert.market), color: Theme.of(context).hintColor),
                         // Who last said they had seen this, if anybody. The alert is STILL HERE at the
                         // severity above: acknowledging silences nothing (L2-3).
                         if (alert.acknowledged != null)
-                          _tag(_acknowledgement(context), Theme.of(context).primaryColor),
+                          PlatformAdminTag(label: _acknowledgement(context), color: Theme.of(context).primaryColor),
                       ]),
                   if (alert.acknowledged?.note != null) ...[
                     const SizedBox(height: 2),
                     Text(
                       alert.acknowledged!.note!,
                       style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+                          fontSize: 13.5, color: Theme.of(context).hintColor),
                     ),
                   ],
                   if (onAcknowledge != null || isAcknowledging) ...[
@@ -108,8 +110,9 @@ class PlatformAlertTile extends StatelessWidget {
                               child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
                             )
                           : TextButton.icon(
+                              style: platformActionStyle(context),
                               onPressed: onAcknowledge,
-                              icon: const Icon(Icons.visibility_outlined, size: Dimensions.fontSizeDefault),
+                              icon: const Icon(Icons.visibility_outlined, size: 18),
                               label: Text(getTranslated(
                                   alert.acknowledged == null
                                       ? 'platform_admin_acknowledge_alert'
@@ -138,12 +141,4 @@ class PlatformAlertTile extends StatelessWidget {
 
     return at == null ? seen : '$seen · ${PlatformAdminTexts.moment(at)}';
   }
-
-  Widget _tag(String label, Color color) => Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeOrder),
-        decoration: BoxDecoration(
-            color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-        child: Text(label, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-      );
 }

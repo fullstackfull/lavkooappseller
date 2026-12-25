@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One line of what the platform admin API did, and who asked.
@@ -29,56 +31,41 @@ class PlatformAuditTile extends StatelessWidget {
     final String? userAgent = line.userAgent;
     final List<String> origin = <String>[if (ip != null) ip, if (userAgent != null) userAgent];
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: .15)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(PlatformAdminTexts.auditAction(context, line.action),
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-        const SizedBox(height: 2),
-        Text(
-          [
-            if (createdAt != null) PlatformAdminTexts.moment(createdAt),
-            PlatformAdminTexts.auditActor(context, line, me: me)
-          ].join(' · '),
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-        ),
-        if (market != null || status != null) ...[
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-            if (market != null)
-              _tag(context, PlatformAdminTexts.marketName(context, market), Theme.of(context).primaryColor),
-            if (status != null)
-              _tag(context, '${getTranslated('platform_admin_audit_status', context)!} $status',
-                  _statusColor(context, status)),
-          ]),
-        ],
+    return PlatformRowWidget(
+      title: PlatformAdminTexts.auditAction(context, line.action),
+      facts: [
+        [
+          if (createdAt != null) PlatformAdminTexts.moment(createdAt),
+          PlatformAdminTexts.auditActor(context, line, me: me),
+        ].join(' · '),
+      ],
+      below: [
+        if (market != null || status != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              if (market != null)
+                PlatformAdminTag(
+                    label: PlatformAdminTexts.marketName(context, market), color: Theme.of(context).primaryColor),
+              if (status != null)
+                PlatformAdminTag(
+                    label: '${getTranslated('platform_admin_audit_status', context)!} $status',
+                    color: _statusColor(context, status)),
+            ]),
+          ),
         if (device != null) _detail(context, '${getTranslated('platform_admin_audit_device', context)!}: $device'),
         if (origin.isNotEmpty) _detail(context, origin.join(' · ')),
-      ]),
+      ],
     );
   }
 
   /// A refusal is told from an answer by its colour and by the number beside it.
   Color _statusColor(BuildContext context, int status) =>
-      status >= 400 ? Theme.of(context).colorScheme.error : Colors.green.shade700;
+      status >= 400 ? Theme.of(context).colorScheme.error : LavkooPalette.of(context).success;
 
   Widget _detail(BuildContext context, String text) => Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Text(text,
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-      );
-
-  Widget _tag(BuildContext context, String label, Color color) => Container(
-        padding:
-            const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeOrder),
-        decoration: BoxDecoration(
-            color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-        child: Text(label, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
+            style: robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor)),
       );
 }

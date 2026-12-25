@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
@@ -54,15 +55,11 @@ class _PlatformAdminSellerTaskApprovalsScreenState
       builder: (BuildContext context, PlatformAdminController controller,
           Widget? child) {
         if (controller.sellerTaskApprovalsNeedOneMarket) {
-          return Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Text(
-              getTranslated(
-                  'platform_admin_seller_tasks_choose_market', context)!,
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-            ),
-          );
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: <Widget>[
+            PlatformMarketSelector(controller: controller, onChanged: controller.loadSellerTaskApprovals),
+            PlatformAdminEmpty(icon: Icons.public_rounded, text: getTranslated(
+                  'platform_admin_seller_tasks_choose_market', context)!),
+          ]);
         }
 
         final List<PlatformSellerTaskApprovalModel>? approvals =
@@ -75,13 +72,15 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         return RefreshIndicator(
           onRefresh: () => controller.loadSellerTaskApprovals(force: true),
           child: ListView(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: <Widget>[
+              PlatformMarketSelector(controller: controller, onChanged: controller.loadSellerTaskApprovals),
+              const SizedBox(height: 16),
               Text(
                 getTranslated(
                     'platform_admin_seller_tasks_explainer', context)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(context).hintColor),
               ),
               if (scope != null && !scope.enforced) ...<Widget>[
@@ -90,7 +89,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   getTranslated(
                       'platform_admin_seller_tasks_not_enforced', context)!,
                   style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
+                      fontSize: 13.5,
                       color: Theme.of(context).colorScheme.primary),
                 ),
               ],
@@ -104,16 +103,8 @@ class _PlatformAdminSellerTaskApprovalsScreenState
               if (approvals == null)
                 const SizedBox(height: 240, child: PlatformAdminLoader())
               else if (approvals.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                  child: Text(
-                    getTranslated(
-                        'platform_admin_no_seller_task_decisions', context)!,
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(
-                        color: Theme.of(context).hintColor),
-                  ),
-                )
+                PlatformAdminEmpty(text: getTranslated(
+                        'platform_admin_no_seller_task_decisions', context)!)
               else
                 ...approvals.map((PlatformSellerTaskApprovalModel one) =>
                     _tile(context, one)),
@@ -156,7 +147,6 @@ class _PlatformAdminSellerTaskApprovalsScreenState
           decoration: InputDecoration(
             labelText:
                 getTranslated('platform_admin_seller_task_shop', context),
-            border: const OutlineInputBorder(),
           ),
           onChanged: (String _) => setState(() {}),
         ),
@@ -174,7 +164,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
           Text(
             scope.tasksInScope[_task] ?? '',
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
+                fontSize: 13.5,
                 color: Theme.of(context).hintColor),
           ),
         ],
@@ -186,7 +176,6 @@ class _PlatformAdminSellerTaskApprovalsScreenState
           decoration: InputDecoration(
             labelText:
                 getTranslated('platform_admin_seller_task_reason', context),
-            border: const OutlineInputBorder(),
           ),
         ),
         if (controller.isDecidingSellerTask)
@@ -201,8 +190,9 @@ class _PlatformAdminSellerTaskApprovalsScreenState
             ),
           )
         else
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
+          Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: <Widget>[
             TextButton.icon(
+              style: platformActionStyle(context, color: Theme.of(context).colorScheme.error),
               onPressed: _canDecide
                   ? () => _decide(
                       context, controller, PlatformSellerTaskDecision.withheld)
@@ -213,6 +203,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   'platform_admin_withhold_seller_task', context)!),
             ),
             TextButton.icon(
+              style: platformActionStyle(context),
               onPressed: _canDecide
                   ? () => _decide(
                       context, controller, PlatformSellerTaskDecision.approved)
@@ -237,7 +228,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         const SizedBox(height: Dimensions.paddingSizeDefault),
         Text(
           getTranslated('platform_admin_seller_tasks_not_in_scope', context)!,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+          style: robotoMedium.copyWith(fontSize: 13.5),
         ),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         ...scope.notInScope.entries
@@ -247,7 +238,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   child: Text(
                     '${entry.key} — ${entry.value}',
                     style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
+                        fontSize: 13.5,
                         color: Theme.of(context).hintColor),
                   ),
                 )),
@@ -257,13 +248,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
           BuildContext context, PlatformSellerTaskApprovalModel approval) =>
       Padding(
         padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(
-                color: Theme.of(context).hintColor.withValues(alpha: .2)),
-          ),
+        child: PlatformAdminPanel(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -282,7 +267,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                     child: Text(
                       '#${approval.sellerId} · ${approval.task}',
                       style: robotoMedium.copyWith(
-                          fontSize: Dimensions.fontSizeDefault),
+                          fontSize: 15),
                     ),
                   ),
                   Text(
@@ -293,7 +278,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                       context,
                     )!,
                     style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
+                      fontSize: 13.5,
                       color: approval.isApproved
                           ? Theme.of(context).colorScheme.primary
                           : Theme.of(context).colorScheme.error,
@@ -305,7 +290,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   Text(
                     approval.means,
                     style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
+                        fontSize: 13.5,
                         color: Theme.of(context).hintColor),
                   ),
                 ],
@@ -314,14 +299,14 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   Text(approval.note!,
                       style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall)),
+                          fontSize: 13.5)),
                 ],
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                 Text(
                   '#${approval.decidedBy}'
                   '${approval.decidedAt == null ? '' : ' · ${PlatformAdminTexts.moment(approval.decidedAt!)}'}',
                   style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
+                      fontSize: 13.5,
                       color: Theme.of(context).hintColor),
                 ),
               ]),

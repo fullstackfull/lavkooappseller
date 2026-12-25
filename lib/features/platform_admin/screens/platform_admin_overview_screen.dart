@@ -37,7 +37,7 @@ class PlatformAdminOverviewScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               if (controller.isRestricted) ...[
                 PlatformAdminNote(
@@ -88,14 +88,7 @@ class PlatformAdminOverviewScreen extends StatelessWidget {
   List<Widget> _cards(BuildContext context, PlatformAdminController controller, PlatformOverviewModel overview) {
     if (overview.markets.isEmpty) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Text(
-            getTranslated('platform_admin_no_markets', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ),
+        PlatformAdminEmpty(text: getTranslated('platform_admin_no_markets', context)!),
       ];
     }
 
@@ -187,7 +180,7 @@ class _Provenance extends StatelessWidget {
   Widget build(BuildContext context) {
     final PlatformWindowModel? window = overview.window;
     final TextStyle style =
-        robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor);
+        robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor);
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (window != null) Text(PlatformAdminTexts.windowSummary(context, window), style: style),
