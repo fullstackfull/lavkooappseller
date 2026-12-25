@@ -1,14 +1,23 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/verification_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/submit_document_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// KYC: what the seller has submitted, what each document's review said, and
@@ -27,127 +36,92 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.initState();
   }
 
+  void _submit([String? documentType]) => showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => SubmitDocumentSheetWidget(documentType: documentType),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('verification', context)),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: Theme.of(context).primaryColor,
-        onPressed: () => showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (_) => const SubmitDocumentSheetWidget(),
+      bottomNavigationBar: LavkooFootWidget(children: [
+        FilledButton.icon(
+          onPressed: _submit,
+          icon: const Icon(Icons.upload_file_rounded, size: 20),
+          label: Text(getTranslated('submit_document', context)!),
         ),
-        icon: Icon(Icons.upload_file_rounded, color: Theme.of(context).colorScheme.onPrimary),
-        label: Text(getTranslated('submit_document', context)!,
-            style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
-      ),
+      ]),
       body: RefreshIndicator(
         onRefresh: () => Provider.of<SellerCenterController>(context, listen: false).getVerification(),
-        color: Theme.of(context).cardColor,
-        backgroundColor: Theme.of(context).primaryColor,
-        child: Consumer<SellerCenterController>(
-          builder: (context, sellerCenter, _) {
-            final VerificationStatusModel? verification = sellerCenter.verification;
-            if (verification == null) {
-              return ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
-                SizedBox(
-                  height: MediaQuery.of(context).size.height * .6,
-                  child: Center(child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
-                  )),
-                ),
-              ]);
-            }
+        child: Consumer<SellerCenterController>(builder: (context, sellerCenter, _) {
+          final VerificationStatusModel? verification = sellerCenter.verification;
 
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault,
-                  Dimensions.paddingSizeDefault, Dimensions.floatingNavClearance),
-              children: [
-                _CardWidget(children: [
-                  Row(children: [
-                    Text(getTranslated('verification_status', context)!,
-                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge,
-                            color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    const Spacer(),
-                    StatusPillWidget(status: verification.overallStatus),
-                  ]),
-                  if (verification.kycRequiredForPayout) ...[
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Text(getTranslated('kyc_required_for_payout_note', context)!,
-                        style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-                  ],
-                ]),
-
-                if (verification.statusByMarket.length > 1) ...[
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _CardWidget(children: verification.statusByMarket.entries.map((standing) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                    child: Row(children: [
-                      Expanded(
-                        child: Text(MarketOfARowWidget.nameOf(standing.key, context),
-                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      ),
-                      StatusPillWidget(status: standing.value),
-                    ]),
-                  )).toList()),
-                ],
-
-                if (verification.outstandingDocuments.isNotEmpty) ...[
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _CardWidget(children: [
-                    Text(getTranslated('required_documents', context)!,
-                        style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    Wrap(
-                      spacing: Dimensions.paddingSizeSmall,
-                      runSpacing: Dimensions.paddingSizeSmall,
-                      children: verification.outstandingDocuments.map((type) => Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: Dimensions.paddingSizeSmall, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.tertiary.withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-                        ),
-                        child: Text(getTranslated(type, context) ?? type,
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).colorScheme.tertiary)),
-                      )).toList(),
-                    ),
-                  ]),
-                ],
-
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                  child: Text(getTranslated('submitted_documents', context)!,
-                      style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                ),
-
-                if (verification.documents.isEmpty)
-                  _CardWidget(children: [
-                    Text(getTranslated('no_document_submitted_yet', context)!,
-                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                  ])
-                else
-                  ...verification.documents.map((document) => Padding(
-                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: _DocumentCardWidget(
-                      document: document,
-                      market: MarketOfARowWidget.lineOf(
-                          offered: verification.markets, country: document.country, context: context),
-                    ),
-                  )),
-              ],
-            );
-          },
-        ),
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: verification == null
+                ? const [LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.zero)]
+                : _parts(context, verification),
+          );
+        }),
       ),
     );
+  }
+
+  List<Widget> _parts(BuildContext context, VerificationStatusModel verification) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return [
+      LavkooGroupWidget(
+        title: getTranslated('verification_status', context)!,
+        trailing: StatusPillWidget(status: verification.overallStatus),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(
+              getTranslated(
+                  verification.kycRequiredForPayout ? 'kyc_required_for_payout_note' : 'verification_note', context)!,
+              style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: palette.mutedText)),
+          if (verification.statusByMarket.length > 1) ...[
+            const Divider(height: 24),
+            for (final MapEntry<String, String> standing in verification.statusByMarket.entries)
+              LavkooFactWidget(
+                name: MarketOfARowWidget.nameOf(standing.key, context),
+                valueWidget: StatusPillWidget(status: standing.value),
+              ),
+          ],
+        ]),
+      ).animateSectionEntrance(index: 0),
+      if (verification.outstandingDocuments.isNotEmpty)
+        LavkooRowsWidget(title: getTranslated('required_documents', context), children: [
+          for (final String type in verification.outstandingDocuments)
+            LavkooRowWidget(
+              icon: Icons.note_add_outlined,
+              color: palette.warning,
+              title: getTranslated(type, context) ?? type,
+              note: getTranslated('not_sent_yet', context),
+              onTap: () => _submit(type),
+            ),
+        ]).animateSectionEntrance(index: 1),
+      if (verification.documents.isEmpty)
+        LavkooEmptyWidget(
+          icon: Icons.folder_open_rounded,
+          title: getTranslated('no_document_submitted_yet', context)!,
+          note: getTranslated('no_document_submitted_yet_note', context),
+        )
+      else ...[
+        LavkooSectionTitleWidget(
+          title: getTranslated('submitted_documents', context)!,
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 8, bottom: 10),
+        ),
+        for (final (int index, VerificationDocumentModel document) in verification.documents.indexed)
+          _DocumentCardWidget(
+            document: document,
+            market: MarketOfARowWidget.lineOf(
+                offered: verification.markets, country: document.country, context: context),
+          ).animateListEntrance(index),
+      ],
+    ];
   }
 }
 
@@ -160,67 +134,37 @@ class _DocumentCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardWidget(children: [
-      Row(children: [
-        Expanded(
-          child: Text(getTranslated(document.documentType ?? '', context) ?? document.documentType ?? '',
-              style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-        ),
-        StatusPillWidget(status: document.status),
-      ]),
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-      if (market != null) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(market!,
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-      ],
-
-      if (document.documentNumber != null && document.documentNumber!.isNotEmpty) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(document.documentNumber!,
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-      ],
-
-      if (document.expiresAt != null) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text('${getTranslated('expires_at', context)}: ${document.expiresAt}',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-      ],
-
-      // The reason a document was turned down is the one thing a seller must be
-      // able to read — it is what tells them how to fix the resubmission.
-      if (document.status == 'rejected' && document.rejectionReason != null) ...[
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.error.withValues(alpha: .08),
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(
+            child: Text(getTranslated(document.documentType ?? '', context) ?? document.documentType ?? '',
+                style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
           ),
-          child: Text(document.rejectionReason!,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.error)),
-        ),
-      ],
-    ]);
-  }
-}
-
-class _CardWidget extends StatelessWidget {
-  final List<Widget> children;
-  const _CardWidget({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: LavkooShape.paper(context),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+          const SizedBox(width: 10),
+          StatusPillWidget(status: document.status),
+        ]),
+        for (final String line in [
+          if (market != null) market!,
+          if (document.documentNumber?.isNotEmpty ?? false) document.documentNumber!,
+          if (document.expiresAt != null)
+            '${getTranslated('expires_at', context)}: ${DayNames.day(context, document.expiresAt)}',
+        ])
+          Text(line, style: robotoRegular.copyWith(fontSize: 13.5, height: 1.6, color: palette.mutedText)),
+        // The reason a document was turned down is what tells a seller how to fix the next one.
+        if (document.status == 'rejected' && document.rejectionReason != null) ...[
+          const SizedBox(height: 10),
+          LavkooNoticeWidget(
+            icon: Icons.info_outline_rounded,
+            color: palette.error,
+            margin: EdgeInsets.zero,
+            child: Text(document.rejectionReason!),
+          ),
+        ],
+      ]),
     );
   }
 }
