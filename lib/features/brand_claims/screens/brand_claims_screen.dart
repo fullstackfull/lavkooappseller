@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:dio/dio.dart';
@@ -224,6 +225,7 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
                     style: robotoBold.copyWith(fontSize: 14, color: palette.text)),
                 const SizedBox(height: 4),
                 Text(getTranslated('a_claim_needs_at_least_one_document', context) ?? '', style: quiet),
+                MediaGuidanceWidget(of: 'brand_document', style: quiet),
                 const SizedBox(height: 8),
 
                 for (final document in existing.documents)

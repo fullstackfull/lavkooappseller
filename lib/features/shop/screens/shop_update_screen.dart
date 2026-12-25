@@ -184,6 +184,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                       path: file?.path,
                       onPick: _choose,
                       isSquare: true,
+                      media: 'vendor_avatar',
                     ),
                     _picture(
                       name: getTranslated('shop_cover', context)!,
@@ -240,6 +241,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
     required String name,
     required String size,
     required String ratio,
+    String media = 'vendor_cover',
     required String? address,
     required String? path,
     required VoidCallback onPick,
@@ -249,6 +251,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       LavkooFieldWidget(
         name: name,
         isRequired: isRequired,
+        media: media,
         note: '$size $ratio',
         child: LavkooPhotoFieldWidget(
           address: address,

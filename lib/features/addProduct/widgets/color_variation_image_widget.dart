@@ -30,6 +30,7 @@ class ColorVariationImageWidget extends StatelessWidget {
 
         return AddProductSectionWidget(
           title: getTranslated('colour_wise_images', context)!,
+          media: 'product_color',
           subTitle:
               '${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}',
           childrens: <Widget>[

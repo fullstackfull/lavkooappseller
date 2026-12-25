@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -158,6 +159,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
           textInputAction: TextInputAction.next,
         )),
         _Picture(
+          isPerson: true,
           name: getTranslated('store_logo', context)!,
           ratio: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.profileImage).ratioLabelKey, context)!,
           size: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.profileImage).sizeLabelKey, context)!,
@@ -246,7 +248,7 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
             )),
 
             Text(getTranslated('tin_certificate', context) ?? '', style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
-            Text(getTranslated('tin_file_size', context) ?? '', style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText)),
+            MediaGuidanceWidget(of: 'vendor_document', otherwise: getTranslated('tin_file_size', context), style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText)),
             const SizedBox(height: 10),
             _Slot(
               height: 96,
@@ -337,7 +339,7 @@ class _Field extends StatelessWidget {
 
 /// The place of a picture: what belongs there and in which measure, and the picture once it is chosen.
 class _Picture extends StatelessWidget {
-  const _Picture({required this.name, required this.ratio, required this.size, required this.path, required this.onTap, this.isWide = false});
+  const _Picture({required this.name, required this.ratio, required this.size, required this.path, required this.onTap, this.isWide = false, this.isPerson = false});
 
   final String name;
   final String ratio;
@@ -345,6 +347,7 @@ class _Picture extends StatelessWidget {
   final String? path;
   final VoidCallback onTap;
   final bool isWide;
+  final bool isPerson;
 
   @override
   Widget build(BuildContext context) {
@@ -367,8 +370,7 @@ class _Picture extends StatelessWidget {
     );
     final Widget about = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(name, style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
-      Text(ratio, style: quiet),
-      Text(size, style: quiet),
+      MediaGuidanceWidget(of: isPerson ? 'person' : isWide ? 'vendor_cover' : 'vendor_avatar', otherwise: '$ratio\n$size', style: quiet),
     ]);
 
     return isWide

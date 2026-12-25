@@ -156,6 +156,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
               ),
               LavkooFieldWidget(
                 name: getTranslated('tin_certificate', context)!,
+                media: 'vendor_document',
                 note: getTranslated('tin_file_size', context),
                 margin: EdgeInsets.zero,
                 child: _certificate(context, shopController),

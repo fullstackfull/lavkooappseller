@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:autocomplete_textfield/autocomplete_textfield.dart';
@@ -617,8 +618,9 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(getTranslated('meta_image', context)!, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
               const SizedBox(height: 4),
-              Text(
-                '${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}',
+              MediaGuidanceWidget(
+                of: 'social_sharing',
+                otherwise: '${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}',
                 style: robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText),
               ),
             ]),

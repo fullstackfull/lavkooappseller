@@ -2503,5 +2503,8 @@
   "quantity_more": "زيادة الكمية",
   "save_changes": "حفظ التعديلات",
   "add_to_order": "أضف إلى الطلب",
-  "show_labels": "عرض"
+  "show_labels": "عرض",
+  "best_size": "أفضل مقاس",
+  "pixels": "بكسل",
+  "file_types": "الصيغ"
 }

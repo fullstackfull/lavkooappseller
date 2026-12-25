@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -9,6 +10,7 @@ class LavkooFieldWidget extends StatelessWidget {
     required this.name,
     required this.child,
     this.note,
+    this.media,
     this.isRequired = false,
     this.trailing,
     this.margin = const EdgeInsets.only(bottom: 16),
@@ -18,6 +20,9 @@ class LavkooFieldWidget extends StatelessWidget {
   final String name;
   final Widget child;
   final String? note;
+
+  /// The upload this field takes, by its name in the server's table; what fits it is then written in the place of [note].
+  final String? media;
   final bool isRequired;
   final Widget? trailing;
   final EdgeInsetsGeometry margin;
@@ -49,7 +54,12 @@ class LavkooFieldWidget extends StatelessWidget {
               ]),
             ),
             child,
-            if (note?.isNotEmpty ?? false)
+            if (media != null)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+                child: MediaGuidanceWidget(of: media!, otherwise: note),
+              )
+            else if (note?.isNotEmpty ?? false)
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: Text(note!,

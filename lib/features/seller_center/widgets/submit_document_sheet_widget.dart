@@ -113,6 +113,7 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
             ),
             LavkooFieldWidget(
               name: getTranslated('picture_of_the_document', context)!,
+              media: 'vendor_document',
               margin: EdgeInsets.zero,
               child: sellerCenter.pickedDocument == null
                   ? Row(children: [

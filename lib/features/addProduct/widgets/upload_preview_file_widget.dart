@@ -39,6 +39,7 @@ class _UploadPreviewFileWidgetState extends State<UploadPreviewFileWidget> {
 
         return AddProductSectionWidget(
           title: getTranslated('upload_preview_file', context)!,
+          media: 'digital_preview',
           subTitle: getTranslated('file_type_jpg_jpeg', context),
           childrens: <Widget>[
             ProductFileTileWidget(

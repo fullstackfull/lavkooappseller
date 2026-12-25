@@ -2503,5 +2503,8 @@
   "quantity_more": "More",
   "save_changes": "Save changes",
   "add_to_order": "Add to the order",
-  "show_labels": "Show"
+  "show_labels": "Show",
+  "best_size": "Best size",
+  "pixels": "pixels",
+  "file_types": "Formats"
 }

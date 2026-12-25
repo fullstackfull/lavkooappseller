@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/ai/widgets/ai_fill_button_widget.dart';
@@ -13,6 +14,7 @@ class AddProductSectionWidget extends StatelessWidget {
     super.key,
     this.title,
     this.subTitle,
+    this.media,
     required this.childrens,
     this.aiWidget,
     this.isAiGenerating = false,
@@ -24,6 +26,9 @@ class AddProductSectionWidget extends StatelessWidget {
 
   final String? title;
   final String? subTitle;
+
+  /// The upload this section takes, by its name in the server's table; what fits it is then written in the place of [subTitle].
+  final String? media;
   final List<Widget> childrens;
   final Widget? aiWidget;
   final bool isAiGenerating;
@@ -65,7 +70,12 @@ class AddProductSectionWidget extends StatelessWidget {
                   aiWidget!,
                 if (button != null) button!,
               ]),
-            if (subTitle != null)
+            if (media != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: MediaGuidanceWidget(of: media!, otherwise: subTitle),
+              )
+            else if (subTitle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(subTitle!,

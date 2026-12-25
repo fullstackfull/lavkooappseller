@@ -20,6 +20,7 @@ class AppConstants {
   /// attempts" because somebody else was guessing passwords.
   static const String logoutUri = '/api/v3/seller/auth/logout';
   static const String configUri = '/api/v1/config';
+  static const String mediaSpecificationsUri = '/api/v1/media-specifications';
 
   static const String appHealthUri = '/api/v1/app-health';
   static const String sellerUri = '/api/v3/seller/seller-info';
