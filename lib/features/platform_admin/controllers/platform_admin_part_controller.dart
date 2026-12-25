@@ -42,7 +42,8 @@ abstract class PlatformAdminPartController extends ChangeNotifier {
 
   /// Whether an act of the daily operations is offered: its key is in the grant, and the grant is of the class.
   bool may(PlatformCapability capability) =>
-      session.can(capability) && session.isAtLeast(PlatformAdminLevel.dailyOperations);
+      session.can(capability) &&
+      session.isAtLeast(PlatformAdminLevel.dailyOperations);
 
   @protected
   Future<void> read<T>(
@@ -53,7 +54,9 @@ abstract class PlatformAdminPartController extends ChangeNotifier {
   }) async {
     final String under = '${session.accessEpoch}/$of';
     final bool isAnother = held._of != under;
-    if (!isAnother && !force && (held._isLoading || held._value != null)) return;
+    if (!isAnother && !force && (held._isLoading || held._value != null)) {
+      return;
+    }
 
     if (isAnother) held._value = null;
     held
@@ -86,7 +89,8 @@ abstract class PlatformAdminPartController extends ChangeNotifier {
     final int turn = ++held._turn;
     tell();
 
-    final PlatformAdminResult<PlatformManagedPage<T>> result = await ask(soFar.page + 1);
+    final PlatformAdminResult<PlatformManagedPage<T>> result =
+        await ask(soFar.page + 1);
     if (_isDisposed || turn != held._turn) return;
 
     final PlatformManagedPage<T>? next = result.value;

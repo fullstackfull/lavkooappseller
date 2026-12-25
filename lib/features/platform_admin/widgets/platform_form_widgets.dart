@@ -14,7 +14,8 @@ abstract final class PlatformLanguages {
   static const Set<String> _alsoArabic = <String>{'sa', 'ae', 'sy'};
   static const String _kurdish = 'ks';
 
-  static String name(BuildContext context, String locale) => switch (locale.toLowerCase()) {
+  static String name(BuildContext context, String locale) =>
+      switch (locale.toLowerCase()) {
         'en' => getTranslated('english', context)!,
         'ar' || 'sa' || 'ae' || 'sy' => getTranslated('arabic', context)!,
         _ => locale.toUpperCase(),
@@ -23,7 +24,9 @@ abstract final class PlatformLanguages {
   static TextDirection directionOf(String locale) {
     final String code = locale.toLowerCase();
 
-    return _alsoArabic.contains(code) || code == _kurdish || intl.Bidi.isRtlLanguage(code)
+    return _alsoArabic.contains(code) ||
+            code == _kurdish ||
+            intl.Bidi.isRtlLanguage(code)
         ? TextDirection.rtl
         : TextDirection.ltr;
   }
@@ -75,19 +78,30 @@ class PlatformTextField extends StatelessWidget {
           minLines: lines,
           maxLines: lines == 1 ? 1 : lines + 4,
           maxLength: most,
-          keyboardType: keyboard ?? (lines == 1 ? TextInputType.text : TextInputType.multiline),
+          keyboardType: keyboard ??
+              (lines == 1 ? TextInputType.text : TextInputType.multiline),
           inputFormatters: formatters,
           textDirection: direction,
           onChanged: onChanged,
-          style: robotoRegular.copyWith(fontSize: 14.5, color: LavkooPalette.of(context).text),
-          decoration: InputDecoration(errorText: error, errorMaxLines: 3, prefixIcon: leading, counterText: ''),
+          style: robotoRegular.copyWith(
+              fontSize: 14.5, color: LavkooPalette.of(context).text),
+          decoration: InputDecoration(
+              errorText: error,
+              errorMaxLines: 3,
+              prefixIcon: leading,
+              counterText: ''),
         ),
       );
 }
 
 /// A day of a form, chosen from the calendar.
 class PlatformDayField extends StatelessWidget {
-  const PlatformDayField({super.key, required this.name, required this.day, required this.first, required this.onChosen});
+  const PlatformDayField(
+      {super.key,
+      required this.name,
+      required this.day,
+      required this.first,
+      required this.onChosen});
 
   final String name;
   final DateTime day;
@@ -113,7 +127,9 @@ class PlatformDayField extends StatelessWidget {
           label: name,
           isRequired: true,
           icon: Icons.calendar_today_outlined,
-          value: intl.DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(day),
+          value: intl.DateFormat.yMMMd(
+                  Localizations.localeOf(context).languageCode)
+              .format(day),
           onTap: () => _choose(context),
         ),
       );
@@ -121,7 +137,11 @@ class PlatformDayField extends StatelessWidget {
 
 /// The one button at the foot of a form.
 class PlatformFormFoot extends StatelessWidget {
-  const PlatformFormFoot({super.key, required this.text, required this.onPressed, required this.isBusy});
+  const PlatformFormFoot(
+      {super.key,
+      required this.text,
+      required this.onPressed,
+      required this.isBusy});
 
   final String text;
   final VoidCallback? onPressed;
@@ -129,6 +149,9 @@ class PlatformFormFoot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LavkooBottomBarWidget(
-        children: <Widget>[LavkooBusyButtonWidget(text: text, isBusy: isBusy, onPressed: onPressed)],
+        children: <Widget>[
+          LavkooBusyButtonWidget(
+              text: text, isBusy: isBusy, onPressed: onPressed)
+        ],
       );
 }

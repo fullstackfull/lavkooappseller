@@ -31,7 +31,10 @@ class PlatformAdminThemesScreen extends StatelessWidget {
         listenable: Listenable.merge(<Listenable>[part, part.session]),
         builder: (BuildContext context, _) => part.market == null
             ? _MarketThemes(part: part)
-            : _MarketTheme(key: ValueKey<String>(part.market!), part: part, market: part.market!),
+            : _MarketTheme(
+                key: ValueKey<String>(part.market!),
+                part: part,
+                market: part.market!),
       );
 }
 
@@ -52,19 +55,26 @@ class _MarketThemes extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: <Widget>[
-          PlatformAdminNote(text: getTranslated('platform_admin_themes_note', context)!),
+          PlatformAdminNote(
+              text: getTranslated('platform_admin_themes_note', context)!),
           const SizedBox(height: 12),
           PlatformHeldView<List<PlatformMarketTheme>>(
             held: part.themes,
             onRetry: () => part.load(force: true),
-            builder: (BuildContext context, List<PlatformMarketTheme> themes) => <Widget>[
+            builder: (BuildContext context, List<PlatformMarketTheme> themes) =>
+                <Widget>[
               if (themes.isEmpty)
                 PlatformAdminEmpty(
-                    icon: Icons.palette_outlined, text: getTranslated('platform_admin_no_themes', context)!),
+                    icon: Icons.palette_outlined,
+                    text: getTranslated('platform_admin_no_themes', context)!),
               for (final PlatformMarketTheme theme in themes)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: _ThemeTile(theme: theme, onOpen: theme.canBeEdited ? () => part.openMarket(theme.market) : null),
+                  child: _ThemeTile(
+                      theme: theme,
+                      onOpen: theme.canBeEdited
+                          ? () => part.openMarket(theme.market)
+                          : null),
                 ),
             ],
           ),
@@ -89,14 +99,18 @@ class _ThemeTile extends StatelessWidget {
       title: PlatformAdminTexts.marketName(context, theme.market),
       tags: <Widget>[
         if (theme.draft != null)
-          PlatformAdminTag(label: getTranslated('platform_admin_draft', context)!, color: palette.warning),
+          PlatformAdminTag(
+              label: getTranslated('platform_admin_draft', context)!,
+              color: palette.warning),
       ],
       facts: <String>[
         if (theme.name != null) theme.name!,
-        if (!theme.isOwn) getTranslated('platform_admin_theme_is_shared', context)!,
+        if (!theme.isOwn)
+          getTranslated('platform_admin_theme_is_shared', context)!,
         if (theme.published != null)
           '${getTranslated('platform_admin_theme_published', context)!}: ${theme.published!.label}',
-        if (!theme.canBeEdited) getTranslated('platform_admin_theme_at_the_panel', context)!,
+        if (!theme.canBeEdited)
+          getTranslated('platform_admin_theme_at_the_panel', context)!,
       ],
       below: <Widget>[
         if (onOpen != null)
@@ -171,8 +185,10 @@ class _MarketThemeState extends State<_MarketTheme> {
               _go(_View.versions);
             },
           ),
-        _View.look => _LookPage(part: _part, market: widget.market, onBack: _backToTheDraft),
-        _View.versions => _VersionsPage(part: _part, market: widget.market, onBack: _backToTheDraft),
+        _View.look => _LookPage(
+            part: _part, market: widget.market, onBack: _backToTheDraft),
+        _View.versions => _VersionsPage(
+            part: _part, market: widget.market, onBack: _backToTheDraft),
         _View.section => _SectionPage(
             key: ValueKey<String>('$_sectionId/$_cardId'),
             part: _part,
@@ -185,7 +201,9 @@ class _MarketThemeState extends State<_MarketTheme> {
 }
 
 /// Why a change was refused, and, where somebody else changed the draft meanwhile, the way to go on.
-List<Widget> _refusalOf(BuildContext context, PlatformAdminThemesController part, {VoidCallback? onReadAgain}) =>
+List<Widget> _refusalOf(
+        BuildContext context, PlatformAdminThemesController part,
+        {VoidCallback? onReadAgain}) =>
     switch (part.refusal) {
       null => const <Widget>[],
       final PlatformAdminFailure refusal => <Widget>[
@@ -196,7 +214,8 @@ List<Widget> _refusalOf(BuildContext context, PlatformAdminThemesController part
               child: TextButton.icon(
                 onPressed: onReadAgain ?? part.readDraftAgain,
                 icon: const Icon(Icons.refresh_rounded),
-                label: Text(getTranslated('platform_admin_read_draft_again', context)!),
+                label: Text(
+                    getTranslated('platform_admin_read_draft_again', context)!),
               ),
             ),
           const SizedBox(height: 12),
@@ -232,12 +251,16 @@ class _DraftPageState extends State<_DraftPage> {
   PlatformAdminThemesController get _part => widget.part;
 
   List<PlatformThemeSectionRow> _sectionsOf(PlatformThemeDraft draft) =>
-      _order != null && _orderIsOf == draft.stamp.stamp ? _order! : draft.sections;
+      _order != null && _orderIsOf == draft.stamp.stamp
+          ? _order!
+          : draft.sections;
 
-  bool _isRearranged(PlatformThemeDraft draft) => !identical(_sectionsOf(draft), draft.sections);
+  bool _isRearranged(PlatformThemeDraft draft) =>
+      !identical(_sectionsOf(draft), draft.sections);
 
   void _move(PlatformThemeDraft draft, int from, int to) {
-    final List<PlatformThemeSectionRow> order = List<PlatformThemeSectionRow>.of(_sectionsOf(draft));
+    final List<PlatformThemeSectionRow> order =
+        List<PlatformThemeSectionRow>.of(_sectionsOf(draft));
     order.insert(to, order.removeAt(from));
     setState(() {
       _order = order;
@@ -245,24 +268,38 @@ class _DraftPageState extends State<_DraftPage> {
     });
   }
 
-  Future<bool> _carryOut(String title, String question, Future<bool> Function() act, {String? about}) =>
+  Future<bool> _carryOut(
+          String title, String question, Future<bool> Function() act,
+          {String? about}) =>
       carryOutPlatformAct(
         context,
         part: _part,
         title: title,
-        question: <String>[question, if (about != null) about, PlatformAdminTexts.marketName(context, widget.market)]
-            .join('\n'),
+        question: <String>[
+          question,
+          if (about != null) about,
+          PlatformAdminTexts.marketName(context, widget.market)
+        ].join('\n'),
         act: act,
         done: getTranslated('platform_admin_saved', context)!,
       );
 
-  Future<void> _start() => _carryOut(getTranslated('platform_admin_start_draft', context)!,
-      getTranslated('platform_admin_start_draft_question', context)!, _part.startDraft);
+  Future<void> _start() => _carryOut(
+      getTranslated('platform_admin_start_draft', context)!,
+      getTranslated('platform_admin_start_draft_question', context)!,
+      _part.startDraft);
 
   Future<void> _step(PlatformThemeStep step) => _carryOut(
-        getTranslated(step == PlatformThemeStep.undo ? 'platform_admin_undo_step' : 'platform_admin_redo_step', context)!,
         getTranslated(
-            step == PlatformThemeStep.undo ? 'platform_admin_undo_question' : 'platform_admin_redo_question', context)!,
+            step == PlatformThemeStep.undo
+                ? 'platform_admin_undo_step'
+                : 'platform_admin_redo_step',
+            context)!,
+        getTranslated(
+            step == PlatformThemeStep.undo
+                ? 'platform_admin_undo_question'
+                : 'platform_admin_redo_question',
+            context)!,
         () => _part.takeStep(step),
       );
 
@@ -270,13 +307,20 @@ class _DraftPageState extends State<_DraftPage> {
     final bool isDone = await _carryOut(
       getTranslated('platform_admin_save_order', context)!,
       getTranslated('platform_admin_save_order_question', context)!,
-      () => _part.writeOrder(<int>[for (final PlatformThemeSectionRow section in _sectionsOf(draft)) section.id]),
+      () => _part.writeOrder(<int>[
+        for (final PlatformThemeSectionRow section in _sectionsOf(draft))
+          section.id
+      ]),
     );
     if (isDone && mounted) setState(() => _order = null);
   }
 
   Future<void> _showOrHide(PlatformThemeSectionRow section) => _carryOut(
-        getTranslated(section.isVisible ? 'platform_admin_hide_section' : 'platform_admin_show_section', context)!,
+        getTranslated(
+            section.isVisible
+                ? 'platform_admin_hide_section'
+                : 'platform_admin_show_section',
+            context)!,
         getTranslated('platform_admin_draft_only', context)!,
         () => _part.showOrHideSection(section),
         about: section.label,
@@ -308,26 +352,32 @@ class _DraftPageState extends State<_DraftPage> {
           PlatformHeldView<PlatformThemeDraft>(
             held: _part.draft,
             onRetry: () => _part.loadDraft(force: true),
-            builder: (BuildContext context, PlatformThemeDraft draft) => <Widget>[
+            builder: (BuildContext context, PlatformThemeDraft draft) =>
+                <Widget>[
               _whatCanBeDone(context, draft),
               const SizedBox(height: 14),
               PlatformChipRow<String>(
                 selected: _part.page,
                 options: <PlatformChipOption<String>>[
                   for (final PlatformThemePage page in draft.pages)
-                    PlatformChipOption<String>(value: page.slug, label: page.title),
+                    PlatformChipOption<String>(
+                        value: page.slug, label: page.title),
                 ],
                 onSelected: _part.openPage,
               ),
               const SizedBox(height: 14),
-              if (draft.page == _part.page) _sections(context, draft) else const PlatformAdminLoader(),
+              if (draft.page == _part.page)
+                _sections(context, draft)
+              else
+                const PlatformAdminLoader(),
             ],
           ),
       ],
     );
   }
 
-  Widget _noDraft(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+  Widget _noDraft(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
         PlatformAdminEmpty(
           icon: Icons.edit_note_rounded,
           text: getTranslated('platform_admin_theme_no_draft', context)!,
@@ -347,53 +397,65 @@ class _DraftPageState extends State<_DraftPage> {
       ]);
 
   Widget _whatCanBeDone(BuildContext context, PlatformThemeDraft draft) {
-    final bool mayStep = _part.may(PlatformCapability.themeDrafts) && !_part.isWriting && !_isRearranged(draft);
+    final bool mayStep = _part.may(PlatformCapability.themeDrafts) &&
+        !_part.isWriting &&
+        !_isRearranged(draft);
 
     return PlatformAdminPanel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text(getTranslated('platform_admin_theme_draft_note', context)!,
-            style: robotoRegular.copyWith(
-                fontSize: 13.5, height: 1.55, color: LavkooPalette.of(context).mutedText)),
-        const SizedBox(height: 10),
-        Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-          _Action(
-            icon: Icons.visibility_outlined,
-            text: getTranslated('platform_admin_look_at_draft', context)!,
-            onPressed: _part.isWriting ? null : _part.openPreview,
-          ),
-          _Action(
-            icon: Icons.palette_outlined,
-            text: getTranslated('platform_admin_theme_look', context)!,
-            onPressed: widget.onOpenLook,
-          ),
-          _Action(
-            icon: Icons.history_rounded,
-            text: getTranslated('platform_admin_theme_versions', context)!,
-            onPressed: widget.onOpenVersions,
-          ),
-          if (_part.may(PlatformCapability.themeDrafts)) ...<Widget>[
-            _Action(
-              icon: Icons.undo_rounded,
-              text: getTranslated('platform_admin_undo_step', context)!,
-              onPressed: mayStep && draft.stamp.undo > 0 ? () => _step(PlatformThemeStep.undo) : null,
-            ),
-            _Action(
-              icon: Icons.redo_rounded,
-              text: getTranslated('platform_admin_redo_step', context)!,
-              onPressed: mayStep && draft.stamp.redo > 0 ? () => _step(PlatformThemeStep.redo) : null,
-            ),
-          ],
-        ]),
-      ]),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(getTranslated('platform_admin_theme_draft_note', context)!,
+                style: robotoRegular.copyWith(
+                    fontSize: 13.5,
+                    height: 1.55,
+                    color: LavkooPalette.of(context).mutedText)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+              _Action(
+                icon: Icons.visibility_outlined,
+                text: getTranslated('platform_admin_look_at_draft', context)!,
+                onPressed: _part.isWriting ? null : _part.openPreview,
+              ),
+              _Action(
+                icon: Icons.palette_outlined,
+                text: getTranslated('platform_admin_theme_look', context)!,
+                onPressed: widget.onOpenLook,
+              ),
+              _Action(
+                icon: Icons.history_rounded,
+                text: getTranslated('platform_admin_theme_versions', context)!,
+                onPressed: widget.onOpenVersions,
+              ),
+              if (_part.may(PlatformCapability.themeDrafts)) ...<Widget>[
+                _Action(
+                  icon: Icons.undo_rounded,
+                  text: getTranslated('platform_admin_undo_step', context)!,
+                  onPressed: mayStep && draft.stamp.undo > 0
+                      ? () => _step(PlatformThemeStep.undo)
+                      : null,
+                ),
+                _Action(
+                  icon: Icons.redo_rounded,
+                  text: getTranslated('platform_admin_redo_step', context)!,
+                  onPressed: mayStep && draft.stamp.redo > 0
+                      ? () => _step(PlatformThemeStep.redo)
+                      : null,
+                ),
+              ],
+            ]),
+          ]),
     );
   }
 
   Widget _sections(BuildContext context, PlatformThemeDraft draft) {
     final List<PlatformThemeSectionRow> sections = _sectionsOf(draft);
-    final bool mayArrange = _part.may(PlatformCapability.themeArrangement) && !_part.isWriting;
+    final bool mayArrange =
+        _part.may(PlatformCapability.themeArrangement) && !_part.isWriting;
     if (sections.isEmpty) {
       return PlatformAdminEmpty(
-          icon: Icons.view_agenda_outlined, text: getTranslated('platform_admin_page_has_no_sections', context)!);
+          icon: Icons.view_agenda_outlined,
+          text: getTranslated('platform_admin_page_has_no_sections', context)!);
     }
 
     return ReorderableListView.builder(
@@ -410,9 +472,15 @@ class _DraftPageState extends State<_DraftPage> {
           section: sections[index],
           index: index,
           onOpen: () => widget.onOpenSection(sections[index].id),
-          onUp: mayArrange && index > 0 ? () => _move(draft, index, index - 1) : null,
-          onDown: mayArrange && index < sections.length - 1 ? () => _move(draft, index, index + 1) : null,
-          onShowOrHide: mayArrange && !_isRearranged(draft) ? () => _showOrHide(sections[index]) : null,
+          onUp: mayArrange && index > 0
+              ? () => _move(draft, index, index - 1)
+              : null,
+          onDown: mayArrange && index < sections.length - 1
+              ? () => _move(draft, index, index + 1)
+              : null,
+          onShowOrHide: mayArrange && !_isRearranged(draft)
+              ? () => _showOrHide(sections[index])
+              : null,
           mayArrange: mayArrange,
         ),
       ),
@@ -425,7 +493,8 @@ class _Action extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
 
-  const _Action({required this.icon, required this.text, required this.onPressed});
+  const _Action(
+      {required this.icon, required this.text, required this.onPressed});
 
   @override
   Widget build(BuildContext context) => TextButton.icon(
@@ -460,65 +529,89 @@ class _SectionTile extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return PlatformAdminPanel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        InkWell(
-          onTap: onOpen,
-          child: Row(children: <Widget>[
-            PlatformPicture(address: section.picture, size: 48),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(section.label, style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-                const SizedBox(height: 4),
-                Wrap(spacing: 8, runSpacing: 4, children: <Widget>[
-                  PlatformAdminTag(
-                    label: PlatformAdminTexts.shownOrHidden(context, section.isVisible ? 'visible' : 'hidden'),
-                    color: section.isVisible ? palette.success : palette.mutedText,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            InkWell(
+              onTap: onOpen,
+              child: Row(children: <Widget>[
+                PlatformPicture(address: section.picture, size: 48),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(section.label,
+                            style: robotoBold.copyWith(
+                                fontSize: 15, color: palette.text)),
+                        const SizedBox(height: 4),
+                        Wrap(spacing: 8, runSpacing: 4, children: <Widget>[
+                          PlatformAdminTag(
+                            label: PlatformAdminTexts.shownOrHidden(context,
+                                section.isVisible ? 'visible' : 'hidden'),
+                            color: section.isVisible
+                                ? palette.success
+                                : palette.mutedText,
+                          ),
+                          if (section.isScheduled)
+                            PlatformAdminTag(
+                                label: getTranslated(
+                                    'platform_admin_section_scheduled',
+                                    context)!,
+                                color: palette.warning),
+                        ]),
+                      ]),
+                ),
+                if (mayArrange)
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Icon(Icons.drag_indicator_rounded,
+                          color: palette.mutedText,
+                          semanticLabel: getTranslated(
+                              'platform_admin_drag_section', context)),
+                    ),
                   ),
-                  if (section.isScheduled)
-                    PlatformAdminTag(
-                        label: getTranslated('platform_admin_section_scheduled', context)!, color: palette.warning),
-                ]),
               ]),
             ),
-            if (mayArrange)
-              ReorderableDragStartListener(
-                index: index,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Icon(Icons.drag_indicator_rounded,
-                      color: palette.mutedText, semanticLabel: getTranslated('platform_admin_drag_section', context)),
-                ),
-              ),
+            const SizedBox(height: 8),
+            Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: <Widget>[
+                  TextButton(
+                    style: platformActionStyle(context),
+                    onPressed: onOpen,
+                    child: Text(
+                        getTranslated('platform_admin_open_section', context)!),
+                  ),
+                  if (mayArrange) ...<Widget>[
+                    IconButton(
+                      tooltip: getTranslated('platform_admin_move_up', context),
+                      onPressed: onUp,
+                      icon: const Icon(Icons.arrow_upward_rounded),
+                    ),
+                    IconButton(
+                      tooltip:
+                          getTranslated('platform_admin_move_down', context),
+                      onPressed: onDown,
+                      icon: const Icon(Icons.arrow_downward_rounded),
+                    ),
+                    IconButton(
+                      tooltip: getTranslated(
+                          section.isVisible
+                              ? 'platform_admin_hide_section'
+                              : 'platform_admin_show_section',
+                          context),
+                      onPressed: onShowOrHide,
+                      icon: Icon(section.isVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined),
+                    ),
+                  ],
+                ]),
           ]),
-        ),
-        const SizedBox(height: 8),
-        Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: <Widget>[
-          TextButton(
-            style: platformActionStyle(context),
-            onPressed: onOpen,
-            child: Text(getTranslated('platform_admin_open_section', context)!),
-          ),
-          if (mayArrange) ...<Widget>[
-            IconButton(
-              tooltip: getTranslated('platform_admin_move_up', context),
-              onPressed: onUp,
-              icon: const Icon(Icons.arrow_upward_rounded),
-            ),
-            IconButton(
-              tooltip: getTranslated('platform_admin_move_down', context),
-              onPressed: onDown,
-              icon: const Icon(Icons.arrow_downward_rounded),
-            ),
-            IconButton(
-              tooltip: getTranslated(
-                  section.isVisible ? 'platform_admin_hide_section' : 'platform_admin_show_section', context),
-              onPressed: onShowOrHide,
-              icon: Icon(section.isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
-            ),
-          ],
-        ]),
-      ]),
     );
   }
 }
@@ -572,7 +665,8 @@ class _SectionPageState extends State<_SectionPage> {
       context,
       part: _part,
       title: getTranslated('platform_admin_save_to_draft', context)!,
-      question: '${getTranslated('platform_admin_draft_only', context)!}\n$label',
+      question:
+          '${getTranslated('platform_admin_draft_only', context)!}\n$label',
       act: () => _part.writeWords(changed, cardId: widget.cardId),
       done: getTranslated('platform_admin_saved', context)!,
     );
@@ -582,8 +676,13 @@ class _SectionPageState extends State<_SectionPage> {
   Future<void> _showOrHideCard(PlatformThemeCard card) => carryOutPlatformAct(
         context,
         part: _part,
-        title: getTranslated(card.isVisible ? 'platform_admin_hide_card' : 'platform_admin_show_card', context)!,
-        question: '${getTranslated('platform_admin_draft_only', context)!}\n${card.label}',
+        title: getTranslated(
+            card.isVisible
+                ? 'platform_admin_hide_card'
+                : 'platform_admin_show_card',
+            context)!,
+        question:
+            '${getTranslated('platform_admin_draft_only', context)!}\n${card.label}',
         act: () => _part.showOrHideCard(card),
         done: getTranslated('platform_admin_saved', context)!,
       );
@@ -591,15 +690,20 @@ class _SectionPageState extends State<_SectionPage> {
   @override
   Widget build(BuildContext context) {
     final PlatformThemeSection? section =
-        _part.section.value?.id == widget.sectionId ? _part.section.value : null;
-    final PlatformThemeCard? card =
-        section?.cards.where((PlatformThemeCard card) => card.id == widget.cardId).firstOrNull;
+        _part.section.value?.id == widget.sectionId
+            ? _part.section.value
+            : null;
+    final PlatformThemeCard? card = section?.cards
+        .where((PlatformThemeCard card) => card.id == widget.cardId)
+        .firstOrNull;
     final bool mayWrite = _part.may(PlatformCapability.themeWords);
     final bool hasChanges = _edits.changed.isNotEmpty;
     final String label = card?.label ?? section?.label ?? '';
 
     return PlatformInsidePage(
-      title: label.isEmpty ? getTranslated('platform_admin_open_section', context)! : label,
+      title: label.isEmpty
+          ? getTranslated('platform_admin_open_section', context)!
+          : label,
       note: PlatformAdminTexts.marketName(context, _part.market!),
       onBack: widget.onBack,
       hasUnsaved: hasChanges,
@@ -615,9 +719,12 @@ class _SectionPageState extends State<_SectionPage> {
         PlatformHeldView<PlatformThemeSection>(
           held: _part.section,
           onRetry: () => _part.openSection(widget.sectionId, force: true),
-          builder: (BuildContext context, PlatformThemeSection section) => <Widget>[
+          builder: (BuildContext context, PlatformThemeSection section) =>
+              <Widget>[
             if (card?.isDrawnFromABanner ?? false) ...<Widget>[
-              PlatformAdminNote(text: getTranslated('platform_admin_card_of_a_banner', context)!),
+              PlatformAdminNote(
+                  text: getTranslated(
+                      'platform_admin_card_of_a_banner', context)!),
               const SizedBox(height: 12),
             ],
             PlatformThemeFields(
@@ -634,15 +741,20 @@ class _SectionPageState extends State<_SectionPage> {
                   padding: const EdgeInsets.only(bottom: 10),
                   child: _CardTile(
                     card: card,
-                    onOpen: hasChanges ? null : () => widget.onOpenCard(card.id),
-                    onShowOrHide: _part.may(PlatformCapability.themeArrangement) && !_part.isWriting && !hasChanges
-                        ? () => _showOrHideCard(card)
-                        : null,
+                    onOpen:
+                        hasChanges ? null : () => widget.onOpenCard(card.id),
+                    onShowOrHide:
+                        _part.may(PlatformCapability.themeArrangement) &&
+                                !_part.isWriting &&
+                                !hasChanges
+                            ? () => _showOrHideCard(card)
+                            : null,
                   ),
                 ),
               if (section.onlyOnTheWeb > 0)
                 PlatformAdminNote(
-                  text: '${getTranslated('platform_admin_only_on_the_web', context)!}: ${section.onlyOnTheWeb}',
+                  text:
+                      '${getTranslated('platform_admin_only_on_the_web', context)!}: ${section.onlyOnTheWeb}',
                 ),
             ],
           ],
@@ -657,7 +769,8 @@ class _CardTile extends StatelessWidget {
   final VoidCallback? onOpen;
   final VoidCallback? onShowOrHide;
 
-  const _CardTile({required this.card, required this.onOpen, required this.onShowOrHide});
+  const _CardTile(
+      {required this.card, required this.onOpen, required this.onShowOrHide});
 
   @override
   Widget build(BuildContext context) {
@@ -668,16 +781,29 @@ class _CardTile extends StatelessWidget {
         PlatformPicture(address: card.picture, size: 48),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text(card.label, style: robotoBold.copyWith(fontSize: 14.5, color: palette.text)),
-            Text(PlatformAdminTexts.shownOrHidden(context, card.isVisible ? 'visible' : 'hidden'),
-                style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(card.label,
+                    style: robotoBold.copyWith(
+                        fontSize: 14.5, color: palette.text)),
+                Text(
+                    PlatformAdminTexts.shownOrHidden(
+                        context, card.isVisible ? 'visible' : 'hidden'),
+                    style: robotoRegular.copyWith(
+                        fontSize: 13, color: palette.mutedText)),
+              ]),
         ),
         IconButton(
-          tooltip: getTranslated(card.isVisible ? 'platform_admin_hide_card' : 'platform_admin_show_card', context),
+          tooltip: getTranslated(
+              card.isVisible
+                  ? 'platform_admin_hide_card'
+                  : 'platform_admin_show_card',
+              context),
           onPressed: onShowOrHide,
-          icon: Icon(card.isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+          icon: Icon(card.isVisible
+              ? Icons.visibility_off_outlined
+              : Icons.visibility_outlined),
         ),
         IconButton(
           tooltip: getTranslated('platform_admin_open_card', context),
@@ -695,7 +821,8 @@ class _LookPage extends StatefulWidget {
   final String market;
   final VoidCallback onBack;
 
-  const _LookPage({required this.part, required this.market, required this.onBack});
+  const _LookPage(
+      {required this.part, required this.market, required this.onBack});
 
   @override
   State<_LookPage> createState() => _LookPageState();
@@ -707,9 +834,11 @@ class _LookPageState extends State<_LookPage> {
 
   PlatformAdminThemesController get _part => widget.part;
 
-  PlatformThemeEdits _editsOf(String group) => _edits.putIfAbsent(group, PlatformThemeEdits.new);
+  PlatformThemeEdits _editsOf(String group) =>
+      _edits.putIfAbsent(group, PlatformThemeEdits.new);
 
-  Map<String, Map<String, Object?>> get _changed => <String, Map<String, Object?>>{
+  Map<String, Map<String, Object?>> get _changed =>
+      <String, Map<String, Object?>>{
         for (final MapEntry<String, PlatformThemeEdits> group in _edits.entries)
           if (group.value.changed.isNotEmpty) group.key: group.value.changed,
       };
@@ -781,21 +910,25 @@ class _LookPageState extends State<_LookPage> {
           held: _part.look,
           onRetry: () => _part.loadLook(force: true),
           builder: (BuildContext context, PlatformThemeLook look) {
-            final PlatformThemeLookGroup? group =
-                look.groups.where((PlatformThemeLookGroup each) => each.key == _group).firstOrNull ??
-                    look.groups.firstOrNull;
+            final PlatformThemeLookGroup? group = look.groups
+                    .where((PlatformThemeLookGroup each) => each.key == _group)
+                    .firstOrNull ??
+                look.groups.firstOrNull;
 
             return <Widget>[
               if (look.unreadablePairs > 0) ...<Widget>[
                 PlatformAdminNote(
-                    icon: Icons.contrast_rounded, text: getTranslated('platform_admin_colours_hard_to_read', context)!),
+                    icon: Icons.contrast_rounded,
+                    text: getTranslated(
+                        'platform_admin_colours_hard_to_read', context)!),
                 const SizedBox(height: 12),
               ],
               PlatformChipRow<String>(
                 selected: group?.key,
                 options: <PlatformChipOption<String>>[
                   for (final PlatformThemeLookGroup each in look.groups)
-                    PlatformChipOption<String>(value: each.key, label: each.label),
+                    PlatformChipOption<String>(
+                        value: each.key, label: each.label),
                 ],
                 onSelected: (String key) => setState(() => _group = key),
               ),
@@ -808,7 +941,8 @@ class _LookPageState extends State<_LookPage> {
                   brand: _brandOf(look),
                   isEnabled: mayWrite && !_part.isWriting,
                   refused: <String>[
-                    for (final String field in _part.refusal?.fields ?? const <String>[])
+                    for (final String field
+                        in _part.refusal?.fields ?? const <String>[])
                       field.split('.').last,
                   ],
                   onChanged: () => setState(() {}),
@@ -827,7 +961,8 @@ class _VersionsPage extends StatelessWidget {
   final String market;
   final VoidCallback onBack;
 
-  const _VersionsPage({required this.part, required this.market, required this.onBack});
+  const _VersionsPage(
+      {required this.part, required this.market, required this.onBack});
 
   @override
   Widget build(BuildContext context) {
@@ -843,7 +978,9 @@ class _VersionsPage extends StatelessWidget {
         PlatformHeldView<List<PlatformThemeVersion>>(
           held: part.versions,
           onRetry: () => part.loadVersions(force: true),
-          builder: (BuildContext context, List<PlatformThemeVersion> versions) => <Widget>[
+          builder:
+              (BuildContext context, List<PlatformThemeVersion> versions) =>
+                  <Widget>[
             for (final PlatformThemeVersion version in versions)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -852,7 +989,8 @@ class _VersionsPage extends StatelessWidget {
                   title: version.label,
                   tags: <Widget>[
                     PlatformAdminTag(
-                      label: PlatformAdminTexts.versionState(context, version.state),
+                      label: PlatformAdminTexts.versionState(
+                          context, version.state),
                       color: switch (version.state) {
                         PlatformThemeVersion.published => palette.success,
                         PlatformThemeVersion.draft => palette.warning,
@@ -861,15 +999,20 @@ class _VersionsPage extends StatelessWidget {
                     ),
                   ],
                   facts: <String>[
-                    if (version.publishedAt ?? version.createdAt case final DateTime at) PlatformAdminTexts.moment(at),
+                    if (version.publishedAt ?? version.createdAt
+                        case final DateTime at)
+                      PlatformAdminTexts.moment(at),
                   ],
                   below: <Widget>[
                     Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: _Action(
                         icon: Icons.visibility_outlined,
-                        text: getTranslated('platform_admin_look_at_version', context)!,
-                        onPressed: part.isWriting ? null : () => part.openPreview(version: version.id),
+                        text: getTranslated(
+                            'platform_admin_look_at_version', context)!,
+                        onPressed: part.isWriting
+                            ? null
+                            : () => part.openPreview(version: version.id),
                       ),
                     ),
                   ],

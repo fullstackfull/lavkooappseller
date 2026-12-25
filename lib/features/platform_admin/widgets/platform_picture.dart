@@ -7,7 +7,12 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A picture of the shop. The address is the server's, which for a picture of a theme names no host of its own.
 class PlatformPicture extends StatelessWidget {
-  const PlatformPicture({super.key, required this.address, this.size = 56, this.width, this.fit = BoxFit.cover});
+  const PlatformPicture(
+      {super.key,
+      required this.address,
+      this.size = 56,
+      this.width,
+      this.fit = BoxFit.cover});
 
   final String? address;
   final double size;
@@ -24,7 +29,8 @@ class PlatformPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final String? address = addressOf(this.address);
-    final Widget none = Center(child: Icon(Icons.image_outlined, size: 24, color: palette.mutedText));
+    final Widget none = Center(
+        child: Icon(Icons.image_outlined, size: 24, color: palette.mutedText));
 
     return ExcludeSemantics(
       child: Container(
@@ -38,7 +44,8 @@ class PlatformPicture extends StatelessWidget {
         ),
         child: address == null
             ? none
-            : Image.network(address, fit: fit, errorBuilder: (_, __, ___) => none),
+            : Image.network(address,
+                fit: fit, errorBuilder: (_, __, ___) => none),
       ),
     );
   }
@@ -75,49 +82,69 @@ class PlatformPictureField extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text('$name${isRequired ? ' *' : ''}', style: robotoMedium.copyWith(fontSize: 13.5, color: palette.text)),
-        const SizedBox(height: 7),
-        Semantics(
-          button: true,
-          label: name,
-          child: Material(
-            color: palette.surfaceAlt,
-            shape: LavkooShape.field(error == null ? palette.border : palette.error),
-            clipBehavior: Clip.antiAlias,
-            child: InkWell(
-              onTap: onPick,
-              child: SizedBox(
-                height: 140,
-                width: double.infinity,
-                child: picked != null
-                    ? Image.memory(picked.bytes, fit: BoxFit.contain)
-                    : isGiven
-                        ? PlatformPicture(address: address, size: 140, width: double.infinity, fit: BoxFit.contain)
-                        : Center(child: Icon(Icons.add_photo_alternate_outlined, size: 32, color: palette.primary)),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text('$name${isRequired ? ' *' : ''}',
+                style:
+                    robotoMedium.copyWith(fontSize: 13.5, color: palette.text)),
+            const SizedBox(height: 7),
+            Semantics(
+              button: true,
+              label: name,
+              child: Material(
+                color: palette.surfaceAlt,
+                shape: LavkooShape.field(
+                    error == null ? palette.border : palette.error),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: onPick,
+                  child: SizedBox(
+                    height: 140,
+                    width: double.infinity,
+                    child: picked != null
+                        ? Image.memory(picked.bytes, fit: BoxFit.contain)
+                        : isGiven
+                            ? PlatformPicture(
+                                address: address,
+                                size: 140,
+                                width: double.infinity,
+                                fit: BoxFit.contain)
+                            : Center(
+                                child: Icon(Icons.add_photo_alternate_outlined,
+                                    size: 32, color: palette.primary)),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        Wrap(spacing: 8, children: <Widget>[
-          TextButton.icon(
-            onPressed: onPick,
-            icon: const Icon(Icons.photo_library_outlined, size: 18),
-            label: Text(getTranslated(isGiven ? 'platform_admin_change_picture' : 'platform_admin_choose_picture', context)!),
-          ),
-          if (isGiven && onRemove != null)
-            TextButton.icon(
-              onPressed: onRemove,
-              icon: Icon(Icons.close_rounded, size: 18, color: palette.error),
-              label: Text(getTranslated('platform_admin_remove_picture', context)!,
-                  style: TextStyle(color: palette.error)),
-            ),
-        ]),
-        if (error != null || note != null)
-          Text(error ?? note!,
-              style: robotoRegular.copyWith(
-                  fontSize: 12.5, height: 1.5, color: error == null ? palette.mutedText : palette.error)),
-      ]),
+            Wrap(spacing: 8, children: <Widget>[
+              TextButton.icon(
+                onPressed: onPick,
+                icon: const Icon(Icons.photo_library_outlined, size: 18),
+                label: Text(getTranslated(
+                    isGiven
+                        ? 'platform_admin_change_picture'
+                        : 'platform_admin_choose_picture',
+                    context)!),
+              ),
+              if (isGiven && onRemove != null)
+                TextButton.icon(
+                  onPressed: onRemove,
+                  icon:
+                      Icon(Icons.close_rounded, size: 18, color: palette.error),
+                  label: Text(
+                      getTranslated('platform_admin_remove_picture', context)!,
+                      style: TextStyle(color: palette.error)),
+                ),
+            ]),
+            if (error != null || note != null)
+              Text(error ?? note!,
+                  style: robotoRegular.copyWith(
+                      fontSize: 12.5,
+                      height: 1.5,
+                      color:
+                          error == null ? palette.mutedText : palette.error)),
+          ]),
     );
   }
 }

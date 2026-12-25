@@ -31,7 +31,8 @@ typedef ServerAnswer = ({int status, Object? body});
 /// The daily management from the first tap to the wire: the real screens, controllers, services, repositories and HTTP
 /// client, over a server that answers what the backend's own contract files say.
 class ManagementShell {
-  ManagementShell._(this.controller, this.adapter, this.openedInBrowser, this._answers, this._held);
+  ManagementShell._(this.controller, this.adapter, this.openedInBrowser,
+      this._answers, this._held);
 
   final PlatformAdminController controller;
   final ScriptedAdapter adapter;
@@ -84,9 +85,11 @@ class ManagementShell {
     String market = market,
   }) async {
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
-    final Map<String, List<ServerAnswer>> answers = <String, List<ServerAnswer>>{};
+    final Map<String, List<ServerAnswer>> answers =
+        <String, List<ServerAnswer>>{};
     final Map<String, Completer<void>> held = <String, Completer<void>>{};
-    final ScriptedAdapter adapter = ScriptedAdapter((RequestOptions options, RecordedRequest request) async {
+    final ScriptedAdapter adapter = ScriptedAdapter(
+        (RequestOptions options, RecordedRequest request) async {
       final String route = routeOf(request);
       final List<ServerAnswer>? queued = answers[route];
       final ServerAnswer answer = queued == null || queued.isEmpty
@@ -96,29 +99,36 @@ class ManagementShell {
               : queued.removeAt(0);
       await held.remove(route)?.future;
       if (answer.status == 0) {
-        throw DioException.connectionError(requestOptions: options, reason: 'no signal');
+        throw DioException.connectionError(
+            requestOptions: options, reason: 'no signal');
       }
-      return ResponseBody.fromString(jsonEncode(answer.body), answer.status, headers: ScriptedAdapter.jsonHeaders);
+      return ResponseBody.fromString(jsonEncode(answer.body), answer.status,
+          headers: ScriptedAdapter.jsonHeaders);
     });
-    final PlatformAdminApiClient client =
-        PlatformAdminApiClient(baseUrl: 'https://lavkoo.com', languageCode: () => 'ar');
+    final PlatformAdminApiClient client = PlatformAdminApiClient(
+        baseUrl: 'https://lavkoo.com', languageCode: () => 'ar');
     client.dio.httpClientAdapter = adapter;
 
     DateTime now() => DateTime.utc(2026, 11, 17, 6);
-    final PlatformAdminRepository repository =
-        PlatformAdminRepository(apiClient: client, tokenStore: SecurePlatformAdminTokenStore(), now: now);
+    final PlatformAdminRepository repository = PlatformAdminRepository(
+        apiClient: client,
+        tokenStore: SecurePlatformAdminTokenStore(),
+        now: now);
     final List<Uri> opened = <Uri>[];
     Future<PlatformPickedPicture?> choose() async => chosen;
 
     final PlatformAdminController controller = PlatformAdminController(
-      platformAdminServiceInterface: PlatformAdminService(platformAdminRepoInterface: repository, now: now),
+      platformAdminServiceInterface: PlatformAdminService(
+          platformAdminRepoInterface: repository, now: now),
       partServices: PlatformAdminPartServices(
         management: PlatformAdminManagementService(
-          repository: PlatformAdminManagementRepository(apiClient: client, session: repository),
+          repository: PlatformAdminManagementRepository(
+              apiClient: client, session: repository),
           choosePicture: choose,
         ),
         themes: PlatformAdminThemeService(
-          repository: PlatformAdminThemeRepository(apiClient: client, session: repository),
+          repository: PlatformAdminThemeRepository(
+              apiClient: client, session: repository),
           choosePicture: choose,
           openInBrowser: (Uri address) async {
             opened.add(address);
@@ -129,7 +139,9 @@ class ManagementShell {
       now: now,
     );
     await TestWidgetsFlutterBinding.instance.runAsync(() => controller.signIn(
-        email: 'owner@example.test', password: 'the-admins-own-password', deviceName: 'Pixel 9'));
+        email: 'owner@example.test',
+        password: 'the-admins-own-password',
+        deviceName: 'Pixel 9'));
     controller.selectMarket(market);
     adapter.requests.clear();
 
@@ -144,12 +156,15 @@ class ManagementShell {
     return (status: answer['status'] as int, body: answer['body']);
   }
 
-  static ServerAnswer management(String name) => contractFile('daily-management/$name');
+  static ServerAnswer management(String name) =>
+      contractFile('daily-management/$name');
 
-  static final ServerAnswer stepUpRequired = contractFile('error_step_up_required');
+  static final ServerAnswer stepUpRequired =
+      contractFile('error_step_up_required');
   static const ServerAnswer offline = (status: 0, body: null);
 
-  static ServerAnswer _usual(String route, {required int level, required Set<PlatformCapability> without}) {
+  static ServerAnswer _usual(String route,
+      {required int level, required Set<PlatformCapability> without}) {
     final Map<String, dynamic> me = <String, dynamic>{
       ...fixtureData('me_with_capabilities'),
       'level': level,
@@ -163,7 +178,10 @@ class ManagementShell {
       'POST /auth/login' => (
           status: 200,
           body: <String, Object?>{
-            'data': <String, Object?>{...fixtureData('login_success'), 'me': me},
+            'data': <String, Object?>{
+              ...fixtureData('login_success'),
+              'me': me
+            },
           }
         ),
       'POST /auth/step-up' => (status: 200, body: fixture('step_up_fresh')),
@@ -175,7 +193,12 @@ class ManagementShell {
       'POST /support-issues/31/status' => (
           status: 200,
           body: <String, Object?>{
-            'data': <String, Object?>{'id': 31, 'market': market, 'from': 'open', 'to': 'close'},
+            'data': <String, Object?>{
+              'id': 31,
+              'market': market,
+              'from': 'open',
+              'to': 'close'
+            },
           }
         ),
       _ => _contract.containsKey(route)
@@ -203,8 +226,18 @@ class ManagementShell {
           ...data,
           'market': market,
           'orders': <Object?>[
-            <String, Object?>{'id': 7000, 'status': 'pending', 'placed_at': '2026-11-17T05:00:00Z', 'lines': 2},
-            <String, Object?>{'id': 6990, 'status': 'delivered', 'placed_at': '2026-11-16T05:00:00Z', 'lines': 1},
+            <String, Object?>{
+              'id': 7000,
+              'status': 'pending',
+              'placed_at': '2026-11-17T05:00:00Z',
+              'lines': 2
+            },
+            <String, Object?>{
+              'id': 6990,
+              'status': 'delivered',
+              'placed_at': '2026-11-16T05:00:00Z',
+              'lines': 1
+            },
           ],
         },
         'meta': contractBody('orders_sa')['meta'],
@@ -229,20 +262,26 @@ class ManagementShell {
       );
 
   /// Makes [route] answer [answers], one after the other; the last of them stays.
-  void answer(String route, List<ServerAnswer> answers) => _answers[route] = answers;
+  void answer(String route, List<ServerAnswer> answers) =>
+      _answers[route] = answers;
 
   /// Keeps the next answer of [route] back until the one who asked says so.
   Completer<void> holdBack(String route) => _held[route] = Completer<void>();
 
   /// Makes [route] refuse once and then answer as it always does.
   void refuseOnce(String route, ServerAnswer refusal) =>
-      _answers[route] = <ServerAnswer>[refusal, _usual(route, level: 2, without: const <PlatformCapability>{})];
+      _answers[route] = <ServerAnswer>[
+        refusal,
+        _usual(route, level: 2, without: const <PlatformCapability>{})
+      ];
 
-  List<RecordedRequest> sent(String route) =>
-      adapter.requests.where((RecordedRequest request) => routeOf(request) == route).toList();
+  List<RecordedRequest> sent(String route) => adapter.requests
+      .where((RecordedRequest request) => routeOf(request) == route)
+      .toList();
 
-  List<RecordedRequest> get writes =>
-      adapter.requests.where((RecordedRequest request) => request.method != 'GET').toList();
+  List<RecordedRequest> get writes => adapter.requests
+      .where((RecordedRequest request) => request.method != 'GET')
+      .toList();
 
   // ---- the hands of the operator ------------------------------------------------------------------------------------
 
@@ -279,8 +318,8 @@ class ManagementShell {
 
   /// Goes down the page in front until [what] is on it, which a list that builds its rows as they come needs.
   static Future<void> reach(WidgetTester tester, Finder what) async {
-    final Finder page = find.byWidgetPredicate(
-        (Widget widget) => widget is Scrollable && widget.axisDirection == AxisDirection.down);
+    final Finder page = find.byWidgetPredicate((Widget widget) =>
+        widget is Scrollable && widget.axisDirection == AxisDirection.down);
     for (int step = 0; step < 30 && what.evaluate().isEmpty; step++) {
       await tester.drag(page.last, const Offset(0, -160), warnIfMissed: false);
       await tester.pump(const Duration(milliseconds: 80));
@@ -288,27 +327,41 @@ class ManagementShell {
   }
 
   static Finder button(String label) => find.ancestor(
-      of: find.text(label), matching: find.byWidgetPredicate((Widget widget) => widget is ButtonStyleButton));
+      of: find.text(label),
+      matching: find
+          .byWidgetPredicate((Widget widget) => widget is ButtonStyleButton));
 
   /// Opens a part from the sheet that holds them all, by its icon, which is the same in every language.
   static Future<void> open(WidgetTester tester, IconData icon) async {
     await tester.tap(find.byIcon(Icons.apps_rounded));
     await settle(tester);
-    await press(tester, find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon)));
+    await press(
+        tester,
+        find.descendant(
+            of: find.byType(BottomSheet), matching: find.byIcon(icon)));
   }
 
   static Future<void> agree(WidgetTester tester) async {
-    expect(find.byType(Dialog), findsOneWidget, reason: 'nothing is written before it is agreed to');
-    await press(tester, find.descendant(of: find.byType(Dialog), matching: find.text('Confirm')));
+    expect(find.byType(Dialog), findsOneWidget,
+        reason: 'nothing is written before it is agreed to');
+    await press(
+        tester,
+        find.descendant(
+            of: find.byType(Dialog), matching: find.text('Confirm')));
   }
 
-  static Future<void> type(WidgetTester tester, String field, String words) async {
-    final Finder input = find.descendant(of: fieldNamed(field), matching: find.byType(TextField));
+  static Future<void> type(
+      WidgetTester tester, String field, String words) async {
+    final Finder input = find.descendant(
+        of: fieldNamed(field), matching: find.byType(TextField));
     await tester.ensureVisible(input);
     await tester.enterText(input, words);
     await tester.pump();
   }
 
-  static Finder fieldNamed(String name) => find.byWidgetPredicate(
-      (Widget widget) => switch (widget) { final PlatformTextField field => field.name == name, _ => false });
+  static Finder fieldNamed(String name) =>
+      find.byWidgetPredicate((Widget widget) => switch (widget) {
+            final PlatformTextField field => field.name == name,
+            _ => false
+          });
 }

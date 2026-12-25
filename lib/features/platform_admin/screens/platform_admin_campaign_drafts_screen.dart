@@ -22,10 +22,12 @@ class PlatformAdminCampaignDraftsScreen extends StatefulWidget {
   const PlatformAdminCampaignDraftsScreen({super.key, required this.part});
 
   @override
-  State<PlatformAdminCampaignDraftsScreen> createState() => _PlatformAdminCampaignDraftsScreenState();
+  State<PlatformAdminCampaignDraftsScreen> createState() =>
+      _PlatformAdminCampaignDraftsScreenState();
 }
 
-class _PlatformAdminCampaignDraftsScreenState extends State<PlatformAdminCampaignDraftsScreen> {
+class _PlatformAdminCampaignDraftsScreenState
+    extends State<PlatformAdminCampaignDraftsScreen> {
   bool _isAdding = false;
 
   PlatformAdminCampaignDraftsController get _part => widget.part;
@@ -40,7 +42,8 @@ class _PlatformAdminCampaignDraftsScreenState extends State<PlatformAdminCampaig
         listenable: Listenable.merge(<Listenable>[_part, _part.session]),
         builder: (BuildContext context, _) {
           if (_isAdding && !_part.needsOneMarket) {
-            return _NewCampaignPage(part: _part, onBack: () => _setAdding(false));
+            return _NewCampaignPage(
+                part: _part, onBack: () => _setAdding(false));
           }
 
           return PlatformManagedListView<PlatformCampaignDraft>(
@@ -48,16 +51,21 @@ class _PlatformAdminCampaignDraftsScreenState extends State<PlatformAdminCampaig
             held: _part.campaigns,
             onLoad: _part.load,
             onLoadMore: _part.loadMore,
-            chooseOneMarket: getTranslated('platform_admin_campaign_drafts_one_market', context)!,
-            nothingHere: getTranslated('platform_admin_no_campaign_drafts', context)!,
+            chooseOneMarket: getTranslated(
+                'platform_admin_campaign_drafts_one_market', context)!,
+            nothingHere:
+                getTranslated('platform_admin_no_campaign_drafts', context)!,
             above: <Widget>[
-              PlatformAdminNote(text: getTranslated('platform_admin_campaign_drafts_note', context)!),
+              PlatformAdminNote(
+                  text: getTranslated(
+                      'platform_admin_campaign_drafts_note', context)!),
               const SizedBox(height: 12),
               if (_part.pages.isNotEmpty) ...<Widget>[
                 FilledButton.icon(
                   onPressed: () => _setAdding(true),
                   icon: const Icon(Icons.add_rounded),
-                  label: Text(getTranslated('platform_admin_new_campaign', context)!),
+                  label: Text(
+                      getTranslated('platform_admin_new_campaign', context)!),
                 ),
                 const SizedBox(height: 12),
               ],
@@ -108,8 +116,8 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
   }
 
   Future<void> _save() async {
-    final PlatformNewCampaign campaign =
-        PlatformNewCampaign(name: _name.text, page: _page, from: _from, until: _until);
+    final PlatformNewCampaign campaign = PlatformNewCampaign(
+        name: _name.text, page: _page, from: _from, until: _until);
     final bool isDone = await carryOutPlatformAct(
       context,
       part: widget.part,
@@ -138,7 +146,10 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
         onPressed: _name.text.trim().isEmpty ? null : _save,
       ),
       children: <Widget>[
-        if (refusal != null) ...<Widget>[PlatformAdminFailureBanner(failure: refusal), const SizedBox(height: 14)],
+        if (refusal != null) ...<Widget>[
+          PlatformAdminFailureBanner(failure: refusal),
+          const SizedBox(height: 14)
+        ],
         PlatformTextField(
           name: getTranslated('platform_admin_campaign_name', context)!,
           controller: _name,
@@ -151,7 +162,8 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
           label: getTranslated('platform_admin_campaign_page', context)!,
           isRequired: true,
           options: <String, String>{
-            for (final String page in widget.part.pages) page: PlatformAdminTexts.shopPage(context, page),
+            for (final String page in widget.part.pages)
+              page: PlatformAdminTexts.shopPage(context, page),
           },
           chosen: _page,
           onChosen: (String page) => setState(() => _page = page),

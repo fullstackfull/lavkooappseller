@@ -34,7 +34,9 @@ import '../test/platform_admin/support/harness.dart';
 final Map<String, String> _asked = Platform.environment;
 
 Future<void> _loadTheFontsOfTheApp() async {
-  for (final dynamic family in json.decode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>) {
+  for (final dynamic family
+      in json.decode(await rootBundle.loadString('FontManifest.json'))
+          as List<dynamic>) {
     final FontLoader loader = FontLoader(family['family'] as String);
     for (final dynamic font in family['fonts'] as List<dynamic>) {
       loader.addFont(rootBundle.load(font['asset'] as String));
@@ -46,7 +48,9 @@ Future<void> _loadTheFontsOfTheApp() async {
 /// The session of this run, in memory: nothing of it is written on the machine that draws.
 class _TokenOfTheRun implements PlatformAdminTokenStore {
   _TokenOfTheRun(String token)
-      : _session = StoredPlatformSession(token: token, expiresAt: DateTime.now().add(const Duration(hours: 1)));
+      : _session = StoredPlatformSession(
+            token: token,
+            expiresAt: DateTime.now().add(const Duration(hours: 1)));
 
   StoredPlatformSession? _session;
 
@@ -61,28 +65,38 @@ class _TokenOfTheRun implements PlatformAdminTokenStore {
 }
 
 void main() {
-  final Locale locale =
-      _asked['LANGUAGE'] == 'en' ? PlatformAdminHarness.english : PlatformAdminHarness.arabic;
+  final Locale locale = _asked['LANGUAGE'] == 'en'
+      ? PlatformAdminHarness.english
+      : PlatformAdminHarness.arabic;
   final Size phone = Size(392, double.parse(_asked['TALL'] ?? '850'));
-  final Map<String, dynamic> words =
-      jsonDecode(File('assets/language/${locale.languageCode}.json').readAsStringSync()) as Map<String, dynamic>;
+  final Map<String, dynamic> words = jsonDecode(
+      File('assets/language/${locale.languageCode}.json')
+          .readAsStringSync()) as Map<String, dynamic>;
   String word(String key) => words[key] as String;
 
   setUpAll(_loadTheFontsOfTheApp);
 
   /// What the server answers comes in real time, and what the app draws in the time of the test.
   Future<void> settle(WidgetTester tester) async {
-    for (int round = 0; round < 14 || (round < 120 && find.byType(PlatformAdminLoader).evaluate().isNotEmpty); round++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+    for (int round = 0;
+        round < 14 ||
+            (round < 120 &&
+                find.byType(PlatformAdminLoader).evaluate().isNotEmpty);
+        round++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 150)));
       await tester.pump(const Duration(milliseconds: 100));
     }
   }
 
   Future<void> keep(WidgetTester tester, String name) async {
-    final OffsetLayer layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+    final OffsetLayer layer =
+        tester.binding.renderViews.first.debugLayer! as OffsetLayer;
     await tester.runAsync(() async {
-      final ui.Image picture = await layer.toImage(Offset.zero & phone, pixelRatio: 2);
-      final ByteData? bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+      final ui.Image picture =
+          await layer.toImage(Offset.zero & phone, pixelRatio: 2);
+      final ByteData? bytes =
+          await picture.toByteData(format: ui.ImageByteFormat.png);
       File('${_asked['PICTURES'] ?? 'build/pictures'}/$name.png')
         ..createSync(recursive: true)
         ..writeAsBytesSync(bytes!.buffer.asUint8List());
@@ -96,26 +110,31 @@ void main() {
     await settle(tester);
   }
 
-  testWidgets('the daily management, over a real server', (WidgetTester tester) async {
+  testWidgets('the daily management, over a real server',
+      (WidgetTester tester) async {
     HttpOverrides.global = null;
-    final PlatformAdminApiClient client =
-        PlatformAdminApiClient(baseUrl: _asked['SERVER']!, languageCode: () => locale.languageCode);
-    final PlatformAdminRepository repository =
-        PlatformAdminRepository(apiClient: client, tokenStore: _TokenOfTheRun(_asked['TOKEN']!));
+    final PlatformAdminApiClient client = PlatformAdminApiClient(
+        baseUrl: _asked['SERVER']!, languageCode: () => locale.languageCode);
+    final PlatformAdminRepository repository = PlatformAdminRepository(
+        apiClient: client, tokenStore: _TokenOfTheRun(_asked['TOKEN']!));
     final PlatformAdminController controller = PlatformAdminController(
-      platformAdminServiceInterface: PlatformAdminService(platformAdminRepoInterface: repository),
+      platformAdminServiceInterface:
+          PlatformAdminService(platformAdminRepoInterface: repository),
       partServices: PlatformAdminPartServices(
         management: PlatformAdminManagementService(
-            repository: PlatformAdminManagementRepository(apiClient: client, session: repository),
+            repository: PlatformAdminManagementRepository(
+                apiClient: client, session: repository),
             choosePicture: () async => null),
         themes: PlatformAdminThemeService(
-            repository: PlatformAdminThemeRepository(apiClient: client, session: repository),
+            repository: PlatformAdminThemeRepository(
+                apiClient: client, session: repository),
             choosePicture: () async => null,
             openInBrowser: (Uri address) async => true),
       ),
     );
     await tester.runAsync(controller.restoreSession);
-    expect(controller.stage, PlatformAdminStage.signedIn, reason: 'the server did not know the session');
+    expect(controller.stage, PlatformAdminStage.signedIn,
+        reason: 'the server did not know the session');
     controller.selectMarket(_asked['MARKET'] ?? 'SA');
     LavkooType.readIn(locale.languageCode);
 
@@ -129,14 +148,22 @@ void main() {
 
     Future<void> open(IconData icon, String name) async {
       await press(tester, find.byIcon(Icons.apps_rounded));
-      await press(tester, find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon)));
+      await press(
+          tester,
+          find.descendant(
+              of: find.byType(BottomSheet), matching: find.byIcon(icon)));
       await keep(tester, name);
     }
 
-    Future<void> back() => press(tester, find.byIcon(Icons.arrow_back_rounded).last);
+    Future<void> back() =>
+        press(tester, find.byIcon(Icons.arrow_back_rounded).last);
 
     await press(tester, find.byIcon(Icons.apps_rounded));
-    await tester.drag(find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first,
+    await tester.drag(
+        find
+            .descendant(
+                of: find.byType(BottomSheet), matching: find.byType(Scrollable))
+            .first,
         const Offset(0, -900));
     await settle(tester);
     await keep(tester, '01-parts');
@@ -150,7 +177,10 @@ void main() {
     await keep(tester, '04-product');
     await press(tester, find.text(word('platform_admin_hide_product')));
     await keep(tester, '05-product-question');
-    await press(tester, find.descendant(of: find.byType(Dialog), matching: find.text(word('cancel'))));
+    await press(
+        tester,
+        find.descendant(
+            of: find.byType(Dialog), matching: find.text(word('cancel'))));
     await back();
     await press(tester, find.byIcon(Icons.add_rounded));
     await keep(tester, '06-new-product');

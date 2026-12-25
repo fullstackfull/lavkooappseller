@@ -8,7 +8,8 @@ class PlatformNewProduct {
   final int? categoryId;
   final PlatformPickedPicture? picture;
 
-  const PlatformNewProduct({required this.words, required this.code, this.categoryId, this.picture});
+  const PlatformNewProduct(
+      {required this.words, required this.code, this.categoryId, this.picture});
 }
 
 /// What was chosen for a new banner. It is made hidden.
@@ -69,5 +70,9 @@ class PlatformNewCampaign {
   final DateTime from;
   final DateTime until;
 
-  const PlatformNewCampaign({required this.name, required this.page, required this.from, required this.until});
+  const PlatformNewCampaign(
+      {required this.name,
+      required this.page,
+      required this.from,
+      required this.until});
 }

@@ -13,7 +13,8 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Chooses a picture out of the ones kept for the theme of the market, or adds one of the phone to them first. Answers its address.
-Future<String?> choosePlatformThemePicture(BuildContext context, PlatformAdminThemesController part) {
+Future<String?> choosePlatformThemePicture(
+    BuildContext context, PlatformAdminThemesController part) {
   part.loadPictures();
   return showLavkooSheet<String>(context, (_) => _Pictures(part: part));
 }
@@ -47,46 +48,58 @@ class _Pictures extends StatelessWidget {
         title: getTranslated('platform_admin_choose_picture', context)!,
         child: ListenableBuilder(
           listenable: part,
-          builder: (BuildContext context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            if (part.refusal case final PlatformAdminFailure refusal) ...<Widget>[
-              PlatformAdminFailureBanner(failure: refusal),
-              const SizedBox(height: 10),
-            ],
-            OutlinedButton.icon(
-              onPressed: part.isWriting ? null : () => _addOne(context),
-              icon: const Icon(Icons.add_photo_alternate_outlined),
-              label: Text(getTranslated('platform_admin_picture_from_phone', context)!),
-            ),
-            const SizedBox(height: 12),
-            PlatformHeldView<PlatformThemePictures>(
-              held: part.pictures,
-              onRetry: () => part.loadPictures(force: true),
-              builder: (BuildContext context, PlatformThemePictures pictures) => <Widget>[
-                if (pictures.items.isEmpty)
-                  PlatformAdminEmpty(
-                      icon: Icons.image_outlined, text: getTranslated('platform_admin_no_theme_pictures', context)!),
-                Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                  for (final PlatformThemePicture picture in pictures.items)
-                    Semantics(
-                      button: true,
-                      label: picture.label,
-                      child: InkWell(
-                        borderRadius: BorderRadius.circular(LavkooShape.inner),
-                        onTap: () => Navigator.pop(context, picture.url),
-                        child: PlatformPicture(address: picture.url, size: 96),
+          builder: (BuildContext context, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (part.refusal
+                    case final PlatformAdminFailure refusal) ...<Widget>[
+                  PlatformAdminFailureBanner(failure: refusal),
+                  const SizedBox(height: 10),
+                ],
+                OutlinedButton.icon(
+                  onPressed: part.isWriting ? null : () => _addOne(context),
+                  icon: const Icon(Icons.add_photo_alternate_outlined),
+                  label: Text(getTranslated(
+                      'platform_admin_picture_from_phone', context)!),
+                ),
+                const SizedBox(height: 12),
+                PlatformHeldView<PlatformThemePictures>(
+                  held: part.pictures,
+                  onRetry: () => part.loadPictures(force: true),
+                  builder:
+                      (BuildContext context, PlatformThemePictures pictures) =>
+                          <Widget>[
+                    if (pictures.items.isEmpty)
+                      PlatformAdminEmpty(
+                          icon: Icons.image_outlined,
+                          text: getTranslated(
+                              'platform_admin_no_theme_pictures', context)!),
+                    Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                      for (final PlatformThemePicture picture in pictures.items)
+                        Semantics(
+                          button: true,
+                          label: picture.label,
+                          child: InkWell(
+                            borderRadius:
+                                BorderRadius.circular(LavkooShape.inner),
+                            onTap: () => Navigator.pop(context, picture.url),
+                            child:
+                                PlatformPicture(address: picture.url, size: 96),
+                          ),
+                        ),
+                    ]),
+                    if (pictures.hasMore)
+                      Center(
+                        child: TextButton(
+                          onPressed: part.pictures.isLoading
+                              ? null
+                              : part.loadMorePictures,
+                          child: Text(getTranslated('see_more', context)!),
+                        ),
                       ),
-                    ),
-                ]),
-                if (pictures.hasMore)
-                  Center(
-                    child: TextButton(
-                      onPressed: part.pictures.isLoading ? null : part.loadMorePictures,
-                      child: Text(getTranslated('see_more', context)!),
-                    ),
-                  ),
-              ],
-            ),
-          ]),
+                  ],
+                ),
+              ]),
         ),
       );
 }

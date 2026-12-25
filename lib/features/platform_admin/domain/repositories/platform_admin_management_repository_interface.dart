@@ -3,9 +3,11 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 
 /// The daily management of the platform (F-036): what may be read and changed, with a market named wherever there is no row to take one from.
 abstract interface class PlatformAdminManagementRepositoryInterface {
-  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>> marketReadiness({required String market});
+  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>>
+      marketReadiness({required String market});
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>> ownProducts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>>
+      ownProducts({
     required String market,
     required int page,
     required int perPage,
@@ -13,7 +15,8 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     String? search,
   });
 
-  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct({required int productId});
+  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct(
+      {required int productId});
 
   Future<PlatformAdminResult<PlatformOwnProduct>> draftProduct({
     required String market,
@@ -34,9 +37,11 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required PlatformPickedPicture picture,
   });
 
-  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct({required int productId, required String state});
+  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct(
+      {required int productId, required String state});
 
-  Future<PlatformAdminResult<PlatformOrderStep>> orderStep({required int orderId});
+  Future<PlatformAdminResult<PlatformOrderStep>> orderStep(
+      {required int orderId});
 
   Future<PlatformAdminResult<PlatformOrderStep>> moveOrder({
     required int orderId,
@@ -44,9 +49,11 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required String to,
   });
 
-  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue({required int issueId, required String status});
+  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue(
+      {required int issueId, required String status});
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>> banners({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>>
+      banners({
     required String market,
     required int page,
     required int perPage,
@@ -72,7 +79,8 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required String state,
   });
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>> couponDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>>
+      couponDrafts({
     required String market,
     required int page,
     required int perPage,
@@ -83,7 +91,8 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required Map<String, String?> fields,
   });
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>> campaignDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>>
+      campaignDrafts({
     required String market,
     required int page,
     required int perPage,

@@ -7,33 +7,44 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_theme_repository_interface.dart';
 
 /// Asks for the themes of the markets and changes their drafts. It keeps nothing.
-class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterface {
+class PlatformAdminThemeRepository
+    implements PlatformAdminThemeRepositoryInterface {
   final PlatformAdminApiClient apiClient;
   final PlatformAdminSessionHolder session;
 
-  const PlatformAdminThemeRepository({required this.apiClient, required this.session});
+  const PlatformAdminThemeRepository(
+      {required this.apiClient, required this.session});
 
   @override
-  Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes() => session.asTheOperator<List<PlatformMarketTheme>>(
+  Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes() =>
+      session.asTheOperator<List<PlatformMarketTheme>>(
         (String token) => apiClient.get('/themes', bearerToken: token),
-        (PlatformAdminReply reply) =>
-            reply.data is List ? PlatformJson.maps(reply.data).map(PlatformMarketTheme.fromJson).toList() : null,
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformJson.maps(reply.data)
+                .map(PlatformMarketTheme.fromJson)
+                .toList()
+            : null,
       );
 
   @override
-  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions({required String market}) =>
+  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions(
+          {required String market}) =>
       session.asTheOperator<List<PlatformThemeVersion>>(
         (String token) => apiClient.get(
           '/theme-versions',
           bearerToken: token,
           query: <String, String>{'market': market},
         ),
-        (PlatformAdminReply reply) =>
-            reply.data is List ? PlatformJson.maps(reply.data).map(PlatformThemeVersion.fromJson).toList() : null,
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformJson.maps(reply.data)
+                .map(PlatformThemeVersion.fromJson)
+                .toList()
+            : null,
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemeDraft>> draft({required String market, required String page}) =>
+  Future<PlatformAdminResult<PlatformThemeDraft>> draft(
+          {required String market, required String page}) =>
       session.asTheOperator<PlatformThemeDraft>(
         (String token) => apiClient.get(
           '/theme-draft',
@@ -44,7 +55,8 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemeSection>> section({required String market, required int sectionId}) =>
+  Future<PlatformAdminResult<PlatformThemeSection>> section(
+          {required String market, required int sectionId}) =>
       session.asTheOperator<PlatformThemeSection>(
         (String token) => apiClient.get(
           '/theme-sections/$sectionId',
@@ -55,7 +67,8 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemeLook>> look({required String market}) =>
+  Future<PlatformAdminResult<PlatformThemeLook>> look(
+          {required String market}) =>
       session.asTheOperator<PlatformThemeLook>(
         (String token) => apiClient.get(
           '/theme-look',
@@ -66,7 +79,8 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemePictures>> pictures({required String market, required int page}) =>
+  Future<PlatformAdminResult<PlatformThemePictures>> pictures(
+          {required String market, required int page}) =>
       session.asTheOperator<PlatformThemePictures>(
         (String token) => apiClient.get(
           '/theme-pictures',
@@ -77,18 +91,23 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemePreview>> preview({required String market, int? version}) =>
+  Future<PlatformAdminResult<PlatformThemePreview>> preview(
+          {required String market, int? version}) =>
       session.asTheOperator<PlatformThemePreview>(
         (String token) => apiClient.get(
           '/theme-preview',
           bearerToken: token,
-          query: <String, String>{'market': market, if (version != null) 'version': '$version'},
+          query: <String, String>{
+            'market': market,
+            if (version != null) 'version': '$version'
+          },
         ),
         _row(PlatformThemePreview.fromJson),
       );
 
   @override
-  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft({required String market}) =>
+  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
+          {required String market}) =>
       session.asTheOperator<PlatformThemeStamp>(
         (String token) => apiClient.post(
           '/theme-draft',
@@ -126,7 +145,11 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
           '/theme-draft/order',
           bearerToken: token,
           query: <String, String>{'market': market},
-          body: <String, Object?>{'stamp': stamp, 'page': page, 'sections': sections},
+          body: <String, Object?>{
+            'stamp': stamp,
+            'page': page,
+            'sections': sections
+          },
         ),
         _row(PlatformThemeStamp.fromJson),
       );
@@ -144,7 +167,11 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
           '/theme-sections/$sectionId/words',
           bearerToken: token,
           query: <String, String>{'market': market},
-          body: <String, Object?>{'stamp': stamp, 'fields': fields, if (cardId != null) 'card': cardId},
+          body: <String, Object?>{
+            'stamp': stamp,
+            'fields': fields,
+            if (cardId != null) 'card': cardId
+          },
         ),
         _row(PlatformThemeStamp.fromJson),
       );
@@ -162,7 +189,11 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
           '/theme-sections/$sectionId/visibility',
           bearerToken: token,
           query: <String, String>{'market': market},
-          body: <String, Object?>{'stamp': stamp, 'state': state, if (cardId != null) 'card': cardId},
+          body: <String, Object?>{
+            'stamp': stamp,
+            'state': state,
+            if (cardId != null) 'card': cardId
+          },
         ),
         _row(PlatformThemeStamp.fromJson),
       );
@@ -200,6 +231,8 @@ class PlatformAdminThemeRepository implements PlatformAdminThemeRepositoryInterf
         _row(PlatformThemePicture.fromJson),
       );
 
-  static T? Function(PlatformAdminReply reply) _row<T>(T? Function(Map<String, dynamic> json) read) =>
-      (PlatformAdminReply reply) => reply.data is Map ? read(PlatformJson.map(reply.data)) : null;
+  static T? Function(PlatformAdminReply reply) _row<T>(
+          T? Function(Map<String, dynamic> json) read) =>
+      (PlatformAdminReply reply) =>
+          reply.data is Map ? read(PlatformJson.map(reply.data)) : null;
 }

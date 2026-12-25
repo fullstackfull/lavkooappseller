@@ -426,7 +426,8 @@ class PlatformThemePreview {
   static PlatformThemePreview? fromJson(Map<String, dynamic> json) {
     final Uri? address = Uri.tryParse(PlatformJson.string(json['url']) ?? '');
 
-    return address != null && (address.isScheme('https') || address.isScheme('http'))
+    return address != null &&
+            (address.isScheme('https') || address.isScheme('http'))
         ? PlatformThemePreview(address: address)
         : null;
   }

@@ -6,52 +6,60 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
 
 /// Asks for the daily management of the platform. It keeps nothing, the token included: the session is asked for with every call.
-class PlatformAdminManagementRepository implements PlatformAdminManagementRepositoryInterface {
+class PlatformAdminManagementRepository
+    implements PlatformAdminManagementRepositoryInterface {
   final PlatformAdminApiClient apiClient;
   final PlatformAdminSessionHolder session;
 
-  const PlatformAdminManagementRepository({required this.apiClient, required this.session});
+  const PlatformAdminManagementRepository(
+      {required this.apiClient, required this.session});
 
   @override
-  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>> marketReadiness({required String market}) =>
-      session.asTheOperator<List<PlatformReadinessRequirement>>(
-        (String token) => apiClient.get(
-          '/market-readiness',
-          bearerToken: token,
-          query: <String, String>{'market': market},
-        ),
-        (PlatformAdminReply reply) => reply.data is List
-            ? PlatformJson.maps(reply.data).map(PlatformReadinessRequirement.fromJson).toList()
-            : null,
-      );
+  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>>
+      marketReadiness({required String market}) =>
+          session.asTheOperator<List<PlatformReadinessRequirement>>(
+            (String token) => apiClient.get(
+              '/market-readiness',
+              bearerToken: token,
+              query: <String, String>{'market': market},
+            ),
+            (PlatformAdminReply reply) => reply.data is List
+                ? PlatformJson.maps(reply.data)
+                    .map(PlatformReadinessRequirement.fromJson)
+                    .toList()
+                : null,
+          );
 
   @override
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>> ownProducts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>>
+      ownProducts({
     required String market,
     required int page,
     required int perPage,
     String? state,
     String? search,
   }) =>
-      session.asTheOperator<PlatformManagedPage<PlatformOwnProduct>>(
-        (String token) => apiClient.get(
-          '/own-products',
-          bearerToken: token,
-          query: <String, String>{
-            'market': market,
-            'page': '$page',
-            'per_page': '$perPage',
-            if (state != null) 'state': state,
-            if (search != null) 'search': search,
-          },
-        ),
-        _page(PlatformOwnProduct.fromJson),
-      );
+          session.asTheOperator<PlatformManagedPage<PlatformOwnProduct>>(
+            (String token) => apiClient.get(
+              '/own-products',
+              bearerToken: token,
+              query: <String, String>{
+                'market': market,
+                'page': '$page',
+                'per_page': '$perPage',
+                if (state != null) 'state': state,
+                if (search != null) 'search': search,
+              },
+            ),
+            _page(PlatformOwnProduct.fromJson),
+          );
 
   @override
-  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct({required int productId}) =>
+  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct(
+          {required int productId}) =>
       session.asTheOperator<PlatformOwnProduct>(
-        (String token) => apiClient.get('/own-products/$productId', bearerToken: token),
+        (String token) =>
+            apiClient.get('/own-products/$productId', bearerToken: token),
         _row(PlatformOwnProduct.fromJson),
       );
 
@@ -83,7 +91,11 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
         (String token) => apiClient.post(
           '/own-products/$productId/words',
           bearerToken: token,
-          body: <String, Object?>{'locale': locale, 'name': name, 'description': description},
+          body: <String, Object?>{
+            'locale': locale,
+            'name': name,
+            'description': description
+          },
         ),
         _row(PlatformOwnProduct.fromJson),
       );
@@ -105,7 +117,8 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct({required int productId, required String state}) =>
+  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct(
+          {required int productId, required String state}) =>
       session.asTheOperator<PlatformOwnProduct>(
         (String token) => apiClient.post(
           '/own-products/$productId/visibility',
@@ -116,9 +129,11 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<PlatformOrderStep>> orderStep({required int orderId}) =>
+  Future<PlatformAdminResult<PlatformOrderStep>> orderStep(
+          {required int orderId}) =>
       session.asTheOperator<PlatformOrderStep>(
-        (String token) => apiClient.get('/orders/$orderId/step', bearerToken: token),
+        (String token) =>
+            apiClient.get('/orders/$orderId/step', bearerToken: token),
         _row(PlatformOrderStep.fromJson),
       );
 
@@ -138,7 +153,8 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue({required int issueId, required String status}) =>
+  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue(
+          {required int issueId, required String status}) =>
       session.asTheOperator<bool>(
         (String token) => apiClient.post(
           '/support-issues/$issueId/status',
@@ -149,19 +165,24 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>> banners({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>>
+      banners({
     required String market,
     required int page,
     required int perPage,
   }) =>
-      session.asTheOperator<PlatformManagedPage<PlatformBannerModel>>(
-        (String token) => apiClient.get(
-          '/banners',
-          bearerToken: token,
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
-        ),
-        _page(PlatformBannerModel.fromJson),
-      );
+          session.asTheOperator<PlatformManagedPage<PlatformBannerModel>>(
+            (String token) => apiClient.get(
+              '/banners',
+              bearerToken: token,
+              query: <String, String>{
+                'market': market,
+                'page': '$page',
+                'per_page': '$perPage'
+              },
+            ),
+            _page(PlatformBannerModel.fromJson),
+          );
 
   @override
   Future<PlatformAdminResult<PlatformBannerModel>> draftBanner({
@@ -193,7 +214,11 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
           '/banners/$bannerId/words',
           bearerToken: token,
           query: <String, String>{'market': market},
-          body: <String, Object?>{'title': title, 'sub_title': subTitle, 'button_text': buttonText},
+          body: <String, Object?>{
+            'title': title,
+            'sub_title': subTitle,
+            'button_text': buttonText
+          },
         ),
         _row(PlatformBannerModel.fromJson),
       );
@@ -215,19 +240,24 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>> couponDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>>
+      couponDrafts({
     required String market,
     required int page,
     required int perPage,
   }) =>
-      session.asTheOperator<PlatformManagedPage<PlatformCouponDraft>>(
-        (String token) => apiClient.get(
-          '/coupon-drafts',
-          bearerToken: token,
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
-        ),
-        _page(PlatformCouponDraft.fromJson),
-      );
+          session.asTheOperator<PlatformManagedPage<PlatformCouponDraft>>(
+            (String token) => apiClient.get(
+              '/coupon-drafts',
+              bearerToken: token,
+              query: <String, String>{
+                'market': market,
+                'page': '$page',
+                'per_page': '$perPage'
+              },
+            ),
+            _page(PlatformCouponDraft.fromJson),
+          );
 
   @override
   Future<PlatformAdminResult<PlatformCouponDraft>> draftCoupon({
@@ -245,19 +275,24 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
       );
 
   @override
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>> campaignDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>>
+      campaignDrafts({
     required String market,
     required int page,
     required int perPage,
   }) =>
-      session.asTheOperator<PlatformManagedPage<PlatformCampaignDraft>>(
-        (String token) => apiClient.get(
-          '/campaign-drafts',
-          bearerToken: token,
-          query: <String, String>{'market': market, 'page': '$page', 'per_page': '$perPage'},
-        ),
-        _page(PlatformCampaignDraft.fromJson),
-      );
+          session.asTheOperator<PlatformManagedPage<PlatformCampaignDraft>>(
+            (String token) => apiClient.get(
+              '/campaign-drafts',
+              bearerToken: token,
+              query: <String, String>{
+                'market': market,
+                'page': '$page',
+                'per_page': '$perPage'
+              },
+            ),
+            _page(PlatformCampaignDraft.fromJson),
+          );
 
   @override
   Future<PlatformAdminResult<PlatformCampaignDraft>> draftCampaign({
@@ -274,11 +309,14 @@ class PlatformAdminManagementRepository implements PlatformAdminManagementReposi
         _row(PlatformCampaignDraft.fromJson),
       );
 
-  static T? Function(PlatformAdminReply reply) _row<T>(T Function(Map<String, dynamic> json) read) =>
-      (PlatformAdminReply reply) => reply.data is Map ? read(PlatformJson.map(reply.data)) : null;
+  static T? Function(PlatformAdminReply reply) _row<T>(
+          T Function(Map<String, dynamic> json) read) =>
+      (PlatformAdminReply reply) =>
+          reply.data is Map ? read(PlatformJson.map(reply.data)) : null;
 
   static PlatformManagedPage<T>? Function(PlatformAdminReply reply) _page<T>(
           T Function(Map<String, dynamic> json) read) =>
-      (PlatformAdminReply reply) =>
-          reply.data is List ? PlatformManagedPage<T>.fromJson(reply.data, reply.meta, read) : null;
+      (PlatformAdminReply reply) => reply.data is List
+          ? PlatformManagedPage<T>.fromJson(reply.data, reply.meta, read)
+          : null;
 }

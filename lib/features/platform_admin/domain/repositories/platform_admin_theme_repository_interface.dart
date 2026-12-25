@@ -8,19 +8,25 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 abstract interface class PlatformAdminThemeRepositoryInterface {
   Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes();
 
-  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions({required String market});
+  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions(
+      {required String market});
 
-  Future<PlatformAdminResult<PlatformThemeDraft>> draft({required String market, required String page});
+  Future<PlatformAdminResult<PlatformThemeDraft>> draft(
+      {required String market, required String page});
 
-  Future<PlatformAdminResult<PlatformThemeSection>> section({required String market, required int sectionId});
+  Future<PlatformAdminResult<PlatformThemeSection>> section(
+      {required String market, required int sectionId});
 
   Future<PlatformAdminResult<PlatformThemeLook>> look({required String market});
 
-  Future<PlatformAdminResult<PlatformThemePictures>> pictures({required String market, required int page});
+  Future<PlatformAdminResult<PlatformThemePictures>> pictures(
+      {required String market, required int page});
 
-  Future<PlatformAdminResult<PlatformThemePreview>> preview({required String market, int? version});
+  Future<PlatformAdminResult<PlatformThemePreview>> preview(
+      {required String market, int? version});
 
-  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft({required String market});
+  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
+      {required String market});
 
   Future<PlatformAdminResult<PlatformThemeStamp>> takeStep({
     required String market,

@@ -17,7 +17,8 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 class PlatformThemeEdits {
   final Map<String, Object?> _first = <String, Object?>{};
   final Map<String, Object?> _now = <String, Object?>{};
-  final Map<String, TextEditingController> _typed = <String, TextEditingController>{};
+  final Map<String, TextEditingController> _typed =
+      <String, TextEditingController>{};
 
   Object? valueOf(String key, Object? first) {
     _first.putIfAbsent(key, () => first);
@@ -26,12 +27,14 @@ class PlatformThemeEdits {
 
   void write(String key, Object? value) => _now[key] = value;
 
-  TextEditingController controllerOf(String key, Object? first) => _typed.putIfAbsent(
-      key, () => TextEditingController(text: '${valueOf(key, first) ?? ''}'));
+  TextEditingController controllerOf(String key, Object? first) =>
+      _typed.putIfAbsent(key,
+          () => TextEditingController(text: '${valueOf(key, first) ?? ''}'));
 
   Map<String, Object?> get changed => <String, Object?>{
         for (final MapEntry<String, Object?> now in _now.entries)
-          if ('${now.value ?? ''}' != '${_first[now.key] ?? ''}') now.key: now.value,
+          if ('${now.value ?? ''}' != '${_first[now.key] ?? ''}')
+            now.key: now.value,
       };
 
   void dispose() {
@@ -73,15 +76,21 @@ class PlatformThemeFields extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
         for (final PlatformThemeField field in fields) ...<Widget>[
-          _field(context, field, key: field.key, name: field.label, value: field.value, note: field.hint),
+          _field(context, field,
+              key: field.key,
+              name: field.label,
+              value: field.value,
+              note: field.hint),
           for (final PlatformThemeFieldLanguage language in field.languages)
             _field(
               context,
               field,
               key: language.key,
-              name: '${field.label} · ${PlatformLanguages.name(context, language.locale)}',
+              name:
+                  '${field.label} · ${PlatformLanguages.name(context, language.locale)}',
               value: language.value,
               direction: PlatformLanguages.directionOf(language.locale),
             ),
@@ -112,8 +121,12 @@ class PlatformThemeFields extends StatelessWidget {
           controller: edits.controllerOf(key, value),
           isEnabled: isEnabled,
           lines: field.type == PlatformThemeFieldType.textarea ? 3 : 1,
-          keyboard: field.type == PlatformThemeFieldType.link ? TextInputType.url : null,
-          direction: field.type == PlatformThemeFieldType.link ? TextDirection.ltr : direction,
+          keyboard: field.type == PlatformThemeFieldType.link
+              ? TextInputType.url
+              : null,
+          direction: field.type == PlatformThemeFieldType.link
+              ? TextDirection.ltr
+              : direction,
           onChanged: (String typed) => _write(key, typed),
         ),
       PlatformThemeFieldType.image => PlatformPictureField(
@@ -146,13 +159,18 @@ class PlatformThemeFields extends StatelessWidget {
           child: LavkooSelectWidget<int>(
             label: name,
             options: <int, String>{
-              for (final (int index, PlatformThemeOption option) in field.options.indexed) index: option.label,
+              for (final (int index, PlatformThemeOption option)
+                  in field.options.indexed)
+                index: option.label,
             },
-            chosen: switch (field.options.indexWhere((PlatformThemeOption option) => '${option.value}' == '$now')) {
+            chosen: switch (field.options.indexWhere(
+                (PlatformThemeOption option) => '${option.value}' == '$now')) {
               -1 => null,
               final int index => index,
             },
-            onChosen: isEnabled ? (int index) => _write(key, field.options[index].value) : null,
+            onChosen: isEnabled
+                ? (int index) => _write(key, field.options[index].value)
+                : null,
           ),
         ),
       PlatformThemeFieldType.number => _NumberField(
@@ -210,9 +228,12 @@ class _NumberField extends StatelessWidget {
         error: error,
         controller: controller,
         isEnabled: onChanged != null,
-        keyboard: const TextInputType.numberWithOptions(decimal: true, signed: true),
+        keyboard:
+            const TextInputType.numberWithOptions(decimal: true, signed: true),
         direction: TextDirection.ltr,
-        formatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp('[0-9.-]'))],
+        formatters: <TextInputFormatter>[
+          FilteringTextInputFormatter.allow(RegExp('[0-9.-]'))
+        ],
         onChanged: (String typed) => onChanged?.call(num.tryParse(typed)),
       );
     }
@@ -227,7 +248,9 @@ class _NumberField extends StatelessWidget {
     return LavkooFieldWidget(
       name: name,
       note: error ?? note,
-      trailing: Text('$shown', style: robotoBold.copyWith(fontSize: 14, color: LavkooPalette.of(context).primary)),
+      trailing: Text('$shown',
+          style: robotoBold.copyWith(
+              fontSize: 14, color: LavkooPalette.of(context).primary)),
       child: Semantics(
         label: name,
         child: Slider(
@@ -236,7 +259,8 @@ class _NumberField extends StatelessWidget {
           divisions: ((most - least) / step).round(),
           value: shown.toDouble(),
           semanticFormatterCallback: (double at) => '${stepped(at)}',
-          onChanged: onChanged == null ? null : (double at) => onChanged!(stepped(at)),
+          onChanged:
+              onChanged == null ? null : (double at) => onChanged!(stepped(at)),
         ),
       ),
     );
@@ -277,7 +301,8 @@ class _ColourField extends StatelessWidget {
       note: error ?? note,
       child: Material(
         color: palette.surfaceAlt,
-        shape: LavkooShape.field(error == null ? palette.border : palette.error),
+        shape:
+            LavkooShape.field(error == null ? palette.border : palette.error),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onChanged == null ? null : () => _choose(context),
@@ -291,12 +316,19 @@ class _ColourField extends StatelessWidget {
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(value.isEmpty ? getTranslated('platform_admin_no_colour', context)! : value,
+                    child: Text(
+                        value.isEmpty
+                            ? getTranslated(
+                                'platform_admin_no_colour', context)!
+                            : value,
                         textDirection: value.isEmpty ? null : TextDirection.ltr,
-                        style: robotoRegular.copyWith(fontSize: 14.5, color: palette.text)),
+                        style: robotoRegular.copyWith(
+                            fontSize: 14.5, color: palette.text)),
                   ),
                 ),
-                if (onChanged != null) Icon(Icons.palette_outlined, color: palette.mutedText, size: 20),
+                if (onChanged != null)
+                  Icon(Icons.palette_outlined,
+                      color: palette.mutedText, size: 20),
               ]),
             ),
           ),
@@ -309,8 +341,9 @@ class _ColourField extends StatelessWidget {
 abstract final class _Hex {
   static final RegExp _shape = RegExp(r'^#[0-9A-Fa-f]{6}$');
 
-  static Color? parse(String typed) =>
-      _shape.hasMatch(typed) ? Color(0xFF000000 | int.parse(typed.substring(1), radix: 16)) : null;
+  static Color? parse(String typed) => _shape.hasMatch(typed)
+      ? Color(0xFF000000 | int.parse(typed.substring(1), radix: 16))
+      : null;
 
   static String of(Color colour) =>
       '#${(colour.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
@@ -339,15 +372,18 @@ class _ColourSheet extends StatefulWidget {
   final String first;
   final List<String> brand;
 
-  const _ColourSheet({required this.name, required this.first, required this.brand});
+  const _ColourSheet(
+      {required this.name, required this.first, required this.brand});
 
   @override
   State<_ColourSheet> createState() => _ColourSheetState();
 }
 
 class _ColourSheetState extends State<_ColourSheet> {
-  late final TextEditingController _typed = TextEditingController(text: widget.first);
-  late HSVColor _mixed = HSVColor.fromColor(_Hex.parse(widget.first) ?? const Color(0xFF053522));
+  late final TextEditingController _typed =
+      TextEditingController(text: widget.first);
+  late HSVColor _mixed =
+      HSVColor.fromColor(_Hex.parse(widget.first) ?? const Color(0xFF053522));
 
   @override
   void dispose() {
@@ -365,12 +401,16 @@ class _ColourSheetState extends State<_ColourSheet> {
         _typed.text = _Hex.of(mixed.toColor());
       });
 
-  Widget _slider(String name, double value, double most, HSVColor Function(double value) mix) =>
+  Widget _slider(String name, double value, double most,
+          HSVColor Function(double value) mix) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text(name, style: robotoRegular.copyWith(fontSize: 13, color: LavkooPalette.of(context).mutedText)),
+        Text(name,
+            style: robotoRegular.copyWith(
+                fontSize: 13, color: LavkooPalette.of(context).mutedText)),
         Semantics(
           label: name,
-          child: Slider(value: value, max: most, onChanged: (double at) => _mix(mix(at))),
+          child: Slider(
+              value: value, max: most, onChanged: (double at) => _mix(mix(at))),
         ),
       ]);
 
@@ -382,50 +422,60 @@ class _ColourSheetState extends State<_ColourSheet> {
       title: widget.name,
       actions: <Widget>[
         FilledButton(
-          onPressed: typed == null ? null : () => Navigator.pop(context, _typed.text.toUpperCase()),
+          onPressed: typed == null
+              ? null
+              : () => Navigator.pop(context, _typed.text.toUpperCase()),
           child: Text(getTranslated('platform_admin_use_colour', context)!),
         ),
       ],
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        if (widget.brand.isNotEmpty) ...<Widget>[
-          Text(getTranslated('platform_admin_brand_colours', context)!,
-              style: robotoMedium.copyWith(fontSize: 13.5, color: LavkooPalette.of(context).text)),
-          const SizedBox(height: 8),
-          Wrap(spacing: 4, runSpacing: 4, children: <Widget>[
-            for (final String colour in widget.brand)
-              if (_Hex.parse(colour) case final Color parsed)
-                IconButton(
-                  tooltip: colour,
-                  onPressed: () => _take(parsed),
-                  icon: _Swatch(colour: parsed, size: 34),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (widget.brand.isNotEmpty) ...<Widget>[
+              Text(getTranslated('platform_admin_brand_colours', context)!,
+                  style: robotoMedium.copyWith(
+                      fontSize: 13.5, color: LavkooPalette.of(context).text)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 4, runSpacing: 4, children: <Widget>[
+                for (final String colour in widget.brand)
+                  if (_Hex.parse(colour) case final Color parsed)
+                    IconButton(
+                      tooltip: colour,
+                      onPressed: () => _take(parsed),
+                      icon: _Swatch(colour: parsed, size: 34),
+                    ),
+              ]),
+              const SizedBox(height: 12),
+            ],
+            Row(children: <Widget>[
+              _Swatch(colour: typed, size: 44),
+              const SizedBox(width: 12),
+              Expanded(
+                child: TextField(
+                  controller: _typed,
+                  textDirection: TextDirection.ltr,
+                  inputFormatters: <TextInputFormatter>[
+                    FilteringTextInputFormatter.allow(RegExp('[#0-9A-Fa-f]')),
+                    LengthLimitingTextInputFormatter(7),
+                  ],
+                  decoration: InputDecoration(
+                      labelText: getTranslated(
+                          'platform_admin_colour_figures', context)),
+                  onChanged: (String now) => setState(() {
+                    final Color? parsed = _Hex.parse(now);
+                    if (parsed != null) _mixed = HSVColor.fromColor(parsed);
+                  }),
                 ),
+              ),
+            ]),
+            const SizedBox(height: 14),
+            _slider(getTranslated('platform_admin_colour_hue', context)!,
+                _mixed.hue, 360, _mixed.withHue),
+            _slider(getTranslated('platform_admin_colour_strength', context)!,
+                _mixed.saturation, 1, _mixed.withSaturation),
+            _slider(getTranslated('platform_admin_colour_brightness', context)!,
+                _mixed.value, 1, _mixed.withValue),
           ]),
-          const SizedBox(height: 12),
-        ],
-        Row(children: <Widget>[
-          _Swatch(colour: typed, size: 44),
-          const SizedBox(width: 12),
-          Expanded(
-            child: TextField(
-              controller: _typed,
-              textDirection: TextDirection.ltr,
-              inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp('[#0-9A-Fa-f]')),
-                LengthLimitingTextInputFormatter(7),
-              ],
-              decoration: InputDecoration(labelText: getTranslated('platform_admin_colour_figures', context)),
-              onChanged: (String now) => setState(() {
-                final Color? parsed = _Hex.parse(now);
-                if (parsed != null) _mixed = HSVColor.fromColor(parsed);
-              }),
-            ),
-          ),
-        ]),
-        const SizedBox(height: 14),
-        _slider(getTranslated('platform_admin_colour_hue', context)!, _mixed.hue, 360, _mixed.withHue),
-        _slider(getTranslated('platform_admin_colour_strength', context)!, _mixed.saturation, 1, _mixed.withSaturation),
-        _slider(getTranslated('platform_admin_colour_brightness', context)!, _mixed.value, 1, _mixed.withValue),
-      ]),
     );
   }
 }

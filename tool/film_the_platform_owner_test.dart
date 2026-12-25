@@ -63,14 +63,19 @@ class _Camera {
   Future<void> _film(WidgetTester tester) async {
     while (_isOn) {
       final int at = now;
-      final OffsetLayer? layer = tester.binding.renderViews.first.debugLayer as OffsetLayer?;
+      final OffsetLayer? layer =
+          tester.binding.renderViews.first.debugLayer as OffsetLayer?;
       if (layer != null) {
-        final ui.Image picture = await layer.toImage(Offset.zero & _phone * _density);
-        final Uint8List drawn = (await picture.toByteData())!.buffer.asUint8List();
+        final ui.Image picture =
+            await layer.toImage(Offset.zero & _phone * _density);
+        final Uint8List drawn =
+            (await picture.toByteData())!.buffer.asUint8List();
         if (_last == null || !listEquals(drawn, _last)) {
           _last = drawn;
-          final ByteData png = (await picture.toByteData(format: ui.ImageByteFormat.png))!;
-          File('$folder/${at.toString().padLeft(7, '0')}.png').writeAsBytesSync(png.buffer.asUint8List());
+          final ByteData png =
+              (await picture.toByteData(format: ui.ImageByteFormat.png))!;
+          File('$folder/${at.toString().padLeft(7, '0')}.png')
+              .writeAsBytesSync(png.buffer.asUint8List());
         }
         picture.dispose();
       }
@@ -78,7 +83,8 @@ class _Camera {
     }
   }
 
-  void note(String what) => _moments.add(<String, Object>{'at': now, 'what': what});
+  void note(String what) =>
+      _moments.add(<String, Object>{'at': now, 'what': what});
 
   Future<void> stop() async {
     if (!_isOn) return;
@@ -94,7 +100,8 @@ void main() {
   final LiveTestWidgetsFlutterBinding binding = LiveTestWidgetsFlutterBinding()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   final Map<String, dynamic> words =
-      jsonDecode(File('assets/language/ar.json').readAsStringSync()) as Map<String, dynamic>;
+      jsonDecode(File('assets/language/ar.json').readAsStringSync())
+          as Map<String, dynamic>;
   String word(String key) => words[key] as String;
 
   testWidgets('the owner at work', (WidgetTester tester) async {
@@ -115,12 +122,18 @@ void main() {
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
     String? opened;
     Future<Object?> browser(MethodCall call) async {
-      if (call.method == 'launch') opened = (call.arguments as Map<Object?, Object?>)['url'] as String?;
+      if (call.method == 'launch') {
+        opened = (call.arguments as Map<Object?, Object?>)['url'] as String?;
+      }
       return true;
     }
 
-    for (final String channel in <String>['plugins.flutter.io/url_launcher', 'plugins.flutter.io/url_launcher_linux']) {
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(MethodChannel(channel), browser);
+    for (final String channel in <String>[
+      'plugins.flutter.io/url_launcher',
+      'plugins.flutter.io/url_launcher_linux'
+    ]) {
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(MethodChannel(channel), browser);
     }
     await Firebase.initializeApp();
 
@@ -131,7 +144,9 @@ void main() {
       for (int past = 0; past < milliseconds; past += 50) {
         await tester.pump(const Duration(milliseconds: 50));
         final Object? wrong = tester.takeException();
-        if (wrong != null) debugPrint('WRONG ${wrong.toString().split('\n').first}');
+        if (wrong != null) {
+          debugPrint('WRONG ${wrong.toString().split('\n').first}');
+        }
       }
     }
 
@@ -140,7 +155,9 @@ void main() {
         await wait(50);
       }
       expect(wanted, findsWidgets);
-      for (int past = 0; past < 400 && find.byType(PlatformAdminLoader).evaluate().isNotEmpty; past++) {
+      for (int past = 0;
+          past < 400 && find.byType(PlatformAdminLoader).evaluate().isNotEmpty;
+          past++) {
         await wait(50);
       }
       await wait(900);
@@ -152,7 +169,9 @@ void main() {
       if (middle > 130 && middle < 700) return;
 
       unawaited(Scrollable.ensureVisible(tester.element(what.first),
-          alignment: .5, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut));
+          alignment: .5,
+          duration: const Duration(milliseconds: 400),
+          curve: Curves.easeInOut));
       await wait(700);
     }
 
@@ -167,24 +186,31 @@ void main() {
     Future<void> write(Finder field, String text) async {
       await reach(field);
       for (int letters = 3; letters < text.length + 3; letters += 3) {
-        await tester.enterText(field.first, text.substring(0, letters.clamp(0, text.length)));
+        await tester.enterText(
+            field.first, text.substring(0, letters.clamp(0, text.length)));
         await wait(50);
       }
       await wait(300);
     }
 
     Future<String> codeOfNow() async {
-      final ProcessResult said = await Process.run('sh', <String>['-c', _asked['CODE']!]);
+      final ProcessResult said =
+          await Process.run('sh', <String>['-c', _asked['CODE']!]);
       return (said.stdout as String).trim();
     }
 
-    Finder inDialog(String text) => find.descendant(of: find.byType(Dialog), matching: find.text(text));
-    Finder fieldsOf(Type page) => find.descendant(of: find.byType(page), matching: find.byType(TextField));
+    Finder inDialog(String text) =>
+        find.descendant(of: find.byType(Dialog), matching: find.text(text));
+    Finder fieldsOf(Type page) => find.descendant(
+        of: find.byType(page), matching: find.byType(TextField));
 
     Future<void> agree() async {
       await waitFor(find.byType(Dialog));
       await press(inDialog(word('confirm')));
-      for (int past = 0; past < 40 && find.byType(PlatformAdminStepUpDialog).evaluate().isEmpty; past++) {
+      for (int past = 0;
+          past < 40 &&
+              find.byType(PlatformAdminStepUpDialog).evaluate().isEmpty;
+          past++) {
         await wait(50);
       }
       if (find.byType(PlatformAdminStepUpDialog).evaluate().isEmpty) return;
@@ -195,27 +221,36 @@ void main() {
       await write(fieldsOf(PlatformAdminStepUpDialog), code);
       await press(find
           .descendant(
-              of: find.byType(PlatformAdminStepUpDialog), matching: find.text(word('platform_admin_mfa_verify_button')))
+              of: find.byType(PlatformAdminStepUpDialog),
+              matching: find.text(word('platform_admin_mfa_verify_button')))
           .first);
-      for (int past = 0; past < 200 && find.byType(PlatformAdminStepUpDialog).evaluate().isNotEmpty; past++) {
+      for (int past = 0;
+          past < 200 &&
+              find.byType(PlatformAdminStepUpDialog).evaluate().isNotEmpty;
+          past++) {
         await wait(50);
       }
     }
 
     Future<void> openPart(IconData icon, Finder then) async {
-      await press(find.byIcon(Icons.apps_rounded), then: find.byType(BottomSheet));
-      final Finder part = find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon));
+      await press(find.byIcon(Icons.apps_rounded),
+          then: find.byType(BottomSheet));
+      final Finder part = find.descendant(
+          of: find.byType(BottomSheet), matching: find.byIcon(icon));
       await press(part, then: then);
     }
 
     await app.main();
-    FlutterError.onError =
-        (FlutterErrorDetails details) => debugPrint('WRONG ${details.exceptionAsString().split('\n').first}');
+    FlutterError.onError = (FlutterErrorDetails details) =>
+        debugPrint('WRONG ${details.exceptionAsString().split('\n').first}');
     await waitFor(find.byType(LoginScreen));
     camera.start(tester);
     await wait(1800);
 
-    await press(find.descendant(of: find.byType(PlatformAdminEntryButton), matching: find.byType(TextButton)),
+    await press(
+        find.descendant(
+            of: find.byType(PlatformAdminEntryButton),
+            matching: find.byType(TextButton)),
         then: find.byType(PlatformAdminSignInScreen));
     final Finder signIn = fieldsOf(PlatformAdminSignInScreen);
     await write(signIn.at(0), _asked['ADMIN_EMAIL']!);
@@ -226,14 +261,16 @@ void main() {
     final String code = await codeOfNow();
     camera.note('go on');
     await write(fieldsOf(PlatformAdminSecondFactorScreen), code);
-    await press(find.text(word('platform_admin_mfa_verify_button')), then: find.byType(PlatformAdminHomeScreen));
+    await press(find.text(word('platform_admin_mfa_verify_button')),
+        then: find.byType(PlatformAdminHomeScreen));
     await wait(2500);
     await waitFor(find.text(_market));
     await press(find.text(_market), then: find.byType(PlatformAdminHomeScreen));
     await wait(1500);
 
     await openPart(Icons.shopping_bag_outlined, find.text(_product));
-    await press(find.text(_product), then: find.text(word('platform_admin_hide_product')));
+    await press(find.text(_product),
+        then: find.text(word('platform_admin_hide_product')));
     await wait(1000);
     await press(find.text(word('platform_admin_hide_product')));
     await agree();
@@ -245,33 +282,45 @@ void main() {
     await wait(1200);
     await press(find.byIcon(Icons.arrow_back_rounded).last);
 
-    await openPart(Icons.palette_outlined, find.text(word('platform_admin_open_theme')));
+    await openPart(
+        Icons.palette_outlined, find.text(word('platform_admin_open_theme')));
     await wait(1200);
-    await press(find.text(word('platform_admin_open_theme')), then: find.text(word('platform_admin_open_section')));
+    await press(find.text(word('platform_admin_open_theme')),
+        then: find.text(word('platform_admin_open_section')));
     await wait(1500);
-    await press(find.text(word('platform_admin_open_section')), then: find.byIcon(Icons.edit_outlined));
+    await press(find.text(word('platform_admin_open_section')),
+        then: find.byIcon(Icons.edit_outlined));
     await press(find.byIcon(Icons.edit_outlined), then: find.byType(TextField));
     final TextEditingController title = tester
         .widgetList<TextField>(find.byType(TextField))
         .map((TextField field) => field.controller!)
-        .firstWhere((TextEditingController held) => held.text.startsWith('جمال'));
-    await write(find.byWidgetPredicate((Widget widget) => widget is TextField && widget.controller == title),
+        .firstWhere(
+            (TextEditingController held) => held.text.startsWith('جمال'));
+    await write(
+        find.byWidgetPredicate((Widget widget) =>
+            widget is TextField && widget.controller == title),
         'جمال يليق بك كل يوم');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await press(find.text(word('platform_admin_save_to_draft')));
     await agree();
     await wait(2500);
     await press(find.byIcon(Icons.arrow_back_rounded).last);
-    await press(find.byIcon(Icons.arrow_back_rounded).last, then: find.text(word('platform_admin_look_at_draft')));
+    await press(find.byIcon(Icons.arrow_back_rounded).last,
+        then: find.text(word('platform_admin_look_at_draft')));
 
     await press(find.text(word('platform_admin_look_at_draft')));
     for (int past = 0; past < 200 && opened == null; past++) {
       await wait(50);
     }
-    expect(opened, isNotNull, reason: 'the app did not hand the preview to the browser of the phone');
+    expect(opened, isNotNull,
+        reason: 'the app did not hand the preview to the browser of the phone');
     camera.note('browser');
-    final ProcessResult seen =
-        await Process.run('sh', <String>['-c', '${_asked['BROWSER']} "\$0" "\$1"', opened!, camera.folder]);
+    final ProcessResult seen = await Process.run('sh', <String>[
+      '-c',
+      '${_asked['BROWSER']} "\$0" "\$1"',
+      opened!,
+      camera.folder
+    ]);
     expect(seen.exitCode, 0, reason: '${seen.stderr}');
     camera.note('back in the app');
 

@@ -7,13 +7,15 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 
 /// The platform's own products of the market in view, and the one that is open.
 class PlatformAdminOwnProductsController extends PlatformAdminPartController {
-  PlatformAdminOwnProductsController({required super.session, required this.service});
+  PlatformAdminOwnProductsController(
+      {required super.session, required this.service});
 
   final PlatformAdminManagementServiceInterface service;
 
   final PlatformAdminHeld<PlatformManagedPage<PlatformOwnProduct>> products =
       PlatformAdminHeld<PlatformManagedPage<PlatformOwnProduct>>();
-  final PlatformAdminHeld<PlatformOwnProduct> product = PlatformAdminHeld<PlatformOwnProduct>();
+  final PlatformAdminHeld<PlatformOwnProduct> product =
+      PlatformAdminHeld<PlatformOwnProduct>();
 
   String? _state;
   String _search = '';
@@ -21,7 +23,8 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
   String? get state => _state;
   String get search => _search;
 
-  List<String> get locales => PlatformJson.strings(products.value?.meta['locales']);
+  List<String> get locales =>
+      PlatformJson.strings(products.value?.meta['locales']);
 
   List<PlatformProductCategory> get categories =>
       PlatformProductCategory.listFrom(products.value?.meta['categories']);
@@ -39,8 +42,10 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
 
   Future<void> loadMore() => readMore<PlatformOwnProduct>(products, _ask);
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>> _ask(int page) =>
-      service.ownProducts(market: session.market, page: page, state: _state, search: _search);
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>> _ask(
+          int page) =>
+      service.ownProducts(
+          market: session.market, page: page, state: _state, search: _search);
 
   void show({String? state}) {
     if (_state == state) return;
@@ -56,29 +61,38 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
     load();
   }
 
-  Future<void> open(int productId, {bool force = false}) => read<PlatformOwnProduct>(
+  Future<void> open(int productId, {bool force = false}) =>
+      read<PlatformOwnProduct>(
         product,
         of: '$productId',
         force: force,
         ask: () => service.ownProduct(productId: productId),
       );
 
-  Future<bool> draft(PlatformNewProduct typed) => _written(() => service.draftProduct(market: session.market, product: typed));
+  Future<bool> draft(PlatformNewProduct typed) => _written(
+      () => service.draftProduct(market: session.market, product: typed));
 
   Future<bool> writeWords(int productId, PlatformProductWords words) =>
-      _written(() => service.writeProductWords(productId: productId, words: words));
+      _written(
+          () => service.writeProductWords(productId: productId, words: words));
 
-  Future<bool> addPicture(int productId, {required bool isMain, required PlatformPickedPicture picture}) =>
-      _written(() => service.addProductPicture(productId: productId, isMain: isMain, picture: picture));
+  Future<bool> addPicture(int productId,
+          {required bool isMain, required PlatformPickedPicture picture}) =>
+      _written(() => service.addProductPicture(
+          productId: productId, isMain: isMain, picture: picture));
 
   Future<bool> showOrHide(int productId, {required bool isVisible}) =>
-      _written(() => service.showOrHideProduct(productId: productId, isVisible: isVisible));
+      _written(() => service.showOrHideProduct(
+          productId: productId, isVisible: isVisible));
 
-  Future<bool> _written(Future<PlatformAdminResult<PlatformOwnProduct>> Function() act) async {
+  Future<bool> _written(
+      Future<PlatformAdminResult<PlatformOwnProduct>> Function() act) async {
     final PlatformOwnProduct? written = await write<PlatformOwnProduct>(act);
     if (written == null) return false;
 
-    if (product.value?.id == written.id) keep<PlatformOwnProduct>(product, written);
+    if (product.value?.id == written.id) {
+      keep<PlatformOwnProduct>(product, written);
+    }
     await load(force: true);
     return true;
   }

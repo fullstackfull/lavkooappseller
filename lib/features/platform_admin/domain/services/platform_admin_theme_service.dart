@@ -16,29 +16,37 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
   });
 
   @override
-  Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes() => repository.themes();
+  Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes() =>
+      repository.themes();
 
   @override
-  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions({required String market}) =>
+  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions(
+          {required String market}) =>
       repository.versions(market: market);
 
   @override
-  Future<PlatformAdminResult<PlatformThemeDraft>> draft({required String market, required String page}) =>
+  Future<PlatformAdminResult<PlatformThemeDraft>> draft(
+          {required String market, required String page}) =>
       repository.draft(market: market, page: page);
 
   @override
-  Future<PlatformAdminResult<PlatformThemeSection>> section({required String market, required int sectionId}) =>
+  Future<PlatformAdminResult<PlatformThemeSection>> section(
+          {required String market, required int sectionId}) =>
       repository.section(market: market, sectionId: sectionId);
 
   @override
-  Future<PlatformAdminResult<PlatformThemeLook>> look({required String market}) => repository.look(market: market);
+  Future<PlatformAdminResult<PlatformThemeLook>> look(
+          {required String market}) =>
+      repository.look(market: market);
 
   @override
-  Future<PlatformAdminResult<PlatformThemePictures>> pictures({required String market, required int page}) =>
+  Future<PlatformAdminResult<PlatformThemePictures>> pictures(
+          {required String market, required int page}) =>
       repository.pictures(market: market, page: page);
 
   @override
-  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft({required String market}) =>
+  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
+          {required String market}) =>
       repository.startDraft(market: market);
 
   @override
@@ -56,7 +64,8 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
     required String page,
     required List<int> sections,
   }) =>
-      repository.writeOrder(market: market, stamp: stamp, page: page, sections: sections);
+      repository.writeOrder(
+          market: market, stamp: stamp, page: page, sections: sections);
 
   @override
   Future<PlatformAdminResult<PlatformThemeStamp>> writeWords({
@@ -66,7 +75,12 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
     required Map<String, Object?> fields,
     int? cardId,
   }) =>
-      repository.writeWords(market: market, stamp: stamp, sectionId: sectionId, fields: fields, cardId: cardId);
+      repository.writeWords(
+          market: market,
+          stamp: stamp,
+          sectionId: sectionId,
+          fields: fields,
+          cardId: cardId);
 
   @override
   Future<PlatformAdminResult<PlatformThemeStamp>> showOrHide({
@@ -98,18 +112,22 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
     required String label,
     required PlatformPickedPicture picture,
   }) =>
-      repository.keepPicture(market: market, label: label.trim(), picture: picture);
+      repository.keepPicture(
+          market: market, label: label.trim(), picture: picture);
 
   @override
   Future<PlatformPickedPicture?> pickPicture() => choosePicture();
 
   @override
-  Future<PlatformAdminResult<bool>> openPreview({required String market, int? version}) async {
-    final PlatformAdminResult<PlatformThemePreview> asked = await repository.preview(market: market, version: version);
+  Future<PlatformAdminResult<bool>> openPreview(
+      {required String market, int? version}) async {
+    final PlatformAdminResult<PlatformThemePreview> asked =
+        await repository.preview(market: market, version: version);
     final PlatformThemePreview? preview = asked.value;
 
     return preview == null
         ? PlatformAdminResult<bool>.failure(asked.failure!)
-        : PlatformAdminResult<bool>.success(await openInBrowser(preview.address));
+        : PlatformAdminResult<bool>.success(
+            await openInBrowser(preview.address));
   }
 }

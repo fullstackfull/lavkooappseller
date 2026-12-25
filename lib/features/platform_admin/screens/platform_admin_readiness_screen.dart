@@ -31,16 +31,20 @@ class PlatformAdminReadinessScreen extends StatelessWidget {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
               children: <Widget>[
-                PlatformMarketSelector(controller: part.session, onChanged: part.load),
+                PlatformMarketSelector(
+                    controller: part.session, onChanged: part.load),
                 const SizedBox(height: 16),
                 if (part.needsOneMarket)
                   PlatformAdminEmpty(
-                      icon: Icons.public_rounded, text: getTranslated('platform_admin_readiness_one_market', context)!)
+                      icon: Icons.public_rounded,
+                      text: getTranslated(
+                          'platform_admin_readiness_one_market', context)!)
                 else
                   PlatformHeldView<List<PlatformReadinessRequirement>>(
                     held: part.requirements,
                     onRetry: () => part.load(force: true),
-                    onBackToAllMarkets: () => part.session.selectMarket(PlatformMarketCode.all),
+                    onBackToAllMarkets: () =>
+                        part.session.selectMarket(PlatformMarketCode.all),
                     builder: _requirements,
                   ),
               ],
@@ -49,13 +53,18 @@ class PlatformAdminReadinessScreen extends StatelessWidget {
         },
       );
 
-  List<Widget> _requirements(BuildContext context, List<PlatformReadinessRequirement> requirements) {
+  List<Widget> _requirements(
+      BuildContext context, List<PlatformReadinessRequirement> requirements) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final int missing = requirements.where((PlatformReadinessRequirement each) => !each.isMet).length;
+    final int missing = requirements
+        .where((PlatformReadinessRequirement each) => !each.isMet)
+        .length;
 
     return <Widget>[
       PlatformAdminNote(
-        icon: missing == 0 ? Icons.check_circle_outline : Icons.pending_actions_rounded,
+        icon: missing == 0
+            ? Icons.check_circle_outline
+            : Icons.pending_actions_rounded,
         text: missing == 0
             ? getTranslated('platform_admin_readiness_complete', context)!
             : '${getTranslated('platform_admin_readiness_missing', context)!}: $missing',
@@ -68,22 +77,31 @@ class PlatformAdminReadinessScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 9),
               child: Row(children: <Widget>[
                 Icon(
-                  requirement.isMet ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                  requirement.isMet
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked_rounded,
                   size: 22,
                   color: requirement.isMet ? palette.success : palette.warning,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(PlatformAdminTexts.readiness(context, requirement.name),
-                      style: robotoMedium.copyWith(fontSize: 14.5, height: 1.4, color: palette.text)),
+                  child: Text(
+                      PlatformAdminTexts.readiness(context, requirement.name),
+                      style: robotoMedium.copyWith(
+                          fontSize: 14.5, height: 1.4, color: palette.text)),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   getTranslated(
-                      requirement.isMet ? 'platform_admin_requirement_met' : 'platform_admin_requirement_missing',
+                      requirement.isMet
+                          ? 'platform_admin_requirement_met'
+                          : 'platform_admin_requirement_missing',
                       context)!,
                   style: robotoRegular.copyWith(
-                      fontSize: 13, color: requirement.isMet ? palette.success : palette.warning),
+                      fontSize: 13,
+                      color: requirement.isMet
+                          ? palette.success
+                          : palette.warning),
                 ),
               ]),
             ),

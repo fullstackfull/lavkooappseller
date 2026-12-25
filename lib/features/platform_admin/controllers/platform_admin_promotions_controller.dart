@@ -6,7 +6,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 
 /// The banners of the market in view.
 class PlatformAdminBannersController extends PlatformAdminPartController {
-  PlatformAdminBannersController({required super.session, required this.service});
+  PlatformAdminBannersController(
+      {required super.session, required this.service});
 
   final PlatformAdminManagementServiceInterface service;
 
@@ -14,7 +15,8 @@ class PlatformAdminBannersController extends PlatformAdminPartController {
       PlatformAdminHeld<PlatformManagedPage<PlatformBannerModel>>();
 
   /// Where a new banner can stand, as the server lists it.
-  List<String> get places => PlatformJson.strings(banners.value?.meta['places']);
+  List<String> get places =>
+      PlatformJson.strings(banners.value?.meta['places']);
 
   Future<void> load({bool force = false}) async {
     if (needsOneMarket) return;
@@ -27,30 +29,34 @@ class PlatformAdminBannersController extends PlatformAdminPartController {
     );
   }
 
-  Future<void> loadMore() => readMore<PlatformBannerModel>(
-      banners, (int page) => service.banners(market: session.market, page: page));
+  Future<void> loadMore() => readMore<PlatformBannerModel>(banners,
+      (int page) => service.banners(market: session.market, page: page));
 
   Future<bool> draft(PlatformNewBanner banner) async {
-    final PlatformBannerModel? made =
-        await write<PlatformBannerModel>(() => service.draftBanner(market: session.market, banner: banner));
+    final PlatformBannerModel? made = await write<PlatformBannerModel>(
+        () => service.draftBanner(market: session.market, banner: banner));
     return _readAgain(made != null);
   }
 
   Future<bool> writeWords(int bannerId,
-      {required String title, required String subTitle, required String buttonText}) async {
-    final PlatformBannerModel? written = await write<PlatformBannerModel>(() => service.writeBannerWords(
-          market: session.market,
-          bannerId: bannerId,
-          title: title,
-          subTitle: subTitle,
-          buttonText: buttonText,
-        ));
+      {required String title,
+      required String subTitle,
+      required String buttonText}) async {
+    final PlatformBannerModel? written =
+        await write<PlatformBannerModel>(() => service.writeBannerWords(
+              market: session.market,
+              bannerId: bannerId,
+              title: title,
+              subTitle: subTitle,
+              buttonText: buttonText,
+            ));
     return _readAgain(written != null);
   }
 
   Future<bool> showOrHide(int bannerId, {required bool isShown}) async {
-    final PlatformBannerModel? written = await write<PlatformBannerModel>(
-        () => service.showOrHideBanner(market: session.market, bannerId: bannerId, isShown: isShown));
+    final PlatformBannerModel? written = await write<PlatformBannerModel>(() =>
+        service.showOrHideBanner(
+            market: session.market, bannerId: bannerId, isShown: isShown));
     return _readAgain(written != null);
   }
 
@@ -65,7 +71,8 @@ class PlatformAdminBannersController extends PlatformAdminPartController {
 
 /// The coupons of the market in view that are switched off.
 class PlatformAdminCouponDraftsController extends PlatformAdminPartController {
-  PlatformAdminCouponDraftsController({required super.session, required this.service});
+  PlatformAdminCouponDraftsController(
+      {required super.session, required this.service});
 
   final PlatformAdminManagementServiceInterface service;
 
@@ -83,12 +90,12 @@ class PlatformAdminCouponDraftsController extends PlatformAdminPartController {
     );
   }
 
-  Future<void> loadMore() => readMore<PlatformCouponDraft>(
-      coupons, (int page) => service.couponDrafts(market: session.market, page: page));
+  Future<void> loadMore() => readMore<PlatformCouponDraft>(coupons,
+      (int page) => service.couponDrafts(market: session.market, page: page));
 
   Future<bool> draft(PlatformNewCoupon coupon) async {
-    final PlatformCouponDraft? made =
-        await write<PlatformCouponDraft>(() => service.draftCoupon(market: session.market, coupon: coupon));
+    final PlatformCouponDraft? made = await write<PlatformCouponDraft>(
+        () => service.draftCoupon(market: session.market, coupon: coupon));
     if (made != null) await load(force: true);
     return made != null;
   }
@@ -98,16 +105,20 @@ class PlatformAdminCouponDraftsController extends PlatformAdminPartController {
 }
 
 /// The campaigns of the market in view that have not been started.
-class PlatformAdminCampaignDraftsController extends PlatformAdminPartController {
-  PlatformAdminCampaignDraftsController({required super.session, required this.service});
+class PlatformAdminCampaignDraftsController
+    extends PlatformAdminPartController {
+  PlatformAdminCampaignDraftsController(
+      {required super.session, required this.service});
 
   final PlatformAdminManagementServiceInterface service;
 
-  final PlatformAdminHeld<PlatformManagedPage<PlatformCampaignDraft>> campaigns =
+  final PlatformAdminHeld<PlatformManagedPage<PlatformCampaignDraft>>
+      campaigns =
       PlatformAdminHeld<PlatformManagedPage<PlatformCampaignDraft>>();
 
   /// The pages a campaign can be about, as the server lists them.
-  List<String> get pages => PlatformJson.strings(campaigns.value?.meta['pages']);
+  List<String> get pages =>
+      PlatformJson.strings(campaigns.value?.meta['pages']);
 
   Future<void> load({bool force = false}) async {
     if (needsOneMarket) return;
@@ -120,12 +131,12 @@ class PlatformAdminCampaignDraftsController extends PlatformAdminPartController 
     );
   }
 
-  Future<void> loadMore() => readMore<PlatformCampaignDraft>(
-      campaigns, (int page) => service.campaignDrafts(market: session.market, page: page));
+  Future<void> loadMore() => readMore<PlatformCampaignDraft>(campaigns,
+      (int page) => service.campaignDrafts(market: session.market, page: page));
 
   Future<bool> draft(PlatformNewCampaign campaign) async {
-    final PlatformCampaignDraft? made =
-        await write<PlatformCampaignDraft>(() => service.draftCampaign(market: session.market, campaign: campaign));
+    final PlatformCampaignDraft? made = await write<PlatformCampaignDraft>(() =>
+        service.draftCampaign(market: session.market, campaign: campaign));
     if (made != null) await load(force: true);
     return made != null;
   }

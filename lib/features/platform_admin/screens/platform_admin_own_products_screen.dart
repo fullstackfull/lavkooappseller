@@ -26,10 +26,12 @@ class PlatformAdminOwnProductsScreen extends StatefulWidget {
   const PlatformAdminOwnProductsScreen({super.key, required this.part});
 
   @override
-  State<PlatformAdminOwnProductsScreen> createState() => _PlatformAdminOwnProductsScreenState();
+  State<PlatformAdminOwnProductsScreen> createState() =>
+      _PlatformAdminOwnProductsScreenState();
 }
 
-class _PlatformAdminOwnProductsScreenState extends State<PlatformAdminOwnProductsScreen> {
+class _PlatformAdminOwnProductsScreenState
+    extends State<PlatformAdminOwnProductsScreen> {
   final TextEditingController _search = TextEditingController();
   int? _opened;
   bool _isAdding = false;
@@ -61,7 +63,11 @@ class _PlatformAdminOwnProductsScreenState extends State<PlatformAdminOwnProduct
         listenable: Listenable.merge(<Listenable>[_part, _part.session]),
         builder: (BuildContext context, _) {
           if (_opened case final int productId when !_part.needsOneMarket) {
-            return _ProductPage(key: ValueKey<int>(productId), part: _part, productId: productId, onBack: _backToTheList);
+            return _ProductPage(
+                key: ValueKey<int>(productId),
+                part: _part,
+                productId: productId,
+                onBack: _backToTheList);
           }
           if (_isAdding && !_part.needsOneMarket) {
             return _NewProductPage(part: _part, onBack: _backToTheList);
@@ -72,10 +78,13 @@ class _PlatformAdminOwnProductsScreenState extends State<PlatformAdminOwnProduct
             held: _part.products,
             onLoad: _part.load,
             onLoadMore: _part.loadMore,
-            chooseOneMarket: getTranslated('platform_admin_own_products_one_market', context)!,
-            nothingHere: getTranslated('platform_admin_no_own_products', context)!,
+            chooseOneMarket: getTranslated(
+                'platform_admin_own_products_one_market', context)!,
+            nothingHere:
+                getTranslated('platform_admin_no_own_products', context)!,
             above: _above(context),
-            tileOf: (PlatformOwnProduct product) => _ProductTile(product: product, onOpen: () => _open(product.id)),
+            tileOf: (PlatformOwnProduct product) =>
+                _ProductTile(product: product, onOpen: () => _open(product.id)),
           );
         },
       );
@@ -91,7 +100,8 @@ class _PlatformAdminOwnProductsScreenState extends State<PlatformAdminOwnProduct
             suffixIcon: _part.search.isEmpty
                 ? null
                 : IconButton(
-                    tooltip: getTranslated('platform_admin_clear_search', context),
+                    tooltip:
+                        getTranslated('platform_admin_clear_search', context),
                     icon: const Icon(Icons.close_rounded),
                     onPressed: () {
                       _search.clear();
@@ -104,14 +114,21 @@ class _PlatformAdminOwnProductsScreenState extends State<PlatformAdminOwnProduct
         PlatformChipRow<String?>(
           selected: _part.state,
           options: <PlatformChipOption<String?>>[
-            PlatformChipOption<String?>(value: null, label: getTranslated('all', context)!),
-            for (final String state in const <String>[PlatformOwnProduct.visible, PlatformOwnProduct.hidden])
-              PlatformChipOption<String?>(value: state, label: PlatformAdminTexts.shownOrHidden(context, state)),
+            PlatformChipOption<String?>(
+                value: null, label: getTranslated('all', context)!),
+            for (final String state in const <String>[
+              PlatformOwnProduct.visible,
+              PlatformOwnProduct.hidden
+            ])
+              PlatformChipOption<String?>(
+                  value: state,
+                  label: PlatformAdminTexts.shownOrHidden(context, state)),
           ],
           onSelected: (String? state) => _part.show(state: state),
         ),
         const SizedBox(height: 12),
-        if (_part.may(PlatformCapability.productDrafts) && _part.products.value != null) ...<Widget>[
+        if (_part.may(PlatformCapability.productDrafts) &&
+            _part.products.value != null) ...<Widget>[
           FilledButton.icon(
             onPressed: () {
               _part.forgetRefusal();
@@ -141,25 +158,41 @@ class _ProductTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(LavkooShape.card),
         onTap: onOpen,
         child: PlatformAdminPanel(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            PlatformPicture(address: product.picture),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(product.name, style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-                const SizedBox(height: 6),
-                Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: <Widget>[
-                  PlatformAdminTag(
-                    label: PlatformAdminTexts.shownOrHidden(context, product.state),
-                    color: product.isVisible ? palette.success : palette.mutedText,
-                  ),
-                  if (product.code != null)
-                    Text(product.code!, style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
-                ]),
+          child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                PlatformPicture(address: product.picture),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(product.name,
+                            style: robotoBold.copyWith(
+                                fontSize: 15, color: palette.text)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: <Widget>[
+                              PlatformAdminTag(
+                                label: PlatformAdminTexts.shownOrHidden(
+                                    context, product.state),
+                                color: product.isVisible
+                                    ? palette.success
+                                    : palette.mutedText,
+                              ),
+                              if (product.code != null)
+                                Text(product.code!,
+                                    style: robotoRegular.copyWith(
+                                        fontSize: 13,
+                                        color: palette.mutedText)),
+                            ]),
+                      ]),
+                ),
+                Icon(Icons.chevron_right_rounded, color: palette.mutedText),
               ]),
-            ),
-            Icon(Icons.chevron_right_rounded, color: palette.mutedText),
-          ]),
         ),
       ),
     );
@@ -171,7 +204,11 @@ class _ProductPage extends StatefulWidget {
   final int productId;
   final VoidCallback onBack;
 
-  const _ProductPage({super.key, required this.part, required this.productId, required this.onBack});
+  const _ProductPage(
+      {super.key,
+      required this.part,
+      required this.productId,
+      required this.onBack});
 
   @override
   State<_ProductPage> createState() => _ProductPageState();
@@ -184,7 +221,9 @@ class _ProductPageState extends State<_ProductPage> {
 
   PlatformAdminOwnProductsController get _part => widget.part;
 
-  bool get _isChanged => _shown != null && (_name.text != _shown!.name || _description.text != _shown!.description);
+  bool get _isChanged =>
+      _shown != null &&
+      (_name.text != _shown!.name || _description.text != _shown!.description);
 
   @override
   void dispose() {
@@ -203,20 +242,27 @@ class _ProductPageState extends State<_ProductPage> {
     if (_isChanged &&
         !await askThePlatformOperator(context,
             title: getTranslated('platform_admin_leave_unsaved', context)!,
-            question: getTranslated('platform_admin_leave_unsaved_question', context)!)) {
+            question: getTranslated(
+                'platform_admin_leave_unsaved_question', context)!)) {
       return;
     }
-    if (mounted) setState(() => _show(words.firstWhere((PlatformProductWords each) => each.locale == locale)));
+    if (mounted) {
+      setState(() => _show(words
+          .firstWhere((PlatformProductWords each) => each.locale == locale)));
+    }
   }
 
   Future<void> _writeWords(PlatformOwnProduct product) async {
-    final PlatformProductWords words =
-        PlatformProductWords(locale: _shown!.locale, name: _name.text, description: _description.text);
+    final PlatformProductWords words = PlatformProductWords(
+        locale: _shown!.locale,
+        name: _name.text,
+        description: _description.text);
     final bool isDone = await carryOutPlatformAct(
       context,
       part: _part,
       title: getTranslated('platform_admin_save_words', context)!,
-      question: '${getTranslated('platform_admin_save_product_words_question', context)!}\n${product.name}',
+      question:
+          '${getTranslated('platform_admin_save_product_words_question', context)!}\n${product.name}',
       act: () => _part.writeWords(product.id, words),
       done: getTranslated('platform_admin_saved', context)!,
     );
@@ -226,22 +272,32 @@ class _ProductPageState extends State<_ProductPage> {
   Future<void> _showOrHide(PlatformOwnProduct product) => carryOutPlatformAct(
         context,
         part: _part,
-        title: getTranslated(product.isVisible ? 'platform_admin_hide_product' : 'platform_admin_show_product', context)!,
+        title: getTranslated(
+            product.isVisible
+                ? 'platform_admin_hide_product'
+                : 'platform_admin_show_product',
+            context)!,
         question:
             '${getTranslated(product.isVisible ? 'platform_admin_hide_product_question' : 'platform_admin_show_product_question', context)!}\n${product.name}',
         act: () => _part.showOrHide(product.id, isVisible: !product.isVisible),
         done: getTranslated('platform_admin_saved', context)!,
       );
 
-  Future<void> _addPicture(PlatformOwnProduct product, {required bool isMain}) async {
+  Future<void> _addPicture(PlatformOwnProduct product,
+      {required bool isMain}) async {
     final PlatformPickedPicture? picture = await _part.service.pickPicture();
     if (picture == null || !mounted) return;
 
     await carryOutPlatformAct(
       context,
       part: _part,
-      title: getTranslated(isMain ? 'platform_admin_change_main_picture' : 'platform_admin_add_picture', context)!,
-      question: '${getTranslated('platform_admin_product_picture_question', context)!}\n${product.name}',
+      title: getTranslated(
+          isMain
+              ? 'platform_admin_change_main_picture'
+              : 'platform_admin_add_picture',
+          context)!,
+      question:
+          '${getTranslated('platform_admin_product_picture_question', context)!}\n${product.name}',
       act: () => _part.addPicture(product.id, isMain: isMain, picture: picture),
       done: getTranslated('platform_admin_saved', context)!,
     );
@@ -249,22 +305,31 @@ class _ProductPageState extends State<_ProductPage> {
 
   @override
   Widget build(BuildContext context) {
-    final PlatformOwnProduct? product = _part.product.value?.id == widget.productId ? _part.product.value : null;
-    if (product != null && product.words.isNotEmpty && _shown == null) _show(product.words.first);
+    final PlatformOwnProduct? product =
+        _part.product.value?.id == widget.productId
+            ? _part.product.value
+            : null;
+    if (product != null && product.words.isNotEmpty && _shown == null) {
+      _show(product.words.first);
+    }
     final bool mayWrite = _part.may(PlatformCapability.productWords);
 
     return PlatformInsidePage(
-      title: product?.name ?? getTranslated('platform_admin_own_products', context)!,
+      title: product?.name ??
+          getTranslated('platform_admin_own_products', context)!,
       note: product?.code,
       onBack: widget.onBack,
       hasUnsaved: _isChanged,
-      onRefresh: _isChanged ? null : () => _part.open(widget.productId, force: true),
+      onRefresh:
+          _isChanged ? null : () => _part.open(widget.productId, force: true),
       foot: product == null || !mayWrite
           ? null
           : PlatformFormFoot(
               text: getTranslated('platform_admin_save_words', context)!,
               isBusy: _part.isWriting,
-              onPressed: _isChanged && _name.text.trim().isNotEmpty ? () => _writeWords(product) : null,
+              onPressed: _isChanged && _name.text.trim().isNotEmpty
+                  ? () => _writeWords(product)
+                  : null,
             ),
       children: <Widget>[
         if (_part.refusal case final PlatformAdminFailure refusal) ...<Widget>[
@@ -274,7 +339,8 @@ class _ProductPageState extends State<_ProductPage> {
         PlatformHeldView<PlatformOwnProduct>(
           held: _part.product,
           onRetry: () => _part.open(widget.productId, force: true),
-          builder: (BuildContext context, PlatformOwnProduct product) => <Widget>[
+          builder: (BuildContext context, PlatformOwnProduct product) =>
+              <Widget>[
             _visibility(context, product),
             const SizedBox(height: 12),
             _pictures(context, product),
@@ -299,16 +365,25 @@ class _ProductPageState extends State<_ProductPage> {
         children: <Widget>[
           if (!product.hasPrice)
             Text(getTranslated('platform_admin_product_needs_price', context)!,
-                style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText)),
-          if (_part.may(PlatformCapability.productVisibility) && (product.isVisible || product.hasPrice))
+                style: robotoRegular.copyWith(
+                    fontSize: 13.5, height: 1.5, color: palette.mutedText)),
+          if (_part.may(PlatformCapability.productVisibility) &&
+              (product.isVisible || product.hasPrice))
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: TextButton.icon(
                 style: platformActionStyle(context),
                 onPressed: _part.isWriting ? null : () => _showOrHide(product),
-                icon: Icon(product.isVisible ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18),
+                icon: Icon(
+                    product.isVisible
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                    size: 18),
                 label: Text(getTranslated(
-                    product.isVisible ? 'platform_admin_hide_product' : 'platform_admin_show_product', context)!),
+                    product.isVisible
+                        ? 'platform_admin_hide_product'
+                        : 'platform_admin_show_product',
+                    context)!),
               ),
             ),
         ],
@@ -321,11 +396,13 @@ class _ProductPageState extends State<_ProductPage> {
 
     return PlatformAdminPanel(
       child: PlatformAdminPanelHeading(
-        title: '${getTranslated('platform_admin_pictures', context)!} (${product.pictures.length})',
+        title:
+            '${getTranslated('platform_admin_pictures', context)!} (${product.pictures.length})',
         children: <Widget>[
           const SizedBox(height: 4),
           Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-            for (final String picture in product.pictures) PlatformPicture(address: picture, size: 84),
+            for (final String picture in product.pictures)
+              PlatformPicture(address: picture, size: 84),
           ]),
           if (mayAdd)
             Padding(
@@ -333,14 +410,20 @@ class _ProductPageState extends State<_ProductPage> {
               child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
                 TextButton(
                   style: platformActionStyle(context),
-                  onPressed: _part.isWriting ? null : () => _addPicture(product, isMain: true),
-                  child: Text(getTranslated('platform_admin_change_main_picture', context)!),
+                  onPressed: _part.isWriting
+                      ? null
+                      : () => _addPicture(product, isMain: true),
+                  child: Text(getTranslated(
+                      'platform_admin_change_main_picture', context)!),
                 ),
                 if (product.pictures.length < product.mostPictures)
                   TextButton(
                     style: platformActionStyle(context),
-                    onPressed: _part.isWriting ? null : () => _addPicture(product, isMain: false),
-                    child: Text(getTranslated('platform_admin_add_picture', context)!),
+                    onPressed: _part.isWriting
+                        ? null
+                        : () => _addPicture(product, isMain: false),
+                    child: Text(
+                        getTranslated('platform_admin_add_picture', context)!),
                   ),
               ]),
             ),
@@ -349,10 +432,12 @@ class _ProductPageState extends State<_ProductPage> {
     );
   }
 
-  Widget _words(BuildContext context, PlatformOwnProduct product, {required bool mayWrite}) {
+  Widget _words(BuildContext context, PlatformOwnProduct product,
+      {required bool mayWrite}) {
     final PlatformProductWords? shown = _shown;
     final List<String> refused = _part.refusal?.fields ?? const <String>[];
-    final TextDirection? direction = shown == null ? null : PlatformLanguages.directionOf(shown.locale);
+    final TextDirection? direction =
+        shown == null ? null : PlatformLanguages.directionOf(shown.locale);
 
     return PlatformAdminPanel(
       child: PlatformAdminPanelHeading(
@@ -365,7 +450,8 @@ class _ProductPageState extends State<_ProductPage> {
               options: <PlatformChipOption<String>>[
                 for (final PlatformProductWords words in product.words)
                   PlatformChipOption<String>(
-                      value: words.locale, label: PlatformLanguages.name(context, words.locale)),
+                      value: words.locale,
+                      label: PlatformLanguages.name(context, words.locale)),
               ],
               onSelected: (String locale) => _choose(locale, product.words),
             ),
@@ -386,7 +472,8 @@ class _ProductPageState extends State<_ProductPage> {
             lines: 4,
             isEnabled: mayWrite,
             direction: direction,
-            error: PlatformAdminTexts.fieldError(context, refused, 'description'),
+            error:
+                PlatformAdminTexts.fieldError(context, refused, 'description'),
             onChanged: (_) => setState(() {}),
           ),
         ],
@@ -408,8 +495,10 @@ class _NewProductPage extends StatefulWidget {
 class _NewProductPageState extends State<_NewProductPage> {
   static const String _neededLocale = 'en';
 
-  final Map<String, ({TextEditingController name, TextEditingController description})> _words =
-      <String, ({TextEditingController name, TextEditingController description})>{};
+  final Map<String,
+          ({TextEditingController name, TextEditingController description})>
+      _words = <String,
+          ({TextEditingController name, TextEditingController description})>{};
   final TextEditingController _code = TextEditingController();
   int? _categoryId;
   PlatformPickedPicture? _picture;
@@ -420,13 +509,17 @@ class _NewProductPageState extends State<_NewProductPage> {
   void initState() {
     super.initState();
     for (final String locale in _part.locales) {
-      _words[locale] = (name: TextEditingController(), description: TextEditingController());
+      _words[locale] =
+          (name: TextEditingController(), description: TextEditingController());
     }
   }
 
   @override
   void dispose() {
-    for (final ({TextEditingController name, TextEditingController description}) words in _words.values) {
+    for (final ({
+      TextEditingController name,
+      TextEditingController description
+    }) words in _words.values) {
       words.name.dispose();
       words.description.dispose();
     }
@@ -438,7 +531,10 @@ class _NewProductPageState extends State<_NewProductPage> {
       _picture != null ||
       _categoryId != null ||
       _code.text.isNotEmpty ||
-      _words.values.any((({TextEditingController name, TextEditingController description}) words) =>
+      _words.values.any((({
+                TextEditingController name,
+                TextEditingController description
+              }) words) =>
           words.name.text.isNotEmpty || words.description.text.isNotEmpty);
 
   bool get _isComplete =>
@@ -450,10 +546,16 @@ class _NewProductPageState extends State<_NewProductPage> {
   Future<void> _save() async {
     final PlatformNewProduct product = PlatformNewProduct(
       words: <PlatformProductWords>[
-        for (final MapEntry<String, ({TextEditingController name, TextEditingController description})> words
-            in _words.entries)
+        for (final MapEntry<
+            String,
+            ({
+              TextEditingController name,
+              TextEditingController description
+            })> words in _words.entries)
           PlatformProductWords(
-              locale: words.key, name: words.value.name.text, description: words.value.description.text),
+              locale: words.key,
+              name: words.value.name.text,
+              description: words.value.description.text),
       ],
       code: _code.text,
       categoryId: _categoryId,
@@ -487,36 +589,49 @@ class _NewProductPageState extends State<_NewProductPage> {
         onPressed: _isComplete ? _save : null,
       ),
       children: <Widget>[
-        PlatformAdminNote(text: getTranslated('platform_admin_new_product_note', context)!),
+        PlatformAdminNote(
+            text: getTranslated('platform_admin_new_product_note', context)!),
         const SizedBox(height: 14),
-        if (refusal != null) ...<Widget>[PlatformAdminFailureBanner(failure: refusal), const SizedBox(height: 14)],
+        if (refusal != null) ...<Widget>[
+          PlatformAdminFailureBanner(failure: refusal),
+          const SizedBox(height: 14)
+        ],
         PlatformPictureField(
           name: getTranslated('image', context)!,
           isRequired: true,
           picked: _picture,
           error: PlatformAdminTexts.fieldError(context, refused, 'picture'),
           onPick: () async {
-            final PlatformPickedPicture? picture = await _part.service.pickPicture();
+            final PlatformPickedPicture? picture =
+                await _part.service.pickPicture();
             if (picture != null && mounted) setState(() => _picture = picture);
           },
           onRemove: () => setState(() => _picture = null),
         ),
-        for (final MapEntry<String, ({TextEditingController name, TextEditingController description})> words
-            in _words.entries) ...<Widget>[
+        for (final MapEntry<
+            String,
+            ({
+              TextEditingController name,
+              TextEditingController description
+            })> words in _words.entries) ...<Widget>[
           PlatformTextField(
-            name: '${getTranslated('name', context)!} · ${PlatformLanguages.name(context, words.key)}',
+            name:
+                '${getTranslated('name', context)!} · ${PlatformLanguages.name(context, words.key)}',
             controller: words.value.name,
             isRequired: words.key == _neededLocale,
             direction: PlatformLanguages.directionOf(words.key),
-            error: PlatformAdminTexts.fieldError(context, refused, 'words.${words.key}.name'),
+            error: PlatformAdminTexts.fieldError(
+                context, refused, 'words.${words.key}.name'),
             onChanged: (_) => setState(() {}),
           ),
           PlatformTextField(
-            name: '${getTranslated('description', context)!} · ${PlatformLanguages.name(context, words.key)}',
+            name:
+                '${getTranslated('description', context)!} · ${PlatformLanguages.name(context, words.key)}',
             controller: words.value.description,
             lines: 3,
             direction: PlatformLanguages.directionOf(words.key),
-            error: PlatformAdminTexts.fieldError(context, refused, 'words.${words.key}.description'),
+            error: PlatformAdminTexts.fieldError(
+                context, refused, 'words.${words.key}.description'),
             onChanged: (_) => setState(() {}),
           ),
         ],
@@ -527,7 +642,9 @@ class _NewProductPageState extends State<_NewProductPage> {
           isRequired: true,
           most: 20,
           direction: TextDirection.ltr,
-          formatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))],
+          formatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.allow(RegExp('[A-Za-z0-9]'))
+          ],
           error: PlatformAdminTexts.fieldError(context, refused, 'code'),
           onChanged: (_) => setState(() {}),
         ),
@@ -536,7 +653,8 @@ class _NewProductPageState extends State<_NewProductPage> {
           placeholder: getTranslated('select_category', context),
           isRequired: true,
           options: <int, String>{
-            for (final PlatformProductCategory category in _part.categories) category.id: category.name,
+            for (final PlatformProductCategory category in _part.categories)
+              category.id: category.name,
           },
           chosen: _categoryId,
           onChosen: (int chosen) => setState(() => _categoryId = chosen),

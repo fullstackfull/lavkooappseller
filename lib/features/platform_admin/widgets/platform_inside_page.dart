@@ -35,7 +35,8 @@ class PlatformInsidePage extends StatelessWidget {
         await askThePlatformOperator(
           context,
           title: getTranslated('platform_admin_leave_unsaved', context)!,
-          question: getTranslated('platform_admin_leave_unsaved_question', context)!,
+          question:
+              getTranslated('platform_admin_leave_unsaved_question', context)!,
         );
     if (mayLeave) onBack();
   }
@@ -66,17 +67,22 @@ class PlatformInsidePage extends StatelessWidget {
                 icon: Icon(Icons.arrow_back_rounded, color: palette.primary),
               ),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
-                  ),
-                  if (note != null)
-                    Text(note!, style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Semantics(
+                        header: true,
+                        child: Text(title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: robotoBold.copyWith(
+                                fontSize: 16, color: palette.text)),
+                      ),
+                      if (note != null)
+                        Text(note!,
+                            style: robotoRegular.copyWith(
+                                fontSize: 12.5, color: palette.mutedText)),
+                    ]),
               ),
             ]),
           ),

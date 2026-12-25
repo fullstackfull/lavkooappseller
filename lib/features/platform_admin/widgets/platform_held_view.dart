@@ -34,17 +34,22 @@ class PlatformHeldView<T> extends StatelessWidget {
         height: 340,
         child: failure == null
             ? const PlatformAdminLoader()
-            : PlatformAdminFailureView(failure: failure, onRetry: onRetry, onBackToAllMarkets: onBackToAllMarkets),
+            : PlatformAdminFailureView(
+                failure: failure,
+                onRetry: onRetry,
+                onBackToAllMarkets: onBackToAllMarkets),
       );
     }
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-      if (failure != null) ...<Widget>[
-        PlatformAdminFailureBanner(failure: failure),
-        const SizedBox(height: 10),
-      ],
-      ...builder(context, value),
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (failure != null) ...<Widget>[
+            PlatformAdminFailureBanner(failure: failure),
+            const SizedBox(height: 10),
+          ],
+          ...builder(context, value),
+        ]);
   }
 }
 
@@ -88,9 +93,11 @@ class PlatformManagedListView<T> extends StatelessWidget {
           PlatformMarketSelector(controller: part.session, onChanged: onLoad),
           const SizedBox(height: 16),
           if (part.needsOneMarket)
-            PlatformAdminEmpty(icon: Icons.public_rounded, text: chooseOneMarket)
+            PlatformAdminEmpty(
+                icon: Icons.public_rounded, text: chooseOneMarket)
           else ...<Widget>[
-            if (part.refusal case final PlatformAdminFailure refusal) ...<Widget>[
+            if (part.refusal
+                case final PlatformAdminFailure refusal) ...<Widget>[
               PlatformAdminFailureBanner(failure: refusal),
               const SizedBox(height: 10),
             ],
@@ -98,17 +105,24 @@ class PlatformManagedListView<T> extends StatelessWidget {
             PlatformHeldView<PlatformManagedPage<T>>(
               held: held,
               onRetry: () => onLoad(force: true),
-              onBackToAllMarkets: () => part.session.selectMarket(PlatformMarketCode.all),
-              builder: (BuildContext context, PlatformManagedPage<T> page) => <Widget>[
+              onBackToAllMarkets: () =>
+                  part.session.selectMarket(PlatformMarketCode.all),
+              builder: (BuildContext context, PlatformManagedPage<T> page) =>
+                  <Widget>[
                 if (page.rows.isEmpty) PlatformAdminEmpty(text: nothingHere),
                 for (final T row in page.rows)
-                  Padding(padding: const EdgeInsets.only(bottom: 10), child: tileOf(row)),
+                  Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: tileOf(row)),
                 if (page.hasMore)
                   held.isLoading
-                      ? const Padding(padding: EdgeInsets.all(16), child: PlatformAdminLoader())
+                      ? const Padding(
+                          padding: EdgeInsets.all(16),
+                          child: PlatformAdminLoader())
                       : Center(
                           child: TextButton(
-                              onPressed: onLoadMore, child: Text(getTranslated('see_more', context)!)),
+                              onPressed: onLoadMore,
+                              child: Text(getTranslated('see_more', context)!)),
                         ),
               ],
             ),

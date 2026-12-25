@@ -12,7 +12,8 @@ class PlatformAdminPartServices {
   final PlatformAdminManagementServiceInterface management;
   final PlatformAdminThemeServiceInterface themes;
 
-  const PlatformAdminPartServices({required this.management, required this.themes});
+  const PlatformAdminPartServices(
+      {required this.management, required this.themes});
 }
 
 /// The controllers of the daily management for one opening of the shell. Each is made when it is first asked for, so a
@@ -23,22 +24,30 @@ class PlatformAdminParts {
   final PlatformAdminController session;
   final PlatformAdminPartServices services;
 
-  final List<PlatformAdminPartController> _made = <PlatformAdminPartController>[];
+  final List<PlatformAdminPartController> _made =
+      <PlatformAdminPartController>[];
 
-  late final PlatformAdminOwnProductsController ownProducts =
-      _keep(PlatformAdminOwnProductsController(session: session, service: services.management));
-  late final PlatformAdminBannersController banners =
-      _keep(PlatformAdminBannersController(session: session, service: services.management));
-  late final PlatformAdminCouponDraftsController couponDrafts =
-      _keep(PlatformAdminCouponDraftsController(session: session, service: services.management));
-  late final PlatformAdminCampaignDraftsController campaignDrafts =
-      _keep(PlatformAdminCampaignDraftsController(session: session, service: services.management));
-  late final PlatformAdminReadinessController readiness =
-      _keep(PlatformAdminReadinessController(session: session, service: services.management));
-  late final PlatformAdminOperationsController operations =
-      _keep(PlatformAdminOperationsController(session: session, service: services.management));
-  late final PlatformAdminThemesController themes =
-      _keep(PlatformAdminThemesController(session: session, service: services.themes));
+  late final PlatformAdminOwnProductsController ownProducts = _keep(
+      PlatformAdminOwnProductsController(
+          session: session, service: services.management));
+  late final PlatformAdminBannersController banners = _keep(
+      PlatformAdminBannersController(
+          session: session, service: services.management));
+  late final PlatformAdminCouponDraftsController couponDrafts = _keep(
+      PlatformAdminCouponDraftsController(
+          session: session, service: services.management));
+  late final PlatformAdminCampaignDraftsController campaignDrafts = _keep(
+      PlatformAdminCampaignDraftsController(
+          session: session, service: services.management));
+  late final PlatformAdminReadinessController readiness = _keep(
+      PlatformAdminReadinessController(
+          session: session, service: services.management));
+  late final PlatformAdminOperationsController operations = _keep(
+      PlatformAdminOperationsController(
+          session: session, service: services.management));
+  late final PlatformAdminThemesController themes = _keep(
+      PlatformAdminThemesController(
+          session: session, service: services.themes));
 
   T _keep<T extends PlatformAdminPartController>(T part) {
     _made.add(part);

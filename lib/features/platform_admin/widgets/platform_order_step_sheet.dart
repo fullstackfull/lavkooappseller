@@ -22,7 +22,8 @@ Future<void> showPlatformOrderSteps(
     ..forgetRefusal()
     ..openOrder(orderId);
 
-  return showLavkooSheet<void>(context, (_) => _OrderSteps(part: part, orderId: orderId))
+  return showLavkooSheet<void>(
+          context, (_) => _OrderSteps(part: part, orderId: orderId))
       .whenComplete(part.forgetRefusal);
 }
 
@@ -32,7 +33,8 @@ class _OrderSteps extends StatelessWidget {
 
   const _OrderSteps({required this.part, required this.orderId});
 
-  Future<void> _move(BuildContext context, PlatformOrderStep order, String to) async {
+  Future<void> _move(
+      BuildContext context, PlatformOrderStep order, String to) async {
     final bool isDone = await carryOutPlatformAct(
       context,
       part: part,
@@ -50,23 +52,27 @@ class _OrderSteps extends StatelessWidget {
         title: '${getTranslated('order_id', context)!} #$orderId',
         child: ListenableBuilder(
           listenable: part,
-          builder: (BuildContext context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            if (part.refusal case final PlatformAdminFailure refusal) ...<Widget>[
-              PlatformAdminFailureBanner(failure: refusal),
-              const SizedBox(height: 10),
-            ],
-            PlatformHeldView<PlatformOrderStep>(
-              held: part.order,
-              onRetry: () => part.openOrder(orderId),
-              builder: _steps,
-            ),
-          ]),
+          builder: (BuildContext context, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                if (part.refusal
+                    case final PlatformAdminFailure refusal) ...<Widget>[
+                  PlatformAdminFailureBanner(failure: refusal),
+                  const SizedBox(height: 10),
+                ],
+                PlatformHeldView<PlatformOrderStep>(
+                  held: part.order,
+                  onRetry: () => part.openOrder(orderId),
+                  builder: _steps,
+                ),
+              ]),
         ),
       );
 
   List<Widget> _steps(BuildContext context, PlatformOrderStep order) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13.5, height: 1.6, color: palette.mutedText);
+    final TextStyle quiet = robotoRegular.copyWith(
+        fontSize: 13.5, height: 1.6, color: palette.mutedText);
 
     return <Widget>[
       Text(
@@ -75,7 +81,11 @@ class _OrderSteps extends StatelessWidget {
       ),
       const SizedBox(height: 6),
       Text(
-        getTranslated(order.next.isEmpty ? 'platform_admin_no_order_steps' : 'platform_admin_order_steps_note', context)!,
+        getTranslated(
+            order.next.isEmpty
+                ? 'platform_admin_no_order_steps'
+                : 'platform_admin_order_steps_note',
+            context)!,
         style: quiet,
       ),
       const SizedBox(height: 12),

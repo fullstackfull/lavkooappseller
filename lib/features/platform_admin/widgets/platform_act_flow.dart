@@ -7,7 +7,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Asks a question with two answers. True only for yes.
-Future<bool> askThePlatformOperator(BuildContext context, {required String title, required String question}) async =>
+Future<bool> askThePlatformOperator(BuildContext context,
+        {required String title, required String question}) async =>
     await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) => CustomConfirmationDialogWidget(
@@ -32,14 +33,17 @@ Future<bool> carryOutPlatformAct(
   required Future<bool> Function() act,
   required String done,
 }) async {
-  final bool isAgreed = await askThePlatformOperator(context, title: title, question: question);
+  final bool isAgreed =
+      await askThePlatformOperator(context, title: title, question: question);
   if (!isAgreed || !context.mounted) return false;
 
   bool isDone = await act();
   if (!context.mounted) return isDone;
 
-  if (!isDone && part.refusal?.kind == PlatformAdminFailureKind.stepUpRequired) {
-    final bool isProved = await showPlatformStepUpDialog(context, part.session) ?? false;
+  if (!isDone &&
+      part.refusal?.kind == PlatformAdminFailureKind.stepUpRequired) {
+    final bool isProved =
+        await showPlatformStepUpDialog(context, part.session) ?? false;
     if (!isProved || !context.mounted) return false;
 
     isDone = await act();

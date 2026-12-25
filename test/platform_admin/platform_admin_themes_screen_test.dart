@@ -11,48 +11,64 @@ import 'support/scripted_adapter.dart';
 /// Light work on the draft of a theme from the phone (F-037), through the real layers of the app, against the answers of
 /// the backend's own contract files.
 void main() {
-  Map<Object?, Object?> bodyOf(RecordedRequest request) => request.data! as Map<Object?, Object?>;
+  Map<Object?, Object?> bodyOf(RecordedRequest request) =>
+      request.data! as Map<Object?, Object?>;
 
-  Future<ManagementShell> openThemes(WidgetTester tester, {ManagementShell? shell}) async {
+  Future<ManagementShell> openThemes(WidgetTester tester,
+      {ManagementShell? shell}) async {
     final ManagementShell opened = shell ?? await ManagementShell.signIn();
     await opened.pump(tester);
     await ManagementShell.open(tester, Icons.palette_outlined);
     return opened;
   }
 
-  Future<ManagementShell> openDraft(WidgetTester tester, {ManagementShell? shell}) async {
+  Future<ManagementShell> openDraft(WidgetTester tester,
+      {ManagementShell? shell}) async {
     final ManagementShell opened = await openThemes(tester, shell: shell);
-    await ManagementShell.press(tester, ManagementShell.button('Open the draft'));
+    await ManagementShell.press(
+        tester, ManagementShell.button('Open the draft'));
     return opened;
   }
 
-  Future<ManagementShell> openSection(WidgetTester tester, {ManagementShell? shell}) async {
+  Future<ManagementShell> openSection(WidgetTester tester,
+      {ManagementShell? shell}) async {
     final ManagementShell opened = await openDraft(tester, shell: shell);
     await ManagementShell.press(tester, find.text('Hero banner'));
     return opened;
   }
 
-  ServerAnswer changed(String name, void Function(Map<String, dynamic> data) change) {
-    final Map<String, dynamic> body = Map<String, dynamic>.from(ManagementShell.management(name).body! as Map);
-    final Map<String, dynamic> data = Map<String, dynamic>.from(body['data'] as Map);
+  ServerAnswer changed(
+      String name, void Function(Map<String, dynamic> data) change) {
+    final Map<String, dynamic> body = Map<String, dynamic>.from(
+        ManagementShell.management(name).body! as Map);
+    final Map<String, dynamic> data =
+        Map<String, dynamic>.from(body['data'] as Map);
     change(data);
     return (status: 200, body: <String, Object?>{...body, 'data': data});
   }
 
   const String stamp = 'the-stamp-it-has-now';
 
-  testWidgets('the markets are the ones the server lists, each with the theme it is served',
+  testWidgets(
+      'the markets are the ones the server lists, each with the theme it is served',
       (WidgetTester tester) async {
     final ManagementShell shell = await ManagementShell.signIn();
     final Map<Object?, Object?> kuwait =
-        (((ManagementShell.management('themes').body! as Map)['data'] as List).single) as Map<Object?, Object?>;
+        (((ManagementShell.management('themes').body! as Map)['data'] as List)
+            .single) as Map<Object?, Object?>;
     shell.answer('GET /themes', <ServerAnswer>[
       (
         status: 200,
         body: <String, Object?>{
           'data': <Object?>[
             kuwait,
-            <String, Object?>{'market': 'EG', 'can_be_edited': false, 'theme': null, 'published': null, 'draft': null},
+            <String, Object?>{
+              'market': 'EG',
+              'can_be_edited': false,
+              'theme': null,
+              'published': null,
+              'draft': null
+            },
           ],
         }
       )
@@ -61,59 +77,81 @@ void main() {
 
     expect(find.text('Kuwait'), findsOneWidget);
     expect(find.text('Kuwait look'), findsOneWidget);
-    expect(find.text('EG'), findsOneWidget, reason: 'a market this version of the app has not heard of is still there');
+    expect(find.text('EG'), findsOneWidget,
+        reason:
+            'a market this version of the app has not heard of is still there');
     expect(ManagementShell.button('Open the draft'), findsOneWidget);
-    expect(find.text('This market has no design of its own to edit. Give it one at the panel.'), findsOneWidget);
+    expect(
+        find.text(
+            'This market has no design of its own to edit. Give it one at the panel.'),
+        findsOneWidget);
   });
 
   testWidgets('nothing in it publishes', (WidgetTester tester) async {
     final ManagementShell shell = await openDraft(tester);
 
     expect(find.textContaining('It is published at the panel'), findsOneWidget);
-    expect(find.byWidgetPredicate((Widget widget) => widget is ButtonStyleButton), findsWidgets);
+    expect(
+        find.byWidgetPredicate((Widget widget) => widget is ButtonStyleButton),
+        findsWidgets);
     expect(ManagementShell.button('Publish'), findsNothing);
-    expect(shell.adapter.requests.where((RecordedRequest request) => request.uri.path.contains('publish')), isEmpty);
+    expect(
+        shell.adapter.requests.where(
+            (RecordedRequest request) => request.uri.path.contains('publish')),
+        isEmpty);
   });
 
-  testWidgets('a market with no draft is offered one, after a question', (WidgetTester tester) async {
+  testWidgets('a market with no draft is offered one, after a question',
+      (WidgetTester tester) async {
     final ManagementShell shell = await ManagementShell.signIn();
     shell.answer('GET /theme-draft', <ServerAnswer>[
       ManagementShell.management('error_theme_draft_not_found'),
       ManagementShell.management('theme_draft'),
     ]);
     await openDraft(tester, shell: shell);
-    expect(find.text('There is no draft. Start one from the design customers see now.'), findsOneWidget);
+    expect(
+        find.text(
+            'There is no draft. Start one from the design customers see now.'),
+        findsOneWidget);
 
-    await ManagementShell.press(tester, ManagementShell.button('Start a draft'));
+    await ManagementShell.press(
+        tester, ManagementShell.button('Start a draft'));
     expect(shell.writes, isEmpty);
     await ManagementShell.agree(tester);
 
-    expect(shell.sent('POST /theme-draft').single.uri.queryParameters['market'], 'KW');
+    expect(shell.sent('POST /theme-draft').single.uri.queryParameters['market'],
+        'KW');
     expect(find.text('Hero banner'), findsOneWidget);
   });
 
   group('the sections of a page', () {
-    testWidgets('are moved with the buttons, and sent in one piece with the stamp of the draft',
+    testWidgets(
+        'are moved with the buttons, and sent in one piece with the stamp of the draft',
         (WidgetTester tester) async {
       final ManagementShell shell = await openDraft(tester);
       await ManagementShell.press(tester, find.byTooltip('Move down'));
       expect(shell.writes, isEmpty, reason: 'moving one is not yet writing');
 
-      await ManagementShell.press(tester, ManagementShell.button('Save the order'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save the order'));
       await ManagementShell.agree(tester);
 
-      expect(bodyOf(shell.sent('POST /theme-draft/order').single), <String, Object?>{
-        'stamp': stamp,
-        'page': 'home',
-        'sections': <int>[4, 3],
-      });
-      expect(shell.sent('GET /theme-draft'), hasLength(2), reason: 'the draft is read again for its new stamp');
+      expect(
+          bodyOf(shell.sent('POST /theme-draft/order').single),
+          <String, Object?>{
+            'stamp': stamp,
+            'page': 'home',
+            'sections': <int>[4, 3],
+          });
+      expect(shell.sent('GET /theme-draft'), hasLength(2),
+          reason: 'the draft is read again for its new stamp');
       expect(ManagementShell.button('Save the order'), findsNothing);
     });
 
     testWidgets('are moved by dragging as well', (WidgetTester tester) async {
       final ManagementShell shell = await openDraft(tester);
-      final Offset from = tester.getCenter(find.byIcon(Icons.drag_indicator_rounded).first);
+      final Offset from =
+          tester.getCenter(find.byIcon(Icons.drag_indicator_rounded).first);
       final TestGesture finger = await tester.startGesture(from);
       await tester.pump(const Duration(milliseconds: 50));
       for (int step = 0; step < 10; step++) {
@@ -122,16 +160,20 @@ void main() {
       }
       await finger.up();
       await ManagementShell.settle(tester);
-      await ManagementShell.press(tester, ManagementShell.button('Save the order'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save the order'));
       await ManagementShell.agree(tester);
 
-      expect(bodyOf(shell.sent('POST /theme-draft/order').single)['sections'], <int>[4, 3]);
+      expect(bodyOf(shell.sent('POST /theme-draft/order').single)['sections'],
+          <int>[4, 3]);
     });
 
     testWidgets('are hidden in the draft only', (WidgetTester tester) async {
       final ManagementShell shell = await openDraft(tester);
-      await ManagementShell.press(tester, find.byTooltip('Hide the section').last);
-      expect(find.textContaining('Customers do not see it yet.'), findsOneWidget);
+      await ManagementShell.press(
+          tester, find.byTooltip('Hide the section').last);
+      expect(
+          find.textContaining('Customers do not see it yet.'), findsOneWidget);
       await ManagementShell.agree(tester);
 
       expect(bodyOf(shell.sent('POST /theme-sections/4/visibility').single),
@@ -139,13 +181,22 @@ void main() {
     });
   });
 
-  testWidgets('the last step is undone, and nothing is offered to be done again', (WidgetTester tester) async {
+  testWidgets(
+      'the last step is undone, and nothing is offered to be done again',
+      (WidgetTester tester) async {
     final ManagementShell shell = await ManagementShell.signIn();
     shell.answer('GET /theme-draft', <ServerAnswer>[
-      changed('theme_draft', (Map<String, dynamic> data) => data['steps'] = <String, int>{'undo': 2, 'redo': 0})
+      changed(
+          'theme_draft',
+          (Map<String, dynamic> data) =>
+              data['steps'] = <String, int>{'undo': 2, 'redo': 0})
     ]);
     await openDraft(tester, shell: shell);
-    expect(tester.widget<ButtonStyleButton>(ManagementShell.button('Do again')).onPressed, isNull);
+    expect(
+        tester
+            .widget<ButtonStyleButton>(ManagementShell.button('Do again'))
+            .onPressed,
+        isNull);
 
     await ManagementShell.press(tester, ManagementShell.button('Undo'));
     await ManagementShell.agree(tester);
@@ -154,27 +205,48 @@ void main() {
   });
 
   group('the form of a section', () {
-    testWidgets('is drawn from what the server says of it, and sends only what changed', (WidgetTester tester) async {
+    testWidgets(
+        'is drawn from what the server says of it, and sends only what changed',
+        (WidgetTester tester) async {
       final ManagementShell shell = await openSection(tester);
-      for (final String label in <String>['Display style', 'Autoplay', 'Interval ms', 'Slow zoom animation']) {
+      for (final String label in <String>[
+        'Display style',
+        'Autoplay',
+        'Interval ms',
+        'Slow zoom animation'
+      ]) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
-      expect(find.text('Settings of this section that are only at the panel: 1'), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(ManagementShell.button('Save to the draft')).onPressed, isNull);
+      expect(
+          find.text('Settings of this section that are only at the panel: 1'),
+          findsOneWidget);
+      expect(
+          tester
+              .widget<ButtonStyleButton>(
+                  ManagementShell.button('Save to the draft'))
+              .onPressed,
+          isNull);
 
       await ManagementShell.press(tester, find.text('Display style'));
       await ManagementShell.press(tester, find.text('Split').last);
       await ManagementShell.press(tester, find.byType(Switch));
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
-      expect(bodyOf(shell.sent('POST /theme-sections/4/words').single), <String, Object?>{
-        'stamp': stamp,
-        'fields': <String, Object?>{'hero_style': 'split', 'autoplay': false},
-      });
+      expect(
+          bodyOf(shell.sent('POST /theme-sections/4/words').single),
+          <String, Object?>{
+            'stamp': stamp,
+            'fields': <String, Object?>{
+              'hero_style': 'split',
+              'autoplay': false
+            },
+          });
     });
 
-    testWidgets('a card has a form of its own, with a picture of the shop', (WidgetTester tester) async {
+    testWidgets('a card has a form of its own, with a picture of the shop',
+        (WidgetTester tester) async {
       final ManagementShell shell = await openSection(tester);
       await ManagementShell.press(tester, find.byTooltip('Edit the card'));
 
@@ -183,15 +255,22 @@ void main() {
           .firstWhere((PlatformPictureField field) => field.name == 'Image');
       expect(image.address, isNull);
       await ManagementShell.press(
-          tester, find.descendant(of: find.byWidget(image), matching: find.byType(TextButton)));
+          tester,
+          find.descendant(
+              of: find.byWidget(image), matching: find.byType(TextButton)));
       await ManagementShell.press(
-          tester, find.descendant(of: find.byType(BottomSheet), matching: find.bySemanticsLabel('Spring')));
+          tester,
+          find.descendant(
+              of: find.byType(BottomSheet),
+              matching: find.bySemanticsLabel('Spring')));
 
       await ManagementShell.type(tester, 'Subtitle', 'For the evening');
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
-      final Map<Object?, Object?> body = bodyOf(shell.sent('POST /theme-sections/4/words').single);
+      final Map<Object?, Object?> body =
+          bodyOf(shell.sent('POST /theme-sections/4/words').single);
       expect(body['card'], 2);
       expect(body['fields'], <String, Object?>{
         'image': '/storage/theme-assets/1/theme-1-picture-600x600.jpg',
@@ -199,50 +278,74 @@ void main() {
       });
     });
 
-    testWidgets('a picture of the phone is kept for the market first, and then used', (WidgetTester tester) async {
-      final ManagementShell shell = await ManagementShell.signIn(chosen: ManagementShell.picture);
+    testWidgets(
+        'a picture of the phone is kept for the market first, and then used',
+        (WidgetTester tester) async {
+      final ManagementShell shell =
+          await ManagementShell.signIn(chosen: ManagementShell.picture);
       shell.answer('POST /theme-pictures', <ServerAnswer>[
         (
           status: 200,
           body: <String, Object?>{
-            'data': <String, Object?>{'id': 9, 'url': '/storage/theme-assets/1/new.jpg', 'label': ''}
+            'data': <String, Object?>{
+              'id': 9,
+              'url': '/storage/theme-assets/1/new.jpg',
+              'label': ''
+            }
           }
         )
       ]);
       await openSection(tester, shell: shell);
       await ManagementShell.press(tester, find.byTooltip('Edit the card'));
-      await ManagementShell.press(tester, ManagementShell.button('Choose a picture'));
-      await ManagementShell.press(tester, ManagementShell.button('Add from this phone'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Choose a picture'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Add from this phone'));
       await ManagementShell.agree(tester);
 
-      expect((shell.sent('POST /theme-pictures').single.data! as FormData).files.single.key, 'picture');
+      expect(
+          (shell.sent('POST /theme-pictures').single.data! as FormData)
+              .files
+              .single
+              .key,
+          'picture');
       expect(find.byType(BottomSheet), findsNothing);
       expect(
           tester
-              .widgetList<PlatformPictureField>(find.byType(PlatformPictureField))
-              .where((PlatformPictureField field) => field.address == '/storage/theme-assets/1/new.jpg'),
+              .widgetList<PlatformPictureField>(
+                  find.byType(PlatformPictureField))
+              .where((PlatformPictureField field) =>
+                  field.address == '/storage/theme-assets/1/new.jpg'),
           hasLength(1));
     });
 
-    testWidgets('a draft somebody else changed is not written over: it is read again', (WidgetTester tester) async {
+    testWidgets(
+        'a draft somebody else changed is not written over: it is read again',
+        (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();
-      shell.answer(
-          'POST /theme-sections/4/words', <ServerAnswer>[ManagementShell.management('error_theme_draft_changed')]);
+      shell.answer('POST /theme-sections/4/words', <ServerAnswer>[
+        ManagementShell.management('error_theme_draft_changed')
+      ]);
       await openSection(tester, shell: shell);
       await ManagementShell.press(tester, find.byType(Switch));
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
       expect(find.text('Somebody else changed the draft.'), findsOneWidget);
-      expect(shell.sent('POST /theme-sections/4/words'), hasLength(1), reason: 'it is never forced');
+      expect(shell.sent('POST /theme-sections/4/words'), hasLength(1),
+          reason: 'it is never forced');
 
-      await ManagementShell.press(tester, ManagementShell.button('Read the draft again'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Read the draft again'));
       expect(shell.sent('GET /theme-sections/4'), hasLength(2));
       expect(find.text('Somebody else changed the draft.'), findsNothing);
-      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue, reason: 'the form is the draft\'s again');
+      expect(tester.widget<Switch>(find.byType(Switch).first).value, isTrue,
+          reason: 'the form is the draft\'s again');
     });
 
-    testWidgets('every language of a field is written under its own key', (WidgetTester tester) async {
+    testWidgets('every language of a field is written under its own key',
+        (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();
       shell.answer('GET /theme-sections/4', <ServerAnswer>[
         changed(
@@ -254,36 +357,53 @@ void main() {
                     'label': 'Title',
                     'value': 'Glow',
                     'languages': <Object?>[
-                      <String, Object?>{'key': 'title_sa', 'locale': 'sa', 'value': null},
+                      <String, Object?>{
+                        'key': 'title_sa',
+                        'locale': 'sa',
+                        'value': null
+                      },
                     ],
                   },
-                  <String, Object?>{'key': 'soon', 'type': 'a_type_of_tomorrow', 'label': 'Soon', 'value': 1},
+                  <String, Object?>{
+                    'key': 'soon',
+                    'type': 'a_type_of_tomorrow',
+                    'label': 'Soon',
+                    'value': 1
+                  },
                 ])
       ]);
       await openSection(tester, shell: shell);
-      expect(find.text('Soon'), findsNothing, reason: 'a type this app cannot draw is left to the panel');
+      expect(find.text('Soon'), findsNothing,
+          reason: 'a type this app cannot draw is left to the panel');
 
-      final PlatformTextField arabic =
-          tester.widget<PlatformTextField>(ManagementShell.fieldNamed('Title · Arabic'));
+      final PlatformTextField arabic = tester.widget<PlatformTextField>(
+          ManagementShell.fieldNamed('Title · Arabic'));
       expect(arabic.direction, TextDirection.rtl);
       await ManagementShell.type(tester, 'Title · Arabic', 'إشراقة');
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
-      expect(bodyOf(shell.sent('POST /theme-sections/4/words').single)['fields'],
+      expect(
+          bodyOf(shell.sent('POST /theme-sections/4/words').single)['fields'],
           <String, Object?>{'title_sa': 'إشراقة'});
     });
   });
 
   group('the look', () {
-    testWidgets('a colour is taken from the brand\'s own, and sent under its part', (WidgetTester tester) async {
+    testWidgets(
+        'a colour is taken from the brand\'s own, and sent under its part',
+        (WidgetTester tester) async {
       final ManagementShell shell = await openDraft(tester);
-      await ManagementShell.press(tester, ManagementShell.button('Colours and motion'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Colours and motion'));
       await ManagementShell.press(tester, find.text('#C9A77E'));
       expect(find.text('Colours of the brand'), findsOneWidget);
       await ManagementShell.press(tester, find.byTooltip('#053522'));
-      await ManagementShell.press(tester, ManagementShell.button('Use this colour'));
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Use this colour'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
       expect(bodyOf(shell.sent('POST /theme-look').single), <String, Object?>{
@@ -294,44 +414,60 @@ void main() {
       });
     });
 
-    testWidgets('colours that cannot be read are refused with the reason', (WidgetTester tester) async {
+    testWidgets('colours that cannot be read are refused with the reason',
+        (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();
       shell.answer('POST /theme-look', <ServerAnswer>[
         (
           status: 409,
           body: <String, Object?>{
             'errors': <Object?>[
-              <String, Object?>{'code': 'not_possible', 'reason': 'colours_cannot_be_read_on_each_other'}
+              <String, Object?>{
+                'code': 'not_possible',
+                'reason': 'colours_cannot_be_read_on_each_other'
+              }
             ]
           }
         )
       ]);
       await openDraft(tester, shell: shell);
-      await ManagementShell.press(tester, ManagementShell.button('Colours and motion'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Colours and motion'));
       await ManagementShell.press(tester, find.text('Glass'));
       await ManagementShell.press(tester, find.byType(Switch));
-      await ManagementShell.press(tester, ManagementShell.button('Save to the draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
 
-      expect(find.text('Words could not be read in these colours. Choose colours further apart.'), findsOneWidget);
+      expect(
+          find.text(
+              'Words could not be read in these colours. Choose colours further apart.'),
+          findsOneWidget);
     });
   });
 
-  testWidgets('the draft and an earlier version are looked at in the browser, by a link that is asked for each time',
+  testWidgets(
+      'the draft and an earlier version are looked at in the browser, by a link that is asked for each time',
       (WidgetTester tester) async {
     final ManagementShell shell = await openDraft(tester);
     await ManagementShell.press(tester, ManagementShell.button('Preview'));
     await ManagementShell.press(tester, ManagementShell.button('Versions'));
     expect(find.text('Published'), findsOneWidget);
-    await ManagementShell.press(tester, ManagementShell.button('Preview this version').last);
+    await ManagementShell.press(
+        tester, ManagementShell.button('Preview this version').last);
 
     expect(shell.openedInBrowser, hasLength(2));
-    expect(shell.sent('GET /theme-preview').map((RecordedRequest request) => request.uri.queryParameters['version']),
+    expect(
+        shell.sent('GET /theme-preview').map((RecordedRequest request) =>
+            request.uri.queryParameters['version']),
         <String?>[null, '1']);
   });
 
-  testWidgets('offers no act the grant does not hold, and still shows the draft', (WidgetTester tester) async {
-    final ManagementShell shell = await ManagementShell.signIn(without: <PlatformCapability>{
+  testWidgets(
+      'offers no act the grant does not hold, and still shows the draft',
+      (WidgetTester tester) async {
+    final ManagementShell shell =
+        await ManagementShell.signIn(without: <PlatformCapability>{
       PlatformCapability.themeDrafts,
       PlatformCapability.themeWords,
       PlatformCapability.themeArrangement,
@@ -340,7 +476,12 @@ void main() {
     await openSection(tester, shell: shell);
     expect(ManagementShell.button('Save to the draft'), findsNothing);
     expect(tester.widget<Switch>(find.byType(Switch).first).onChanged, isNull);
-    expect(tester.widget<IconButton>(find.widgetWithIcon(IconButton, Icons.visibility_off_outlined)).onPressed, isNull);
+    expect(
+        tester
+            .widget<IconButton>(
+                find.widgetWithIcon(IconButton, Icons.visibility_off_outlined))
+            .onPressed,
+        isNull);
 
     await ManagementShell.press(tester, find.byTooltip('Back').last);
     expect(find.text('Hero banner'), findsOneWidget);

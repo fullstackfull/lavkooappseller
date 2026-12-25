@@ -4,16 +4,19 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 
 /// The daily management of the platform, as the screens ask for it (F-036).
 abstract interface class PlatformAdminManagementServiceInterface {
-  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>> marketReadiness({required String market});
+  Future<PlatformAdminResult<List<PlatformReadinessRequirement>>>
+      marketReadiness({required String market});
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>> ownProducts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformOwnProduct>>>
+      ownProducts({
     required String market,
     required int page,
     String? state,
     String search = '',
   });
 
-  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct({required int productId});
+  Future<PlatformAdminResult<PlatformOwnProduct>> ownProduct(
+      {required int productId});
 
   Future<PlatformAdminResult<PlatformOwnProduct>> draftProduct({
     required String market,
@@ -31,15 +34,20 @@ abstract interface class PlatformAdminManagementServiceInterface {
     required PlatformPickedPicture picture,
   });
 
-  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct({required int productId, required bool isVisible});
+  Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct(
+      {required int productId, required bool isVisible});
 
-  Future<PlatformAdminResult<PlatformOrderStep>> orderStep({required int orderId});
+  Future<PlatformAdminResult<PlatformOrderStep>> orderStep(
+      {required int orderId});
 
-  Future<PlatformAdminResult<PlatformOrderStep>> moveOrder({required PlatformOrderStep order, required String to});
+  Future<PlatformAdminResult<PlatformOrderStep>> moveOrder(
+      {required PlatformOrderStep order, required String to});
 
-  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue({required int issueId, required bool isOpen});
+  Future<PlatformAdminResult<bool>> openOrCloseSupportIssue(
+      {required int issueId, required bool isOpen});
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>> banners({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>>
+      banners({
     required String market,
     required int page,
   });
@@ -63,7 +71,8 @@ abstract interface class PlatformAdminManagementServiceInterface {
     required bool isShown,
   });
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>> couponDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCouponDraft>>>
+      couponDrafts({
     required String market,
     required int page,
   });
@@ -73,7 +82,8 @@ abstract interface class PlatformAdminManagementServiceInterface {
     required PlatformNewCoupon coupon,
   });
 
-  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>> campaignDrafts({
+  Future<PlatformAdminResult<PlatformManagedPage<PlatformCampaignDraft>>>
+      campaignDrafts({
     required String market,
     required int page,
   });
