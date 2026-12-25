@@ -24,6 +24,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
 
 /// Holds the platform session, and is the only thing that does.
@@ -35,7 +36,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories
 /// A token the server refuses is dropped on the spot, here, so that no path of
 /// the app can go on using a session that is over. Nothing is sent without a
 /// token except the sign-in.
-class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
+class PlatformAdminRepository implements PlatformAdminRepositoryInterface, PlatformAdminSessionHolder {
   final PlatformAdminApiClient apiClient;
   final PlatformAdminTokenStore tokenStore;
   final DateTime Function() _now;
@@ -660,6 +661,13 @@ class PlatformAdminRepository implements PlatformAdminRepositoryInterface {
 
   PlatformAdminProfile? _profileOf(PlatformAdminReply reply) =>
       reply.data is Map ? PlatformAdminProfile.fromJson(PlatformJson.map(reply.data)) : null;
+
+  @override
+  Future<PlatformAdminResult<T>> asTheOperator<T>(
+    Future<PlatformAdminResult<PlatformAdminReply>> Function(String token) call,
+    T? Function(PlatformAdminReply reply) parse,
+  ) =>
+      _authenticated<T>(call, parse);
 
   /// [endsSessionOnRefusal] is false for the one call whose 401 is NOT about the
   /// token: see [stepUp].

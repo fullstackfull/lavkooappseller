@@ -54,7 +54,33 @@ enum PlatformCapability {
   /// delegated go on applying, and withholding one only narrows. Apart from
   /// `sellers`, which READS a market's shops: being shown which shops sell in a
   /// market is not being trusted to decide what their teams may do in it.
-  sellerTaskApprovals('seller_task_approvals');
+  sellerTaskApprovals('seller_task_approvals'),
+
+  /// What a market still lacks before it is sold in. It is only read (F-036).
+  marketReadiness('market_readiness'),
+
+  /// The daily management of the platform (F-036). The first of each kind READS its list, and every act is a key of its own.
+  ownProducts('own_products'),
+  productWords('product_words'),
+  productPictures('product_pictures'),
+  productVisibility('product_visibility'),
+  productDrafts('product_drafts'),
+  orderSteps('order_steps'),
+  supportStatus('support_status'),
+  banners('banners'),
+  bannerWords('banner_words'),
+  bannerVisibility('banner_visibility'),
+  bannerDrafts('banner_drafts'),
+  couponDrafts('coupon_drafts'),
+  campaignDrafts('campaign_drafts'),
+
+  /// The themes of the markets (F-037): reading them, and the four kinds of change to a DRAFT. There is no key for
+  /// publishing one, because publishing is not done from a phone.
+  themes('themes'),
+  themeWords('theme_words'),
+  themeArrangement('theme_arrangement'),
+  themeLook('theme_look'),
+  themeDrafts('theme_drafts');
 
   const PlatformCapability(this.wireName);
 

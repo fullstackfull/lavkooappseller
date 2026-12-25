@@ -1,0 +1,115 @@
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_theme_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_theme_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service_interface.dart';
+
+class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
+  final PlatformAdminThemeRepositoryInterface repository;
+  final Future<PlatformPickedPicture?> Function() choosePicture;
+  final Future<bool> Function(Uri address) openInBrowser;
+
+  const PlatformAdminThemeService({
+    required this.repository,
+    required this.choosePicture,
+    required this.openInBrowser,
+  });
+
+  @override
+  Future<PlatformAdminResult<List<PlatformMarketTheme>>> themes() => repository.themes();
+
+  @override
+  Future<PlatformAdminResult<List<PlatformThemeVersion>>> versions({required String market}) =>
+      repository.versions(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeDraft>> draft({required String market, required String page}) =>
+      repository.draft(market: market, page: page);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeSection>> section({required String market, required int sectionId}) =>
+      repository.section(market: market, sectionId: sectionId);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeLook>> look({required String market}) => repository.look(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemePictures>> pictures({required String market, required int page}) =>
+      repository.pictures(market: market, page: page);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> startDraft({required String market}) =>
+      repository.startDraft(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> takeStep({
+    required String market,
+    required String stamp,
+    required PlatformThemeStep step,
+  }) =>
+      repository.takeStep(market: market, stamp: stamp, direction: step.name);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> writeOrder({
+    required String market,
+    required String stamp,
+    required String page,
+    required List<int> sections,
+  }) =>
+      repository.writeOrder(market: market, stamp: stamp, page: page, sections: sections);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> writeWords({
+    required String market,
+    required String stamp,
+    required int sectionId,
+    required Map<String, Object?> fields,
+    int? cardId,
+  }) =>
+      repository.writeWords(market: market, stamp: stamp, sectionId: sectionId, fields: fields, cardId: cardId);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> showOrHide({
+    required String market,
+    required String stamp,
+    required int sectionId,
+    required bool isVisible,
+    int? cardId,
+  }) =>
+      repository.showOrHide(
+        market: market,
+        stamp: stamp,
+        sectionId: sectionId,
+        state: isVisible ? 'visible' : 'hidden',
+        cardId: cardId,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> writeLook({
+    required String market,
+    required String stamp,
+    required Map<String, Map<String, Object?>> look,
+  }) =>
+      repository.writeLook(market: market, stamp: stamp, look: look);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemePicture>> keepPicture({
+    required String market,
+    required String label,
+    required PlatformPickedPicture picture,
+  }) =>
+      repository.keepPicture(market: market, label: label.trim(), picture: picture);
+
+  @override
+  Future<PlatformPickedPicture?> pickPicture() => choosePicture();
+
+  @override
+  Future<PlatformAdminResult<bool>> openPreview({required String market, int? version}) async {
+    final PlatformAdminResult<PlatformThemePreview> asked = await repository.preview(market: market, version: version);
+    final PlatformThemePreview? preview = asked.value;
+
+    return preview == null
+        ? PlatformAdminResult<bool>.failure(asked.failure!)
+        : PlatformAdminResult<bool>.success(await openInBrowser(preview.address));
+  }
+}
