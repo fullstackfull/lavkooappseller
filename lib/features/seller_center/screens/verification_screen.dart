@@ -98,7 +98,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
             LavkooRowWidget(
               icon: Icons.note_add_outlined,
               color: palette.warning,
-              title: getTranslated(type, context) ?? type,
+              title: getTranslated(type, context) ?? type.replaceAll('_', ' '),
               note: getTranslated('not_sent_yet', context),
               onTap: () => _submit(type),
             ),
@@ -141,7 +141,7 @@ class _DocumentCardWidget extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Text(getTranslated(document.documentType ?? '', context) ?? document.documentType ?? '',
+            child: Text(getTranslated(document.documentType ?? '', context) ?? (document.documentType ?? '').replaceAll('_', ' '),
                 style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
           ),
           const SizedBox(width: 10),

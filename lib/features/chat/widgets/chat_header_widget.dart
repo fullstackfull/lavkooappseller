@@ -42,7 +42,7 @@ class _ChatHeaderWidgetState extends State<ChatHeaderWidget> {
               LavkooChoicesWidget<int>(
                 padding: EdgeInsets.zero,
                 choices: {
-                  0: getTranslated('customer', context)!,
+                  0: getTranslated('customers', context)!,
                   1: getTranslated('delivery-man', context)!,
                 },
                 chosen: chat.userTypeIndex,

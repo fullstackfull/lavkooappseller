@@ -126,8 +126,15 @@ ThemeData _make(Brightness brightness, String languageCode) {
           borderRadius: BorderRadius.circular(LavkooShape.card)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: Colors.transparent,
+      backgroundColor: palette.background,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      modalElevation: 0,
+      clipBehavior: Clip.antiAlias,
+      shape: const RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(LavkooShape.glass)),
+      ),
       dragHandleColor: palette.border,
     ),
     popupMenuTheme: PopupMenuThemeData(

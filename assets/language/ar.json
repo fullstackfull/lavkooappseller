@@ -506,7 +506,7 @@
   "shop_register_message2": "وسنخبرك بتحديث الطلب خلال 24 ساعة.",
   "delete_account": "حذف الحساب",
   "want_to_delete_account": "هل أنت متأكد أنك تريد حذف الحساب؟",
-  "customer": "العملاء",
+  "customer": "العميل",
   "delivery-man": "مندوب التوصيل",
   "delivery_man_charge": "أجرة مندوب التوصيل",
   "expected_delivery_date": "موعد التوصيل المتوقع",
@@ -565,7 +565,7 @@
   "most_popular_products": "الأعلى تقييمًا",
   "top_delivery_man": "أفضل مندوبي التوصيل",
   "selling_price": "سعر البيع",
-  "add_new": "إضافة جديد",
+  "add_new": "إضافة منتج",
   "limited_stocks": "مخزون محدود",
   "delivery": "التوصيل",
   "delivery_man_list": "مندوبو التوصيل",
@@ -1538,7 +1538,7 @@
   "correct_stock": "تصحيح المخزون",
   "will_become": "سيصبح",
   "note_optional": "ملاحظة (اختياري)",
-  "remove": "إزالة",
+  "remove": "خصم",
   "warehouses": "المستودعات",
   "expiring_soon": "قارب على انتهاء الصلاحية",
   "expired_batches": "دفعات منتهية الصلاحية",
@@ -2428,5 +2428,6 @@
   "seller.pricing_policy_changed": "تغيّرت سياسة التسعير",
   "seller.listing_hidden_by_rule": "أخفت قاعدة منتجًا",
   "seller.listing_published_by_rule": "نشرت قاعدة منتجًا",
-  "seller.signed_out": "تسجيل خروج"
+  "seller.signed_out": "تسجيل خروج",
+  "customers": "العملاء"
 }

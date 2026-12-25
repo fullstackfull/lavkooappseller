@@ -93,7 +93,7 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
             LavkooFieldWidget(
               name: getTranslated('document_type', context)!,
               child: LavkooListFieldWidget<String>(
-                choices: <String, String>{for (final String type in types) type: getTranslated(type, context) ?? type},
+                choices: <String, String>{for (final String type in types) type: getTranslated(type, context) ?? type.replaceAll('_', ' ')},
                 chosen: _documentType,
                 onChosen: (value) => setState(() => _documentType = value),
               ),

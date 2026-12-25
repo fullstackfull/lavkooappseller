@@ -1178,15 +1178,15 @@
   "your_app_is_deprecated": "The app you using is deprecated. A newer version of this app is available. Please update your app.",
   "update_now": "Update Now",
   "expense_report": "Expense report",
-  "vat_report": "Vat report",
+  "vat_report": "VAT report",
   "total_orders": "Total orders",
   "total_order_amount": "Total order amount",
-  "total_vat_amount": "Total vat amount",
+  "total_vat_amount": "Total VAT",
   "order_list": "Order list",
   "vat_all_capital": "VAT",
   "gst_all_capital": "GST",
   "reports": "Reports",
-  "vat_management": "Vat Report",
+  "vat_management": "VAT report",
   "tax_rate": "Tax Rate",
   "select_tax_rate": "Select Tax Rate",
   "please_add_your_product_tax": "Please add your product tax",
@@ -2428,5 +2428,6 @@
   "seller.pricing_policy_changed": "The pricing policy changed",
   "seller.listing_hidden_by_rule": "A rule hid a product",
   "seller.listing_published_by_rule": "A rule published a product",
-  "seller.signed_out": "Signed out"
+  "seller.signed_out": "Signed out",
+  "customers": "Customers"
 }

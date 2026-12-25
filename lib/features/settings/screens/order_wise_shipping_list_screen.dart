@@ -75,7 +75,7 @@ class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
         FilledButton.icon(
           onPressed: () => OrderWiseShippingAddScreen.show(context),
           icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(getTranslated('add_new', context)!),
+          label: Text(getTranslated('add_shipping_way', context)!),
         ),
       ]),
     );

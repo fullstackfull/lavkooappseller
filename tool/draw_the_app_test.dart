@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/screens/control_tower_screen.dart';
+import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/security_sheets.dart';
+import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/security/screens/security_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/request_payout_sheet_widget.dart';
@@ -184,6 +188,12 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'security-roles': () => const SecurityScreen(part: 'roles'),
   'security-keys': () => const SecurityScreen(part: 'keys'),
   'security-log': () => const SecurityScreen(part: 'log'),
+  'security-person': () => _SecuritySheet(open: showStaffSheet),
+  'security-role': () => _SecuritySheet(open: showRoleSheet),
+  'security-key': () => _SecuritySheet(open: showKeySheet),
+  'security-address': () => _SecuritySheet(open: showWebhookSheet),
+  'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
+      title: 'إغلاق المتجر', subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.', onYesPressed: () {}, onNoPressed: () {})),
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
 };
@@ -234,7 +244,7 @@ void main() {
     await painter.open('forgotten', const ForgotPasswordScreen());
     await tester.tap(
         find.byKey(const ValueKey<String>('login')).evaluate().isEmpty
-            ? find.text(isEnglish ? 'Login' : 'تسجيل الدخول').last
+            ? find.text(isEnglish ? 'Log In' : 'تسجيل الدخول').last
             : find.byKey(const ValueKey<String>('login')));
     await painter.waitFor(find.byType(DashboardScreen));
     await painter.wait(6000);
@@ -359,4 +369,27 @@ class _RiderTabState extends State<_RiderTab> {
 
   @override
   Widget build(BuildContext context) => Scaffold(body: SafeArea(child: widget.child));
+}
+
+/// The page of who can act as the shop with one of its sheets over it, once what the sheet offers has come.
+class _SecuritySheet extends StatefulWidget {
+  const _SecuritySheet({required this.open});
+
+  final Future<void> Function(BuildContext context, SecurityController security) open;
+
+  @override
+  State<_SecuritySheet> createState() => _SecuritySheetState();
+}
+
+class _SecuritySheetState extends State<_SecuritySheet> {
+  @override
+  void initState() {
+    super.initState();
+    Timer(const Duration(seconds: 1), () {
+      if (mounted) widget.open(context, Provider.of<SecurityController>(context, listen: false));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const SecurityScreen(part: 'keys');
 }

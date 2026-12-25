@@ -47,6 +47,10 @@ const Map<String, String> movedTo = <String, String>{
   'wallet/page/NoDataScreen': 'shared',
   // The question before something that cannot be taken back is asked in LavkooAskWidget.
   'security/word/cancel': 'shared',
+  // Two buttons whose word meant something else where it is still used: the one is "add a product" and
+  // the other takes from the stock. They say what they add and whom they remove now.
+  'settings/word/add_new': 'product',
+  'security/word/remove': 'inventory',
   // The account a rider is paid into is the same card his own page has, with the same names.
   'delivery_man/word/account_holder': 'bank_info',
   'delivery_man/word/account_number': 'bank_info',

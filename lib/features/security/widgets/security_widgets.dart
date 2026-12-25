@@ -231,7 +231,7 @@ class StaffTile extends StatelessWidget {
               icon: Icons.logout_rounded, name: getTranslated('sign_out_everywhere', context)!, onTap: onSignOut!),
         LavkooAction(
             icon: Icons.person_remove_outlined,
-            name: getTranslated('remove', context)!,
+            name: getTranslated('remove_person', context)!,
             onTap: onDelete,
             isDanger: true),
       ],
