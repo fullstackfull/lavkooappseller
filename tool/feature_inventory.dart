@@ -29,6 +29,8 @@ const Map<String, String> movedTo = <String, String>{
   'shop/word/see_preview': 'product_details',
   // The way to all of them is now the link every section of the home page has.
   'action_center/word/view_all': 'shared',
+  // The button that has the assistant write a part of the product form stands beside the assistant.
+  'addProduct/word/generating': 'ai',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;

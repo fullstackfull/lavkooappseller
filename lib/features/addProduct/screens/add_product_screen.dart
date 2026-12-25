@@ -1,14 +1,19 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'dart:math';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/image_model.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/widgets/add_product_foot_widget.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_names_field_widget.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_photo_tile_widget.dart';
+import 'package:syriacosmeticsmanger/features/ai/widgets/ai_fill_button_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/dropdown_decorator_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
@@ -19,7 +24,6 @@ import 'package:syriacosmeticsmanger/features/addProduct/domain/models/add_produ
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/product_general_info_data_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/add_product_section_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
 import 'package:syriacosmeticsmanger/features/ai/widgets/ai_generator_bottom_sheet.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
@@ -30,13 +34,12 @@ import 'package:syriacosmeticsmanger/localization/controllers/localization_contr
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/digital_product_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/select_category_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/title_and_description_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? product;
@@ -61,11 +64,9 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
   List<String> authors = [];
   List<String> publishingHouses = [];
   final List<String> deliveryTypeList = ['ready_after_sell', 'ready_product'];
-  FocusNode _publishingFocus = FocusNode();
-  FocusNode _authorFocus = FocusNode();
+  bool _isNamingPeople = false;
   final ScrollController _scrollController = ScrollController();
-  double optionHeight = 0;
-  late List<int?> brandIds;
+  List<int?> brandIds = [-1, 0];
 
 
   Future<void> _load() async {
@@ -194,1091 +195,373 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
   @override
   bool get wantKeepAlive => true;
 
-  int addColor = 0;
+  bool get _isPhysical => Provider.of<AddProductController>(context, listen: false).productTypeIndex != 1;
 
+  void _askTheAssistant() {
+    showLavkooSheet<void>(
+      context,
+      (BuildContext context) => AiGeneratorBottomSheet(
+        languageList: Provider.of<SplashController>(context, listen: false).configModel?.languageList,
+        tabController: _tabController,
+        nameControllerList: Provider.of<AddProductController>(context, listen: false).titleControllerList,
+        descriptionControllerList: Provider.of<AddProductController>(context, listen: false).descriptionControllerList,
+      ),
+    );
+  }
+
+  void _goOn(AddProductController resProvider) {
+    final bool isValidate = resProvider.validateGeneralInfo(
+      context,
+      categoryController: Provider.of<CategoryController>(context, listen: false),
+      imageController: Provider.of<AddProductImageController>(context, listen: false),
+      existingProduct: widget.product,
+      youtubeLink: resProvider.youtubeLinkController.text,
+    );
+
+    if (isValidate) {
+      for (TextEditingController textEditingController in resProvider.titleControllerList) {
+        titleList.add(textEditingController.text.trim());
+      }
+      resProvider.setSelectedPageIndex(1, isUpdate: true);
+      widget.onTabChanged(1);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
 
-    double keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final bool isTypingAName = _isNamingPeople && MediaQuery.of(context).viewInsets.bottom > 0;
 
     return Scaffold(
-      floatingActionButton: (Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1) ? Padding(
-        padding: const EdgeInsets.only(bottom: 70),
-        child: FloatingActionButton(
-          backgroundColor: Colors.transparent,
-          shape: const CircleBorder(),
-          child: const CustomAssetImageWidget(Images.useAi, height: 56, width: 56),
-          onPressed: () {
-            showModalBottomSheet(
-              backgroundColor: Theme.of(context).cardColor,
-              useSafeArea: true,
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                  top: Radius.circular(20),
-                ),
-              ),
-              isScrollControlled: true,
-              context: context,
-              builder: (BuildContext context) {
-                return AiGeneratorBottomSheet(
-                  languageList: Provider.of<SplashController>(context, listen: false).configModel?.languageList,
-                  tabController: _tabController,
-                  nameControllerList:  Provider.of<AddProductController>(context, listen: false).titleControllerList,
-                  descriptionControllerList :  Provider.of<AddProductController>(context, listen: false).descriptionControllerList,
-                );
-              },
-            );
-
-          },
-        ),
-      ) : null,
-
-      body: Consumer<VariationController>(
-          builder: (context, variationController, child) {
-            return Consumer<AddProductController>(
-              builder: (context, resProvider, child) {
-                return widget.product !=null && resProvider.editProduct == null || variationController.isLoading ?
-                const Center(child: CircularProgressIndicator()) :
-                length != null? Consumer<SplashController>(
-                    builder: (context, splashController, _) {
-                      return Column( crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          Expanded(child: Padding(
-                            padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-                            child: SingleChildScrollView(
-                              controller: _scrollController,
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.start, children: [
-                                Consumer<AiController>(
-                                    builder: (context, aiController, _) {
-                                      return AddProductSectionWidget(
-                                        index: 1,
-                                        title: getTranslated('basic_info', context)!,
-                                        subTitle: getTranslated('here_you_can_setup_the_product', context)! ,
-                                        isAiGenerating: (aiController.titleLoading || aiController.descLoading),
-                                        childrens: [
-                                          Container(
-                                            margin: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                            decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                              color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                                            ),
-                                            child: Column(
-                                              children: [
-                                                Padding(
-                                                  padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium, left: Dimensions.paddingEye, bottom: Dimensions.paddingEye),
-                                                    child: SizedBox(width: MediaQuery.of(context).size.width,
-                                                      child: TabBar(
-                                                        indicatorSize: TabBarIndicatorSize.tab,
-                                                        tabAlignment: TabAlignment.start,
-                                                        isScrollable: true,
-                                                        dividerColor: Theme.of(context).hintColor,
-                                                        controller: _tabController,
-                                                        indicatorColor: Theme.of(context).primaryColor,
-                                                        indicatorWeight: 12,
-                                                        labelColor: Theme.of(context).primaryColor,
-                                                        indicator: UnderlineTabIndicator(
-                                                          borderSide: BorderSide(width: 2.0, color: Theme.of(context).primaryColor),
-                                                          insets: EdgeInsets.zero, // no inset — covers full tab
-                                                        ),
-                                                        indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
-                                                        unselectedLabelStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor,),
-                                                        labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge,
-                                                          color: Theme.of(context).disabledColor,),
-                                                        tabs: _generateTabChildren(),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-
-                                                SizedBox(height: 235,
-                                                    child: AnimatedBuilder(
-                                                      animation: _tabController!,
-                                                      builder: (BuildContext context, Widget? child) {
-                                                        return TabBarView(controller: _tabController, children: _generateTabPage(resProvider, _tabController));
-                                                      },
-                                                    )
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Text(getTranslated('upload_thumbnail', context)!,
-                                                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
-                                                    ),
-                                                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                                    Text('*',style: robotoBold.copyWith(color: Theme.of(context).colorScheme.error,
-                                                        fontSize: Dimensions.fontSizeDefault),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                                Consumer<AddProductImageController>(
-                                                    builder: (context, addProductImageController, child){
-                                                      return DottedBorder(
-                                                        options: RoundedRectDottedBorderOptions (
-                                                          dashPattern: const [4,5],
-                                                          color: Theme.of(context).hintColor,
-                                                          radius: const Radius.circular(Dimensions.radiusDefault),
-                                                        ),
-                                                        child: Stack(
-                                                          children: [
-                                                            Container(
-                                                              width: double.infinity,
-                                                              decoration: BoxDecoration(
-                                                                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                                              ),
-                                                              child: Align(alignment: Alignment.center, child: Stack(children: [
-                                                                Padding(
-                                                                  padding: const EdgeInsets.all(0),
-                                                                  child: ClipRRect(
-                                                                    borderRadius: BorderRadius.circular(0),
-                                                                    child: addProductImageController.selectedLogoFile != null ?  Image.file(File(addProductImageController.selectedLogoFile!.path),
-                                                                      width: 150, height: 150, fit: BoxFit.cover,
-                                                                    ) : widget.product != null ? FadeInImage.assetNetwork(
-                                                                      placeholder: Images.placeholderImage,
-                                                                      image: widget.product!.thumbnailFullUrl?.path ?? '',
-                                                                      height: 150, width: 150, fit: BoxFit.cover,
-                                                                      imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholderImage,
-                                                                          height: 150, width: 150, fit: BoxFit.cover, color: Theme.of(context).highlightColor),
-                                                                    ) : Image.asset(Images.placeholderImage, height: 150,
-                                                                      width: 150, fit: BoxFit.cover, color: Theme.of(context).highlightColor,),
-                                                                  ),
-                                                                ),
-                                                              ])
-                                                              ),
-                                                            ),
-
-                                                            Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                                              child: InkWell(
-                                                                splashColor: Colors.transparent,
-                                                                onTap: () => addProductImageController.pickImage(true,false, false, null, isAddProduct: widget.product == null),
-                                                                child: Container(
-                                                                  width: double.infinity,
-                                                                  decoration: BoxDecoration(
-                                                                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                                  ),
-                                                                  child: (addProductImageController.selectedLogoFile == null && (widget.product?.thumbnailFullUrl?.path == null || widget.product!.thumbnailFullUrl?.path == '')) ?
-                                                                  Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                                    CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7)),
-
-                                                                    Text(getTranslated('click_to_add', context)!, style: robotoRegular.copyWith(color: Theme.of(context).hintColor.withValues(alpha: .7),))
-                                                                  ],) : const SizedBox.shrink(),
-                                                                ),
-                                                              ),
-                                                            ),
-
-                                                            if (addProductImageController.selectedLogoFile  != null || (widget.product?.thumbnailFullUrl?.path?.isNotEmpty ?? false))
-                                                              Positioned(right: 10, top: 10,
-                                                                  child: SizedBox(width: 25, height: 25,
-                                                                    child: InkWell(
-                                                                      onTap: () {
-                                                                        addProductImageController.pickImage(true,false, false, null, isAddProduct: widget.product == null);
-                                                                      },
-                                                                      child: const Column(
-                                                                        mainAxisSize: MainAxisSize.min,
-                                                                        mainAxisAlignment: MainAxisAlignment.center,
-                                                                        children: [
-                                                                          CustomAssetImageWidget(Images.editImageIcon, height: 25, width: 25),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  )
-                                                              ),
-
-                                                          ],
-                                                        ),
-                                                      );
-                                                    }
-                                                ),
-                                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                                Center(
-                                                  child: RichText(
-                                                    text: TextSpan(
-                                                      style: DefaultTextStyle.of(context).style.copyWith(
-                                                        color: Theme.of(context).hintColor,
-                                                        fontSize: Dimensions.fontSizeDefault,
-                                                      ),
-                                                      children: <InlineSpan>[
-                                                        TextSpan(text: getTranslated('jpg_png_less_then_1_mb', context) ?? ''),
-                                                        TextSpan(
-                                                          text: getTranslated('ratio_1_1', context) ?? '',
-                                                          style: TextStyle(color: Theme.of(context).hintColor),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                    textAlign: TextAlign.justify,
-                                                  ),
-                                                ),
-
-                                                const SizedBox(height: Dimensions.paddingSizeDefault),
-                                              ],
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                                Consumer<AiController>(
-                                    builder: (context, aiController, child){
-                                      return AddProductSectionWidget(
-                                        index: 2,
-                                        title: getTranslated('general_setup', context)!,
-                                        subTitle: getTranslated('here_you_can_set_up_the_foundational_details', context)!,
-                                        isAiGenerating: (aiController.generalSetupLoading),
-                                        aiWidget: Consumer<AiController>(
-                                            builder: (context, aiController, child){
-                                              return Row(
-                                                mainAxisAlignment: MainAxisAlignment.end,
-                                                children: [
-                                                  InkWell(
-                                                    onTap: () {
-                                                      if(resProvider.titleControllerList[_tabController?.index ?? 0].text.isEmpty) {
-                                                        showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
-                                                      } else if (resProvider.descriptionControllerList[_tabController?.index ?? 0].text.isEmpty) {
-                                                        showCustomSnackBarWidget('${getTranslated('product_description_required', context)}', context);
-                                                      } else{
-                                                        resProvider.generateAndSetOtherData(
-                                                          title: resProvider.titleControllerList[_tabController?.index ?? 0].text.trim(),
-                                                          description: resProvider.descriptionControllerList[_tabController?.index ?? 0].text.trim(),
-                                                          langCode: Provider.of<SplashController>(context, listen: false).configModel?.languageList?[_tabController?.index ?? 0].code ?? 'en',
-                                                        );
-                                                      }
-                                                    },
-                                                    child: !aiController.generalSetupLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
-                                                      baseColor: Theme.of(context).primaryColor,
-                                                      highlightColor: ShimmerColors.highlight(context),
-                                                      child: Row(children: [
-                                                        Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
-                                                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
-                                                      ]),
-                                                    ),
-                                                  ),
-                                                ],
-                                              );
-                                            }
-                                        ),
-                                        childrens: <Widget>[
-                                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                            child: SelectCategoryWidget(product: widget.product),
-                                          ),
-
-                                          Provider.of<SplashController>(context, listen: false).configModel?.brandSetting == "1"  && resProvider.productTypeIndex != 1 ?
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                            child: Column(
-                                              children: [
-                                                Consumer<ProductController>(
-                                                    builder: (context, productController, _) {
-                                                      brandIds = [];
-                                                      brandIds.add(-1);
-                                                      brandIds.add(0);
-                                                      if(productController.brandList != null) {
-                                                        for(int index = 0; index<productController.brandList!.length; index++) {
-                                                          brandIds.add(productController.brandList![index].id);
-                                                        }
-                                                        if(_update && widget.product!.brandId != null) {
-                                                          if(brand == 0){
-                                                            productController.setBrandIndex(brandIds.indexOf(widget.product!.brandId), false);
-                                                            brand++;
-                                                          }
-                                                        }
-                                                      }
-
-                                                      return DropdownDecoratorWidget(
-                                                        child: DropdownButton<int>(
-                                                          value: productController.brandIndex,
-                                                          icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                                                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                                          items: brandIds.map((int? value) {
-                                                            return DropdownMenuItem<int>(
-                                                              value: brandIds.indexOf(value),
-                                                              child: Text(
-                                                                value == 0 ? getTranslated('no_brand', context)! : value == -1
-                                                                    ? getTranslated('select_brand', context)!
-                                                                    : productController.brandList![(brandIds.indexOf(value)-2)].name!,
-                                                                style: robotoMedium.copyWith(color: value == -1 ? Theme.of(context).hintColor : null),
-                                                              ),
-                                                            );
-                                                          }).toList(),
-                                                          onChanged: (int? value) {
-                                                            productController.setBrandIndex(value, true);
-                                                            // resProvider.changeBrandSelectedIndex(value);
-                                                          },
-                                                          isExpanded: true,
-                                                          underline: const SizedBox(),
-                                                        ),
-                                                      );
-                                                    }
-                                                ),
-                                                const SizedBox(height: Dimensions.paddingSizeMedium),
-                                              ],
-                                            ),
-                                          ) : const SizedBox(),
-
-                                          resProvider.productTypeIndex == 0 ?
-                                          Padding(
-                                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                            child: Column(
-                                              children: [
-                                                DropdownDecoratorWidget(
-                                                  child: DropdownButton<String>(
-                                                    icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                                                    borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                                    hint: (resProvider.unitValue == null || resProvider.unitValue == 'select_unit' || resProvider.unitValue == 'null')
-                                                        ? Text(getTranslated('select_unit', context)!, style: robotoMedium.copyWith(color: Theme.of(context).hintColor))
-                                                        : Text(resProvider.unitValue!, style: robotoMedium.copyWith(
-                                                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                                                      fontSize: Dimensions.fontSizeExtraLarge,
-                                                    )),
-                                                    items: Provider.of<SplashController>(context,listen: false).configModel!.unit!.map((String value) {
-                                                      return DropdownMenuItem<String>(
-                                                        value: value,
-                                                        child: Text(value, style: robotoMedium),
-                                                      );}).toList(),
-                                                    onChanged: (val) {
-                                                      unitValue = val;
-                                                      setState(() {resProvider.setValueForUnit(val);},);},
-                                                    isExpanded: true,
-                                                    underline: const SizedBox(),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ) : const SizedBox(),
-
-
-                                          Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeMedium, 0, Dimensions.paddingSizeMedium, 0),
-                                            child: Column(children: [
-                                              Row(
-                                                children: [
-                                                  const Spacer(),
-                                                  InkWell(
-                                                    splashColor: Colors.transparent,
-                                                    onTap: (){
-                                                      resProvider.productCode.text = _generateSKU();
-                                                    },
-                                                    child: Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                                                      child: Text(getTranslated('generate_code', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).primaryColor)),
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                              CustomTextFieldWidget(
-                                                formProduct: true,
-                                                required: true,
-                                                border: true,
-                                                borderColor: Theme.of(context).primaryColor.withValues(alpha: .25),
-                                                controller: resProvider.productCode,
-                                                textInputAction: TextInputAction.next,
-                                                textInputType: TextInputType.text,
-                                                isAmount: false,
-                                                hintText: getTranslated('product_code_sku', context)!,
-                                              ),
-                                            ]),
-                                          ),
-                                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                                          Provider.of<SplashController>(context, listen: false).configModel!.digitalProductSetting == "1"?
-                                          DigitalProductWidget(resProvider: resProvider, product: widget.product) : const SizedBox(),
-
-                                          Consumer<DigitalProductController>(
-                                              builder: (context, digitalProductController, child){
-                                                return Column(
-                                                  children: [
-
-                                                    //Author
-                                                    resProvider.productTypeIndex == 1 ?
-                                                    Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeSmall),
-                                                      child: Autocomplete<String>(
-                                                        optionsBuilder: (TextEditingValue value) {
-                                                          if (value.text.isEmpty) {
-                                                            return const Iterable<String>.empty();
-                                                          } else {
-                                                            return authors.where((author) => author.toLowerCase().contains(value.text.toLowerCase()));
-                                                          }
-                                                        },
-                                                        fieldViewBuilder: (context, controller, node, onComplete) {
-                                                          _authorFocus = node;
-                                                          if(!node.hasFocus){
-                                                            _authorFocus.unfocus();
-                                                          } else{
-                                                            _authorFocus.requestFocus();
-                                                          }
-                                                          return TextField(
-                                                            keyboardType: TextInputType.text,
-                                                            controller: controller,
-                                                            focusNode: node,
-                                                            onEditingComplete: onComplete,
-                                                            onSubmitted: (value) {
-                                                              if(digitalProductController.selectedAuthors!.isEmpty){
-                                                                _scrollController.jumpTo(_scrollController.offset + 20);
-                                                              }
-                                                              digitalProductController.addAuthor(value);
-                                                              // controller.text = '';
-                                                            },
-                                                            onChanged: (value)=> _onChangeOptionHeight(value, authors),
-                                                            decoration: InputDecoration(
-                                                              contentPadding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSize, horizontal: Dimensions.paddingSizeMedium),
-                                                              hintText: getTranslated('author_creator_artist', context),
-                                                              hintStyle: TextStyle(color: Theme.of(context).hintColor),
-                                                              labelText: getTranslated('author_creator_artist', context),
-                                                              labelStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                                              border: InputBorder.none,
-                                                              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).primaryColor), borderRadius: BorderRadius.circular(8)),
-                                                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-                                                                  borderSide: BorderSide(color: Theme.of(context).primaryColor.withValues(alpha: .25), width: .75)),
-                                                            ),
-                                                          );
-                                                        },
-                                                        displayStringForOption: (value) =>  value,
-                                                        onSelected: (String value) {
-                                                          // resProvider.addAuthor(value);
-                                                        },
-                                                        optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected, Iterable<String> options) {
-                                                          return Align(
-                                                            alignment: AlignmentDirectional.topStart,
-                                                            child: Container(
-                                                              height:  (keyboardHeight == 0 &&  (_authorFocus.hasFocus)) ? 155 : 250,
-                                                              padding: const EdgeInsetsDirectional.only(end: 8.0), // Add padding to the right
-                                                              width: MediaQuery.of(context).size.width * 0.9, // Adjust the width if needed
-                                                              decoration: LavkooShape.paper(context),
-                                                              child: ListView.builder(
-                                                                padding: EdgeInsets.zero,
-                                                                itemCount: options.length,
-                                                                itemBuilder: (BuildContext context, int index) {
-                                                                  final String option = options.elementAt(index);
-                                                                  return InkWell(
-                                                                    onTap: () {
-                                                                      onSelected(option);
-                                                                    },
-                                                                    child: Builder(
-                                                                      builder: (BuildContext context) {
-                                                                        final bool highlight = AutocompleteHighlightedOption.of(context) == index;
-                                                                        if (highlight) {
-                                                                          SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
-                                                                            Scrollable.ensureVisible(context, alignment: 0.5);
-                                                                          }, debugLabel: 'AutocompleteOptions.ensureVisible');
-                                                                        }
-                                                                        return Container(
-                                                                          color: highlight ? Theme.of(context).focusColor : null,
-                                                                          padding: const EdgeInsets.all(16.0),
-                                                                          child: Text(option),
-                                                                        );
-                                                                      },
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                      ),
-                                                    ) : const SizedBox(),
-
-                                                    if(resProvider.productTypeIndex == 1 && digitalProductController.selectedAuthors!.isNotEmpty)
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                                        child: SizedBox(height: (resProvider.productTypeIndex == 1 && digitalProductController.selectedAuthors!.isNotEmpty) ? 40 : 0,
-                                                          child: (digitalProductController.selectedAuthors!.isNotEmpty) ?
-                                                          ListView.builder(
-                                                            itemCount: digitalProductController.selectedAuthors!.length,
-                                                            scrollDirection: Axis.horizontal,
-                                                            itemBuilder: (context, index) {
-                                                              return Padding(
-                                                                padding: const EdgeInsets.all(Dimensions.paddingSizeVeryTiny),
-                                                                child: Container(
-                                                                  padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeMedium),
-                                                                  margin: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeSmall),
-                                                                  decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha:.20),
-                                                                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                                                                  ),
-                                                                  child: Row(children: [
-                                                                    Consumer<SplashController>(builder: (ctx, colorP,child){
-                                                                      return Text(digitalProductController.selectedAuthors![index],
-                                                                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),);
-                                                                    }),
-                                                                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                                                                    InkWell(
-                                                                      splashColor: Colors.transparent,
-                                                                      onTap: (){digitalProductController.removeAuthor(index);},
-                                                                      child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
-                                                                    ),
-                                                                  ]),
-                                                                ),
-                                                              );
-                                                            },
-                                                          ) : const SizedBox(),
-                                                        ),
-                                                      ),
-
-                                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                                                    ///Publishing
-                                                    resProvider.productTypeIndex == 1  ?
-                                                    Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeSmall),
-                                                      child: Autocomplete<String> (
-                                                        optionsBuilder: (TextEditingValue value) {
-                                                          if (value.text.isEmpty) {
-                                                            return const Iterable<String>.empty();
-                                                          } else {
-                                                            return publishingHouses.where((author) => author.toLowerCase().contains(value.text.toLowerCase()));
-                                                          }
-                                                        },
-                                                        fieldViewBuilder: (context, controller, node, onComplete) {
-                                                          _publishingFocus = node;
-                                                          if(!node.hasFocus){
-                                                            _publishingFocus.unfocus();
-                                                          } else{
-                                                            _publishingFocus.requestFocus();
-                                                          }
-                                                          return TextField(
-                                                            keyboardType: TextInputType.text,
-                                                            controller: controller,
-                                                            focusNode: node,
-                                                            onEditingComplete: onComplete,
-                                                            onSubmitted: (value) {
-                                                              if(digitalProductController.selectedPublishingHouse!.isEmpty){
-                                                                _scrollController.jumpTo(_scrollController.offset + 20);
-                                                              }
-                                                              digitalProductController.addPublishingHouse(value);
-                                                            },
-                                                            onChanged: (value)=> _onChangeOptionHeight(value, publishingHouses),
-                                                            decoration: InputDecoration(
-                                                              hintText: getTranslated('publishing_house', context),
-                                                              contentPadding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSize, horizontal: Dimensions.paddingSizeMedium),
-                                                              hintStyle: TextStyle(color: Theme.of(context).hintColor),
-                                                              labelText: getTranslated('publishing_house', context),
-                                                              labelStyle: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
-                                                              border: InputBorder.none,
-                                                              focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: Theme.of(context).primaryColor)),
-                                                              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-                                                                  borderSide: BorderSide(color: Theme.of(context).primaryColor.withValues(alpha: .25), width: .75)
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                        displayStringForOption: (value) =>  value,
-                                                        onSelected: (String value) {
-                                                          // resProvider.addAuthor(value);
-                                                        },
-
-                                                        optionsViewBuilder: (BuildContext context, AutocompleteOnSelected<String> onSelected, Iterable<String> options) {
-                                                          return Align(
-                                                            alignment: AlignmentDirectional.topStart,
-                                                            child: Container(
-                                                              padding: const EdgeInsetsDirectional.only(end: 8.0), // Add padding to the right
-                                                              width: MediaQuery.of(context).size.width * 0.9, //
-                                                              decoration: LavkooShape.paper(context),
-
-                                                              // Adjust the width if needed
-                                                              child: ListView.builder(
-                                                                padding: EdgeInsets.zero,
-                                                                itemCount: options.length,
-                                                                itemBuilder: (BuildContext context, int index) {
-                                                                  final String option = options.elementAt(index);
-                                                                  return InkWell(
-                                                                    onTap: () {
-                                                                      onSelected(option);
-                                                                    },
-                                                                    child: Builder(
-                                                                      builder: (BuildContext context) {
-                                                                        final bool highlight = AutocompleteHighlightedOption.of(context) == index;
-                                                                        if (highlight) {
-                                                                          SchedulerBinding.instance.addPostFrameCallback((Duration timeStamp) {
-                                                                            Scrollable.ensureVisible(context, alignment: 0.5);
-                                                                          }, debugLabel: 'AutocompleteOptions.ensureVisible');
-                                                                        }
-                                                                        return Container(
-                                                                          color: highlight ? Theme.of(context).focusColor : null,
-                                                                          padding: const EdgeInsets.all(16.0),
-                                                                          child: Text(option),
-                                                                        );
-                                                                      },
-                                                                    ),
-                                                                  );
-                                                                },
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                      ),
-                                                    ) : const SizedBox(),
-
-
-                                                    if (resProvider.productTypeIndex == 1 && digitalProductController.selectedPublishingHouse!.isNotEmpty)
-                                                      Padding(
-                                                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                                        child: SizedBox(height: (resProvider.productTypeIndex == 1 && digitalProductController.selectedPublishingHouse!.isNotEmpty) ? 40 : 0,
-                                                          child: (digitalProductController.selectedPublishingHouse!.isNotEmpty) ?
-
-                                                          ListView.builder(
-                                                            itemCount: digitalProductController.selectedPublishingHouse!.length,
-                                                            scrollDirection: Axis.horizontal,
-                                                            itemBuilder: (context, index) {
-                                                              return Padding(
-                                                                padding: const EdgeInsets.all(Dimensions.paddingSizeVeryTiny),
-                                                                child: Container(
-                                                                  padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeMedium),
-                                                                  margin: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeSmall),
-                                                                  decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha:.20),
-                                                                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault),
-                                                                  ),
-                                                                  child: Row(children: [
-                                                                    Consumer<SplashController>(builder: (ctx, colorP,child){
-                                                                      return Text(digitalProductController.selectedPublishingHouse![index],
-                                                                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),);
-                                                                    }),
-                                                                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                                                                    InkWell(
-                                                                      splashColor: Colors.transparent,
-                                                                      onTap: (){digitalProductController.removePublishingHouse(index);},
-                                                                      child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
-                                                                    ),
-                                                                  ]),
-                                                                ),
-                                                              );
-                                                            },
-                                                          ):const SizedBox(),
-                                                        ),
-                                                      ),
-                                                    //End Author Publishing
-
-                                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                                    resProvider.productTypeIndex == 1 ?
-                                                    Padding(
-                                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                                                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                                        DropdownDecoratorWidget(
-                                                          title: 'delivery_type',
-                                                          child: DropdownButton<String>(
-                                                            icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                                                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                                                            value: digitalProductController.digitalProductTypeIndex == 0 ? 'ready_after_sell' : 'ready_product',
-                                                            items: deliveryTypeList.map((String value) {
-                                                              return DropdownMenuItem<String>(
-                                                                  value: value,
-                                                                  child: Text(getTranslated(value, context)!, style: robotoMedium)
-                                                              );
-                                                            }).toList(),
-                                                            onChanged: (value) {
-                                                              digitalProductController.setDigitalProductTypeIndex(value == 'ready_after_sell' ? 0 : 1, true);
-                                                            },
-                                                            isExpanded: true,
-                                                            underline: const SizedBox(),
-                                                          ),
-                                                        ),
-                                                      ]),
-                                                    ) : const SizedBox(),
-                                                  ],
-                                                );
-                                              }
-                                          ),
-                                          const SizedBox(height: 15),
-
-
-                                        ],
-                                      );
-                                    }
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                                AddProductSectionWidget(
-                                  index: 3,
-                                  title: getTranslated('additional_product_images', context)!,
-                                  subTitle: getTranslated('upload_any_additional_images_for', context)!,
-                                  childrens: <Widget>[
-                                    if(_update)
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                                        child: Consumer<VariationController>(
-                                            builder: (context, variationController, _) {
-
-                                              return Consumer<AddProductImageController>(
-                                                  builder: (context, addProductImageController, _) {
-                                                    return GridView.builder(
-                                                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                                            childAspectRatio: 1,
-                                                            crossAxisCount: 2,
-                                                            crossAxisSpacing: 10,
-                                                            mainAxisSpacing: 10),
-                                                        shrinkWrap: true,
-                                                        physics: const NeverScrollableScrollPhysics(),
-                                                        itemCount: addProductImageController.imagesWithoutColor.length,
-                                                        itemBuilder: (BuildContext context, index){
-                                                          return Stack(children: [
-                                                            DottedBorder(
-                                                              options: RoundedRectDottedBorderOptions (
-                                                                dashPattern: const [4,5],
-                                                                color: Theme.of(context).hintColor,
-                                                                radius: const Radius.circular(15),
-                                                              ),
-                                                              child: Container(
-                                                                decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, borderRadius: BorderRadius.all(Radius.circular(20))),
-                                                                child: ClipRRect(
-                                                                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                                                                  child: CustomImageWidget(
-                                                                    image: addProductImageController.imagesWithoutColor[index],
-                                                                    width: MediaQuery.of(context).size.width/2.3,
-                                                                    height: MediaQuery.of(context).size.width/2.3,
-                                                                    fit: BoxFit.cover,
-                                                                  ),
-                                                                ),
-                                                              ),
-                                                            ),
-
-                                                            Positioned(top: 5, right : 5, child: InkWell(
-                                                              splashColor: Colors.transparent,
-                                                              onTap : () => addProductImageController.deleteProductImage(
-                                                                '${widget.product?.id}',
-                                                                _getFilenameFromFullImagePath(addProductImageController.imagesWithoutColor[index]),
-                                                                null,
-                                                              ),
-                                                              child: Container(
-                                                                decoration: BoxDecoration(
-                                                                  color: Theme.of(context).colorScheme.onPrimary,
-                                                                  boxShadow: [BoxShadow(
-                                                                    color: Theme.of(context).hintColor.withValues(alpha:.25),
-                                                                    blurRadius: 1,
-                                                                    spreadRadius: 1,
-                                                                    offset: const Offset(0,0),
-                                                                  )],
-                                                                  borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault)),
-                                                                ),
-                                                                child: Padding(
-                                                                  padding: EdgeInsets.all(4.0),
-                                                                  child: Icon(Icons.delete_forever_rounded,color: Theme.of(context).colorScheme.error,size: 25,),
-                                                                ),
-                                                              ),
-                                                            )),
-                                                          ]);
-                                                        });
-                                                  }
-                                              );
-                                            }
-                                        ),
-                                      ),
-
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                                      child: Consumer<AddProductImageController>(
-                                          builder: (context, addProductImageController, child) {
-                                            return GridView.builder(
-                                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                                  childAspectRatio: 1,
-                                                  crossAxisCount: 2,
-                                                  crossAxisSpacing: 10,
-                                                  mainAxisSpacing: 10,
-                                                ),
-                                                shrinkWrap: true,
-                                                physics: const NeverScrollableScrollPhysics(),
-                                                itemCount: addProductImageController.withoutColor.length + 1,
-                                                itemBuilder: (BuildContext context, index){
-                                                  return index == addProductImageController.withoutColor.length ?
-                                                  GestureDetector(
-                                                    onTap: ()=> addProductImageController.pickImage(false, false, false, null),
-                                                    child: Stack(children: [
-                                                      DottedBorder(
-                                                        options: RoundedRectDottedBorderOptions (
-                                                          dashPattern: const [4,5],
-                                                          color: Theme.of(context).hintColor,
-                                                          radius: const Radius.circular(15),
-                                                        ),
-                                                        child: ClipRRect(
-                                                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                                          child:  Image.asset(Images.placeholderImage, height: MediaQuery.of(context).size.width/2.3,
-                                                            width: MediaQuery.of(context).size.width/2.3, fit: BoxFit.cover, color: Theme.of(context).highlightColor,),
-                                                        ),
-                                                      ),
-
-
-                                                      Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                                        child: Align(
-                                                          alignment: Alignment.center,
-                                                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                                            CustomAssetImageWidget(Images.addImageIcon, height: 30, width: 30, color: Theme.of(context).hintColor.withValues(alpha: .7)),
-
-                                                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                                                            Text(getTranslated('click_to_add', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color))
-                                                          ]),
-                                                        ),
-                                                      ),
-
-
-                                                    ],
-                                                    ),
-                                                  ) :
-                                                  Stack(children: [
-                                                    DottedBorder(
-                                                      options: RoundedRectDottedBorderOptions (
-                                                        dashPattern: const [4,5],
-                                                        color: Theme.of(context).hintColor,
-                                                        radius: const Radius.circular(15),
-                                                      ),
-                                                      child: Container(
-                                                        decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary,
-                                                          borderRadius: BorderRadius.all(Radius.circular(20)),),
-                                                        child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                                                          child: Image.file(File(addProductImageController.withoutColor[index].image!.path),
-                                                            width: MediaQuery.of(context).size.width/2.3,
-                                                            height: MediaQuery.of(context).size.width/2.3,
-                                                            fit: BoxFit.cover,),) ,),
-                                                    ),
-
-                                                    Positioned(top: 5, right : 5,
-                                                      child: InkWell(
-                                                        splashColor: Colors.transparent,
-                                                        onTap :() => addProductImageController.removeImage(index, false),
-                                                        child: Container(decoration: BoxDecoration(
-                                                            color: Theme.of(context).colorScheme.onPrimary,
-                                                            boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:.25), blurRadius: 1,spreadRadius: 1,offset: const Offset(0,0))],
-                                                            borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                                            child: Padding(
-                                                                padding: EdgeInsets.all(4.0),
-                                                                child: Icon(Icons.delete_forever_rounded,color: Theme.of(context).colorScheme.error,size: 25,))),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                  );
-                                                }
-                                            );
-                                          }
-                                      ),
-                                    ),
-
-
-                                  ],
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                                AddProductSectionWidget(
-                                  index: 4,
-                                  title: getTranslated('product_video_link', context)!,
-                                  subTitle: getTranslated('add_the_youtube_video_link_here', context)!,
-                                  childrens: <Widget>[
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                      child: CustomTextFieldWidget(
-                                        border: true,
-                                        maxLine: 1,
-                                        textInputType: TextInputType.text,
-                                        controller: resProvider.youtubeLinkController,
-                                        textInputAction: TextInputAction.done,
-                                        hintText: getTranslated('youtube_video_link', context)!,
-                                      ),
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                                  ],
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-                              ]),
-                            ),
-                          )),
-                          SizedBox(height: optionHeight),
-
-                          Container(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                            decoration: BoxDecoration(
-                              color: (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? Colors.transparent  : Theme.of(context).cardColor,
-                              boxShadow:  (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? null : [BoxShadow(color: Theme.of(context).dividerColor,
-                                  spreadRadius: 0.5, blurRadius: 0.3)],
-                            ),
-                            child: (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? const SizedBox() : Consumer<AddProductController>(
-                                builder: (context,resProvider, _) {
-                                  return !resProvider.isLoading? SizedBox(height: 50,
-                                    child: Consumer<CategoryController>(
-                                        builder: (context, categoryController, _) {
-                                          return Consumer<AiController>(
-                                              builder: (context, aiController, _) {
-                                                return InkWell(
-                                                  onTap: categoryController.categoryList == null ? null : () {
-                                                    AddProductImageController addProductImageController =  Provider.of<AddProductImageController>(context, listen: false);
-                                                    CategoryController categoryControllerr =  Provider.of<CategoryController>(context, listen: false);
-
-
-                                                    // bool isProductImageNull = false;
-                                                    //
-                                                    // final productController = Provider.of<ProductController>(context,listen: false);
-                                                    // final categoryController = Provider.of<CategoryController>(context,listen: false);
-                                                    //
-                                                    // bool haveBlankTitle = false;
-                                                    // bool haveBlankDes = false;
-                                                    // if(resProvider.titleControllerList.isNotEmpty) {
-                                                    //   if( resProvider.titleControllerList[0].text.isEmpty){
-                                                    //     haveBlankTitle = true;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // if(resProvider.descriptionControllerList.isNotEmpty) {
-                                                    //   if(resProvider.descriptionControllerList[0].text.isEmpty) {
-                                                    //     haveBlankDes = true;
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // if(_update && (widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isNotEmpty)) {
-                                                    //   for(ImageFullUrl image in widget.product!.imagesFullUrl!) {
-                                                    //     if(image.path == null || image.path == '') {
-                                                    //       isProductImageNull = true;
-                                                    //       break;
-                                                    //     }
-                                                    //   }
-                                                    // }
-                                                    //
-                                                    // if(haveBlankTitle){
-                                                    //   showCustomSnackBarWidget(getTranslated('please_input_all_title',context),context, sanckBarType: SnackBarType.warning);
-                                                    // }else if(haveBlankDes){
-                                                    //   showCustomSnackBarWidget(getTranslated('please_input_all_des',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if (categoryController.categoryIndex == 0 || categoryController.categoryIndex == -1) {
-                                                    //   showCustomSnackBarWidget(getTranslated('select_a_category',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if ((resProvider.unitValue == 'select_unit' || resProvider.unitValue == null) &&  resProvider.productTypeIndex == 0) {
-                                                    //   showCustomSnackBarWidget(getTranslated('select_a_unit',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if (resProvider.productCode.text == '' || resProvider.productCode.text.isEmpty) {
-                                                    //   showCustomSnackBarWidget(getTranslated('product_code_is_required',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // }
-                                                    // else if (resProvider.productCode.text.length < 6 || resProvider.productCode.text == '000000') {
-                                                    //   showCustomSnackBarWidget(getTranslated('product_code_minimum_6_digit',context),context,  sanckBarType: SnackBarType.warning);
-                                                    // } else if ((!_update && addProductImageController.selectedLogoFile == null) || (_update && (addProductImageController.selectedLogoFile == null  && (widget.product?.thumbnailFullUrl?.path == null || widget.product?.thumbnailFullUrl?.path == ''))) ) {
-                                                    //   showCustomSnackBarWidget(getTranslated('upload_thumbnail_image',context),context, sanckBarType: SnackBarType.warning);
-                                                    // } else if (!_update && addProductImageController.imagesWithColor.length + addProductImageController.withoutColor.length == 0  || (_update && addProductImageController.imagesWithColor.length + addProductImageController.withoutColor.length == 0 && ((widget.product!.imagesFullUrl != null && widget.product!.imagesFullUrl!.isEmpty) || isProductImageNull))) {
-                                                    //   showCustomSnackBarWidget(getTranslated('upload_product_image',context),context, sanckBarType: SnackBarType.warning);
-                                                    // }
-
-
-
-                                                    bool isValidate = resProvider.validateGeneralInfo(
-                                                        context,
-                                                        categoryController: categoryControllerr,
-                                                        imageController: addProductImageController,
-                                                        existingProduct: widget.product,
-                                                        youtubeLink: resProvider.youtubeLinkController.text
-                                                    );
-
-                                                    if(isValidate) {
-                                                      for(TextEditingController textEditingController in resProvider.titleControllerList) {
-                                                        titleList.add(textEditingController.text.trim());
-                                                      }
-
-                                                      //  print('----UnitValue--->>${resProvider.unitValue}---');
-                                                      // if(resProvider.productTypeIndex == 1 &&resProvider.digitalProductTypeIndex == 1 &&
-                                                      //     resProvider.selectedFileForImport != null ) {
-                                                      //   resProvider.uploadDigitalProduct(Provider.of<AuthController>(context,listen: false).getUserToken());
-                                                      // }
-                                                      resProvider.setSelectedPageIndex(1, isUpdate: true);
-
-                                                      widget.onTabChanged(1);
-                                                      // Navigator.push(context, MaterialPageRoute(builder: (_) => AddProductNextScreen(
-                                                      //   categoryId: categoryController.categoryList![categoryController.categoryIndex!-1].id.toString(),
-                                                      //   subCategoryId: categoryController.subCategoryIndex != 0? categoryController.subCategoryList![categoryController.subCategoryIndex!-1].id.toString(): "-1",
-                                                      //   subSubCategoryId:(categoryController.subSubCategoryIndex != 0 && categoryController.subSubCategoryIndex! != -1) ? categoryController.subSubCategoryList![categoryController.subSubCategoryIndex!-1].id.toString():"-1",
-                                                      //   brandId: Provider.of<SplashController>(Get.context!, listen: false).configModel!.brandSetting == "1" && resProvider.productTypeIndex != 1 ? brandIds[productController.brandIndex!].toString() : null,
-                                                      //   unit: (resProvider.unitValue != null && resProvider.unitValue!.isNotEmpty) ? resProvider.unitValue :  unitValue,
-                                                      //   product: widget.product, addProduct: widget.addProduct,
-                                                      //   title: resProvider.titleControllerList[0].text.trim(),
-                                                      //   description: resProvider.descriptionControllerList[0].text.trim(),
-                                                      // )));
-
-                                                    }
-
-                                                  },
-
-
-                                                  child: aiController.addProductSetupLoading ?
-                                                  Container(width: MediaQuery.of(context).size.width, height: 40,
-                                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                                      decoration: BoxDecoration(
-                                                        color: Theme.of(context).primaryColor.withValues(alpha: 0.30),
-                                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                                      ),
-                                                      child: Row(
-                                                        children: [
-                                                          Expanded(
-                                                              child: Text(
-                                                                getTranslated('ai_is_generating_product_details', context) ?? '',
-                                                                style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeSmall),
-                                                                maxLines: 2,
-                                                              )
-                                                          ),
-
-                                                          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                                          Shimmer.fromColors(
-                                                            baseColor: Theme.of(context).primaryColor,
-                                                            highlightColor: ShimmerColors.highlight(context),
-                                                            child: Row(children: [
-                                                              Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
-                                                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                                              Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
-                                                            ]),
-                                                          ),
-                                                        ],
-                                                      )
-                                                  ) : Container(
-                                                    width: MediaQuery.of(context).size.width, height: 40,
-                                                    decoration: BoxDecoration(
-                                                      color: categoryController.categoryList == null ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                                    ),
-                                                    child: Center(child: Text(getTranslated('next',context)!, style: TextStyle(
-                                                        color: Theme.of(context).colorScheme.onPrimary,fontWeight: FontWeight.w600,
-                                                        fontSize: Dimensions.fontSizeLarge),)),
-                                                  ).animateSectionEntrance(index: 5),
-                                                );
-                                              }
-                                          );
-                                        }
-                                    ),
-                                  ): const SizedBox();
-                                }
-                            ),
-                          )
-
-
-                        ],
-                      );
-                    }
-                ):const SizedBox();
-              },
+      body: Consumer2<VariationController, AddProductController>(
+        builder: (context, variationController, resProvider, _) {
+          if (widget.product != null && resProvider.editProduct == null || variationController.isLoading) {
+            return const SingleChildScrollView(
+              physics: NeverScrollableScrollPhysics(),
+              child: LavkooBonesWidget(height: 210, count: 4, padding: EdgeInsets.symmetric(horizontal: 16)),
             );
           }
+          if (length == null) return const SizedBox();
+
+          return Column(children: [
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                padding: const EdgeInsets.only(top: 4, bottom: 16),
+                child: Column(children: [
+                  if (AiFillButtonWidget.isOffered(context)) _assistant(context),
+                  _words(context, resProvider),
+                  _pictures(context),
+                  _whereItBelongs(context, resProvider),
+                  _video(context, resProvider),
+                ]),
+              ),
+            ),
+            if (!isTypingAName)
+              Consumer2<CategoryController, AiController>(
+                builder: (context, categoryController, aiController, _) => AddProductFootWidget(
+                  actionText: getTranslated('next', context)!,
+                  isBusy: resProvider.isLoading,
+                  isAiAtWork: aiController.addProductSetupLoading,
+                  onAction: categoryController.categoryList == null ? null : () => _goOn(resProvider),
+                ),
+              ),
+          ]);
+        },
       ),
+    );
+  }
+
+  Widget _assistant(BuildContext context) {
+    return LavkooNoticeWidget(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      icon: Icons.auto_awesome_rounded,
+      color: LavkooPalette.of(context).primary,
+      title: getTranslated('assistant_fills_the_form', context)!,
+      action: OutlinedButton(
+        onPressed: _askTheAssistant,
+        child: Text(getTranslated('assistant_start', context)!),
+      ),
+      child: Text(getTranslated('assistant_fills_the_form_note', context)!),
+    );
+  }
+
+  Widget _words(BuildContext context, AddProductController resProvider) {
+    final List<Language> languages = Provider.of<SplashController>(context, listen: false).configModel!.languageList!;
+
+    return Consumer<AiController>(
+      builder: (context, aiController, _) => AddProductSectionWidget(
+        index: 1,
+        title: getTranslated('basic_info', context)!,
+        subTitle: getTranslated('here_you_can_setup_the_product', context)!,
+        isAiGenerating: aiController.titleLoading || aiController.descLoading,
+        childrens: [
+          AnimatedBuilder(
+            animation: _tabController!,
+            builder: (BuildContext context, _) => Column(children: [
+              if (languages.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LavkooChoicesWidget<int>(
+                      padding: EdgeInsets.zero,
+                      choices: {for (final (int place, Language language) in languages.indexed) place: language.name!.capitalize()},
+                      chosen: _tabController!.index,
+                      onChosen: (int place) => _tabController!.index = place,
+                    ),
+                  ),
+                ),
+              TitleAndDescriptionWidget(
+                key: ValueKey<int>(_tabController!.index),
+                resProvider: resProvider,
+                index: _tabController!.index,
+                langCode: languages[_tabController!.index].code ?? 'en',
+              ),
+            ]),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _pictures(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle name = robotoMedium.copyWith(fontSize: 14, color: palette.text);
+    final TextStyle note = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
+
+    return Consumer<AddProductImageController>(
+      builder: (context, images, _) {
+        final String kept = widget.product?.thumbnailFullUrl?.path ?? '';
+
+        return AddProductSectionWidget(
+          index: 2,
+          title: getTranslated('product_pictures', context)!,
+          childrens: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              SizedBox(
+                width: 118,
+                child: ProductPhotoTileWidget(
+                  label: getTranslated('click_to_add', context)!,
+                  picture: images.selectedLogoFile != null
+                      ? Image.file(File(images.selectedLogoFile!.path), fit: BoxFit.cover)
+                      : kept.isNotEmpty
+                          ? CustomImageWidget(image: kept, fit: BoxFit.cover)
+                          : null,
+                  onPick: () => images.pickImage(true, false, false, null, isAddProduct: widget.product == null),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text.rich(TextSpan(children: [
+                    TextSpan(text: getTranslated('upload_thumbnail', context)!),
+                    TextSpan(text: ' *', style: TextStyle(color: palette.error)),
+                  ]), style: name),
+                  const SizedBox(height: 4),
+                  Text(getTranslated('thumbnail_note', context)!, style: note),
+                  Text('${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}', style: note),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 18),
+
+            Text(getTranslated('additional_product_images', context)!, style: name),
+            const SizedBox(height: 2),
+            Text(getTranslated('upload_any_additional_images_for', context)!, style: note),
+            const SizedBox(height: 10),
+            ProductPhotosWidget(children: [
+              if (_update)
+                for (final String picture in images.imagesWithoutColor)
+                  ProductPhotoTileWidget(
+                    label: '',
+                    picture: CustomImageWidget(image: picture, fit: BoxFit.cover),
+                    onPick: () {},
+                    onRemove: () => images.deleteProductImage('${widget.product?.id}', _getFilenameFromFullImagePath(picture), null),
+                  ),
+              for (final (int place, ImageModel picture) in images.withoutColor.indexed)
+                ProductPhotoTileWidget(
+                  label: '',
+                  picture: Image.file(File(picture.image!.path), fit: BoxFit.cover),
+                  onPick: () {},
+                  onRemove: () => images.removeImage(place, false),
+                ),
+              ProductPhotoTileWidget(
+                label: getTranslated('click_to_add', context)!,
+                onPick: () => images.pickImage(false, false, false, null),
+              ),
+            ]),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _whereItBelongs(BuildContext context, AddProductController resProvider) {
+    final SplashController splash = Provider.of<SplashController>(context, listen: false);
+
+    return Consumer<AiController>(
+      builder: (context, aiController, _) => AddProductSectionWidget(
+        index: 3,
+        title: getTranslated('general_setup', context)!,
+        subTitle: getTranslated('here_you_can_set_up_the_foundational_details', context)!,
+        isAiGenerating: aiController.generalSetupLoading,
+        aiWidget: AiFillButtonWidget(
+          isBusy: aiController.generalSetupLoading,
+          about: getTranslated('general_setup', context),
+          onTap: () => _fillTheSetup(resProvider),
+        ),
+        childrens: [
+          if (splash.configModel!.digitalProductSetting == "1")
+            DigitalProductWidget(resProvider: resProvider, product: widget.product),
+
+          SelectCategoryWidget(product: widget.product),
+
+          if (splash.configModel?.brandSetting == "1" && _isPhysical)
+            Padding(padding: const EdgeInsets.only(bottom: 14), child: _brand(context)),
+
+          if (_isPhysical)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: LavkooSelectWidget<String>(
+                label: getTranslated('unit', context)!,
+                isRequired: true,
+                placeholder: getTranslated('select_unit', context)!,
+                options: {
+                  for (final String value in splash.configModel!.unit!) value: value,
+                  if (!<String?>[null, 'select_unit', 'null'].contains(resProvider.unitValue)) resProvider.unitValue!: resProvider.unitValue!,
+                },
+                chosen: resProvider.unitValue,
+                onChosen: (String value) {
+                  unitValue = value;
+                  setState(() => resProvider.setValueForUnit(value));
+                },
+              ),
+            ),
+
+          CustomTextFieldWidget(
+            formProduct: true,
+            required: true,
+            border: true,
+            controller: resProvider.productCode,
+            textInputAction: TextInputAction.next,
+            textInputType: TextInputType.text,
+            isAmount: false,
+            hintText: getTranslated('product_code_sku', context)!,
+          ),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: () => resProvider.productCode.text = _generateSKU(),
+              icon: const Icon(Icons.autorenew_rounded, size: 18),
+              label: Text(getTranslated('generate_code', context)!),
+            ),
+          ),
+
+          if (!_isPhysical) _digital(context),
+        ],
+      ),
+    );
+  }
+
+  void _fillTheSetup(AddProductController resProvider) {
+    final int language = _tabController?.index ?? 0;
+
+    if (resProvider.titleControllerList[language].text.isEmpty) {
+      showCustomSnackBarWidget('${getTranslated('product_name_required', context)}', context);
+    } else if (resProvider.descriptionControllerList[language].text.isEmpty) {
+      showCustomSnackBarWidget('${getTranslated('product_description_required', context)}', context);
+    } else {
+      resProvider.generateAndSetOtherData(
+        title: resProvider.titleControllerList[language].text.trim(),
+        description: resProvider.descriptionControllerList[language].text.trim(),
+        langCode: Provider.of<SplashController>(context, listen: false).configModel?.languageList?[language].code ?? 'en',
+      );
+    }
+  }
+
+  Widget _brand(BuildContext context) {
+    return Consumer<ProductController>(
+      builder: (context, productController, _) {
+        brandIds = [-1, 0, ...?productController.brandList?.map((brand) => brand.id)];
+        if (productController.brandList != null && _update && widget.product!.brandId != null && brand == 0) {
+          productController.setBrandIndex(brandIds.indexOf(widget.product!.brandId), false);
+          brand++;
+        }
+
+        return LavkooSelectWidget<int>(
+          label: getTranslated('brand', context)!,
+          placeholder: getTranslated('select_brand', context)!,
+          options: {
+            for (int place = 0; place < brandIds.length; place++)
+              place: switch (place) {
+                0 => getTranslated('select_brand', context)!,
+                1 => getTranslated('no_brand', context)!,
+                _ => productController.brandList![place - 2].name!,
+              },
+          },
+          chosen: productController.brandIndex,
+          onChosen: (int place) => productController.setBrandIndex(place, true),
+        );
+      },
+    );
+  }
+
+  Widget _digital(BuildContext context) {
+    // A little further up, so that the known names have room under the field.
+    void onFocus(bool isIn) {
+      setState(() => _isNamingPeople = isIn);
+      if (isIn) _scrollController.jumpTo(_scrollController.offset + 20);
+    }
+
+    return Consumer<DigitalProductController>(
+      builder: (context, digitalProductController, _) => Column(children: [
+        const SizedBox(height: 8),
+        ProductNamesFieldWidget(
+          label: getTranslated('author_creator_artist', context)!,
+          known: authors,
+          names: digitalProductController.selectedAuthors!,
+          onAdded: digitalProductController.addAuthor,
+          onRemoved: digitalProductController.removeAuthor,
+          onFocus: onFocus,
+        ),
+        const SizedBox(height: 14),
+        ProductNamesFieldWidget(
+          label: getTranslated('publishing_house', context)!,
+          known: publishingHouses,
+          names: digitalProductController.selectedPublishingHouse!,
+          onAdded: digitalProductController.addPublishingHouse,
+          onRemoved: digitalProductController.removePublishingHouse,
+          onFocus: onFocus,
+        ),
+        const SizedBox(height: 14),
+        LavkooSelectWidget<String>(
+          label: getTranslated('delivery_type', context)!,
+          options: {for (final String value in deliveryTypeList) value: getTranslated(value, context)!},
+          chosen: digitalProductController.digitalProductTypeIndex == 0 ? 'ready_after_sell' : 'ready_product',
+          onChosen: (String value) => digitalProductController.setDigitalProductTypeIndex(value == 'ready_after_sell' ? 0 : 1, true),
+        ),
+      ]),
+    );
+  }
+
+  Widget _video(BuildContext context, AddProductController resProvider) {
+    return AddProductSectionWidget(
+      index: 4,
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      title: getTranslated('product_video_link', context)!,
+      subTitle: getTranslated('add_the_youtube_video_link_here', context)!,
+      childrens: [
+        CustomTextFieldWidget(
+          border: true,
+          maxLine: 1,
+          textInputType: TextInputType.text,
+          controller: resProvider.youtubeLinkController,
+          textInputAction: TextInputAction.done,
+          hintText: getTranslated('youtube_video_link', context)!,
+        ),
+      ],
     );
   }
 
@@ -1292,41 +575,6 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
     }
     return sku;
   }
-
-  List<Widget> _generateTabChildren() {
-    List<Widget> tabs = [];
-    for(int index=0; index < Provider.of<SplashController>(context, listen: false).configModel!.languageList!.length; index++) {
-      tabs.add(Text(Provider.of<SplashController>(context, listen: false).configModel!.languageList![index].name!.capitalize(),
-          style: robotoBold.copyWith()));
-    }
-    return tabs;
-  }
-
-  List<Widget> _generateTabPage(AddProductController resProvider, TabController? tabIndex) {
-    List<Widget> tabView = [];
-    for(int index=0; index < Provider.of<SplashController>(context, listen: false).configModel!.languageList!.length; index++) {
-      tabView.add(TitleAndDescriptionWidget(resProvider: resProvider, index: index, langCode:  Provider.of<SplashController>(context, listen: false).configModel?.languageList?[tabIndex?.index ?? 0].code ?? 'en',));
-    }
-    return tabView;
-  }
-
-  void _onChangeOptionHeight(String value, List<String> list) {
-    setState(() {
-      if (value.isEmpty) {
-        optionHeight = 0;
-      } else {
-        final int items = list.where((item) => item.toLowerCase().contains(value.toLowerCase())).length;
-        optionHeight = items * 10;
-
-        if(optionHeight > 300) {
-          optionHeight = 300;
-        }
-
-      }
-    });
-  }
-
-
 
   String _getFilenameFromFullImagePath(String url) {
     final regex = RegExp(r'([^/]+)$');

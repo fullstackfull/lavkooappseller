@@ -3,52 +3,22 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class GeneratesLeftCount extends StatelessWidget {
   const GeneratesLeftCount({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Provider.of<SplashController>(Get.context!,listen: false).configModel?.isAiFeatureActive == 1 ?  Row(
-      mainAxisAlignment: MainAxisAlignment.end,
-      children: [
-        Container(
-          margin: const EdgeInsets.symmetric(horizontal: 0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-            color: Theme.of(context).primaryColor.withValues(alpha: 0.15)
-          ),
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
+    if (Provider.of<SplashController>(Get.context!, listen: false).configModel?.isAiFeatureActive != 1) return const SizedBox();
 
-          child: Consumer<AiController>(
-            builder: (context, aiController, child){
-              return Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 0),
-                    child: Text('${aiController.genLimit}',
-                      style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                    ),
-                  ),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeOrder),
-                    child: Text(getTranslated('generates_left', context) ?? '',
-                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                    ),
-                  ),
-
-                  Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor, size: 16),
-
-                ],
-              );
-            }
-          ),
-        )
-      ],
-    ) : const SizedBox();
+    return Consumer<AiController>(
+      builder: (context, aiController, _) => LavkooPillWidget(
+        text: '${aiController.genLimit} ${getTranslated('generates_left', context) ?? ''}',
+        color: LavkooPalette.of(context).primary,
+      ),
+    );
   }
 }

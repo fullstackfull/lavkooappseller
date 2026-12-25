@@ -1,168 +1,119 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/ai/widgets/ai_fill_button_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-
+/// One subject of the product form on its own slab: its name, a line about it, and its fields one
+/// under the other. What the assistant fills in shimmers while it writes.
 class AddProductSectionWidget extends StatelessWidget {
+  const AddProductSectionWidget({
+    super.key,
+    this.title,
+    this.subTitle,
+    required this.childrens,
+    this.aiWidget,
+    this.isAiGenerating = false,
+    this.button,
+    this.isRequired = false,
+    this.index,
+    this.margin = const EdgeInsets.fromLTRB(16, 0, 16, 12),
+  });
+
   final String? title;
   final String? subTitle;
   final List<Widget> childrens;
-  final TextStyle? titleStyle;
-  final bool isDecoration;
-  final bool? isAiGenerating;
   final Widget? aiWidget;
+  final bool isAiGenerating;
+
+  /// What turns the whole subject on or off, beside its name.
   final Widget? button;
-  final double? childrenPadding;
-  final bool? isRequired;
+  final bool isRequired;
   final int? index;
-  const AddProductSectionWidget({super.key, this.title, required this.childrens, this.titleStyle, this.isDecoration = true, this.aiWidget, this.isAiGenerating, this.childrenPadding, this.subTitle, this.button, this.isRequired = false, this.index});
+  final EdgeInsetsGeometry margin;
 
   @override
   Widget build(BuildContext context) {
-    Widget widget = Container(
-      margin: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-      decoration: isDecoration ? LavkooShape.paper(context) : null,
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if(title != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.fontSizeExtraLarge),
-            child: Row(
-              children: [
+    final Widget slab = LavkooCardWidget(
+      margin: margin,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (title != null)
+              Row(children: <Widget>[
                 Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title ?? '',
-                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),
-                            // overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-
-                        if(isRequired ?? false)
-                          Text(' *',style: robotoBold.copyWith(color: Theme.of(context).colorScheme.error,
-                              fontSize: Dimensions.fontSizeDefault),
-                          ),
-                      ],
-                    )
+                  child: Semantics(
+                    header: true,
+                    child: Text.rich(
+                      TextSpan(children: <InlineSpan>[
+                        TextSpan(text: title),
+                        if (isRequired)
+                          TextSpan(
+                              text: ' *',
+                              style: TextStyle(color: palette.error)),
+                      ]),
+                      style: robotoBold.copyWith(
+                          fontSize: 16, color: palette.text),
+                    ),
+                  ),
                 ),
-
-
-                if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1 && aiWidget != null)
-                  aiWidget ?? const SizedBox(),
-              ],
-            ),
-          ),
-
-
-        if(subTitle != null)
-          Row(
-            children: [
-              Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 0, horizontal: Dimensions.fontSizeExtraLarge),
-                    child: Text(
-                      subTitle ?? '',
-                      style: titleStyle ?? robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                    )
-                ),
+                if (aiWidget != null && AiFillButtonWidget.isOffered(context))
+                  aiWidget!,
+                if (button != null) button!,
+              ]),
+            if (subTitle != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(subTitle!,
+                    style: robotoRegular.copyWith(
+                        fontSize: 12.5,
+                        height: 1.5,
+                        color: palette.mutedText)),
               ),
-              button ?? const SizedBox(),
+            if (childrens.isNotEmpty) ...<Widget>[
+              if (title != null) const SizedBox(height: 16),
+              ShimmerOverlayWrapper(
+                isActive: isAiGenerating,
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: childrens),
+              ),
             ],
-          ),
-
-
-
-        ShimmerOverlayWrapper(
-          isActive: (isAiGenerating ?? false),
-          opacity: 0.3,
-          baseColor: Theme.of(context).primaryColor.withValues(alpha: 0.7),
-          highlightColor : Theme.of(context).primaryColor.withValues(alpha: 0.3),
-          child: Container(
-            // decoration: isDecoration ? BoxDecoration(
-            //   color: Theme.of(context).cardColor,
-            //   boxShadow: const [
-            //     BoxShadow(
-            //       color: Color(0x0D1B8558), // 0x0D is the hex value for 5% opacity
-            //       offset: Offset(0, 6),
-            //       blurRadius: 12,
-            //       spreadRadius: -3,
-            //     ),
-            //     BoxShadow(
-            //       color: Color(0x0D1B8558), // 0x0D is the hex value for 5% opacity
-            //       offset: Offset(0, -6),
-            //       blurRadius: 12,
-            //       spreadRadius: -3,
-            //     ),
-            //   ]
-            // ) : null,
-
-
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: childrenPadding ?? 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: childrens,
-              ),
-            ),
-          ),
-        ),
-
-
-      ],
-      ),
+          ]),
     );
 
-    if (index != null) {
-      return widget.animateSectionEntrance(index: index!);
-    }
-    return widget;
+    return index == null ? slab : slab.animateSectionEntrance(index: index!);
   }
 }
 
-
-
 class ShimmerOverlayWrapper extends StatelessWidget {
+  const ShimmerOverlayWrapper(
+      {super.key, required this.child, this.isActive = false});
+
   final Widget child;
   final bool isActive;
-  final double opacity;
-  final Color? baseColor;
-  final Color? highlightColor;
-
-  const ShimmerOverlayWrapper({
-    super.key,
-    required this.child,
-    this.isActive = false,
-    this.opacity = 0.3,
-    this.baseColor,
-    this.highlightColor,
-  });
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        child, // always show the child
-        if (isActive)
-          Positioned.fill(
-            child: Opacity(
-              opacity: opacity,
-              child: Shimmer.fromColors(
-                baseColor: baseColor ?? Theme.of(context).primaryColor,
-                highlightColor: highlightColor ?? Theme.of(context).dividerColor,
-                child: Container(color: Colors.white), // shimmer overlay
-              ),
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Stack(children: <Widget>[
+      child,
+      if (isActive)
+        Positioned.fill(
+          child: Opacity(
+            opacity: .3,
+            child: Shimmer.fromColors(
+              baseColor: palette.accent,
+              highlightColor: palette.surface,
+              child: ColoredBox(color: palette.surface),
             ),
           ),
-      ],
-    );
+        ),
+    ]);
   }
 }
