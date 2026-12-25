@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_distount_text_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_head_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class ClearanceAddListItem extends StatefulWidget {
   final Product product;
@@ -28,7 +28,7 @@ class ClearanceAddListItem extends StatefulWidget {
 
 class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
   bool hasVariation = false;
-  var result;
+  late ({double minPrice, double maxPrice}) result;
   String? errorText;
   bool? isWrongAmount;
 
@@ -50,260 +50,51 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
   double get _cheapestPrice =>
       hasVariation ? result.minPrice : widget.product.unitPrice ?? 0;
 
+  void _validate(ClearanceSaleController clearanceSaleController) {
+    final model = clearanceSaleController.clearanceSaleAddModel[widget.index];
+    _validateDiscountAmount(model.amountController, context, clearanceSaleController, model.type!);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Consumer<ClearanceSaleController>(
-        builder: (context, clearanceSaleController, child) {
-      return Stack(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-                left: Dimensions.paddingSizeDefault,
-                right: Dimensions.paddingSizeDefault,
-                bottom: Dimensions.paddingSizeSmall,
-                top: Dimensions.fontSizeSmall),
-            child: Container(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                decoration: BoxDecoration(
-                    color: Theme.of(context).highlightColor,
-                    borderRadius:
-                        BorderRadius.circular(Dimensions.radiusDefault),
-                    border: Border.all(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: 0.15),
-                        width: .75)),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 50,
-                      width: 50,
-                      decoration: BoxDecoration(
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusDefault),
-                          border: Border.all(
-                              color: Theme.of(context)
-                                  .primaryColor
-                                  .withValues(alpha: 0.05),
-                              width: .75)),
-                      child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(Dimensions.radiusDefault),
-                          child: CustomImageWidget(
-                              image:
-                                  widget.product.thumbnailFullUrl?.path ?? '')),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.product.name ?? '',
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context)
-                                    .textTheme
-                                    .bodyLarge
-                                    ?.color),
-                            maxLines: 2,
-                          ),
-                          const SizedBox(
-                              height: Dimensions.paddingSizeExtraSmall),
-                          Row(
-                            children: [
-                              Text(
-                                  PriceConverter.convertPrice(
-                                      context, widget.product.unitPrice,
-                                      discountType: widget.product.discountType,
-                                      discount: widget.product.discount,
-                                      money: widget.product.money),
-                                  style: robotoBold.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontSize: Dimensions.fontSizeLarge)),
-                              const SizedBox(
-                                  width: Dimensions.paddingSizeSmall),
-                              widget.product.discount! > 0
-                                  ? Text(
-                                      PriceConverter.convertPrice(
-                                          context, widget.product.unitPrice,
-                                          money: widget.product.money),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: robotoRegular.copyWith(
-                                        color:
-                                            Theme.of(context).colorScheme.error,
-                                        decoration: TextDecoration.lineThrough,
-                                        fontSize: Dimensions.fontSizeSmall,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ],
-                          ),
-                          const SizedBox(
-                              height: Dimensions.paddingSizeExtraSmall),
-                          Wrap(
-                            children: [
-                              Text(
-                                '${getTranslated('category', context)!} : ',
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor),
-                                maxLines: 2,
-                              ),
-                              Text(
-                                widget.product.category?.name ?? '',
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context)
-                                        .textTheme
-                                        .bodyLarge
-                                        ?.color),
-                                maxLines: 2,
-                              ),
-                              Text(
-                                ' | ',
-                                style: robotoRegular.copyWith(
-                                    fontSize: Dimensions.fontSizeDefault,
-                                    color: Theme.of(context).hintColor),
-                                maxLines: 2,
-                              ),
-                              if (widget.product.productType == 'physical') ...[
-                                Text(
-                                  '${getTranslated('brand', context)!} : ',
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).hintColor),
-                                  maxLines: 2,
-                                ),
-                                Text(
-                                  widget.product.brand?.name ?? '',
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color),
-                                  maxLines: 2,
-                                ),
-                                Text(
-                                  ' | ',
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).hintColor),
-                                  maxLines: 2,
-                                ),
-                              ],
-                              if (widget.product.productType == 'physical') ...[
-                                Text(
-                                  '${getTranslated('stock', context)!} : ',
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context).hintColor),
-                                  maxLines: 2,
-                                ),
-                                Text(
-                                  widget.product.currentStock.toString(),
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      color: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.color),
-                                  maxLines: 2,
-                                ),
-                              ]
-                            ],
-                          ),
-                          const SizedBox(
-                              height: Dimensions.paddingSizeExtraSmall),
-                          if (clearanceSaleController
-                                  .clearanceConfigModel?.discountType ==
-                              'product_wise') ...[
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            ClearanceProductDiscountTextFieldWidget(
-                                formProduct: true,
-                                border: true,
-                                controller: clearanceSaleController
-                                    .clearanceSaleAddModel[widget.index]
-                                    .amountController,
-                                textInputAction: TextInputAction.done,
-                                textInputType: TextInputType.number,
-                                isAmount: false,
-                                currencyMark: PriceConverter.currencyMark(
-                                    context,
-                                    money: widget.product.money),
-                                hintText:
-                                    getTranslated('discount_amount', context)!,
-                                onChanged: (value) {
-                                  TextEditingController controller =
-                                      clearanceSaleController
-                                          .clearanceSaleAddModel[widget.index]
-                                          .amountController;
-                                  String discountType = clearanceSaleController
-                                      .clearanceSaleAddModel[widget.index]
-                                      .type!;
-
-                                  _validateDiscountAmount(controller, context,
-                                      clearanceSaleController, discountType);
-                                },
-                                onDiscountTypeChanged: (String value) {
-                                  clearanceSaleController
-                                      .setSelectedProductDiscountType(
-                                          widget.index, value);
-
-                                  TextEditingController controller =
-                                      clearanceSaleController
-                                          .clearanceSaleAddModel[widget.index]
-                                          .amountController;
-                                  String discountType = clearanceSaleController
-                                      .clearanceSaleAddModel[widget.index]
-                                      .type!;
-
-                                  _validateDiscountAmount(controller, context,
-                                      clearanceSaleController, discountType);
-                                }),
-                          ],
-                          if (isWrongAmount! &&
-                              clearanceSaleController
-                                      .clearanceConfigModel?.discountType ==
-                                  'product_wise') ...[
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Text(
-                              errorText ?? '',
-                              style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).colorScheme.error),
-                              maxLines: 2,
-                            ),
-                          ]
-                        ],
-                      ),
-                    ),
-                  ],
-                )),
+      builder: (context, clearanceSaleController, child) => LavkooCardWidget(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ClearanceProductHeadWidget(
+            product: widget.product,
+            price: PriceConverter.convertPrice(context, widget.product.unitPrice,
+                discountType: widget.product.discountType,
+                discount: widget.product.discount,
+                money: widget.product.money),
+            oldPrice: widget.product.discount! > 0
+                ? PriceConverter.convertPrice(context, widget.product.unitPrice, money: widget.product.money)
+                : null,
+            beside: IconButton(
+              tooltip: getTranslated('delete', context),
+              onPressed: () => clearanceSaleController.removeSelectedProduct(widget.index),
+              icon: Icon(Icons.close_rounded, size: 20, color: LavkooPalette.of(context).mutedText),
+            ),
           ),
-          Positioned(
-              top: 2,
-              right: 10,
-              child: InkWell(
-                onTap: () {
-                  clearanceSaleController.removeSelectedProduct(widget.index);
+          if (clearanceSaleController.clearanceConfigModel?.discountType == 'product_wise')
+            Padding(
+              padding: const EdgeInsetsDirectional.only(top: 14, end: 8),
+              child: ClearanceProductDiscountTextFieldWidget(
+                controller: clearanceSaleController.clearanceSaleAddModel[widget.index].amountController,
+                currencyMark: PriceConverter.currencyMark(context, money: widget.product.money),
+                hintText: getTranslated('discount_amount', context)!,
+                errorText: isWrongAmount! ? errorText : null,
+                onChanged: (_) => _validate(clearanceSaleController),
+                onDiscountTypeChanged: (String value) {
+                  clearanceSaleController.setSelectedProductDiscountType(widget.index, value);
+                  _validate(clearanceSaleController);
                 },
-                child: Container(
-                  height: 25,
-                  width: 25,
-                  decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Theme.of(context).colorScheme.error),
-                  child: Icon(Icons.close,
-                      size: 17, color: Theme.of(context).cardColor),
-                ),
-              )),
-        ],
-      );
-    });
+              ),
+            ),
+        ]),
+      ),
+    );
   }
 
   void _validateDiscountAmount(

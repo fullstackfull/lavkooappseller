@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -117,9 +118,6 @@ class CouponCardWidget extends StatelessWidget {
     );
   }
 }
-
-/// 10 for 10.0, and 12.5 as it is.
-String plainNumber(double? number) => '${number ?? 0}'.replaceFirst(RegExp(r'\.0$'), '');
 
 class _Worth extends StatelessWidget {
   const _Worth({required this.coupon});

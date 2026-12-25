@@ -59,8 +59,8 @@ class ReturnCardWidget extends StatelessWidget {
         Text(
           [
             '${getTranslated('quantity', context) ?? ''} ${shipment.qty}',
-            if (shipment.reference != null) shipment.reference!,
             if (shipment.createdAt != null) DateConverter.isoStringToLocalDateOnly(shipment.createdAt!),
+            if (shipment.reference != null) shipment.reference!,
           ].join('  ·  '),
           maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet,
         ),

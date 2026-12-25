@@ -34,6 +34,8 @@ const Map<String, String> movedTo = <String, String>{
   // The list of coupons listened to its own scrolling to take the add button off the last coupon. The
   // button has a bar of its own now, and only the shared paged list still has to listen.
   'coupon/action/addListener': 'shared',
+  // The stock of a product and of its choices is written in one sheet, which restock owns.
+  'product/action/calculateVariationQuantity': 'restock',
   // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.
   'refund/action/removeListener': 'shared',
   // Under this name a refund showed the date it was asked for. It says so now, and only the page of

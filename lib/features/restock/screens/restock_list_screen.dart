@@ -3,17 +3,17 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
-import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/domain/models/restock_product_model.dart';
-import 'package:syriacosmeticsmanger/features/restock/widgets/catrgory_button_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/restock/widgets/restock_list_item_widget.dart';
 import 'package:syriacosmeticsmanger/features/restock/widgets/search_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 
 class RestockListScreen extends StatefulWidget {
   const RestockListScreen({super.key});
@@ -41,49 +41,39 @@ class _RestockListScreenState extends State<RestockListScreen> {
     super.dispose();
   }
 
+  void _emptyWhenNothingWasFound() {
+    final RestockController restockController = Provider.of<RestockController>(context, listen: false);
+    if (restockController.restockProductModel != null && restockController.restockProductModel?.data == []) {
+      restockController.emptyReStockData();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: Navigator.of(context).canPop(),
-      onPopInvokedWithResult: (didPop, result) async {
-        if( Provider.of<RestockController>(context, listen: false).restockProductModel != null && Provider.of<RestockController>(context, listen: false).restockProductModel?.data == [] ){
-          Provider.of<RestockController>(context, listen: false).emptyReStockData();
-        }
-      },
-
+      onPopInvokedWithResult: (didPop, result) async => _emptyWhenNothingWasFound(),
       child: Scaffold(
         appBar: CustomAppBarWidget(
           title: getTranslated('request_restock_request', context),
           onBackPressed: () {
-            if( Provider.of<RestockController>(context, listen: false).restockProductModel != null && Provider.of<RestockController>(context, listen: false).restockProductModel?.data == [] ){
-              Provider.of<RestockController>(context, listen: false).emptyReStockData();
-            }
+            _emptyWhenNothingWasFound();
             Navigator.pop(context);
           },
           isAction: true,
           isTooltip: true,
           widget: Consumer<RestockController>(
-            builder: (context, restockController, child) {
-              return (restockController.restockProductModel != null && restockController.restockProductModel!.data!.isNotEmpty) ? Padding(
-                padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeRevenueBottom),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeVeryTiny, horizontal: Dimensions.paddingSizeSmall),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceTint.withValues(alpha:0.05),
-                    borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge),
-                    border: Border.all(color: Theme.of(context).colorScheme.surfaceTint.withValues(alpha:.10), width: 0.5)
-                  ),
-                  child: Text(restockController.restockProductModel?.totalSize.toString() ?? '',
-                    style: titilliumBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.surfaceTint)
-                  ),
-                ),
-              ) : const SizedBox();
-            }
+            builder: (context, restockController, child) =>
+              (restockController.restockProductModel != null && restockController.restockProductModel!.data!.isNotEmpty)
+                  ? Center(child: LavkooPillWidget(text: restockController.restockProductModel?.totalSize.toString() ?? '', color: LavkooPalette.of(context).primary))
+                  : const SizedBox(),
           ),
         ),
 
         body: Consumer<RestockController>(
           builder: (context, restockController, child) {
+            final RestockProductModel? restockProducts = restockController.restockProductModel;
+
             return RefreshIndicator(
               onRefresh: () async {
                 Provider.of<RestockController>(context,listen: false).getRestockBrandList();
@@ -91,84 +81,55 @@ class _RestockListScreenState extends State<RestockListScreen> {
                 Provider.of<RestockController>(context, listen: false).setSearching(false, isUpdate: false);
                 Provider.of<RestockController>(context, listen: false).getRestockProductList(1);
               },
-              backgroundColor: Theme.of(context).secondaryHeaderColor,
               child: Column(children: [
-                Consumer<CategoryController> (
-                  builder: (context, addProductController, child) {
-                    return addProductController.categoryList != null?  Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                      child: SizedBox(
-                        height: 40,
-                        child: ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: addProductController.categoryList!.isEmpty ? 1 : addProductController.categoryList!.length +1,
-                          scrollDirection: Axis.horizontal,
-                          itemBuilder: (BuildContext context, int index) {
-                            return Padding(
-                              padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeExtraSmall),
-                              child: CategoryButtonWidget(
-                                text: index == 0 ? getTranslated('all', context): addProductController.categoryList![index-1].name,
-                                index: index,
-                                categoryId: index == 0 ? null : addProductController.categoryList![index-1].id,
-                              ),
-                            );
+                SearchBarWidget(showFilter: true, controller: _searchController),
+
+                Consumer<CategoryController>(
+                  builder: (context, categoryController, child) => categoryController.categoryList == null
+                      ? const SizedBox()
+                      : LavkooChoicesWidget<int>(
+                          choices: {
+                            0: getTranslated('all', context)!,
+                            for (final (int index, category) in categoryController.categoryList!.indexed) index + 1: category.name ?? '',
+                          },
+                          chosen: restockController.categoryIndex,
+                          onChosen: (int index) {
+                            restockController.setIndex(index, index == 0 ? null : categoryController.categoryList![index - 1].id);
+                            restockController.getRestockProductList(1);
                           },
                         ),
-                      ),
-                    ) : const SizedBox();
-                  }
                 ),
+                const SizedBox(height: 12),
 
-                (((restockController.isSearching && restockController.restockProductModel != null)  ||
-                  ((restockController.startDate != null && restockController.endDate != null) ||  restockController.selectedBrandIds.isNotEmpty))
-                  && (restockController.restockProductModel?.data?.isEmpty ?? false)) ?
-                SizedBox(height: 65, child: SearchBarWidget(
-                  showFilter: true,
-                  controller: _searchController,
-                )) : const SizedBox(),
-
-                restockController.restockProductModel != null ? (restockController.restockProductModel?.data?.isNotEmpty ?? false) ?
-                Expanded(child: Column(children: [
-                  SizedBox(height: 65,
-                    child: SearchBarWidget(
-                    showFilter: true,
-                    controller: _searchController,
-                    )
-                  ),
-
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: PaginatedListViewWidget(
-                        scrollController: scrollController,
-                        onPaginate: (int? offset) async => await restockController.getRestockProductList(offset!),
-                        totalSize: restockController.restockProductModel?.totalSize,
-                        offset: restockController.restockProductModel!.offset!,
-                        itemView: ListView.builder(padding: const EdgeInsets.all(0),
-                          itemCount: restockController.restockProductModel?.data?.length ?? 0,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            Product? product = restockController.restockProductModel?.data![index].product;
-                            double ratting = (product?.rating?.isNotEmpty ?? false) ?  double.parse('${product?.rating?[0].average}') : 0;
-                            Data? data = restockController.restockProductModel?.data![index];
-                            return Padding(
-                              padding: const EdgeInsetsGeometry.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                              child: RestockListItemWidget(
-                                product: product,
-                                ratting: ratting,
-                                data: data,
-                                index: index
-                              ),
-                            );
-                          },
+                Expanded(
+                  child: restockProducts == null
+                      ? const LavkooBonesWidget(height: 132, count: 5, padding: EdgeInsets.symmetric(horizontal: 16))
+                      : (restockProducts.data?.isEmpty ?? true)
+                      ? const NoDataScreen(title: 'product_not_found')
+                      : SingleChildScrollView(
+                          controller: scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          child: PaginatedListViewWidget(
+                            scrollController: scrollController,
+                            onPaginate: (int? offset) async => await restockController.getRestockProductList(offset!),
+                            totalSize: restockProducts.totalSize,
+                            offset: restockProducts.offset!,
+                            itemView: ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemCount: restockProducts.data?.length ?? 0,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (context, index) => RestockListItemWidget(
+                                key: ValueKey(restockProducts.data![index].id),
+                                product: restockProducts.data![index].product,
+                                data: restockProducts.data![index],
+                                index: index,
+                              ).animateListEntrance(index),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                ])) : const Expanded(child: NoDataScreen(title: 'product_not_found')) : const Expanded(child: OrderShimmer()),
+                ),
               ]),
             );
           },

@@ -46,7 +46,7 @@ class _RefundScreenState extends State<RefundScreen> {
         showModalBottomSheet(
           backgroundColor: Theme.of(context).cardColor,
           useSafeArea: true,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(LavkooShape.card))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(LavkooShape.card))),
           isScrollControlled: true,
           context: context,
           builder: (BuildContext context) => const VatFilterBottomSheet(formRefund: true),
