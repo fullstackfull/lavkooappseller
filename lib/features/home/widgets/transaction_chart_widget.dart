@@ -1,276 +1,191 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/empty_earning_state_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syncfusion_flutter_charts/charts.dart';
 
-class TransactionChart extends StatefulWidget {
-
+/// What the shop earned and the commission it gave, over the year, the month or the week.
+class TransactionChart extends StatelessWidget {
   const TransactionChart({super.key});
 
-  @override
-  State<StatefulWidget> createState() => TransactionChartState();
-}
-
-class TransactionChartState extends State<TransactionChart> {
-  bool isEarningEmpty = false;
-
-  final List<String> weeks = ['','Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  final List<String> months = ['','Jan','Feb','Mar','Apr','May','June','July','Aug','Sep','Oct','Nov','Dec'];
-  List<ChartData> _commissionChartList = [];
-
-  List<ChartData> _earningChartList = [];
+  static const List<String> _periods = <String>[
+    'this_year',
+    'this_month',
+    'this_week'
+  ];
 
   @override
   Widget build(BuildContext context) {
-    Color earningColor = LavkooPalette.of(context).primary;
-    Color commissionColor = LavkooPalette.of(context).accent;
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Consumer<SellerAnalyticsController>(
-      builder: (context,analyticsProvider, _) {
-        isEarningEmpty = !(analyticsProvider.lim > 1);
+      builder: (BuildContext context, SellerAnalyticsController analytics, _) {
+        final bool isEmpty = analytics.lim <= 1;
 
-        List<double> earnings = [];
-        List<double> commissions = [];
-        if(analyticsProvider.userCommissions != null && analyticsProvider.userEarnings != null){
-          for(double? earn in analyticsProvider.userEarnings!) {
-            earnings.add(PriceConverter.convertAmount(earn!, context));
-          }
-          for(double? commission in analyticsProvider.userCommissions!) {
-            commissions.add(PriceConverter.convertAmount(commission!, context));
-          }
-        }
-
-
-        if(earnings.length < 9){
-
-          _commissionChartList = commissions.asMap().entries.map((e) {
-            return ChartData(weeks[e.key.toInt()], e.value);
-          }).toList();
-
-          _earningChartList = earnings.asMap().entries.map((e) {
-            return ChartData(weeks[e.key.toInt()], e.value);
-          }).toList();
-
-        }else if( earnings.length < 15){
-          _commissionChartList = commissions.asMap().entries.map((e) {
-            return ChartData(months[e.key.toInt()], e.value);
-          }).toList();
-
-          _earningChartList = earnings.asMap().entries.map((e) {
-            return ChartData(months[e.key.toInt()], e.value);
-          }).toList();
-        }else{
-          _commissionChartList = commissions.asMap().entries.map((e) {
-            return ChartData(e.key.toString(), e.value);
-          }).toList();
-
-          _earningChartList = earnings.asMap().entries.map((e) {
-            return ChartData(e.key.toString(), e.value);
-          }).toList();
-        }
-
-        return AspectRatio(
-          aspectRatio: isEarningEmpty ? 1.3 : 1,
-          child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingEye),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.start,
-              mainAxisSize: MainAxisSize.max,
-              children: <Widget>[
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: <Widget>[
-
-                    Row(crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text(getTranslated('earning_statistic', context)!,
-                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                        ),
-
-                        const Expanded(child: SizedBox(width: Dimensions.paddingSizeExtraLarge,)),
-                        Container(
-                          height: 40,width: 120,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            border: Border.all(width: .7,color: Theme.of(context).hintColor.withValues(alpha:.3)),
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          ),
-                          child: DropdownButton<String>(
-                            iconEnabledColor: Theme.of(context).primaryColor,
-                            value: analyticsProvider.revenueFilterTypeIndex == 0 ? 'this_year' : analyticsProvider.revenueFilterTypeIndex == 1 ?  'this_month' : 'this_week',
-                            items: <String>['this_year', 'this_month', 'this_week' ].map((String value) {
-                              return DropdownMenuItem<String>(
-                                value: value,
-                                child: Text(getTranslated(value, context)!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              );
-                            }).toList(),
-                            onChanged: (value) {
-                              analyticsProvider.setRevenueFilterName(value);
-                              analyticsProvider.setRevenueFilterType(value == 'this_year' ? 0 : value == 'this_month'? 1:2);
-                            },
-                            isExpanded: true,
-                            underline: const SizedBox(),
-                          ),
-                        ),
-
-                    ],),
-                    const SizedBox(height: Dimensions.paddingSizeSmall,),
-
-                    Row(crossAxisAlignment: CrossAxisAlignment.center,mainAxisAlignment: MainAxisAlignment.center,
-                      children: [Row(children: [
-                         Icon(Icons.circle,size: Dimensions.iconSizeDefault,
-                            color: earningColor),
-                        const SizedBox(width: Dimensions.paddingSizeExtraSmall,),
-                        Text(getTranslated('earnings', context)!,
-                          style: robotoSmallTitleRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeDefault),),],),
-
-                        const SizedBox(width : Dimensions.paddingSizeSmall,),
-
-                        Row(children: [
-                          Icon(Icons.circle,size: Dimensions.iconSizeDefault,
-                              color: commissionColor),
-                          const SizedBox(width: Dimensions.paddingSizeExtraSmall,),
-                          Text(getTranslated('commission_given', context)!,
-                           style: robotoSmallTitleRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color,
-                           fontSize: Dimensions.fontSizeSmall),
-                          ),
-                           ],
-                         ),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: isEarningEmpty ? Dimensions.paddingSizeSmall : 38),
-
-                (!isEarningEmpty) ?
-                Expanded(
-                  child: SfCartesianChart(
-
-                    tooltipBehavior: TooltipBehavior(enable: true),
-                    primaryXAxis: const CategoryAxis(),
-                    primaryYAxis: const NumericAxis(),
-                    series:[
-                      SplineSeries<ChartData, String>(
-                        name: getTranslated('earnings', context)!,
-                        color: earningColor,
-                        dataSource: _earningChartList,
-                        xValueMapper: (ChartData data,_)=> data.x,
-                        yValueMapper: (ChartData data,_)=> data.y,
-                      ),
-                      SplineSeries<ChartData, String>(
-                        name: getTranslated('commission_given', context)!,
-                        color: commissionColor,
-                        dataSource: _commissionChartList,
-                        xValueMapper: (ChartData data,_)=> data.x,
-                        yValueMapper: (ChartData data,_)=> data.y,
-                      ),
-                    ],
-                  ),
-                ) : const EmptyEarningStateWidget(),
-                SizedBox(height: isEarningEmpty ? 0 : Dimensions.paddingSize),
-              ],
-            ),
-          ),
-        );
-      }
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Text(getTranslated('earning_statistic', context)!,
+                    style: robotoBold.copyWith(
+                        fontSize: 18, color: palette.text)),
+              ),
+              const SizedBox(height: 12),
+              LavkooChoicesWidget<String>(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                choices: <String, String>{
+                  for (final String period in _periods)
+                    period: getTranslated(period, context) ?? period,
+                },
+                chosen: _periods[analytics.revenueFilterTypeIndex],
+                onChosen: (String period) {
+                  analytics.setRevenueFilterName(period);
+                  analytics.setRevenueFilterType(_periods.indexOf(period));
+                },
+              ),
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Wrap(spacing: 18, runSpacing: 6, children: <Widget>[
+                  _Key(
+                      color: palette.primary,
+                      label: getTranslated('earnings', context)!),
+                  _Key(
+                      color: palette.accent,
+                      label: getTranslated('commission_given', context)!),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              if (isEmpty)
+                const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 18),
+                    child: EmptyEarningStateWidget())
+              else
+                SizedBox(
+                    height: 230, child: _chart(context, analytics, palette)),
+            ]);
+      },
     );
+  }
+
+  Widget _chart(BuildContext context, SellerAnalyticsController analytics,
+      LavkooPalette palette) {
+    final List<ChartData> earnings = _points(context, analytics.userEarnings!);
+    final List<ChartData> commissions =
+        _points(context, analytics.userCommissions!);
+    final double duration =
+        LavkooMotion.isReducedByDevice(context) ? 0 : 700;
+    final TextStyle axis = robotoRegular.copyWith(
+        fontSize: Dimensions.fontSizeSmall, color: palette.mutedText);
+
+    return SfCartesianChart(
+      plotAreaBorderWidth: 0,
+      margin: const EdgeInsets.symmetric(horizontal: 10),
+      tooltipBehavior: TooltipBehavior(
+          enable: true,
+          color: palette.primary,
+          textStyle: robotoMedium.copyWith(color: palette.onPrimary)),
+      primaryXAxis: CategoryAxis(
+          labelStyle: axis,
+          majorGridLines: const MajorGridLines(width: 0),
+          majorTickLines: const MajorTickLines(size: 0),
+          axisLine: AxisLine(color: palette.border)),
+      primaryYAxis: NumericAxis(
+          labelStyle: axis,
+          numberFormat: NumberFormat.compact(locale: 'en'),
+          axisLine: const AxisLine(width: 0),
+          majorTickLines: const MajorTickLines(size: 0),
+          majorGridLines: MajorGridLines(
+              color: palette.border, dashArray: const <double>[4, 4])),
+      series: <CartesianSeries<ChartData, String>>[
+        SplineAreaSeries<ChartData, String>(
+          name: getTranslated('earnings', context)!,
+          animationDuration: duration,
+          borderColor: palette.primary,
+          borderWidth: 2.5,
+          gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[
+                palette.primary.withValues(alpha: .22),
+                palette.primary.withValues(alpha: 0),
+              ]),
+          splineType: SplineType.monotonic,
+          dataSource: earnings,
+          xValueMapper: (ChartData data, _) => data.x,
+          yValueMapper: (ChartData data, _) => data.y,
+        ),
+        SplineSeries<ChartData, String>(
+          name: getTranslated('commission_given', context)!,
+          animationDuration: duration,
+          color: palette.accent,
+          width: 2.5,
+          splineType: SplineType.monotonic,
+          dataSource: commissions,
+          xValueMapper: (ChartData data, _) => data.x,
+          yValueMapper: (ChartData data, _) => data.y,
+        ),
+      ],
+    );
+  }
+
+  /// The amounts with the name of their day, month or the number of the day in the month: a week comes
+  /// as seven amounts and a year as twelve, each after a leading 0.
+  List<ChartData> _points(BuildContext context, List<double?> amounts) {
+    final names =
+        DateFormat.MMM(LavkooType.languageCode).dateSymbols;
+
+    String nameOf(int index) {
+      if (index == 0) return '';
+      if (amounts.length < 9) return names.STANDALONESHORTWEEKDAYS[index - 1];
+      if (amounts.length < 15) return names.STANDALONESHORTMONTHS[index - 1];
+      return '$index';
+    }
+
+    return <ChartData>[
+      for (int index = 0; index < amounts.length; index++)
+        ChartData(nameOf(index),
+            PriceConverter.convertAmount(amounts[index]!, context)),
+    ];
   }
 }
 
-class ChartData{
-  String x;
-  double y;
-  ChartData(this.x,this.y);
-}
+class _Key extends StatelessWidget {
+  const _Key({required this.color, required this.label});
 
-
-
-
-class EarningStatisticsShimmer extends StatelessWidget {
-  final bool isDarkMode;
-  const EarningStatisticsShimmer({super.key, required this.isDarkMode});
+  final Color color;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final shimmerColor = Theme.of(context).colorScheme.secondaryContainer;
-
-    final baseColor = isDarkMode ? Colors.grey[700]! : Theme.of(context).dividerColor;
-    final highlightColor = isDarkMode ? Colors.grey[500]! : Theme.of(context).dividerColor;
-
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Shimmer.fromColors(
-        baseColor: baseColor,
-        highlightColor: highlightColor,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Container(width: 36, height: 36, color: shimmerColor),
-                const SizedBox(width: 12),
-                Container(height: 14, width: 120, color: shimmerColor),
-                const Spacer(),
-                Container(height: 50, width: 120, color: shimmerColor),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Row(children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(height: 10, width: 100, color: shimmerColor),
-                ]),
-                const SizedBox(width: 12),
-                Row(children: [
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: shimmerColor,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Container(height: 10, width: 100, color: shimmerColor),
-                ]),
-              ],
-            ),
-            const SizedBox(height: 38),
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: shimmerColor,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ),
-      ),
-    );
+    return Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+      Container(
+          width: 18,
+          height: 4,
+          decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(LavkooShape.button))),
+      const SizedBox(width: 8),
+      Text(label,
+          style: robotoRegular.copyWith(
+              fontSize: Dimensions.fontSizeSmall,
+              color: LavkooPalette.of(context).mutedText)),
+    ]);
   }
 }
 
+class ChartData {
+  const ChartData(this.x, this.y);
+
+  final String x;
+  final double y;
+}

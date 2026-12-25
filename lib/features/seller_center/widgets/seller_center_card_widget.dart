@@ -1,174 +1,236 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
+import 'package:syriacosmeticsmanger/features/restock/screens/restock_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/analytics_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller_center_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/screens/scorecard_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/tier_badge_widget.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The seller-center summary on the home tab: health tier, verification
-/// standing, withdrawable ledger balance and open SLA breaches — one glance,
-/// tap for the full scorecard.
+/// Where the shop stands, first thing on the home tab: what may be withdrawn, the health tier, the
+/// verification and the open SLA breaches; one touch opens the full scorecard. What waits for the
+/// seller stands right under it.
 class SellerCenterCardWidget extends StatelessWidget {
-  const SellerCenterCardWidget({super.key});
+  const SellerCenterCardWidget({super.key, this.onOpenOrders});
+
+  /// Goes to the orders once the new ones are asked for.
+  final VoidCallback? onOpenOrders;
 
   @override
   Widget build(BuildContext context) {
     return Consumer<SellerCenterController>(
-      builder: (context, sellerCenter, _) {
+      builder: (BuildContext context, SellerCenterController sellerCenter, _) {
         final SellerCenterOverviewModel? overview = sellerCenter.overview;
-        if (overview == null) {
-          return const SizedBox();
-        }
+        if (overview == null) return const SizedBox();
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-          child: Material(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScorecardScreen())),
-              child: Container(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                  border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: .08)),
-                  boxShadow: [
-                    BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-                        spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-                  ],
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Text(getTranslated('seller_center', context)!,
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    TierBadgeWidget(tier: overview.performance?.tier ?? 'new'),
-                    const Spacer(),
-                    Icon(Icons.arrow_forward_ios_rounded, size: Dimensions.fontSizeDefault,
-                        color: Theme.of(context).hintColor),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
+        final SellerActivitiesModel? activities = sellerCenter.activities;
 
-                  Row(children: [
-                    _OverviewStatWidget(
-                      title: 'verification',
-                      value: getTranslated(overview.verificationStatus ?? 'unverified', context) ?? '',
-                      color: _verificationColor(context, overview.verificationStatus),
-                    ),
-                    _OverviewStatWidget(
-                      title: 'withdrawable_balance',
-                      // A dash where the server refused to add two currencies, as the briefing's own changes do. One tile is
-                      // no place for six currencies, and the payouts screen below says why in full; what matters here is that
-                      // a refusal is never drawn as 0.00, which is a figure a seller acts on (K-04.2).
-                      value: overview.finance?.withdrawable == null
-                          ? '—'
-                          : PriceConverter.convertPrice(context, overview.finance!.withdrawable),
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                    _OverviewStatWidget(
-                      title: 'open_sla_breaches',
-                      value: '${overview.openSlaBreachCount}',
-                      color: overview.openSlaBreachCount > 0
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.onTertiaryContainer,
-                    ),
-                  ]),
-
-                  // Only surfaces when something is actually waiting, so the card
-                  // stays quiet on a day with nothing to do.
-                  if (sellerCenter.activities?.hasAny ?? false) ...[
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    _ActivitiesStripWidget(activities: sellerCenter.activities!),
-                  ],
-                ]),
-              ),
-            ),
+        return Column(children: <Widget>[
+          LavkooNightPanelWidget(
+            onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const ScorecardScreen())),
+            child: _Standing(overview: overview),
           ),
-        );
+          if (activities?.hasAny ?? false)
+            _Waiting(activities: activities!, onOpenOrders: onOpenOrders),
+        ]);
       },
     );
   }
-
-  Color? _verificationColor(BuildContext context, String? status) {
-    switch (status) {
-      case 'verified':
-      case 'not_required':
-        return Theme.of(context).colorScheme.onTertiaryContainer;
-      case 'pending':
-        return Theme.of(context).colorScheme.tertiary;
-      case 'rejected':
-        return Theme.of(context).colorScheme.error;
-      default:
-        return Theme.of(context).hintColor;
-    }
-  }
 }
 
-class _ActivitiesStripWidget extends StatelessWidget {
-  final SellerActivitiesModel activities;
-  const _ActivitiesStripWidget({required this.activities});
+class _Standing extends StatelessWidget {
+  const _Standing({required this.overview});
+
+  final SellerCenterOverviewModel overview;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.tertiary.withValues(alpha: .08),
-        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-      ),
-      child: Row(children: [
-        Icon(Icons.notifications_active_outlined,
-            size: Dimensions.iconSizeSmall, color: Theme.of(context).colorScheme.tertiary),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
-        Expanded(
-          child: Text(_summary(context),
-              maxLines: 2, overflow: TextOverflow.ellipsis,
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String? shop = context.select<ShopController, String?>(
+        (ShopController shops) => shops.shopModel?.name);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(children: <Widget>[
+            Expanded(
+              child: Text(shop ?? getTranslated('seller_center', context)!,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeLarge, color: palette.text)),
+            ),
+            const SizedBox(width: 12),
+            TierBadgeWidget(tier: overview.performance?.tier ?? 'new'),
+          ]),
+          const SizedBox(height: 22),
+          Text(getTranslated('withdrawable_balance', context)!,
               style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.tertiary)),
-        ),
-      ]),
-    );
+                  fontSize: Dimensions.fontSizeSmall,
+                  color: palette.mutedText)),
+          const SizedBox(height: 2),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            // A dash where the server refused to add two currencies: a refusal is never drawn as 0.00,
+            // which is a figure a seller acts on (K-04.2). The payouts screen says why in full.
+            child: Text(
+                overview.finance?.withdrawable == null
+                    ? '—'
+                    : PriceConverter.convertPrice(
+                        context, overview.finance!.withdrawable),
+                style: robotoBold.copyWith(
+                    fontSize: 34, height: 1.25, color: palette.text)),
+          ),
+          const SizedBox(height: 18),
+          Divider(height: 1, color: palette.accent.withValues(alpha: .3)),
+          const SizedBox(height: 14),
+          Row(children: <Widget>[
+            _Fact(
+              title: 'verification',
+              value: getTranslated(
+                      overview.verificationStatus ?? 'unverified', context) ??
+                  '',
+              color: _verificationColor(palette, overview.verificationStatus),
+            ),
+            _Fact(
+              title: 'open_sla_breaches',
+              value: '${overview.openSlaBreachCount}',
+              color: overview.openSlaBreachCount > 0
+                  ? palette.error
+                  : palette.success,
+            ),
+            Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              Text(getTranslated('seller_center', context)!,
+                  style: robotoMedium.copyWith(
+                      fontSize: Dimensions.fontSizeSmall, color: palette.text)),
+              const SizedBox(width: 6),
+              Icon(Icons.arrow_forward_rounded, size: 18, color: palette.accent),
+            ]),
+          ]),
+        ]);
   }
 
-  String _summary(BuildContext context) {
-    final List<String> parts = [];
-    if (activities.newOrderCount > 0) {
-      parts.add('${activities.newOrderCount} ${getTranslated('new_orders_waiting', context)}');
-    }
-    if (activities.restockProductCount > 0) {
-      parts.add('${activities.restockProductCount} ${getTranslated('products_await_restock', context)}');
-    }
-    return parts.join('  •  ');
-  }
+  Color _verificationColor(LavkooPalette palette, String? status) =>
+      switch (status) {
+        'verified' || 'not_required' => palette.success,
+        'pending' => palette.warning,
+        'rejected' => palette.error,
+        _ => palette.text,
+      };
 }
 
-class _OverviewStatWidget extends StatelessWidget {
+class _Fact extends StatelessWidget {
+  const _Fact({required this.title, required this.value, required this.color});
+
   final String title;
   final String value;
-  final Color? color;
-  const _OverviewStatWidget({required this.title, required this.value, this.color});
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(getTranslated(title, context)!,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-          maxLines: 1, overflow: TextOverflow.ellipsis,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(getTranslated(title, context)!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: LavkooPalette.of(context).mutedText)),
+            Text(value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(
+                    fontSize: Dimensions.fontSizeLarge, color: color)),
+          ]),
+    );
+  }
+}
+
+/// New orders and what customers wait for to come back in stock. It is not there on a day with neither.
+class _Waiting extends StatelessWidget {
+  const _Waiting({required this.activities, required this.onOpenOrders});
+
+  final SellerActivitiesModel activities;
+  final VoidCallback? onOpenOrders;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Column(children: <Widget>[
+        if (activities.newOrderCount > 0)
+          _WaitingRow(
+            icon: Icons.shopping_bag_outlined,
+            count: activities.newOrderCount,
+            label: getTranslated('new_orders_waiting', context),
+            onTap: onOpenOrders == null
+                ? null
+                : () {
+                    context.read<OrderController>().setIndex(context, 1);
+                    onOpenOrders!();
+                  },
+          ),
+        if (activities.restockProductCount > 0)
+          _WaitingRow(
+            icon: Icons.move_to_inbox_outlined,
+            count: activities.restockProductCount,
+            label: getTranslated('products_await_restock', context),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                builder: (_) => const RestockListScreen())),
+          ),
+      ]),
+    );
+  }
+}
+
+class _WaitingRow extends StatelessWidget {
+  const _WaitingRow(
+      {required this.icon,
+      required this.count,
+      required this.label,
+      required this.onTap});
+
+  final IconData icon;
+  final int count;
+  final String? label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      onTap: onTap,
+      corner: LavkooShape.inner,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderColor: palette.accent.withValues(alpha: .7),
+      child: Row(children: <Widget>[
+        Icon(icon, size: 22, color: palette.primary),
+        const SizedBox(width: 12),
+        Text('$count',
+            style: robotoBold.copyWith(fontSize: 18, color: palette.text)),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(label ?? '',
+              style: robotoRegular.copyWith(
+                  fontSize: Dimensions.fontSizeDefault, color: palette.text)),
         ),
-        const SizedBox(height: 2),
-        Text(value,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: color),
-          maxLines: 1, overflow: TextOverflow.ellipsis,
-        ),
+        if (onTap != null)
+          Icon(Icons.arrow_forward_rounded, size: 18, color: palette.mutedText),
       ]),
     );
   }

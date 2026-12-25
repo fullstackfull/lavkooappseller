@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
@@ -30,53 +32,26 @@ class ActionCenterCardWidget extends StatelessWidget {
         final List<SellerInsightModel> preview = insights.take(_previewCount).toList();
         final int remaining = insights.length - preview.length;
 
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-          child: Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-              border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: .08)),
-              boxShadow: [
-                BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-                    spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-              ],
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Text(getTranslated('action_center', context) ?? '',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                if (actions.urgentCount > 0)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.error.withValues(alpha: .12),
-                      borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-                    ),
-                    child: Text('${actions.urgentCount}',
-                        style: robotoMedium.copyWith(
-                            fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Theme.of(context).colorScheme.error)),
-                  ),
-                const Spacer(),
-                InkWell(
-                  onTap: () => Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => const ActionCenterScreen())),
-                  child: Row(children: [
-                    Text(getTranslated('view_all', context) ?? '',
-                        style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor)),
-                    Icon(Icons.arrow_forward_ios_rounded, size: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).primaryColor),
-                  ]),
-                ),
-              ]),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
+        final LavkooPalette palette = LavkooPalette.of(context);
 
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooSectionTitleWidget(
+            title: getTranslated('action_center', context) ?? '',
+            trailing: actions.urgentCount > 0
+                ? Badge(
+                    backgroundColor: palette.error,
+                    textColor: palette.onPrimary,
+                    label: Text('${actions.urgentCount}'),
+                  )
+                : null,
+            onViewAll: () => Navigator.of(context)
+                .push(MaterialPageRoute(builder: (_) => const ActionCenterScreen())),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               ...preview.map((insight) => Padding(
-                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
+                    padding: const EdgeInsets.only(bottom: 8),
                     child: InsightCardWidget(
                       insight: insight,
                       onTap: () => InsightActionHandler.open(context, insight),
@@ -86,10 +61,10 @@ class ActionCenterCardWidget extends StatelessWidget {
               if (remaining > 0)
                 Text('+$remaining ${getTranslated('more_waiting', context) ?? ''}',
                     style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
+                        fontSize: Dimensions.fontSizeSmall, color: palette.mutedText)),
             ]),
           ),
-        );
+        ]);
       },
     );
   }

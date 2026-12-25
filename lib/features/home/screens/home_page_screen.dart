@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/home/widgets/home_shortcuts_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +6,6 @@ import 'package:syriacosmeticsmanger/di_container.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/paused_market_notice.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
@@ -34,7 +34,10 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 class HomePageScreen extends StatefulWidget {
   final Function? callback;
-  const HomePageScreen({super.key, this.callback});
+
+  /// Opens another tab of the dashboard, for the shortcuts that are tabs.
+  final ValueChanged<int>? onSelectTab;
+  const HomePageScreen({super.key, this.callback, this.onSelectTab});
 
   @override
   State<HomePageScreen> createState() => _HomePageScreenState();
@@ -129,8 +132,6 @@ class _HomePageScreenState extends State<HomePageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    double limitedStockCardHeight = MediaQuery.of(context).size.width / 1.4;
-
     return Scaffold(
       body: Consumer<OrderController>(
         builder: (context, order, child) {
@@ -162,64 +163,48 @@ class _HomePageScreenState extends State<HomePageScreen> {
                         child: PausedMarketNotice(),
                       ),
 
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      const SellerCenterCardWidget()
+                      const SizedBox(height: 14),
+                      SellerCenterCardWidget(onOpenOrders: widget.callback == null ? null : () => widget.callback!())
                           .animateSectionEntrance(index: 0),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                      HomeShortcutsWidget(onSelectTab: widget.onSelectTab)
+                          .animateSectionEntrance(index: 1),
 
                       // Above the order lists on purpose: what needs attention comes
                       // before what merely happened. It renders nothing at all when
                       // nothing is waiting.
                       const ActionCenterCardWidget()
-                          .animateSectionEntrance(index: 0),
+                          .animateSectionEntrance(index: 2),
 
                       OngoingOrderWidget(callback: widget.callback)
-                          .animateSectionEntrance(index: 1),
+                          .animateSectionEntrance(index: 3),
 
                       CompletedOrderWidget(callback: widget.callback)
-                          .animateSectionEntrance(index: 2),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                          .animateSectionEntrance(index: 4),
+
+                      const ChartWidget().animateSectionEntrance(index: 5),
 
                       Consumer<ProductController>(
-                          builder: (context, prodProvider, child) {
-                        List<Product> productList;
-                        productList = prodProvider.stockOutProductList ?? [];
-                        return productList.isNotEmpty
-                            ? SizedBox(
-                                    height: limitedStockCardHeight,
-                                    /*
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).cardColor,
-                              boxShadow: [
-                                BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05),
-                                  spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0,6))],
-                            ),
-                             */
-                                    child:
-                                        const StockOutProductView(isHome: true))
-                                .animateSectionEntrance(index: 3)
-                            : const SizedBox();
-                      }),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      const ChartWidget().animateSectionEntrance(index: 4),
-
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                        builder: (context, products, child) =>
+                            (products.stockOutProductList ?? []).isEmpty
+                                ? const SizedBox()
+                                : const StockOutProductView(isHome: true)
+                                    .animateSectionEntrance(index: 6),
+                      ),
 
                       const TopSellingProductScreen(isMain: true)
-                          .animateSectionEntrance(index: 5),
+                          .animateSectionEntrance(index: 7),
 
                       const MostPopularProductScreen(isMain: true)
-                          .animateSectionEntrance(index: 6),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
+                          .animateSectionEntrance(index: 8),
 
-                      (Provider.of<SplashController>(context, listen: false)
-                                      .configModel!
-                                      .shippingMethod !=
-                                  'inhouse_shipping'
-                              ? const TopDeliveryManViewWidget(isMain: true)
-                              : const SizedBox())
-                          .animateSectionEntrance(index: 7)
+                      if (Provider.of<SplashController>(context, listen: false)
+                              .configModel!
+                              .shippingMethod !=
+                          'inhouse_shipping')
+                        const TopDeliveryManViewWidget(isMain: true)
+                            .animateSectionEntrance(index: 9),
+
+                      const SizedBox(height: Dimensions.floatingNavClearance + 24),
                     ],
                   ),
                 )

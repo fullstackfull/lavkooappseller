@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/inbox_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
@@ -108,15 +109,15 @@ void main() {
     await painter.wait(6000);
     await painter.closeTheNotice();
     await painter.keep('home');
-    await tester.drag(
-        find.byType(CustomScrollView).first, const Offset(0, -620));
-    await painter.wait(1200);
-    await painter.keep('home-below');
+    for (final String part in <String>['home-below', 'home-3', 'home-4']) {
+      if (!painter.wants(part)) continue;
+      await tester.drag(
+          find.byType(CustomScrollView).first, const Offset(0, -620));
+      await painter.wait(1200);
+      await painter.keep(part);
+    }
 
-    final Finder tabs = find.byWidgetPredicate((Widget widget) =>
-        widget.key is ValueKey<String> &&
-            (widget.key! as ValueKey<String>).value.startsWith('tab-') ||
-        widget is BottomNavigationBar);
+    final Finder tabs = find.byType(LavkooNavBarWidget);
     final Rect bar = tester.getRect(tabs.first);
     for (final (int, String) tab in <(int, String)>[
       (1, 'orders'),
@@ -124,6 +125,7 @@ void main() {
       (3, 'products'),
       (4, 'more'),
     ]) {
+      if (!painter.wants(tab.$2)) continue;
       final double along = (tab.$1 + .5) / 5;
       await tester.tapAt(Offset(
           bar.left + bar.width * (isEnglish ? along : 1 - along),
@@ -152,6 +154,8 @@ class _APainter {
     }
   }
 
+  bool wants(String name) => _only?.contains(name) ?? true;
+
   Future<void> wait(int milliseconds) async {
     for (int past = 0; past < milliseconds; past += 100) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -175,7 +179,7 @@ class _APainter {
   }
 
   Future<void> open(String name, Widget page) async {
-    if (_only?.contains(name) == false) return;
+    if (!wants(name)) return;
     _page = name;
     final NavigatorState navigator = navigatorKey.currentState!;
     navigator.push<void>(
@@ -188,7 +192,7 @@ class _APainter {
 
   Future<void> keep(String name) async {
     _page = name;
-    if (_only?.contains(name) == false) return;
+    if (!wants(name)) return;
     final RenderView view = tester.binding.renderViews.first;
     final OffsetLayer layer = view.debugLayer! as OffsetLayer;
     final ui.Image picture = await layer.toImage(Offset.zero & _phone * 2);

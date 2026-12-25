@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,10 +7,8 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/product_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/title_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/stockout_product_card_widget.dart';
@@ -58,32 +57,31 @@ class StockOutProductView extends StatelessWidget {
         productList = prodProvider.stockOutProductList ?? [];
 
 
-        return Column(children: [
-
-          isHome && productList.isNotEmpty ?
-          Padding(padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault,
-            vertical: Dimensions.paddingSizeSmall),
-            child: Row(children: [
-              SizedBox(width: Dimensions.iconSizeDefault, child: Image.asset(Images.limitedStockIcon)),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-              Expanded(child: TitleRowWidget(title: '${getTranslated('stock_out_product', context)}',
-                onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StockOutProductScreen()))),
-              ),
-              ],
+        if (isHome) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            LavkooSectionTitleWidget(
+              title: getTranslated('stock_out_product', context)!,
+              onViewAll: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StockOutProductScreen())),
             ),
-          ):const SizedBox(),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  for (int index = 0; index < productList.length; index++)
+                    ProductWidget(productModel: productList[index]).animateListEntrance(index),
+                ]),
+              ),
+            ),
+          ]);
+        }
+
+        return Column(children: [
 
           prodProvider.stockOutProductList != null ? productList.isNotEmpty ?
           Expanded(child: Container(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-            child: isHome? ListView.builder(
-              scrollDirection: Axis.horizontal,
-              itemCount: productList.length,
-              itemBuilder: (ctx,index){
-                return ProductWidget(productModel: productList[index]).animateListEntrance(index);
-
-              }) :
-            ListView.builder(
+            child: ListView.builder(
               controller: scrollController,
               padding: EdgeInsets.zero,
               physics: const AlwaysScrollableScrollPhysics(),

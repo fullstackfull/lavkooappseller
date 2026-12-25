@@ -71,11 +71,14 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
 
     _screens = [
-      HomePageScreen(callback: () {
-        setState(() {
-          setPage(1);
-        });
-      }),
+      HomePageScreen(
+        callback: () {
+          setState(() {
+            setPage(1);
+          });
+        },
+        onSelectTab: setPage,
+      ),
 
       const OrderScreen(),
       const POSProductScreen(),
