@@ -111,8 +111,8 @@ class OngoingOrderWidget extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     children: [
                       OrderTypeButtonHeadWidget(
-                        color: const Color(0xFF197F54).withValues(alpha: 0.15),  // ← هون
-                        circleColor: const Color(0xFF197F54),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.15),  // ← هون
+                        circleColor: Theme.of(context).primaryColor,
                         // color: Theme.of(context).colorScheme.error.withValues(alpha: 0.15),
                         // circleColor: Theme.of(context).colorScheme.error,
                         image: Images.pendingOrderCardIcon,
@@ -125,8 +125,8 @@ class OngoingOrderWidget extends StatelessWidget {
                       ),
 
                       OrderTypeButtonHeadWidget(
-                        color: const Color(0xFF2C6F53).withValues(alpha: 0.15),   // ← هون
-                        circleColor: const Color(0xFF2C6F53),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.15),   // ← هون
+                        circleColor: Theme.of(context).primaryColor,
                         // color: Theme.of(context).colorScheme.tertiary.withValues(alpha: 0.15),
                         // circleColor: Theme.of(context).colorScheme.tertiary,
                         image: Images.packagingOrdersCardIcon,
@@ -139,8 +139,8 @@ class OngoingOrderWidget extends StatelessWidget {
                       ),
 
                       OrderTypeButtonHeadWidget(
-                        color: const Color(0xFF2C825E).withValues(alpha: 0.15),   // ← هون
-                        circleColor: const Color(0xFF2C825E),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.15),   // ← هون
+                        circleColor: Theme.of(context).primaryColor,
                         // color: Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.15),
                         // circleColor: Theme.of(context).colorScheme.onTertiaryContainer,
                         image: Images.confirmOrderCardIcon,
@@ -153,8 +153,8 @@ class OngoingOrderWidget extends StatelessWidget {
                       ),
 
                       OrderTypeButtonHeadWidget(
-                        color: const Color(0xFF1A7C53).withValues(alpha: 0.15),  // ← هون
-                        circleColor: const Color(0xFF1A7C53),
+                        color: Theme.of(context).primaryColor.withValues(alpha: 0.15),  // ← هون
+                        circleColor: Theme.of(context).primaryColor,
                         // color: Theme.of(context).colorScheme.surfaceTint.withValues(alpha: 0.15),
                         // circleColor: Theme.of(context).colorScheme.surfaceTint,
                         image: Images.outForDeliveryCardIcon,
@@ -188,8 +188,8 @@ class BusinessAnalyticsShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final shimmerColor = Theme.of(context).colorScheme.secondaryContainer;
 
-    final baseColor = isDarkMode ? Colors.grey[700]! : Colors.grey[300]!;
-    final highlightColor = isDarkMode ? Colors.grey[500]! : Colors.grey[100]!;
+    final baseColor = isDarkMode ? Colors.grey[700]! : Theme.of(context).dividerColor;
+    final highlightColor = isDarkMode ? Colors.grey[500]! : Theme.of(context).dividerColor;
 
     return Container(
       padding: const EdgeInsets.only(top: 12), // Dimensions.paddingSizeSmall

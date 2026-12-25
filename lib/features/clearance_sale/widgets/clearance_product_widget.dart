@@ -391,7 +391,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
                                                     'your_products_unit',
                                                     context)!,
                                                 style: robotoRegular.copyWith(
-                                                    color: Colors.white,
+                                                    color: Theme.of(context).colorScheme.onPrimary,
                                                     fontSize: Dimensions
                                                         .fontSizeDefault))),
                                         child: InkWell(

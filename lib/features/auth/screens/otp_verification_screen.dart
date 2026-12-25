@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/enums/from_page.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/color_helper.dart';
@@ -10,7 +11,6 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
@@ -76,7 +76,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                       ),
                       const SizedBox(height: 55),
 
-                      Image.asset(Images.logo, width: 100, height: 100,),
+                      const LavkooLogoWidget(height: 48),
                       const SizedBox(height: 40),
 
                       Padding(
@@ -103,7 +103,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
                             borderWidth: 1,
                             borderRadius: BorderRadius.circular(10),
                             selectedColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.2),
-                            selectedFillColor: Colors.white,
+                            selectedFillColor: Theme.of(context).colorScheme.onPrimary,
                             inactiveFillColor: Theme.of(context).cardColor,
                             inactiveColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.2),
                             activeColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.1),

@@ -1,4 +1,5 @@
 
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
@@ -7,7 +8,6 @@ import 'package:syriacosmeticsmanger/features/transaction/controllers/transactio
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -45,7 +45,7 @@ class TransactionWidget extends StatelessWidget {
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
             decoration: BoxDecoration(
               color: Provider.of<ThemeController>(context).darkTheme ?
-              ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
+              Theme.of(context).highlightColor :
               Theme.of(context).colorScheme.secondaryContainer,
               borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
             ),
@@ -95,8 +95,8 @@ class TransactionWidget extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                       child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
-                        style: robotoMedium.copyWith(color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
-                        Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
+                        style: robotoMedium.copyWith(color: transactionModel.approved == 1 ? LavkooPalette.of(context).success : transactionModel.approved == 2 ?
+                        Theme.of(context).colorScheme.error : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
                       ),
                     ),
                   ]))

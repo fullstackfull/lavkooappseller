@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
 
   Widget _brand(BuildContext context, BrandClaimController brands, BrandExposureModel brand) {
     final BrandClaimModel? claim = brands.claimFor(brand.brandId);
-    final Color tone = brand.needsAction ? Colors.orange.shade700 : Colors.green.shade600;
+    final Color tone = brand.needsAction ? LavkooPalette.of(context).warning : LavkooPalette.of(context).success;
 
     return Container(
       margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
@@ -304,7 +305,7 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
                     if (sheetContext.mounted) Navigator.of(sheetContext).pop();
                   },
                   child: Text(getTranslated('save', context) ?? '',
-                      style: robotoMedium.copyWith(color: Colors.white)),
+                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
                 ),
               ),
             ]),

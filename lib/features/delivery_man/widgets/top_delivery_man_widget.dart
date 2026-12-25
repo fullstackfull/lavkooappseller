@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -106,7 +107,7 @@ class TopDeliveryManWidget extends StatelessWidget {
                               )),
                             ),
 
-                            const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
+                            Icon(Icons.star_rate_rounded, color: LavkooPalette.of(context).accent, size: Dimensions.paddingSizeDefault),
                           ]),
                         ],
                       ),

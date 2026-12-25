@@ -262,7 +262,6 @@ class RestockSheetWidgetState extends State<RestockSheetWidget> {
                                   child: CustomButtonWidget(
                                     backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:0.25),
                                     fontColor: Theme.of(context).colorScheme.error,
-                                    borderRadius: Dimensions.radiusSmall,
                                     btnTxt: getTranslated('cancel', context),
                                     onTap: () =>  Navigator.pop(context),
                                   ),
@@ -272,7 +271,6 @@ class RestockSheetWidgetState extends State<RestockSheetWidget> {
                                 Consumer<RestockController>(builder: (context, shippingProvider, child) {
                                   return !shippingProvider.isLoading ? Expanded(
                                     child: CustomButtonWidget(
-                                      borderRadius: Dimensions.radiusSmall,
                                       btnTxt: getTranslated('update', context),
                                       onTap: () =>  widget.onYesPressed(),
                                     ),

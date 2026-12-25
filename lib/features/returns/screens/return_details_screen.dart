@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -176,7 +177,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen> {
                   // arrived *and* can be sold again.
                   ReportRowWidget(
                       label: 'restocked', value: getTranslated('yes', context) ?? '',
-                      valueColor: Colors.green.shade700),
+                      valueColor: LavkooPalette.of(context).success),
                 if (shipment.note != null && shipment.note!.isNotEmpty)
                   ReportRowWidget(label: 'note', value: shipment.note!),
               ]),
@@ -193,7 +194,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen> {
                             ? PriceConverter.convertPrice(context, entry.credit)
                             : '- ${PriceConverter.convertPrice(context, entry.debit)}',
                         valueColor: entry.isCredit
-                            ? Colors.green.shade700
+                            ? LavkooPalette.of(context).success
                             : Theme.of(context).colorScheme.error,
                       )),
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),

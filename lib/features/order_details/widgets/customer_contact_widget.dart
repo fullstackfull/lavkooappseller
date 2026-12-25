@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
@@ -88,7 +87,7 @@ class _CustomerContactWidgetState extends State<CustomerContactWidget> {
                       '${widget.orderModel!.shippingAddressData?.city}, ${widget.orderModel!.shippingAddressData?.country}' :
                       '${widget.orderModel?.billingAddressData?.city}, ${widget.orderModel?.billingAddressData?.country}' : '',
                        style: titilliumRegular.copyWith(
-                         color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                         color: Theme.of(context).hintColor,
                          fontSize: Dimensions.fontSizeDefault),
                        maxLines: 1, overflow: TextOverflow.ellipsis
                       ),

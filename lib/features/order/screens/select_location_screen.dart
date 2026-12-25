@@ -183,10 +183,10 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
                 ),
               ),
               // 👇 الدبوس في المنتصف (ثابت)
-              const Center(
+              Center(
                 child: Icon(
                   Icons.location_on,
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                   size: 50,
                 ),
               ),

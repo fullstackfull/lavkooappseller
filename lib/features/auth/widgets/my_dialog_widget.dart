@@ -26,7 +26,7 @@ class MyDialogWidget extends StatelessWidget {
               width: 80,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: isFailed ? Theme.of(context).colorScheme.error : Theme.of(context).primaryColor, shape: BoxShape.circle),
-              child: Transform.rotate(angle: rotateAngle, child: Icon(icon, size: 40, color: Colors.white)),
+              child: Transform.rotate(angle: rotateAngle, child: Icon(icon, size: 40, color: Theme.of(context).colorScheme.onPrimary)),
             ),
           ),
 

@@ -33,9 +33,9 @@ class PosAppbarWidget extends StatelessWidget implements PreferredSizeWidget {
                            builder: (context, cartController, _ ){
                              return Container(
                                 height: 18, width: 18,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: Colors.red
+                                  color: Theme.of(context).colorScheme.error
                                 ),
                                 child:  Center(
                                   child: Text((cartController.customerCartList.length).toString(),

@@ -245,7 +245,7 @@ class _RangePickerWidget extends StatelessWidget {
                   style: (isSelected ? robotoBold : robotoRegular).copyWith(
                     fontSize: Dimensions.fontSizeSmall,
                     color: isSelected
-                        ? Colors.white
+                        ? Theme.of(context).colorScheme.onPrimary
                         : Theme.of(context).textTheme.bodyLarge?.color,
                   )),
             ),

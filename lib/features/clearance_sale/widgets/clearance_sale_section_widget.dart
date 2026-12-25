@@ -17,15 +17,15 @@ class ClearanceSaleSectionWidget extends StatelessWidget {
       Container(
         decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Color(0x0D1B8558), // 0x0D is the hex value for 5% opacity
+                color: Theme.of(context).dividerColor, // 0x0D is the hex value for 5% opacity
                 offset: Offset(0, 6),
                 blurRadius: 12,
                 spreadRadius: -3,
               ),
               BoxShadow(
-                color: Color(0x0D1B8558), // 0x0D is the hex value for 5% opacity
+                color: Theme.of(context).dividerColor, // 0x0D is the hex value for 5% opacity
                 offset: Offset(0, -6),
                 blurRadius: 12,
                 spreadRadius: -3,

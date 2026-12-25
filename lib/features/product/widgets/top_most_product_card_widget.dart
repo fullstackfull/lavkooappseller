@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -70,7 +71,7 @@ class TopMostProductWidget extends StatelessWidget{
                       borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)
                     ),
                     child: Text('${NumberFormat.compact().format(double.parse(totalSold!))} ${getTranslated('sold', context)}',
-                      style: robotoMedium.copyWith(color: Colors.white),),
+                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary),),
                   )),
                 ),
 
@@ -116,7 +117,7 @@ class TopMostProductWidget extends StatelessWidget{
 
 
                 if(ratting > 0) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
+                  Icon(Icons.star_rate_rounded, color: LavkooPalette.of(context).accent, size: Dimensions.paddingSizeDefault),
 
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 2.0),
@@ -191,7 +192,7 @@ class DiscountTagWidget extends StatelessWidget {
                   productModel.clearanceSale != null ?
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.clearanceSale?.discountAmount, productModel.clearanceSale?.discountType) :
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.discount, productModel.discountType),
-                  style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                 ),
               )
           ),

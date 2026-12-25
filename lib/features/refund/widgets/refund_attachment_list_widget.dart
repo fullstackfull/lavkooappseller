@@ -27,8 +27,8 @@ class RefundAttachmentListWidget extends StatelessWidget {
               width: Dimensions.productImageSize,
               margin: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeExtraSmall),
               decoration:  BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: Colors.black.withValues(alpha:0.07), width: 1),
+                color: Theme.of(context).colorScheme.onPrimary,
+                border: Border.all(color: Theme.of(context).dividerColor, width: 1),
                 borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeOrder)),
               ),
               child: ClipRRect(

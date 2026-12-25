@@ -45,7 +45,7 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
       floatingActionButton: FloatingActionButton(
         backgroundColor: Theme.of(context).primaryColor,
         onPressed: () => _openForm(context, null),
-        child: const Icon(Icons.add, color: Colors.white),
+        child: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimary),
       ),
       body: Column(children: [
         TabBar(

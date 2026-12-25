@@ -71,7 +71,7 @@ class _StatusFilterWidgetState extends State<StatusFilterWidget> {
                 child: Text(
                   getTranslated(_filterList[index], context)  ?? _filterList[index],
                   style: isSelected ? robotoBold.copyWith(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     fontSize: Dimensions.fontSizeDefault
                   ) : robotoRegular.copyWith(
                     color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.7),

@@ -176,7 +176,7 @@ class _ShopProductWidgetState extends State<ShopProductWidget> {
                                   widget.productModel!.requestStatus == 0 ? getTranslated('new_request', context)! :
                                   widget.productModel!.requestStatus == 1 ? getTranslated('approved', context)! :
                                   getTranslated('denied', context)!,
-                                  style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall),
+                                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeSmall),
                                 ),
                               ),
                           ],
@@ -453,14 +453,14 @@ class DiscountTagWidget extends StatelessWidget {
 //                             Padding(padding: EdgeInsets.only(right: Provider.of<LocalizationController>(context, listen: false).isLtr? 30:0,
 //                                 left: Provider.of<LocalizationController>(context, listen: false).isLtr? 0:30,
 //                               ),
-//                               child: Text(widget.productModel!.name ?? '', style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+//                               child: Text(widget.productModel!.name ?? '', style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
 //                                 maxLines: 2, overflow: TextOverflow.ellipsis),),
 //                             const SizedBox(height: Dimensions.paddingSizeSmall),
 //
 //                             Container(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall,vertical: Dimensions.paddingSizeExtraSmall),
 //                                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
 //                                     color: widget.productModel!.requestStatus == 0?
-//                                     ColorHelper.blendColors(Colors.white, Theme.of(context).colorScheme.outline, 0.2)  :
+//                                     Theme.of(context).colorScheme.outline.withValues(alpha: 0.16)  :
 //                                     widget.productModel!.requestStatus == 1 ? ColorHelper.blendColors(Colors.white,  Theme.of(context).colorScheme.onTertiaryContainer, 0.2)  :   ColorHelper.blendColors(Colors.white,   Theme.of(context).colorScheme.error, 0.2)),
 //
 //                                 child: Text(widget.productModel!.requestStatus == 0? '${getTranslated('new_request', context)}':
@@ -513,7 +513,7 @@ class DiscountTagWidget extends StatelessWidget {
 //                                     ? widget.productModel?.clearanceSale?.discountAmount
 //                                     : widget.productModel?.discount
 //                                 ),
-//                                    style: robotoMedium.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))
+//                                    style: robotoMedium.copyWith(color: Theme.of(context).hintColor)
 //                                 ),
 //                                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 //

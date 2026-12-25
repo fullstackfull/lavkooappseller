@@ -25,7 +25,7 @@ class IconWithTextRowWidget extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(start: 5),
         child: Icon(
             icon, color:  Provider.of<ThemeController>(context, listen: false).darkTheme?
-        Colors.white : Theme.of(context).hintColor.withValues(alpha: 0.5), size: 20
+        Theme.of(context).colorScheme.onPrimary : Theme.of(context).hintColor.withValues(alpha: 0.5), size: 20
         ),
       ),
       const SizedBox(width: Dimensions.paddingSizeSmall,),

@@ -84,7 +84,7 @@ class AmountDueCard extends StatelessWidget {
                   child: Text(
                     buttonText!,
                     style: titilliumBold.copyWith(
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.onPrimary,
                       fontSize: Dimensions.fontSizeLarge,
                     ),
                   ),

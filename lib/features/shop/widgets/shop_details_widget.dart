@@ -255,7 +255,6 @@ class _ShopDetailsWidgetState extends State<ShopDetailsWidget> {
                               const SizedBox(height: Dimensions.paddingSizeSmall),
 
                               CustomButtonWidget(
-                                borderRadius: Dimensions.radiusDefault,
                                 btnTxt: getTranslated('setup_vacation_mode', context),
                                 onTap: () {
                                   Navigator.of(context).push(MaterialPageRoute(builder: (_) => const VacationModeScreen()));

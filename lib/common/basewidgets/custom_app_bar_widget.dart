@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -28,7 +28,6 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   final bool fromProduct;
   final int? index;
   final bool isTooltip;
-  final bool isRemoveShadow;
   final Widget? widget;
   final TextStyle? titleTextStyle;
   final bool isFilter;
@@ -50,7 +49,6 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
     this.widget,
     this.productReviewSwitch = false,
     this.fromProduct = false,
-    this.isRemoveShadow = false,
     this.titleTextStyle,
     this.isFilter = false,
     this.centerTitle = true
@@ -60,28 +58,18 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   Widget build(BuildContext context) {
     return PreferredSize(
       preferredSize: preferredSize,
-      child: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-          BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-          Theme.of(context).primaryColor.withValues(alpha:.10),
-            offset: const Offset(0, 2.0), blurRadius: 4.0,
-          )
-         ]
-        ),
-        child: AppBar(
-          surfaceTintColor: Theme.of(context).highlightColor,
-          shadowColor: isRemoveShadow ? null : Theme.of(context).primaryColor.withValues(alpha:.5),
+      child: AppBar(
           titleSpacing: 0,
-          title: Text(title!, style: titleTextStyle ?? titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
+          title: Text(title!, style: titleTextStyle ?? robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge,
             color: Theme.of(context).textTheme.bodyLarge!.color)),
           centerTitle: centerTitle,
           leading: isBackButtonExist ? IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
             color: Theme.of(context).textTheme.bodyLarge!.color,
             onPressed: () => onBackPressed != null ? onBackPressed!() : Navigator.pop(context)) :
-          IconButton(icon: Image.asset(Images.logoWithAppName, scale: 5,), onPressed: () {  },),
-          backgroundColor: Theme.of(context).highlightColor,
-          elevation: 0,
+          const Padding(
+            padding: EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
+            child: Center(child: LavkooLogoWidget(height: 16)),
+          ),
           actions: isAction? [
             isSwitch ?
             Consumer<ProductDetailsController>(
@@ -125,9 +113,9 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
                         ),
 
                         Positioned(top: -4, right: -4,
-                          child: CircleAvatar(radius: 7, backgroundColor: Colors.green,
+                          child: CircleAvatar(radius: 7, backgroundColor: Theme.of(context).colorScheme.onTertiaryContainer,
                             child: Text('${cartController.currentCartModel != null && cartController.currentCartModel!.cart!.isNotEmpty ?  cartController.currentCartModel?.cart?.length : 0}',
-                                style: robotoRegular.copyWith(color: Theme.of(context).cardColor,
+                                style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary,
                                 fontSize: Dimensions.fontSizeSmall)), ),
                         ),
                       ],),
@@ -141,9 +129,8 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
             ): const SizedBox()
           ] : [],
         ),
-      ),
     );
   }
   @override
-  Size get preferredSize => const Size(double.maxFinite, 50);
+  Size get preferredSize => const Size(double.maxFinite, 56);
 }

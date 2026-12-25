@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/theme/app_glass.dart';
@@ -104,7 +105,7 @@ class OrderWidget extends StatelessWidget {
                         ),
 
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1F7A55).withValues(alpha:.1),
+                          color: Theme.of(context).primaryColor.withValues(alpha:.1),
                           borderRadius:
                           BorderRadius.circular(20),
                         ),
@@ -114,7 +115,7 @@ class OrderWidget extends StatelessWidget {
                           "POS",
                           style: robotoMedium.copyWith(
                             fontSize: 11,
-                            color: const Color(0xFF1F7A55),
+                            color: Theme.of(context).primaryColor,
                           ),
                         ),
                       ),
@@ -344,24 +345,24 @@ class OrderWidget extends StatelessWidget {
     switch(status){
 
       case "pending":
-        return Colors.orange.withValues(alpha:.12);
+        return LavkooPalette.of(context).warning.withValues(alpha:.12);
 
       case "confirmed":
       case "delivered":
-        return Colors.green.withValues(alpha:.12);
+        return LavkooPalette.of(context).success.withValues(alpha:.12);
 
 
       case "processing":
-        return const Color(0xFF1F7A55).withValues(alpha:.12);
+        return Theme.of(context).primaryColor.withValues(alpha:.12);
 
 
       case "canceled":
       case "failed":
-        return Colors.red.withValues(alpha:.12);
+        return Theme.of(context).colorScheme.error.withValues(alpha:.12);
 
 
       default:
-        return Colors.grey.withValues(alpha:.12);
+        return Theme.of(context).dividerColor;
 
     }
 
@@ -377,25 +378,25 @@ class OrderWidget extends StatelessWidget {
     switch(status){
 
       case "pending":
-        return Colors.orange;
+        return LavkooPalette.of(context).warning;
 
 
       case "confirmed":
       case "delivered":
-        return Colors.green;
+        return LavkooPalette.of(context).success;
 
 
       case "processing":
-        return const Color(0xFF1F7A55);
+        return Theme.of(context).primaryColor;
 
 
       case "canceled":
       case "failed":
-        return Colors.red;
+        return Theme.of(context).colorScheme.error;
 
 
       default:
-        return Colors.grey;
+        return Theme.of(context).hintColor;
 
     }
 
@@ -531,7 +532,7 @@ class _OrderWidgetState extends State<OrderWidget> {
                               child: Text(
                                 (widget.orderModel.editDueAmount ?? 0) > 0 ? getTranslated('customer_will_pay_due', context)! :
                                 (widget.orderModel.editReturnAmount ?? 0) > 0 ? getTranslated('contact_the_admin_to_return', context)! : '',
-                                style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeDefault)
+                                style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeDefault)
                               )
                             ),
                             child: InkWell(

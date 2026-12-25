@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -201,7 +202,7 @@ class EditProductCartBottomSheetWidgetState extends State<EditProductCartBottomS
                                   if((widget.product?.reviewsCount ?? 0) < 0 || double.parse(ratting) > 0 )...[
                                     Row(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.center, children: [
                                       Icon(Icons.star, color: Provider.of<ThemeController>(context).darkTheme ?
-                                      Colors.white : Colors.orange, size: 15),
+                                      Theme.of(context).colorScheme.onPrimary : LavkooPalette.of(context).warning, size: 15),
 
                                       Text(double.parse(ratting).toStringAsFixed(1),
                                           style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
@@ -645,7 +646,7 @@ class DiscountTagWidget extends StatelessWidget {
                   productModel.clearanceSale != null ?
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.clearanceSale?.discountAmount, productModel.clearanceSale?.discountType) :
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.discount, productModel.discountType),
-                  style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                 ),
               )
           ),

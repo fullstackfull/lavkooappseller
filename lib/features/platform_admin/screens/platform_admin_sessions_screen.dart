@@ -83,7 +83,6 @@ class PlatformAdminSessionsScreen extends StatelessWidget {
               ],
               const SizedBox(height: Dimensions.paddingSizeDefault),
               CustomButtonWidget(
-                borderRadius: 16,
                 backgroundColor: Theme.of(context).colorScheme.error,
                 btnTxt: getTranslated('logout', context),
                 onTap: () => signOutOfPlatformAdmin(context, controller),

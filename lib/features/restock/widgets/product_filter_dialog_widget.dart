@@ -293,7 +293,7 @@ class CategoryFilterItem extends StatelessWidget {
               child: Icon(checked? Icons.check_box_rounded: Icons.check_box_outline_blank_rounded,
                   color: (checked && !Provider.of<ThemeController>(context, listen: false).darkTheme)?
                   Theme.of(context).primaryColor:(checked && Provider.of<ThemeController>(context, listen: false).darkTheme)?
-                  Colors.white : Theme.of(context).hintColor.withValues(alpha:.5)),
+                  Theme.of(context).colorScheme.onPrimary : Theme.of(context).hintColor.withValues(alpha:.5)),
             ),
             Expanded(child: Text(title??'', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 1,  overflow: TextOverflow.ellipsis)),
 

@@ -80,7 +80,7 @@ class _ChooseShippingDialogWidgetState extends State<ChooseShippingDialogWidget>
                         child: Stack(children: [
                           Center(child: Text('${valueList[i]}\n ${getTranslated('shipping', context)}',textAlign: TextAlign.center,
                               style: robotoRegular.copyWith(color: shippingProvider.shippingIndex ==i?
-                              Colors.white : Theme.of(context).hintColor))),
+                              Theme.of(context).colorScheme.onPrimary : Theme.of(context).hintColor))),
 
                           shippingProvider.shippingIndex ==i?
                           Align(
@@ -110,7 +110,7 @@ class _ChooseShippingDialogWidgetState extends State<ChooseShippingDialogWidget>
                 const SizedBox(width: Dimensions.paddingSizeDefault,),
                 Expanded(
                   child: CustomButtonWidget(
-                    fontColor: Colors.white,
+                    fontColor: Theme.of(context).colorScheme.onPrimary,
                       btnTxt: getTranslated('update', context),
                       onTap: (){
                       String? type;

@@ -2,6 +2,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -46,11 +47,10 @@ class CustomTextFieldWidget extends StatefulWidget {
   final bool variant;
   final bool focusBorder;
   final bool showBorder;
-  final Color borderColor;
+  final Color? borderColor;
   final bool required;
   final bool formProduct;
   final List<TextInputFormatter>? inputFormatters;
-  final double focusedBorderRadius;
   final bool readOnly;
   final bool showCodePicker;
   final bool isShowBorder;
@@ -91,11 +91,10 @@ class CustomTextFieldWidget extends StatefulWidget {
         this.variant = false,
         this.focusBorder = true,
         this.showBorder = false,
-        this.borderColor = const Color(0x26136040),
+        this.borderColor,
         this.required = false,
         this.formProduct = false,
         this.inputFormatters,
-        this.focusedBorderRadius = 8,
         this.readOnly = false,
         this.showCodePicker = false,
         this.isShowBorder = false,
@@ -121,23 +120,8 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
   }
   @override
   Widget build(context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: Theme.of(context).hintColor.withValues(alpha: .10),
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: .03),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
       child: TextFormField(
         readOnly: widget.readOnly,
         controller: widget.controller,
@@ -188,8 +172,8 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08), // لون الخلفية الخفيف تماماً كالـصورة
-                  borderRadius: BorderRadius.circular(10), // زوايا دائرية للخلفية
+                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: Icon(
@@ -244,55 +228,17 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
           widget.isPassword? GestureDetector(onTap: _toggle,
               child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
           hintText: widget.hintText ?? '',
-          focusedBorder: widget.focusBorder ? OutlineInputBorder(
-            borderSide: BorderSide(color: widget.borderColor.withValues(alpha: 1)),
-            borderRadius: BorderRadius.circular(widget.focusedBorderRadius),
-          ) : null,
-          disabledBorder: widget.border ? OutlineInputBorder(borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide(color: widget.borderColor,
-                width: widget.showBorder ? 0 : .75,)) : null,
-
-
-
-          // OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-          //   borderSide: BorderSide(color: Theme.of(context).primaryColor,//widget.borderColor,
-          //   width: widget.showBorder ? 0 : .75,)),
+          focusedBorder: LavkooShape.field(widget.borderColor?.withValues(alpha: 1) ?? Theme.of(context).primaryColor, 1.6),
+          enabledBorder: LavkooShape.field(widget.borderColor ?? Theme.of(context).dividerColor),
+          disabledBorder: LavkooShape.field(Theme.of(context).dividerColor),
           filled: true,
-          fillColor: Provider.of<ThemeController>(context).darkTheme ? Theme.of(context).cardColor : Colors.white,
+          fillColor: Theme.of(context).cardColor,
           isDense: true,
           contentPadding:  EdgeInsets.symmetric(vertical: 12.0, horizontal:widget.variant ? 0 : 10),
           alignLabelWithHint: true,
           counterText: '',
           hintStyle: titilliumRegular.copyWith(color: widget.idDate ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor,),
           errorStyle: const TextStyle(height: 1.5),
-          border: widget.formProduct ? InputBorder.none : widget.border ?
-          OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide(
-              color: widget.borderColor,
-              width: widget.showBorder ? 0 : .75,
-            ),
-          ) : InputBorder.none,
-
-
-          /*
-          enabledBorder: widget.border ? OutlineInputBorder(
-            borderRadius: BorderRadius.circular(18),
-            borderSide: BorderSide(
-              color: widget.borderColor,
-              width: widget.showBorder ? 0 : .75,
-            ),
-          ) : null,
-           */
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(5),
-            borderSide: BorderSide(
-              color: Theme.of(context).hintColor.withValues(alpha: .20),
-              width: 0.4,
-            ),
-          ),
-
-
           labelStyle: titilliumRegular.copyWith(color: widget.idDate ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor),
 
 

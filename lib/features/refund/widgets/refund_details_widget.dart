@@ -5,7 +5,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_attachment_list_widget.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
@@ -354,11 +353,11 @@ class ProductCalculationItem extends StatelessWidget {
       isQ ?
       Text('${getTranslated(title, context)} (x$qty)', style: robotoRegular.copyWith(
         fontSize: Dimensions.fontSizeDefault,
-        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.headlineLarge!.color!, 0.7),
+        color: Theme.of(context).hintColor,
       )) :
       Text('${getTranslated(title, context)}', style: robotoRegular.copyWith(
         fontSize: Dimensions.fontSizeDefault,
-        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.headlineLarge!.color!, 0.7),
+        color: Theme.of(context).hintColor,
       )),
 
       const Spacer(),

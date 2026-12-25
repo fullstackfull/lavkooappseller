@@ -24,13 +24,11 @@ import 'package:syriacosmeticsmanger/features/ai/widgets/ai_generator_bottom_she
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -466,14 +464,14 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                         );
                                                       }
                                                     },
-                                                    child: !aiController.generalSetupLoading ? const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)) : Shimmer.fromColors(
+                                                    child: !aiController.generalSetupLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
                                                       baseColor: Theme.of(context).primaryColor,
                                                       highlightColor: ShimmerColors.highlight(context),
                                                       child: Row(children: [
-                                                        const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                                                        Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                                                         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                                                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                                                       ]),
                                                     ),
                                                   ),
@@ -675,7 +673,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                               decoration: BoxDecoration(
                                                                 color: Theme.of(context).cardColor,
                                                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                                boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
                                                                     spreadRadius: 0.5, blurRadius: 0.3)],
                                                               ),
                                                               child: ListView.builder(
@@ -731,13 +729,13 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                                   child: Row(children: [
                                                                     Consumer<SplashController>(builder: (ctx, colorP,child){
                                                                       return Text(digitalProductController.selectedAuthors![index],
-                                                                        style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),);
+                                                                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),);
                                                                     }),
                                                                     const SizedBox(width: Dimensions.paddingSizeSmall),
                                                                     InkWell(
                                                                       splashColor: Colors.transparent,
                                                                       onTap: (){digitalProductController.removeAuthor(index);},
-                                                                      child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                      child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
                                                                     ),
                                                                   ]),
                                                                 ),
@@ -809,7 +807,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                               decoration: BoxDecoration(
                                                                 color: Theme.of(context).cardColor,
                                                                 borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                                boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
                                                                     spreadRadius: 0.5, blurRadius: 0.3)],
                                                               ),
 
@@ -869,13 +867,13 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                                   child: Row(children: [
                                                                     Consumer<SplashController>(builder: (ctx, colorP,child){
                                                                       return Text(digitalProductController.selectedPublishingHouse![index],
-                                                                        style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),);
+                                                                        style: robotoRegular.copyWith(color: Theme.of(context).hintColor),);
                                                                     }),
                                                                     const SizedBox(width: Dimensions.paddingSizeSmall),
                                                                     InkWell(
                                                                       splashColor: Colors.transparent,
                                                                       onTap: (){digitalProductController.removePublishingHouse(index);},
-                                                                      child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                      child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
                                                                     ),
                                                                   ]),
                                                                 ),
@@ -958,7 +956,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                                 radius: const Radius.circular(15),
                                                               ),
                                                               child: Container(
-                                                                decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(20))),
+                                                                decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, borderRadius: BorderRadius.all(Radius.circular(20))),
                                                                 child: ClipRRect(
                                                                   borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
                                                                   child: CustomImageWidget(
@@ -980,7 +978,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                               ),
                                                               child: Container(
                                                                 decoration: BoxDecoration(
-                                                                  color: Colors.white,
+                                                                  color: Theme.of(context).colorScheme.onPrimary,
                                                                   boxShadow: [BoxShadow(
                                                                     color: Theme.of(context).hintColor.withValues(alpha:.25),
                                                                     blurRadius: 1,
@@ -989,9 +987,9 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                                   )],
                                                                   borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault)),
                                                                 ),
-                                                                child: const Padding(
+                                                                child: Padding(
                                                                   padding: EdgeInsets.all(4.0),
-                                                                  child: Icon(Icons.delete_forever_rounded,color: Colors.red,size: 25,),
+                                                                  child: Icon(Icons.delete_forever_rounded,color: Theme.of(context).colorScheme.error,size: 25,),
                                                                 ),
                                                               ),
                                                             )),
@@ -1060,7 +1058,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                         radius: const Radius.circular(15),
                                                       ),
                                                       child: Container(
-                                                        decoration: const BoxDecoration(color: Colors.white,
+                                                        decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary,
                                                           borderRadius: BorderRadius.all(Radius.circular(20)),),
                                                         child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
                                                           child: Image.file(File(addProductImageController.withoutColor[index].image!.path),
@@ -1074,12 +1072,12 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                         splashColor: Colors.transparent,
                                                         onTap :() => addProductImageController.removeImage(index, false),
                                                         child: Container(decoration: BoxDecoration(
-                                                            color: Colors.white,
+                                                            color: Theme.of(context).colorScheme.onPrimary,
                                                             boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:.25), blurRadius: 1,spreadRadius: 1,offset: const Offset(0,0))],
                                                             borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                                            child: const Padding(
+                                                            child: Padding(
                                                                 padding: EdgeInsets.all(4.0),
-                                                                child: Icon(Icons.delete_forever_rounded,color: Colors.red,size: 25,))),
+                                                                child: Icon(Icons.delete_forever_rounded,color: Theme.of(context).colorScheme.error,size: 25,))),
                                                       ),
                                                     ),
                                                   ],
@@ -1126,7 +1124,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
                             decoration: BoxDecoration(
                               color: (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? Colors.transparent  : Theme.of(context).cardColor,
-                              boxShadow:  (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? null : [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                              boxShadow:  (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? null : [BoxShadow(color: Theme.of(context).dividerColor,
                                   spreadRadius: 0.5, blurRadius: 0.3)],
                             ),
                             child: (keyboardHeight > 0 &&  (_publishingFocus.hasFocus || _authorFocus.hasFocus)) ? const SizedBox() : Consumer<AddProductController>(
@@ -1267,8 +1265,8 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                                                       color: categoryController.categoryList == null ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
                                                       borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
                                                     ),
-                                                    child: Center(child: Text(getTranslated('next',context)!, style: const TextStyle(
-                                                        color: Colors.white,fontWeight: FontWeight.w600,
+                                                    child: Center(child: Text(getTranslated('next',context)!, style: TextStyle(
+                                                        color: Theme.of(context).colorScheme.onPrimary,fontWeight: FontWeight.w600,
                                                         fontSize: Dimensions.fontSizeLarge),)),
                                                   ).animateSectionEntrance(index: 5),
                                                 );

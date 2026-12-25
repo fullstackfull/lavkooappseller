@@ -144,7 +144,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
                                           : widget.cartModel?.product?.discount
                                         ),
                                         style: robotoBold.copyWith(
-                                          color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)
+                                          color: Theme.of(context).hintColor
                                         ),
                                       ),
                                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
@@ -226,7 +226,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
                                                 shape: BoxShape.circle,
                                                 color: Theme.of(context).primaryColor,
                                               ),
-                                              child: const Icon(Icons.add, size: 16, color: Colors.white),
+                                              child: Icon(Icons.add, size: 16, color: Theme.of(context).colorScheme.onPrimary),
                                             ),
                                           ),
 

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
@@ -108,7 +109,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                             style: robotoMedium.copyWith(
                               fontSize: Dimensions.fontSizeDefault,
                               color: ColorHelper.blendColors(
-                                Colors.white,
+                                Theme.of(context).colorScheme.onPrimary,
                                 Theme.of(context).textTheme.bodyLarge!.color!,
                                 0.9,
                               ),
@@ -130,7 +131,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                               Icon(
                                 Icons.star_rounded,
                                 size: 16,
-                                color: Colors.amber.shade600,
+                                color: LavkooPalette.of(context).warning,
                               ),
 
                               const SizedBox(width: 4),
@@ -207,7 +208,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                   closeManually: true,
                   renderOverlay: true,
                   useRotationAnimation: false,
-                  backgroundColor: Colors.white.withValues(alpha: .95),
+                  backgroundColor: Theme.of(context).colorScheme.onPrimary.withValues(alpha: .95),
                   foregroundColor: Theme.of(context).textTheme.bodyLarge?.color,
                   elevation: extend ? 0 : 2.0,
                   animationCurve: Curves.easeInOut,
@@ -222,7 +223,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                       elevation: 0,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
@@ -257,7 +258,7 @@ class _ProductWidgetState extends State<ProductWidget> {
                       elevation: 0,
                       child: Container(
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: Theme.of(context).colorScheme.onPrimary,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(

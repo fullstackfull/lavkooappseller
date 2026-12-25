@@ -177,7 +177,6 @@ class _LimitedStockQuantityUpdateDialogWidgetState extends State<LimitedStockQua
                                   padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                                   child: SizedBox(height: 40,
                                     child: CustomButtonWidget(
-                                      borderRadius: 10,
                                       btnTxt: getTranslated('update_quantity',context),
                                       onTap: () =>  widget.onYesPressed(),
                                     ),

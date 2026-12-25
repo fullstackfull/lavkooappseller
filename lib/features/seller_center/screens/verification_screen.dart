@@ -38,9 +38,9 @@ class _VerificationScreenState extends State<VerificationScreen> {
           backgroundColor: Colors.transparent,
           builder: (_) => const SubmitDocumentSheetWidget(),
         ),
-        icon: const Icon(Icons.upload_file_rounded, color: Colors.white),
+        icon: Icon(Icons.upload_file_rounded, color: Theme.of(context).colorScheme.onPrimary),
         label: Text(getTranslated('submit_document', context)!,
-            style: robotoMedium.copyWith(color: Colors.white)),
+            style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
       ),
       body: RefreshIndicator(
         onRefresh: () => Provider.of<SellerCenterController>(context, listen: false).getVerification(),

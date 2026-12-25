@@ -43,7 +43,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
           color: Theme.of(context).colorScheme.error,
           alignment: AlignmentDirectional.centerEnd,
           padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeDefault),
-          child: const Icon(Icons.delete, color: Colors.white),
+          child: Icon(Icons.delete, color: Theme.of(context).colorScheme.onPrimary),
         ),
         onDismissed: (DismissDirection direction) {
           Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
@@ -182,7 +182,7 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
                                       shape: BoxShape.circle,
                                       color: Theme.of(context).primaryColor,
                                     ),
-                                    child: const Icon(Icons.add, size: 16, color: Colors.white),
+                                    child: Icon(Icons.add, size: 16, color: Theme.of(context).colorScheme.onPrimary),
                                   ),
                                 ),
                               ],

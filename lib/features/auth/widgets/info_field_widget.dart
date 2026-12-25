@@ -812,7 +812,7 @@ class TitleWidget extends StatelessWidget {
         Row(children: [
           Text(title, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
           if(isRequired ?? false)
-          Text(' *', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Colors.red)),
+          Text(' *', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).colorScheme.error)),
         ]),
         const SizedBox(height: Dimensions.paddingSizeSmall),
       ],

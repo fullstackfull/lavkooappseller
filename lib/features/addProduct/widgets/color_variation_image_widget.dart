@@ -90,7 +90,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                           Brightness brightness = ThemeData.estimateBrightnessForColor(Color(int.parse(colorString)));
 
 
-                          Color iconColor = (brightness == Brightness.dark) ? Colors.white : Colors.black;
+                          Color iconColor = (brightness == Brightness.dark) ? Theme.of(context).colorScheme.onPrimary : Colors.black;
 
                           return Padding(
                             padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
@@ -178,7 +178,7 @@ class _ColorVariationImageWidgetState extends State<ColorVariationImageWidget> {
                                   color: Theme.of(context).hintColor,
                                   radius: const Radius.circular(15),
                                 ),
-                                child: Container(decoration: const BoxDecoration(color: Colors.white,
+                                child: Container(decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary,
                                   borderRadius: BorderRadius.all(Radius.circular(20)),),
                                     child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
                                       child: Image.file(File(addProductImageController.imagesWithColor[index].image!.path),

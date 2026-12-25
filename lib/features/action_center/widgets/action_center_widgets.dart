@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -14,8 +15,8 @@ class InsightSeverity {
 
   static Color color(BuildContext context, String severity) => switch (severity) {
         'critical' => Theme.of(context).colorScheme.error,
-        'high' => Colors.deepOrange.shade600,
-        'medium' => Colors.amber.shade800,
+        'high' => LavkooPalette.of(context).warning,
+        'medium' => LavkooPalette.of(context).warning,
         _ => Theme.of(context).primaryColor,
       };
 }

@@ -41,7 +41,7 @@ class ShowOnMapDialogWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.location_off, size: 48, color: Colors.grey),
+              Icon(Icons.location_off, size: 48, color: Theme.of(context).hintColor),
               const SizedBox(height: 12),
               Text(
                 getTranslated('no_location_available', context) ??
@@ -137,9 +137,9 @@ class ShowOnMapDialogWidget extends StatelessWidget {
                           point: LatLng(lat, lng),
                           width: 50,
                           height: 50,
-                          child: const Icon(
+                          child: Icon(
                             Icons.location_pin,
-                            color: Colors.red,
+                            color: Theme.of(context).colorScheme.error,
                             size: 45,
                           ),
                         ),
@@ -157,11 +157,11 @@ class ShowOnMapDialogWidget extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.info_outline, size: 14, color: Colors.grey),
+                  Icon(Icons.info_outline, size: 14, color: Theme.of(context).hintColor),
                   const SizedBox(width: 4),
                   Text(
                     'OpenStreetMap | ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
-                    style: TextStyle(fontSize: 11, color: Colors.grey[600]),
+                    style: TextStyle(fontSize: 11, color: Theme.of(context).hintColor),
                   ),
                 ],
               ),

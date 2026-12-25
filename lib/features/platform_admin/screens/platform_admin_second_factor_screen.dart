@@ -123,7 +123,6 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
                   _codeField(context),
                   const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                   CustomButtonWidget(
-                    borderRadius: 16,
                     backgroundColor: waiting ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
                     btnTxt: getTranslated('platform_admin_mfa_verify_button', context),
                     isLoading: controller.isVerifyingSecondFactor,

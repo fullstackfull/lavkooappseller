@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -93,7 +92,7 @@ class WithdrawTypeButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: order.withdrawTypeIndex == index ? Theme.of(context).primaryColor : Provider.of<ThemeController>(context).darkTheme ?
-              ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
+              Theme.of(context).highlightColor :
               Theme.of(context).colorScheme.secondaryContainer,
               borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
             ),

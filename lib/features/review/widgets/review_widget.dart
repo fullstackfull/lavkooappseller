@@ -1,10 +1,9 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -24,7 +23,7 @@ class ReviewWidget extends StatelessWidget {
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
           boxShadow: [
-            BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, spreadRadius: 1, blurRadius: 1)
+            BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 1, blurRadius: 1)
           ],
         ),
         child: Column(
@@ -59,7 +58,7 @@ class ReviewWidget extends StatelessWidget {
 
                   Row(
                     children: [
-                      const Icon(Icons.star_outlined, color: Colors.orange, size: Dimensions.iconSizeDefault),
+                      Icon(Icons.star_outlined, color: LavkooPalette.of(context).accent, size: Dimensions.iconSizeDefault),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                       Text(
                         reviewModel!.rating!.toDouble().toStringAsFixed(1),

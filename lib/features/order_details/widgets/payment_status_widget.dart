@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
@@ -5,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_scr
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -90,11 +90,11 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            color: widget.orderModel!.paymentStatus =='paid' ? Colors.green.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                            color: widget.orderModel!.paymentStatus =='paid' ? LavkooPalette.of(context).success.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
                           ),
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                           child: Text(getTranslated(widget.orderModel!.paymentStatus, context)!,
-                            style: robotoBold.copyWith(color: widget.orderModel!.paymentStatus =='paid' ? Colors.green: Theme.of(context).colorScheme.error)
+                            style: robotoBold.copyWith(color: widget.orderModel!.paymentStatus =='paid' ? LavkooPalette.of(context).success: Theme.of(context).colorScheme.error)
                           ),
                         ),
                       ],
@@ -206,11 +206,11 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                                       Container(
                                         decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                            color: paymentHistory.orderDuePaymentStatus =='paid' ? Colors.green.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                                            color: paymentHistory.orderDuePaymentStatus =='paid' ? LavkooPalette.of(context).success.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                                         child: Text(getTranslated(paymentHistory.orderDuePaymentStatus, context)!,
-                                            style: robotoBold.copyWith(color: paymentHistory.orderDuePaymentStatus=='paid' ? Colors.green: Theme.of(context).colorScheme.error)
+                                            style: robotoBold.copyWith(color: paymentHistory.orderDuePaymentStatus=='paid' ? LavkooPalette.of(context).success: Theme.of(context).colorScheme.error)
                                         ),
                                       ),
                                     ],),
@@ -302,11 +302,11 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                                       Container(
                                         decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                            color: paymentHistory.orderReturnPaymentStatus =='returned' ? Colors.green.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
+                                            color: paymentHistory.orderReturnPaymentStatus =='returned' ? LavkooPalette.of(context).success.withValues(alpha: 0.1) : Theme.of(context).colorScheme.error.withValues(alpha: 0.1)
                                         ),
                                         padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                                         child: Text(getTranslated(paymentHistory.orderReturnPaymentStatus, context)!,
-                                            style: robotoBold.copyWith(color: paymentHistory.orderReturnPaymentStatus=='returned' ? Colors.green: Theme.of(context).colorScheme.error)
+                                            style: robotoBold.copyWith(color: paymentHistory.orderReturnPaymentStatus=='returned' ? LavkooPalette.of(context).success: Theme.of(context).colorScheme.error)
                                         ),
                                       ),
 
@@ -442,7 +442,7 @@ class PaymentItemCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('$leftValue  : ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
-        Expanded(child: Text(rightValue,style: robotoMedium.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7), fontSize: Dimensions.fontSizeDefault),)),
+        Expanded(child: Text(rightValue,style: robotoMedium.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),)),
       ],
       ),
     );

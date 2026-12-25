@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -30,7 +31,7 @@ class RegisterSuccessfulWidget extends StatelessWidget {
                   children: [
                     Text(getTranslated('been_sent', context)!,style: robotoRegular),
                     Padding( padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                      child: Text(getTranslated('successfully', context)!,style: robotoMedium.copyWith(color: Colors.green[600])),
+                      child: Text(getTranslated('successfully', context)!,style: robotoMedium.copyWith(color: LavkooPalette.of(context).success)),
                     ),
                     Text(getTranslated('to_admin', context)!,style: robotoRegular),
                   ],

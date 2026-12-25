@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -199,12 +200,12 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
       margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
       decoration: BoxDecoration(
-        color: Colors.orange.withValues(alpha: 0.12),
+        color: LavkooPalette.of(context).warning.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
       ),
       child: Text(
         getTranslated(key, context) ?? '',
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Colors.orange),
+        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: LavkooPalette.of(context).warning),
       ),
     );
   }
@@ -230,13 +231,13 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
           Container(
             padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
             decoration: BoxDecoration(
-              color: (report.reconciles ? Colors.green.shade600 : Colors.orange.shade700)
+              color: (report.reconciles ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning)
                   .withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
             child: Row(children: [
               Icon(report.reconciles ? Icons.verified_outlined : Icons.warning_amber_outlined,
-                  color: report.reconciles ? Colors.green.shade600 : Colors.orange.shade700),
+                  color: report.reconciles ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
               const SizedBox(width: Dimensions.paddingSizeSmall),
               Expanded(
                 child: Text(
@@ -309,7 +310,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
             ),
             Text(PriceConverter.convertPrice(context, gap.amount),
                 style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Colors.orange.shade700)),
+                    fontSize: Dimensions.fontSizeSmall, color: LavkooPalette.of(context).warning)),
           ]),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text('${gap.count}',
@@ -355,7 +356,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
             onPressed: finance.isSimulating ? null : () => _runSimulation(finance),
             style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).primaryColor),
             child: Text(getTranslated('work_it_out', context) ?? '',
-                style: robotoMedium.copyWith(color: Colors.white)),
+                style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
           ),
         ),
         const SizedBox(height: Dimensions.paddingSizeLarge),
@@ -435,7 +436,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
               size: 18,
               color: change.isFirstPrice
                   ? Theme.of(context).hintColor
-                  : (up ? Colors.green.shade600 : Colors.orange.shade700),
+                  : (up ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
             ),
             const SizedBox(width: Dimensions.paddingSizeSmall),
             Expanded(

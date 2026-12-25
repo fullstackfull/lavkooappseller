@@ -8,7 +8,6 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_f
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_labeled_action.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -255,7 +254,7 @@ class OrderTypeButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: order.orderTypeIndex == index ? Theme.of(context).primaryColor : Provider.of<ThemeController>(context).darkTheme ?
-              ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
+              Theme.of(context).highlightColor :
               Theme.of(context).colorScheme.secondaryContainer,
               borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
             ),

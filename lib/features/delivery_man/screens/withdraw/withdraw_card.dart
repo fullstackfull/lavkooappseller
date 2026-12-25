@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -135,12 +136,12 @@ class WithdrawCardWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     withdraw!.approved == 1
-                        ? const Icon(Icons.check_circle,
-                            size: Dimensions.iconSizeSmall, color: Colors.green)
+                        ? Icon(Icons.check_circle,
+                            size: Dimensions.iconSizeSmall, color: LavkooPalette.of(context).success)
                         : withdraw!.approved == 2
-                            ? const Icon(Icons.cancel,
+                            ? Icon(Icons.cancel,
                                 size: Dimensions.iconSizeSmall,
-                                color: Colors.red)
+                                color: Theme.of(context).colorScheme.error)
                             : Icon(Icons.watch_later,
                                 size: Dimensions.iconSizeSmall,
                                 color: Theme.of(context).primaryColor),
@@ -155,9 +156,9 @@ class WithdrawCardWidget extends StatelessWidget {
                                     : getTranslated('pending', context)!,
                             style: robotoRegular.copyWith(
                                 color: withdraw!.approved == 1
-                                    ? Colors.green
+                                    ? LavkooPalette.of(context).success
                                     : withdraw!.approved == 2
-                                        ? Colors.red
+                                        ? Theme.of(context).colorScheme.error
                                         : Theme.of(context).primaryColor)))
                   ],
                 ),

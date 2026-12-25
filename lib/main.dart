@@ -13,6 +13,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
@@ -263,6 +264,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isLtr  = Provider.of<LocalizationController>(context, listen: false).isLtr;
 
+    // The shared text styles are read without a context, so they are told here whose letters to take.
+    final Locale locale = Provider.of<LocalizationController>(context).locale;
+    LavkooType.readIn(locale.languageCode);
+
     List<Locale> locals = [];
     for (var language in AppConstants.languages) {
       locals.add(Locale(language.languageCode!, language.countryCode));
@@ -274,7 +279,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: Provider.of<ThemeController>(context).darkTheme ? dark : light,
-      locale: Provider.of<LocalizationController>(context).locale,
+      locale: locale,
       builder:(context,child) {
         return Consumer<ShopController>(
           builder: (context, shopController, _) {
@@ -326,7 +331,7 @@ class MyApp extends StatelessWidget {
                                                   bottomLeft: const Radius.circular(Dimensions.radiusDefault),
                                                   bottomRight: const Radius.circular(Dimensions.radiusDefault),
                                                 ),
-                                                boxShadow: [BoxShadow(color: Colors.grey[200]!, blurRadius: 3, spreadRadius: 1)],
+                                                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, blurRadius: 3, spreadRadius: 1)],
                                               ),
                                               child: const Padding(
                                                 padding: EdgeInsets.all(Dimensions.paddingSize),

@@ -51,7 +51,7 @@ class BankInfoWidget extends StatelessWidget {
 
             color: isDark
                 ? Colors.black.withValues(alpha: 0.55)
-                : Colors.white.withValues(alpha: 0.20),
+                : Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.20),
           ),
 
 
@@ -76,7 +76,7 @@ class BankInfoWidget extends StatelessWidget {
                       child: Image.asset(
                         Images.accountHolder,
                         color: isDark
-                            ? Colors.white
+                            ? Theme.of(context).colorScheme.onPrimary
                             : null,
                       ),
                     ),
@@ -97,7 +97,7 @@ class BankInfoWidget extends StatelessWidget {
 
               Divider(
                 color: isDark
-                    ? Colors.white.withValues(alpha: 0.30)
+                    ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.30)
                     : Colors.black.withValues(alpha: 0.15),
 
                 thickness: 1,
@@ -160,7 +160,7 @@ class CardItem extends StatelessWidget {
 
 
     final Color textColor = isDark
-        ? Colors.white
+        ? Theme.of(context).colorScheme.onPrimary
         : Colors.black87;
 
 

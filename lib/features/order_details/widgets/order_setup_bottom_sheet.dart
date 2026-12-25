@@ -221,7 +221,6 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
                           isLoading: orderDetailsController.isLoading,
                           btnTxt: getTranslated('update', context),
                           backgroundColor: Theme.of(context).primaryColor,
-                          borderRadius: 8,
                           onTap: () async {
                             DeliveryManController deliveryManController = Provider.of<DeliveryManController>(context, listen: false);
                             _populateOrderSetUpModel(orderDetailsController.orderSetupModel, deliveryManController);
@@ -274,14 +273,14 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
     );
   }
 
-  void showToast({Color backGroundColor = Colors.red, required String message}) {
+  void showToast({required String message}) {
     Fluttertoast.showToast(
         msg: message,
         toastLength: Toast.LENGTH_SHORT,
         gravity: ToastGravity.BOTTOM,
         timeInSecForIosWeb: 1,
-        backgroundColor: backGroundColor,
-        textColor: Colors.white,
+        backgroundColor: Theme.of(context).colorScheme.error,
+        textColor: Theme.of(context).colorScheme.onPrimary,
         fontSize: Dimensions.fontSizeDefault
     );
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
@@ -46,7 +45,7 @@ class DeliveryManContactInformationWidget extends StatelessWidget {
 
                 Expanded(child: Column( crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${orderModel!.deliveryMan!.fName ?? ''} ''${orderModel!.deliveryMan!.lName ?? ''}',
-                      style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                      style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
                           fontSize: Dimensions.fontSizeDefault)),
 
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
@@ -55,7 +54,7 @@ class DeliveryManContactInformationWidget extends StatelessWidget {
                     Image.asset(Images.phone, width: 15),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
                     Text('${orderModel!.deliveryMan!.countryCode} ${orderModel!.deliveryMan!.phone}',
-                        style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                        style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
                             fontSize: Dimensions.fontSizeDefault)),
                     ]
                   ),
@@ -66,7 +65,7 @@ class DeliveryManContactInformationWidget extends StatelessWidget {
                     Image.asset(Images.email, width: 15),
                     const SizedBox(width: Dimensions.paddingSizeSmall),
                     Text(orderModel!.deliveryMan!.email ?? '',
-                        style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                        style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
                             fontSize: Dimensions.fontSizeDefault)),
                     ],
                   ),

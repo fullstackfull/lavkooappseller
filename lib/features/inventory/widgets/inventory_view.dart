@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
@@ -108,7 +109,7 @@ class _InventoryViewState extends State<InventoryView> {
                     const SizedBox(width: Dimensions.paddingSizeSmall),
                     ReportMetricWidget(
                       title: 'running_low', value: '${overview.runningLow}',
-                      valueColor: overview.runningLow > 0 ? Colors.orange.shade800 : null,
+                      valueColor: overview.runningLow > 0 ? LavkooPalette.of(context).warning : null,
                     ),
                   ]),
                   const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -165,7 +166,7 @@ class _InventoryViewState extends State<InventoryView> {
                         color: Theme.of(context).colorScheme.error),
                   if (inventory.expiringSoon.isNotEmpty)
                     _batchSection(context, 'expiring_soon', inventory.expiringSoon,
-                        color: Colors.orange.shade800),
+                        color: LavkooPalette.of(context).warning),
                 ],
 
                 Text(getTranslated('stock_movements', context) ?? '',
@@ -212,9 +213,9 @@ class _InventoryViewState extends State<InventoryView> {
             heroTag: 'correct-stock',
             onPressed: _openAdjustSheet,
             backgroundColor: Theme.of(context).primaryColor,
-            icon: const Icon(Icons.tune, color: Colors.white),
+            icon: Icon(Icons.tune, color: Theme.of(context).colorScheme.onPrimary),
             label: Text(getTranslated('correct_stock', context) ?? '',
-                style: robotoMedium.copyWith(color: Colors.white)),
+                style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
           ),
         ),
     ]);
@@ -251,7 +252,7 @@ class _InventoryViewState extends State<InventoryView> {
   }
 
   Widget _movement(BuildContext context, StockMovementModel movement) {
-    final Color color = movement.isIncrease ? Colors.green.shade700 : Theme.of(context).colorScheme.error;
+    final Color color = movement.isIncrease ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error;
 
     return ReportCardWidget(
       padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),

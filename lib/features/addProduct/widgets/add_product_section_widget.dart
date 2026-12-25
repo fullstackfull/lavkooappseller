@@ -24,19 +24,19 @@ class AddProductSectionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget widget = Container(
-      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
+      margin: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
       decoration: isDecoration ? BoxDecoration(
           borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
           color: Theme.of(context).cardColor,
-          boxShadow: const [
+          boxShadow: [
             BoxShadow(
-              color: Color(0x0D1B8558),
+              color: Theme.of(context).dividerColor,
               offset: Offset(0, 6),
               blurRadius: 12,
               spreadRadius: -3,
             ),
             BoxShadow(
-              color: Color(0x0D1B8558),
+              color: Theme.of(context).dividerColor,
               offset: Offset(0, -6),
               blurRadius: 12,
               spreadRadius: -3,
@@ -173,7 +173,7 @@ class ShimmerOverlayWrapper extends StatelessWidget {
               opacity: opacity,
               child: Shimmer.fromColors(
                 baseColor: baseColor ?? Theme.of(context).primaryColor,
-                highlightColor: highlightColor ?? Colors.grey[100]!,
+                highlightColor: highlightColor ?? Theme.of(context).dividerColor,
                 child: Container(color: Colors.white), // shimmer overlay
               ),
             ),

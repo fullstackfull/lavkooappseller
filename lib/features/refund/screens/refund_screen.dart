@@ -377,7 +377,7 @@ class RefundTypeButton extends StatelessWidget {
                 color: selected
                     ? Theme.of(context).primaryColor
                     : isDark
-                    ? Colors.white.withValues(alpha: 0.12)
+                    ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.12)
                     : Theme.of(context).colorScheme.secondaryContainer,
               ),
 
@@ -386,7 +386,7 @@ class RefundTypeButton extends StatelessWidget {
 
                 style: selected
                     ? titilliumBold.copyWith(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimary,
                 )
                     : robotoRegular.copyWith(
                   color: Theme.of(context)

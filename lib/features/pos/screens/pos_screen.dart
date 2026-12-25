@@ -351,7 +351,7 @@ class PosScreenState extends State<PosScreen> {
                                               ),
                                               child: Center(child: Text(getTranslated(_paymentVia[index], context)!,
                                                 style: robotoRegular.copyWith(color: cartController.paymentTypeIndex == index?
-                                                Colors.white :  Theme.of(context).textTheme.bodyLarge?.color, fontSize: cartController.paymentTypeIndex == index? Dimensions.fontSizeLarge : Dimensions.fontSizeDefault),)),
+                                                Theme.of(context).colorScheme.onPrimary :  Theme.of(context).textTheme.bodyLarge?.color, fontSize: cartController.paymentTypeIndex == index? Dimensions.fontSizeLarge : Dimensions.fontSizeDefault),)),
                                             ),
                                           ),
                                         );

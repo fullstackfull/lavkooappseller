@@ -20,7 +20,7 @@ class RefundDetailShimmer extends StatelessWidget {
       color: Theme.of(context).cardColor,
       boxShadow: [
         BoxShadow(
-          color: Colors.grey.withValues(alpha: 0.3),
+          color: Theme.of(context).dividerColor,
           spreadRadius: 1,
           blurRadius: 5,
         )

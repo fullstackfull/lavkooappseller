@@ -109,7 +109,7 @@ class _VideoPreviewState extends State<VideoPreview> {
                       _controller,
                       allowScrubbing: true,
                       colors: VideoProgressColors(
-                        backgroundColor: Colors.grey,
+                        backgroundColor: Theme.of(context).hintColor,
                         playedColor: Theme.of(context).primaryColor,
                         bufferedColor: Colors.white,
                       ),

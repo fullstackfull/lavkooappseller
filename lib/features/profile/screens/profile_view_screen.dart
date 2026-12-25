@@ -65,7 +65,7 @@ class ProfileScreenViewState extends State<ProfileScreenView> {
                                 width: 70,height: 70,
                                 decoration: BoxDecoration(
                                   color: Theme.of(context).highlightColor,
-                                  border: Border.all(color: Colors.white, width: 3),
+                                  border: Border.all(color: Theme.of(context).cardColor, width: 3),
                                   shape: BoxShape.circle,),
                                 child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(50)),
                                   child: CustomImageWidget(width: 70, height: 70,

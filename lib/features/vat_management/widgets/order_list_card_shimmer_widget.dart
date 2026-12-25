@@ -83,7 +83,7 @@ class OrderListCardShimmer extends StatelessWidget {
                           height: 30,
                           width: 30,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: Theme.of(context).colorScheme.onPrimary,
                             borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
                           ),
                         ),

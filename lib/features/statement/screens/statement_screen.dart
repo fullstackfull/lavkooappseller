@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -143,7 +144,7 @@ class _StatementScreenState extends State<StatementScreen> {
                   else ...[
                     ReportRowWidget(
                         label: 'credited', value: PriceConverter.convertPrice(context, summary.rangeCredits ?? 0),
-                        valueColor: Colors.green.shade700),
+                        valueColor: LavkooPalette.of(context).success),
                     ReportRowWidget(
                         label: 'debited', value: PriceConverter.convertPrice(context, summary.rangeDebits ?? 0),
                         valueColor: Theme.of(context).colorScheme.error),
@@ -269,7 +270,7 @@ class _StatementScreenState extends State<StatementScreen> {
 
   Widget _entry(BuildContext context, StatementEntryModel entry) {
     final Color amountColor =
-        entry.isCredit ? Colors.green.shade700 : Theme.of(context).colorScheme.error;
+        entry.isCredit ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error;
 
     return Material(
       color: Theme.of(context).cardColor,

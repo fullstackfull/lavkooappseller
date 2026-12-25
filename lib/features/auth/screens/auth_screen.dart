@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
@@ -80,11 +80,7 @@ class AuthScreen extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 40),
                             child: Hero(
                               tag: 'logo',
-                              child: Image.asset(
-                                Images.logoWithAppName,
-                                width: 220,
-                                fit: BoxFit.contain,
-                              ),
+                              child: const LavkooLogoWidget(height: 64),
                             ),
                           ).animateSectionEntrance(index: 0),
                           const SizedBox(height: Dimensions.paddingSizeLarge),

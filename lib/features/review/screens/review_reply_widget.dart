@@ -11,7 +11,6 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -85,7 +84,7 @@ class _ReviewReplyScreenState extends State<ReviewReplyScreen> {
                                     height: Dimensions.stockOutImageSize,
                                     decoration: BoxDecoration(
                                       borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                                      boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                                      boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
                                           spreadRadius: 0.5, blurRadius: 0.3)],
                   
                                     ),
@@ -200,7 +199,6 @@ class _ReviewReplyScreenState extends State<ReviewReplyScreen> {
                 width: MediaQuery.of(context).size.width,
                 child: !review.isLoading
                   ? CustomButtonWidget(
-                    borderRadius: 10,
                     backgroundColor: Theme.of(context).primaryColor,
                     onTap: (){
                       if (review.reviewReplyController.text.isEmpty) {

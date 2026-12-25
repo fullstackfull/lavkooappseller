@@ -136,7 +136,7 @@ class OrderWiseShippingAddScreenState extends State<OrderWiseShippingAddScreen> 
 
                 Consumer<ShippingController>(builder: (context, shipProvider, child) {
                   return !shipProvider.isLoading ? CustomButtonWidget(
-                    fontColor: Colors.white,
+                    fontColor: Theme.of(context).colorScheme.onPrimary,
                     btnTxt: widget.shipping == null?
                     getTranslated('save', context):getTranslated('update', context),
                     onTap: ()  {

@@ -59,9 +59,8 @@ class _ApprovedAndRejectWidgetState extends State<ApprovedAndRejectWidget> {
                 Expanded(
                   child: CustomButtonWidget(
                     buttonHeight: 50,
-                    borderRadius: Dimensions.paddingSizeSmall,
                     btnTxt: getTranslated('reject', context),
-                    fontColor: Colors.red,
+                    fontColor: Theme.of(context).colorScheme.error,
                     backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha: 0.125),
                     onTap: (){
                       if(widget.refundModel!.customer == null){
@@ -102,7 +101,6 @@ class _ApprovedAndRejectWidgetState extends State<ApprovedAndRejectWidget> {
                   Expanded(
                     child: CustomButtonWidget(
                       buttonHeight: 50,
-                      borderRadius: Dimensions.paddingSizeSmall,
                       btnTxt: getTranslated('approve', context),
                       backgroundColor: Theme.of(context).primaryColor,
                       onTap: (){

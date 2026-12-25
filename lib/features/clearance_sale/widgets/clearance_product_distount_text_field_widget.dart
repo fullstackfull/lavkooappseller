@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -41,7 +42,7 @@ class ClearanceProductDiscountTextFieldWidget extends StatefulWidget {
   final bool variant;
   final bool focusBorder;
   final bool showBorder;
-  final Color borderColor;
+  final Color? borderColor;
   final bool required;
   final bool formProduct;
   final bool isClearanceDiscountAmount;
@@ -80,7 +81,7 @@ class ClearanceProductDiscountTextFieldWidget extends StatefulWidget {
       this.variant = false,
       this.focusBorder = true,
       this.showBorder = false,
-      this.borderColor = const Color(0x26136040),
+      this.borderColor,
       this.required = false,
       this.formProduct = false,
       this.isClearanceDiscountAmount = false,
@@ -115,7 +116,7 @@ class _ClearanceProductDiscountTextFieldWidgetState
       decoration: BoxDecoration(
         //border : !widget.formProduct ? widget.border? Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha:.35)):null : null,
         color: Theme.of(context).highlightColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(LavkooShape.input),
       ),
       child: TextFormField(
         controller: widget.controller,
@@ -194,9 +195,8 @@ class _ClearanceProductDiscountTextFieldWidgetState
                 horizontal: Dimensions.paddingSizeSmall),
             height: 50,
             decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
+                borderRadius: const BorderRadiusDirectional.horizontal(
+                  end: Radius.circular(LavkooShape.input - 1),
                 ),
                 color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
             child: Row(
@@ -256,15 +256,12 @@ class _ClearanceProductDiscountTextFieldWidgetState
           // child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
 
           hintText: widget.hintText ?? '',
-          focusedBorder: widget.focusBorder
-              ? OutlineInputBorder(
-                  borderSide: BorderSide(color: widget.borderColor))
-              : null,
-
-          // OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-          //   borderSide: BorderSide(color: Theme.of(context).primaryColor,//widget.borderColor,
-          //   width: widget.showBorder ? 0 : .75,)),
-
+          focusedBorder: LavkooShape.field(
+              widget.borderColor?.withValues(alpha: 1) ??
+                  Theme.of(context).primaryColor,
+              1.6),
+          enabledBorder: LavkooShape.field(
+              widget.borderColor ?? Theme.of(context).dividerColor),
           filled: widget.fillColor != null,
           fillColor: widget.fillColor,
           isDense: true,
@@ -275,26 +272,6 @@ class _ClearanceProductDiscountTextFieldWidgetState
           hintStyle:
               titilliumRegular.copyWith(color: Theme.of(context).hintColor),
           errorStyle: const TextStyle(height: 1.5),
-          border: widget.formProduct
-              ? InputBorder.none
-              : widget.border
-                  ? OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: widget.borderColor,
-                        width: widget.showBorder ? 0 : .75,
-                      ))
-                  : InputBorder.none,
-
-          enabledBorder: widget.border
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: widget.borderColor,
-                    width: widget.showBorder ? 0 : .75,
-                  ))
-              : null,
-
           label: widget.formProduct
               ? Text.rich(TextSpan(children: [
                   TextSpan(

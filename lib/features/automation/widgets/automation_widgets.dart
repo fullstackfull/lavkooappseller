@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -15,11 +16,11 @@ class RuleStatusStyle {
   static Color color(BuildContext context, String status) {
     switch (status) {
       case 'active':
-        return Colors.green.shade600;
+        return LavkooPalette.of(context).success;
       case 'paused':
         return Theme.of(context).hintColor;
       case 'suspended':
-        return Colors.red.shade600;
+        return Theme.of(context).colorScheme.error;
       default:
         return Theme.of(context).hintColor;
     }
@@ -113,7 +114,7 @@ class AutomationRuleCardWidget extends StatelessWidget {
               _banner(
                 context,
                 Icons.report_gmailerrorred_outlined,
-                Colors.red.shade600,
+                Theme.of(context).colorScheme.error,
                 getTranslated(rule.suspensionReason!, context) ?? rule.suspensionReason!,
               ),
             ],
@@ -235,16 +236,16 @@ class AutomationPreviewWidget extends StatelessWidget {
           margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
           decoration: BoxDecoration(
-            color: Colors.red.shade600.withValues(alpha: 0.08),
+            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
           ),
           child: Row(children: [
-            Icon(Icons.block_outlined, size: 16, color: Colors.red.shade600),
+            Icon(Icons.block_outlined, size: 16, color: Theme.of(context).colorScheme.error),
             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
             Expanded(
               child: Text(getTranslated('this_would_stop_instead_of_running', context) ?? '',
                   style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Colors.red.shade600)),
+                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).colorScheme.error)),
             ),
           ]),
         ),
@@ -257,7 +258,7 @@ class AutomationPreviewWidget extends StatelessWidget {
               Icon(
                 subject.willApply ? Icons.check_circle_outline : Icons.remove_circle_outline,
                 size: 16,
-                color: subject.willApply ? Colors.green.shade600 : Theme.of(context).hintColor,
+                color: subject.willApply ? LavkooPalette.of(context).success : Theme.of(context).hintColor,
               ),
               const SizedBox(width: Dimensions.paddingSizeExtraSmall),
               Expanded(

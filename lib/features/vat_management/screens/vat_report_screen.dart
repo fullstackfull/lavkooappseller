@@ -284,7 +284,7 @@ class VatReportShimmerWidget extends StatelessWidget {
         color: Theme.of(context).highlightColor,
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
-          BoxShadow(color: Colors.grey[200]!, blurRadius: 10, spreadRadius: 1),
+          BoxShadow(color: Theme.of(context).dividerColor, blurRadius: 10, spreadRadius: 1),
         ],
       ),
       child: Shimmer.fromColors(
@@ -317,7 +317,7 @@ class VatReportShimmerWidget extends StatelessWidget {
                       height: Dimensions.topSpace,
                       width: Dimensions.topSpace,
                       decoration: BoxDecoration(
-                        color: Colors.grey[400],
+                        color: Theme.of(context).dividerColor,
                         borderRadius: BorderRadius.circular(6),
                       ),
                     ),
@@ -325,9 +325,9 @@ class VatReportShimmerWidget extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Container(width: 80, height: 14, color: Colors.grey[400]),
+                        Container(width: 80, height: 14, color: Theme.of(context).dividerColor),
                         const SizedBox(height: 6),
-                        Container(width: 100, height: 12, color: Colors.grey[400]),
+                        Container(width: 100, height: 12, color: Theme.of(context).dividerColor),
                       ],
                     )
                   ]),
@@ -344,7 +344,7 @@ class VatReportShimmerWidget extends StatelessWidget {
                         width: Dimensions.topSpace * 2,
                         height: Dimensions.topSpace,
                         decoration: BoxDecoration(
-                          color: Colors.grey[400],
+                          color: Theme.of(context).dividerColor,
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
@@ -371,11 +371,11 @@ class VatReportShimmerWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(height: 40, width: 40, color: Colors.grey[400]),
+          Container(height: 40, width: 40, color: Theme.of(context).dividerColor),
           const SizedBox(height: 8),
-          Container(height: 14, width: 60, color: Colors.grey[400]),
+          Container(height: 14, width: 60, color: Theme.of(context).dividerColor),
           const SizedBox(height: 6),
-          Container(height: 12, width: 100, color: Colors.grey[400]),
+          Container(height: 12, width: 100, color: Theme.of(context).dividerColor),
         ],
       ),
     );

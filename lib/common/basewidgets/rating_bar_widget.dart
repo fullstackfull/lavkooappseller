@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 
 class RatingBarIndicatorWidget extends StatefulWidget {
@@ -182,7 +183,7 @@ class RatingBar extends StatelessWidget {
 
     for (int i = 1; i <= 5; i++) {
       if (i < realNumber) {
-        starList.add(Icon(Icons.star, color: color ?? Colors.orange, size: size));
+        starList.add(Icon(Icons.star, color: color ?? LavkooPalette.of(context).accent, size: size));
       } else if (i == realNumber) {
         starList.add(SizedBox(
           height: size,
@@ -190,16 +191,16 @@ class RatingBar extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Icon(Icons.star, color:color ?? Colors.orange, size: size),
+              Icon(Icons.star, color:color ?? LavkooPalette.of(context).accent, size: size),
               ClipRect(
                 clipper: _Clipper(part: partNumber),
-                child: Icon(Icons.star_border, color:color ?? Colors.orange, size: size),
+                child: Icon(Icons.star_border, color:color ?? LavkooPalette.of(context).accent, size: size),
               )
             ],
           ),
         ));
       } else {
-        starList.add(Icon(Icons.star_border, color: color ?? Colors.orange, size: size));
+        starList.add(Icon(Icons.star_border, color: color ?? LavkooPalette.of(context).accent, size: size));
       }
     }
 

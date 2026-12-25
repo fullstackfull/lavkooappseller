@@ -21,7 +21,7 @@ class LanguageWidget extends StatelessWidget {
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
         boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-        Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, blurRadius: 5, spreadRadius: 1)],
+        Theme.of(context).dividerColor, blurRadius: 5, spreadRadius: 1)],
       ),
       child: InkWell(
         splashColor: Colors.transparent,

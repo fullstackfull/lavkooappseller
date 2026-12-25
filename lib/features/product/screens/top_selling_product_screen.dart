@@ -101,8 +101,8 @@ class TopSellingProductSectionShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final baseColor = isDarkMode ? Colors.grey[700]! : Colors.grey[300]!;
-    final highlightColor = isDarkMode ? Colors.grey[500]! : Colors.grey[100]!;
+    final baseColor = isDarkMode ? Colors.grey[700]! : Theme.of(context).dividerColor;
+    final highlightColor = isDarkMode ? Colors.grey[500]! : Theme.of(context).dividerColor;
     final shimmerColor = Theme.of(context).colorScheme.secondaryContainer;
 
     return Column(

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -62,7 +63,7 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
                           ? CircularProgressIndicator(
                               valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
                           : Column(mainAxisSize: MainAxisSize.min, children: [
-                              Icon(Icons.check_circle_outline, size: 48, color: Colors.green.shade600),
+                              Icon(Icons.check_circle_outline, size: 48, color: LavkooPalette.of(context).success),
                               const SizedBox(height: Dimensions.paddingSizeSmall),
                               // Nothing wrong is a real answer and the best one.
                               Text(getTranslated('nothing_needs_attention', context) ?? '',

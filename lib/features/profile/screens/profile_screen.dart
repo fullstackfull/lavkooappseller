@@ -148,7 +148,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: Theme.of(context).highlightColor,
-                        border: Border.all(color: Colors.white, width: 3),
+                        border: Border.all(color: Theme.of(context).cardColor, width: 3),
                         shape: BoxShape.circle,
                       ),
                       child: Stack(
@@ -176,7 +176,7 @@ class ProfileScreenState extends State<ProfileScreen> {
                                 child: IconButton(
                                   onPressed: _choose,
                                   padding: const EdgeInsets.all(0),
-                                  icon: const Icon(Icons.camera_alt_outlined, color: Colors.white, size: Dimensions.iconSizeDefault,),
+                                  icon: Icon(Icons.camera_alt_outlined, color: Theme.of(context).colorScheme.onPrimary, size: Dimensions.iconSizeDefault,),
                                 ),
                               ),
                             ),
@@ -314,7 +314,6 @@ class ProfileScreenState extends State<ProfileScreen> {
             width: MediaQuery.of(context).size.width,
             child: !profile.isLoading
                 ? CustomButtonWidget(
-              borderRadius: 10,
                 backgroundColor: Theme.of(context).primaryColor, onTap: _updateUserAccount,
                 btnTxt: getTranslated('update_profile', context))
                 : Center(child: CircularProgressIndicator(

@@ -5,7 +5,6 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -102,7 +101,7 @@ class EmergencyContactCardWidget extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     child: Text(contactList!.name ?? '', style: robotoRegular.copyWith(
-                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),fontSize: Dimensions.fontSizeDefault),
+                                        color: Theme.of(context).hintColor,fontSize: Dimensions.fontSizeDefault),
                                         maxLines: 2, overflow: TextOverflow.ellipsis),
 
                                   ),

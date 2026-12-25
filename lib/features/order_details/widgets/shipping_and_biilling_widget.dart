@@ -70,7 +70,7 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/show_on_map_
 //               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
 //                 Text(getTranslated('shipping_address', context) ?? '', style: robotoMedium.copyWith(
 //                   fontSize: Dimensions.fontSizeSmall,
-//                   color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+//                   color: Theme.of(context).hintColor,
 //                 )),
 //
 //                 !showEditButton ?
@@ -149,7 +149,7 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/show_on_map_
 //               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
 //                 Text(getTranslated('billing_address', context)!, style: robotoMedium.copyWith(
 //                   fontSize: Dimensions.fontSizeSmall,
-//                   color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+//                   color: Theme.of(context).hintColor,
 //                 )),
 //
 //                 (orderModel!.billingAddressData != null && !showEditButton) ?
@@ -374,7 +374,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                 Row(mainAxisAlignment:MainAxisAlignment.start, crossAxisAlignment:CrossAxisAlignment.start,
                     children: [
                       Icon(Icons.location_on, color: Provider.of<ThemeController>(context, listen: false).darkTheme?
-                      Colors.white : Theme.of(context).hintColor.withValues(alpha: 0.5), size: 25),
+                      Theme.of(context).colorScheme.onPrimary : Theme.of(context).hintColor.withValues(alpha: 0.5), size: 25),
                       const SizedBox(width: Dimensions.paddingSizeSmall),
 
                       Expanded(child: Padding(
@@ -504,7 +504,7 @@ class _ShippingAndBillingWidgetState extends State<ShippingAndBillingWidget> {
                     Row(mainAxisAlignment:MainAxisAlignment.start,
                       crossAxisAlignment:CrossAxisAlignment.start, children: [
                         Icon(Icons.location_on, color: Provider.of<ThemeController>(context, listen: false).darkTheme?
-                        Colors.white : Theme.of(context).hintColor.withValues(alpha: 0.5)),
+                        Theme.of(context).colorScheme.onPrimary : Theme.of(context).hintColor.withValues(alpha: 0.5)),
                         const SizedBox(width: Dimensions.paddingSizeSmall),
 
                         Expanded(child: Padding(

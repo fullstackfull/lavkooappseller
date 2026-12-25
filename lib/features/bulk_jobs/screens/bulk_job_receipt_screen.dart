@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -98,7 +99,7 @@ class _BulkJobReceiptScreenState extends State<BulkJobReceiptScreen> {
                   const SizedBox(width: Dimensions.paddingSizeSmall),
                   ReportMetricWidget(
                       title: 'bulk_changed', value: '${job.succeeded}',
-                      valueColor: job.succeeded > 0 ? Colors.green.shade700 : null),
+                      valueColor: job.succeeded > 0 ? LavkooPalette.of(context).success : null),
                   const SizedBox(width: Dimensions.paddingSizeSmall),
                   ReportMetricWidget(
                       title: 'bulk_not_changed', value: '${job.failed}',

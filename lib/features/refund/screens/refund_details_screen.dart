@@ -112,7 +112,7 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
                               color: Theme.of(context).primaryColor,
                               borderRadius: BorderRadius.circular(100)
                           ),
-                          child: const Center(child: Icon(Icons.history, color: Colors.white, size: Dimensions.iconSizeMedium)),
+                          child: Center(child: Icon(Icons.history, color: Theme.of(context).colorScheme.onPrimary, size: Dimensions.iconSizeMedium)),
                         ),
                       ),
                     );

@@ -106,7 +106,7 @@ class _ProductWidgetState extends State<POSProductWidget> {
                                         child: Text(
                                           getTranslated('stock_out', context)!,
                                           textAlign: TextAlign.center,
-                                          style: robotoRegular.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall),
+                                          style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeSmall),
                                         ),
                                       ))
                                     ]),

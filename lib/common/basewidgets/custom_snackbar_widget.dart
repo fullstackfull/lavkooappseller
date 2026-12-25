@@ -32,7 +32,7 @@ void showCustomToast({bool isSuccess = true, required String message, required B
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,
       backgroundColor: isSuccess ? Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error,
-      textColor: Colors.white,
+      textColor: Theme.of(context).colorScheme.onPrimary,
       fontSize: Dimensions.fontSizeDefault
   );
 }

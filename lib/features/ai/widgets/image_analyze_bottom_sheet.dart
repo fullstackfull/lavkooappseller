@@ -139,10 +139,10 @@ class _ImageAnalyzeBottomSheetState extends State<ImageAnalyzeBottomSheet> {
                                 child: Container(
                                   padding: const EdgeInsets.all(25),
                                   decoration: BoxDecoration(
-                                    border: Border.all(width: 2, color: Colors.white),
+                                    border: Border.all(width: 2, color: Theme.of(context).cardColor),
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(Icons.camera_alt, color: Colors.white),
+                                  child: Icon(Icons.camera_alt, color: Theme.of(context).colorScheme.onPrimary),
                                 ),
                               ),
                             ),
@@ -165,10 +165,10 @@ class _ImageAnalyzeBottomSheetState extends State<ImageAnalyzeBottomSheet> {
                           baseColor: Theme.of(context).primaryColor,
                           highlightColor: ShimmerColors.highlight(context),
                           child: Row(children: [
-                            const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                            Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                             const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                            Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                            Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                           ]),
                         )
                       ],

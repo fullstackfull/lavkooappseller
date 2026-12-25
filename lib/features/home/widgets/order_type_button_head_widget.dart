@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -68,15 +69,13 @@ class _OrderTypeButtonHeadWidgetState extends State<OrderTypeButtonHeadWidget>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     // فحص ما إذا كانت النسبة سالبة (هبوط) أو موجبة (صعود) بناءً على النص القادم
     final String percentText = widget.percentage ?? "0%";
     final bool isDecrease = percentText.startsWith('-');
 
     // تحديد اللون والاتجاه بناءً على الحالة
-    final Color statusColor = isDecrease ? Colors.red : (widget.circleColor ?? const Color(0xFF1F7A55));
+    final Color statusColor = isDecrease ? Theme.of(context).colorScheme.error : (widget.circleColor ?? Theme.of(context).primaryColor);
     final IconData statusIcon = isDecrease ? Icons.arrow_downward : Icons.arrow_upward;
 
     return SlideTransition(
@@ -88,12 +87,13 @@ class _OrderTypeButtonHeadWidgetState extends State<OrderTypeButtonHeadWidget>
             Provider.of<OrderController>(context, listen: false).setIndex(context, widget.index);
             if (widget.callback != null) widget.callback!();
           },
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(LavkooShape.card),
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-              borderRadius: BorderRadius.circular(16),
+              color: Theme.of(context).cardColor,
+              borderRadius: BorderRadius.circular(LavkooShape.card),
+              border: Border.all(color: Theme.of(context).dividerColor),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -117,18 +117,18 @@ class _OrderTypeButtonHeadWidgetState extends State<OrderTypeButtonHeadWidget>
                         width: 38,
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: widget.circleColor?.withValues(alpha: 0.15) ?? const Color(0xFF1F7A55).withValues(alpha: 0.15),
+                          color: widget.circleColor?.withValues(alpha: 0.15) ?? Theme.of(context).primaryColor.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: CustomAssetImageWidget(
                           widget.image!,
-                          color: widget.circleColor ?? const Color(0xFF1F7A55),
+                          color: widget.circleColor ?? Theme.of(context).primaryColor,
                         ),
                       ),
                       Text(
                         widget.numberOfOrder.toString(),
                         style: robotoBold.copyWith(
-                          color: isDark ? Colors.white : const Color(0xFF1A1E1C),
+                          color: Theme.of(context).textTheme.bodyLarge?.color,
                           fontSize: 20,
                         ),
                       ),
@@ -146,7 +146,7 @@ class _OrderTypeButtonHeadWidgetState extends State<OrderTypeButtonHeadWidget>
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: robotoMedium.copyWith(
-                            color: isDark ? Colors.grey[400] : const Color(0xFF7E9A8E),
+                            color: Theme.of(context).hintColor,
                             fontSize: 12,
                           ),
                         ),
@@ -156,7 +156,7 @@ class _OrderTypeButtonHeadWidgetState extends State<OrderTypeButtonHeadWidget>
                           widget.subText!,
                           style: robotoMedium.copyWith(
                             fontSize: 12,
-                            color: isDark ? Colors.grey[400] : const Color(0xFF7E9A8E),
+                            color: Theme.of(context).hintColor,
                           ),
                         ),
                     ],

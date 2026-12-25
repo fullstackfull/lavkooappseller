@@ -132,7 +132,6 @@ class _QuantityUpdateDialogWidgetState extends State<QuantityUpdateDialogWidget>
                                         backgroundColor: shippingProvider.isLoading ? Theme.of(context).hintColor.withValues(alpha:0.25) :
                                         Theme.of(context).colorScheme.error.withValues(alpha:0.25),
                                         fontColor: Theme.of(context).colorScheme.error,
-                                        borderRadius: Dimensions.radiusSmall,
                                         btnTxt: getTranslated('cancel', context),
                                         onTap: () => shippingProvider.isLoading ? null : Navigator.pop(context),
                                       ),
@@ -142,7 +141,6 @@ class _QuantityUpdateDialogWidgetState extends State<QuantityUpdateDialogWidget>
                                         padding: const EdgeInsets.only(left : Dimensions.paddingSizeSmall),
                                         child: SizedBox(height: 30, width: 80,
                                           child: CustomButtonWidget(
-                                            borderRadius: Dimensions.radiusSmall,
                                             btnTxt: getTranslated('update', context),
                                             onTap: ()  {
                                               // if(widget.stockQuantityController!.text.isEmpty) {

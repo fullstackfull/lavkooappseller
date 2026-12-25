@@ -4,7 +4,6 @@ import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -178,7 +177,7 @@ class TransactionTypeButton extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: transactionProvider.transactionTypeIndex == index ? Theme.of(context).primaryColor : Provider.of<ThemeController>(context).darkTheme ?
-                ColorHelper.blendColors(Colors.white, Theme.of(context).highlightColor, 0.9) :
+                Theme.of(context).highlightColor :
                 Theme.of(context).colorScheme.secondaryContainer,
                 borderRadius: BorderRadius.circular(Dimensions.paddingSizeLarge),
               ),

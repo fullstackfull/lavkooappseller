@@ -183,7 +183,6 @@ class LoginScreenState extends State<LoginScreen> {
 
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: CustomButtonWidget(
-                          borderRadius: 16,
                           backgroundColor: Theme.of(context).primaryColor,
                           btnTxt: getTranslated('login', context),
                           onTap: () async {

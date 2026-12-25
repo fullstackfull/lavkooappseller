@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:provider/provider.dart';
@@ -16,12 +17,10 @@ import 'package:syriacosmeticsmanger/notification/models/notification_body.dart'
 import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 import 'package:syriacosmeticsmanger/notification/notification_screens.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
-import '../../../theme/controllers/theme_controller.dart';
 
 class SplashScreen extends StatefulWidget {
   final NotificationBody? body;
@@ -131,18 +130,13 @@ class SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Provider.of<ThemeController>(context).darkTheme ? Colors.black : Colors.white,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Hero(
                 tag: 'logo',
-                child: Image.asset(
-                  width: 0.8 * MediaQuery.of(context).size.width,
-                  Images.logoWithAppName,
-                  fit: BoxFit.cover,
-                ),
+                child: const LavkooLogoWidget(height: 72),
               ),
               if (_configFailed) Padding(
                 padding: const EdgeInsets.symmetric(

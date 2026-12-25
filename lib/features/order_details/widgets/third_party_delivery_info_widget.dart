@@ -20,7 +20,7 @@ class ThirdPartyDeliveryInfoWidget extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(getTranslated('third_party_information', context)!,
-            style: robotoMedium.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+            style: robotoMedium.copyWith(color: Theme.of(context).hintColor,
               fontSize: Dimensions.fontSizeLarge,)),
         const SizedBox(height: Dimensions.paddingSizeDefault),
 
@@ -43,7 +43,7 @@ class ThirdPartyDeliveryInfoWidget extends StatelessWidget {
 
                 Expanded(
                   child: Text(orderModel?.thirdPartyServiceName ?? '',
-                    style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7,),
+                    style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Theme.of(context).colorScheme.onPrimary, Theme.of(context).textTheme.bodyLarge!.color!, 0.7,),
                     overflow: TextOverflow.ellipsis,
                     fontSize: Dimensions.fontSizeDefault),
                     maxLines: 1,
@@ -62,7 +62,7 @@ class ThirdPartyDeliveryInfoWidget extends StatelessWidget {
 
                 Expanded(
                   child: Text(orderModel?.thirdPartyTrackingId ?? '',
-                    style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                    style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,
                     overflow: TextOverflow.ellipsis,
                     fontSize: Dimensions.fontSizeDefault),
                     maxLines: 2,

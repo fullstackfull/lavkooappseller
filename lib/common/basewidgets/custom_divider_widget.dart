@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 class CustomDividerWidget extends StatelessWidget {
   final double height;
-  final Color color;
-  const CustomDividerWidget({super.key, this.height = 1, this.color = Colors.grey});
+
+  /// A line of the page where it is not given.
+  final Color? color;
+  const CustomDividerWidget({super.key, this.height = 1, this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +20,7 @@ class CustomDividerWidget extends StatelessWidget {
           children: List.generate(dashCount, (_) {
             return SizedBox( width: dashWidth, height: dashHeight,
                child: DecoratedBox(
-                 decoration: BoxDecoration(color: color),
+                 decoration: BoxDecoration(color: color ?? Theme.of(context).hintColor),
               ),
             );
           }),

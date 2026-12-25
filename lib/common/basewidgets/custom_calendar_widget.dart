@@ -40,7 +40,7 @@ class _CustomCalendarWidgetState extends State<CustomCalendarWidget> {
                   }
 
                 },
-                todayHighlightColor: themeController.darkTheme ? Colors.white : Theme.of(context).primaryColor,
+                todayHighlightColor: themeController.darkTheme ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).primaryColor,
                 selectionMode: DateRangePickerSelectionMode.range,
                 rangeSelectionColor: Theme.of(context).primaryColor.withValues(alpha:.50),
                 view: DateRangePickerView.month,

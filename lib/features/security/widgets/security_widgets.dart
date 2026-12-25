@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
@@ -478,9 +479,9 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Color color = switch (tone) {
-      _Tone.positive => Colors.green,
+      _Tone.positive => LavkooPalette.of(context).success,
       _Tone.negative => Theme.of(context).colorScheme.error,
-      _Tone.warning => Colors.orange,
+      _Tone.warning => LavkooPalette.of(context).warning,
       _Tone.neutral => Theme.of(context).hintColor,
     };
 

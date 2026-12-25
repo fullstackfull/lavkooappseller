@@ -123,7 +123,7 @@ class CouponDetailsDialogWidget extends StatelessWidget {
                               onTap: () => Navigator.pop(context),
                               child: Container(
                                 padding: const EdgeInsets.all(4),
-                                decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                                decoration: BoxDecoration(color: Theme.of(context).colorScheme.onPrimary, shape: BoxShape.circle),
                                 child: Icon(Icons.close, size: 16, color: Theme.of(context).primaryColor),
                               ),
                             ),
@@ -143,7 +143,7 @@ class CouponDetailsDialogWidget extends StatelessWidget {
               child: Container(
                 height: 90, width: 90,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).colorScheme.onPrimary,
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, spreadRadius: 1)

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -28,7 +29,7 @@ class OrderSlaCountdownWidget extends StatelessWidget {
         final double hours = sla.hoursLeft!.abs();
         final Color color = isLate
             ? Theme.of(context).colorScheme.error
-            : (hours <= 6 ? Colors.deepOrange.shade600 : Theme.of(context).primaryColor);
+            : (hours <= 6 ? LavkooPalette.of(context).warning : Theme.of(context).primaryColor);
 
         return Container(
           width: double.infinity,

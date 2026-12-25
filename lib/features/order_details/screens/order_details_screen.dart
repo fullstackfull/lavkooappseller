@@ -15,7 +15,6 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/order_timeli
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_setup_bottom_sheet.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/product_list_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/controllers/order_edit_controller.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -303,37 +302,37 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('sub_total', context)!,
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)
+                                                  color: Theme.of(context).hintColor
                                               )
                                           ),
 
                                           Text(PriceConverter.convertPrice(context, itemsPrice),
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]),
+                                                  color: Theme.of(context).hintColor)),]),
                                         const SizedBox(height: Dimensions.paddingSizeSmall),
 
 
                                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('tax', context)!,
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))
+                                                  color: Theme.of(context).hintColor)
                                           ),
 
                                           Text(' + ${PriceConverter.convertPrice(context, tax)}',
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]),
+                                                  color: Theme.of(context).hintColor)),]),
                                         const SizedBox(height: Dimensions.paddingSizeSmall,),
 
 
                                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('discount', context)!,
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                  color: Theme.of(context).hintColor)),
 
 
                                           Text('- ${PriceConverter.convertPrice(context, discount)}',
                                               style: titilliumRegular.copyWith(
-                                                color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                                                color: Theme.of(context).hintColor,
                                               )),]),
                                         const SizedBox(height: Dimensions.paddingSizeSmall),
 
@@ -342,12 +341,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                             Text(getTranslated('referral_discount', context)!,
                                                 style: titilliumRegular.copyWith(
-                                                    color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))
+                                                    color: Theme.of(context).hintColor)
                                             ),
 
                                             Text('- ${PriceConverter.convertPrice(context, referAndEarnDiscount)}',
                                                 style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                                                  color: Theme.of(context).hintColor,
                                                 )),
                                           ]),
 
@@ -359,10 +358,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('extra_discount', context)!,
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                  color: Theme.of(context).hintColor)),
                                           Text('- ${PriceConverter.convertPrice(context, eeDiscount)}',
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                  color: Theme.of(context).hintColor)),
                                         ]):const SizedBox(),
                                         SizedBox(height:  orderDetailsController.orderDetails![0].order!.orderType == "POS"? Dimensions.paddingSizeSmall: 0),
 
@@ -370,20 +369,20 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('coupon_discount', context)!,
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                  color: Theme.of(context).hintColor)),
                                           Text('- ${PriceConverter.convertPrice(context, coupon)}',
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]),
+                                                  color: Theme.of(context).hintColor)),]),
                                         const SizedBox(height: Dimensions.paddingSizeSmall,),
 
 
                                         if(!_onlyDigital)Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                           Text(getTranslated('shipping_fee', context)! + _shippingFreeText(orderDetailsController.orderDetails![0].order),
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                  color: Theme.of(context).hintColor)),
                                           Text('${(isFreeShipping) ? '' : '+'} ${PriceConverter.convertPrice(context, shipping)}',
                                               style: titilliumRegular.copyWith(
-                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]),
+                                                  color: Theme.of(context).hintColor)),]),
 
                                         const Padding(padding: EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
                                             child: CustomDividerWidget()),
@@ -406,20 +405,20 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                                 Text(getTranslated('paid_amount', context)!,
                                                     style: titilliumRegular.copyWith(
-                                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                        color: Theme.of(context).hintColor)),
                                                 Text(PriceConverter.convertPrice(context, orderDetailsController.orderDetails![0].order!.paidAmount),
                                                     style: titilliumRegular.copyWith(
-                                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]
+                                                        color: Theme.of(context).hintColor)),]
                                               ),
                                               const SizedBox(height: Dimensions.paddingSizeSmall),
 
                                               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                                                 Text(getTranslated('change_amount', context)!,
                                                     style: titilliumRegular.copyWith(
-                                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+                                                        color: Theme.of(context).hintColor)),
                                                 Text(PriceConverter.convertPrice(context, orderDetailsController.orderDetails![0].order!.paidAmount! - double.parse(totalPrice.toStringAsFixed(2))),
                                                     style: titilliumRegular.copyWith(
-                                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),]
+                                                        color: Theme.of(context).hintColor)),]
                                               ),
                                               // const SizedBox(height: Dimensions.paddingSizeSmall),
                                             ],
@@ -452,7 +451,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                       Padding(padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeSmall),
                                         child: Image.asset(Images.orderNote,color: Theme.of(context).textTheme.bodyLarge?.color, width: Dimensions.iconSizeSmall ),),
                                       Text(getTranslated('order_note', context)!, style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeLarge,
-                                        color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),)),
+                                        color: Theme.of(context).hintColor,)),
                                     ]),
                                     const SizedBox(height: Dimensions.paddingSizeExtraSmall),
 
@@ -509,7 +508,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                   getTranslated('edit_by', context)!,
                                                   style: robotoRegular.copyWith(
                                                     fontSize: Dimensions.fontSizeDefault,
-                                                    color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.headlineLarge!.color!, 0.7),
+                                                    color: Theme.of(context).hintColor,
                                                   )
                                                 ),
 
@@ -530,7 +529,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                                                   getTranslated('date', context)!,
                                                   style: robotoRegular.copyWith(
                                                     fontSize: Dimensions.fontSizeDefault,
-                                                    color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.headlineLarge!.color!, 0.7),
+                                                    color: Theme.of(context).hintColor,
                                                   )
                                                 ),
 
@@ -632,7 +631,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
             child: CustomButtonWidget(
               backgroundColor: (orderDetailsController.orderDetails == null ) ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-              borderRadius: Dimensions.paddingSizeExtraSmall,
               btnTxt: getTranslated('order_setup', context),
               onTap: (orderDetailsController.orderDetails == null ) ? null : () {
 

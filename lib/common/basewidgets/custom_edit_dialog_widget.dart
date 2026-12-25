@@ -93,7 +93,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
               padding: const EdgeInsets.only(top: 8.0),
               child: Text(
                 getTranslated(values, context) ?? '',
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+                style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).hintColor),
               ),
             ),
           ),

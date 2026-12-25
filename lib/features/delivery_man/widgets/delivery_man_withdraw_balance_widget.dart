@@ -93,7 +93,7 @@ class DeliveryManWithdrawBalanceWidget extends StatelessWidget {
                                         child: Text(RiderMoney.ofEach(context, balances, (balance) => balance.cashInHand),
                                             textAlign: TextAlign.center,
                                             style: robotoBold.copyWith(
-                                                color: Colors.white,
+                                                color: Theme.of(context).colorScheme.onPrimary,
                                                 fontSize: Dimensions
                                                     .fontSizeWithdrawableAmount)))))
                           else
@@ -105,7 +105,7 @@ class DeliveryManWithdrawBalanceWidget extends StatelessWidget {
                                             null
                                         ? double.parse(deliveryManProvider!.deliveryManDetails!.deliveryMan!.wallet!.cashInHand!)
                                         : 0),
-                                style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeWithdrawableAmount)),
+                                style: robotoBold.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeWithdrawableAmount)),
                         ],
                       ),
                       const SizedBox(
@@ -114,7 +114,7 @@ class DeliveryManWithdrawBalanceWidget extends StatelessWidget {
                       Text(getTranslated('cash_in_hand', context)!,
                           style: robotoRegular.copyWith(
                               fontSize: Dimensions.fontSizeDefault,
-                              color: Colors.white)),
+                              color: Theme.of(context).colorScheme.onPrimary)),
                     ],
                   ),
                   const SizedBox(

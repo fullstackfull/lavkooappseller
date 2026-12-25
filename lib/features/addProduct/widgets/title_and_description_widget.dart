@@ -56,14 +56,14 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
                           });
                         }
                       },
-                      child: !aiController.titleLoading ? const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)) : Shimmer.fromColors(
+                      child: !aiController.titleLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
                         baseColor: Theme.of(context).primaryColor,
                         highlightColor: ShimmerColors.highlight(context),
                         child: Row(children: [
-                          const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                          Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                          Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                          Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                         ]),
                       ),
                     ),
@@ -124,14 +124,14 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
                           });
                         }
                       },
-                      child: !aiController.descLoading ? const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)) : Shimmer.fromColors(
+                      child: !aiController.descLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
                         baseColor: Theme.of(context).primaryColor,
                         highlightColor: ShimmerColors.highlight(context),
                         child: Row(children: [
-                          const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                          Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                          Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                          Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                         ]),
                       ),
                     ),

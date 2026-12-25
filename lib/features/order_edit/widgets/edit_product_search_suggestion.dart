@@ -95,13 +95,13 @@ class _EditProductSearchSuggestionState extends State<EditProductSearchSuggestio
                       contentPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
+                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
+                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                        borderSide: BorderSide(color: Colors.grey[300]!)),
+                        borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                       hintText: getTranslated('search_products', context),
                       hintStyle: robotoRegular.copyWith(color: Theme.of(context).hintColor),
                       suffixIcon: SizedBox(width: controller.text.isNotEmpty? 70 : 50,
@@ -126,7 +126,7 @@ class _EditProductSearchSuggestionState extends State<EditProductSearchSuggestio
                                 borderRadius: const BorderRadius.all( Radius.circular(Dimensions.paddingSizeSmall))),
                                 child: SizedBox(width : 18,height: 18, child: Padding(
                                   padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                  child: Image.asset(Images.search, color: Colors.white),
+                                  child: Image.asset(Images.search, color: Theme.of(context).colorScheme.onPrimary),
                                 ))),
                             ),
                           ),

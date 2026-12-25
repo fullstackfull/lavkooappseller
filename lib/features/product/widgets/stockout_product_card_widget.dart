@@ -136,7 +136,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
             color: Theme.of(context).cardColor,
             border: Border.all(
               color: isDark
-                  ? Colors.white.withValues(alpha: .06)
+                  ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .06)
                   : Colors.black.withValues(alpha: .04),
               width: 1,
             ),
@@ -182,7 +182,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                               color: isDark
-                                  ? Colors.white.withValues(alpha: .05)
+                                  ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: .05)
                                   : Colors.black.withValues(alpha: .04),
                             ),
                           ),
@@ -209,7 +209,7 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
                                 style: robotoMedium.copyWith(
                                   fontSize: Dimensions.fontSizeDefault,
                                   color: ColorHelper.blendColors(
-                                    Colors.white,
+                                    Theme.of(context).colorScheme.onPrimary,
                                     Theme.of(context).textTheme.bodyLarge!.color!,
                                     0.85,
                                   ),
@@ -318,8 +318,8 @@ class _StockOutProductWidgetState extends State<StockOutProductWidget> {
                       child: Center(
                         child: InkWell(
                           onTap: () => _showRestockDialog(context, productProvider),
-                          child: const Center(
-                            child: Icon(Icons.add, color: Colors.white, size: 18),
+                          child: Center(
+                            child: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimary, size: 18),
                           ),
                         ),
                       ),

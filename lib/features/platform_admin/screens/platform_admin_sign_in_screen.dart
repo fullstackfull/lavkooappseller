@@ -148,7 +148,6 @@ class _PlatformAdminSignInScreenState extends State<PlatformAdminSignInScreen> {
                 ),
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge),
                 CustomButtonWidget(
-                  borderRadius: 16,
                   backgroundColor: Theme.of(context).primaryColor,
                   btnTxt: getTranslated('platform_admin_sign_in_button', context),
                   isLoading: controller.stage == PlatformAdminStage.signingIn,

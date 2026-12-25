@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/language/widgets/language_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 
@@ -28,7 +28,7 @@ class ChooseLanguageScreen extends StatelessWidget {
 
                 Padding(
                   padding: const EdgeInsets.only(top: 100),
-                  child: Center(child: SizedBox(width: 200, child: Image.asset(Images.logoWithAppName))),
+                  child: Center(child: const LavkooLogoWidget(height: 64)),
                 ),
 
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge),

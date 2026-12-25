@@ -1,6 +1,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/number_checker_healper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -87,12 +88,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Column( crossAxisAlignment: CrossAxisAlignment.center, children: [
               Padding(
                 padding: const EdgeInsets.only(top: 60, bottom: 20),
-                child: Image.asset(
-                  Images.logo,
-                  width: 130,
-                  height: 130,
-                  fit: BoxFit.contain,
-                ),
+                child: const LavkooLogoWidget(height: 56),
               ),
                 Padding(
                   padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
@@ -140,7 +136,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                 Consumer<AuthController>(
                   builder: (context, authProvider, _) {
                     return !authProvider.isLoading ?
-                    CustomButtonWidget( borderRadius: 10,
+                    CustomButtonWidget(
                       btnTxt: Provider.of<SplashController>(context,listen: false).configModel!.forgotPasswordVerification == "phone"?
                       getTranslated('send_otp', context):getTranslated('send_email', context),
                       onTap: () {

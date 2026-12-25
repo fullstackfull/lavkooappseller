@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -28,8 +29,8 @@ class TransactionChartState extends State<TransactionChart> {
 
   @override
   Widget build(BuildContext context) {
-    Color earningColor = const Color(0xFF136040);
-    Color commissionColor = const Color(0xFFF4BE37).withValues(alpha:.5);
+    Color earningColor = LavkooPalette.of(context).primary;
+    Color commissionColor = LavkooPalette.of(context).accent;
     return Consumer<SellerAnalyticsController>(
       builder: (context,analyticsProvider, _) {
         isEarningEmpty = !(analyticsProvider.lim > 1);
@@ -203,8 +204,8 @@ class EarningStatisticsShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final shimmerColor = Theme.of(context).colorScheme.secondaryContainer;
 
-    final baseColor = isDarkMode ? Colors.grey[700]! : Colors.grey[300]!;
-    final highlightColor = isDarkMode ? Colors.grey[500]! : Colors.grey[100]!;
+    final baseColor = isDarkMode ? Colors.grey[700]! : Theme.of(context).dividerColor;
+    final highlightColor = isDarkMode ? Colors.grey[500]! : Theme.of(context).dividerColor;
 
     return Padding(
       padding: const EdgeInsets.all(16),

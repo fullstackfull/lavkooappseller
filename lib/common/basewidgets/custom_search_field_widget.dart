@@ -66,7 +66,7 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
                     color: Theme.of(context).primaryColor,
                     borderRadius: BorderRadius.circular(Dimensions.radiusSmall), // Slightly smaller radius for inner button
                   ),
-                  child: const Icon(Icons.search, color: Colors.white, size: 20),
+                  child: Icon(Icons.search, color: Theme.of(context).colorScheme.onPrimary, size: 20),
                 ),
               ),
             ),
@@ -92,7 +92,7 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
               borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
             ),
             padding: const EdgeInsets.all(12),
-            child: Image.asset(Images.filterIcon, color: Colors.white), // Ensure icon is white
+            child: Image.asset(Images.filterIcon, color: Theme.of(context).colorScheme.onPrimary), // Ensure icon is white
           ),
         ),
       ) : const SizedBox(),

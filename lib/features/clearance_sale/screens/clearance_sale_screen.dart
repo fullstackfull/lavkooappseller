@@ -45,7 +45,6 @@ class _ClearanceSaleScreenState extends State<ClearanceSaleScreen> {
     return Scaffold(
       appBar: CustomAppBarWidget(
         title: getTranslated('clearance_sale', context),
-        isRemoveShadow: true,
       ),
 
       floatingActionButton: Container(

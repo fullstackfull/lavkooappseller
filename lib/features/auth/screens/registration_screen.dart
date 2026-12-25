@@ -2,6 +2,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/models/register_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
@@ -17,7 +18,6 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-import '../../../utill/images.dart';
 
 class RegistrationScreen extends StatefulWidget {
   const RegistrationScreen({super.key});
@@ -102,11 +102,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                 const SizedBox(height: Dimensions.paddingSizeExtraLarge2,),
                   Hero(
                     tag: 'logo',
-                    child: Image.asset(
-                      Images.logoWithAppName,
-                      width: 220,
-                      fit: BoxFit.contain,
-                    ),
+                    child: const LavkooLogoWidget(height: 56),
                   ),
 
                   const SizedBox(height: Dimensions.paddingSizeLarge),

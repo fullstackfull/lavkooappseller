@@ -23,7 +23,7 @@ class OrderDetailsShimmer extends StatelessWidget {
                   color: Provider.of<ThemeController>(context).darkTheme ?
                   Theme.of(context).primaryColor.withValues(alpha:.05) :
                   Theme.of(context).cardColor,
-                  boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha:0.3), spreadRadius: 1, blurRadius: 5)]),
+                  boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 1, blurRadius: 5)]),
               child: Shimmer.fromColors(
                 baseColor: Theme.of(context).cardColor,
                 highlightColor: ShimmerColors.highlight(context),

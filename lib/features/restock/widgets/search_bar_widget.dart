@@ -113,7 +113,7 @@ class _SearchBarWidgetState extends State<SearchBarWidget> {
                       builder: (c) =>  const ProductFilterDialog(fromShop: false)
                     );
                   },
-                  child: Image.asset(Images.filterIcon, color: Colors.white),
+                  child: Image.asset(Images.filterIcon, color: Theme.of(context).colorScheme.onPrimary),
                 )
               ))
             ],

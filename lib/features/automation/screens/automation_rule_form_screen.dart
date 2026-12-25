@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -166,7 +167,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
                       : () => _save(context, automation),
                   style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).primaryColor),
                   child: Text(getTranslated('save', context) ?? '',
-                      style: robotoMedium.copyWith(color: Colors.white)),
+                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
                 ),
               ),
 
@@ -175,7 +176,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
                 TextButton(
                   onPressed: automation.isBusy ? null : () => _confirmDelete(context, automation),
                   child: Text(getTranslated('delete_rule', context) ?? '',
-                      style: robotoMedium.copyWith(color: Colors.red.shade600)),
+                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error)),
                 ),
               ],
             ],
@@ -254,7 +255,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
           Icon(
             classification.isSafe ? Icons.check_circle_outline : Icons.block,
             size: Dimensions.fontSizeDefault,
-            color: classification.isSafe ? Colors.green.shade600 : Theme.of(context).hintColor,
+            color: classification.isSafe ? LavkooPalette.of(context).success : Theme.of(context).hintColor,
           ),
           const SizedBox(width: Dimensions.paddingSizeExtraSmall),
           Expanded(
@@ -390,7 +391,7 @@ class _AutomationRuleFormScreenState extends State<AutomationRuleFormScreen> {
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(getTranslated('delete', context) ?? '',
-                style: robotoMedium.copyWith(color: Colors.red.shade600)),
+                style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error)),
           ),
         ],
       ),

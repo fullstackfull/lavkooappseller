@@ -51,9 +51,9 @@ class _BulkJobsScreenState extends State<BulkJobsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _startNew,
         backgroundColor: Theme.of(context).primaryColor,
-        icon: const Icon(Icons.edit_note, color: Colors.white),
+        icon: Icon(Icons.edit_note, color: Theme.of(context).colorScheme.onPrimary),
         label: Text(getTranslated('bulk_new_change', context) ?? '',
-            style: robotoMedium.copyWith(color: Colors.white)),
+            style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
       ),
       body: Consumer<BulkJobController>(
         builder: (context, bulk, _) {

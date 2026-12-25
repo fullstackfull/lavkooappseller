@@ -258,8 +258,8 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
                                 }
                                 return Stack(children: [
                                   Container(
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(context).colorScheme.onPrimary,
                                       borderRadius: BorderRadius.all(Radius.circular(20)),
                                     ),
                                     child: ClipRRect(
@@ -316,8 +316,8 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
                                   Padding(
                                     padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
                                     child: Container(
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
+                                      decoration: BoxDecoration(
+                                        color: Theme.of(context).colorScheme.onPrimary,
                                         borderRadius: BorderRadius.all(Radius.circular(20)),
                                       ),
                                       child: ClipRRect(
@@ -333,12 +333,12 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
                                   Positioned(top:0,right:0,
                                     child: InkWell(
                                       onTap :() => deliveryManProvider.removeImage(index),
-                                      child: Container(decoration: const BoxDecoration(
-                                          color: Colors.white,
+                                      child: Container(decoration: BoxDecoration(
+                                          color: Theme.of(context).colorScheme.onPrimary,
                                           borderRadius: BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                        child: const Padding(
+                                        child: Padding(
                                           padding: EdgeInsets.all(4.0),
-                                          child: Icon(Icons.delete_forever_rounded,color: Colors.red,size: 15,),
+                                          child: Icon(Icons.delete_forever_rounded,color: Theme.of(context).colorScheme.error,size: 15,),
                                         ),
                                       ),
                                     ),

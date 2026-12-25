@@ -41,7 +41,7 @@ class GeneratesLeftCount extends StatelessWidget {
                     ),
                   ),
 
-                  const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55), size: 16),
+                  Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor, size: 16),
 
                 ],
               );

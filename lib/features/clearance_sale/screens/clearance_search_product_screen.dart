@@ -103,7 +103,7 @@ class _ClearanceSearchProductScreenState extends State<ClearanceSearchProductScr
                     decoration: BoxDecoration(
                       color: Theme.of(context).cardColor,
                       boxShadow: [
-                        BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)
+                        BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 0.5, blurRadius: 0.3)
                       ],
                     ),
                     height: 80,child: Row(children: [

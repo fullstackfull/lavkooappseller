@@ -60,7 +60,7 @@ class TitleButton extends StatelessWidget {
           decoration: BoxDecoration(
             color: Theme.of(context).cardColor,
             boxShadow: [BoxShadow(color:Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-            Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+            Theme.of(context).dividerColor,
                 spreadRadius: 0.5, blurRadius: 0.3)],
           ),
           child: Padding(

@@ -213,7 +213,7 @@ class CollectedCashFromDeliveryManDialogState
                                     suggestedValue[index],
                                     style: robotoRegular.copyWith(
                                         color: index == selectedIndex
-                                            ? Colors.white
+                                            ? Theme.of(context).colorScheme.onPrimary
                                             : Theme.of(context)
                                                 .textTheme
                                                 .bodyLarge

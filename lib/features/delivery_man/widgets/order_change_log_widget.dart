@@ -4,7 +4,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dar
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -25,7 +24,7 @@ class OrderChangeLogWidget extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
               decoration: BoxDecoration(color: Theme.of(context).cardColor,
                 borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeSmall)),
-                boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
                     spreadRadius: 0.5, blurRadius: 0.3)],),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),

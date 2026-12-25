@@ -24,7 +24,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -344,7 +343,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                                         margin: const EdgeInsets.symmetric( horizontal: 5.0),
                                                         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 5.0),
                                                         child: Row( mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                                          Text('$tag', style: const TextStyle(color: Colors.white)),
+                                                          Text('$tag', style: TextStyle(color: Theme.of(context).colorScheme.onPrimary)),
                                                           const SizedBox(width: 4.0),
 
                                                           InkWell(
@@ -392,14 +391,14 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                                   );
                                                 }
                                               },
-                                              child: !aiController.metaSeoLoading ? const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)) : Shimmer.fromColors(
+                                              child: !aiController.metaSeoLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
                                                 baseColor: Theme.of(context).primaryColor,
                                                 highlightColor: ShimmerColors.highlight(context),
                                                 child: Row(children: [
-                                                  const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                                                  Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                                                   const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                                  Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                                                  Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                                                 ]),
                                               ),
                                             );
@@ -558,14 +557,14 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                                         );
                                                       }
                                                     },
-                                                    child: !aiController.metaSeoLoading ? const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)) : Shimmer.fromColors(
+                                                    child: !aiController.metaSeoLoading ? Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor) : Shimmer.fromColors(
                                                       baseColor: Theme.of(context).primaryColor,
                                                       highlightColor: ShimmerColors.highlight(context),
                                                       child: Row(children: [
-                                                        const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                                                        Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                                                         const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                                                        Text(getTranslated('generating', context) ?? '', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                                                       ]),
                                                     ),
                                                   );
@@ -603,7 +602,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
                                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
                                           decoration: BoxDecoration(
                                             color: Theme.of(context).cardColor,
-                                            boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                                            boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
                                                 spreadRadius: 0.5, blurRadius: 0.3)],
                                           ),
                                           child: aiController.addProductMetaScreenLoading ?
@@ -911,7 +910,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
 //                                           const SizedBox(width: Dimensions.paddingSizeSmall),
 //
 //                                           Text(getTranslated('provide_embedded_link', context)!,
-//                                             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+//                                             style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor),
 //                                           ),
 //                                         ],
 //                                       ),
@@ -929,7 +928,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
 //                                       const SizedBox(height: Dimensions.paddingSizeExtraLarge),
 //
 //                                       Text(getTranslated('upload_thumbnail', context)!,
-//                                           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+//                                           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor)),
 //                                       const SizedBox(height: Dimensions.paddingSizeSmall),
 //
 //                                       Consumer<AddProductImageController>(
@@ -995,7 +994,7 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
 //
 //                                       const SizedBox(height: Dimensions.paddingSizeDefault),
 //                                       Text(getTranslated('additional_product_images', context)!,
-//                                           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+//                                           style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor)),
 //                                       const SizedBox(height: Dimensions.paddingSizeDefault),
 //
 //                                       if(variationController.attributeList![0].active && variationController.attributeList![0].variants.isNotEmpty)

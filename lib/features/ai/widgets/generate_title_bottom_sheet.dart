@@ -186,10 +186,10 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
                     baseColor: Theme.of(context).primaryColor,
                     highlightColor: ShimmerColors.highlight(context),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const Icon(Icons.auto_awesome, color: const Color(0xFF1F7A55)),
+                      Icon(Icons.auto_awesome, color: Theme.of(context).primaryColor),
                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                      Text('${getTranslated('generating', context)}...', style: robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                      Text('${getTranslated('generating', context)}...', style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                     ]),
                   ),
                   SizedBox(height: aiController.titleSuggestionModel?.data?.titles != null && aiController.titleSuggestionModel!.data!.titles!.isNotEmpty ? Dimensions.paddingSizeLarge : 0),
@@ -222,15 +222,15 @@ class _GenerateTitleBottomSheetState extends State<GenerateTitleBottomSheet> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
                               decoration: BoxDecoration(
-                                border: Border.all(color: const Color(0xFF1F7A55), width: 1),
+                                border: Border.all(color: Theme.of(context).primaryColor, width: 1),
                                 borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
                               ),
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
 
-                                const Icon(CupertinoIcons.checkmark_rectangle, color: const Color(0xFF1F7A55), size: 16),
+                                Icon(CupertinoIcons.checkmark_rectangle, color: Theme.of(context).primaryColor, size: 16),
                                 const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                Text(getTranslated('use', context) ?? '', style: robotoRegular.copyWith(color: const Color(0xFF1F7A55), fontSize: Dimensions.fontSizeSmall)),
+                                Text(getTranslated('use', context) ?? '', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeSmall)),
 
                               ]),
                             ),

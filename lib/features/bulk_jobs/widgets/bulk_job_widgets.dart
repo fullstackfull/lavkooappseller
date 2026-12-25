@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/models/bulk_job_models.dart';
@@ -35,8 +36,8 @@ class BulkJobStatusChip extends StatelessWidget {
   }
 
   static Color colorFor(BuildContext context, String status) => switch (status) {
-        'completed' => Colors.green.shade600,
-        'partial' => Colors.orange.shade700,
+        'completed' => LavkooPalette.of(context).success,
+        'partial' => LavkooPalette.of(context).warning,
         'failed' => Theme.of(context).colorScheme.error,
         _ => Theme.of(context).primaryColor,
       };
@@ -66,7 +67,7 @@ class BulkJobProgressWidget extends StatelessWidget {
       Row(children: [
         Text('${job.succeeded} ${getTranslated('bulk_changed', context) ?? ''}',
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: Colors.green.shade700)),
+                fontSize: Dimensions.fontSizeExtraSmall, color: LavkooPalette.of(context).success)),
         if (job.failed > 0) ...[
           Text('  ·  ', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
           Text('${job.failed} ${getTranslated('bulk_not_changed', context) ?? ''}',

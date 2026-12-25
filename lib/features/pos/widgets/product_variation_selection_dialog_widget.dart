@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
@@ -220,7 +221,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
-                                          Icon(Icons.star, color: Provider.of<ThemeController>(context).darkTheme ? Colors.white : Colors.orange, size: 15),
+                                          Icon(Icons.star, color: Provider.of<ThemeController>(context).darkTheme ? Theme.of(context).colorScheme.onPrimary : LavkooPalette.of(context).accent, size: 15),
                                           Text(
                                             double.parse(ratting).toStringAsFixed(1),
                                             style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
@@ -497,7 +498,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                                                   fontSize: Dimensions
                                                       .fontSizeDefault,
                                                   color: isSelect
-                                                      ? Colors.white
+                                                      ? Theme.of(context).colorScheme.onPrimary
                                                       : Theme.of(context)
                                                           .primaryColor
                                                           .withValues(

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
@@ -143,7 +144,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
                       const SizedBox(width: Dimensions.paddingSizeSmall),
                       Expanded(child: CustomButtonWidget(
                         btnTxt: getTranslated('approve', context),
-                        backgroundColor: Colors.green[700],
+                        backgroundColor: LavkooPalette.of(context).success,
                         onTap: (){
                           showDialog(
                             context: context,

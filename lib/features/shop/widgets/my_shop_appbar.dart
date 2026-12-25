@@ -175,8 +175,8 @@ class Button extends StatelessWidget {
           color: isSelected
               ? Theme.of(context).primaryColor
               : isDark
-              ? Colors.white.withValues(alpha: 0.15)
-              : Colors.grey.withValues(alpha: 0.20),
+              ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.15)
+              : Theme.of(context).dividerColor,
         ),
 
         child: Text(
@@ -186,7 +186,7 @@ class Button extends StatelessWidget {
             fontSize: Dimensions.fontSizeDefault,
 
             color: isSelected
-                ? Colors.white
+                ? Theme.of(context).colorScheme.onPrimary
                 : Theme.of(context)
                 .textTheme
                 .bodyLarge!

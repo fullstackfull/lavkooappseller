@@ -15,7 +15,6 @@ import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -570,7 +569,7 @@ class _CheckboxItem extends StatelessWidget {
                       : Colors.transparent,
                 ),
                 child: checked
-                    ? const Icon(Icons.check, size: 14, color: Colors.white)
+                    ? Icon(Icons.check, size: 14, color: Theme.of(context).colorScheme.onPrimary)
                     : null,
               ),
               const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -617,7 +616,7 @@ class _CheckboxItem extends StatelessWidget {
                   ),
                   color: checked ? Theme.of(context).primaryColor : Colors.transparent,
                 ),
-                child: checked ? const Icon(Icons.check, size: 14, color: Colors.white) : null,
+                child: checked ? Icon(Icons.check, size: 14, color: Theme.of(context).colorScheme.onPrimary) : null,
               ),
           ],
         ),
@@ -850,7 +849,7 @@ class _ButtonWidget extends StatelessWidget {
       padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, spreadRadius: 0.5, blurRadius: 0.3)],
+        boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 0.5, blurRadius: 0.3)],
       ),
       child: Consumer<ProductController>(builder: (ctx, productController, _) {
         return Row(children: [

@@ -20,12 +20,10 @@ import 'package:syriacosmeticsmanger/features/product_details/widgets/pdf_previe
 import 'package:syriacosmeticsmanger/features/product_details/widgets/video_preview.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -357,7 +355,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                       decoration: BoxDecoration(
                                           color: Theme.of(context).cardColor,
                                           borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-                                          border: Border.all(color: Colors.black.withValues(alpha: 0.05), width: 1)
+                                          border: Border.all(color: Theme.of(context).dividerColor, width: 1)
                                       ),
                                       child: ClipRRect(
                                         borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
@@ -429,7 +427,6 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeSmall,vertical: Dimensions.paddingSizeSmall),
                       child: CustomButtonWidget(
-                        borderRadius: Dimensions.paddingSizeSmall,
                         btnTxt: getTranslated('edit_product', context),
                         backgroundColor: Theme.of(context).primaryColor,
                         onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_)=> AddProductTabView(product: widget.productModel, fromHome: false))),
@@ -542,7 +539,7 @@ class _ProductWidget extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-                    border: Border.all(color: Colors.black.withValues(alpha: 0.05), width: 1)
+                    border: Border.all(color: Theme.of(context).dividerColor, width: 1)
                 ),
                 child: InkWell(
                   onTap: () {
@@ -654,9 +651,9 @@ class _ProductWidget extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Dimensions.paddingSizeOrder),
                 color: productModel!.requestStatus == 0?
-                ColorHelper.blendColors(Colors.white, Theme.of(context).colorScheme.outline, 0.2) :
-                productModel!.requestStatus == 1 ? ColorHelper.blendColors(Colors.white, Theme.of(context).colorScheme.onTertiaryContainer, 0.2) :
-                ColorHelper.blendColors(Colors.white, Theme.of(context).colorScheme.error, 0.2),
+                Theme.of(context).colorScheme.outline.withValues(alpha: 0.16) :
+                productModel!.requestStatus == 1 ? Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.16) :
+                Theme.of(context).colorScheme.error.withValues(alpha: 0.16),
               ),
               child: Text(productModel!.requestStatus == 0 ? '${getTranslated('new_request', context)}' :
               productModel!.requestStatus == 1? '${getTranslated('approved', context)}' : '${getTranslated('denied', context)}',
@@ -796,7 +793,7 @@ class _ProductImageWidget extends StatelessWidget {
           decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-              border: Border.all(color: Colors.black.withValues(alpha: 0.05), width: 1)
+              border: Border.all(color: Theme.of(context).dividerColor, width: 1)
           ),
           width: Dimensions.paddingSizeRevenueBottom,
           child: ClipRRect(
@@ -1129,7 +1126,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> w
             color: Theme.of(context).cardColor,
             boxShadow: [
               BoxShadow(
-                color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                color: Theme.of(context).dividerColor,
                 spreadRadius: 1,
                 blurRadius: 5,
                 offset: const Offset(0, 2)
@@ -1226,7 +1223,7 @@ class _ExpandableHtmlTextState extends State<ExpandableHtmlText> {
             borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+                color: Theme.of(context).dividerColor,
                 spreadRadius: 1,
                 blurRadius: 5,
                 offset: const Offset(0, 2)

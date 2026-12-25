@@ -68,10 +68,10 @@ class DeleteConfirmationDialogWidget extends StatelessWidget {
                                         child: CircularProgressIndicator(),
                                       ),
                                     ) :
-                                    CustomButtonWidget(borderRadius: 15,
+                                    CustomButtonWidget(
                                       btnTxt: getTranslated('yes', context),
                                       backgroundColor: Theme.of(context).colorScheme.error,
-                                      fontColor: Colors.white,
+                                      fontColor: Theme.of(context).colorScheme.onPrimary,
                                       isColor: true,
                                       onTap: () async {
                                         if(clearanceId != null) {
@@ -85,7 +85,7 @@ class DeleteConfirmationDialogWidget extends StatelessWidget {
                                   ),
                                   const SizedBox(width: Dimensions.paddingSizeSmall),
                                   Expanded(
-                                    child: CustomButtonWidget(borderRadius: 15,
+                                    child: CustomButtonWidget(
                                       btnTxt: getTranslated('no', context),
                                       isColor: true,
                                       fontColor: Theme.of(context).textTheme.bodyLarge?.color,

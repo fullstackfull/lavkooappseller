@@ -78,7 +78,7 @@ class ReportPeriodPickerWidget extends StatelessWidget {
               child: Text(getTranslated('period_$type', context) ?? type,
                   style: (isSelected ? robotoBold : robotoRegular).copyWith(
                     fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+                    color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).textTheme.bodyLarge?.color,
                   )),
             ),
           );

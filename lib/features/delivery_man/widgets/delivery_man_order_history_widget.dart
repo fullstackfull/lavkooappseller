@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
@@ -133,11 +134,11 @@ class DeliveryManOrderHistoryWidget extends StatelessWidget {
                                         color: orderModel.orderStatus == 'pending'?
                                         Theme.of(context).primaryColor:
                                         orderModel.orderStatus == 'out_for_delivery'?
-                                        Colors.green:
+                                        LavkooPalette.of(context).success:
                                         orderModel.orderStatus == 'returned'?
                                         Theme.of(context).primaryColor:
                                         orderModel.orderStatus == 'delivered'?
-                                        Colors.green:
+                                        LavkooPalette.of(context).success:
                                         Theme.of(context).colorScheme.error
                                     )),
                               ),

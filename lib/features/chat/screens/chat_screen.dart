@@ -200,8 +200,8 @@ class _ChatScreenState extends State<ChatScreen> {
                               )),
                               child: Container(
                                 padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.onPrimary,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(Icons.play_arrow, color: Theme.of(context).primaryColor, size: 30),

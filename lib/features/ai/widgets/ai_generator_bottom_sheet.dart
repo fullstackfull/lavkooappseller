@@ -62,13 +62,13 @@ class AiGeneratorBottomSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
               child: CustomButtonWidget(
                 btnTxt: getTranslated('upload_image', context) ?? '',
-                borderColor: const Color(0xFF1F7A55),
+                borderColor: Theme.of(context).primaryColor,
                // iconColor: const Color(0xFF1F7A55),
                 textSize: Dimensions.fontSizeDefault,
                 backgroundColor: Colors.transparent,
                 textStyle: robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Colors.white,
+                  color: Theme.of(context).textTheme.bodyLarge?.color ?? Theme.of(context).colorScheme.onPrimary,
                   fontWeight: FontWeight.w400
                 ),
                 onTap: () {
@@ -104,7 +104,7 @@ class AiGeneratorBottomSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
               child: CustomButtonWidget(
-                borderColor: const Color(0xFF1F7A55),
+                borderColor: Theme.of(context).primaryColor,
                 btnTxt: getTranslated('generate_product_name', context) ?? '',
                 textStyle:  robotoBold.copyWith(
                   fontSize: Dimensions.fontSizeDefault,

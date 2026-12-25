@@ -25,7 +25,6 @@ import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart'
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
@@ -426,11 +425,11 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                             context),
                                                                 child: Row(
                                                                     children: [
-                                                                      const Icon(
+                                                                      Icon(
                                                                           Icons
                                                                               .auto_awesome,
                                                                           color:
-                                                                              const Color(0xFF1F7A55)),
+                                                                              Theme.of(context).primaryColor),
                                                                       const SizedBox(
                                                                           width:
                                                                               Dimensions.paddingSizeExtraSmall),
@@ -438,7 +437,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                           getTranslated('generating', context) ??
                                                                               '',
                                                                           style:
-                                                                              robotoBold.copyWith(color: const Color(0xFF1F7A55))),
+                                                                              robotoBold.copyWith(color: Theme.of(context).primaryColor)),
                                                                     ]),
                                                               ),
                                                       ),
@@ -605,7 +604,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                   Consumer<SplashController>(builder: (ctx, colorP, child) {
                                                                                     return Text(
                                                                                       '${addProductTaxController.selectedTaxList[index].name} (${addProductTaxController.selectedTaxList[index].taxRate}%)',
-                                                                                      style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
                                                                                     );
                                                                                   }),
                                                                                   const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -614,7 +613,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                     onTap: () {
                                                                                       addProductTaxController.removeToSelectedTaxList(addProductTaxController.selectedTaxList[index], index);
                                                                                     },
-                                                                                    child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                                    child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
                                                                                   ),
                                                                                 ]),
                                                                               ),
@@ -1230,7 +1229,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                                   variationController.attributeList![0].variants[index]!,
                                                                                                   style: robotoRegular.copyWith(
                                                                                                     fontSize: Dimensions.fontSizeDefault,
-                                                                                                    color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                                                                                                    color: Theme.of(context).hintColor,
                                                                                                   ),
                                                                                                 );
                                                                                               }),
@@ -1244,7 +1243,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                                 child: Icon(
                                                                                                   Icons.close,
                                                                                                   size: 15,
-                                                                                                  color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
+                                                                                                  color: Theme.of(context).hintColor,
                                                                                                 ),
                                                                                               ),
                                                                                             ],
@@ -1499,7 +1498,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                         onTap: () {
                                                                                           digitalProductController.removeDigitalVariant(context, index);
                                                                                         },
-                                                                                        child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                                        child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
                                                                                       ),
                                                                                     ]),
                                                                                   );
@@ -1603,7 +1602,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                                   Consumer<SplashController>(builder: (ctx, colorP, child) {
                                                                                                     return Text(
                                                                                                       digitalProductController.digitalVariationExtantion[index][i],
-                                                                                                      style: robotoRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                                                      style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
                                                                                                     );
                                                                                                   }),
                                                                                                   const SizedBox(width: Dimensions.paddingSizeSmall),
@@ -1612,7 +1611,7 @@ class AddProductNextScreenState extends State<AddProductNextScreen>
                                                                                                     onTap: () {
                                                                                                       digitalProductController.removeExtension(index, i);
                                                                                                     },
-                                                                                                    child: Icon(Icons.close, size: 15, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7)),
+                                                                                                    child: Icon(Icons.close, size: 15, color: Theme.of(context).hintColor),
                                                                                                   ),
                                                                                                 ]),
                                                                                               ),

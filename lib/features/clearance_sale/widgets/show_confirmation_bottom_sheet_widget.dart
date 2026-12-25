@@ -63,7 +63,7 @@ class ShowConfirmationBottomSheetWidget extends StatelessWidget {
                       child: Row(children: [
 
                         Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
+                          child: CustomButtonWidget(
                             btnTxt: getTranslated('cancel', context),
                             isColor: true,
                             fontColor: Theme.of(context).textTheme.bodyLarge?.color,
@@ -74,10 +74,10 @@ class ShowConfirmationBottomSheetWidget extends StatelessWidget {
                         const SizedBox(width: Dimensions.paddingSizeSmall),
 
                         Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
+                          child: CustomButtonWidget(
                             btnTxt: getTranslated('ok', context),
                             backgroundColor: Theme.of(context).primaryColor,
-                            fontColor: Colors.white,
+                            fontColor: Theme.of(context).colorScheme.onPrimary,
                             isColor: true,
                             onTap: () async {
                               final clearanceController = Provider.of<ClearanceSaleController>(context, listen: false);

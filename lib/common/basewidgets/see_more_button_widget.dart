@@ -21,8 +21,8 @@ class SeeMoreButtonWidget extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(8.0),
             child: Row(mainAxisAlignment: MainAxisAlignment.center,children: [
-              const Icon(Icons.arrow_drop_down,color: Colors.white,),
-              Text(getTranslated('see_more', context)!, style: robotoRegular.copyWith(color: Colors.white),)
+              Icon(Icons.arrow_drop_down,color: Theme.of(context).colorScheme.onPrimary,),
+              Text(getTranslated('see_more', context)!, style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary),)
             ],),
           ),),
       ),

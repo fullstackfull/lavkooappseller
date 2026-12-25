@@ -96,14 +96,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> with Ticker
                               padding: const EdgeInsets.symmetric(horizontal: 12),
                               //margin: const EdgeInsetsDirectional.only(end: 10),
                               decoration: BoxDecoration(
-                                color: _tabController?.index == 0 ? Theme.of(context).primaryColor : Colors.grey[300],
+                                color: _tabController?.index == 0 ? Theme.of(context).primaryColor : Theme.of(context).dividerColor,
                                 borderRadius: BorderRadius.circular(50),
                               ),
                               child: Text(
                                 getTranslated("product_details", context)!,
                                 style: TextStyle(
                                   fontWeight: _tabController?.index == 0 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 0 ? Colors.white : Colors.black,
+                                  color: _tabController?.index == 0 ? Theme.of(context).colorScheme.onPrimary : Colors.black,
                                 ),
                               ),
                             ),
@@ -116,14 +116,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> with Ticker
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(horizontal: 12),
                               decoration: BoxDecoration(
-                                color: _tabController?.index == 1 ? Theme.of(context).primaryColor : Colors.grey[300],
+                                color: _tabController?.index == 1 ? Theme.of(context).primaryColor : Theme.of(context).dividerColor,
                                 borderRadius: BorderRadius.circular(50),
                               ),
                               child: Text(
                                 getTranslated("reviews", context)!,
                                 style: TextStyle(
                                   fontWeight: _tabController?.index == 1 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 1 ? Colors.white : Colors.black,
+                                  color: _tabController?.index == 1 ? Theme.of(context).colorScheme.onPrimary : Colors.black,
                                 ),
                               ),
                             ),
@@ -138,14 +138,14 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> with Ticker
                               alignment: Alignment.center,
                               padding: const EdgeInsets.symmetric(horizontal: 12),
                               decoration: BoxDecoration(
-                                color: _tabController?.index == 2 ? Theme.of(context).primaryColor : Colors.grey[300],
+                                color: _tabController?.index == 2 ? Theme.of(context).primaryColor : Theme.of(context).dividerColor,
                                 borderRadius: BorderRadius.circular(50),
                               ),
                               child: Text(
                                 getTranslated("stock", context)!,
                                 style: TextStyle(
                                   fontWeight: _tabController?.index == 2 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 2 ? Colors.white : Colors.black,
+                                  color: _tabController?.index == 2 ? Theme.of(context).colorScheme.onPrimary : Colors.black,
                                 ),
                               ),
                             ),

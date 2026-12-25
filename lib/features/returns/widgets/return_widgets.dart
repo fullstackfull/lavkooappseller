@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -31,10 +32,10 @@ class ReturnStatusChip extends StatelessWidget {
   }
 
   static Color colorFor(BuildContext context, String status) => switch (status) {
-        'restocked' => Colors.green.shade600,
-        'received' => Colors.blueGrey.shade600,
+        'restocked' => LavkooPalette.of(context).success,
+        'received' => Theme.of(context).hintColor,
         'rejected' => Theme.of(context).colorScheme.error,
-        'in_transit' => Colors.orange.shade700,
+        'in_transit' => LavkooPalette.of(context).warning,
         _ => Theme.of(context).primaryColor,
       };
 }

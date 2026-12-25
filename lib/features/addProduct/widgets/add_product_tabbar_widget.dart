@@ -28,7 +28,7 @@ class AddProductTitleBar extends StatelessWidget {
           ),
 
           labelColor: Theme.of(context).cardColor,
-          unselectedLabelColor: Colors.grey,
+          unselectedLabelColor: Theme.of(context).hintColor,
 
           indicatorColor: Theme.of(context).primaryColor,
           dividerColor: Colors.transparent,

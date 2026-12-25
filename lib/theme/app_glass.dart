@@ -65,56 +65,57 @@ class AppGlass extends ThemeExtension<AppGlass> {
   });
 
   static const AppGlass lightTokens = AppGlass(
-    tint: Color(0x99FFFFFF),
-    solidTint: Color(0xF2FFFFFF),
-    border: Color(0x40FFFFFF),
+    tint: Color(0xA3FFFDF7),
+    solidTint: Color(0xFFFFFDF7),
+    border: Color(0xFFDDD7C5),
     highlight: Color(0xB3FFFFFF),
-    blur: 18,
+    blur: 14,
     shadowSoft: [
-      BoxShadow(color: Color(0x0F0F291E), blurRadius: 12, offset: Offset(0, 4)),
-      BoxShadow(color: Color(0x0A0F291E), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x0F0B2E22), blurRadius: 26, offset: Offset(0, 9)),
     ],
     shadowMedium: [
-      BoxShadow(color: Color(0x1A0F291E), blurRadius: 24, offset: Offset(0, 10)),
-      BoxShadow(color: Color(0x0D0F291E), blurRadius: 4, offset: Offset(0, 2)),
+      BoxShadow(
+          color: Color(0x140B2E22), blurRadius: 30, offset: Offset(0, 11)),
     ],
     shadowStrong: [
-      BoxShadow(color: Color(0x260F291E), blurRadius: 40, offset: Offset(0, 18)),
-      BoxShadow(color: Color(0x140F291E), blurRadius: 8, offset: Offset(0, 4)),
+      BoxShadow(
+          color: Color(0x240B2E22), blurRadius: 40, offset: Offset(0, 18)),
     ],
-    ambientColors: [Color(0xFFE6F0EB), Color(0xFFF7F8FA), Color(0xFFFFF3E8)],
-    brandGradient: [Color(0xFF063523), Color(0xFF1F7A55)],
-    successGradient: [Color(0xFF12C98A), Color(0xFF04A66E)],
-    warningGradient: [Color(0xFFFFC44D), Color(0xFFF58300)],
-    dangerGradient: [Color(0xFFFF7B7B), Color(0xFFE84545)],
-    infoGradient: [Color(0xFF458F70), Color(0xFF297F5B)],
-    shimmerBase: Color(0xFFE7ECF2),
-    shimmerHighlight: Color(0xFFF7FAFD),
+    ambientColors: [Color(0xFFFBF9F1), Color(0xFFF7F4EA), Color(0xFFF3EEDF)],
+    brandGradient: [Color(0xFF053522), Color(0xFF1E5B4C)],
+    successGradient: [Color(0xFF1E5B4C), Color(0xFF1E5B4C)],
+    warningGradient: [Color(0xFF8A5200), Color(0xFF8A5200)],
+    dangerGradient: [Color(0xFFA8283A), Color(0xFFA8283A)],
+    infoGradient: [Color(0xFF4D6358), Color(0xFF4D6358)],
+    shimmerBase: Color(0xFFE7E2D3),
+    shimmerHighlight: Color(0xFFFAF8F0),
   );
 
   static const AppGlass darkTokens = AppGlass(
-    tint: Color(0x59FFFFFF),
-    solidTint: Color(0xF2111B17),
-    border: Color(0x1FFFFFFF),
+    tint: Color(0xA30A3024),
+    solidTint: Color(0xFF0A3325),
+    border: Color(0xFF235141),
     highlight: Color(0x33FFFFFF),
-    blur: 22,
+    blur: 14,
     shadowSoft: [
-      BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4)),
+      BoxShadow(color: Color(0x38000000), blurRadius: 26, offset: Offset(0, 9)),
     ],
     shadowMedium: [
-      BoxShadow(color: Color(0x80000000), blurRadius: 24, offset: Offset(0, 10)),
+      BoxShadow(
+          color: Color(0x4D000000), blurRadius: 30, offset: Offset(0, 11)),
     ],
     shadowStrong: [
-      BoxShadow(color: Color(0x99000000), blurRadius: 40, offset: Offset(0, 18)),
+      BoxShadow(
+          color: Color(0x80000000), blurRadius: 40, offset: Offset(0, 18)),
     ],
-    ambientColors: [Color(0xFF0B1410), Color(0xFF09100D), Color(0xFF0C120F)],
-    brandGradient: [Color(0xFF2C8F66), Color(0xFF197D54)],
-    successGradient: [Color(0xFF2FD79B), Color(0xFF14A97A)],
-    warningGradient: [Color(0xFFFFCE6B), Color(0xFFE99328)],
-    dangerGradient: [Color(0xFFFF8F8F), Color(0xFFD94A4A)],
-    infoGradient: [Color(0xFF508F75), Color(0xFF30795A)],
-    shimmerBase: Color(0xFF18221D),
-    shimmerHighlight: Color(0xFF202C27),
+    ambientColors: [Color(0xFF06291F), Color(0xFF04231A), Color(0xFF031D15)],
+    brandGradient: [Color(0xFF0E4534), Color(0xFF1C6350)],
+    successGradient: [Color(0xFF8FD0B4), Color(0xFF8FD0B4)],
+    warningGradient: [Color(0xFFF0C070), Color(0xFFF0C070)],
+    dangerGradient: [Color(0xFFFFB3BC), Color(0xFFFFB3BC)],
+    infoGradient: [Color(0xFFB9C7BC), Color(0xFFB9C7BC)],
+    shimmerBase: Color(0xFF17483A),
+    shimmerHighlight: Color(0xFF0F3A2C),
   );
 
   /// Tokens for the active theme, with a light-mode default so a widget used
@@ -176,7 +177,8 @@ class AppGlass extends ThemeExtension<AppGlass> {
 
   static List<Color> _lerpColors(List<Color> a, List<Color> b, double t) {
     final int length = a.length < b.length ? a.length : b.length;
-    return List<Color>.generate(length, (i) => Color.lerp(a[i], b[i], t) ?? b[i]);
+    return List<Color>.generate(
+        length, (i) => Color.lerp(a[i], b[i], t) ?? b[i]);
   }
 
   @override
@@ -188,9 +190,12 @@ class AppGlass extends ThemeExtension<AppGlass> {
       border: Color.lerp(border, other.border, t)!,
       highlight: Color.lerp(highlight, other.highlight, t)!,
       blur: lerpDouble(blur, other.blur, t) ?? blur,
-      shadowSoft: BoxShadow.lerpList(shadowSoft, other.shadowSoft, t) ?? shadowSoft,
-      shadowMedium: BoxShadow.lerpList(shadowMedium, other.shadowMedium, t) ?? shadowMedium,
-      shadowStrong: BoxShadow.lerpList(shadowStrong, other.shadowStrong, t) ?? shadowStrong,
+      shadowSoft:
+          BoxShadow.lerpList(shadowSoft, other.shadowSoft, t) ?? shadowSoft,
+      shadowMedium: BoxShadow.lerpList(shadowMedium, other.shadowMedium, t) ??
+          shadowMedium,
+      shadowStrong: BoxShadow.lerpList(shadowStrong, other.shadowStrong, t) ??
+          shadowStrong,
       ambientColors: _lerpColors(ambientColors, other.ambientColors, t),
       brandGradient: _lerpColors(brandGradient, other.brandGradient, t),
       successGradient: _lerpColors(successGradient, other.successGradient, t),
@@ -198,7 +203,8 @@ class AppGlass extends ThemeExtension<AppGlass> {
       dangerGradient: _lerpColors(dangerGradient, other.dangerGradient, t),
       infoGradient: _lerpColors(infoGradient, other.infoGradient, t),
       shimmerBase: Color.lerp(shimmerBase, other.shimmerBase, t)!,
-      shimmerHighlight: Color.lerp(shimmerHighlight, other.shimmerHighlight, t)!,
+      shimmerHighlight:
+          Color.lerp(shimmerHighlight, other.shimmerHighlight, t)!,
     );
   }
 }

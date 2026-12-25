@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/bottom_sheet_topbar_widget.dart';
@@ -71,13 +72,13 @@ class TransactionDetailsWidget extends StatelessWidget {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(Dimensions.paddingSizeVeryTiny),
                             color: transactionModel.approved == 1
-                                ? Colors.green.withAlpha(50) : transactionModel.approved == 2
-                                ? Colors.red.withAlpha(50) : Theme.of(context).primaryColor.withAlpha(50),
+                                ? LavkooPalette.of(context).success.withAlpha(50) : transactionModel.approved == 2
+                                ? Theme.of(context).colorScheme.error.withAlpha(50) : Theme.of(context).primaryColor.withAlpha(50),
                           ),
                           child: Text(getTranslated(transactionModel.approved == 2 ? 'denied' : transactionModel.approved == 1 ? 'approved' : 'pending', context)!,
                             style: robotoMedium.copyWith(
-                                color: transactionModel.approved == 1 ? Colors.green : transactionModel.approved == 2 ?
-                            Colors.red : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
+                                color: transactionModel.approved == 1 ? LavkooPalette.of(context).success : transactionModel.approved == 2 ?
+                            Theme.of(context).colorScheme.error : Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeDefault),
                           ),
                         ),
 
@@ -195,7 +196,7 @@ class TransactionDetailsWidget extends StatelessWidget {
                                     height: 40,
                                     child: Center(
                                       child: Text(getTranslated('edit_info_bt', context)!,
-                                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Colors.white)),
+                                        style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, fontWeight: FontWeight.w600,color: Theme.of(context).colorScheme.onPrimary)),
                                     ),
                                   ),
                                 ),

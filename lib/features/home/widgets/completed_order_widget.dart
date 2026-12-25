@@ -59,7 +59,8 @@ class CompletedOrderWidget extends StatelessWidget {
               ),
               decoration: BoxDecoration(
                 color: Theme.of(context).cardColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Theme.of(context).dividerColor),
                 boxShadow: [
                   BoxShadow(
                     color: Theme.of(context).primaryColor.withValues(alpha: .05),
@@ -75,7 +76,7 @@ class CompletedOrderWidget extends StatelessWidget {
                 children: [
 
                   OrderTypeButtonWidget(
-                    color: const Color(0xFF2C825E),
+                    color: Theme.of(context).primaryColor,
                     // color: Theme.of(context).colorScheme.onTertiaryContainer,
                     text: getTranslated('delivered', context),
                     index: 3,
@@ -85,7 +86,7 @@ class CompletedOrderWidget extends StatelessWidget {
                   ),
 
                   OrderTypeButtonWidget(
-                    color: const Color(0xFF17724C),
+                    color: Theme.of(context).primaryColor,
                     // color: Theme.of(context).colorScheme.error,
                     text: getTranslated('cancelled', context),
                     index: 6,
@@ -95,7 +96,7 @@ class CompletedOrderWidget extends StatelessWidget {
                   ),
 
                   OrderTypeButtonWidget(
-                    color: const Color(0xFF2C825E),
+                    color: Theme.of(context).primaryColor,
                     // color: Theme.of(context).textTheme.bodyLarge?.color ??
                     //     Theme.of(context).primaryColor,
                     text: getTranslated('returned', context),
@@ -107,7 +108,7 @@ class CompletedOrderWidget extends StatelessWidget {
 
                   OrderTypeButtonWidget(
                     showBorder: false,
-                    color: const Color(0xFF0E442E),
+                    color: Theme.of(context).primaryColor,
                     // color: Theme.of(context).colorScheme.error,
                     text: getTranslated('failed_title', context),
                     index: 5,
@@ -138,8 +139,8 @@ class CompletedOrdersShimmer extends StatelessWidget {
   Widget build(BuildContext context) {
     final shimmerColor = Theme.of(context).colorScheme.secondaryContainer;
 
-    final baseColor = isDarkMode ? Colors.grey[700]! : Colors.grey[300]!;
-    final highlightColor = isDarkMode ? Colors.grey[500]! : Colors.grey[100]!;
+    final baseColor = isDarkMode ? Colors.grey[700]! : Theme.of(context).dividerColor;
+    final highlightColor = isDarkMode ? Colors.grey[500]! : Theme.of(context).dividerColor;
 
     return Container(
       decoration: BoxDecoration(

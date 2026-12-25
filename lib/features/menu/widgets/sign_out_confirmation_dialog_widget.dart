@@ -63,10 +63,10 @@ class SignOutConfirmationDialogWidget extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 30),
                       child: Row(children: [
                         Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
+                          child: CustomButtonWidget(
                             btnTxt: getTranslated('yes', context),
                             backgroundColor: Theme.of(context).colorScheme.error,
-                            fontColor: Colors.white,
+                            fontColor: Theme.of(context).colorScheme.onPrimary,
                             isColor: true,
                             onTap: ()  {
 
@@ -93,7 +93,7 @@ class SignOutConfirmationDialogWidget extends StatelessWidget {
                         ),
                         const SizedBox(width: Dimensions.paddingSizeSmall),
                         Expanded(
-                          child: CustomButtonWidget(borderRadius: 15,
+                          child: CustomButtonWidget(
                             btnTxt: getTranslated('no', context),
                             isColor: true,
                             fontColor: Theme.of(context).textTheme.bodyLarge?.color,

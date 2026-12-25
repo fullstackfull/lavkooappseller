@@ -60,8 +60,8 @@ class _CategoryWiseShippingScreenState extends State<CategoryWiseShippingScreen>
                     Positioned(bottom: 10,left: 20,right: 20,
                         child:shipProv.isLoading?
                         SizedBox(width:30, height: 40,child: Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor))) :
-                        CustomButtonWidget(borderRadius: 12,
-                          fontColor: Colors.white,
+                        CustomButtonWidget(
+                          fontColor: Theme.of(context).colorScheme.onPrimary,
                           btnTxt: getTranslated('save_update', context),
                           onTap: (){
                           List<int?> ids= [];

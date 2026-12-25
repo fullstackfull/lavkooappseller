@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/action_center/widgets/action_center_widgets.dart';
@@ -83,7 +84,7 @@ class IssueCardWidget extends StatelessWidget {
                     ),
                   // Promoted because nobody answered it, said plainly.
                   if (issue.wasEscalated)
-                    _tag(context, getTranslated('escalated', context) ?? '', Colors.deepOrange.shade700),
+                    _tag(context, getTranslated('escalated', context) ?? '', LavkooPalette.of(context).warning),
                   if (issue.status != 'open')
                     _tag(context, getTranslated('issue_status_${issue.status}', context) ?? issue.status,
                         Theme.of(context).primaryColor),
@@ -211,7 +212,7 @@ class DailyBriefingWidget extends StatelessWidget {
 
     final Color color = percent == null || percent == 0
         ? Theme.of(context).hintColor
-        : (percent > 0 ? Colors.green.shade700 : Theme.of(context).colorScheme.error);
+        : (percent > 0 ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error);
 
     return Expanded(
       child: Text('${getTranslated(label, context) ?? label} $text',
@@ -233,9 +234,9 @@ class DomainHealthGridWidget extends StatelessWidget {
       children: health.map((domain) {
         final Color color = switch (domain.state) {
           'critical' => Theme.of(context).colorScheme.error,
-          'degraded' => Colors.deepOrange.shade600,
-          'watch' => Colors.amber.shade800,
-          _ => Colors.green.shade600,
+          'degraded' => LavkooPalette.of(context).warning,
+          'watch' => LavkooPalette.of(context).warning,
+          _ => LavkooPalette.of(context).success,
         };
 
         return Container(

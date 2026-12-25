@@ -220,7 +220,7 @@ class _InVoicePrintScreenState extends State<InVoicePrintScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
                 child: Text(
                   _warningMessage?? '',
-                  style: robotoRegular.copyWith(color: Colors.redAccent),
+                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
                 ),
               ),
 

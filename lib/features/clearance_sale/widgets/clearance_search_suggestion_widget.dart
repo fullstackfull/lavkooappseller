@@ -102,15 +102,15 @@ class _SearchSuggestionState extends State<SearchSuggestion>
                         border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
                                 Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
+                            borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                         focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
                                 Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
+                            borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                         enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(
                                 Dimensions.paddingSizeSmall),
-                            borderSide: BorderSide(color: Colors.grey[300]!)),
+                            borderSide: BorderSide(color: Theme.of(context).dividerColor)),
                         hintText: getTranslated('search_products', context),
                         hintStyle: robotoRegular.copyWith(
                             color: Theme.of(context).hintColor),
@@ -157,7 +157,7 @@ class _SearchSuggestionState extends State<SearchSuggestion>
                                             padding: const EdgeInsets.all(
                                                 Dimensions.paddingSizeSmall),
                                             child: Image.asset(Images.search,
-                                                color: Colors.white),
+                                                color: Theme.of(context).colorScheme.onPrimary),
                                           ))),
                                 ),
                               ),

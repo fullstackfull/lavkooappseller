@@ -1,10 +1,10 @@
 
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
@@ -128,7 +128,7 @@ class DeliveryManCardWidget extends StatelessWidget {
                               children: [
                                 Expanded(
                                   child: Text('${deliveryMan!.fName!} ${deliveryMan!.lName!}', style: robotoMedium.copyWith(
-                                      color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),fontSize: Dimensions.fontSizeDefault),
+                                      color: Theme.of(context).hintColor,fontSize: Dimensions.fontSizeDefault),
                                       maxLines: 1, overflow: TextOverflow.ellipsis),
                                 ),
                                 const SizedBox(width: 100)
@@ -138,7 +138,7 @@ class DeliveryManCardWidget extends StatelessWidget {
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
                               child: Row(children: [
-                                const Icon(Icons.star_rate_rounded, color: Colors.orange),
+                                Icon(Icons.star_rate_rounded, color: LavkooPalette.of(context).accent),
                                 Text(deliveryMan!.rating!.isNotEmpty? double.parse(deliveryMan!.rating![0].average!).toStringAsFixed(1) : '0', style: robotoMedium,),
                               ],),
                             ),
@@ -152,7 +152,7 @@ class DeliveryManCardWidget extends StatelessWidget {
                                     borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
                                 ),
                                 child: Text('${NumberFormat.compact().format(deliveryMan!.orders!.isNotEmpty? deliveryMan!.orders![0].count : 0)} ${getTranslated('orders', context)}',
-                                  style: robotoMedium.copyWith(color: Colors.white),),
+                                  style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary),),
                               ),
                             )
 
@@ -168,11 +168,11 @@ class DeliveryManCardWidget extends StatelessWidget {
                     padding: const EdgeInsets.all(8.0),
                     child: Row(mainAxisSize: MainAxisSize.min,children: [
                       deliveryMan!.isOnline == 1?
-                      const Icon(Icons.check_circle, size: Dimensions.iconSizeDefault, color: Colors.green):
+                      Icon(Icons.check_circle, size: Dimensions.iconSizeDefault, color: LavkooPalette.of(context).success):
                       Icon(Icons.cancel, size: Dimensions.iconSizeDefault, color: Theme.of(context).colorScheme.error),
                       const SizedBox(width: Dimensions.paddingSizeVeryTiny),
                       deliveryMan!.isOnline == 1?
-                      Text(getTranslated('online', context)!,style: robotoMedium.copyWith(color: Colors.green),):
+                      Text(getTranslated('online', context)!,style: robotoMedium.copyWith(color: LavkooPalette.of(context).success),):
                       Text(getTranslated('offline', context)!,style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.error),)
                     ],),
                   ),

@@ -159,7 +159,7 @@ class _SortToggleWidget extends StatelessWidget {
               child: Text(getTranslated(option == 'asc' ? 'low_to_high' : 'high_to_low', context)!,
                   style: (sort == option ? robotoBold : robotoRegular).copyWith(
                     fontSize: Dimensions.fontSizeSmall,
-                    color: sort == option ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+                    color: sort == option ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).textTheme.bodyLarge?.color,
                   )),
             ),
           ),
@@ -204,7 +204,7 @@ class _CategoryFilterWidget extends StatelessWidget {
                   maxLines: 1, overflow: TextOverflow.ellipsis,
                   style: (isSelected ? robotoBold : robotoRegular).copyWith(
                     fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
+                    color: isSelected ? Theme.of(context).colorScheme.onPrimary : Theme.of(context).textTheme.bodyLarge?.color,
                   )),
             ),
           );

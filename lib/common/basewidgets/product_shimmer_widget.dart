@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:shimmer/shimmer.dart';
@@ -25,7 +26,7 @@ class ProductShimmerWidget extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             color: Theme.of(context).highlightColor,
-            boxShadow: [BoxShadow(color: Colors.grey.withValues(alpha:0.3), spreadRadius: 1, blurRadius: 5)],
+            boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 1, blurRadius: 5)],
           ),
           child: Shimmer.fromColors(
             baseColor: ShimmerColors.base(context),
@@ -58,7 +59,7 @@ class ProductShimmerWidget extends StatelessWidget {
                           ]),
                         ),
                         Container(height: 10, width: 50, color: Colors.white),
-                        const Icon(Icons.star, color: Colors.orange, size: 15),
+                        Icon(Icons.star, color: LavkooPalette.of(context).accent, size: 15),
                       ]),
                     ],
                   ),

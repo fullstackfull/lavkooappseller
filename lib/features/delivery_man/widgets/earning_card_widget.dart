@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_earning_model.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
@@ -57,7 +58,7 @@ class EarningCardWidget extends StatelessWidget {
                     ),
                     Container(
                       decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: .125),
+                          color: LavkooPalette.of(context).success.withValues(alpha: .125),
                           borderRadius: BorderRadius.circular(100)),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -66,7 +67,7 @@ class EarningCardWidget extends StatelessWidget {
                         child: Text(
                           RiderMoney.ofRow(context, earning.deliverymanCharge,
                               earning.currencyCode),
-                          style: robotoMedium.copyWith(color: Colors.green),
+                          style: robotoMedium.copyWith(color: LavkooPalette.of(context).success),
                         ),
                       ),
                     ),

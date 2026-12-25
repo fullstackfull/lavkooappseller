@@ -228,13 +228,13 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                           color: Theme.of(context).primaryColor
                       ),
                       alignment: Alignment.center,
-                      child: (orderDetailsController.isDownloadLoading &&  orderDetailsController.downloadIndex == widget.index) ? const SizedBox(height: 25, width: 25, child: CircularProgressIndicator(color: Colors.white)) : Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                      child: (orderDetailsController.isDownloadLoading &&  orderDetailsController.downloadIndex == widget.index) ? SizedBox(height: 25, width: 25, child: CircularProgressIndicator(color: Theme.of(context).colorScheme.onPrimary)) : Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text('${getTranslated('download', context)}',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Colors.white)),
+                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Theme.of(context).colorScheme.onPrimary)),
                           const SizedBox(width: Dimensions.paddingSizeSmall),
                           SizedBox(width: Dimensions.iconSizeDefault,
-                              child: Image.asset(Images.download, color: Colors.white))
+                              child: Image.asset(Images.download, color: Theme.of(context).colorScheme.onPrimary))
                         ],
                       )),
                     ),
@@ -309,12 +309,12 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                                       child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                         children: [
                                           Text('${getTranslated('choose_file', context)}',
-                                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color:Colors.white),),
+                                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color:Theme.of(context).colorScheme.onPrimary),),
                                           const SizedBox(width: Dimensions.paddingSizeSmall),
                                           RotatedBox(
                                             quarterTurns:2,
                                             child: SizedBox(width: Dimensions.iconSizeDefault,
-                                                child: Image.asset(Images.download, color : Colors.white)),
+                                                child: Image.asset(Images.download, color : Theme.of(context).colorScheme.onPrimary)),
                                           )
                                         ],
                                       )),

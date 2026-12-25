@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -17,7 +16,7 @@ class OrderShimmerWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: Theme.of(context).highlightColor,
         borderRadius: BorderRadius.circular(10),
-        boxShadow: [BoxShadow(color: Colors.grey[200]!, blurRadius: 10, spreadRadius: 1)],
+        boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, blurRadius: 10, spreadRadius: 1)],
       ),
       child: Shimmer.fromColors(
         baseColor: ShimmerColors.base(context),
@@ -26,19 +25,19 @@ class OrderShimmerWidget extends StatelessWidget {
         child: Column( children: [
             Row( mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text(' ${getTranslated('order_no', context)} : #', style: titilliumBold.copyWith(color: Theme.of(context).textTheme.headlineMedium?.color , fontSize: 14),),
-                  Text('\$0.00', style: titilliumBold.copyWith(color:  ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),fontSize: 14)),
+                  Text('\$0.00', style: titilliumBold.copyWith(color:  Theme.of(context).hintColor,fontSize: 14)),
                 ]
             ),
 
             Row(children: [
-              Text('00:00', style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),fontSize: 10)),
+              Text('00:00', style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,fontSize: 10)),
               const SizedBox(width: 5),
 
-              Text('|', style: TextStyle(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55)),),
+              Text('|', style: TextStyle(color: Theme.of(context).hintColor),),
               const SizedBox(width: 5),
 
               Text('1 items : item',
-                  style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),fontSize: 10)),
+                  style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,fontSize: 10)),
             ],),
 
             Container(height: 2, margin: const EdgeInsets.all(5), color: Theme.of(context).textTheme.headlineMedium?.color),
@@ -46,16 +45,16 @@ class OrderShimmerWidget extends StatelessWidget {
             Row( mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 TextButton(onPressed: () {},
                     style: TextButton.styleFrom(
-                      backgroundColor: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),
+                      backgroundColor: Theme.of(context).hintColor,
                       padding: const EdgeInsets.symmetric(horizontal: 5),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
-                    child: Text('Name', style: titilliumBold.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),fontSize: 15))),
+                    child: Text('Name', style: titilliumBold.copyWith(color: Theme.of(context).hintColor,fontSize: 15))),
                 const Expanded(child: SizedBox()),
-                Text('${getTranslated('view_details', context)}', style: titilliumRegular.copyWith(color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),fontSize: 12),),
-                Icon(Icons.arrow_forward_outlined, color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.titleMedium!.color!, 0.55),)
+                Text('${getTranslated('view_details', context)}', style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,fontSize: 12),),
+                Icon(Icons.arrow_forward_outlined, color: Theme.of(context).hintColor,)
               ],
             )
           ],

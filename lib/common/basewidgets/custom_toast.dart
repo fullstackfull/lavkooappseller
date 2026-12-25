@@ -1,30 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/theme/app_glass.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomToast extends StatelessWidget {
   final String text;
-  final Color backgroundColor;
-  final Color textColor;
-  final double borderRadius;
-  final EdgeInsets padding;
   final SnackBarType sanckBarType;
 
-  const CustomToast({
-    super.key,
-    required this.text,
-    this.backgroundColor = const Color(0xE608AE61),
-    // sanckBarType == SnackBarType.success ?  Color(0xE608AE61) : sanckBarType == SnackBarType.warning ?  Color(0xE61D3128) :  Color(0xE61D3128),
-    this.textColor = Colors.white,
-    this.borderRadius = 30,
-    this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-    required this.sanckBarType
-  });
+  const CustomToast({super.key, required this.text, required this.sanckBarType});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final (IconData icon, Color tone) = switch (sanckBarType) {
+      SnackBarType.success => (Icons.check_circle_rounded, palette.success),
+      SnackBarType.warning => (Icons.error_rounded, palette.warning),
+      SnackBarType.error => (Icons.cancel_rounded, palette.error),
+    };
+
     return Material(
       color: Colors.transparent,
       child: Padding(
@@ -33,20 +28,18 @@ class CustomToast extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: Container(
             decoration: BoxDecoration(
-              color: sanckBarType == SnackBarType.success ? const  Color(0xE608AE61) : sanckBarType == SnackBarType.warning ? const Color(0xE61D3128) : const Color(0xE61D3128),
-              borderRadius: BorderRadius.circular(borderRadius),
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(LavkooShape.card),
+              border: Border.all(color: palette.border),
+              boxShadow: AppGlass.of(context).shadowMedium,
             ),
-            padding: padding,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
             margin: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Image.asset(sanckBarType == SnackBarType.success ? Images.snackbarTickmark :
-              sanckBarType == SnackBarType.warning ? Images.snackbarWarning :  Images.snackbarError,
-                  width: 17, height: 17),
-
+              Icon(icon, size: 20, color: tone),
               const SizedBox(width: Dimensions.paddingSizeSmall),
-              Flexible(child: Text(text, style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: textColor), maxLines: 3)),
-            ],
-            ),
+              Flexible(child: Text(text, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: palette.text), maxLines: 3)),
+            ]),
           ),
         ),
       ),

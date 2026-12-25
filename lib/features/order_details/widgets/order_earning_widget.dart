@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -113,7 +114,7 @@ class OrderEarningWidget extends StatelessWidget {
                           : '- ${PriceConverter.convertPrice(context, entry.debit)}',
                       style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeExtraSmall,
-                          color: entry.credit > 0 ? Colors.green.shade700 : Theme.of(context).colorScheme.error),
+                          color: entry.credit > 0 ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error),
                     ),
                   ]),
                 )),

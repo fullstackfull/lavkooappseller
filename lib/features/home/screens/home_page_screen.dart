@@ -240,7 +240,7 @@ class TutorialFlowDialogWidget extends StatelessWidget {
     return Container(
       height: 200,
       width: 200,
-      color: Colors.red,
+      color: Theme.of(context).colorScheme.error,
     );
   }
 }

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
@@ -91,7 +91,7 @@ class ResetPasswordWidgetState extends State<ResetPasswordWidget> {
                         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall), children: [
                         Padding(
                           padding: const EdgeInsets.all(50),
-                          child: Image.asset(Images.logoWithAppName, height: 100, width: 150),
+                          child: const LavkooLogoWidget(height: 48),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),

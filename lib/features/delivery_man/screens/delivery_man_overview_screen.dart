@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/rider_balance_model.dart';
@@ -56,7 +57,7 @@ class DeliveryManOverViewScreen extends StatelessWidget {
                   BalanceStatementWidget(
                       icon: Images.currentBalance,
                       text: getTranslated('current_balance', context),
-                      color: Colors.green[900],
+                      color: LavkooPalette.of(context).success,
                       amount: deliveryManProvider
                                   .deliveryManDetails?.deliveryMan?.wallet !=
                               null
@@ -70,7 +71,7 @@ class DeliveryManOverViewScreen extends StatelessWidget {
                   BalanceStatementWidget(
                       icon: Images.withdrawableBalance,
                       text: getTranslated('withdrawable_balance', context),
-                      color: Colors.orange,
+                      color: LavkooPalette.of(context).warning,
                       amount: deliveryManProvider
                                   .deliveryManDetails?.withdrawbaleBalance !=
                               null
@@ -85,7 +86,7 @@ class DeliveryManOverViewScreen extends StatelessWidget {
                   BalanceStatementWidget(
                       icon: Images.pendingWithdraw,
                       text: getTranslated('pending_withdraw', context),
-                      color: Colors.green,
+                      color: LavkooPalette.of(context).success,
                       amount: deliveryManProvider
                                   .deliveryManDetails?.deliveryMan?.wallet !=
                               null
