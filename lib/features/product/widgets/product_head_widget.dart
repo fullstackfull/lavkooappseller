@@ -15,7 +15,6 @@ class ProductHeadWidget extends StatelessWidget {
     this.oldPrice,
     this.note,
     this.beside,
-    this.underPrice,
   });
 
   final Product? product;
@@ -29,9 +28,6 @@ class ProductHeadWidget extends StatelessWidget {
 
   /// At the end of the row, across from the name.
   final Widget? beside;
-
-  /// At the end of the line of the price.
-  final Widget? underPrice;
 
   @override
   Widget build(BuildContext context) {
@@ -78,28 +74,20 @@ class ProductHeadWidget extends StatelessWidget {
                       fontSize: 12.5, height: 1.5, color: palette.mutedText),
                 ),
               const SizedBox(height: 4),
-              Row(children: <Widget>[
-                Flexible(
-                  child: Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: <Widget>[
-                        Text(price,
-                            style: robotoBold.copyWith(
-                                fontSize: 15, color: palette.primary)),
-                        if (oldPrice != null)
-                          Text(oldPrice!,
-                              style: robotoRegular.copyWith(
-                                  fontSize: 13,
-                                  color: palette.mutedText,
-                                  decoration: TextDecoration.lineThrough)),
-                      ]),
-                ),
-                if (underPrice != null) ...<Widget>[
-                  const SizedBox(width: 8),
-                  underPrice!,
-                ],
-              ]),
+              Wrap(
+                  spacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(price,
+                        style: robotoBold.copyWith(
+                            fontSize: 15, color: palette.primary)),
+                    if (oldPrice != null)
+                      Text(oldPrice!,
+                          style: robotoRegular.copyWith(
+                              fontSize: 13,
+                              color: palette.mutedText,
+                              decoration: TextDecoration.lineThrough)),
+                  ]),
             ]),
       ),
       if (beside != null) beside!,
