@@ -86,7 +86,7 @@ class _BulkJobReceiptScreenState extends State<BulkJobReceiptScreen> {
                       BulkJobStatusChip(status: job.status),
                     ]),
                     const SizedBox(height: 18),
-                    Row(children: [
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       _count(job.total, 'bulk_selected', palette.text),
                       _count(job.succeeded, 'bulk_changed', job.succeeded > 0 ? palette.success : palette.text),
                       _count(job.failed, 'bulk_not_changed', job.failed > 0 ? palette.error : palette.text),

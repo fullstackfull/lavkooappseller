@@ -152,7 +152,7 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
           Row(children: [
             for (final (int index, Widget action) in actions.indexed) ...[
               if (index > 0) const SizedBox(width: 10),
-              Expanded(child: action),
+              Expanded(flex: action is FilledButton ? 3 : 2, child: action),
             ],
           ]),
         ],

@@ -175,6 +175,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen> {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooBottomBarWidget(
+      isShareEven: true,
       above: shipment.isAuthorized
           ? SizedBox(
               width: double.infinity,

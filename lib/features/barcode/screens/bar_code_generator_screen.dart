@@ -145,7 +145,7 @@ class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
             height: 52,
             child: FilledButton.tonal(
               onPressed: quantity == null ? null : () => _generate(barCodeController, quantity),
-              child: Text(getTranslated('generate', context) ?? ''),
+              child: Text(getTranslated('show_labels', context) ?? ''),
             ),
           ),
         ]),

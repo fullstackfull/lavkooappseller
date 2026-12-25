@@ -47,6 +47,8 @@ const Map<String, String> movedTo = <String, String>{
   'order_edit/word/order': 'order_details',
   // Its buttons speak of the order; a cart is what the till has.
   'order_edit/word/update_cart': 'pos',
+  // The labels are shown, not generated; the word stays with the assistant that writes texts.
+  'barcode/word/generate': 'ai',
   // The stock of a product and of its choices is written in one sheet, which restock owns.
   'product/action/calculateVariationQuantity': 'restock',
   // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.

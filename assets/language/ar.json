@@ -445,7 +445,7 @@
   "product_code_minimum_6_digit": "رمز المنتج لا يقل عن 6 أرقام",
   "code": "الرمز",
   "maximum_quantity_270": "حتى 270 ملصقًا في المرة الواحدة",
-  "generate": "عرض",
+  "generate": "إنشاء",
   "please_enter_from_1_to_270": "اكتب عددًا بين 1 و270",
   "download": "تنزيل",
   "barcode_downloaded_successfully": "تم تنزيل الباركود بنجاح",
@@ -972,8 +972,8 @@
   "active_clearance_sale_offer": "تفعيل عرض التصفية",
   "show_your_offer_in_the_store_details": "يظهر العرض للعملاء في صفحة متجرك.",
   "setup_offer_logic": "شروط العرض",
-  "flat_discount": "خصم موحّد",
-  "product_wise_discount": "خصم حسب المنتج",
+  "flat_discount": "خصم واحد للكل",
+  "product_wise_discount": "لكل منتج خصمه",
   "offer_active_time": "وقت سريان العرض",
   "always_active": "ساري دائمًا",
   "specific_time_in_a_day": "ساعات محددة كل يوم",
@@ -1429,7 +1429,7 @@
   "bulk_new_change": "تغيير جديد",
   "bulk_choose_products": "اختر المنتجات",
   "bulk_select_loaded": "تحديد المعروض",
-  "bulk_selected": "المنتجات المحددة",
+  "bulk_selected": "المحدد",
   "bulk_change_price": "تغيير السعر",
   "bulk_change_stock": "تغيير المخزون",
   "bulk_products_will_change": "عدد المنتجات التي ستتغير",
@@ -2335,5 +2335,6 @@
   "quantity_less": "تقليل الكمية",
   "quantity_more": "زيادة الكمية",
   "save_changes": "حفظ التعديلات",
-  "add_to_order": "أضف إلى الطلب"
+  "add_to_order": "أضف إلى الطلب",
+  "show_labels": "عرض"
 }
