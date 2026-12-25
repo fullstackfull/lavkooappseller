@@ -1,3 +1,6 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
@@ -9,7 +12,6 @@ import 'package:syriacosmeticsmanger/features/storefront/widgets/paused_market_n
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -58,8 +60,8 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     final ConfigModel? configModel = Provider.of<SplashController>(context).configModel;
+    final messages = configModel?.maintenanceModeData?.maintenanceMessages;
     Provider.of<SplashController>(context, listen: false).setMaintenanceContext(context);
 
     return PopScope(
@@ -68,106 +70,54 @@ class _MaintenanceScreenState extends State<MaintenanceScreen> with WidgetsBindi
         Provider.of<SplashController>(context,listen: false).removeMaintenanceContext();
         return;
       },
-      child: Scaffold(
-        body: Padding(padding: EdgeInsets.all(MediaQuery.of(context).size.height*0.025),
-          child: Center(child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Image.asset(Images.maintenance, width: 200, height: 200),
+      child: LavkooGateWidget(
+        title: _said(messages?.maintenanceMessage, 'maintenance_title'),
+        note: _said(messages?.messageBody, 'maintenance_body'),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // WHICH market is stopped, for a seller who works in more than one (K-V4). Draws nothing unless the server named the
+          // market this seller is working in, so the screen a single-market platform shows is unchanged.
+          const PausedMarketNotice(),
 
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty)...[
-                Text(configModel.maintenanceModeData?.maintenanceMessages?.maintenanceMessage ?? '', style: titilliumBold.copyWith(
-                  fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null || (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage == null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isEmpty))...[
-                Text(getTranslated('maintenance_title', context)!, style: titilliumBold.copyWith(
-                    fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge!.color),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.messageBody != null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isNotEmpty)...[
-                Text( configModel.maintenanceModeData?.maintenanceMessages?.messageBody ?? '',
-                textAlign: TextAlign.center, style: titilliumRegular),
-              ],
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.messageBody == null || (configModel?.maintenanceModeData?.maintenanceMessages?.messageBody == null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isEmpty) )...[
-                Text(getTranslated('maintenance_body', context)!, textAlign: TextAlign.justify, style: titilliumRegular),
-              ],
-
-              // WHICH market is stopped, for a seller who works in more than one (K-V4). Draws nothing unless the server named the
-              // market this seller is working in, so the screen a single-market platform shows is unchanged.
-              const PausedMarketNotice(),
-
-              SizedBox(height: size.height * 0.07),
-
-              if(configModel?.maintenanceModeData?.maintenanceMessages?.businessEmail == 1 ||
-              configModel?.maintenanceModeData?.maintenanceMessages?.businessNumber == 1) ...[
-
-              if( (configModel?.maintenanceModeData?.maintenanceMessages?.maintenanceMessage != null && configModel!.maintenanceModeData!.maintenanceMessages!.maintenanceMessage!.isNotEmpty) ||
-              (configModel?.maintenanceModeData?.maintenanceMessages?.messageBody != null && configModel!.maintenanceModeData!.maintenanceMessages!.messageBody!.isNotEmpty)) ...[
-
-                Row(
-                  children: List.generate(size.width ~/10, (index) => Expanded(
-                  child: Container(
-                  color: index%2==0?Colors.transparent :Theme.of(context).hintColor.withValues(alpha:0.2), height: 2),
-                  )),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                ],
-
-
-                Text(getTranslated('any_query_feel_free_to_call', context)!,
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyMedium?.color,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                InkWell(
-                  onTap: (){
-                    launchUrl(Uri.parse(
-                      'tel:${Provider.of<SplashController>(context, listen: false).configModel!.companyPhone}',
-                    ), mode: LaunchMode.externalApplication);
-                  },
-                  child: Text(configModel?.companyPhone ?? "",
-                    style: titilliumRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                InkWell(
-                  onTap: (){
-                    launchUrl(Uri.parse(
-                      'mailto:${Provider.of<SplashController>(context, listen: false).configModel!.companyEmail}',
-                    ), mode: LaunchMode.externalApplication);
-                  },
-
-                  child: Text(configModel?.companyEmail ?? "",
-                    style: titilliumRegular.copyWith(
-                      color: Theme.of(context).colorScheme.outline,
-                      fontSize: Dimensions.fontSizeDefault,
-                      decoration: TextDecoration.underline,
-                      decorationColor: Theme.of(context).colorScheme.outline,
-                    ),
-                  ),
-                ),
-              ]
-
-          ]),
-          ),
-        ),
+          if (messages?.businessEmail == 1 || messages?.businessNumber == 1) ...[
+            const SizedBox(height: Dimensions.paddingSizeLarge),
+            Text(getTranslated('any_query_feel_free_to_call', context)!,
+              style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: LavkooPalette.of(context).mutedText)),
+            const SizedBox(height: Dimensions.paddingSizeSmall),
+            _WayToReachWidget(icon: Icons.call_outlined, text: configModel?.companyPhone ?? '', scheme: 'tel'),
+            _WayToReachWidget(icon: Icons.mail_outline_rounded, text: configModel?.companyEmail ?? '', scheme: 'mailto'),
+          ],
+        ]),
       ),
+    );
+  }
+
+  String _said(String? message, String otherwise) =>
+      (message ?? '').isNotEmpty ? message! : getTranslated(otherwise, context)!;
+}
+
+class _WayToReachWidget extends StatelessWidget {
+  const _WayToReachWidget({required this.icon, required this.text, required this.scheme});
+
+  final IconData icon;
+  final String text;
+  final String scheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      corner: LavkooShape.inner,
+      onTap: () => launchUrl(Uri.parse('$scheme:$text'), mode: LaunchMode.externalApplication),
+      child: Row(children: [
+        Icon(icon, color: palette.primary, size: 22),
+        const SizedBox(width: 12),
+        Expanded(child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Text(text, textDirection: TextDirection.ltr, style: robotoMedium.copyWith(fontSize: 15, color: palette.text)),
+        )),
+      ]),
     );
   }
 }

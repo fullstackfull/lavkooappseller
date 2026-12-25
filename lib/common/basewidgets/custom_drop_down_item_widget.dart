@@ -1,8 +1,7 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/dropdown_decorator_widget.dart';
 
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomDropDownItemWidget extends StatelessWidget {
   final String? title;
@@ -13,28 +12,8 @@ class CustomDropDownItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        title != null?
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-          child: Text(getTranslated(title, context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-        ):const SizedBox(),
-
-        Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,0),
-          child: Container(height: 45,
-            padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall,
-                right: Dimensions.paddingSizeSmall),
-            decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-              borderRadius: BorderRadius.circular(borderRadius ?? 6),
-              border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.5))
-            ),
-            alignment: Alignment.center,
-            child: widget,
-          ),),
-        const SizedBox(height: Dimensions.paddingSizeMedium)
-      ],),
+      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: 4),
+      child: DropdownDecoratorWidget(title: title, child: widget ?? const SizedBox()),
     );
   }
 }

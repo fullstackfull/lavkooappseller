@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/language/widgets/language_widget.dart';
@@ -14,54 +15,26 @@ class ChooseLanguageScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('language', context)),
-
       body: Consumer<LocalizationController>(
-        builder: (context,localizationController,_) {
-          return SingleChildScrollView(physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: SizedBox(width: MediaQuery.of(context).size.width,
-              child: Column(mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.start, children: [
-
-                Padding(
-                  padding: const EdgeInsets.only(top: 100),
-                  child: Center(child: const LavkooLogoWidget(height: 64)),
-                ),
-
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                  child: Text(getTranslated('select_language', context)!, style: robotoMedium.copyWith(
-                    color: Theme.of(context).primaryColor,
-                    fontSize: Dimensions.fontSizeExtraLarge,
-                  )),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                GridView.builder(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    childAspectRatio: (1 / 1),
-                  ),
-                  itemCount: localizationController.languages.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  shrinkWrap: true,
-                  itemBuilder: (context, index) => LanguageWidget(
-                    languageModel: localizationController.languages[index],
-                    localizationController: localizationController,
-                    index: index,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-              ],
-            ),
-          ),
-          );
-      },),
+        builder: (context, localizationController, _) => ListView(
+          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+          children: [
+            const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: Center(child: LavkooLogoWidget(height: 64))),
+            Text(getTranslated('select_language', context)!, style: robotoBold.copyWith(fontSize: 20, color: palette.text)),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            for (int index = 0; index < localizationController.languages.length; index++)
+              LanguageWidget(
+                languageModel: localizationController.languages[index],
+                localizationController: localizationController,
+                index: index,
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

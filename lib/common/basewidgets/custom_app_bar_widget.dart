@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
@@ -8,7 +10,6 @@ import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
@@ -99,26 +100,20 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
             ): isCart?
             Consumer<CartController>(
                 builder: (context, cartController, _) {
-                  return Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 12.0),
-                    child: IconButton(
-                      onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen()));
-                      },
-                      icon: Stack(clipBehavior: Clip.none, children: [
-                        Image.asset( Images.cart,
-                          height: Dimensions.iconSizeDefault,
-                          width: Dimensions.iconSizeDefault,
-                          color: Theme.of(context).primaryColor,
-                        ),
+                  final int count = cartController.currentCartModel?.cart?.length ?? 0;
 
-                        Positioned(top: -4, right: -4,
-                          child: CircleAvatar(radius: 7, backgroundColor: Theme.of(context).colorScheme.onTertiaryContainer,
-                            child: Text('${cartController.currentCartModel != null && cartController.currentCartModel!.cart!.isNotEmpty ?  cartController.currentCartModel?.cart?.length : 0}',
-                                style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.onPrimary,
-                                fontSize: Dimensions.fontSizeSmall)), ),
-                        ),
-                      ],),
+                  return Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: IconButton(
+                      tooltip: getTranslated('pos', context),
+                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())),
+                      icon: Badge.count(
+                        count: count,
+                        isLabelVisible: count > 0,
+                        backgroundColor: LavkooPalette.of(context).primary,
+                        textColor: LavkooPalette.of(context).onPrimary,
+                        child: Icon(Icons.shopping_bag_outlined, color: LavkooPalette.of(context).primary),
+                      ),
                     ),
                   );
                 }

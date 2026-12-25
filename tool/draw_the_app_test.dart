@@ -5,6 +5,11 @@ import 'dart:ui' as ui;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/business_pages_model.dart';
+import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
+import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
+import 'package:syriacosmeticsmanger/features/update/screen/update_screen.dart';
+import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
@@ -72,6 +77,14 @@ final Size _phone =
 final Map<String, String> _asked = Platform.environment;
 
 final Map<String, Widget Function()> _pages = <String, Widget Function()>{
+  'language': () => const ChooseLanguageScreen(),
+  'update': () => const UpdateScreen(),
+  'maintenance': () => const MaintenanceScreen(),
+  'text-page': () => HtmlViewScreen(
+      page: BusinessPageModel(
+          title: 'سياسة الاسترجاع',
+          description:
+              '<h3>المدة</h3><p>يمكن طلب الاسترجاع خلال المدة المحددة في الطلب.</p><h3>الحالة</h3><p>يُقبل المنتج بحالته الأصلية ومع عبوته.</p>')),
   'order-details': () => const OrderDetailsScreen(orderId: 1105),
   'orders-filter': () => _sheet(const OrderListFilterBottomSheet()),
   'products-filter': () => _sheet(const ProductFilterBottomSheet()),
@@ -92,10 +105,10 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'invoice-print': () => Scaffold(
       body: Builder(
           builder: (BuildContext context) => InVoicePrintScreen(
-              shopModel: Provider.of<ShopController>(context, listen: false)
-                  .shopModel,
-              invoice: Provider.of<CartController>(context, listen: false)
-                  .invoice,
+              shopModel:
+                  Provider.of<ShopController>(context, listen: false).shopModel,
+              invoice:
+                  Provider.of<CartController>(context, listen: false).invoice,
               orderId: 1105,
               discountProduct: 0,
               couponDiscountProduct: 0,
@@ -169,8 +182,10 @@ void main() {
     await painter.open('forgotten', const ForgotPasswordScreen());
     await painter.open(
         'code', const VerificationScreen('+966500000000', session: null));
-    await painter.open('new-password',
-        const ResetPasswordWidget(mobileNumber: '+966500000000', otp: '123456'));
+    await painter.open(
+        'new-password',
+        const ResetPasswordWidget(
+            mobileNumber: '+966500000000', otp: '123456'));
     await painter.open('registration', const RegistrationScreen());
     await painter.open(
         'registration-shop',
