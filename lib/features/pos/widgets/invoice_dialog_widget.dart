@@ -63,6 +63,14 @@ class InvoiceDialogWidget extends StatelessWidget {
                       style: robotoRegular.copyWith(fontSize: fontSize),
                     ),
                   ),
+                  for (final line in invoice?.issuerLines ?? const <InvoiceIssuerLine>[])
+                    Center(
+                      child: Text(
+                        line.asPrinted,
+                        style: robotoRegular.copyWith(fontSize: fontSize),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   //Divider(color: Theme.of(context).textTheme.bodyLarge!.color, thickness: 1),
                   const SizedBox(height: 15),
                   Row(
@@ -70,7 +78,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 6,
                         child: Text(
-                          '${getTranslated('invoice', context)!.toUpperCase()}#$orderId',
+                          '${getTranslated(invoice?.invoiceNumber == null ? 'invoice' : 'order_id', context)!.toUpperCase()}#$orderId',
                           style: robotoRegular.copyWith(fontSize: fontSize, decoration: TextDecoration.underline),
                         ),
                       ),
@@ -84,6 +92,11 @@ class InvoiceDialogWidget extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (invoice?.invoiceNumber != null)
+                    Text(
+                      '${getTranslated('invoice_number', context)} : ${invoice!.invoiceNumber}',
+                      style: robotoRegular.copyWith(fontSize: fontSize),
+                    ),
                   Row(
                     children: [
                       Expanded(
