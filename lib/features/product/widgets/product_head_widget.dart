@@ -44,6 +44,11 @@ class ProductHeadWidget extends StatelessWidget {
         (getTranslated('stock', context)!, '${product?.currentStock ?? 0}'),
       ],
     ];
+    final String about = note ??
+        <String>[
+          for (final (String name, String? value) in facts)
+            if (value?.isNotEmpty ?? false) '$name: $value',
+        ].join('  ·  ');
 
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
       ClipRRect(
@@ -64,17 +69,14 @@ class ProductHeadWidget extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: robotoMedium.copyWith(
                       fontSize: 14.5, height: 1.4, color: palette.text)),
-              Text(
-                note ??
-                    <String>[
-                      for (final (String name, String? value) in facts)
-                        if (value?.isNotEmpty ?? false) '$name: $value',
-                    ].join('  ·  '),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(
-                    fontSize: 12.5, height: 1.5, color: palette.mutedText),
-              ),
+              if (about.isNotEmpty)
+                Text(
+                  about,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoRegular.copyWith(
+                      fontSize: 12.5, height: 1.5, color: palette.mutedText),
+                ),
               const SizedBox(height: 4),
               Row(children: <Widget>[
                 Flexible(
