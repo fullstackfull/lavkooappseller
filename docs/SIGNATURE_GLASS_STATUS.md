@@ -38,6 +38,7 @@ Drawn from the app itself against a sample shop, "Before" from the commit named 
 | More, notifications, delivery, settings | ![](screenshots/before-after-more.webp) |
 | Dark | ![](screenshots/dark.webp) |
 | Platform admin, levels 1 and 2 | ![](screenshots/platform-admin.webp) |
+| Platform admin, daily management and theme drafts (F-036, F-037) | ![](screenshots/platform-admin-daily.webp) |
 
 ## Nothing is lost
 
@@ -60,6 +61,9 @@ Four small differences in behaviour, all of them where the app failed or hid som
 | Words | every key used exists in both languages |
 | Look | `signature_glass_look_test.dart`: contrast in light and dark, size of what is pressed, one source of colours |
 | Pages | drawn by `tool/draw_the_app_test.dart` and `tool/draw_the_platform_admin_test.dart` against a server of this machine, in Arabic and English, light and dark, and read one by one |
+
+The daily management is drawn by `tool/draw_the_daily_management_test.dart`: the app's own screens, repositories and HTTP client over a backend of this machine with synthetic data. It is a drawing of Flutter's
+test engine, not a phone.
 
 The other suites, with storefronts off and with the platform admin on, and the Android build run in the CI of the pull request.
 
