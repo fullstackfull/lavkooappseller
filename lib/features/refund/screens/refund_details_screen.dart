@@ -7,12 +7,10 @@ import 'package:syriacosmeticsmanger/features/refund/widgets/refund_detail_shimm
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/change_log_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 
 class RefundDetailsScreen extends StatefulWidget {
   final RefundModel? refundModel;
@@ -66,62 +64,26 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
         }
       },
       child: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size(double.maxFinite, 60),
-          child: Container(
-            decoration: BoxDecoration(
-              boxShadow: [
-                BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                Theme.of(context).primaryColor.withValues(alpha:.10),
-                  offset: const Offset(0, 2.0), blurRadius: 4.0,
-                )
-              ]
-            ),
-            child: AppBar(
-              backgroundColor: Theme.of(context).highlightColor,
-              centerTitle: true,
-              elevation: 0,
-              leading: InkWell(
-                onTap: () {
-                  if(widget.fromNotification == true) {
-                    Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-                  } else {
-                    Navigator.of(context).pop();
-                  }
-                },
-                child: Icon(CupertinoIcons.back, color: Theme.of(context).textTheme.bodyLarge?.color),
-              ),
-              title:  Consumer<RefundController>(
-                  builder: (context,refundReq,_) {
-                  return Column(children: [
-                    Text(getTranslated('refund_details', context)!, style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  ]);
-                }
-              ),
-              actions: [
-                Consumer<RefundController>(
-                  builder: (context,refundReq,_) {
-                    return InkWell(onTap: refundModel?.order?.paymentMethod  == null ? null : () {
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChangeLogWidget(paidBy: refundModel!.order!.paymentMethod ?? '')));
-                      },
-                      child: Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-                        child: Container(
-                          width: 35,
-                          height: 35,
-                          decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor,
-                              borderRadius: BorderRadius.circular(100)
-                          ),
-                          child: Center(child: Icon(Icons.history, color: Theme.of(context).colorScheme.onPrimary, size: Dimensions.iconSizeMedium)),
-                        ),
-                      ),
-                    );
-                  }
-                )],
+        appBar: CustomAppBarWidget(
+          title: getTranslated('refund_details', context),
+          onBackPressed: () {
+            if(widget.fromNotification == true) {
+              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
+          isAction: true, isFilter: true,
+          widget: Consumer<RefundController>(
+            builder: (context, refundReq, _) => IconButton(
+              tooltip: getTranslated('change_log', context),
+              icon: const Icon(Icons.history_rounded),
+              onPressed: refundModel?.order?.paymentMethod == null ? null : () {
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => ChangeLogWidget(paidBy: refundModel!.order!.paymentMethod ?? '')));
+              },
             ),
           ),
         ),
-
         body: Consumer<RefundController>(
           builder: (context,refundController,_) {
             if(widget.fromNotification! && widget.refundModel?.status == null){

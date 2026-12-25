@@ -7,8 +7,8 @@ import 'package:syriacosmeticsmanger/features/returns/domain/models/return_model
 import 'package:syriacosmeticsmanger/features/returns/screens/return_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 
 /// The goods coming back to this shop.
 ///
@@ -39,58 +39,41 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
 
           return Column(children: [
             if (returns.statuses.isNotEmpty)
-              SizedBox(
-                height: 44,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                  children: [
-                    _chip(context, returns, null, getTranslated('all', context) ?? ''),
-                    ...returns.statuses.map((status) => _chip(
-                          context, returns, status,
-                          getTranslated('return_status_$status', context) ?? status,
-                        )),
-                  ],
+              Padding(
+                padding: const EdgeInsets.only(top: 4, bottom: 12),
+                child: LavkooChoicesWidget<String?>(
+                  choices: {
+                    null: getTranslated('all', context) ?? '',
+                    for (final String status in returns.statuses) status: getTranslated('return_status_$status', context) ?? status,
+                  },
+                  chosen: returns.status,
+                  onChosen: (String? status) => status == null
+                      ? returns.getReturns(clearStatus: true)
+                      : returns.getReturns(status: status),
                 ),
               ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: () => returns.getReturns(),
-                color: Theme.of(context).cardColor,
-                backgroundColor: Theme.of(context).primaryColor,
                 child: shipments.isEmpty
                     ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * .6,
-                          child: Center(
-                            child: returns.isLoading
-                                ? CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                                : Column(mainAxisSize: MainAxisSize.min, children: [
-                                    const NoDataScreen(),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                                      // Nothing coming back is a good day, not an
-                                      // empty state to decorate.
-                                      child: Text(getTranslated('no_returns_yet', context) ?? '',
-                                          textAlign: TextAlign.center,
-                                          style: robotoRegular.copyWith(
-                                              fontSize: Dimensions.fontSizeSmall,
-                                              color: Theme.of(context).hintColor)),
-                                    ),
-                                  ]),
+                        if (returns.isLoading)
+                          const LavkooBonesWidget(height: 104, count: 6, padding: EdgeInsets.symmetric(horizontal: 16))
+                        else
+                          const Padding(
+                            padding: EdgeInsets.only(top: 60),
+                            child: NoDataScreen(title: 'no_returns_yet', padding: EdgeInsets.zero),
                           ),
-                        ),
                       ])
                     : ListView.separated(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemCount: shipments.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: Dimensions.paddingSizeSmall),
+                        separatorBuilder: (_, __) => const SizedBox(height: 10),
                         itemBuilder: (context, index) => ReturnCardWidget(
                           shipment: shipments[index],
                           onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                            builder: (_) => ReturnDetailsScreen(returnId: shipments[index].id),
+                              builder: (_) => ReturnDetailsScreen(returnId: shipments[index].id),
                           )),
                         ),
                       ),
@@ -98,25 +81,6 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
             ),
           ]);
         },
-      ),
-    );
-  }
-
-  Widget _chip(BuildContext context, ReturnController returns, String? status, String label) {
-    final bool isSelected = returns.status == status;
-
-    return Padding(
-      padding: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-      child: ChoiceChip(
-        label: Text(label),
-        selected: isSelected,
-        labelStyle: robotoMedium.copyWith(
-          fontSize: Dimensions.fontSizeExtraSmall,
-          color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
-        ),
-        onSelected: (_) => status == null
-            ? returns.getReturns(clearStatus: true)
-            : returns.getReturns(status: status),
       ),
     );
   }
