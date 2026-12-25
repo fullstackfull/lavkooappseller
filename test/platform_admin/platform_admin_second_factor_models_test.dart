@@ -113,12 +113,31 @@ void main() {
             'marketNotes',
             'marketSettings',
             'sellerTaskApprovals',
+            'marketReadiness',
+            'ownProducts',
+            'productWords',
+            'productPictures',
+            'productVisibility',
+            'productDrafts',
+            'orderSteps',
+            'supportStatus',
+            'banners',
+            'bannerWords',
+            'bannerVisibility',
+            'bannerDrafts',
+            'couponDrafts',
+            'campaignDrafts',
+            'themes',
+            'themeWords',
+            'themeArrangement',
+            'themeLook',
+            'themeDrafts',
           ],
           reason:
-              "the server's own twenty-one (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own "
-              'order. The last six are the acts of daily operations, which the server keeps in its own '
-              '`CAPABILITIES_OF_DAILY_OPERATIONS` in this order; they came after the fifteen and this list was not '
-              'widened with them at the time, which is how the seller app went six commits without a green run.');
+              "the server's own forty (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own "
+              'order. After the fifteen come the six acts of daily operations, which this list was not widened with '
+              'at the time, which is how the seller app went six commits without a green run; and after those the '
+              'nineteen of the daily management and of the theme drafts (F-036 and F-037).');
     });
 
     /// `health` is deliberately NOT among them, on both sides, and neither is anything added after it -- the six
@@ -159,11 +178,30 @@ void main() {
           PlatformCapability.marketNotes,
           PlatformCapability.marketSettings,
           PlatformCapability.sellerTaskApprovals,
+          PlatformCapability.marketReadiness,
+          PlatformCapability.ownProducts,
+          PlatformCapability.productWords,
+          PlatformCapability.productPictures,
+          PlatformCapability.productVisibility,
+          PlatformCapability.productDrafts,
+          PlatformCapability.orderSteps,
+          PlatformCapability.supportStatus,
+          PlatformCapability.banners,
+          PlatformCapability.bannerWords,
+          PlatformCapability.bannerVisibility,
+          PlatformCapability.bannerDrafts,
+          PlatformCapability.couponDrafts,
+          PlatformCapability.campaignDrafts,
+          PlatformCapability.themes,
+          PlatformCapability.themeWords,
+          PlatformCapability.themeArrangement,
+          PlatformCapability.themeLook,
+          PlatformCapability.themeDrafts,
         },
         reason:
-            'exactly what a grant naming none does not get: the same sixteen the server keeps in '
-            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them, and its six acts of daily operations '
-            'after it -- the app now names all sixteen. '
+            'exactly what a grant naming none does not get: the same thirty-five the server keeps in '
+            'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them, its six acts of daily operations '
+            'after it, and the nineteen of the daily management and the theme drafts after those. '
             'This set GROWS with every capability the app learns, and `every` must not grow with it: a release that '
             'teaches the app a new part of the API must not hand that part to a grant that named nothing. That is '
             'what the assertion above this one checks, and it is the assertion that still held when the six acts '

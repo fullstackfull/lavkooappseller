@@ -270,10 +270,14 @@ void main() {
   });
 
   group('the market a read is bound to', () {
-    /// The repository rebuilt from the lines the rules above are read from, so a market named in a comment is never
+    /// The repositories rebuilt from the lines the rules above are read from, so a market named in a comment is never
     /// mistaken for a market the server is sent.
-    final String repository = code[
-            'lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+    final String repository = <String>[
+      'platform_admin_repository.dart',
+      'platform_admin_management_repository.dart',
+      'platform_admin_theme_repository.dart',
+    ]
+        .expand((String file) => code['lib/features/platform_admin/domain/repositories/$file']!)
         .map(((int, String) line) => line.$2)
         .join('\n');
 
@@ -328,6 +332,14 @@ void main() {
       'assignSupportIssue': "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
       'askStockReview': "/stock-reviews -- the product's own market, read off the row (L2-2)",
       'acknowledgeAlert': "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
+      'ownProduct': "/own-products/{id} -- the product's own market, read off the row (F-036)",
+      'writeProductWords': "/own-products/{id}/words -- the product's own market, read off the row (F-036)",
+      'addProductPicture': "/own-products/{id}/pictures -- the product's own market, read off the row (F-036)",
+      'showOrHideProduct': "/own-products/{id}/visibility -- the product's own market, read off the row (F-036)",
+      'orderStep': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
+      'moveOrder': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
+      'openOrCloseSupportIssue': "/support-issues/{id}/status -- the issue's own market, read off the row (F-036)",
+      'themes': '/themes -- the markets and the theme of each, bounded by the grant as the markets are (F-037)',
       'alertEntities': "/alerts/{id} -- the alert's own market too: what is behind it is read for that market alone",
     };
 
@@ -350,6 +362,31 @@ void main() {
         expect(call.sends, call.declares,
             reason: '${call.method} (${call.path}) declares=${call.declares} sends=${call.sends}');
       }
+    });
+  });
+
+  group('the daily management and the themes (F-036, F-037)', () {
+    String everyNewScreen() => code.entries
+        .where((MapEntry<String, List<(int, String)>> file) => RegExp(
+                r'(own_products|banners|coupon_drafts|campaign_drafts|readiness|themes|theme_fields|theme_picture_sheet|form_widgets|order_step_sheet)')
+            .hasMatch(file.key))
+        .expand((MapEntry<String, List<(int, String)>> file) => file.value)
+        .map(((int, String) line) => line.$2)
+        .join('\n');
+
+    test('no screen of theirs holds a list of markets of its own', () {
+      expect(everyNewScreen(), isNotEmpty);
+      expect(everyNewScreen(), isNot(matches(RegExp("'(SA|AE|KW|QA|BH|OM|EG)'"))),
+          reason: 'which markets there are is the server\'s to say');
+    });
+
+    test('no call of theirs publishes a theme, or switches a coupon or a campaign on', () {
+      final String calls = <String>['management', 'theme']
+          .expand((String part) => code['lib/features/platform_admin/domain/repositories/platform_admin_${part}_repository.dart']!)
+          .map(((int, String) line) => line.$2)
+          .join('\n');
+
+      expect(calls, isNot(matches(RegExp('publish|activate|restore|/status.*coupon', caseSensitive: false))));
     });
   });
 

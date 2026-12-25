@@ -1,0 +1,177 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_management_repository.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_theme_repository.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+
+import '../test/platform_admin/support/harness.dart';
+
+/// Draws the daily management and the theme drafts (F-036, F-037) as they are answered by a REAL server: the app's own
+/// screens, controllers, repositories and HTTP client against a backend that runs on this machine with synthetic data.
+///
+///     SERVER=http://127.0.0.1:8360 TOKEN=lkpa_... MARKET=SA LANGUAGE=ar LOOK=light \
+///       PICTURES=/some/folder flutter test tool/draw_the_daily_management_test.dart
+///
+/// `TOKEN` is of a session opened by hand, second factor included. It only reads, apart from the questions it opens and
+/// turns down.
+final Map<String, String> _asked = Platform.environment;
+
+Future<void> _loadTheFontsOfTheApp() async {
+  for (final dynamic family in json.decode(await rootBundle.loadString('FontManifest.json')) as List<dynamic>) {
+    final FontLoader loader = FontLoader(family['family'] as String);
+    for (final dynamic font in family['fonts'] as List<dynamic>) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+/// The session of this run, in memory: nothing of it is written on the machine that draws.
+class _TokenOfTheRun implements PlatformAdminTokenStore {
+  _TokenOfTheRun(String token)
+      : _session = StoredPlatformSession(token: token, expiresAt: DateTime.now().add(const Duration(hours: 1)));
+
+  StoredPlatformSession? _session;
+
+  @override
+  Future<StoredPlatformSession?> read() async => _session;
+
+  @override
+  Future<void> write(StoredPlatformSession session) async => _session = session;
+
+  @override
+  Future<void> clear() async => _session = null;
+}
+
+void main() {
+  final Locale locale =
+      _asked['LANGUAGE'] == 'en' ? PlatformAdminHarness.english : PlatformAdminHarness.arabic;
+  final Size phone = Size(392, double.parse(_asked['TALL'] ?? '850'));
+  final Map<String, dynamic> words =
+      jsonDecode(File('assets/language/${locale.languageCode}.json').readAsStringSync()) as Map<String, dynamic>;
+  String word(String key) => words[key] as String;
+
+  setUpAll(_loadTheFontsOfTheApp);
+
+  /// What the server answers comes in real time, and what the app draws in the time of the test.
+  Future<void> settle(WidgetTester tester) async {
+    for (int round = 0; round < 14; round++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> keep(WidgetTester tester, String name) async {
+    final OffsetLayer layer = tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+    await tester.runAsync(() async {
+      final ui.Image picture = await layer.toImage(Offset.zero & phone, pixelRatio: 2);
+      final ByteData? bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+      File('${_asked['PICTURES'] ?? 'build/pictures'}/$name.png')
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    });
+  }
+
+  Future<void> press(WidgetTester tester, Finder what) async {
+    await tester.ensureVisible(what.first);
+    await tester.pump();
+    await tester.tap(what.first, warnIfMissed: false);
+    await settle(tester);
+  }
+
+  testWidgets('the daily management, over a real server', (WidgetTester tester) async {
+    HttpOverrides.global = null;
+    final PlatformAdminApiClient client =
+        PlatformAdminApiClient(baseUrl: _asked['SERVER']!, languageCode: () => locale.languageCode);
+    final PlatformAdminRepository repository =
+        PlatformAdminRepository(apiClient: client, tokenStore: _TokenOfTheRun(_asked['TOKEN']!));
+    final PlatformAdminController controller = PlatformAdminController(
+      platformAdminServiceInterface: PlatformAdminService(platformAdminRepoInterface: repository),
+      partServices: PlatformAdminPartServices(
+        management: PlatformAdminManagementService(
+            repository: PlatformAdminManagementRepository(apiClient: client, session: repository),
+            choosePicture: () async => null),
+        themes: PlatformAdminThemeService(
+            repository: PlatformAdminThemeRepository(apiClient: client, session: repository),
+            choosePicture: () async => null,
+            openInBrowser: (Uri address) async => true),
+      ),
+    );
+    await tester.runAsync(controller.restoreSession);
+    expect(controller.stage, PlatformAdminStage.signedIn, reason: 'the server did not know the session');
+    controller.selectMarket(_asked['MARKET'] ?? 'SA');
+    LavkooType.readIn(locale.languageCode);
+
+    PlatformAdminHarness.useScreen(tester, phone);
+    await tester.pumpWidget(await PlatformAdminHarness.app(tester,
+        home: const AmbientBackground(child: PlatformAdminHomeScreen()),
+        controller: controller,
+        locale: locale,
+        darkTheme: _asked['LOOK'] == 'dark'));
+    await settle(tester);
+
+    Future<void> open(IconData icon, String name) async {
+      await press(tester, find.byIcon(Icons.apps_rounded));
+      await press(tester, find.descendant(of: find.byType(BottomSheet), matching: find.byIcon(icon)));
+      await keep(tester, name);
+    }
+
+    Future<void> back() => press(tester, find.byIcon(Icons.arrow_back_rounded).last);
+
+    await press(tester, find.byIcon(Icons.apps_rounded));
+    await tester.drag(find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable)).first,
+        const Offset(0, -900));
+    await settle(tester);
+    await keep(tester, '01-parts');
+    Navigator.of(tester.element(find.byType(BottomSheet))).pop();
+    await settle(tester);
+
+    await open(Icons.checklist_rounded, '02-before-opening');
+
+    await open(Icons.shopping_bag_outlined, '03-products');
+    await press(tester, find.text('TST1024'));
+    await keep(tester, '04-product');
+    await press(tester, find.text(word('platform_admin_hide_product')));
+    await keep(tester, '05-product-question');
+    await press(tester, find.descendant(of: find.byType(Dialog), matching: find.text(word('cancel'))));
+    await back();
+    await press(tester, find.byIcon(Icons.add_rounded));
+    await keep(tester, '06-new-product');
+    await back();
+
+    await open(Icons.view_carousel_outlined, '07-banners');
+    await open(Icons.local_offer_outlined, '08-coupon-drafts');
+    await press(tester, find.byIcon(Icons.add_rounded));
+    await keep(tester, '09-new-coupon-draft');
+    await back();
+    await open(Icons.campaign_outlined, '10-campaign-drafts');
+
+    await open(Icons.palette_outlined, '11-shop-design');
+    await press(tester, find.text(word('platform_admin_open_theme')));
+    await keep(tester, '12-theme-draft');
+    await press(tester, find.text(word('platform_admin_theme_look')));
+    await keep(tester, '14-theme-look');
+    await back();
+    await press(tester, find.text(word('platform_admin_theme_versions')));
+    await keep(tester, '15-theme-versions');
+    await back();
+    await press(tester, find.text(word('platform_admin_open_section')));
+    await keep(tester, '13-theme-section');
+  }, timeout: const Timeout(Duration(minutes: 8)));
+}
