@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
@@ -45,7 +49,12 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
         final List<PlatformSupportIssueModel>? issues =
             controller.supportIssues;
 
-        return RefreshIndicator(
+        return ListenableBuilder(
+          listenable: _operationsOf(context) ?? controller,
+          builder: (BuildContext context, _) {
+            final PlatformAdminFailure? refusal = _operationsOf(context)?.refusal;
+
+            return RefreshIndicator(
           onRefresh: () => controller.loadSupportIssues(force: true),
           color: Theme.of(context).cardColor,
           backgroundColor: Theme.of(context).primaryColor,
@@ -61,9 +70,15 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                 PlatformAdminFailureBanner(failure: failure),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
               ],
+              if (refusal != null && issues != null) ...[
+                PlatformAdminFailureBanner(failure: refusal),
+                const SizedBox(height: Dimensions.paddingSizeSmall),
+              ],
               ..._body(context, controller, failure, issues),
             ],
           ),
+            );
+          },
         );
       },
     );
@@ -125,6 +140,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
             onAssign: controller.assigningIssueId == null
                 ? () => _assign(context, controller, issue)
                 : null,
+            onOpenOrClose: _openOrCloseOf(context, controller, issue),
           ),
         ),
       if (controller.supportIssuesHaveMore)
@@ -143,6 +159,34 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                 ),
         ),
     ];
+  }
+
+  static PlatformAdminOperationsController? _operationsOf(BuildContext context) =>
+      context.read<PlatformAdminParts?>()?.operations;
+
+  /// Closing an issue or opening it again, where this operator may: the two states the panel's own switch has. An issue
+  /// in a state the app has not heard of is left as it is.
+  VoidCallback? _openOrCloseOf(
+      BuildContext context, PlatformAdminController controller, PlatformSupportIssueModel issue) {
+    final PlatformAdminOperationsController? operations = _operationsOf(context);
+    if (operations == null ||
+        !operations.may(PlatformCapability.supportStatus) ||
+        !(_isWaiting(issue) || issue.status == 'close') ||
+        operations.isWriting ||
+        controller.assigningIssueId != null) {
+      return null;
+    }
+
+    final bool isOpen = _isWaiting(issue);
+    return () => carryOutPlatformAct(
+          context,
+          part: operations,
+          title: getTranslated(isOpen ? 'platform_admin_close_issue' : 'platform_admin_open_issue_again', context)!,
+          question:
+              '${getTranslated(isOpen ? 'platform_admin_close_issue_question' : 'platform_admin_open_issue_again_question', context)!}\n${getTranslated('platform_admin_support_issue', context)!} #${issue.id}',
+          act: () => operations.openOrCloseSupportIssue(issue.id, isOpen: !isOpen),
+          done: getTranslated('platform_admin_saved', context)!,
+        );
   }
 
   /// Asks which employee is to take the issue, assigns it, and -- where the
@@ -238,19 +282,24 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   }
 }
 
+/// Whether an issue still waits: one nobody has looked at yet, or one that was opened.
+bool _isWaiting(PlatformSupportIssueModel issue) => issue.status == 'open' || issue.status == 'pending';
+
 /// One support issue: what kind it is, how long it has waited, and who has it.
 class _SupportIssueTile extends StatelessWidget {
   final PlatformSupportIssueModel issue;
   final bool busy;
   final VoidCallback? onAssign;
+  final VoidCallback? onOpenOrClose;
 
   const _SupportIssueTile(
-      {required this.issue, required this.busy, this.onAssign});
+      {required this.issue, required this.busy, this.onAssign, this.onOpenOrClose});
 
   @override
   Widget build(BuildContext context) {
     final DateTime? raised = issue.createdAt;
     final int? assignedTo = issue.assignedTo;
+    final bool isOpen = _isWaiting(issue);
 
     return PlatformAdminPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -327,6 +376,16 @@ class _SupportIssueTile extends StatelessWidget {
               )!),
             ),
         ]),
+        if (onOpenOrClose != null)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onOpenOrClose,
+              child: Text(getTranslated(
+                  isOpen ? 'platform_admin_close_issue' : 'platform_admin_open_issue_again',
+                  context)!),
+            ),
+          ),
       ]),
     );
   }

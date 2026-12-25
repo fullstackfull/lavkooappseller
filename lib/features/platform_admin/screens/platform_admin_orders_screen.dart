@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_export_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_step_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -20,8 +24,13 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 class PlatformAdminOrdersScreen extends StatelessWidget {
   const PlatformAdminOrdersScreen({super.key});
 
+  /// Where an order has ended there is no step left to take.
+  static const Set<String> _ended = <String>{'delivered', 'canceled', 'failed', 'returned'};
+
   @override
   Widget build(BuildContext context) {
+    final PlatformAdminOperationsController? operations = context.read<PlatformAdminParts?>()?.operations;
+
     return Consumer<PlatformAdminController>(
       builder: (BuildContext context, PlatformAdminController controller, _) {
         return PlatformAdminMarketDrilldown(
@@ -49,7 +58,12 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
               Padding(
                 padding:
                     const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                child: PlatformOrderTile(order: order),
+                child: PlatformOrderTile(
+                  order: order,
+                  onMove: (operations?.may(PlatformCapability.orderSteps) ?? false) && !_ended.contains(order.status)
+                      ? () => showPlatformOrderSteps(context, part: operations!, orderId: order.id)
+                      : null,
+                ),
               ),
           ],
         );

@@ -5,10 +5,17 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_banners_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_own_products_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_readiness_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_themes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_configuration_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
@@ -89,6 +96,37 @@ enum _Tab {
     Icons.assignment_turned_in_outlined,
     PlatformCapability.sellerTaskApprovals,
     PlatformAdminLevel.dailyOperations,
+  ),
+
+  /// What one market still lacks before it is sold in (F-036). It is only read.
+  readiness(Icons.checklist_rounded, PlatformCapability.marketReadiness),
+
+  /// The shop front of one market (F-036, F-037). No price and no stock is written in any of these, a new coupon or
+  /// campaign is a draft, and a theme is published at the panel.
+  ownProducts(
+    Icons.shopping_bag_outlined,
+    PlatformCapability.ownProducts,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  banners(
+    Icons.view_carousel_outlined,
+    PlatformCapability.banners,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  couponDrafts(
+    Icons.local_offer_outlined,
+    PlatformCapability.couponDrafts,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  campaignDrafts(
+    Icons.campaign_outlined,
+    PlatformCapability.campaignDrafts,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  themes(
+    Icons.palette_outlined,
+    PlatformCapability.themes,
+    PlatformAdminLevel.dailyOperations,
   );
 
   const _Tab(this.icon, this.capability, [this.level = PlatformAdminLevel.monitor]);
@@ -115,6 +153,9 @@ enum _Tab {
   /// what every tab before this one belongs to.
   final PlatformAdminLevel level;
 
+  /// Whether the tab is one of [PlatformAdminParts], and so needs what they are asked through.
+  bool get isOfTheParts => index >= readiness.index;
+
   String title(BuildContext context) => switch (this) {
         _Tab.overview => getTranslated('overview', context)!,
         _Tab.orders => getTranslated('orders', context)!,
@@ -134,10 +175,16 @@ enum _Tab {
         _Tab.marketNotes => getTranslated('platform_admin_market_notes', context)!,
         _Tab.marketSettings => getTranslated('platform_admin_market_settings', context)!,
         _Tab.sellerTaskApprovals => getTranslated('platform_admin_seller_task_approvals', context)!,
+        _Tab.readiness => getTranslated('platform_admin_market_readiness', context)!,
+        _Tab.ownProducts => getTranslated('platform_admin_own_products', context)!,
+        _Tab.banners => getTranslated('platform_admin_banners', context)!,
+        _Tab.couponDrafts => getTranslated('platform_admin_coupon_drafts', context)!,
+        _Tab.campaignDrafts => getTranslated('platform_admin_campaign_drafts', context)!,
+        _Tab.themes => getTranslated('platform_admin_themes', context)!,
       };
 }
 
-/// The four families the parts of the platform are found under when there are more of them than the bar can hold.
+/// The five families the parts of the platform are found under when there are more of them than the bar can hold.
 enum _Family {
   trade(<_Tab>[
     _Tab.overview,
@@ -155,6 +202,14 @@ enum _Family {
     _Tab.marketNotes,
     _Tab.marketSettings,
     _Tab.sellerTaskApprovals,
+    _Tab.readiness,
+  ]),
+  shopFront(<_Tab>[
+    _Tab.ownProducts,
+    _Tab.banners,
+    _Tab.couponDrafts,
+    _Tab.campaignDrafts,
+    _Tab.themes,
   ]),
   access(<_Tab>[_Tab.sessions, _Tab.auditLog]);
 
@@ -166,6 +221,7 @@ enum _Family {
         trade => getTranslated('platform_admin_family_trade', context)!,
         watch => getTranslated('platform_admin_family_watch', context)!,
         daily => getTranslated('platform_admin_family_daily', context)!,
+        shopFront => getTranslated('platform_admin_family_shop_front', context)!,
         access => getTranslated('platform_admin_family_access', context)!,
       };
 }
@@ -199,6 +255,10 @@ class PlatformAdminHomeScreen extends StatefulWidget {
 
 class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with WidgetsBindingObserver {
   late final PlatformAdminController _controller;
+  PlatformAdminParts? _parts;
+
+  /// Counts the times everything held was thrown away. A page that was open on a part goes with what it showed.
+  int _restarts = 0;
   late int _seenAccessEpoch;
   _Tab? _current;
   final Set<_Tab> _opened = <_Tab>{};
@@ -206,13 +266,17 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   /// The tabs the grant includes, in their order.
   List<_Tab> get _tabs => <_Tab>[
         for (final _Tab tab in _Tab.values)
-          if (_controller.can(tab.capability) && _controller.isAtLeast(tab.level)) tab,
+          if (_controller.can(tab.capability) && _controller.isAtLeast(tab.level))
+            if (!tab.isOfTheParts || _parts != null) tab,
       ];
 
   @override
   void initState() {
     super.initState();
     _controller = Provider.of<PlatformAdminController>(context, listen: false);
+    if (_controller.partServices case final PlatformAdminPartServices services) {
+      _parts = PlatformAdminParts(session: _controller, services: services);
+    }
     WidgetsBinding.instance.addObserver(this);
     _seenAccessEpoch = _controller.accessEpoch;
     final List<_Tab> tabs = _tabs;
@@ -226,6 +290,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   void dispose() {
     _controller.removeListener(_onControllerChanged);
     WidgetsBinding.instance.removeObserver(this);
+    _parts?.dispose();
     super.dispose();
   }
 
@@ -240,7 +305,11 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
   Future<void> _resumed() async {
     final bool thrownAway = await _controller.onAppResumed();
-    if (thrownAway && mounted) _loadCurrent();
+    if (!thrownAway || !mounted) return;
+
+    _parts?.forget();
+    setState(() => _restarts++);
+    _loadCurrent();
   }
 
   /// The grant changed under the admin: the tab they were on may be gone, and what the tab in front held may have been thrown away.
@@ -308,6 +377,18 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _controller.loadMarketSettings();
       case _Tab.sellerTaskApprovals:
         _controller.loadSellerTaskApprovals();
+      case _Tab.readiness:
+        _parts!.readiness.load();
+      case _Tab.ownProducts:
+        _parts!.ownProducts.load();
+      case _Tab.banners:
+        _parts!.banners.load();
+      case _Tab.couponDrafts:
+        _parts!.couponDrafts.load();
+      case _Tab.campaignDrafts:
+        _parts!.campaignDrafts.load();
+      case _Tab.themes:
+        _parts!.themes.load();
     }
   }
 
@@ -352,6 +433,14 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.marketNotes => const PlatformAdminMarketNotesScreen(),
         _Tab.marketSettings => const PlatformAdminMarketSettingsScreen(),
         _Tab.sellerTaskApprovals => const PlatformAdminSellerTaskApprovalsScreen(),
+        _Tab.readiness => PlatformAdminReadinessScreen(part: _parts!.readiness),
+        _Tab.ownProducts => PlatformAdminOwnProductsScreen(key: ValueKey<String>('ownProducts $_restarts'), part: _parts!.ownProducts),
+        _Tab.banners => PlatformAdminBannersScreen(key: ValueKey<String>('banners $_restarts'), part: _parts!.banners),
+        _Tab.couponDrafts =>
+          PlatformAdminCouponDraftsScreen(key: ValueKey<String>('couponDrafts $_restarts'), part: _parts!.couponDrafts),
+        _Tab.campaignDrafts =>
+          PlatformAdminCampaignDraftsScreen(key: ValueKey<String>('campaignDrafts $_restarts'), part: _parts!.campaignDrafts),
+        _Tab.themes => PlatformAdminThemesScreen(key: ValueKey<String>('themes $_restarts'), part: _parts!.themes),
       };
 
   static const int _mostInTheBar = 5;
@@ -419,81 +508,84 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     final bool hasMore = bar.length < tabs.length;
     final bool isElsewhere = current != null && !bar.contains(current);
 
-    return Scaffold(
-      appBar: CustomAppBarWidget(
-        title: current?.title(context) ?? getTranslated('platform_admin_title', context),
-        isAction: !tabs.contains(_Tab.sessions),
-        isTooltip: true,
-        widget: tabs.contains(_Tab.sessions)
+    return Provider<PlatformAdminParts?>.value(
+      value: _parts,
+      child: Scaffold(
+        appBar: CustomAppBarWidget(
+          title: current?.title(context) ?? getTranslated('platform_admin_title', context),
+          isAction: !tabs.contains(_Tab.sessions),
+          isTooltip: true,
+          widget: tabs.contains(_Tab.sessions)
+              ? null
+              : IconButton(
+                  tooltip: getTranslated('logout', context),
+                  onPressed: _confirmSignOut,
+                  icon: Icon(Icons.logout_rounded,
+                      size: Dimensions.iconSizeMedium, color: Theme.of(context).colorScheme.error),
+                ),
+        ),
+        body: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) => Column(children: [
+            // What is said above the screens may take no more than two fifths of the room, and scrolls when it would: a large text must not push the screen off the phone.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
+              child: SingleChildScrollView(
+                child: Column(children: [
+                  if (grantEnd != null) _AccessEnds(end: grantEnd),
+                  if (recoveryCodesLeft != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                          Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+                      child: PlatformAdminNote(
+                        text: PlatformAdminTexts.recoveryCodesLow(context, recoveryCodesLeft),
+                        icon: Icons.key_outlined,
+                        onDismiss: controller.dismissRecoveryWarning,
+                      ),
+                    ),
+                ]),
+              ),
+            ),
+            Expanded(
+              child: current == null
+                  ? const _NoAccess()
+                  : IndexedStack(
+                      index: tabs.indexOf(current),
+                      children: [
+                        for (final _Tab tab in tabs) _opened.contains(tab) ? _screenOf(tab) : const SizedBox.shrink()
+                      ],
+                    ),
+            ),
+          ]),
+        ),
+        // A bar with fewer than two places to go has nothing to choose between.
+        bottomNavigationBar: tabs.length < 2
             ? null
-            : IconButton(
-                tooltip: getTranslated('logout', context),
-                onPressed: _confirmSignOut,
-                icon: Icon(Icons.logout_rounded,
-                    size: Dimensions.iconSizeMedium, color: Theme.of(context).colorScheme.error),
+            : DecoratedBox(
+                decoration: LavkooShape.bar(context),
+                child: BottomNavigationBar(
+                  type: BottomNavigationBarType.fixed,
+                  elevation: 0,
+                  backgroundColor: Colors.transparent,
+                  currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
+                  onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
+                  selectedItemColor: LavkooPalette.of(context).primary,
+                  unselectedItemColor: LavkooPalette.of(context).mutedText,
+                  selectedFontSize: 12.5,
+                  unselectedFontSize: 12.5,
+                  selectedLabelStyle: robotoBold,
+                  unselectedLabelStyle: robotoMedium,
+                  items: [
+                    for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
+                    if (hasMore)
+                      BottomNavigationBarItem(
+                        icon: const Icon(Icons.apps_rounded),
+                        label: getTranslated('more', context)!,
+                        tooltip: getTranslated('platform_admin_all_parts', context),
+                      ),
+                  ],
+                ),
               ),
       ),
-      body: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) => Column(children: [
-          // What is said above the screens may take no more than two fifths of the room, and scrolls when it would: a large text must not push the screen off the phone.
-          ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
-            child: SingleChildScrollView(
-              child: Column(children: [
-                if (grantEnd != null) _AccessEnds(end: grantEnd),
-                if (recoveryCodesLeft != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                        Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
-                    child: PlatformAdminNote(
-                      text: PlatformAdminTexts.recoveryCodesLow(context, recoveryCodesLeft),
-                      icon: Icons.key_outlined,
-                      onDismiss: controller.dismissRecoveryWarning,
-                    ),
-                  ),
-              ]),
-            ),
-          ),
-          Expanded(
-            child: current == null
-                ? const _NoAccess()
-                : IndexedStack(
-                    index: tabs.indexOf(current),
-                    children: [
-                      for (final _Tab tab in tabs) _opened.contains(tab) ? _screenOf(tab) : const SizedBox.shrink()
-                    ],
-                  ),
-          ),
-        ]),
-      ),
-      // A bar with fewer than two places to go has nothing to choose between.
-      bottomNavigationBar: tabs.length < 2
-          ? null
-          : DecoratedBox(
-              decoration: LavkooShape.bar(context),
-              child: BottomNavigationBar(
-                type: BottomNavigationBarType.fixed,
-                elevation: 0,
-                backgroundColor: Colors.transparent,
-                currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
-                onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
-                selectedItemColor: LavkooPalette.of(context).primary,
-                unselectedItemColor: LavkooPalette.of(context).mutedText,
-                selectedFontSize: 12.5,
-                unselectedFontSize: 12.5,
-                selectedLabelStyle: robotoBold,
-                unselectedLabelStyle: robotoMedium,
-                items: [
-                  for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
-                  if (hasMore)
-                    BottomNavigationBarItem(
-                      icon: const Icon(Icons.apps_rounded),
-                      label: getTranslated('more', context)!,
-                      tooltip: getTranslated('platform_admin_all_parts', context),
-                    ),
-                ],
-              ),
-            ),
     );
   }
 }

@@ -13,12 +13,13 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 /// lines it has. There is no customer here and no money, because the answer this
 /// is made from carries neither.
 ///
-/// The tile does not open: this part of the API lists orders and has no answer
-/// for one order, so a tile that could be tapped would lead nowhere.
+/// The tile does not open: this part of the API lists orders and has no page of
+/// one. An operator who may move an order a step on is given [onMove].
 class PlatformOrderTile extends StatelessWidget {
   final PlatformOrderModel order;
+  final VoidCallback? onMove;
 
-  const PlatformOrderTile({super.key, required this.order});
+  const PlatformOrderTile({super.key, required this.order, this.onMove});
 
   @override
   Widget build(BuildContext context) {
@@ -33,6 +34,17 @@ class PlatformOrderTile extends StatelessWidget {
             if (placedAt != null) PlatformAdminTexts.moment(placedAt),
             '${getTranslated('platform_admin_order_lines', context)!}: ${order.lines}',
           ].join(' · ')],
+      below: <Widget>[
+        if (onMove != null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              style: platformActionStyle(context),
+              onPressed: onMove,
+              child: Text(getTranslated('platform_admin_move_order', context)!),
+            ),
+          ),
+      ],
     );
   }
 

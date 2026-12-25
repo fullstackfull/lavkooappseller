@@ -362,6 +362,38 @@ abstract final class PlatformAdminTexts {
         'mfa.confirm_failed' => getTranslated('platform_admin_action_mfa_confirm_failed', context)!,
         'mfa.reset' => getTranslated('platform_admin_action_mfa_reset', context)!,
         'mfa.status' => getTranslated('platform_admin_action_mfa_status', context)!,
+        'own_products.view' => getTranslated('platform_admin_action_own_products_view', context)!,
+        'own_products.one' => getTranslated('platform_admin_action_own_products_one', context)!,
+        'own_products.draft' => getTranslated('platform_admin_action_own_products_draft', context)!,
+        'own_products.words' => getTranslated('platform_admin_action_own_products_words', context)!,
+        'own_products.picture' => getTranslated('platform_admin_action_own_products_picture', context)!,
+        'own_products.visibility' => getTranslated('platform_admin_action_own_products_visibility', context)!,
+        'order_steps.view' => getTranslated('platform_admin_action_order_steps_view', context)!,
+        'order_steps.move' => getTranslated('platform_admin_action_order_steps_move', context)!,
+        'support_issues.status' => getTranslated('platform_admin_action_support_issues_status', context)!,
+        'market_readiness.view' => getTranslated('platform_admin_action_market_readiness_view', context)!,
+        'banners.view' => getTranslated('platform_admin_action_banners_view', context)!,
+        'banners.draft' => getTranslated('platform_admin_action_banners_draft', context)!,
+        'banners.words' => getTranslated('platform_admin_action_banners_words', context)!,
+        'banners.visibility' => getTranslated('platform_admin_action_banners_visibility', context)!,
+        'coupon_drafts.view' => getTranslated('platform_admin_action_coupon_drafts_view', context)!,
+        'coupon_drafts.write' => getTranslated('platform_admin_action_coupon_drafts_write', context)!,
+        'campaign_drafts.view' => getTranslated('platform_admin_action_campaign_drafts_view', context)!,
+        'campaign_drafts.write' => getTranslated('platform_admin_action_campaign_drafts_write', context)!,
+        'themes.view' => getTranslated('platform_admin_action_themes_view', context)!,
+        'theme_versions.view' => getTranslated('platform_admin_action_theme_versions_view', context)!,
+        'theme_draft.view' => getTranslated('platform_admin_action_theme_draft_view', context)!,
+        'theme_section.view' => getTranslated('platform_admin_action_theme_section_view', context)!,
+        'theme_look.view' => getTranslated('platform_admin_action_theme_look_view', context)!,
+        'theme_pictures.view' => getTranslated('platform_admin_action_theme_pictures_view', context)!,
+        'theme_preview.view' => getTranslated('platform_admin_action_theme_preview_view', context)!,
+        'theme_draft.start' => getTranslated('platform_admin_action_theme_draft_start', context)!,
+        'theme_draft.step' => getTranslated('platform_admin_action_theme_draft_step', context)!,
+        'theme_section.words' => getTranslated('platform_admin_action_theme_section_words', context)!,
+        'theme_pictures.keep' => getTranslated('platform_admin_action_theme_pictures_keep', context)!,
+        'theme_draft.order' => getTranslated('platform_admin_action_theme_draft_order', context)!,
+        'theme_section.visibility' => getTranslated('platform_admin_action_theme_section_visibility', context)!,
+        'theme_look.write' => getTranslated('platform_admin_action_theme_look_write', context)!,
         _ => action,
       };
 
@@ -424,6 +456,12 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
           getTranslated('platform_admin_orders_company_not_recorded', context)!,
         PlatformAdminFailureKind.alertNotFound => getTranslated('platform_admin_alert_over', context)!,
+        PlatformAdminFailureKind.notFound => getTranslated('platform_admin_row_not_found', context)!,
+        PlatformAdminFailureKind.panelPermissionMissing =>
+          getTranslated('platform_admin_panel_permission_missing', context)!,
+        PlatformAdminFailureKind.notPossible => _notPossible(context, failure.reason),
+        PlatformAdminFailureKind.themeDraftChanged => getTranslated('platform_admin_theme_draft_changed', context)!,
+        PlatformAdminFailureKind.invalidFields => getTranslated('platform_admin_invalid_fields', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
         PlatformAdminFailureKind.deviceNotFound ||
         PlatformAdminFailureKind.invalidRequest ||
@@ -431,6 +469,87 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.malformed =>
           getTranslated('something_went_wrong', context)!,
       };
+
+  /// The rule that stood in the way of an act, by the word the API has for it.
+  static String _notPossible(BuildContext context, String? reason) => switch (reason) {
+        'product_has_no_price' => getTranslated('platform_admin_not_possible_product_price', context)!,
+        'product_is_not_approved' => getTranslated('platform_admin_not_possible_product_approval', context)!,
+        'product_has_all_its_pictures' => getTranslated('platform_admin_not_possible_product_pictures', context)!,
+        'order_status_changed_meanwhile' => getTranslated('platform_admin_not_possible_order_changed', context)!,
+        'not_a_step_forward' => getTranslated('platform_admin_not_possible_order_step', context)!,
+        'banner_also_runs_in_another_market' =>
+          getTranslated('platform_admin_not_possible_banner_elsewhere', context)!,
+        'popup_would_replace_one_of_another_market' => getTranslated('platform_admin_not_possible_popup', context)!,
+        'markets_do_not_have_banners_of_their_own' ||
+        'markets_do_not_have_coupons_of_their_own' ||
+        'markets_do_not_have_campaigns_of_their_own' ||
+        'markets_do_not_have_themes_of_their_own' =>
+          getTranslated('platform_admin_not_possible_markets_together', context)!,
+        'campaigns_are_not_installed' => getTranslated('platform_admin_not_possible_no_campaigns', context)!,
+        'theme_draft_is_there_already' => getTranslated('platform_admin_not_possible_draft_exists', context)!,
+        'theme_has_no_published_version' =>
+          getTranslated('platform_admin_not_possible_nothing_published', context)!,
+        'nothing_to_undo_or_redo' => getTranslated('platform_admin_not_possible_nothing_to_undo', context)!,
+        'colours_cannot_be_read_on_each_other' => getTranslated('platform_admin_not_possible_colours', context)!,
+        _ => getTranslated('platform_admin_not_possible', context)!,
+      };
+
+  /// What stands under a field the server did not take, and nothing for one it did.
+  static String? fieldError(BuildContext context, List<String> refused, String field) =>
+      refused.contains(field) ? getTranslated('platform_admin_field_refused', context) : null;
+
+  /// Whether customers see a row, by the server's word for it.
+  static String shownOrHidden(BuildContext context, String state) => switch (state) {
+        'visible' || 'shown' => getTranslated('platform_admin_visible', context)!,
+        'hidden' => getTranslated('platform_admin_hidden', context)!,
+        _ => state.toTitleCase(),
+      };
+
+  static String versionState(BuildContext context, String state) => switch (state) {
+        'published' => getTranslated('platform_admin_version_published', context)!,
+        'draft' => getTranslated('platform_admin_draft', context)!,
+        'archived' => getTranslated('platform_admin_version_replaced', context)!,
+        _ => state.toTitleCase(),
+      };
+
+  /// Where a banner stands, by the name the shop has for the place.
+  static String bannerPlace(BuildContext context, String place) => switch (place) {
+        'Main Banner' => getTranslated('platform_admin_place_main', context)!,
+        'Popup Banner' => getTranslated('platform_admin_place_popup', context)!,
+        'Footer Banner' => getTranslated('platform_admin_place_footer', context)!,
+        'Main Section Banner' => getTranslated('platform_admin_place_section', context)!,
+        'Home Promo Banner' => getTranslated('platform_admin_place_promo', context)!,
+        _ => place,
+      };
+
+  static String shopPage(BuildContext context, String page) => switch (page) {
+        'home' => getTranslated('platform_admin_page_home', context)!,
+        'header' => getTranslated('platform_admin_page_header', context)!,
+        'footer' => getTranslated('platform_admin_page_footer', context)!,
+        _ => page.toTitleCase(),
+      };
+
+  /// What a market needs before it is opened, by the server's name for it. One the app has not heard of is shown as it is.
+  static String readiness(BuildContext context, String requirement) => switch (requirement) {
+        'legal_texts' => getTranslated('platform_admin_ready_legal_texts', context)!,
+        'legal_review' => getTranslated('platform_admin_ready_legal_review', context)!,
+        'currency' => getTranslated('platform_admin_ready_currency', context)!,
+        'legal_entity' => getTranslated('platform_admin_ready_legal_entity', context)!,
+        'tax' => getTranslated('platform_admin_ready_tax', context)!,
+        'payment_account' => getTranslated('platform_admin_ready_payment_account', context)!,
+        'catalogue' => getTranslated('platform_admin_ready_catalogue', context)!,
+        'theme' => getTranslated('platform_admin_ready_theme', context)!,
+        'shipping' => getTranslated('platform_admin_ready_shipping', context)!,
+        _ => requirement.toTitleCase(),
+      };
+
+  /// Two days, as the calendar of the reader writes them.
+  static String days(BuildContext context, String from, String until) => '${_day(context, from)} – ${_day(context, until)}';
+
+  static String _day(BuildContext context, String day) {
+    final DateTime? parsed = DateTime.tryParse(day);
+    return parsed == null ? day : DateFormat.yMMMd(Localizations.localeOf(context).languageCode).format(parsed);
+  }
 
   /// What to do about it, when there is something to say beyond the title.
   ///
@@ -446,6 +565,10 @@ abstract final class PlatformAdminTexts {
           getTranslated('platform_admin_export_market_not_recorded_hint', context),
         PlatformAdminFailureKind.orderLegalEntityNotRecorded =>
           getTranslated('platform_admin_orders_company_not_recorded_hint', context),
+        PlatformAdminFailureKind.panelPermissionMissing =>
+          getTranslated('platform_admin_panel_permission_missing_hint', context),
+        PlatformAdminFailureKind.themeDraftChanged => getTranslated('platform_admin_theme_draft_changed_hint', context),
+        PlatformAdminFailureKind.invalidFields => getTranslated('platform_admin_invalid_fields_hint', context),
         _ => null,
       };
 
@@ -455,8 +578,10 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.capabilityNotAllowed ||
         PlatformAdminFailureKind.stepUpRequired ||
         PlatformAdminFailureKind.levelNotAllowed ||
+        PlatformAdminFailureKind.panelPermissionMissing ||
         PlatformAdminFailureKind.unauthenticated =>
           Icons.lock_outline,
+        PlatformAdminFailureKind.themeDraftChanged => Icons.sync_problem_rounded,
         PlatformAdminFailureKind.notAvailable => Icons.block_outlined,
         PlatformAdminFailureKind.notReady => Icons.hourglass_empty_rounded,
         // Chosen because it is already in this app's own code and therefore compiles: there is no Flutter here to check a prettier one against.
