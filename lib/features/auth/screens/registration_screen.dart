@@ -1,8 +1,10 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/models/register_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
@@ -14,7 +16,6 @@ import 'package:syriacosmeticsmanger/helper/email_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
@@ -52,73 +53,46 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
     Provider.of<AuthController>(Get.context!, listen: false).emptyRegistrationData();
   }
 
+  void _goBack() {
+    if(_tabController?.index == 1) {
+      _tabController?.index = 0;
+      Provider.of<AuthController>(Get.context!, listen: false).setIndexForTabBar(1);
+    }else if (Navigator.of(Get.context!).canPop()){
+      Navigator.of(context).pop();
+    }else {
+      Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) async {
-        if(didPop) {
-          return;
-        } else{
-          if(_tabController?.index == 1) {
-            _tabController?.index = 0;
-            Provider.of<AuthController>(Get.context!, listen: false).setIndexForTabBar(1);
-          }else if (Navigator.of(Get.context!).canPop()){
-            Navigator.of(context).pop();
-          }else {
-            Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false);
-          }
-        }
+        if(!didPop) _goBack();
       },
 
       child: Scaffold(
-      /*
-        appBar: CustomAppBarWidget(title: getTranslated('shop_application', context), isBackButtonExist: true,
-          onBackPressed: () {
-            if(_tabController?.index == 1) {
-              _tabController?.index = 0;
-              Provider.of<AuthController>(Get.context!, listen: false).setIndexForTabBar(1);
-            }else if (Navigator.of(Get.context!).canPop()){
-              Navigator.of(context).pop();
-            }else {
-              Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false);
-            }
-          },
-        ),
-       */
-
+        appBar: CustomAppBarWidget(title: getTranslated('shop_application', context), isBackButtonExist: true, onBackPressed: _goBack),
         body: Consumer<AuthController>(
-          builder: (authContext,authController, _) {
-            return Stack(
-              children: [
-         /*
-                const Positioned.fill(
-                  child: LoginBackground(),
-                ),
-          */
-
-                Column( children: [
-
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge2,),
-                  Hero(
-                    tag: 'logo',
-                    child: const LavkooLogoWidget(height: 56),
-                  ),
-
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                Expanded(child: TabBarView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  controller: _tabController,
-                  children: const [
-                    InfoFieldVIewWidget(),
-                    InfoFieldVIewWidget(isShopInfo: true,),
-                  ],
-                )),
-
-
+          builder: (authContext,authController, _) => Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Row(children: [
+                _Step(number: 1, name: getTranslated('create_an_account', context)!, isReached: true),
+                const SizedBox(width: 10),
+                _Step(number: 2, name: getTranslated('shop_info', context)!, isReached: authController.selectionTabIndex != 1),
               ]),
-          ]  );
-          }
+            ),
+            Expanded(child: TabBarView(
+              physics: const NeverScrollableScrollPhysics(),
+              controller: _tabController,
+              children: const [
+                InfoFieldVIewWidget(),
+                InfoFieldVIewWidget(isShopInfo: true,),
+              ],
+            )),
+          ]),
         ),
 
         bottomNavigationBar: Consumer<AuthController>(
@@ -130,11 +104,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                     padding: EdgeInsets.all(8.0),
                     child: CircularProgressIndicator(),
                   ) :
-                  Container(height: 70,
-                    padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor
-                    ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    decoration: LavkooShape.bar(context),
                     child:(authController.selectionTabIndex ==1) ?
                     CustomButtonWidget(btnTxt: getTranslated('proceed_to_next', context), onTap: (){
                       if(authController.emailController.text.trim().isEmpty) {
@@ -167,21 +139,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
                     }):
 
                     Row(children: [
-                        // SizedBox(width: 120,
-                        //   child: CustomButtonWidget(btnTxt: getTranslated('back', context),
-                        //     backgroundColor: Theme.of(context).hintColor,
-                        //     isColor: true,
-                        //     onTap: (){
-                        //     _tabController!.animateTo((_tabController!.index + 1) % 2);
-                        //     selectedIndex = _tabController!.index + 1;
-                        //     authController.setIndexForTabBar(selectedIndex);
-                        //   },),
-                        // ),
-                        // const SizedBox(width: Dimensions.paddingSizeSmall),
-
                         Expanded(
                           child: CustomButtonWidget(
-                            backgroundColor: !authController.isTermsAndCondition!? Theme.of(context).hintColor: Theme.of(context).primaryColor,
+                            backgroundColor: !authController.isTermsAndCondition!? LavkooPalette.of(context).mutedText: LavkooPalette.of(context).primary,
                             btnTxt: getTranslated('submit', context), onTap: !authController.isTermsAndCondition!? null: () async {
                             if(authController.firstNameController.text.trim().isEmpty){
                               showCustomSnackBarWidget(getTranslated('first_name_is_required', context), context,  sanckBarType: SnackBarType.warning);
@@ -250,3 +210,31 @@ class _RegistrationScreenState extends State<RegistrationScreen> with TickerProv
   }
 }
 
+/// How far along the application is: a line that fills, and the name of the part under it.
+class _Step extends StatelessWidget {
+  const _Step({required this.number, required this.name, required this.isReached});
+
+  final int number;
+  final String name;
+  final bool isReached;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Container(
+        height: 4,
+        decoration: BoxDecoration(
+          color: isReached ? palette.primary : palette.border,
+          borderRadius: BorderRadius.circular(2),
+        ),
+      ),
+      const SizedBox(height: 8),
+      Text('$number. $name', style: robotoMedium.copyWith(
+        fontSize: 13.5,
+        color: isReached ? palette.primary : palette.mutedText,
+      )),
+    ]));
+  }
+}

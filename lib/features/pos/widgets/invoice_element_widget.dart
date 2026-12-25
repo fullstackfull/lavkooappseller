@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
+/// A line of an invoice: its number, what was sold, how many of it and for how much.
 class InvoiceElementViewWidget extends StatelessWidget {
   final bool isBold;
   final String? title;
@@ -21,36 +20,24 @@ class InvoiceElementViewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return  Row(children: [
-      Expanded(flex: 5,
-        child: serial != null ? Row(mainAxisAlignment: MainAxisAlignment.start,children: [
-          _textView(context, serial!, isBold),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle style = isBold
+        ? robotoMedium.copyWith(fontSize: 14, height: 1.5, color: palette.text)
+        : robotoRegular.copyWith(fontSize: 13, color: palette.mutedText);
 
-          _textView(context, title!, isBold),
-
-        ],) : Text(title!, style: isBold ? robotoBold.copyWith(
-          color: Theme.of(context).primaryColor,
-          fontSize: Dimensions.fontSizeLarge,
-        ) : robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-      ),
-
-      Expanded(flex: 3,
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          quantity != null ? _textView(context, quantity!, isBold) : const SizedBox(),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-
-          Text(price!, style: isBold ? robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color,
-          ) : robotoRegular.copyWith(color:  Provider.of<ThemeController>(context, listen: false).darkTheme ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor)),
-        ],),
-      ),
-    ],);
-  }
-
-  Text _textView(BuildContext context,String text, bool isBold) {
-    return Text(text, style: isBold ? robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color
-    ) : robotoRegular.copyWith(color: Provider.of<ThemeController>(context, listen: false).darkTheme ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor));
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SizedBox(width: 26, child: Text(serial ?? '', style: style.copyWith(color: palette.mutedText))),
+        Expanded(child: Text(title ?? '', style: style)),
+        const SizedBox(width: 8),
+        SizedBox(width: 40, child: Text(quantity ?? '', textAlign: TextAlign.center, style: style)),
+        const SizedBox(width: 8),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 76),
+          child: Text(price ?? '', textAlign: TextAlign.end, style: style),
+        ),
+      ]),
+    );
   }
 }

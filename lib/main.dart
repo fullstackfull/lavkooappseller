@@ -8,6 +8,7 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -443,9 +444,10 @@ class _BottomSheetObserver extends NavigatorObserver {
   final BuildContext context;
   final Set<Route> _activeOverlayRoutes = {};
 
-  /// The pages that stand over the first one. The way to the setup steps belongs to the tabs of the app; over a page of work it
-  /// lay on the button at its foot.
-  final Set<Route> _pagesOverTheFirst = {};
+  /// The pages, one over the other. The way to the setup steps belongs to the first of them, the tabs of the app; over a page of
+  /// work it lay on the button at its foot. It is one list for the app, whose observer is made anew whenever the look or the
+  /// language changes.
+  static final List<Route> _pages = [];
 
   _BottomSheetObserver({required this.context});
 
@@ -453,8 +455,20 @@ class _BottomSheetObserver extends NavigatorObserver {
       route is ModalBottomSheetRoute || route is DialogRoute;
 
   void _updateState() {
-    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty || _pagesOverTheFirst.isNotEmpty;
+    // The first page is pushed while the app is being built.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _tellTheApp());
+    } else {
+      _tellTheApp();
+    }
+  }
+
+  void _tellTheApp() {
+    if (!context.mounted) return;
+    _pages.removeWhere((Route page) => !page.isActive);
+    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty || _pages.length > 1;
     final controller = Provider.of<ShowBottomSheetController>(context, listen: false);
+    if (hasActiveOverlay == controller.isBottomSheetOpen) return;
     hasActiveOverlay ? controller.openBottomSheet() : controller.closeBottomSheet();
   }
 
@@ -463,8 +477,8 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.add(route);
       _updateState();
-    } else if (route is PageRoute && previousRoute != null) {
-      _pagesOverTheFirst.add(route);
+    } else if (route is PageRoute) {
+      _pages.add(route);
       _updateState();
     }
   }
@@ -493,11 +507,11 @@ class _BottomSheetObserver extends NavigatorObserver {
   void didReplace({Route? newRoute, Route? oldRoute}) {
     if (_isOverlay(oldRoute!)) _activeOverlayRoutes.remove(oldRoute);
     if (_isOverlay(newRoute!)) _activeOverlayRoutes.add(newRoute);
-    if (_pagesOverTheFirst.remove(oldRoute) && newRoute is PageRoute) _pagesOverTheFirst.add(newRoute);
+    if (_pages.remove(oldRoute) && newRoute is PageRoute) _pages.add(newRoute);
     _updateState();
   }
 
   void _leave(Route route) {
-    if (_pagesOverTheFirst.remove(route)) _updateState();
+    if (_pages.remove(route)) _updateState();
   }
 }

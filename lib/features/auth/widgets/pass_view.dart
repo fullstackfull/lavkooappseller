@@ -16,7 +16,7 @@ class PassView extends StatelessWidget {
     builder: (authContext, authProvider, _)  {
         return Padding(
           padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-          child: Wrap(children: [
+          child: Wrap(spacing: 12, runSpacing: 6, children: [
 
             view(context, getTranslated('8_or_more_character', context)!, authProvider.lengthCheck),
 
@@ -35,12 +35,13 @@ class PassView extends StatelessWidget {
   }
 
   Widget view(BuildContext context, String title, bool done){
-    return Padding(
-      padding:  const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeExtraSmall),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(done ? Icons.check : Icons.clear, color: done ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error, size: 12),
-        Text(title, style: titilliumRegular.copyWith(color: done ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error, fontSize: 12))
-      ]),
-    );
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Color color = done ? palette.success : palette.mutedText;
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      Icon(done ? Icons.check_circle_rounded : Icons.circle_outlined, color: color, size: 16),
+      const SizedBox(width: 4),
+      Text(title, style: robotoRegular.copyWith(fontSize: 12.5, color: color)),
+    ]);
   }
 }

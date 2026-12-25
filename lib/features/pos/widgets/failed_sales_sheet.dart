@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/outbox_policy.dart';
@@ -28,50 +30,38 @@ class FailedSalesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSize),
-        child: Consumer<OfflineSalesController>(
-          builder: (BuildContext context, OfflineSalesController offline, _) {
-            final List<PendingPosOrder> sales = offline.salesNeedingAttention;
+    return Consumer<OfflineSalesController>(
+      builder: (BuildContext context, OfflineSalesController offline, _) {
+        final List<PendingPosOrder> sales = offline.salesNeedingAttention;
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(getTranslated('sales_not_sent', context) ?? '', style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Text(getTranslated('sales_not_sent_explained', context) ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                if (sales.isNotEmpty)
-                  Flexible(
-                    child: ListView.separated(
-                      shrinkWrap: true,
-                      itemCount: sales.length,
-                      separatorBuilder: (BuildContext context, int index) => const Divider(),
-                      itemBuilder: (BuildContext context, int index) => _FailedSaleTile(order: sales[index], formatAmount: formatAmount),
-                    ),
-                  )
-                // A retry gives a failed sale its attempts back, so the list is empty while the sales are still unsent: the sheet says how many wait, and never that everything is synced.
-                else if (offline.hasPending)
-                  Text('${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}', style: robotoMedium),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: <Widget>[
-                    TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(getTranslated('close', context) ?? '')),
-                    if (sales.isNotEmpty)
-                      FilledButton(
-                        onPressed: offline.isOnline && !offline.isSyncing ? () => offline.failedCount > 0 ? offline.retryFailedSales() : offline.syncPending() : null,
-                        child: Text(getTranslated('retry', context) ?? ''),
-                      ),
-                  ],
-                ),
+        return LavkooSheetWidget(
+          title: getTranslated('sales_not_sent', context) ?? '',
+          actions: <Widget>[
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(getTranslated('close', context) ?? '')),
+            if (sales.isNotEmpty)
+              FilledButton(
+                onPressed: offline.isOnline && !offline.isSyncing ? () => offline.failedCount > 0 ? offline.retryFailedSales() : offline.syncPending() : null,
+                child: Text(getTranslated('retry', context) ?? ''),
+              ),
+          ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(getTranslated('sales_not_sent_explained', context) ?? '',
+                style: robotoRegular.copyWith(fontSize: 14, height: 1.6, color: LavkooPalette.of(context).mutedText),
+              ),
+              const SizedBox(height: 12),
+              for (final (int index, PendingPosOrder sale) in sales.indexed) ...<Widget>[
+                if (index > 0) const Divider(),
+                _FailedSaleTile(order: sale, formatAmount: formatAmount),
               ],
-            );
-          },
-        ),
-      ),
+              // A retry gives a failed sale its attempts back, so the list is empty while the sales are still unsent: the sheet says how many wait, and never that everything is synced.
+              if (sales.isEmpty && offline.hasPending)
+                Text('${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}', style: robotoMedium),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -118,7 +108,7 @@ class _FailedSaleTile extends StatelessWidget {
           ),
         SaleRemoval.none => Tooltip(
             message: getTranslated('sale_overdue', context) ?? '',
-            child: Icon(Icons.schedule_rounded, color: Theme.of(context).hintColor),
+            child: Icon(Icons.schedule_rounded, color: LavkooPalette.of(context).mutedText),
           ),
       },
     );

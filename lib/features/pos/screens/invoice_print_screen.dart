@@ -2,6 +2,11 @@ import 'dart:async';
 import 'package:esc_pos_utils_plus/esc_pos_utils_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/light_theme.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
 import 'package:image/image.dart' as img;
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:provider/provider.dart';
@@ -13,10 +18,8 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/invoice_model.da
 import 'package:syriacosmeticsmanger/features/pos/widgets/invoice_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/shop_model.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 
@@ -128,137 +131,114 @@ class _InVoicePrintScreenState extends State<InVoicePrintScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<BluetoothInfo> printers = availableBluetoothDevices ?? <BluetoothInfo>[];
 
     return Column(
       children: [
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeDefault),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(children: [
-                Text(getTranslated('paired_bluetooth',  Get.context!,)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                SizedBox(height: 20, width: 20,
-                  child: _isLoading ?  CircularProgressIndicator(
-                    color: Theme.of(context).primaryColor,
-                  ) : InkWell(
-                    onTap: () => getBluetooth(),
-                    child: Icon(Icons.refresh, color: Theme.of(context).primaryColor),
-                  ),
-                ),
-              ]),
-
-              SizedBox(width: 100, child: DropdownButton<int>(
-                hint: Text(getTranslated('select',  Get.context!)!),
-                value: _selectedSize,
-                items: _paperSizeList.map((int? value) {
-                  return DropdownMenuItem<int>(
-                      value: value,
-                      child: Text('$value''mm'));
-                }).toList(),
-                onChanged: (int? value) {
-                  setState(() {
-                    _selectedSize = value!;
-                  });
-                },
-                isExpanded: true, underline: const SizedBox(),
-              )),
-
-            ],
-          ),
-        ),
+        LavkooSheetHeadWidget(title: getTranslated('print_invoice', context)!),
 
         Expanded(
           child: SingleChildScrollView(
-            child: Column(children: [
-              availableBluetoothDevices != null && (availableBluetoothDevices?.length ?? 0) > 0 ? ListView.builder(
-                itemCount: availableBluetoothDevices?.length,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) {
-                  return Consumer<CartController>(
-                      builder:(context, cartController, child){
-                      bool isConnected = connected &&  availableBluetoothDevices![index].macAdress == cartController.getBluetoothMacAddress();
-
-                      return Stack(children: [
-
-                        ListTile(
-                          selected: isConnected,
-                          onTap: () {
-                            if(availableBluetoothDevices?[index].macAdress.isNotEmpty ?? false) {
-                              if(!connected) {
-                                cartController.setBluetoothMacAddress(availableBluetoothDevices?[index].macAdress);
-                              }
-                              setConnect(availableBluetoothDevices?[index].macAdress ?? '');
-                            }
-                          },
-                          title: Text(availableBluetoothDevices?[index].name ?? ''),
-                          subtitle: Text(
-                            isConnected ? getTranslated('connected',  Get.context!)! :  getTranslated('click_to_connect',  Get.context!)!,
-                            style: robotoRegular.copyWith(color: isConnected ? null : Theme.of(context).primaryColor),
-                          ),
-                        ),
-
-                        if(availableBluetoothDevices?[index].macAdress == cartController.getBluetoothMacAddress())
-                          Positioned.fill(
-                            child: Align(alignment: Provider.of<LocalizationController>(Get.context!, listen: false).isLtr ? Alignment.centerRight : Alignment.centerLeft, child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Dimensions.paddingSizeExtraSmall,
-                                horizontal: Dimensions.paddingSizeLarge,
-                              ),
-                              child: Icon(Icons.check_circle_outline_outlined, color: Theme.of(context).primaryColor,),
-                            )),
-                          ),
-                        ],
-                      );
-                    }
-                );
-              }) : Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                child: Text(
-                  _warningMessage?? '',
-                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              LavkooGroupWidget(
+                title: getTranslated('paired_bluetooth', context)!,
+                trailing: LavkooIconButtonWidget(
+                  icon: Icons.refresh_rounded,
+                  label: getTranslated('retry', context)!,
+                  isBusy: _isLoading,
+                  onTap: getBluetooth,
                 ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final BluetoothInfo printer in printers) Consumer<CartController>(
+                    builder: (context, cartController, child) {
+                      final bool isChosen = printer.macAdress == cartController.getBluetoothMacAddress();
+                      final bool isConnected = connected && isChosen;
+
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        selected: isConnected,
+                        leading: Icon(Icons.print_outlined, color: palette.primary),
+                        onTap: () {
+                          if(printer.macAdress.isNotEmpty) {
+                            if(!connected) {
+                              cartController.setBluetoothMacAddress(printer.macAdress);
+                            }
+                            setConnect(printer.macAdress);
+                          }
+                        },
+                        title: Text(printer.name, style: robotoMedium.copyWith(fontSize: 15, color: palette.text)),
+                        subtitle: Text(getTranslated(isConnected ? 'connected' : 'click_to_connect', context)!,
+                          style: robotoRegular.copyWith(fontSize: 13, color: isConnected ? palette.success : palette.mutedText),
+                        ),
+                        trailing: isChosen ? Icon(Icons.check_circle_rounded, color: palette.success) : null,
+                      );
+                    },
+                  ),
+                  if (printers.isEmpty && !_isLoading) Text(
+                    _warningMessage ?? getTranslated('no_thermal_printer_connected', context)!,
+                    style: robotoRegular.copyWith(fontSize: 14, color: _warningMessage == null ? palette.mutedText : palette.error),
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                    Text(getTranslated('select', context)!, style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText)),
+                    for (final int size in _paperSizeList) ChoiceChip(
+                      label: Text('$size''mm'),
+                      selected: _selectedSize == size,
+                      onSelected: (_) => setState(() => _selectedSize = size),
+                    ),
+                  ]),
+                ]),
               ),
 
-              InvoiceDialogWidget(
+              // What the printer gets is a picture of this: ink on white paper, whatever the look of the app.
+              Theme(
+                data: light,
+                child: DefaultTextStyle.merge(
+                  style: const TextStyle(color: Colors.black),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(LavkooShape.inner),
+                    child: ColoredBox(color: Colors.white, child: InvoiceDialogWidget(
                 shopModel: widget.shopModel, orderId: widget.orderId, invoice: widget.invoice,
                 discountProduct: widget.discountProduct, total: widget.total, couponDiscountProduct: widget.couponDiscountProduct,
                 extraDiscountAmount: widget.extraDiscountAmount,
                 tax: widget.tax, screenshotController: screenshotController,
                 subTotal: widget.subTotal,
+              )),
+                  ),
+                ),
               ),
             ]),
           ),
         ),
 
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          child: CustomButtonWidget(
-            btnTxt: _printLoading ? getTranslated('printing',  Get.context!)! : getTranslated('print_invoice',  Get.context!)!,
-            onTap : _printLoading ? null : () {
-              setState(() {
-                _printLoading = true;
-              });
-              screenshotController.capture(delay: const Duration(milliseconds: 10)).then((Uint8List? capturedImage) {
-                //Capture Done
-                if (kDebugMode) {
-                  print('its calling :  $capturedImage');
-                }
-                _printReceipt(capturedImage!);
-
-              }).catchError((onError) {
-                if (kDebugMode) {
-                  print(onError);
-                }
-              });
-            },
+        DecoratedBox(
+          decoration: LavkooShape.bar(context),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: CustomButtonWidget(
+              btnTxt: _printLoading ? getTranslated('printing',  Get.context!)! : getTranslated('print_invoice',  Get.context!)!,
+              onTap : _printLoading ? null : () {
+                setState(() {
+                  _printLoading = true;
+                });
+                screenshotController.capture(delay: const Duration(milliseconds: 10)).then((Uint8List? capturedImage) {
+                  //Capture Done
+                  if (kDebugMode) {
+                    print('its calling :  $capturedImage');
+                  }
+                  _printReceipt(capturedImage!);
+  
+                }).catchError((onError) {
+                  if (kDebugMode) {
+                    print(onError);
+                  }
+                });
+              },
+            ),
           ),
         ),
-
       ],
     );
   }

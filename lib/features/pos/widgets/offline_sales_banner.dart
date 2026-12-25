@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/failed_sales_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/app_glass.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -22,23 +21,20 @@ class OfflineSalesBanner extends StatelessWidget {
       builder: (context, offline, _) {
         if (!offline.hasPending && offline.isOnline) return const SizedBox.shrink();
 
-        final AppGlass glass = AppGlass.of(context);
+        final LavkooPalette palette = LavkooPalette.of(context);
         final bool syncing = offline.isSyncing;
-        final Color tone = offline.hasPending
-            ? glass.warningGradient.last
-            : glass.dangerGradient.last;
+        final Color tone = offline.hasPending ? palette.warning : palette.error;
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(
-            Dimensions.paddingSize, Dimensions.paddingSizeSmall, Dimensions.paddingSize, 0),
-          child: GlassContainer(
-            enableBlur: false,
-            elevation: GlassElevation.soft,
-            tint: tone.withValues(alpha: 0.12),
-            border: Border.all(color: tone.withValues(alpha: 0.35)),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimensions.paddingSize, vertical: Dimensions.paddingSizeSmall),
-            child: Row(children: [
+        return Container(
+          width: double.infinity,
+          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: Color.alphaBlend(tone.withValues(alpha: .07), palette.surface),
+            borderRadius: BorderRadius.circular(LavkooShape.inner),
+            border: Border.all(color: tone.withValues(alpha: .32)),
+          ),
+          child: Row(children: [
               Icon(
                 offline.isOnline ? Icons.cloud_upload_rounded : Icons.cloud_off_rounded,
                 color: tone,
@@ -62,7 +58,7 @@ class OfflineSalesBanner extends StatelessWidget {
                   style: TextButton.styleFrom(
                     foregroundColor: tone,
                     padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    minimumSize: const Size(0, 36),
+                    minimumSize: const Size(0, 48),
                   ),
                   child: Text(getTranslated('details', context) ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
                 ),
@@ -78,15 +74,14 @@ class OfflineSalesBanner extends StatelessWidget {
                         style: TextButton.styleFrom(
                           foregroundColor: tone,
                           padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          minimumSize: const Size(0, 36),
+                          minimumSize: const Size(0, 48),
                         ),
                         child: Text(
                           getTranslated('retry', context) ?? '',
                           style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
                         ),
                       ),
-            ]),
-          ),
+          ]),
         );
       },
     );

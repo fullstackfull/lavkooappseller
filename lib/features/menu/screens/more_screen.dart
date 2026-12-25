@@ -263,7 +263,7 @@ class _MoreScreenState extends State<MoreScreen> {
                       ),
                   ]),
 
-                  _MenuSection(title: 'app_and_policies', find: _find.text, items: [
+                  _MenuSection(title: 'app_and_policies', find: _find.text, holdsMore: true, items: [
                     if(_pageBySlug('terms-and-conditions', splashController.defaultBusinessPages) != null)
                       _Entry(icon: Icons.gavel_rounded, title: getTranslated('terms_and_condition', context),
                         onTap: () => _push(context, HtmlViewScreen(
@@ -385,7 +385,7 @@ class _Entry {
 }
 
 class _MenuSection extends StatelessWidget {
-  const _MenuSection({required this.title, required this.items, required this.find});
+  const _MenuSection({required this.title, required this.items, required this.find, this.holdsMore = false});
 
   final String title;
   final List<_Entry> items;
@@ -393,18 +393,21 @@ class _MenuSection extends StatelessWidget {
   /// What the seller typed to find an entry; the whole section when nothing is.
   final String find;
 
+  /// The way out of the app stands under it, so it keeps its name with no entry of its own.
+  final bool holdsMore;
+
   static const double _gap = 10;
 
   @override
   Widget build(BuildContext context) {
     final String wanted = find.trim().toLowerCase();
     final List<_Entry> shown = items.where((_Entry entry) => (entry.title ?? '').toLowerCase().contains(wanted)).toList();
-    if(shown.isEmpty) {
+    if(shown.isEmpty && !(holdsMore && wanted.isEmpty)) {
       return const SizedBox();
     }
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: holdsMore ? 12 : 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Semantics(
           header: true,

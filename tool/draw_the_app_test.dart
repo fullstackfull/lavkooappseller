@@ -1,8 +1,21 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/product_variation_selection_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/invoice_print_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/invoice_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/hold_order_page.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
+import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -13,6 +26,10 @@ import 'package:syriacosmeticsmanger/features/action_center/screens/action_cente
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/forget_password_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
+import 'package:syriacosmeticsmanger/features/auth/screens/otp_verification_screen.dart';
+import 'package:syriacosmeticsmanger/features/auth/screens/registration_screen.dart';
+import 'package:syriacosmeticsmanger/features/auth/widgets/info_field_widget.dart';
+import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/inbox_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
@@ -61,6 +78,31 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'stock': () => const StockOutProductScreen(),
   'restock-filter': () => _sheet(const ProductFilterDialog()),
   'pos-cart': () => const PosScreen(),
+  'pos-kinds': () => _sheet(Builder(
+      builder: (BuildContext context) => CartBottomSheetWidget(
+          product: _withKinds(
+              Provider.of<ProductController>(context, listen: false)
+                  .posProductModel!
+                  .products!
+                  .first)))),
+  'pos-held': () => const _HeldBills(),
+  'pos-customer': () => const CustomerSearchScreen(),
+  'pos-new-customer': () => const AddNewCustomerScreen(),
+  'invoice': () => const InVoiceScreen(orderId: 1105),
+  'invoice-print': () => Scaffold(
+      body: Builder(
+          builder: (BuildContext context) => InVoicePrintScreen(
+              shopModel: Provider.of<ShopController>(context, listen: false)
+                  .shopModel,
+              invoice: Provider.of<CartController>(context, listen: false)
+                  .invoice,
+              orderId: 1105,
+              discountProduct: 0,
+              couponDiscountProduct: 0,
+              extraDiscountAmount: 0,
+              tax: 0,
+              total: 275,
+              subTotal: 275))),
   'add-product': () => const AddProductTabView(fromHome: false),
   'wallet': () => const WalletScreen(),
   'shop': () => const ShopScreen(),
@@ -113,11 +155,28 @@ void main() {
     await painter.waitFor(find.byType(LoginScreen));
     await painter.wait(1500);
     await painter.keep('login');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('groons.web.app/print'),
+        (MethodCall call) async => switch (call.method) {
+              'connectionstatus' => true,
+              'pairedbluetooths' => <String>['Till printer#00:11:22:33:44:55'],
+              _ => false,
+            });
     await tester.enterText(
         find.byType(TextField).at(0), 'seller-one@example.test');
     await tester.enterText(
         find.byType(TextField).at(1), 'password-of-the-test');
     await painter.open('forgotten', const ForgotPasswordScreen());
+    await painter.open(
+        'code', const VerificationScreen('+966500000000', session: null));
+    await painter.open('new-password',
+        const ResetPasswordWidget(mobileNumber: '+966500000000', otp: '123456'));
+    await painter.open('registration', const RegistrationScreen());
+    await painter.open(
+        'registration-shop',
+        Scaffold(
+            appBar: AppBar(),
+            body: const InfoFieldVIewWidget(isShopInfo: true)));
     await tester.tap(
         find.byKey(const ValueKey<String>('login')).evaluate().isEmpty
             ? find.text(isEnglish ? 'Login' : 'تسجيل الدخول').last
@@ -143,7 +202,7 @@ void main() {
       (4, 'more'),
     ]) {
       if (!painter.wants(tab.$2) &&
-          !(tab.$2 == 'pos' && painter.wants('pos-cart'))) {
+          !(tab.$2 == 'pos' && painter.wantsAny('pos-'))) {
         continue;
       }
       final double along = (tab.$1 + .5) / 5;
@@ -167,6 +226,52 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
+/// The first product of the till, as if it were sold in colours and sizes.
+Product _withKinds(Product product) => Product.fromJson(<String, dynamic>{
+      ...jsonDecode(jsonEncode(product.toJson())) as Map<String, dynamic>,
+      'colors': <Map<String, String>>[
+        <String, String>{'name': 'Forest', 'code': '#053522'},
+        <String, String>{'name': 'Rose', 'code': '#D9A3AD'},
+        <String, String>{'name': 'Ivory', 'code': '#F7F4EA'},
+      ],
+      'choice_options': <Map<String, dynamic>>[
+        <String, dynamic>{
+          'name': 'choice_1',
+          'title': 'Size',
+          'options': <String>['30 ml', '50 ml', '100 ml'],
+        },
+      ],
+      'variation': <dynamic>[],
+      'digital_variation': null,
+    });
+
+class _HeldBills extends StatefulWidget {
+  const _HeldBills();
+
+  @override
+  State<_HeldBills> createState() => _HeldBillsState();
+}
+
+class _HeldBillsState extends State<_HeldBills> {
+  @override
+  void initState() {
+    super.initState();
+    final CartController cart =
+        Provider.of<CartController>(context, listen: false);
+    for (final String name in <String>['نورة العتيبي', 'Sara Ali']) {
+      cart.customerCartList.add(TemporaryCartListModel(
+          userId: name.length,
+          userIndex: name.length,
+          customerName: name,
+          phoneNumber: '+966500000001',
+          cart: cart.currentCartModel?.cart));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => const HoldOrderScreen();
+}
+
 class _APainter {
   _APainter(this.tester);
 
@@ -183,6 +288,9 @@ class _APainter {
   }
 
   bool wants(String name) => _only?.contains(name) ?? true;
+
+  bool wantsAny(String part) =>
+      _only?.any((String name) => name.startsWith(part)) ?? true;
 
   Future<void> wait(int milliseconds) async {
     for (int past = 0; past < milliseconds; past += 100) {

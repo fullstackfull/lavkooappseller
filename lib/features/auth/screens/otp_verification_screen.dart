@@ -1,16 +1,15 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:pin_code_fields/pin_code_fields.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/enums/from_page.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
@@ -58,148 +57,114 @@ class _VerificationScreenState extends State<VerificationScreen> {
   Widget build(BuildContext context) {
     final ConfigModel configModel =  Provider.of<SplashController>(context, listen: false).configModel!;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Scrollbar(
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            child: Center(
-              child: SizedBox( width: 1170,
-                child: Consumer<AuthController>(
-                  builder: (context, authProvider, child) => Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Align(alignment: AlignmentDirectional.centerStart,
-                        child: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-                          onPressed: () => Navigator.pop(context),
-                        ),
-                      ),
-                      const SizedBox(height: 55),
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-                      const LavkooLogoWidget(height: 48),
-                      const SizedBox(height: 40),
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 50),
-                        child: Center(child: Text('${getTranslated('please_enter_4_digit_code', context)}\n${widget.mobileNumber}',
-                            textAlign: TextAlign.center, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeButton),
-
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 35),
-                        child: PinCodeTextField(
-                          length: 6,
-                          appContext: context,
-                          obscureText: false,
-                          showCursor: true,
-                          keyboardType: TextInputType.number,
-                          animationType: AnimationType.fade,
-                          textStyle: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeExtraLarge),
-                          pinTheme: PinTheme(
-                            shape: PinCodeFieldShape.box,
-                            fieldHeight: 55,
-                            fieldWidth: 50,
-                            borderWidth: 1,
-                            borderRadius: BorderRadius.circular(10),
-                            selectedColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.2),
-                            selectedFillColor: Theme.of(context).colorScheme.onPrimary,
-                            inactiveFillColor: Theme.of(context).cardColor,
-                            inactiveColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.2),
-                            activeColor: ColorHelper.darken(Theme.of(context).colorScheme.primary, 0.1),
-                            activeFillColor: Theme.of(context).cardColor,
-                          ),
-                          animationDuration: const Duration(milliseconds: 300),
-                          backgroundColor: Colors.transparent,
-                          enableActiveFill: true,
-                          onChanged: authProvider.updateVerificationCode,
-                          beforeTextPaste: (text) {
-                            return true;
-                          },
-                        ),
-                      ),
-
-                      Center(child: Text(getTranslated('i_didnt_receive_the_code', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))),
-
-                      Consumer<AuthController>(
-                        builder: (context, authProvider, _) {
-                          return Column(children: [
-                            if (_seconds! > 0)
-                              Text('${(_seconds! ~/ 60).toString().padLeft(2, '0')}:${(_seconds! % 60).toString().padLeft(2, '0')} Sec',
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                              ),
-
-                            if (_seconds! <= 0)
-                              Center(
-                                child: InkWell(
-                                  splashColor: Colors.transparent,
-                                  onTap: () {
-                                    Provider.of<AuthController>(context, listen: false)
-                                        .forgotPassword(widget.mobileNumber, true, configModel, fromPage: FromPage.verification)
-                                        .then((value) {
-                                      if (value!.isSuccess) {
-                                        _startTimer();
-                                        showCustomSnackBarWidget('Resent code successful', Get.context!, isError: false, sanckBarType: SnackBarType.success);
-                                      } else {
-                                        showCustomSnackBarWidget(value.message, Get.context!);
-                                      }
-                                    });
-                                  },
-                                  child: authProvider.resendButtonLoading ? const SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 1))
-                                      : Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                    child: Text(getTranslated('resend_code', context)!,
-                                      style: TextStyle(color: Theme.of(context).primaryColor),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          ],
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 48),
-
-                      (authProvider.isEnableVerificationCode) ? !authProvider.isPhoneNumberVerificationButtonLoading ?
-                      authProvider.resendButtonLoading ? const SizedBox() :
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                        child: CustomButtonWidget(
-                          btnTxt: getTranslated('verify', context),
-
-                          onTap: () {
-                            bool phoneVerification = Provider.of<SplashController>(context,listen: false).
-                            configModel!.forgotPasswordVerification =='phone';
-
-                            bool firebaseVerification = Provider.of<SplashController>(context,listen: false).
-                            configModel!.vendorForgotPasswordSmsMethod == 'firebase';
-
-                            if(phoneVerification) {
-                              if(firebaseVerification) {
-                                authProvider.firebaseOtpVerification(phoneNumber: widget.mobileNumber, session: widget.session ?? '', otp: authProvider.verificationCode);
-                              } else {
-                                Provider.of<AuthController>(context, listen: false).verifyOtp(widget.mobileNumber).then((value) {
-                                  if(value.isSuccess) {
-                                    Navigator.pushAndRemoveUntil(
-                                        Get.context!, MaterialPageRoute(
-                                        builder: (_) => ResetPasswordWidget(mobileNumber: widget.mobileNumber, otp: authProvider.verificationCode)), (route) => false);
-                                  } else {
-                                    showCustomSnackBarWidget(getTranslated('input_valid_otp', Get.context!), Get.context!,  sanckBarType: SnackBarType.error);
-                                  }
-                                });
-                              }
-                            }
-
-                          },
-                        ),
-                      ) : Center(child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)))
-                          : const SizedBox.shrink()
-                    ],
-                  ),
+    return Consumer<AuthController>(
+      builder: (context, authProvider, child) => LavkooGateWidget(
+        title: getTranslated('verification', context)!,
+        note: getTranslated('please_enter_4_digit_code', context),
+        noteUnder: widget.mobileNumber,
+        onBack: () => Navigator.pop(context),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // The digits of a code are read from the left in every language.
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: PinCodeTextField(
+                length: 6,
+                appContext: context,
+                obscureText: false,
+                showCursor: true,
+                keyboardType: TextInputType.number,
+                animationType: AnimationType.fade,
+                textStyle: robotoBold.copyWith(fontSize: 20, color: palette.text),
+                pinTheme: PinTheme(
+                  shape: PinCodeFieldShape.box,
+                  fieldHeight: 56,
+                  fieldWidth: 46,
+                  borderWidth: 1,
+                  selectedBorderWidth: 2,
+                  borderRadius: BorderRadius.circular(LavkooShape.input),
+                  selectedColor: palette.primary,
+                  selectedFillColor: palette.surface,
+                  inactiveFillColor: palette.surface,
+                  inactiveColor: palette.border,
+                  activeColor: palette.primary,
+                  activeFillColor: palette.surface,
                 ),
+                animationDuration: const Duration(milliseconds: 300),
+                backgroundColor: Colors.transparent,
+                enableActiveFill: true,
+                onChanged: authProvider.updateVerificationCode,
+                beforeTextPaste: (text) {
+                  return true;
+                },
               ),
             ),
-          ),
+
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 6,
+              children: [
+                Text(getTranslated('i_didnt_receive_the_code', context)!.trim(),
+                  style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText),
+                ),
+                if (_seconds! > 0) Text('${(_seconds! ~/ 60).toString().padLeft(2, '0')}:${(_seconds! % 60).toString().padLeft(2, '0')}',
+                  style: robotoBold.copyWith(fontSize: 14, color: palette.text),
+                ) else if (authProvider.resendButtonLoading) const SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ) else TextButton(
+                  onPressed: () {
+                    Provider.of<AuthController>(context, listen: false)
+                        .forgotPassword(widget.mobileNumber, true, configModel, fromPage: FromPage.verification)
+                        .then((value) {
+                      if (value!.isSuccess) {
+                        _startTimer();
+                        showCustomSnackBarWidget('Resent code successful', Get.context!, isError: false, sanckBarType: SnackBarType.success);
+                      } else {
+                        showCustomSnackBarWidget(value.message, Get.context!);
+                      }
+                    });
+                  },
+                  child: Text(getTranslated('resend_code', context)!),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+
+            if (authProvider.isEnableVerificationCode)
+              if (authProvider.isPhoneNumberVerificationButtonLoading) const Center(child: CircularProgressIndicator())
+              else if (!authProvider.resendButtonLoading) CustomButtonWidget(
+                btnTxt: getTranslated('verify', context),
+                onTap: () {
+                  bool phoneVerification = Provider.of<SplashController>(context,listen: false).
+                  configModel!.forgotPasswordVerification =='phone';
+
+                  bool firebaseVerification = Provider.of<SplashController>(context,listen: false).
+                  configModel!.vendorForgotPasswordSmsMethod == 'firebase';
+
+                  if(phoneVerification) {
+                    if(firebaseVerification) {
+                      authProvider.firebaseOtpVerification(phoneNumber: widget.mobileNumber, session: widget.session ?? '', otp: authProvider.verificationCode);
+                    } else {
+                      Provider.of<AuthController>(context, listen: false).verifyOtp(widget.mobileNumber).then((value) {
+                        if(value.isSuccess) {
+                          Navigator.pushAndRemoveUntil(
+                              Get.context!, MaterialPageRoute(
+                              builder: (_) => ResetPasswordWidget(mobileNumber: widget.mobileNumber, otp: authProvider.verificationCode)), (route) => false);
+                        } else {
+                          showCustomSnackBarWidget(getTranslated('input_valid_otp', Get.context!), Get.context!,  sanckBarType: SnackBarType.error);
+                        }
+                      });
+                    }
+                  }
+
+                },
+              ),
+          ],
         ),
       ),
     );

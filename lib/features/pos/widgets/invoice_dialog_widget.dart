@@ -1,4 +1,3 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:screenshot/screenshot.dart';
@@ -39,7 +38,6 @@ class InvoiceDialogWidget extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            decoration: LavkooShape.paper(context),
             width: MediaQuery.of(context).size.width - ((View.of(context).physicalSize.width - 700) * 0.4),
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
             child: Screenshot(

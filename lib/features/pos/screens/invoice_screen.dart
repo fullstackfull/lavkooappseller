@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
@@ -12,10 +16,8 @@ import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.d
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_divider_widget.dart';
 import '../../product/domain/models/product_model.dart';
 import 'invoice_print_screen.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 
 
@@ -45,14 +47,16 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 14, height: 1.7, color: palette.mutedText);
+
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('invoice', context),),
 
       body: Consumer<ShopController>(
         builder: (context, shopController, _) {
 
-          return SingleChildScrollView(
-            child: Consumer<CartController>(
+          return Consumer<CartController>(
               builder: (context, cartController, _) {
 
                 // if(widget.orderDetailsModel!.productDetails != null && widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty && widget.orderDetailsModel!.productDetails?.productType == 'digital') {
@@ -116,28 +120,93 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                  changeAmount =   double.parse(PriceConverter.convertPriceWithoutSymbol(context, cartController.invoice!.paidAmount)) -  totalPayableAmount;
 
                 }
-                return Column(children: [
+                final InvoiceModel? invoice = cartController.invoice;
+                if(invoice == null) return const Center(child: CircularProgressIndicator());
 
-                  Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                      const Expanded(flex: 3,child: SizedBox.shrink()),
-                      Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: Container(width: 80,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                            color: cartController.invoice == null ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
+                return Column(children: [
+                  Expanded(child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    child: LavkooCardWidget(
+                      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Text(shopController.shopModel?.name ?? '',
+                          textAlign: TextAlign.center,
+                          style: robotoBold.copyWith(fontSize: 20, color: palette.text),
+                        ),
+                        const SizedBox(height: 4),
+                        for (final String line in <String>[
+                          '${getTranslated('phone', context)} : ${shopController.shopModel?.contact ?? ''}',
+                          for (final InvoiceIssuerLine issuer in invoice.issuerLines) issuer.asPrinted,
+                        ]) Text(line, textAlign: TextAlign.center, style: quiet),
+
+                        if(invoice.details?.isNotEmpty ?? false) ...[
+                          Divider(height: 32, color: palette.border),
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            // Where the company numbers its invoices, the number of the order is not called an invoice as well.
+                            Expanded(child: Text('${getTranslated(invoice.invoiceNumber == null ? 'invoice' : 'order_id', context)!.toUpperCase()} # ${widget.orderId}',
+                              style: robotoBold.copyWith(fontSize: 15, color: palette.text),
+                            )),
+                            Text(getTranslated('payment_method', context)!, style: quiet),
+                          ]),
+                          if(invoice.invoiceNumber != null) Text('${getTranslated('invoice_number', context)} : ${invoice.invoiceNumber}',
+                            style: robotoMedium.copyWith(fontSize: 14, color: palette.text),
+                          ),
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Expanded(child: Text(DateConverter.dateTimeStringToMonthAndTime(invoice.createdAt!), style: quiet)),
+                            Text(getTranslated(invoice.paymentMethod ?? 'cash', context)!,
+                              style: robotoMedium.copyWith(fontSize: 14, color: palette.text),
+                            ),
+                          ]),
+
+                          Divider(height: 32, color: palette.border),
+                          InvoiceElementViewWidget(
+                            serial: getTranslated('sl', context),
+                            title: getTranslated('product_info', context),
+                            quantity: getTranslated('qty', context),
+                            price: getTranslated('price', context),
+                          ),
+                          for (final (int index, Details line) in invoice.details!.indexed) InvoiceElementViewWidget(
+                            serial: '${index + 1}',
+                            title: '${line.productDetails!.name}${line.variant == null ? '' : ' (${line.variant})'}',
+                            quantity: '${line.qty}',
+                            price: PriceConverter.convertPrice(context, cartController.calculateInvoiceProductPrice(line)),
+                            isBold: true,
                           ),
 
-                          child: InkWell(
-                            onTap: cartController.invoice == null ? null : () {
+                          Divider(height: 32, color: palette.border),
+                          LavkooFactWidget(name: getTranslated('subtotal', context)!, value: PriceConverter.convertPrice(context, subTotal)),
+                          LavkooFactWidget(name: getTranslated('product_discount', context)!, value: '- ${PriceConverter.convertPrice(context, cartController.discountOnProduct)}'),
+                          LavkooFactWidget(name: getTranslated('coupon_discount', context)!, value: '- ${PriceConverter.convertPrice(context, invoice.discountAmount)}'),
+                          LavkooFactWidget(name: getTranslated('extra_discount', context)!, value: '- ${PriceConverter.getUnitCurrency(context, extraDiscountAmount)}'),
+                          LavkooFactWidget(name: getTranslated('tax', context)!, value: PriceConverter.convertPrice(context, invoice.totalTaxAmount)),
+                          Divider(height: 24, color: palette.border),
+                          LavkooFactWidget(name: getTranslated('total', context)!, value: PriceConverter.getUnitCurrency(context, totalPayableAmount), isStrong: true),
+                          LavkooFactWidget(name: getTranslated('paid_amount', context)!, value: PriceConverter.convertPrice(context, invoice.paidAmount)),
+                          if(invoice.paidAmount != null) LavkooFactWidget(
+                            name: getTranslated('change_amount', context)!,
+                            value: PriceConverter.getUnitCurrency(context, changeAmount < 1  && changeAmount > -1  ? 0 : changeAmount),
+                          ),
+                          const SizedBox(height: 24),
+                          Text(getTranslated('thank_you', context)!,
+                            textAlign: TextAlign.center,
+                            style: robotoMedium.copyWith(fontSize: 16, color: palette.primary),
+                          ),
+                        ],
+                      ]),
+                    ),
+                  )),
+                  DecoratedBox(
+                    decoration: LavkooShape.bar(context),
+                    child: SafeArea(top: false, child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      child: CustomButtonWidget(
+                        btnTxt: getTranslated('print', context),
+                        onTap: () {
                               _allowPermission().then((access) {
                                 if(context.mounted) {
                                   showDialog(context: context, builder: (BuildContext context){
                                     return Dialog(
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusSmall)),
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LavkooShape.card)),
                                       insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                                       child: InVoicePrintScreen(
                                         shopModel: shopController.shopModel,
@@ -156,238 +225,12 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                               });
 
                             },
-                            child: Center(child: Row(
-                              children: [
-                                Icon(Icons.event_note_outlined, color: Theme.of(context).cardColor, size: 15,),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-                                Text(getTranslated('print', context)!, style: robotoRegular.copyWith(color: Theme.of(context).cardColor),),
-                              ],
-                            )),
-                          ),),
                       ),
-
-                    ],),
-                  ).animateSectionEntrance(index: 1),
-
-                  Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                      child: Text(shopController.shopModel?.name??'',
-                        style: robotoBold.copyWith(
-                          fontSize: Dimensions.fontSizeExtraLargeTwenty,
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
-                        ),
-                        maxLines: 2, overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                    Text('${getTranslated('phone', context)} : ${shopController.shopModel?.contact??''}',
-                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    for (final line in cartController.invoice?.issuerLines ?? const <InvoiceIssuerLine>[])
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
-                        child: Text(line.asPrinted,
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-
-                  ],).animateSectionEntrance(index: 2),
-
-
-                  Consumer<CartController>(
-                    builder: (context, cartController, _) {
-                      return cartController.invoice != null && cartController.invoice!.details != null &&  cartController.invoice!.details!.isNotEmpty ?
-                        Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: Column(children: [
-                          CustomDividerWidget(color: Theme.of(context).hintColor),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            // Where the company numbers its invoices, the number of the order is not called an invoice as well.
-                            Text('${getTranslated(cartController.invoice!.invoiceNumber == null ? 'invoice' : 'order_id', context)!.toUpperCase()} # ${widget.orderId}',
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color )),
-
-                            Text(getTranslated('payment_method', context)!,
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ],),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          if (cartController.invoice!.invoiceNumber != null)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                              child: Align(alignment: AlignmentDirectional.centerStart,
-                                child: Text('${getTranslated('invoice_number', context)} : ${cartController.invoice!.invoiceNumber}',
-                                  style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              ),
-                            ),
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text(DateConverter.dateTimeStringToMonthAndTime(cartController.invoice!.createdAt!),
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                              Text('${getTranslated('paid_by', context)} ${getTranslated(cartController.invoice!.paymentMethod??'cash', context)}',
-                                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color
-                            )),
-                          ],),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          CustomDividerWidget(color: Theme.of(context).hintColor),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-
-                          InvoiceElementViewWidget(
-                            serial: getTranslated('sl', context),
-                            title: getTranslated('product_info', context),
-                            quantity: getTranslated('qty', context),
-                            price: getTranslated('price', context), isBold: true
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          ListView.builder(
-                            itemBuilder: (con, index){
-                              return SizedBox(height: 55,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Row(children: [
-                                    Expanded(flex: 5,
-                                      child:  Row(mainAxisAlignment: MainAxisAlignment.start,children: [
-                                        Text((index+1).toString()),
-                                        const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                                        cartController.invoice!.details![index].variant != null ?
-                                        Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails!.name} (${cartController.invoice!.details![index].variant??''})',
-                                            maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))) :
-                                        Expanded(
-                                          child: Text('${cartController.invoice!.details![index].productDetails!.name}',
-                                            maxLines: 2,overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)))
-
-                                      ],)
-                                    ),
-                                    const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                    Expanded(flex: 3,
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                                        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                                        Text(cartController.invoice!.details![index].qty.toString(), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                                        const SizedBox(width: Dimensions.paddingSizeDefault),
-                                        Text(PriceConverter.convertPrice(context,
-                                          cartController.calculateInvoiceProductPrice(cartController.invoice!.details![index])),
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                        ),
-                                      ],),
-                                    ),
-                                  ])
-                                ),
-                              );
-                            },
-                            itemCount: cartController.invoice!.details!.length,
-                            physics: const NeverScrollableScrollPhysics(),
-                            shrinkWrap: true,
-                          ),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeDefault),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-
-
-                          Column(children: [
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('subtotal', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              // Text("${orderAmount}" , style: robotoRegular.copyWith(),),
-                              Text(PriceConverter.convertPrice(context, subTotal),  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('product_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text('- ${PriceConverter.convertPrice(context, cartController.discountOnProduct)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('coupon_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text('- ${PriceConverter.convertPrice(context, cartController.invoice!.discountAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('extra_discount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text(' - '
-                                '${PriceConverter.getUnitCurrency(context, extraDiscountAmount)}',
-                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                              ),
-                            ],),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text(getTranslated('tax', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              Text(' ${PriceConverter.convertPrice(context, cartController.invoice?.totalTaxAmount)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            ]),
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                          ],),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('total', context)!,style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color),),
-                            Text(PriceConverter.getUnitCurrency(context, totalPayableAmount),
-                                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ]),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('paid_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                            Text(PriceConverter.convertPrice(context,  cartController.invoice!.paidAmount), style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ]),
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          if(cartController.invoice!.paidAmount != null)
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                            Text(getTranslated('change_amount', context)!,style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                            Text(
-                              PriceConverter.getUnitCurrency(context, changeAmount < 1  && changeAmount > -1  ? 0 : changeAmount),
-                              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                            ),
-                          ]),
-
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          Text('"""${getTranslated('thank_you', context)}"""', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeLarge),
-                            child: CustomDividerWidget(color: Theme.of(context).hintColor),
-                          ),
-                        ]),
-                      ).animateSectionEntrance(index: 3) : const SizedBox();
-                    }
+                    )),
                   ),
                 ]);
 
               }
-            ),
           );
         }
       ),

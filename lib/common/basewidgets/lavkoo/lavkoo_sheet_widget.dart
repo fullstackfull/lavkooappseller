@@ -23,40 +23,50 @@ class LavkooSheetWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final MediaQueryData screen = MediaQuery.of(context);
+    final LavkooPalette palette = LavkooPalette.of(context);
 
     return Padding(
       padding: EdgeInsets.only(bottom: screen.viewInsets.bottom),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: screen.size.height * .92),
-        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          LavkooSheetHeadWidget(title: title),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: padding,
-              child: Align(
-                  alignment: AlignmentDirectional.topStart,
-                  heightFactor: 1,
-                  child: child),
-            ),
+        child: Material(
+          color: palette.background,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(LavkooShape.glass)),
+            side: BorderSide(color: palette.border),
           ),
-          if (actions.isNotEmpty)
-            DecoratedBox(
-              decoration: LavkooShape.bar(context),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Row(children: <Widget>[
-                    for (final (int index, Widget action)
-                        in actions.indexed) ...<Widget>[
-                      if (index > 0) const SizedBox(width: 10),
-                      Expanded(child: action),
-                    ],
-                  ]),
-                ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+            LavkooSheetHeadWidget(title: title),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: padding,
+                child: Align(
+                    alignment: AlignmentDirectional.topStart,
+                    heightFactor: 1,
+                    child: child),
               ),
             ),
-        ]),
+            if (actions.isNotEmpty)
+              DecoratedBox(
+                decoration: LavkooShape.bar(context),
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    child: Row(children: <Widget>[
+                      for (final (int index, Widget action)
+                          in actions.indexed) ...<Widget>[
+                        if (index > 0) const SizedBox(width: 10),
+                        Expanded(child: action),
+                      ],
+                    ]),
+                  ),
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }
