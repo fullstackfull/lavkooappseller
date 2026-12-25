@@ -18,16 +18,19 @@ class _Read extends LocalizationsDelegate<AppLocalization> {
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<AppLocalization> load(Locale locale) => SynchronousFuture<AppLocalization>(words);
+  Future<AppLocalization> load(Locale locale) =>
+      SynchronousFuture<AppLocalization>(words);
 
   @override
-  bool shouldReload(covariant LocalizationsDelegate<AppLocalization> old) => false;
+  bool shouldReload(covariant LocalizationsDelegate<AppLocalization> old) =>
+      false;
 }
 
 /// The line under an upload field comes from the server's own rules, so that the app never promises a size the server refuses.
 void main() {
-  final Map<String, dynamic> answer =
-      jsonDecode(File('test/fixtures/media_specifications.json').readAsStringSync()) as Map<String, dynamic>;
+  final Map<String, dynamic> answer = jsonDecode(
+          File('test/fixtures/media_specifications.json').readAsStringSync())
+      as Map<String, dynamic>;
 
   late AppLocalization english;
 
@@ -52,8 +55,11 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('the size, the shape, the formats and the weight are written once the server has said them', (WidgetTester tester) async {
-    await show(tester, const MediaGuidanceWidget(of: 'product', otherwise: 'less than 1 MB'));
+  testWidgets(
+      'the size, the shape, the formats and the weight are written once the server has said them',
+      (WidgetTester tester) async {
+    await show(tester,
+        const MediaGuidanceWidget(of: 'product', otherwise: 'less than 1 MB'));
     expect(find.text('less than 1 MB'), findsOneWidget);
 
     MediaSpecifications.read(answer);
@@ -65,13 +71,18 @@ void main() {
     }
   });
 
-  testWidgets('a file has no size in pixels, and a field the server does not know keeps its own words', (WidgetTester tester) async {
+  testWidgets(
+      'a file has no size in pixels, and a field the server does not know keeps its own words',
+      (WidgetTester tester) async {
     MediaSpecifications.read(answer);
-    await show(tester, const Column(children: <Widget>[
-      MediaGuidanceWidget(of: 'vendor_document'),
-      MediaGuidanceWidget(of: 'something_newer', otherwise: 'its own words'),
-      MediaGuidanceWidget(of: 'something_newer'),
-    ]));
+    await show(
+        tester,
+        const Column(children: <Widget>[
+          MediaGuidanceWidget(of: 'vendor_document'),
+          MediaGuidanceWidget(
+              of: 'something_newer', otherwise: 'its own words'),
+          MediaGuidanceWidget(of: 'something_newer'),
+        ]));
 
     expect(find.textContaining('PDF'), findsOneWidget);
     expect(find.textContaining('pixels'), findsNothing);
@@ -79,19 +90,29 @@ void main() {
   });
 
   test('an answer that is no table changes nothing', () {
-    for (final Object? odd in <Object?>[null, '', <String>[], <String, dynamic>{'specifications': 3}]) {
+    for (final Object? odd in <Object?>[
+      null,
+      '',
+      <String>[],
+      <String, dynamic>{'specifications': 3}
+    ]) {
       MediaSpecifications.read(odd);
       expect(MediaSpecifications.table.value, isEmpty);
     }
   });
 
   test('every name a field asks for stands in the table of the server', () {
-    final Set<String> known = (answer['specifications'] as Map<String, dynamic>).keys.toSet();
-    final RegExp named = RegExp(r"(?:MediaGuidanceWidget\(\s*of:|media:|media =)\s*'([a-z_]+)'");
+    final Set<String> known =
+        (answer['specifications'] as Map<String, dynamic>).keys.toSet();
+    final RegExp named =
+        RegExp(r"(?:MediaGuidanceWidget\(\s*of:|media:|media =)\s*'([a-z_]+)'");
     final Set<String> asked = <String>{
-      for (final FileSystemEntity file in Directory('lib').listSync(recursive: true))
+      for (final FileSystemEntity file
+          in Directory('lib').listSync(recursive: true))
         if (file is File && file.path.endsWith('.dart'))
-          for (final RegExpMatch match in named.allMatches(file.readAsStringSync())) match.group(1)!,
+          for (final RegExpMatch match
+              in named.allMatches(file.readAsStringSync()))
+            match.group(1)!,
     };
 
     expect(asked.length, greaterThan(8));

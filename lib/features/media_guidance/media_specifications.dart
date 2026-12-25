@@ -13,12 +13,17 @@ class MediaSpecification {
     this.formats = const <String>[],
   });
 
-  factory MediaSpecification.fromJson(Map<String, dynamic> json) => MediaSpecification(
+  factory MediaSpecification.fromJson(Map<String, dynamic> json) =>
+      MediaSpecification(
         width: (json['width'] as num?)?.toInt(),
         height: (json['height'] as num?)?.toInt(),
         ratio: json['ratio'] as String?,
         largestKb: (json['largest_kb'] as num?)?.toInt(),
-        formats: <String>[for (final Object? format in (json['formats'] as List<dynamic>? ?? const <dynamic>[])) '$format'],
+        formats: <String>[
+          for (final Object? format
+              in (json['formats'] as List<dynamic>? ?? const <dynamic>[]))
+            '$format'
+        ],
       );
 
   final int? width;
@@ -35,7 +40,8 @@ class MediaSpecifications {
   MediaSpecifications._();
 
   static final ValueNotifier<Map<String, MediaSpecification>> table =
-      ValueNotifier<Map<String, MediaSpecification>>(const <String, MediaSpecification>{});
+      ValueNotifier<Map<String, MediaSpecification>>(
+          const <String, MediaSpecification>{});
   static bool _isAsked = false;
 
   static Future<void> ask() async {
@@ -44,7 +50,8 @@ class MediaSpecifications {
     }
     _isAsked = true;
     try {
-      read((await sl<DioClient>().get(AppConstants.mediaSpecificationsUri)).data);
+      read((await sl<DioClient>().get(AppConstants.mediaSpecificationsUri))
+          .data);
     } catch (_) {
       _isAsked = false;
     }
@@ -55,7 +62,9 @@ class MediaSpecifications {
     if (sent is Map) {
       table.value = <String, MediaSpecification>{
         for (final MapEntry<dynamic, dynamic> entry in sent.entries)
-          if (entry.value is Map) '${entry.key}': MediaSpecification.fromJson(Map<String, dynamic>.from(entry.value as Map)),
+          if (entry.value is Map)
+            '${entry.key}': MediaSpecification.fromJson(
+                Map<String, dynamic>.from(entry.value as Map)),
       };
     }
   }

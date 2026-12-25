@@ -6,7 +6,12 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The line under an upload field: its best size, its shape, the formats and the weight it takes. [otherwise] stands there until the server has said.
 class MediaGuidanceWidget extends StatefulWidget {
-  const MediaGuidanceWidget({super.key, required this.of, this.otherwise, this.style, this.textAlign});
+  const MediaGuidanceWidget(
+      {super.key,
+      required this.of,
+      this.otherwise,
+      this.style,
+      this.textAlign});
 
   final String of;
   final String? otherwise;
@@ -18,7 +23,9 @@ class MediaGuidanceWidget extends StatefulWidget {
 }
 
 class _MediaGuidanceWidgetState extends State<MediaGuidanceWidget> {
-  static const Map<String, String> _written = <String, String>{'targz': 'TAR.GZ'};
+  static const Map<String, String> _written = <String, String>{
+    'targz': 'TAR.GZ'
+  };
   static const int _formatsNamed = 6;
 
   @override
@@ -30,7 +37,8 @@ class _MediaGuidanceWidgetState extends State<MediaGuidanceWidget> {
   String _words(BuildContext context, MediaSpecification fits) {
     final List<String> formats = <String>[
       for (final String format in fits.formats)
-        if (!(format == 'jpeg' && fits.formats.contains('jpg'))) _written[format] ?? format.toUpperCase(),
+        if (!(format == 'jpeg' && fits.formats.contains('jpg')))
+          _written[format] ?? format.toUpperCase(),
     ];
     final int? kb = fits.largestKb;
 
@@ -46,18 +54,25 @@ class _MediaGuidanceWidgetState extends State<MediaGuidanceWidget> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Map<String, MediaSpecification>>(
+  Widget build(BuildContext context) =>
+      ValueListenableBuilder<Map<String, MediaSpecification>>(
         valueListenable: MediaSpecifications.table,
-        builder: (BuildContext context, Map<String, MediaSpecification> table, _) {
+        builder:
+            (BuildContext context, Map<String, MediaSpecification> table, _) {
           final MediaSpecification? fits = table[widget.of];
-          final String words = fits == null ? widget.otherwise ?? '' : _words(context, fits);
+          final String words =
+              fits == null ? widget.otherwise ?? '' : _words(context, fits);
 
           return words.isEmpty
               ? const SizedBox.shrink()
               : Text(
                   words,
                   textAlign: widget.textAlign,
-                  style: widget.style ?? robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: LavkooPalette.of(context).mutedText),
+                  style: widget.style ??
+                      robotoRegular.copyWith(
+                          fontSize: 12.5,
+                          height: 1.5,
+                          color: LavkooPalette.of(context).mutedText),
                 );
         },
       );
