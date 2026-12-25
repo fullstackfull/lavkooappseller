@@ -12,9 +12,10 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_model.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:video_player/video_player.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class MediaViewerScreen extends StatefulWidget {
   final int clickedIndex;
@@ -126,112 +127,94 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     final ChatController chatController = Provider.of<ChatController>(context, listen: false);
     final bool isLtr = Provider.of<LocalizationController>(context, listen: false).isLtr;
 
-    return SafeArea(child: Scaffold(
+    final int count = (_fromNetwork ? widget.serverMedia?.length : widget.localMedia?.length) ?? 0;
+    final String? path = _fromNetwork ? widget.serverMedia![currentIndex].path : widget.localMedia![currentIndex].path;
+
+    return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        children: [
+      appBar: AppBar(
+        backgroundColor: Colors.black,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+          onPressed: ()=> Navigator.pop(context),
+          icon: const Icon(Icons.close_rounded),
+        ),
+        titleSpacing: 0,
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(_extractFileName(path), maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
+              style: robotoMedium.copyWith(fontSize: 14.5, color: Colors.white)),
+          if (count > 1)
+            Text('${currentIndex + 1} / $count', textDirection: TextDirection.ltr,
+                style: robotoRegular.copyWith(fontSize: 12.5, color: Colors.white70)),
+        ]),
+        actions: [
+          IconButton(
+            tooltip: getTranslated('download', context),
+            onPressed: ()=> _download(path),
+            icon: const Icon(Icons.file_download_outlined),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: Stack(children: [
           PageView.builder(
             controller: pageController,
-            itemBuilder: (context, index)=> Column(children: [
-
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row( children: [
-                  Expanded(child: Text(
-                    _extractFileName(
-                      _fromNetwork ?
-                      widget.serverMedia![currentIndex].path :
-                      widget.localMedia![currentIndex].path,
-                    ),
-                    style: robotoRegular.copyWith(
-                      color: Colors.white,
-                      fontSize: Dimensions.fontSizeSmall,
-                    ),
-                  )),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                  InkWell(
-                    onTap: ()=> Navigator.pop(context),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Icon(Icons.cancel_outlined, size: Dimensions.iconSizeMedium, color: Colors.white),
-                    ),
-                  )
-                ]),
-              ),
-              // SizedBox(height: Get.height * 0.01),
-
-              _fromNetwork ? chatController.isVideoExtension(widget.serverMedia![currentIndex].path ?? '') && chewController != null ? Flexible(
-                child: Center(child: Chewie(controller: chewController!)),
-              ) : Expanded(child: CustomImageWidget(
-                fit: BoxFit.contain,
-                image: widget.serverMedia![currentIndex].path!,
-              )) : chatController.isVideoExtension(widget.localMedia![currentIndex].path) && chewController != null ? Flexible(
-                child: Center(child: Chewie(controller: chewController!)),
-              ) : Expanded(
-                child: Image.file(File(widget.localMedia![currentIndex].path)),
-              ),
-
-               Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                  InkWell(
-                    onTap: ()=> _download(_fromNetwork ?
-                    widget.serverMedia![currentIndex].path :
-                    widget.localMedia![currentIndex].path,),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                        child: Icon(Icons.file_download_outlined, color: Theme.of(context).primaryColor),
-                      ),
-                    ),
-                  ),
-
-                ]),
-              ),
-
-
-            ]),
-            itemCount: _fromNetwork ? widget.serverMedia?.length : widget.localMedia?.length,
+            itemCount: count,
             onPageChanged: (index) async{
               currentIndex = index;
 
               await _loadVideo();
               setState(() {});
             },
+            itemBuilder: (context, index) {
+              if (chatController.isVideoExtension(path ?? '') && chewController != null) {
+                return Center(child: Chewie(controller: chewController!));
+              }
+              return InteractiveViewer(
+                child: Center(
+                  child: _fromNetwork
+                      ? CustomImageWidget(fit: BoxFit.contain, image: path ?? '')
+                      : Image.file(File(path!), fit: BoxFit.contain),
+                ),
+              );
+            },
           ),
 
           if(_isButtonAvailable() )...[
-            // Left Button
-            Positioned.fill(child: Opacity(
-              opacity:  currentIndex == (isLtr ? 0 : _getLastIndex()) ? 0.3 : 1,
-              child: Align(alignment: AlignmentDirectional.centerStart, child: IconButton(
-                highlightColor: Colors.transparent,
-                onPressed: () => _leftButtonOnPress(isLtr),
-                icon: const Icon(Icons.arrow_circle_left_outlined, color: Colors.white, size: 36),
-              )),
-            )),
-
-            // Right Button
-            Positioned.fill(child: Opacity(
-              opacity: currentIndex == (isLtr ? _getLastIndex() : 0) ? 0.3 : 1,
-              child: Align(alignment: AlignmentDirectional.centerEnd, child: IconButton(
-                highlightColor: Colors.transparent,
-                onPressed: () => _rightButtonOnPress(isLtr),
-                icon:  Icon(Icons.arrow_circle_right_outlined, color: Colors.white.withValues(alpha: 0.8), size: 40),
-              )),
-            )),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: _step(context, Icons.chevron_left_rounded, isLtr ? 'previous' : 'next',
+                  isLast: currentIndex == (isLtr ? 0 : _getLastIndex()), onTap: () => _leftButtonOnPress(isLtr)),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: _step(context, Icons.chevron_right_rounded, isLtr ? 'next' : 'previous',
+                  isLast: currentIndex == (isLtr ? _getLastIndex() : 0), onTap: () => _rightButtonOnPress(isLtr)),
+            ),
           ],
-        ],
+        ]),
       ),
-    ));
-
-
+    );
   }
+
+  Widget _step(BuildContext context, IconData icon, String label, {required bool isLast, required VoidCallback onTap}) => Padding(
+        padding: const EdgeInsets.all(8),
+        child: IconButton(
+          tooltip: getTranslated(label, context),
+          onPressed: isLast ? null : onTap,
+          style: IconButton.styleFrom(
+            minimumSize: const Size.square(LavkooShape.touch),
+            backgroundColor: Colors.black54,
+            foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white38,
+          ),
+          icon: Icon(icon, size: 28),
+        ),
+      );
 
   void _rightButtonOnPress(bool isLtr) {
     if(isLtr) {

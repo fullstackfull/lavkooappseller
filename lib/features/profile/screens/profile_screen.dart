@@ -14,13 +14,15 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -135,188 +137,150 @@ class ProfileScreenState extends State<ProfileScreen> {
               if(_firstNameController.text.isEmpty || _lastNameController.text.isEmpty) {
                 _firstNameController.text = profile.userInfoModel!.fName!;
                 _lastNameController.text = profile.userInfoModel!.lName!;
+                if (profile.userInfoModel!.phone != null) {
                 String countryCode = CountryCodeHelper.getCountryCode(profile.userInfoModel!.phone!)!;
                 _countryDialCode = countryCode;
                 profile.setCountryDialCode(_countryDialCode);
                 String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(countryCode, profile.userInfoModel!.phone!);
                 _phoneController.text = phoneNumberOnly;
+                }
               }
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraLarge),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).highlightColor,
-                        border: Border.all(color: Theme.of(context).cardColor, width: 3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(50),
-                            child: file == null ?
-                            CustomImageWidget(width: 100,height: 100,fit: BoxFit.cover,
-                                image: profile.userInfoModel!.imageFullUrl?.path ?? '')
-                                : Image.file(file!, width: 100, height: 100, fit: BoxFit.fill),),
-
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: InkWell(
-                              onTap: _choose,
-                              child: Container(width: 30,height: 30,
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).primaryColor,
-                                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraLarge),
-                                  border: Border.all(color: Theme.of(context).cardColor)
-                                ),
-
-                                child: IconButton(
-                                  onPressed: _choose,
-                                  padding: const EdgeInsets.all(0),
-                                  icon: Icon(Icons.camera_alt_outlined, color: Theme.of(context).colorScheme.onPrimary, size: Dimensions.iconSizeDefault,),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Container(
-                      margin: const EdgeInsets.only(
-                          top: Dimensions.paddingSizeDefault,
-                          left: Dimensions.paddingSizeDefault,
-                          right: Dimensions.paddingSizeDefault),
-                      child: Column(
-                        children: [
-
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            formProduct: true,
-                            labelText: getTranslated('first_name', context),
-                            border: true,
-                            textInputType: TextInputType.name,
-                            focusNode: _fNameFocus,
-                            nextNode: _lNameFocus,
-                            hintText: profile.userInfoModel!.fName ?? '',
-                            controller: _firstNameController,
-                          ).animateSectionEntrance(index: 0),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            formProduct: true,
-                            labelText: getTranslated('last_name', context),
-                            textInputType: TextInputType.name,
-                            focusNode: _lNameFocus,
-                            nextNode: _phoneFocus,
-                            hintText: profile.userInfoModel!.lName,
-                            controller: _lastNameController,
-                          ).animateSectionEntrance(index: 1),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            idDate: true,
-                            hintText: profile.userInfoModel!.email ?? "",
-                            border: true,
-                          ).animateSectionEntrance(index: 2),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          Row(
-                            children: [
-                              CodePickerWidget(
-                                onChanged: (CountryCode countryCode) {
-                                  _countryDialCode = countryCode.dialCode;
-                                  profile.setCountryDialCode(_countryDialCode);
-                                },
-                                initialSelection: profile.countryDialCode,
-                                favorite: [profile.countryDialCode!],
-                                showDropDownButton: true,
-                                padding: EdgeInsets.zero,
-                                showFlagMain: true,
-                                textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
-                              ),
-
-                              Expanded(
-                                child: CustomTextFieldWidget(
-                                  border: true,
-                                  textInputType: TextInputType.phone,
-                                  focusNode: _phoneFocus,
-                                  nextNode: _passwordFocus,
-                                  hintText: profile.userInfoModel!.phone ?? "",
-                                  controller: _phoneController,
-                                  isPhoneNumber: true,
-                                ),
-                              ),
-                            ],
-                          ).animateSectionEntrance(index: 3),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            hintText: getTranslated('password', context),
-                            controller: _passwordController,
-                            focusNode: _passwordFocus,
-                            isPassword: true,
-                            nextNode: _confirmPasswordFocus,
-                            textInputAction: TextInputAction.next,
-                            onChanged: (value){
-                              if(value.isNotEmpty){
-                                if(!authController.showPassView) {
-                                  authController.showHidePass();
-                                }
-                                authController.validPassCheck(value);
-                              }else{
-                                if(authController.showPassView){
-                                  authController.showHidePass();
-                                }
-                              }
-                            }
-                          ).animateSectionEntrance(index: 4),
-
-                          authController.showPassView ? const PassView() : const SizedBox(),
-
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                          CustomTextFieldWidget(
-                            border: true,
-                            hintText: getTranslated('confirm_password', context),
-                            isPassword: true,
-                            controller: _confirmPasswordController,
-                            focusNode: _confirmPasswordFocus,
-                            textInputAction: TextInputAction.done,
-                          ).animateSectionEntrance(index: 5),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-                        ],
-                      ),
-                    ),
-
-                  ],
+              return ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 24), children: [
+                Center(
+                  child: LavkooFaceWidget(
+                    size: 104,
+                    name: profile.userInfoModel!.fName ?? '',
+                    address: profile.userInfoModel!.imageFullUrl?.path,
+                    path: file?.path,
+                    onPick: _choose,
+                  ),
                 ),
-              );
+                const SizedBox(height: 20),
+                LavkooGroupWidget(
+                  title: getTranslated('personal_information', context)!,
+                  child: Column(children: [
+                    LavkooFieldWidget(
+                      name: getTranslated('first_name', context)!,
+                      isRequired: true,
+                      child: CustomTextFieldWidget(
+                        border: true,
+                        textInputType: TextInputType.name,
+                        focusNode: _fNameFocus,
+                        nextNode: _lNameFocus,
+                        hintText: profile.userInfoModel!.fName ?? '',
+                        controller: _firstNameController,
+                      ),
+                    ),
+                    LavkooFieldWidget(
+                      name: getTranslated('last_name', context)!,
+                      child: CustomTextFieldWidget(
+                        border: true,
+                        textInputType: TextInputType.name,
+                        focusNode: _lNameFocus,
+                        nextNode: _phoneFocus,
+                        hintText: profile.userInfoModel!.lName,
+                        controller: _lastNameController,
+                      ),
+                    ),
+                    LavkooFieldWidget(
+                      name: getTranslated('phone', context)!,
+                      isRequired: true,
+                      child: Row(children: [
+                        CodePickerWidget(
+                          onChanged: (CountryCode countryCode) {
+                            _countryDialCode = countryCode.dialCode;
+                            profile.setCountryDialCode(_countryDialCode);
+                          },
+                          initialSelection: profile.countryDialCode,
+                          favorite: [profile.countryDialCode!],
+                          showDropDownButton: true,
+                          padding: EdgeInsets.zero,
+                          showFlagMain: true,
+                          textStyle: robotoRegular.copyWith(fontSize: 14, color: LavkooPalette.of(context).text),
+                        ),
+                        Expanded(
+                          child: CustomTextFieldWidget(
+                            border: true,
+                            textInputType: TextInputType.phone,
+                            focusNode: _phoneFocus,
+                            nextNode: _passwordFocus,
+                            hintText: profile.userInfoModel!.phone ?? "",
+                            controller: _phoneController,
+                            isPhoneNumber: true,
+                          ),
+                        ),
+                      ]),
+                    ),
+                    LavkooFieldWidget(
+                      name: getTranslated('email_address', context)!,
+                      note: getTranslated('your_email_stays_as_it_is', context),
+                      margin: EdgeInsets.zero,
+                      child: CustomTextFieldWidget(
+                        idDate: true,
+                        hintText: profile.userInfoModel!.email ?? "",
+                        border: true,
+                      ),
+                    ),
+                  ]),
+                ),
+                LavkooGroupWidget(
+                  title: getTranslated('change_password', context)!,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(getTranslated('leave_empty_to_keep_your_password', context)!,
+                        style: robotoRegular.copyWith(
+                            fontSize: 13, height: 1.5, color: LavkooPalette.of(context).mutedText)),
+                    const SizedBox(height: 16),
+                    LavkooFieldWidget(
+                      name: getTranslated('password', context)!,
+                      child: CustomTextFieldWidget(
+                        border: true,
+                        controller: _passwordController,
+                        focusNode: _passwordFocus,
+                        isPassword: true,
+                        nextNode: _confirmPasswordFocus,
+                        textInputAction: TextInputAction.next,
+                        onChanged: (value){
+                          if(value.isNotEmpty){
+                            if(!authController.showPassView) {
+                              authController.showHidePass();
+                            }
+                            authController.validPassCheck(value);
+                          }else{
+                            if(authController.showPassView){
+                              authController.showHidePass();
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                    if (authController.showPassView)
+                      const Padding(padding: EdgeInsets.only(bottom: 16), child: PassView()),
+                    LavkooFieldWidget(
+                      name: getTranslated('confirm_password', context)!,
+                      margin: EdgeInsets.zero,
+                      child: CustomTextFieldWidget(
+                        border: true,
+                        isPassword: true,
+                        controller: _confirmPasswordController,
+                        focusNode: _confirmPasswordFocus,
+                        textInputAction: TextInputAction.done,
+                      ),
+                    ),
+                  ]),
+                ),
+              ]);
             },
           );
         }
       ),
       bottomNavigationBar: Consumer<ProfileController>(
-        builder: (context, profile, child) {
-          return Container(height: 70,
-            decoration: LavkooShape.paper(context),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-            width: MediaQuery.of(context).size.width,
-            child: !profile.isLoading
-                ? CustomButtonWidget(
-                backgroundColor: Theme.of(context).primaryColor, onTap: _updateUserAccount,
-                btnTxt: getTranslated('update_profile', context))
-                : Center(child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-          );
-        }
+        builder: (context, profile, child) => LavkooFootWidget(children: [
+          CustomButtonWidget(
+            isLoading: profile.isLoading,
+            onTap: _updateUserAccount,
+            btnTxt: getTranslated('update_profile', context),
+          ),
+        ]),
       ),
     );
   }

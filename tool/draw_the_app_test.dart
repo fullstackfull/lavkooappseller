@@ -3,6 +3,9 @@ import 'dart:ui' as ui;
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart';
+import 'package:syriacosmeticsmanger/features/chat/screens/chat_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -13,7 +16,6 @@ import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_info_screen
 import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_editing_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/shop_update_screen.dart';
-import 'package:syriacosmeticsmanger/features/shop/screens/vacation_mode_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/add_payment_info_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -105,7 +107,11 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'shop-payment': () => const ShopScreen(tabIndex: 1),
   'shop-other': () => const ShopScreen(tabIndex: 2),
   'shop-edit': () => const ShopUpdateScreen(),
-  'vacation': () => const VacationModeScreen(),
+  'my-profile': () => const ProfileScreenView(),
+  'profile-edit': () => const ProfileScreen(),
+  'inbox': () => const InboxScreen(),
+  'conversation': () => ChatScreen(userId: 5, name: 'نورة العتيبي', chat: Chat(userId: 5)),
+  'notice': () => _sheet(const NotificationDialog(title: 'Theme', subTitle: '2026-12-20T10:00:00Z')),
   'payment-add': () => const AddPaymentInfoScreen(),
 };
 

@@ -47,6 +47,17 @@ abstract final class DayNames {
         .format(day);
   }
 
+  /// The least that says when: the hour of today, yesterday, the day of the week, then the date.
+  static String moment(BuildContext context, Object? moment) {
+    final DateTime? read = _read(moment);
+    if (read == null) return '';
+    final int daysAgo = DateUtils.dateOnly(DateTime.now()).difference(DateUtils.dateOnly(read)).inDays;
+    if (daysAgo <= 0) return hour(context, read);
+    if (daysAgo == 1) return getTranslated('yesterday', context) ?? '';
+    return DateFormat(daysAgo < 7 ? 'EEEE' : daysAgo < 300 ? 'd MMMM' : 'd MMM yyyy', _language(context))
+        .format(read);
+  }
+
   static String range(BuildContext context, DateTime from, DateTime to) {
     final DateFormat format = DateFormat('d MMM yyyy', _language(context));
     return '${format.format(from)} – ${format.format(to)}';

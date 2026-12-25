@@ -31,6 +31,9 @@ const Map<String, String> movedTo = <String, String>{
   'action_center/word/view_all': 'shared',
   'wallet/word/view_all': 'shared',
   // A page with nothing on it says so, and what to do about it, with LavkooEmptyWidget.
+  'chat/page/NoDataScreen': 'shared',
+  'chat/word/search': 'shared',
+  'notification/page/NoDataScreen': 'shared',
   'reports/page/NoDataScreen': 'shared',
   'statement/page/NoDataScreen': 'shared',
   'transaction/page/NoDataScreen': 'shared',
