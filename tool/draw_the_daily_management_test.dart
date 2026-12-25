@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 import '../test/platform_admin/support/harness.dart';
@@ -71,7 +72,7 @@ void main() {
 
   /// What the server answers comes in real time, and what the app draws in the time of the test.
   Future<void> settle(WidgetTester tester) async {
-    for (int round = 0; round < 14; round++) {
+    for (int round = 0; round < 14 || (round < 120 && find.byType(PlatformAdminLoader).evaluate().isNotEmpty); round++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 150)));
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -173,5 +174,8 @@ void main() {
     await back();
     await press(tester, find.text(word('platform_admin_open_section')));
     await keep(tester, '13-theme-section');
+
+    await tester.pumpWidget(const SizedBox());
+    await settle(tester);
   }, timeout: const Timeout(Duration(minutes: 8)));
 }
