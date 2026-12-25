@@ -1,0 +1,28 @@
+{
+  "allow": [
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/draw_the_app_test.dart",
+      "line": 171,
+      "reason": "An all-zero number nobody can own, typed by a drawing tool to fill a sign-in field; the tool no longer has it, and it stands only in an earlier commit of this change."
+    },
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/draw_the_app_test.dart",
+      "line": 173,
+      "reason": "An all-zero number nobody can own, typed by a drawing tool to fill a sign-in field; the tool no longer has it, and it stands only in an earlier commit of this change."
+    },
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/draw_the_app_test.dart",
+      "line": 188,
+      "reason": "An all-zero number nobody can own, typed by a drawing tool to fill a sign-in field; the tool no longer has it, and it stands only in an earlier commit of this change."
+    },
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/draw_the_app_test.dart",
+      "line": 266,
+      "reason": "An all-zero number nobody can own, typed by a drawing tool to fill a sign-in field; the tool no longer has it, and it stands only in an earlier commit of this change."
+    }
+  ]
+}
