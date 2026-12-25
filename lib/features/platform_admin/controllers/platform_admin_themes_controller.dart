@@ -1,0 +1,195 @@
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_part_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_theme_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service_interface.dart';
+
+/// The themes of the markets, and the draft of the one that is open (F-037).
+///
+/// The market here is the one chosen on this part's own list, which the server sends: a theme is worked on for longer
+/// than a list is read, and the market of the rest of the shell stays where it was.
+///
+/// Every change is sent with the stamp the draft had when it was read. A draft somebody else changed meanwhile is
+/// refused with nothing written, and is read again before anything else can be changed.
+class PlatformAdminThemesController extends PlatformAdminPartController {
+  PlatformAdminThemesController({required super.session, required this.service});
+
+  static const String home = 'home';
+
+  final PlatformAdminThemeServiceInterface service;
+
+  final PlatformAdminHeld<List<PlatformMarketTheme>> themes = PlatformAdminHeld<List<PlatformMarketTheme>>();
+  final PlatformAdminHeld<PlatformThemeDraft> draft = PlatformAdminHeld<PlatformThemeDraft>();
+  final PlatformAdminHeld<PlatformThemeSection> section = PlatformAdminHeld<PlatformThemeSection>();
+  final PlatformAdminHeld<PlatformThemeLook> look = PlatformAdminHeld<PlatformThemeLook>();
+  final PlatformAdminHeld<List<PlatformThemeVersion>> versions = PlatformAdminHeld<List<PlatformThemeVersion>>();
+  final PlatformAdminHeld<PlatformThemePictures> pictures = PlatformAdminHeld<PlatformThemePictures>();
+
+  String? _market;
+  String _page = home;
+  int _picturesPage = 1;
+
+  String? get market => _market;
+  String get page => _page;
+
+  PlatformMarketTheme? get theme =>
+      themes.value?.where((PlatformMarketTheme theme) => theme.market == _market).firstOrNull;
+
+  /// Whether the market that is open has no draft, which the server says with a 404 of its own.
+  bool get hasNoDraft => draft.failure?.code == 'theme_draft_not_found';
+
+  Future<void> load({bool force = false}) =>
+      read<List<PlatformMarketTheme>>(themes, of: 'themes', force: force, ask: service.themes);
+
+  void openMarket(String market) {
+    _market = market;
+    _page = home;
+    forgetRefusal();
+    loadDraft();
+  }
+
+  void closeMarket() {
+    _market = null;
+    <PlatformAdminHeld<Object?>>[draft, section, look, versions, pictures].forEach(drop);
+    forgetRefusal();
+    tell();
+    load(force: true);
+  }
+
+  /// Leaves the form that is open, so that the next one opened is read as it stands then.
+  void closeForm() {
+    <PlatformAdminHeld<Object?>>[section, look].forEach(drop);
+    forgetRefusal();
+    tell();
+  }
+
+  void openPage(String page) {
+    if (_page == page) return;
+
+    _page = page;
+    loadDraft();
+  }
+
+  Future<void> loadDraft({bool force = false}) => _ofMarket(
+      (String market) => read<PlatformThemeDraft>(draft,
+          of: '$market/$_page', force: force, ask: () => service.draft(market: market, page: _page)));
+
+  Future<void> openSection(int sectionId, {bool force = false}) => _ofMarket(
+      (String market) => read<PlatformThemeSection>(section,
+          of: '$market/$sectionId',
+          force: force,
+          ask: () => service.section(market: market, sectionId: sectionId)));
+
+  Future<void> loadLook({bool force = false}) => _ofMarket((String market) =>
+      read<PlatformThemeLook>(look, of: market, force: force, ask: () => service.look(market: market)));
+
+  Future<void> loadVersions({bool force = false}) => _ofMarket((String market) =>
+      read<List<PlatformThemeVersion>>(versions, of: market, force: force, ask: () => service.versions(market: market)));
+
+  Future<void> loadPictures({bool force = false}) => _ofMarket((String market) {
+        _picturesPage = 1;
+        return read<PlatformThemePictures>(pictures,
+            of: market, force: force, ask: () => service.pictures(market: market, page: 1));
+      });
+
+  Future<void> loadMorePictures() => _ofMarket((String market) async {
+        final PlatformThemePictures? soFar = pictures.value;
+        if (soFar == null || !soFar.hasMore || pictures.isLoading) return;
+
+        await read<PlatformThemePictures>(pictures, of: market, force: true, ask: () async {
+          final PlatformAdminResult<PlatformThemePictures> next =
+              await service.pictures(market: market, page: _picturesPage + 1);
+          final PlatformThemePictures? more = next.value;
+          if (more == null) return next;
+
+          _picturesPage++;
+          return PlatformAdminResult<PlatformThemePictures>.success(PlatformThemePictures(
+              items: <PlatformThemePicture>[...soFar.items, ...more.items], hasMore: more.hasMore));
+        });
+      });
+
+  Future<bool> startDraft() => _change((String market) => service.startDraft(market: market));
+
+  Future<bool> takeStep(PlatformThemeStep step) => _change(
+      (String market) => service.takeStep(market: market, stamp: draft.value!.stamp.stamp, step: step));
+
+  Future<bool> writeOrder(List<int> sections) => _change((String market) => service.writeOrder(
+      market: market, stamp: draft.value!.stamp.stamp, page: draft.value!.page, sections: sections));
+
+  Future<bool> writeWords(Map<String, Object?> fields, {int? cardId}) => _change((String market) => service.writeWords(
+        market: market,
+        stamp: section.value!.stamp.stamp,
+        sectionId: section.value!.id,
+        fields: fields,
+        cardId: cardId,
+      ));
+
+  Future<bool> showOrHideSection(PlatformThemeSectionRow row) => _change((String market) => service.showOrHide(
+        market: market,
+        stamp: draft.value!.stamp.stamp,
+        sectionId: row.id,
+        isVisible: !row.isVisible,
+      ));
+
+  Future<bool> showOrHideCard(PlatformThemeCard card) => _change((String market) => service.showOrHide(
+        market: market,
+        stamp: section.value!.stamp.stamp,
+        sectionId: section.value!.id,
+        isVisible: !card.isVisible,
+        cardId: card.id,
+      ));
+
+  Future<bool> writeLook(Map<String, Map<String, Object?>> changes) => _change(
+      (String market) => service.writeLook(market: market, stamp: look.value!.stamp.stamp, look: changes));
+
+  Future<PlatformThemePicture?> keepPicture(PlatformPickedPicture picture, {required String label}) async {
+    final String? market = _market;
+    if (market == null) return null;
+
+    final PlatformThemePicture? kept = await write<PlatformThemePicture>(
+        () => service.keepPicture(market: market, label: label, picture: picture));
+    if (kept != null) await loadPictures(force: true);
+    return kept;
+  }
+
+  /// Opens the draft, or [version], as a customer would see it. False where nothing could be opened.
+  Future<bool> openPreview({int? version}) async {
+    final String? market = _market;
+    if (market == null) return false;
+
+    return await write<bool>(() => service.openPreview(market: market, version: version)) ?? false;
+  }
+
+  /// Reads again whatever of the draft is on the page, after somebody else changed it.
+  Future<void> readDraftAgain() async {
+    final int? sectionId = section.value?.id;
+    forgetRefusal();
+    await Future.wait(<Future<void>>[
+      loadDraft(force: true),
+      if (sectionId != null) openSection(sectionId, force: true),
+      if (look.value != null) loadLook(force: true),
+    ]);
+  }
+
+  Future<bool> _change(Future<PlatformAdminResult<PlatformThemeStamp>> Function(String market) act) async {
+    final String? market = _market;
+    if (market == null) return false;
+
+    final PlatformThemeStamp? changed = await write<PlatformThemeStamp>(() => act(market));
+    if (changed == null) return false;
+
+    await readDraftAgain();
+    return true;
+  }
+
+  Future<void> _ofMarket(Future<void> Function(String market) work) async {
+    final String? market = _market;
+    if (market != null) await work(market);
+  }
+
+  @override
+  void forget() {
+    <PlatformAdminHeld<Object?>>[themes, draft, section, look, versions, pictures].forEach(drop);
+    _market = null;
+  }
+}
