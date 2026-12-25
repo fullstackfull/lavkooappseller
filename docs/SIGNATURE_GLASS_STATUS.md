@@ -39,6 +39,7 @@ Drawn from the app itself against a sample shop, "Before" from the commit named 
 | Dark | ![](screenshots/dark.webp) |
 | Platform admin, levels 1 and 2 | ![](screenshots/platform-admin.webp) |
 | Platform admin, daily management and theme drafts (F-036, F-037) | ![](screenshots/platform-admin-daily.webp) |
+| The owner at work, from the sign-in to the sign-out | [platform-admin-film.mp4](screenshots/platform-admin-film.mp4) |
 
 ## Nothing is lost
 
@@ -64,6 +65,11 @@ Four small differences in behaviour, all of them where the app failed or hid som
 
 The daily management is drawn by `tool/draw_the_daily_management_test.dart`: the app's own screens, repositories and HTTP client over a backend of this machine with synthetic data. It is a drawing of Flutter's
 test engine, not a phone.
+
+The film is made by `tool/film_the_platform_owner_test.dart` and `tool/join_the_film.py`: the whole app from its first page over the same server. The owner signs in with a password and the code of an
+authenticator, picks a market, hides a product (the server asks for the code again) and shows it, changes a line of the theme's draft, looks at the draft, takes the change back and signs out. Every page is what
+the server answered; the preview is the page of the shop at the address the app hands to the phone's browser, taken with Chromium. The coloured cross is the test engine's mark of a finger. Long waits are
+shortened, and the time waited for a new code is left out.
 
 The other suites, with storefronts off and with the platform admin on, and the Android build run in the CI of the pull request.
 
