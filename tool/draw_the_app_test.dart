@@ -181,11 +181,9 @@ void main() {
         find.byType(TextField).at(1), 'password-of-the-test');
     await painter.open('forgotten', const ForgotPasswordScreen());
     await painter.open(
-        'code', const VerificationScreen('+966500000000', session: null));
-    await painter.open(
-        'new-password',
-        const ResetPasswordWidget(
-            mobileNumber: '+966500000000', otp: '123456'));
+        'code', const VerificationScreen('+000 000 000', session: null));
+    await painter.open('new-password',
+        const ResetPasswordWidget(mobileNumber: '+000 000 000', otp: '123456'));
     await painter.open('registration', const RegistrationScreen());
     await painter.open(
         'registration-shop',
@@ -278,7 +276,7 @@ class _HeldBillsState extends State<_HeldBills> {
           userId: name.length,
           userIndex: name.length,
           customerName: name,
-          phoneNumber: '+966500000001',
+          phoneNumber: '+000 000 001',
           cart: cart.currentCartModel?.cart));
     }
   }
