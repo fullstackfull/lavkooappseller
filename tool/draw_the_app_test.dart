@@ -8,7 +8,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/finance_control/screens/finance_control_screen.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_info_screen.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_editing_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
+import 'package:syriacosmeticsmanger/features/shop/screens/shop_update_screen.dart';
+import 'package:syriacosmeticsmanger/features/shop/screens/vacation_mode_setup_screen.dart';
+import 'package:syriacosmeticsmanger/features/shop/screens/add_payment_info_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/features/reports/screens/product_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/reports/screens/stock_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
+import 'package:syriacosmeticsmanger/features/transaction/screens/transaction_screen.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/action_center/screens/action_center_screen.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/forget_password_screen.dart';
@@ -75,6 +88,25 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'order-report': () => const OrderReportScreen(),
   'statement': () => const StatementScreen(),
   'action-center': () => const ActionCenterScreen(),
+  'withdraw': () =>
+      _sheet(const CustomEditDialogWidget(totalEarning: 8450)),
+  'transactions': () => const TransactionScreen(),
+  'transaction': () => _sheet(TransactionDetailsWidget(
+      transactionModel: TransactionModel(
+          id: 41,
+          amount: 600,
+          approved: 0,
+          createdAt: '2026-12-20T09:30:00.000000Z'))),
+  'product-report': () => const ProductReportScreen(),
+  'stock-report': () => const StockReportScreen(),
+  'money-control': () => const FinanceControlScreen(),
+  'bank': () => const BankInfoScreen(),
+  'bank-edit': () => BankEditingScreen(sellerModel: ProfileInfoModel()),
+  'shop-payment': () => const ShopScreen(tabIndex: 1),
+  'shop-other': () => const ShopScreen(tabIndex: 2),
+  'shop-edit': () => const ShopUpdateScreen(),
+  'vacation': () => const VacationModeScreen(),
+  'payment-add': () => const AddPaymentInfoScreen(),
 };
 
 /// A sheet that rises from the foot of a page, drawn on its own.

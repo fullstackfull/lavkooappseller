@@ -29,6 +29,18 @@ const Map<String, String> movedTo = <String, String>{
   'shop/word/see_preview': 'product_details',
   // The way to all of them is now the link every section of the home page has.
   'action_center/word/view_all': 'shared',
+  'wallet/word/view_all': 'shared',
+  // A page with nothing on it says so, and what to do about it, with LavkooEmptyWidget.
+  'reports/page/NoDataScreen': 'shared',
+  'statement/page/NoDataScreen': 'shared',
+  'transaction/page/NoDataScreen': 'shared',
+  'wallet/page/NoDataScreen': 'shared',
+  // The days a list is narrowed to are chosen and cleared in LavkooDaysWidget.
+  'statement/word/any_date': 'shared',
+  'shop/word/click_to_add': 'shared',
+  'transaction/word/clear_filter': 'shared',
+  // LavkooSheetWidget has the head of a sheet.
+  'transaction/sheet/BottomSheetTopBarWidget': 'shared',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;
@@ -65,9 +77,9 @@ final RegExp _member = RegExp(r'\.([a-z]\w*)\b');
 /// list or a function; it is still said as long as the feature names it.
 final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
-/// The start of an animation is not something a seller does.
+/// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
-    (kind == 'action' && name == 'forward') ||
+    (kind == 'action' && (name == 'forward' || name == 'drive')) ||
     (now[feature]?[kind]?.contains(name) ?? false) ||
     (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
     (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));

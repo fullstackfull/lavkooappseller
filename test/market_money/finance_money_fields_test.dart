@@ -82,6 +82,8 @@ Future<_RecordingFinanceService> _openFinanceScreen(WidgetTester tester, {requir
 }
 
 Future<void> _openTab(WidgetTester tester, String tab) async {
+  await tester.ensureVisible(find.text(tab));
+  await tester.pumpAndSettle();
   await tester.tap(find.text(tab));
   await tester.pumpAndSettle();
 }

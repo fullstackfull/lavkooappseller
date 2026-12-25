@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/other_setup_screen.dart';
@@ -10,11 +9,9 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
 
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 
 class ShopScreen extends StatefulWidget {
   final int? tabIndex;
@@ -93,62 +90,10 @@ class ShopScreenState extends State<ShopScreen> {
                         }
                       );
                     }
-                  ):const CustomLoaderWidget();
+                  ):const LavkooBonesWidget(height: 180, count: 3, padding: EdgeInsets.all(16));
                 }),
           ),
       ),
-    );
-  }
-}
-
-class ShopSettingWidget extends StatelessWidget {
-  final String? title;
-  final String? icon;
-  final bool? mode;
-  final Function(bool value)? onTap;
-  final Function()? onPress;
-  final bool dateSelection;
-  const ShopSettingWidget({super.key, this.title, this.icon, this.mode, this.onTap, this.dateSelection = false, this.onPress});
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<ShopController>(
-      builder: (context, shop,_) {
-        return Container(padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:.125))),
-          child: Row(children: [
-            Expanded(child: Text(getTranslated(title, context)!,style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),)),
-            dateSelection?
-            InkWell(onTap: onPress ,
-              child: Container(decoration: BoxDecoration(border: Border.all(color: Theme.of(context).primaryColor, width: .25),
-                  borderRadius: BorderRadius.circular(50)),
-                child: Padding(padding: const EdgeInsets.all(8.0),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                      Text((shop.shopModel != null && shop.shopModel!.vacationStartDate != null) ? shop.shopModel!.vacationStartDate!:'${getTranslated('start_date', context)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                        child: Icon(Icons.arrow_forward_rounded,size: Dimensions.iconSizeDefault,
-                            color:  Theme.of(context).primaryColor)),
-                      Text((shop.shopModel != null && shop.shopModel!.vacationEndDate != null)? shop.shopModel!.vacationEndDate! : '${getTranslated("end_date", context)}', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    ],
-                  ),
-                ),
-              ),
-            ) :
-            FlutterSwitch(
-              value: mode!,
-              width: 50,
-              height: 27,
-              activeColor: Theme.of(context).primaryColor,
-              toggleSize: 20,
-              padding: 2,
-              onToggle: onTap!
-            )
-          ],),
-
-        );
-      }
     );
   }
 }

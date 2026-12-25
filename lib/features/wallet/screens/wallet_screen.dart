@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/transaction/screens/transaction_screen.dart';
-import 'package:syriacosmeticsmanger/features/wallet/widgets/wallet_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/wallet/widgets/wallet_transaction_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/chart_widget.dart';
@@ -28,7 +30,6 @@ class WalletScreen extends StatefulWidget {
 
 class _WalletScreenState extends State<WalletScreen> {
 
-  
   @override
   void initState() {
     if(widget.fromNotification && Provider.of<ProfileController>(context, listen: false).userInfoModel == null) {
@@ -44,177 +45,114 @@ class _WalletScreenState extends State<WalletScreen> {
   final ScrollController _scrollController = ScrollController();
 
 
+  void _leave() {
+    if(widget.fromNotification) {
+      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
+        builder: (BuildContext context) => const DashboardScreen(),
+      ), (route) => false);
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
+
+  Future<void> _refresh() async {
+    Provider.of<TransactionController>(context, listen: false).getTransactionList(context,'all','','');
+    Provider.of<ProfileController>(context, listen: false).getSellerInfo();
+    int filterIndex = Provider.of<SellerAnalyticsController>(context, listen: false).revenueFilterTypeIndex;
+    Provider.of<SellerAnalyticsController>(context, listen: false).getDashboardRevenueData(
+      filterIndex == 0 ? 'yearEarn' : filterIndex == 1 ? 'MonthEarn' : 'WeekEarn');
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-
-        if(widget.fromNotification) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
-            builder: (BuildContext context) => const DashboardScreen(),
-          ), (route) => false);
-
-        }else {
-          if(!didPop) {
-            Navigator.of(context).pop();
-          }
-        }
+        if(widget.fromNotification || !didPop) _leave();
       },
 
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: CustomAppBarWidget(
-          title: getTranslated('wallet', context),
-          onBackPressed: () {
-            if(widget.fromNotification) {
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
+        appBar: CustomAppBarWidget(title: getTranslated('wallet', context), onBackPressed: _leave),
         body: RefreshIndicator(
-          onRefresh: () async {
-            Provider.of<TransactionController>(context, listen: false).getTransactionList(context,'all','','');
-            Provider.of<ProfileController>(context, listen: false).getSellerInfo();
-            int filterIndex = Provider.of<SellerAnalyticsController>(context, listen: false).revenueFilterTypeIndex;
-            Provider.of<SellerAnalyticsController>(context, listen: false).getDashboardRevenueData(
-              filterIndex == 0 ? 'yearEarn' : filterIndex == 1 ? 'MonthEarn' : 'WeekEarn');
-          },
-          color: Theme.of(context).cardColor,
-          backgroundColor: Theme.of(context).primaryColor,
-          child: CustomScrollView(
+          onRefresh: _refresh,
+          child: ListView(
             controller: _scrollController,
-            slivers: [
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(top: 4, bottom: 32),
+            children: [
+              Consumer<ProfileController>(
+                builder: (context, seller, _) => seller.userInfoModel == null
+                    ? const LavkooBonesWidget(height: 190, count: 2, padding: EdgeInsets.symmetric(horizontal: 16))
+                    : Column(children: [
+                        const WithdrawBalanceWidget().animateSectionEntrance(index: 0),
+                        const SizedBox(height: 12),
+                        _figures(context, seller).animateSectionEntrance(index: 1),
+                      ]),
+              ),
 
-              SliverToBoxAdapter(child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                child: Column(children: [
-                  Consumer<ProfileController>(
-                    builder: (context, seller, child) {
-                      return seller.userInfoModel == null ? const SizedBox() : Column(children: [
+              LavkooSectionTitleWidget(
+                title: getTranslated('withdraw_history', context)!,
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 8, 6),
+                onViewAll: ()=> Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const TransactionScreen())),
+              ),
+              Consumer<TransactionController>(builder: (context, transactions, _) => _history(context, transactions)),
 
-                        seller.userInfoModel == null ? const SizedBox() : const WithdrawBalanceWidget().animateSectionEntrance(index: 0),
-
-                        Container(
-                          margin: const EdgeInsets.all(Dimensions.fontSizeSmall).copyWith(right: 0, top: Dimensions.paddingSizeDefault),
-                          height: 120,
-                          child: ListView(
-                            shrinkWrap: true,
-                            scrollDirection: Axis.horizontal,
-                            children: [
-
-                              WalletCardWidget(
-                                amount: PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.withdrawn.toString()) : 0.0),
-                                title: '${getTranslated('withdrawn', context)}',
-                                icon: Icons.north_east_rounded,
-                                color: Theme.of(context).colorScheme.onTertiaryContainer,
-                              ).animateListEntrance(0),
-
-                              WalletCardWidget(
-                                amount:PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.pendingWithdraw.toString()) : 0.0),
-                                title: '${getTranslated('pending_withdrawn', context)}',
-                                icon: Icons.hourglass_top_rounded,
-                                color: Theme.of(context).colorScheme.surfaceTint,
-                              ).animateListEntrance(1),
-
-                              WalletCardWidget(
-                                amount: PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.commissionGiven.toString()) : 0.0),
-                                title: '${getTranslated('commission_given', context)}',
-                                icon: Icons.percent_rounded,
-                                color: ColorHelper.darken(Theme.of(context).colorScheme.tertiary, 0.1),
-                              ).animateListEntrance(2),
-
-                              WalletCardWidget(
-                                amount: PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.deliveryChargeEarned.toString()) : 0.0),
-                                title: '${getTranslated('delivery_charge_earned', context)}',
-                                icon: Icons.local_shipping_rounded,
-                                color: ColorHelper.darken(Theme.of(context).colorScheme.outline, 0.18),
-                              ).animateListEntrance(3),
-
-                              WalletCardWidget(
-                                amount: PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.collectedCash.toString()) : 0.0),
-                                title: '${getTranslated('collected_cash', context)}',
-                                icon: Icons.payments_rounded,
-                                color: Theme.of(context).colorScheme.onTertiaryContainer
-                              ).animateListEntrance(4),
-
-                              WalletCardWidget(
-                                amount: PriceConverter.convertPrice(context, seller.userInfoModel!.wallet != null ?
-                                double.parse(seller.userInfoModel!.wallet!.totalTaxCollected.toString()) : 0.0),
-                                title: '${getTranslated('total_collected_tax', context)}',
-                                icon: Icons.receipt_long_rounded,
-                                color: Theme.of(context).colorScheme.error,
-                              ).animateListEntrance(5)
-
-
-                            ],
-
-                          ),
-                        ),
-
-                      ]);
-                    }
-                  ),
-
-                  const ChartWidget().animateSectionEntrance(index: 1),
-
-                  const _TransactionTitleRowWidget().animateSectionEntrance(index: 2),
-
-                  Consumer<TransactionController>(
-                    builder: (context, transactionProvider, child) {
-                      return  Container(
-                        child: transactionProvider.transactionList !=null ? transactionProvider.transactionList!.isNotEmpty ?
-                        WalletTransactionListViewWidget(transactionProvider: transactionProvider, limit: 10) : const NoDataScreen()
-                          : Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-                      );
-                    }
-                  ),
-                ]),
-              ))
+              const ChartWidget().animateSectionEntrance(index: 2),
             ],
           ),
         ),
       ),
     );
   }
-}
 
+  /// Where the rest of the money went or waits.
+  Widget _figures(BuildContext context, ProfileController seller) {
+    final wallet = seller.userInfoModel!.wallet;
+    LavkooFigure figure(String name, Object? amount, IconData icon) => LavkooFigure(
+      name: '${getTranslated(name, context)}',
+      value: PriceConverter.convertPrice(context, wallet == null ? 0.0 : double.parse(amount.toString())),
+      icon: icon,
+    );
 
-class _TransactionTitleRowWidget extends StatelessWidget {
-  const _TransactionTitleRowWidget();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeMedium, Dimensions.paddingSizeSmall, Dimensions.paddingSizeMedium, Dimensions.paddingSizeSmall),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-        Text(getTranslated('withdraw_history', context)!, style: robotoBold.copyWith(
-            color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.50),
-            fontSize: Dimensions.fontSizeDefault
-        )),
-
-        InkWell(
-          onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())),
-          child: Row(children: [
-            Text(getTranslated('view_all', context)!, style: robotoBold.copyWith(
-              color: Theme.of(context).colorScheme.onSecondary,
-              fontSize: Dimensions.fontSizeSmall,
-            )),
-            const SizedBox(width: Dimensions.paddingSizeVeryTiny),
-
-            Icon(Icons.arrow_forward, color: Theme.of(context).colorScheme.onSecondary, size: Dimensions.paddingSize)
-          ]),
-        )
-      ]),
+    return LavkooFiguresWidget(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      figures: [
+        figure('withdrawn', wallet?.withdrawn, Icons.north_east_rounded),
+        figure('pending_withdrawn', wallet?.pendingWithdraw, Icons.hourglass_top_rounded),
+        figure('commission_given', wallet?.commissionGiven, Icons.percent_rounded),
+        figure('delivery_charge_earned', wallet?.deliveryChargeEarned, Icons.local_shipping_outlined),
+        figure('collected_cash', wallet?.collectedCash, Icons.payments_outlined),
+        figure('total_collected_tax', wallet?.totalTaxCollected, Icons.receipt_long_outlined),
+      ],
     );
   }
+
+  Widget _history(BuildContext context, TransactionController transactions) {
+    final list = transactions.transactionList;
+    if (list == null) {
+      if (transactions.isLoading) return const TransactionShimmerWidget(count: 3);
+      return Center(
+        child: TextButton.icon(
+          onPressed: () => transactions.getTransactionList(context, 'all', '', ''),
+          icon: const Icon(Icons.refresh_rounded, size: 20),
+          label: Text(getTranslated('show_the_history', context)!),
+        ),
+      );
+    }
+    if (list.isEmpty) {
+      return LavkooCardWidget(
+        margin: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(children: [
+          Icon(Icons.receipt_long_outlined, color: LavkooPalette.of(context).mutedText),
+          const SizedBox(width: 12),
+          Expanded(child: Text(getTranslated('withdrawals_will_stand_here', context)!,
+            style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: LavkooPalette.of(context).mutedText),
+          )),
+        ]),
+      );
+    }
+
+    return WalletTransactionListViewWidget(transactionProvider: transactions, limit: 5);
+  }
 }
-
-

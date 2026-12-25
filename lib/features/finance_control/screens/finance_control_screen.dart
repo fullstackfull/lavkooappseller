@@ -6,11 +6,21 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/features/finance_control/controllers/finance_control_controller.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 
 /// Three questions a seller could not previously ask about their own money.
 ///
@@ -64,20 +74,22 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('money_and_pricing', context)),
       body: Column(children: [
-        TabBar(
-          controller: _tabs,
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          labelColor: Theme.of(context).primaryColor,
-          unselectedLabelColor: Theme.of(context).hintColor,
-          indicatorColor: Theme.of(context).primaryColor,
-          tabs: [
-            Tab(text: getTranslated('does_it_add_up', context)),
-            Tab(text: getTranslated('fee_simulator', context)),
-            Tab(text: getTranslated('price_history', context)),
-            Tab(text: getTranslated('price_floor', context)),
-          ],
+        const SizedBox(height: 6),
+        AnimatedBuilder(
+          animation: _tabs,
+          builder: (BuildContext context, _) => LavkooChoicesWidget<int>(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            choices: <int, String>{
+              0: getTranslated('does_it_add_up', context) ?? '',
+              1: getTranslated('fee_simulator', context) ?? '',
+              2: getTranslated('price_history', context) ?? '',
+              3: getTranslated('price_floor', context) ?? '',
+            },
+            chosen: _tabs.index,
+            onChosen: _tabs.animateTo,
+          ),
         ),
+        const SizedBox(height: 6),
         Expanded(
           child: Consumer<FinanceControlController>(
             builder: (context, finance, _) => TabBarView(controller: _tabs, children: [
@@ -116,99 +128,86 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
       _floorFieldsSeeded = true;
     }
 
-    return ListView(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      children: [
-        Text(
-          getTranslated('a_price_below_this_is_refused_before_it_is_saved', context) ?? '',
-          style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeExtraSmall,
-            color: Theme.of(context).hintColor,
-          ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-        TextField(
-          controller: _minMargin,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: InputDecoration(
-            labelText: getTranslated('minimum_margin_over_cost_percent', context),
-            helperText: getTranslated('only_applies_to_products_with_a_recorded_cost', context),
-          ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        TextField(
-          controller: _minPrice,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: MarketMoney.inputFormatters(),
-          decoration: InputDecoration(labelText: getTranslated('never_sell_below_this_price', context)),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: policy.enforce,
-          title: Text(
-            getTranslated('enforce_this_floor', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-          ),
-          subtitle: Text(
-            getTranslated('applies_to_your_own_edits_bulk_changes_and_rules', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
-          ),
-          onChanged: (on) => finance.savePricingPolicy(
-            minMarginPercent: double.tryParse(_minMargin.text),
-            minPrice: double.tryParse(_minPrice.text),
-            enforce: on,
-          ),
-        ),
-        if (policy.onButEmpty)
-          _floorWarning(context, 'this_floor_is_on_but_has_nothing_in_it'),
-        if (policy.marginCoversNothing)
-          _floorWarning(context, 'none_of_your_products_have_a_recorded_cost'),
-        Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-          child: Text(
-            '${policy.productsWithACost} / ${policy.productsTotal} '
-            '${getTranslated('products_have_a_recorded_cost', context) ?? ''}',
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeExtraSmall,
-              color: Theme.of(context).hintColor,
+    return Column(children: [
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            LavkooCardWidget(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _quiet(context, getTranslated('a_price_below_this_is_refused_before_it_is_saved', context)),
+                const SizedBox(height: 18),
+                TextField(
+                  controller: _minPrice,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: MarketMoney.inputFormatters(),
+                  style: _typed(context),
+                  decoration: _numberDecoration(context, 'never_sell_below_this_price'),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _minMargin,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  style: _typed(context),
+                  decoration: _numberDecoration(context, 'minimum_margin_over_cost_percent',
+                      note: 'only_applies_to_products_with_a_recorded_cost'),
+                ),
+                const SizedBox(height: 10),
+                _quiet(context, '${policy.productsWithACost} / ${policy.productsTotal} '
+                    '${getTranslated('products_have_a_recorded_cost', context) ?? ''}'),
+              ]),
             ),
-          ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            onPressed: finance.isSavingPolicy
-                ? null
-                : () => finance.savePricingPolicy(
-                      minMarginPercent: double.tryParse(_minMargin.text),
-                      minPrice: double.tryParse(_minPrice.text),
-                      enforce: policy.enforce,
-                    ),
-            child: Text(
-              getTranslated(finance.isSavingPolicy ? 'saving' : 'save', context) ?? '',
+            LavkooCardWidget(
+              margin: EdgeInsets.zero,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: policy.enforce,
+                title: Text(
+                  getTranslated('enforce_this_floor', context) ?? '',
+                  style: robotoMedium.copyWith(fontSize: 15, color: LavkooPalette.of(context).text),
+                ),
+                subtitle: _quiet(context, getTranslated('applies_to_your_own_edits_bulk_changes_and_rules', context)),
+                onChanged: (on) => finance.savePricingPolicy(
+                  minMarginPercent: double.tryParse(_minMargin.text),
+                  minPrice: double.tryParse(_minPrice.text),
+                  enforce: on,
+                ),
+              ),
             ),
-          ),
+            if (policy.onButEmpty)
+              _floorWarning(context, 'this_floor_is_on_but_has_nothing_in_it'),
+            if (policy.marginCoversNothing)
+              _floorWarning(context, 'none_of_your_products_have_a_recorded_cost'),
+          ],
         ),
-      ],
-    );
+      ),
+      LavkooFootWidget(children: [
+        CustomButtonWidget(
+          isLoading: finance.isSavingPolicy,
+          btnTxt: getTranslated('save', context) ?? '',
+          onTap: () {
+            finance.savePricingPolicy(
+              minMarginPercent: double.tryParse(_minMargin.text),
+              minPrice: double.tryParse(_minPrice.text),
+              enforce: policy.enforce,
+            );
+          },
+        ),
+      ]),
+    ]);
   }
 
-  Widget _floorWarning(BuildContext context, String key) {
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: LavkooPalette.of(context).warning.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-      ),
-      child: Text(
-        getTranslated(key, context) ?? '',
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: LavkooPalette.of(context).warning),
-      ),
-    );
-  }
+  Widget _floorWarning(BuildContext context, String key) => LavkooNoticeWidget(
+        icon: Icons.warning_amber_rounded,
+        margin: const EdgeInsets.only(top: 12),
+        color: LavkooPalette.of(context).warning,
+        child: Text(getTranslated(key, context) ?? ''),
+      );
+
+  Widget _quiet(BuildContext context, String? words) => Text(words ?? '',
+      style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: LavkooPalette.of(context).mutedText));
 
   Widget _reconciliation(BuildContext context, FinanceControlController finance) {
     if (finance.isLoading && finance.reconciliation == null) {
@@ -226,183 +225,192 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
       backgroundColor: Theme.of(context).primaryColor,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Container(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-            decoration: BoxDecoration(
-              color: (report.reconciles ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning)
-                  .withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            ),
-            child: Row(children: [
-              Icon(report.reconciles ? Icons.verified_outlined : Icons.warning_amber_outlined,
-                  color: report.reconciles ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Text(
-                  getTranslated(
-                          report.reconciles ? 'everything_adds_up' : 'something_does_not_add_up',
-                          context) ??
-                      '',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                ),
-              ),
-            ]),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text('${report.from} — ${report.to}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
+          LavkooNightPanelWidget(
+            margin: EdgeInsets.zero,
+            child: Builder(builder: (BuildContext context) {
+              final LavkooPalette night = LavkooPalette.of(context);
 
-          const SizedBox(height: Dimensions.paddingSizeLarge),
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                LavkooMainFigureWidget(
+                  name: getTranslated('paid_into_your_balance', context) ?? '',
+                  value: PriceConverter.convertPrice(context, report.credited.amount),
+                  note: DayNames.dateOnly(report.from) == null || DayNames.dateOnly(report.to) == null
+                      ? '${report.from} — ${report.to}'
+                      : DayNames.range(context, DayNames.dateOnly(report.from)!, DayNames.dateOnly(report.to)!),
+                ),
+                const SizedBox(height: 14),
+                Row(children: [
+                  Icon(report.reconciles ? Icons.verified_outlined : Icons.warning_amber_rounded,
+                      size: 20, color: report.reconciles ? night.success : night.warning),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      getTranslated(
+                              report.reconciles ? 'everything_adds_up' : 'something_does_not_add_up',
+                              context) ??
+                          '',
+                      style: robotoMedium.copyWith(fontSize: 14, color: night.text),
+                    ),
+                  ),
+                ]),
+              ]);
+            }),
+          ),
+          const SizedBox(height: 12),
           // The chain, in the order it happens. Reading it top to bottom is how
           // a seller sees which hand-off dropped their money.
-          _stage(context, 'you_delivered', '${report.delivered.lines}',
-              PriceConverter.convertPrice(context, report.delivered.gross)),
-          _stage(
-            context,
-            'marketplace_recorded',
-            '${report.recorded.lines}',
-            report.recorded.isRecorded
-                ? PriceConverter.convertPrice(context, report.recorded.net)
-                : getTranslated('not_recorded_yet', context) ?? '',
+          LavkooGroupWidget(
+            title: getTranslated('the_way_of_your_money', context)!,
+            child: Column(children: [
+              _stage(context, 'you_delivered', report.delivered.lines,
+                  PriceConverter.convertPrice(context, report.delivered.gross)),
+              _stage(
+                context,
+                'marketplace_recorded',
+                report.recorded.lines,
+                report.recorded.isRecorded
+                    ? PriceConverter.convertPrice(context, report.recorded.net)
+                    : getTranslated('not_recorded_yet', context) ?? '',
+              ),
+              _stage(context, 'paid_into_your_balance', report.credited.entries,
+                  PriceConverter.convertPrice(context, report.credited.amount), isLast: true),
+            ]),
           ),
-          _stage(context, 'paid_into_your_balance', '${report.credited.entries}',
-              PriceConverter.convertPrice(context, report.credited.amount)),
 
-          if (report.linesWithoutEarning.count > 0) ...[
-            const SizedBox(height: Dimensions.paddingSizeLarge),
-            _gap(context, 'delivered_but_not_recorded', report.linesWithoutEarning,
-                'order'),
-          ],
-          if (report.earningsWithoutCredit.count > 0) ...[
-            const SizedBox(height: Dimensions.paddingSizeLarge),
+          if (report.linesWithoutEarning.count > 0)
+            _gap(context, 'delivered_but_not_recorded', report.linesWithoutEarning, 'order'),
+          if (report.earningsWithoutCredit.count > 0)
             _gap(context, 'recorded_but_not_paid_in', report.earningsWithoutCredit, 'order_id'),
-          ],
         ],
       ),
     );
   }
 
-  Widget _stage(BuildContext context, String label, String count, String amount) => Padding(
-        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        child: Row(children: [
-          Expanded(
-            child: Text(getTranslated(label, context) ?? label,
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-          ),
-          Text(count,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-          Text(amount, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
+  /// One hand-off of the money: a dot on the line that joins it to the next, how many lines of an order
+  /// went through it and what they came to.
+  Widget _stage(BuildContext context, String label, int count, String amount, {bool isLast = false}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Column(children: [
+          const SizedBox(height: 5),
+          Icon(Icons.circle, size: 11, color: palette.primary),
+          if (!isLast) Expanded(child: VerticalDivider(width: 11, thickness: 1.5, color: palette.border)),
         ]),
-      );
-
-  Widget _gap(BuildContext context, String label, ReconciliationGap gap, String idKey) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(children: [
-            Expanded(
-              child: Text(getTranslated(label, context) ?? label,
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-            ),
-            Text(PriceConverter.convertPrice(context, gap.amount),
-                style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: LavkooPalette.of(context).warning)),
-          ]),
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Text('${gap.count}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          // The sample is what makes the number checkable rather than
-          // believable: every row names an order the seller can go and look at.
-          ...gap.sample.map((row) => Padding(
-                padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-                child: Row(children: [
-                  Expanded(
-                    child: Text('#${row['order_id'] ?? row[idKey] ?? ''}',
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                  ),
-                  if (row['amount'] != null)
-                    Text(
-                        PriceConverter.convertPrice(
-                            context, double.tryParse('${row['amount']}') ?? 0),
-                        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-                ]),
-              )),
-        ],
-      );
-
-  Widget _simulator(BuildContext context, FinanceControlController finance) {
-    return ListView(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      children: [
-        Text(getTranslated('fee_simulator_explained', context) ?? '',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-        _numberField(context, _price, 'price_you_are_considering', isMoney: true),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        _numberField(context, _quantity, 'quantity'),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        _numberField(context, _discount, 'your_discount_optional', isMoney: true),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-        SizedBox(
-          height: 48,
-          child: ElevatedButton(
-            onPressed: finance.isSimulating ? null : () => _runSimulation(finance),
-            style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).primaryColor),
-            child: Text(getTranslated('work_it_out', context) ?? '',
-                style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: isLast ? 0 : 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated(label, context) ?? label,
+                  style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
+              _quiet(context, '$count ${getTranslated('order_lines', context)}'),
+            ]),
           ),
         ),
-        const SizedBox(height: Dimensions.paddingSizeLarge),
-        if (finance.isSimulating)
-          _spinner(context)
-        else if (finance.simulation != null)
-          _simulationResult(context, finance.simulation!),
-      ],
+        const SizedBox(width: 12),
+        Text(amount, style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
+      ]),
     );
   }
 
-  Widget _simulationResult(BuildContext context, FeeSimulationModel result) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _stage(context, 'customer_pays', '${result.quantity}',
-              PriceConverter.convertPrice(context, result.gross)),
-          if (result.discountPerUnit > 0)
-            _stage(context, 'your_discount', '',
-                '- ${PriceConverter.convertPrice(context, result.discountPerUnit * result.quantity)}'),
-          _stage(context, 'marketplace_commission', '',
-              '- ${PriceConverter.convertPrice(context, result.commissionAmount)}'),
-          const Divider(),
-          _stage(context, 'you_receive', '',
-              PriceConverter.convertPrice(context, result.sellerReceives)),
+  Widget _gap(BuildContext context, String label, ReconciliationGap gap, String idKey) {
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text(
-            result.effectiveRatePercent == null
-                // A percentage of nothing is undefined, not nought per cent.
-                ? (getTranslated('no_rate_to_show_on_a_free_line', context) ?? '')
-                : '${getTranslated('effective_rate', context) ?? ''}: ${result.effectiveRatePercent}%'
-                    '${result.ruleLabel == null ? '' : ' · ${result.ruleLabel}'}',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-          ),
+    return LavkooGroupWidget(
+      title: getTranslated(label, context) ?? label,
+      trailing: LavkooPillWidget(text: '${gap.count}', color: palette.warning),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(PriceConverter.convertPrice(context, gap.amount),
+            style: robotoBold.copyWith(fontSize: 19, color: palette.warning)),
+        const SizedBox(height: 6),
+        // The sample is what makes the number checkable rather than
+        // believable: every row names an order the seller can go and look at.
+        ...gap.sample.map((row) => LavkooFactWidget(
+              name: '#${row['order_id'] ?? row[idKey] ?? ''}',
+              value: row['amount'] == null
+                  ? ''
+                  : PriceConverter.convertPrice(context, double.tryParse('${row['amount']}') ?? 0),
+            )),
+      ]),
+    );
+  }
 
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          // Named rather than estimated. A plausible number a seller prices
-          // against is worse than an honest gap.
-          Text(
-            '${getTranslated('not_included', context) ?? ''}: '
-            '${result.excludes.map((key) => getTranslated('excludes_$key', context) ?? key).join(', ')}',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-          ),
-        ],
+  Widget _simulator(BuildContext context, FinanceControlController finance) {
+    return Column(children: [
+      Expanded(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            LavkooCardWidget(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _quiet(context, getTranslated('fee_simulator_explained', context)),
+                const SizedBox(height: 18),
+                _numberField(context, _price, 'price_you_are_considering', isMoney: true),
+                const SizedBox(height: 14),
+                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Expanded(flex: 2, child: _numberField(context, _quantity, 'quantity')),
+                  const SizedBox(width: 12),
+                  Expanded(flex: 3, child: _numberField(context, _discount, 'your_discount_optional', isMoney: true)),
+                ]),
+              ]),
+            ),
+            if (finance.isSimulating)
+              const LavkooBonesWidget(count: 1, height: 160, padding: EdgeInsets.zero)
+            else if (finance.simulation != null)
+              _simulationResult(context, finance.simulation!),
+          ],
+        ),
+      ),
+      LavkooFootWidget(children: [
+        CustomButtonWidget(
+          isLoading: finance.isSimulating,
+          btnTxt: getTranslated('work_it_out', context) ?? '',
+          onTap: () => _runSimulation(finance),
+        ),
+      ]),
+    ]);
+  }
+
+  Widget _simulationResult(BuildContext context, FeeSimulationModel result) => LavkooNightPanelWidget(
+        margin: EdgeInsets.zero,
+        child: Builder(builder: (BuildContext context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            LavkooMainFigureWidget(
+              name: getTranslated('you_receive', context) ?? '',
+              value: PriceConverter.convertPrice(context, result.sellerReceives),
+              note: result.effectiveRatePercent == null
+                  // A percentage of nothing is undefined, not nought per cent.
+                  ? (getTranslated('no_rate_to_show_on_a_free_line', context) ?? '')
+                  : '${getTranslated('effective_rate', context) ?? ''}: ${result.effectiveRatePercent}%'
+                      '${result.ruleLabel == null ? '' : ' · ${result.ruleLabel}'}',
+            ),
+            const Divider(height: 26),
+            LavkooFactWidget(
+                name: '${getTranslated('customer_pays', context) ?? ''} × ${result.quantity}',
+                value: PriceConverter.convertPrice(context, result.gross)),
+            if (result.discountPerUnit > 0)
+              LavkooFactWidget(
+                  name: getTranslated('your_discount', context) ?? '',
+                  value: '\u2066- ${PriceConverter.convertPrice(context, result.discountPerUnit * result.quantity)}\u2069'),
+            LavkooFactWidget(
+                name: getTranslated('marketplace_commission', context) ?? '',
+                value: '\u2066- ${PriceConverter.convertPrice(context, result.commissionAmount)}\u2069'),
+            const SizedBox(height: 10),
+            // Named rather than estimated. A plausible number a seller prices
+            // against is worse than an honest gap.
+            _quiet(
+              context,
+              '${getTranslated('not_included', context) ?? ''}: '
+              '${result.excludes.map((key) => getTranslated('excludes_$key', context) ?? key).join(', ')}',
+            ),
+          ],
+        )),
       );
 
   Widget _priceHistory(BuildContext context, FinanceControlController finance) {
@@ -415,56 +423,53 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     }
 
     return ListView.builder(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
       itemCount: finance.priceChanges.length,
-      itemBuilder: (context, index) {
-        final PriceChangeModel change = finance.priceChanges[index];
-        final bool up = change.delta > 0;
+      itemBuilder: (context, index) => _priceChange(context, finance.priceChanges[index]),
+    );
+  }
 
-        return Container(
-          margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          ),
-          child: Row(children: [
-            Icon(
-              change.isFirstPrice
-                  ? Icons.flag_outlined
-                  : (up ? Icons.trending_up : Icons.trending_down),
-              size: 18,
-              color: change.isFirstPrice
-                  ? Theme.of(context).hintColor
-                  : (up ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  change.isFirstPrice
-                      // Not a change from nothing: the first price a product was
-                      // ever given is a different fact.
-                      ? '${getTranslated('first_price', context) ?? ''} · ${PriceConverter.convertPrice(context, change.newPrice)}'
-                      : '${PriceConverter.convertPrice(context, change.previousPrice ?? 0)} → ${PriceConverter.convertPrice(context, change.newPrice)}',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                ),
-                Text(
-                  '${getTranslated('price_source_${change.source}', context) ?? change.source}'
-                  '${change.reason == null || change.reason!.isEmpty ? '' : ' · ${change.reason}'}'
-                  '${change.actorName == null ? '' : ' · ${change.actorName}'}',
+  Widget _priceChange(BuildContext context, PriceChangeModel change) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool up = change.delta > 0;
+    final Color color = change.isFirstPrice ? palette.mutedText : (up ? palette.success : palette.warning);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      corner: 20,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(
+          change.isFirstPrice
+              ? Icons.flag_outlined
+              : (up ? Icons.trending_up_rounded : Icons.trending_down_rounded),
+          size: 22,
+          color: color,
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(PriceConverter.convertPrice(context, change.newPrice),
+                style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+            if (change.isFirstPrice)
+              // Not a change from nothing: the first price a product was
+              // ever given is a different fact.
+              _quiet(context, getTranslated('first_price', context))
+            else
+              Text(PriceConverter.convertPrice(context, change.previousPrice ?? 0),
                   style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                ),
-              ]),
+                      fontSize: 13, color: palette.mutedText, decoration: TextDecoration.lineThrough)),
+            _quiet(
+              context,
+              '${getTranslated('price_source_${change.source}', context) ?? change.source}'
+              '${change.reason == null || change.reason!.isEmpty ? '' : ' · ${change.reason}'}'
+              '${change.actorName == null ? '' : ' · ${change.actorName}'}',
             ),
-            if (change.createdAt != null)
-              Text(DateConverter.isoStringToLocalDateOnly(change.createdAt!),
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
           ]),
-        );
-      },
+        ),
+        const SizedBox(width: 12),
+        if (change.createdAt != null) _quiet(context, DayNames.day(context, change.createdAt)),
+      ]),
     );
   }
 
@@ -473,30 +478,35 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: (isMoney ? MarketMoney.inputFormatters() : null) ?? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-        style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-        decoration: InputDecoration(
-          labelText: getTranslated(label, context) ?? label,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-        ),
+        style: _typed(context),
+        decoration: _numberDecoration(context, label),
       );
 
-  Widget _spinner(BuildContext context) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-        ),
-      );
+  TextStyle _typed(BuildContext context) =>
+      robotoMedium.copyWith(fontSize: 16, color: LavkooPalette.of(context).text);
 
-  Widget _message(BuildContext context, String key) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-          child: Text(getTranslated(key, context) ?? '',
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-        ),
-      );
+  InputDecoration _numberDecoration(BuildContext context, String label, {String? note}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return InputDecoration(
+      labelText: getTranslated(label, context) ?? label,
+      labelStyle: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText),
+      helperText: note == null ? null : getTranslated(note, context),
+      helperMaxLines: 2,
+      helperStyle: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText),
+      filled: true,
+      fillColor: palette.surface,
+      enabledBorder: LavkooShape.field(palette.border),
+      focusedBorder: LavkooShape.field(palette.primary, 1.6),
+    );
+  }
+
+  Widget _spinner(BuildContext context) => const Align(
+      alignment: Alignment.topCenter,
+      child: LavkooBonesWidget(height: 150, count: 3, padding: EdgeInsets.all(16)));
+
+  Widget _message(BuildContext context, String key) =>
+      Center(child: LavkooEmptyWidget(icon: Icons.fact_check_outlined, title: getTranslated(key, context) ?? ''));
 
   void _runSimulation(FinanceControlController finance) {
     finance.simulate({

@@ -1,18 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_date_picker_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/vacation_model.dart';
-import 'package:syriacosmeticsmanger/features/shop/widgets/shop_details_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pick_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class VacationModeScreen extends StatefulWidget {
   const VacationModeScreen({super.key});
@@ -49,294 +55,120 @@ class VacationModeScreenState extends State<VacationModeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('vacation_mode_setup',context)),
+    return Consumer<ShopController>(builder: (context, shopController, _) {
+      final int length = _vacationNoteController.text.length;
+      final LavkooPalette palette = LavkooPalette.of(context);
 
-      body: Consumer<ShopController>(
-        builder: (context, shop, child) {
-          return Consumer<ShopController>(
-            builder: (context, shopController, child) {
-              return Column(children: [
-
-                Expanded(child: Container(
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(Dimensions.paddingSizeDefault),
-                      topRight: Radius.circular(Dimensions.paddingSizeDefault)
-                    )
+      return Scaffold(
+        appBar: CustomAppBarWidget(title: getTranslated('vacation_mode_setup', context)),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+          LavkooRowsWidget(margin: const EdgeInsets.only(bottom: 12), children: [
+            LavkooSwitchRowWidget(
+              icon: Icons.beach_access_outlined,
+              title: getTranslated('vacation_mode', context)!,
+              note: getTranslated('if_you_turn_on_your', context),
+              value: shopController.vacationModel?.vacationStatus ?? false,
+              onChanged: (_) => shopController.setVacationStatus(),
+            ),
+          ]),
+          LavkooGroupWidget(
+            title: getTranslated('vacation_duration_type', context)!,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              LavkooChoicesWidget<String>(
+                padding: EdgeInsets.zero,
+                choices: <String, String>{
+                  'one_day': getTranslated('24_hours', context)!,
+                  'until_change': getTranslated('until_i_change', context)!,
+                  'custom': getTranslated('custom', context)!,
+                },
+                chosen: shopController.vacationDurationType,
+                onChosen: (value) {
+                  shopController.setVacationDurationType(value);
+                  if (value == 'one_day') {
+                    shopController.set24HourVacation();
+                  }
+                },
+              ),
+              if (shopController.vacationDurationType != 'until_change') ...[
+                const SizedBox(height: 18),
+                LavkooFieldWidget(
+                  name: getTranslated('start_date', context)!,
+                  child: LavkooPickWidget(
+                    hint: getTranslated('select_date', context)!,
+                    value: DayNames.dayAndHour(
+                        context, shopController.startDateTime ?? shopController.vacationModel?.vacationStartDate),
+                    onTap: () => shopController.selectDateTime("start", shopController.vacationDurationType == 'one_day', context, dateTime: DateTime.tryParse(shopController.vacationModel?.vacationStartDate ?? '')),
                   ),
-
-                  child: ListView(
-                    physics: const BouncingScrollPhysics(), children: [
-
-                    Container(
-                      margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
-                      decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                      ),
-
-
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(getTranslated('vacation_mode', context) ?? '',
-                            style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                          Text(getTranslated('if_you_turn_on_your', context) ?? '',
-                              style: robotoRegular.copyWith(
-                                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  fontSize: Dimensions.fontSizeSmall)
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                          ShopSettingWidget(
-                            title: 'statuss',
-                            borderColor: Theme.of(context).hintColor.withValues(alpha: 0.20),
-                            mode: shopController.vacationModel?.vacationStatus ?? false,
-                            onTap: (value){
-                              shopController.setVacationStatus();
-                            }
-                          )
-
-                        ],
-                      ),
-                    ),
-
-
-                    Container(
-                      margin: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, left: Dimensions.paddingSizeMedium, right: Dimensions.paddingSizeMedium),
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeMedium),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          TitledBorder(
-                            borderColor: Theme.of(context).hintColor.withValues(alpha: 0.20),
-                            content: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-                              child: RadioGroup<String>(
-                                groupValue: shopController.vacationDurationType,
-                                onChanged: (value) {
-                                  if (value == null) return;
-                                  shopController.setVacationDurationType(value);
-                                  if (value == 'one_day') {
-                                    shopController.set24HourVacation();
-                                  }
-                                },
-                                child: Row(children: [
-
-                                  SizedBox(height: Dimensions.paddingSizeDefault, width: Dimensions.paddingSizeDefault, child: Radio<String>(
-                                    value: 'one_day',
-                                    fillColor: WidgetStateProperty.resolveWith<Color>(
-                                          (Set<WidgetState> states) {
-                                        if (states.contains(WidgetState.selected)) {
-                                          return Theme.of(context).primaryColor;
-                                        }
-                                        return Theme.of(context).hintColor.withValues(alpha: 0.50);
-                                      },
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                    splashRadius: 0,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  )),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                  Text(getTranslated('24_hours', context) ?? '', style: robotoRegular.copyWith(
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  )),
-                                  const Spacer(),
-
-                                  SizedBox(height: Dimensions.paddingSizeDefault, width: Dimensions.paddingSizeDefault, child: Radio<String>(
-                                    value: 'until_change',
-                                    fillColor: WidgetStateProperty.resolveWith<Color>(
-                                          (Set<WidgetState> states) {
-                                        if (states.contains(WidgetState.selected)) {
-                                          return Theme.of(context).primaryColor;
-                                        }
-                                        return Theme.of(context).hintColor.withValues(alpha: 0.50);
-                                      },
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                    splashRadius: 0,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  )),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                  Text(getTranslated('until_i_change', context) ?? '', style: robotoRegular.copyWith(
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  )),
-                                  const Spacer(),
-
-                                  SizedBox(height: Dimensions.paddingSizeDefault, width: Dimensions.paddingSizeDefault, child: Radio<String>(
-                                    value: 'custom',
-                                    fillColor: WidgetStateProperty.resolveWith<Color>(
-                                          (Set<WidgetState> states) {
-                                        if (states.contains(WidgetState.selected)) {
-                                          return Theme.of(context).primaryColor;
-                                        }
-                                        return Theme.of(context).hintColor.withValues(alpha: 0.50);
-                                      },
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                    splashRadius: 0,
-                                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                  )),
-                                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                  Text(getTranslated('custom', context) ?? '', style: robotoRegular.copyWith(
-                                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                                  )),
-                                ]),
-                              ),
-                            ),
-                            title: getTranslated('vacation_duration_type', context) ?? '',
-                          ),
-                          if(shopController.vacationDurationType != 'until_change')
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          if(shopController.vacationDurationType != 'until_change')
-                          Row(
-                            children: [
-                              Expanded(child: CustomDatePickerWidget(
-                                borderColor: Theme.of(context).hintColor.withValues(alpha: 0.20),
-                                fromClearance: true,
-                                fromVacation: true,
-                                title: getTranslated('start_date', context),
-                                image: Images.calenderIcon,
-                                text: shopController.startDateTime != null ?
-                                shopController.dateFormat.format(shopController.startDateTime!).toString() :
-                                shopController.vacationModel?.vacationStartDate  != null ?
-                                shopController.dateFormat.format(DateTime.tryParse(shopController.vacationModel?.vacationStartDate ?? '')!).toString()
-                                : getTranslated('select_date', context),
-                                selectDate: () {
-                                  shopController.selectDateTime("start", shopController.vacationDurationType == 'one_day', context, dateTime: DateTime.tryParse(shopController.vacationModel?.vacationStartDate ?? ''));
-                                },
-                              )),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Expanded(child: CustomDatePickerWidget(
-                                borderColor: Theme.of(context).hintColor.withValues(alpha: 0.20),
-                                fromClearance: true,
-                                fromVacation: true,
-                                title: getTranslated('end_date', context),
-                                image: Images.calenderIcon,
-                                text: shopController.endDateTime != null ?
-                                shopController.dateFormat.format(shopController.endDateTime!).toString() :
-                                (shopController.vacationModel?.vacationEndDate != null && DateTime.tryParse(shopController.vacationModel!.vacationEndDate!) != null) ?
-                                   shopController.dateFormat.format(DateTime.parse(shopController.vacationModel?.vacationEndDate ?? ''))
-                                : getTranslated('select_date', context),
-                                selectDate: () => shopController.selectDateTime("end", shopController.vacationDurationType == 'one_day', context, dateTime: DateTime.tryParse(shopController.vacationModel?.vacationEndDate ?? '')),
-                              )),
-                            ],
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                          CustomTextFieldWidget(
-                            borderColor: Theme.of(context).hintColor.withValues(alpha: 0.20),
-                            variant: true,
-                            required: false,
-                            prefixIconImage: Images.vacationNote,
-                            formProduct: true,
-                            border: true,
-                            maxLine: 3,
-                            textInputType: TextInputType.text,
-                            focusNode: _vacationNoteFocus,
-                            controller: _vacationNoteController,
-                            hintText: getTranslated('type_your_note', context),
-                            labelText: getTranslated('vacation_note', context),
-                            showIconDecorationColor: false,
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Text(_vacationNoteController.text.length.toString(), style: robotoRegular.copyWith(color: _vacationNoteController.text.length >= 100 ? Theme.of(context).colorScheme.error : Theme.of(context).hintColor)),
-                              Text('/', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                              Text('100', style: robotoRegular.copyWith(color: Theme.of(context).hintColor)),
-                            ],
-                          ),
-
-
-                        ]
-                      ),
-                    ),
-
-                  ]),
-                )),
-
-
-                Container(height: 60,
-                  color: Theme.of(context).cardColor,
-                  child: Consumer<ShopController>(
-                    builder: (context, shopProvider, _) {
-                      return Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: CustomButtonWidget(
-                                backgroundColor: Theme.of(context).hintColor,
-                                btnTxt: getTranslated('reset', context),
-                                onTap: () {
-                                  setVacationNote();
-                                  shopProvider.setVacationData(shopProvider.shopModel, isUpdate: true);
-                                }
-                              ),
-                            ),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            Expanded(
-                              child: shopProvider.isLoading?
-                              const Center(
-                                child: CircularProgressIndicator())
-                                : CustomButtonWidget(
-                                  btnTxt: getTranslated('save', context),
-                                  onTap: () {
-                                    if(_vacationNoteController.text.length > 100) {
-                                      showCustomSnackBarWidget(getTranslated('vacation_note_is_too_large', context), context, sanckBarType: SnackBarType.warning);
-                                    } else if ((shopProvider.vacationDurationType == 'one_day' || shopProvider.vacationDurationType == 'custom') && (shopController.vacationModel?.vacationStartDate == null)) {
-                                      showCustomSnackBarWidget(getTranslated('start_date_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                    }  else if ((shopProvider.vacationDurationType == 'one_day' || shopProvider.vacationDurationType == 'custom') && (shopController.vacationModel?.vacationEndDate == null)) {
-                                      showCustomSnackBarWidget(getTranslated('end_date_is_required', context), context, sanckBarType: SnackBarType.warning);
-                                    } else if (shopController.startDateTime != null && shopController.endDateTime != null && shopController.endDateTime!.isBefore(shopController.startDateTime!)) {
-                                      showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), context, sanckBarType: SnackBarType.warning);
-                                    } else{
-                                      shopController.shopVacation(
-                                        context,
-                                        VacationModel(
-                                          vacationStatus: shopController.vacationModel?.vacationStatus,
-                                          vacationNote: _vacationNoteController.text,
-                                          vacationDurationType: shopController.vacationDurationType,
-                                          vacationEndDate: shopController.vacationModel?.vacationEndDate,
-                                          vacationStartDate: shopController.vacationModel?.vacationStartDate
-                                        )
-                                      );
-
-                                    }
-                                  }
-                              ),
-                            )
-                          ],
-                        ),
-                      );
-                    }
-                  )
-                )
-
+                ),
+                LavkooFieldWidget(
+                  name: getTranslated('end_date', context)!,
+                  margin: EdgeInsets.zero,
+                  child: LavkooPickWidget(
+                    hint: getTranslated('select_date', context)!,
+                    value: DayNames.dayAndHour(
+                        context, shopController.endDateTime ?? shopController.vacationModel?.vacationEndDate),
+                    onTap: () => shopController.selectDateTime("end", shopController.vacationDurationType == 'one_day', context, dateTime: DateTime.tryParse(shopController.vacationModel?.vacationEndDate ?? '')),
+                  ),
+                ),
               ],
-              );
-            }
-          );
-        },
-      ),
-    );
+            ]),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('vacation_note', context)!,
+            trailing: Text('$length/100',
+                style: robotoRegular.copyWith(
+                    fontSize: 12.5, color: length > 100 ? palette.error : palette.mutedText)),
+            child: CustomTextFieldWidget(
+              border: true,
+              maxLine: 3,
+              textInputType: TextInputType.text,
+              focusNode: _vacationNoteFocus,
+              controller: _vacationNoteController,
+              hintText: getTranslated('type_your_note', context),
+            ),
+          ),
+        ]),
+        bottomNavigationBar: LavkooFootWidget(children: [
+          CustomButtonWidget(
+            backgroundColor: palette.mutedText,
+            btnTxt: getTranslated('reset', context),
+            onTap: () {
+              setVacationNote();
+              shopController.setVacationData(shopController.shopModel, isUpdate: true);
+            },
+          ),
+          CustomButtonWidget(
+            isLoading: shopController.isLoading,
+            btnTxt: getTranslated('save', context),
+            onTap: () => _save(context, shopController),
+          ),
+        ]),
+      );
+    });
+  }
+
+  void _save(BuildContext context, ShopController shopProvider) {
+    if(_vacationNoteController.text.length > 100) {
+      showCustomSnackBarWidget(getTranslated('vacation_note_is_too_large', context), context, sanckBarType: SnackBarType.warning);
+    } else if ((shopProvider.vacationDurationType == 'one_day' || shopProvider.vacationDurationType == 'custom') && (shopController.vacationModel?.vacationStartDate == null)) {
+      showCustomSnackBarWidget(getTranslated('start_date_is_required', context), context, sanckBarType: SnackBarType.warning);
+    }  else if ((shopProvider.vacationDurationType == 'one_day' || shopProvider.vacationDurationType == 'custom') && (shopController.vacationModel?.vacationEndDate == null)) {
+      showCustomSnackBarWidget(getTranslated('end_date_is_required', context), context, sanckBarType: SnackBarType.warning);
+    } else if (shopController.startDateTime != null && shopController.endDateTime != null && shopController.endDateTime!.isBefore(shopController.startDateTime!)) {
+      showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), context, sanckBarType: SnackBarType.warning);
+    } else{
+      shopController.shopVacation(
+        context,
+        VacationModel(
+          vacationStatus: shopController.vacationModel?.vacationStatus,
+          vacationNote: _vacationNoteController.text,
+          vacationDurationType: shopController.vacationDurationType,
+          vacationEndDate: shopController.vacationModel?.vacationEndDate,
+          vacationStartDate: shopController.vacationModel?.vacationStartDate
+        )
+      );
+
+    }
   }
 }
 
@@ -363,8 +195,8 @@ class TitledBorder extends StatelessWidget {
         ),
 
 
-        Positioned(
-          left: 15,
+        PositionedDirectional(
+          start: 15,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
             decoration: BoxDecoration(color: Theme.of(context).cardColor),
@@ -378,7 +210,7 @@ class TitledBorder extends StatelessWidget {
                   TextSpan(text: title),
                   if(isRequired)
                   TextSpan(
-                    text: getTranslated(' *', context) ?? '',
+                    text: getTranslated(' *', context) ?? getTranslated('*', context),
                     style: TextStyle(color: Theme.of(context).colorScheme.error),
                   ),
                 ],

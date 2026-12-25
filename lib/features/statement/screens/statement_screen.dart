@@ -1,17 +1,25 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_days_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
 import 'package:syriacosmeticsmanger/features/statement/controllers/statement_controller.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/models/statement_models.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The account, line by line.
@@ -92,87 +100,116 @@ class _StatementScreenState extends State<StatementScreen> {
 
           return RefreshIndicator(
             onRefresh: () => statements.getStatement(),
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
-            child: ListView(
+            child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              children: [
-                // The account, never the filter. Narrowing to last week must not
-                // change what can be withdrawn today.
-                //
-                // Two currencies and there is no one balance to show, so the
-                // reason is shown where the figure would have been and each
-                // currency is listed under it. The screen must never print the
-                // refusal as 0.00: a zero is a figure a seller acts on.
-                if (summary.totalsRefused)
-                  ..._perCurrency(context, summary)
-                else ...[
-                  Row(children: [
-                    ReportMetricWidget(
-                      title: 'withdrawable_balance',
-                      value: PriceConverter.convertPrice(context, summary.withdrawable ?? 0),
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'pending',
-                      value: PriceConverter.convertPrice(context, summary.pending ?? 0),
+              slivers: [
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+                  sliver: SliverList.list(children: [
+                    // The account, never the filter. Narrowing to last week must not
+                    // change what can be withdrawn today.
+                    //
+                    // Two currencies and there is no one balance to show, so the
+                    // reason is shown where the figure would have been and each
+                    // currency is listed under it. The screen must never print the
+                    // refusal as 0.00: a zero is a figure a seller acts on.
+                    if (statements.statement == null && statements.isLoading)
+                      const LavkooBonesWidget(height: 180, count: 2, padding: EdgeInsets.zero)
+                    else if (summary.totalsRefused)
+                      ..._perCurrency(context, summary)
+                    else
+                      ..._account(context, summary),
+                    LavkooSectionTitleWidget(
+                      title: getTranslated('account_entries', context)!,
+                      note: getTranslated('the_choice_leaves_the_balance', context),
+                      padding: const EdgeInsetsDirectional.fromSTEB(4, 20, 4, 12),
                     ),
                   ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ReportCardWidget(children: [
-                    ReportRowWidget(label: 'available', value: PriceConverter.convertPrice(context, summary.available ?? 0)),
-                    ReportRowWidget(label: 'reserved', value: PriceConverter.convertPrice(context, summary.reserved ?? 0)),
-                    ReportRowWidget(label: 'paid', value: PriceConverter.convertPrice(context, summary.paid ?? 0)),
-                    ReportRowWidget(label: 'balance', value: PriceConverter.convertPrice(context, summary.balance ?? 0)),
-                  ]),
-                ],
-
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-                _filters(context, statements),
-
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                // The range, which does follow the filter — and says so by
-                // sitting under the filter rather than beside the balances.
-                ReportCardWidget(children: [
-                  ReportRowWidget(label: 'entries', value: '${summary.rangeEntries}'),
-                  if (summary.totalsRefused)
-                    ...summary.rangeByCurrency.map((group) => ReportRowWidget(
-                          label: group.currencyCode,
-                          value: _amount(group['net']),
-                        ))
-                  else ...[
-                    ReportRowWidget(
-                        label: 'credited', value: PriceConverter.convertPrice(context, summary.rangeCredits ?? 0),
-                        valueColor: LavkooPalette.of(context).success),
-                    ReportRowWidget(
-                        label: 'debited', value: PriceConverter.convertPrice(context, summary.rangeDebits ?? 0),
-                        valueColor: Theme.of(context).colorScheme.error),
-                    ReportRowWidget(label: 'net', value: PriceConverter.convertPrice(context, summary.rangeNet ?? 0)),
-                  ],
-                ]),
-
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-
+                ),
+                SliverToBoxAdapter(child: _filters(context, statements)),
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  sliver: SliverToBoxAdapter(child: _range(context, summary)),
+                ),
                 if (entries.isEmpty)
-                  SizedBox(
-                    height: 200,
-                    child: Center(child: statements.isLoading
-                        ? CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                        : const NoDataScreen()),
+                  SliverToBoxAdapter(
+                    child: statements.isLoading
+                        ? const LavkooBonesWidget(count: 4, padding: EdgeInsets.symmetric(horizontal: 16))
+                        : LavkooEmptyWidget(
+                            icon: Icons.receipt_long_outlined,
+                            title: getTranslated('no_entries_yet', context)!,
+                            note: getTranslated('no_entries_yet_note', context),
+                            action: statements.from == null && statements.to == null && statements.entryType == null
+                                ? null
+                                : OutlinedButton(
+                                    onPressed: () => statements.getStatement(clearDates: true, clearEntryType: true),
+                                    child: Text(getTranslated('clear', context)!),
+                                  ),
+                          ),
                   )
                 else
-                  ...entries.map((entry) => Padding(
-                        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-                        child: _entry(context, entry),
-                      )),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    sliver: SliverList.builder(
+                      itemCount: entries.length,
+                      itemBuilder: (BuildContext context, int index) =>
+                          _entry(context, entries[index], index == 0 ? null : entries[index - 1]),
+                    ),
+                  ),
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  List<Widget> _account(BuildContext context, StatementSummaryModel summary) {
+    String money(double? amount) => PriceConverter.convertPrice(context, amount ?? 0);
+    LavkooFigure figure(String name, double? amount, IconData icon) =>
+        LavkooFigure(name: getTranslated(name, context) ?? name, value: money(amount), icon: icon);
+
+    return [
+      LavkooNightPanelWidget(
+        margin: EdgeInsets.zero,
+        child: Column(children: [
+          LavkooMainFigureWidget(
+            name: getTranslated('withdrawable_balance', context)!,
+            value: money(summary.withdrawable),
+          ),
+          const Divider(height: 24),
+          LavkooFactWidget(name: getTranslated('balance', context)!, value: money(summary.balance)),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      LavkooFiguresWidget(margin: EdgeInsets.zero, figures: [
+        figure('available', summary.available, Icons.check_circle_outline_rounded),
+        figure('pending', summary.pending, Icons.hourglass_top_rounded),
+        figure('reserved', summary.reserved, Icons.lock_outline_rounded),
+        figure('paid', summary.paid, Icons.north_east_rounded),
+      ]),
+    ];
+  }
+
+  /// The range, which does follow the filter — and says so by sitting under the
+  /// filter rather than beside the balances.
+  Widget _range(BuildContext context, StatementSummaryModel summary) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    String money(double? amount) => PriceConverter.convertPrice(context, amount ?? 0);
+
+    return LavkooFiguresWidget(figures: [
+      LavkooFigure(name: getTranslated('entries', context)!, value: '${summary.rangeEntries}'),
+      if (summary.totalsRefused)
+        for (final group in summary.rangeByCurrency)
+          LavkooFigure(name: group.currencyCode, value: _amount(group['net']))
+      else ...[
+        LavkooFigure(name: getTranslated('net', context)!, value: money(summary.rangeNet)),
+        LavkooFigure(
+            name: getTranslated('credited', context)!, value: money(summary.rangeCredits), color: palette.success),
+        LavkooFigure(
+            name: getTranslated('debited', context)!, value: money(summary.rangeDebits), color: palette.error),
+      ],
+    ]);
   }
 
   /// The balances of a seller whose ledger holds more than one currency.
@@ -182,28 +219,18 @@ class _StatementScreenState extends State<StatementScreen> {
   /// footnote: the figure is the thing a seller reads, and there isn't one.
   List<Widget> _perCurrency(BuildContext context, StatementSummaryModel summary) {
     return [
-      ReportCardWidget(children: [
-        Row(children: [
-          Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.error),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Expanded(
-            child: Text(
-              getTranslated(summary.totalsRefusedBecause!, context) ?? summary.totalsRefusedBecause!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
-          ),
-        ]),
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ...summary.bucketsByCurrency.map((group) => Padding(
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-            child: ReportCardWidget(children: [
-              Text(group.currencyCode, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
+      ReportRefusalWidget(
+          reason: getTranslated(summary.totalsRefusedBecause!, context) ?? summary.totalsRefusedBecause!),
+      ...summary.bucketsByCurrency.map((group) => LavkooGroupWidget(
+            title: group.currencyCode,
+            child: Column(children: [
               ReportRowWidget(label: 'available', value: _amount(group['available'])),
               ReportRowWidget(label: 'pending', value: _amount(group['pending'])),
               ReportRowWidget(label: 'reserved', value: _amount(group['reserved'])),
               ReportRowWidget(label: 'paid', value: _amount(group['paid'])),
-              ReportRowWidget(label: 'balance', value: _amount(group['balance'])),
+              const Divider(height: 20),
+              LavkooFactWidget(
+                  name: getTranslated('balance', context)!, value: _amount(group['balance']), isStrong: true),
             ]),
           )),
     ];
@@ -214,132 +241,99 @@ class _StatementScreenState extends State<StatementScreen> {
   String _amount(double? figure) => figure == null ? '—' : figure.toStringAsFixed(2);
 
   Widget _filters(BuildContext context, StatementController statements) {
-    final StatementModel? statement = statements.statement;
-
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      SizedBox(
-        height: 40,
-        child: ListView(
-          scrollDirection: Axis.horizontal,
-          children: [
-            _chip(context, getTranslated('all', context) ?? '', statements.entryType == null,
-                () => statements.getStatement(clearEntryType: true)),
-            ...(statement?.entryTypes ?? const <String>[]).map((type) => _chip(
-                  context,
-                  getTranslated('ledger_$type', context) ?? type,
-                  statements.entryType == type,
-                  () => statements.getStatement(entryType: type),
-                )),
-          ],
-        ),
+      LavkooChoicesWidget<String?>(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        choices: <String?, String>{
+          null: getTranslated('all', context) ?? '',
+          for (final String type in statements.statement?.entryTypes ?? const <String>[])
+            type: getTranslated('ledger_$type', context) ?? type,
+        },
+        chosen: statements.entryType,
+        onChosen: (String? type) => type == null
+            ? statements.getStatement(clearEntryType: true)
+            : statements.getStatement(entryType: type),
       ),
-      Row(children: [
-        TextButton.icon(
-          onPressed: () => _pickRange(statements),
-          icon: const Icon(Icons.date_range, size: 18),
-          label: Text(
-            statements.from != null && statements.to != null
-                ? '${DateConverter.isoStringToLocalDateOnly(statements.from!.toIso8601String())}'
-                    ' — ${DateConverter.isoStringToLocalDateOnly(statements.to!.toIso8601String())}'
-                : getTranslated('any_date', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
-          ),
-        ),
-        if (statements.from != null)
-          TextButton(
-            onPressed: () => statements.getStatement(clearDates: true),
-            child: Text(getTranslated('clear', context) ?? '',
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-          ),
-      ]),
+      LavkooDaysWidget(
+        from: statements.from,
+        to: statements.to,
+        onPick: () => _pickRange(statements),
+        onClear: () => statements.getStatement(clearDates: true),
+      ),
     ]);
   }
 
-  Widget _chip(BuildContext context, String label, bool isSelected, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: isSelected,
-          labelStyle: robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeExtraSmall,
-            color: isSelected ? Theme.of(context).primaryColor : Theme.of(context).hintColor,
+  /// One line of the account: what it was and by how much, where it came from, and what the balance
+  /// became with it. The day stands over the first line of it.
+  Widget _entry(BuildContext context, StatementEntryModel entry, StatementEntryModel? before) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
+    final DateTime? day = DayNames.dateOnly(entry.createdAt);
+    final bool startsADay = day != null && day != DayNames.dateOnly(before?.createdAt);
+    final String origin = [
+      if (entry.orderId != null) '${getTranslated('order', context) ?? ''} #${entry.orderId}',
+      if (entry.payoutReference != null) entry.payoutReference!,
+      if (entry.settlementReference != null) entry.settlementReference!,
+      if (entry.description != null && entry.description!.isNotEmpty) entry.description!,
+    ].join(' · ');
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (startsADay)
+        Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(4, before == null ? 4 : 14, 4, 8),
+          child: Semantics(
+            header: true,
+            child: Text(DayNames.near(context, day),
+                style: robotoMedium.copyWith(fontSize: 13.5, color: palette.mutedText)),
           ),
-          onSelected: (_) => onTap(),
         ),
-      );
-
-  Widget _entry(BuildContext context, StatementEntryModel entry) {
-    final Color amountColor =
-        entry.isCredit ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error;
-
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+      LavkooCardWidget(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        corner: 20,
         // Every line opens the thing that produced it, which is what makes the
         // balance checkable rather than merely visible.
         onTap: entry.orderId == null
             ? null
-            : () => Navigator.of(context).push(MaterialPageRoute(
+            : () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => OrderDetailsScreen(orderId: entry.orderId),
                 )),
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: .08)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(entry.isCredit ? Icons.south_west_rounded : Icons.north_east_rounded,
+                size: 19, color: entry.isCredit ? palette.success : palette.error),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(getTranslated('ledger_${entry.entryType}', context) ?? entry.entryType,
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-              ),
-              Text(
-                entry.isCredit
-                    ? PriceConverter.convertPrice(context, entry.credit)
-                    : '- ${PriceConverter.convertPrice(context, entry.debit)}',
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: amountColor),
-              ),
-            ]),
-            Row(children: [
-              Expanded(
-                child: Text(
-                  [
-                    if (entry.orderId != null) '${getTranslated('order', context) ?? ''} #${entry.orderId}',
-                    if (entry.payoutReference != null) entry.payoutReference!,
-                    if (entry.settlementReference != null) entry.settlementReference!,
-                    if (entry.description != null && entry.description!.isNotEmpty) entry.description!,
-                  ].join(' · '),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated('ledger_${entry.entryType}', context) ?? entry.entryType,
                   maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                ),
-              ),
-              // What the balance became — read from the ledger, not added up here.
-              Text('→ ${PriceConverter.convertPrice(context, entry.balanceAfter)}',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-            ]),
-            Row(children: [
-              if (entry.createdAt != null)
-                Text(DateConverter.isoStringToLocalDateAndTime(entry.createdAt!),
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              const Spacer(),
+                  style: robotoBold.copyWith(fontSize: 14.5, color: palette.text)),
+              if (origin.isNotEmpty)
+                Text(origin, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
+              if (entry.createdAt != null) Text(DayNames.hour(context, entry.createdAt), style: quiet),
               // Money still inside the return window, and when it comes out.
               if (entry.isPending && entry.availableAt != null)
-                Text(
-                  '${getTranslated('available_on', context) ?? ''} ${DateConverter.isoStringToLocalDateOnly(entry.availableAt!)}',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-                ),
+                Text('${getTranslated('available_on', context) ?? ''} ${DayNames.day(context, entry.availableAt)}',
+                    style: quiet.copyWith(color: palette.warning)),
             ]),
+          ),
+          const SizedBox(width: 12),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(
+              entry.isCredit
+                  ? PriceConverter.convertPrice(context, entry.credit)
+                  : '\u2066- ${PriceConverter.convertPrice(context, entry.debit)}\u2069',
+              style: robotoBold.copyWith(
+                  fontSize: 16, color: entry.isCredit ? palette.success : palette.error),
+            ),
+            // What the balance became — read from the ledger, not added up here.
+            Text('${getTranslated('balance', context)} ${PriceConverter.convertPrice(context, entry.balanceAfter)}',
+                style: quiet),
           ]),
-        ),
+        ]),
       ),
-    );
+    ]);
   }
 }
