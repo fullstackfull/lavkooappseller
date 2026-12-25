@@ -68,9 +68,8 @@ class LavkooQuestionWidget extends StatelessWidget {
                     child: CustomButtonWidget(
                       btnTxt: no ?? getTranslated('no', context),
                       backgroundColor: palette.mutedText,
-                      onTap: isBusy
-                          ? null
-                          : onNo ?? () => Navigator.pop(context),
+                      onTap:
+                          isBusy ? null : onNo ?? () => Navigator.pop(context),
                     ),
                   ),
                   const SizedBox(width: 10),

@@ -194,7 +194,7 @@ void main() {
             body: const InfoFieldVIewWidget(isShopInfo: true)));
     await tester.tap(
         find.byKey(const ValueKey<String>('login')).evaluate().isEmpty
-            ? find.text(isEnglish ? 'Login' : 'تسجيل الدخول').last
+            ? find.text(isEnglish ? 'Log In' : 'تسجيل الدخول').last
             : find.byKey(const ValueKey<String>('login')));
     await painter.waitFor(find.byType(DashboardScreen));
     await painter.wait(6000);

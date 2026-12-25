@@ -42,7 +42,8 @@ class PosCartBarWidget extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Text('${getTranslated('billing_section', context)} ($lines)',
+                      Text(
+                          '${getTranslated('billing_section', context)} ($lines)',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: robotoMedium.copyWith(
