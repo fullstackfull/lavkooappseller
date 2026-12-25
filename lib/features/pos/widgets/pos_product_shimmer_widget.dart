@@ -1,67 +1,16 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:shimmer/shimmer.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/pos_product_list_widget.dart';
 
 class PosProductShimmerWidget extends StatelessWidget {
   const PosProductShimmerWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-
-      itemCount: 10,
-      padding: const EdgeInsets.all(0),
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemBuilder: (BuildContext context, int index) {
-        return Container(
-          margin: const EdgeInsets.all(5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
-            color: Theme.of(context).highlightColor,
-            boxShadow: [BoxShadow(color: Theme.of(context).dividerColor, spreadRadius: 1, blurRadius: 5)],
-          ),
-          child: Shimmer.fromColors(
-            baseColor: ShimmerColors.base(context),
-            highlightColor: ShimmerColors.highlight(context),
-            enabled: true,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              // Product Image
-              Container(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  borderRadius: const BorderRadius.only(topLeft: Radius.circular(10), topRight: Radius.circular(10)),
-                ),
-              ),
-
-              // Product Details
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(height: 20, color: Colors.white),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                    Row(children: [
-                      Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Container(height: 20, width: 50, color: Colors.white),
-                        ]),
-                      ),
-                      Container(height: 10, width: 50, color: Colors.white),
-                      Icon(Icons.star, color: LavkooPalette.of(context).accent, size: 15),
-                    ]),
-                  ],
-                ),
-              ),
-            ]),
-          ),
-        );
-      },
+    return PosProductGridWidget(
+      itemCount: 8,
+      itemBuilder: (BuildContext context, int index) =>
+          const LavkooBonesWidget(height: 210, padding: EdgeInsets.zero),
     );
   }
 }

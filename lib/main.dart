@@ -443,13 +443,17 @@ class _BottomSheetObserver extends NavigatorObserver {
   final BuildContext context;
   final Set<Route> _activeOverlayRoutes = {};
 
+  /// The pages that stand over the first one. The way to the setup steps belongs to the tabs of the app; over a page of work it
+  /// lay on the button at its foot.
+  final Set<Route> _pagesOverTheFirst = {};
+
   _BottomSheetObserver({required this.context});
 
   bool _isOverlay(Route route) =>
       route is ModalBottomSheetRoute || route is DialogRoute;
 
   void _updateState() {
-    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty;
+    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty || _pagesOverTheFirst.isNotEmpty;
     final controller = Provider.of<ShowBottomSheetController>(context, listen: false);
     hasActiveOverlay ? controller.openBottomSheet() : controller.closeBottomSheet();
   }
@@ -459,6 +463,9 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.add(route);
       _updateState();
+    } else if (route is PageRoute && previousRoute != null) {
+      _pagesOverTheFirst.add(route);
+      _updateState();
     }
   }
 
@@ -467,6 +474,8 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.remove(route);
       _updateState();
+    } else {
+      _leave(route);
     }
   }
 
@@ -475,6 +484,8 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.remove(route);
       _updateState();
+    } else {
+      _leave(route);
     }
   }
 
@@ -482,6 +493,11 @@ class _BottomSheetObserver extends NavigatorObserver {
   void didReplace({Route? newRoute, Route? oldRoute}) {
     if (_isOverlay(oldRoute!)) _activeOverlayRoutes.remove(oldRoute);
     if (_isOverlay(newRoute!)) _activeOverlayRoutes.add(newRoute);
+    if (_pagesOverTheFirst.remove(oldRoute) && newRoute is PageRoute) _pagesOverTheFirst.add(newRoute);
     _updateState();
+  }
+
+  void _leave(Route route) {
+    if (_pagesOverTheFirst.remove(route)) _updateState();
   }
 }

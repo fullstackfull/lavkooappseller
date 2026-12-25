@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_question_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart' show SnackBarType, showCustomSnackBarWidget;
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
@@ -6,10 +8,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_field_with_title_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 
 class ExtraDiscountAndCouponDialogWidget extends StatelessWidget {
@@ -18,81 +16,15 @@ class ExtraDiscountAndCouponDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog( surfaceTintColor: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-      child: Consumer<CouponDiscountController>(
-        builder: (context, couponDiscountController, _) {
-          final bool isAmountDiscount = couponDiscountController.discountTypeIndex == 0;
+    return Consumer<CouponDiscountController>(
+      builder: (context, couponDiscountController, _) {
+        final bool isAmountDiscount = couponDiscountController.discountTypeIndex == 0;
 
-          return Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Column(mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment:CrossAxisAlignment.start,children: [
-
-              Consumer<CouponDiscountController>(
-              builder: (context,couponDiscountController,_) {
-                return Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, 0),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(getTranslated('discount_type', context)!,
-                      style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Container(
-                      height: 50,
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        border: Border.all(width: .7,color: Theme.of(context).hintColor.withValues(alpha:.3)),
-                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-
-                      ),
-                      child: DropdownButton<String>(
-                        value: couponDiscountController.discountTypeIndex == 0 ? 'amount'  :  'percent',
-                        items: <String>['amount','percent'].map((String value) {
-                          return DropdownMenuItem<String>(
-                            value: value,
-                            child: Text(getTranslated(value, context)!),
-                          );
-                        }).toList(),
-                        onChanged: (value) {
-                          couponDiscountController.setSelectedDiscountType(value);
-                          couponDiscountController.setDiscountTypeIndex(value == 'amount' ? 0 : 1, true);
-                          Provider.of<CartController>(context, listen: false).getTaxAmount();
-                        },
-                        isExpanded: true,
-                        underline: const SizedBox(),
-                      ),
-                    ),
-
-                  ]),
-                );
-              }
-            ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              CustomFieldWithTitleWidget(
-                customTextField: CustomTextFieldWidget(
-                  hintText: getTranslated('discount_hint', context),
-                  controller: couponDiscountController.extraDiscountController,
-                  textInputType: MarketMoney.keyboardType(outsideMarket: TextInputType.number),
-                  border: true,
-                  maxSize: couponDiscountController.discountTypeIndex == 1? 2 : null,
-                  isAmount: !isAmountDiscount || MarketMoney.current() == null,
-                  inputFormatters: isAmountDiscount ? MarketMoney.inputFormatters() : null,
-                ),
-                title: couponDiscountController.discountTypeIndex == 1?
-                getTranslated('discount_percentage', context):
-                  getTranslated('discount_amount', context),
-                requiredField: true,
-            ),
-
-              Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                child: Row(children: [
-                  Expanded(child: CustomButtonWidget(btnTxt: getTranslated('cancel', context),
-                      backgroundColor: Theme.of(context).hintColor,
-                      onTap: ()=>Navigator.pop(context))),
-                  const SizedBox(width: Dimensions.paddingSizeDefault),
-                  Expanded(child: CustomButtonWidget(btnTxt: getTranslated('apply', context),
-                  onTap: () async{
+        return LavkooQuestionWidget(
+          title: getTranslated('extra_discount', context),
+          no: getTranslated('cancel', context),
+          yes: getTranslated('apply', context),
+          onYes: () async {
                     if((double.tryParse(couponDiscountController.extraDiscountController.text) ?? 0) <= 0) {
                       Navigator.pop(Get.context!);
                       showCustomSnackBarWidget(getTranslated('discount_amount_must_be_grater_then', Get.context!), Get.context!, sanckBarType: SnackBarType.warning, isToaster: true);
@@ -103,13 +35,37 @@ class ExtraDiscountAndCouponDialogWidget extends StatelessWidget {
                       Provider.of<CartController>(Get.context!, listen: false).setUpdatePaidAmount(true, isUpdate: true);
                       Navigator.pop(Get.context!);
                     }
-
-                  },)),
-                ],),
-              )
-          ],),);
-        }
-      ),
+          },
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('discount_type', context) ?? ''),
+            const SizedBox(height: 8),
+            LavkooChoicesWidget<String>(
+              padding: EdgeInsets.zero,
+              choices: <String, String>{
+                for(final String type in <String>['amount', 'percent']) type: getTranslated(type, context) ?? type,
+              },
+              chosen: isAmountDiscount ? 'amount' : 'percent',
+              onChosen: (String value) {
+                couponDiscountController.setSelectedDiscountType(value);
+                couponDiscountController.setDiscountTypeIndex(value == 'amount' ? 0 : 1, true);
+                Provider.of<CartController>(context, listen: false).getTaxAmount();
+              },
+            ),
+            const SizedBox(height: 16),
+            Text(getTranslated(isAmountDiscount ? 'discount_amount' : 'discount_percentage', context) ?? ''),
+            const SizedBox(height: 8),
+            CustomTextFieldWidget(
+                  hintText: getTranslated('discount_hint', context),
+                  controller: couponDiscountController.extraDiscountController,
+                  textInputType: MarketMoney.keyboardType(outsideMarket: TextInputType.number),
+                  border: true,
+                  maxSize: couponDiscountController.discountTypeIndex == 1? 2 : null,
+                  isAmount: !isAmountDiscount || MarketMoney.current() == null,
+                  inputFormatters: isAmountDiscount ? MarketMoney.inputFormatters() : null,
+                ),
+          ]),
+        );
+      }
     );
   }
 }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
@@ -18,9 +20,10 @@ class SearchedProductItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Consumer<CartController>(
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final discount = ProductRowWidget.discountOf(product!);
+
+    return Consumer<CartController>(
         builder: (context, cartController, _) {
           return InkWell(
             onTap: (){
@@ -38,28 +41,28 @@ class SearchedProductItemWidget extends StatelessWidget {
                 }
               }
             },
-            child: Row(children: [
-              Container(width: Dimensions.productImageSize,height: Dimensions.productImageSize,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                child: Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeBorder),
-                  child: CustomImageWidget(
-                    fit: BoxFit.cover,
-                    image: '${product!.thumbnailFullUrl?.path}',
-                  ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
+              child: Row(children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: CustomImageWidget(image: '${product!.thumbnailFullUrl?.path}', width: 48, height: 48, fit: BoxFit.cover),
                 ),
-              ),),
-              const SizedBox(width: Dimensions.paddingSizeDefault,),
-              Expanded(child: Text(product!.name!, style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-                maxLines: 1,overflow: TextOverflow.ellipsis,))
-            ]),
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(product!.name!,
+                    maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: robotoRegular.copyWith(fontSize: 14, color: palette.text),
+                  ),
+                  Text(PriceConverter.convertPrice(context, product!.unitPrice, discountType: discount.type, discount: discount.amount),
+                    style: robotoBold.copyWith(fontSize: 14, color: palette.primary),
+                  ),
+                ])),
+                Icon(Icons.add_circle, size: 28, color: palette.primary),
+              ]),
+            ),
           );
         }
-      ),
     );
   }
 }

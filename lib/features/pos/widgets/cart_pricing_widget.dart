@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 
@@ -13,25 +15,19 @@ class PricingWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault,
-          Dimensions.paddingSizeExtraSmall, Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
-      child: Row(children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
+    if (!isCoupon) return LavkooFactWidget(name: title ?? '', value: amount, isStrong: isTotal);
 
-        Text(title!, style: robotoRegular.copyWith(color: isTotal? Theme.of(context).textTheme.bodyLarge?.color :
-        Theme.of(context).hintColor,fontWeight: isTotal? FontWeight.w700: FontWeight.w500,
-            fontSize: isTotal? Dimensions.fontSizeLarge: Dimensions.fontSizeDefault),),
-        const Spacer(),
-        isCoupon?
-        InkWell(
-          onTap: onTap as void Function()?,
-            child: const Icon(Icons.edit, size: Dimensions.iconSizeDefault,)):const SizedBox(),
-
-        Text(amount!, style: robotoRegular.copyWith(color: isTotal? Theme.of(context).textTheme.bodyLarge?.color :
-        Theme.of(context).hintColor,fontWeight: isTotal? FontWeight.w700: FontWeight.w500,
-            fontSize: isTotal? Dimensions.fontSizeLarge: Dimensions.fontSizeDefault),),
-
-      ],),
+    return LavkooFactWidget(
+      name: title ?? '',
+      valueWidget: Row(mainAxisSize: MainAxisSize.min, children: [
+        Text(amount ?? '', style: robotoMedium.copyWith(fontSize: 13.5, color: palette.text)),
+        IconButton(
+          tooltip: getTranslated('coupon_code', context),
+          onPressed: onTap as void Function()?,
+          icon: Icon(Icons.edit_outlined, size: 18, color: palette.primary),
+        ),
+      ]),
     );
   }
 }

@@ -75,7 +75,9 @@ class LavkooFactWidget extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: valueWidget == null
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: <Widget>[
             Flexible(
               child: Text(name,

@@ -1,13 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_question_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_field_with_title_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 
 class CouponDialogWidget extends StatelessWidget {
@@ -17,43 +14,18 @@ class CouponDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog( surfaceTintColor: Theme.of(context).cardColor,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-      child: Consumer<CouponDiscountController>(
-          builder: (context, couponDiscountController, _) {
-            CartController cartController = Provider.of<CartController>(context, listen: false);
-            return Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              height: 210, child: Column(crossAxisAlignment:CrossAxisAlignment.start,children: [
+    return Consumer<CouponDiscountController>(
+      builder: (context, couponDiscountController, _) {
+        CartController cartController = Provider.of<CartController>(context, listen: false);
 
-                CustomFieldWithTitleWidget(
-                  customTextField: CustomTextFieldWidget(
-                    hintText: getTranslated('coupon_code_hint', context),
-                    controller:couponDiscountController.couponController,
-                    border: true,
-                  ),
-                  title: getTranslated('coupon_code', context),
-                  requiredField: true,
-                ),
-
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: Row(children: [
-                    Expanded(child: CustomButtonWidget(
-                      btnTxt: getTranslated('cancel', context),
-                      backgroundColor: Theme.of(context).hintColor,
-                      onTap: ()=> Navigator.pop(context))),
-                    const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                    Expanded(child: CustomButtonWidget(btnTxt: getTranslated('apply', context),
-                      onTap: (){
+        return LavkooQuestionWidget(
+          title: getTranslated('coupon_code', context),
+          no: getTranslated('cancel', context),
+          yes: getTranslated('apply', context),
+          onYes: () {
                       CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
 
                       if(couponDiscountController.couponController.text.trim().isNotEmpty){
-                        if (kDebugMode) {
-                          print('${couponDiscountController.couponController.text.trim()}/'
-                            '${customerController.customerId}/'
-                            '${cartController.amount}');
-                        }
                         couponDiscountController.getCouponDiscount(
                           context,
                           couponDiscountController.couponController.text.trim(),
@@ -63,12 +35,14 @@ class CouponDialogWidget extends StatelessWidget {
                         );
                       }
                       Navigator.pop(context);
-                    },)),
-                  ],),
-                )
-              ],),);
-          }
-      ),
+          },
+          child: CustomTextFieldWidget(
+            hintText: getTranslated('coupon_code_hint', context),
+            controller: couponDiscountController.couponController,
+            border: true,
+          ),
+        );
+      }
     );
   }
 }

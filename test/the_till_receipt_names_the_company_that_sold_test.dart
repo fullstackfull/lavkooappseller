@@ -222,7 +222,7 @@ void main() {
         await onTheScreen(tester, _sale(_theNumber),
             locale: PosScanHarness.arabic),
         containsAll(
-            <String>['معرف الطلب # 100123', 'رقم الفاتورة : KW-000001']));
+            <String>['رقم الطلب # 100123', 'رقم الفاتورة : KW-000001']));
   });
 
   testWidgets(

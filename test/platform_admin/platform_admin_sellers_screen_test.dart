@@ -609,7 +609,7 @@ void main() {
           Directionality.of(
               tester.element(find.byType(PlatformAdminSellersScreen))),
           TextDirection.rtl);
-      expect(inTile(biggestShop, find.text('موافقة')), findsOneWidget);
+      expect(inTile(biggestShop, find.text('معتمد')), findsOneWidget);
       expect(
           inTile(biggestShop, find.textContaining('بائع #10')), findsOneWidget);
       expect(find.text('منتجات المنصة نفسها'), findsOneWidget);

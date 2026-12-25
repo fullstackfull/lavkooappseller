@@ -2272,5 +2272,8 @@
   "place_permanent": "Permanent address",
   "place_others": "Other address",
   "update_stock": "Update stock",
-  "find_in_the_menu": "Find in the menu"
+  "find_in_the_menu": "Find in the menu",
+  "decrease": "One less",
+  "increase": "One more",
+  "walk_in_customer": "Walk-in customer"
 }

@@ -142,12 +142,23 @@ void main() {
       (3, 'products'),
       (4, 'more'),
     ]) {
-      if (!painter.wants(tab.$2)) continue;
+      if (!painter.wants(tab.$2) &&
+          !(tab.$2 == 'pos' && painter.wants('pos-cart'))) {
+        continue;
+      }
       final double along = (tab.$1 + .5) / 5;
       await tester.tapAt(Offset(
           bar.left + bar.width * (isEnglish ? along : 1 - along),
           bar.center.dy));
       await painter.wait(3500);
+      if (tab.$2 == 'pos') {
+        for (final int product in <int>[0, 1]) {
+          await tester.tap(find.byIcon(Icons.add_circle).at(product),
+              warnIfMissed: false);
+          await painter.wait(600);
+        }
+        await painter.wait(3500);
+      }
       await painter.keep(tab.$2);
     }
     for (final MapEntry<String, Widget Function()> page in _pages.entries) {

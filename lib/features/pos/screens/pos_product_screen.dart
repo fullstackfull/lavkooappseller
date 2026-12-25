@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/pos_cart_bar_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -34,95 +37,123 @@ class _POSProductScreenState extends State<POSProductScreen> {
     super.initState();
   }
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    TextEditingController searchController = TextEditingController();
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('product_list', context), isCart: true, isAction: true, isBackButtonExist: false),
-        body: RefreshIndicator(
+      body: Stack(children: [
+        RefreshIndicator(
           onRefresh: () async{
             Provider.of<ProductController>(context, listen: false).getPosProductList(
               1, context, Provider.of<ProductController>(context, listen: false).posSelectedCategoryIds);
           },
           child: CustomScrollView(
             controller: _scrollController,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
               SliverPersistentHeader(
                 pinned: true,
-                  delegate: SliverDelegateWidget(
-                  height: 85,
-                  child : Consumer<ProductController>(
-                    builder: (context, searchProductController, _) {
-                      return Container(
-                        color: Theme.of(context).cardColor,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
-                          child: CustomSearchFieldWidget(
-                            controller: searchController,
-                            hint: getTranslated('search', context),
-                            prefix: Images.iconsSearch,
-                            iconPressed: () => (){},
-                            onSubmit: (text) => (){},
-                            onChanged: (value){
-                              if(value.toString().isNotEmpty){
-                                searchProductController.getSearchedPosProductList(
-                                  context, value, searchProductController.posSelectedCategoryIds);
-                              }else{
-                                searchProductController.shoHideDialog(false);
-                              }
-                            },
-                            isFilter: true,
-                            filterAction: () async {
-                              await Future.delayed(const Duration(milliseconds: 150));
-                              showModalBottomSheet(
-                                backgroundColor: Colors.transparent,
-                                isScrollControlled: true,
-                                context: Get.context!, builder: (_) => const CategoryFilterBottomSheetWidget()
-                              );
-                            },
-                          ),
-                        ),
-                      );
-                    }
-                  )
-              )),
+                delegate: SliverDelegateWidget(
+                  height: 124,
+                  child: ColoredBox(
+                    color: LavkooPalette.of(context).background,
+                    child: Column(children: [
+                      Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), child: _search(context)),
+                      Align(alignment: AlignmentDirectional.centerStart, child: _categories(context)),
+                    ]),
+                  ),
+                ),
+              ),
 
               SliverToBoxAdapter(
                 child: Consumer<ProductController>(
                   builder: (context, prodProvider, child) {
-                    List<Product>? productList =[];
-                    productList = prodProvider.posProductModel?.products;
-                    return Stack(
-                      children: [
-                        Column(children: [
-                          const SizedBox(height: Dimensions.paddingSizeExtraSmall,),
+                    if(prodProvider.showDialog) return const ProductSearchDialogWidget();
 
-                          productList != null ? productList.isNotEmpty ?
-                          PosProductListWidget(productList : productList, scrollController: _scrollController,productProvider: prodProvider) : Padding(
-                            padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height/4),
-                            child: const NoDataScreen(),
-                          ) : const PosProductShimmerWidget(),
+                    final List<Product>? productList = prodProvider.posProductModel?.products;
 
-                          prodProvider.isLoading ? Center(child: Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                            child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-                          )) : const SizedBox.shrink(),
-                          const SizedBox(height: Dimensions.paddingSizeButton),
+                    return Column(children: [
+                      productList != null ? productList.isNotEmpty ?
+                      PosProductListWidget(productList : productList, scrollController: _scrollController,productProvider: prodProvider) : Padding(
+                        padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height/8),
+                        child: const NoDataScreen(),
+                      ) : const PosProductShimmerWidget(),
 
-
-                        ]),
-                        prodProvider.showDialog?
-                        const ProductSearchDialogWidget():const SizedBox(),
-                      ],
-                    );
+                      if(prodProvider.isLoading && productList != null) const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    ]);
                   }
                 ),
-              )
-
-
+              ),
+              const SliverToBoxAdapter(child: SizedBox(height: Dimensions.floatingNavClearance + 72)),
             ],
-          ),),
+          ),
+        ),
+        const PosCartBarWidget(),
+      ]),
+    );
+  }
+
+  Widget _search(BuildContext context) {
+    return Consumer<ProductController>(
+      builder: (context, searchProductController, _) => CustomSearchFieldWidget(
+        controller: _searchController,
+        hint: getTranslated('search_by_product_name', context),
+        prefix: Images.iconsSearch,
+        iconPressed: () => FocusScope.of(context).unfocus(),
+        onChanged: (value){
+          if(value.toString().isNotEmpty){
+            searchProductController.getSearchedPosProductList(
+              context, value, searchProductController.posSelectedCategoryIds);
+          }else{
+            searchProductController.shoHideDialog(false);
+          }
+        },
+        isFilter: true,
+        filterAction: () => showModalBottomSheet(
+          isScrollControlled: true,
+          context: context,
+          builder: (_) => const CategoryFilterBottomSheetWidget(),
+        ),
+      ),
+    );
+  }
+
+  /// The categories, one tap away. Several at once are chosen in the sheet of the filter.
+  Widget _categories(BuildContext context) {
+    return Consumer2<CategoryController, ProductController>(
+      builder: (context, categoryController, productController, _) {
+        final List<CategoryModel> categories = categoryController.categoryList ?? <CategoryModel>[];
+        final List<String> chosen = productController.posSelectedCategoryIds;
+
+        return LavkooChoicesWidget<String>(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          choices: <String, String>{
+            '': getTranslated('all', context) ?? '',
+            for(final CategoryModel category in categories) '${category.id}': category.name ?? '',
+          },
+          chosen: chosen.isEmpty ? '' : (chosen.length == 1 ? chosen.first : null),
+          onChosen: (String id) {
+            if(categoryController.selectedCategory.length == categories.length) {
+              for(int index = 0; index < categories.length; index++) {
+                categoryController.setSelectedCategoryForFilter(index, '${categories[index].id}' == id);
+              }
+            }
+            productController.getPosProductList(1, context, <String>[if(id.isNotEmpty) id]);
+          },
+        );
+      },
     );
   }
 }
