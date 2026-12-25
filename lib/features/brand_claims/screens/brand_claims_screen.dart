@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
@@ -7,8 +8,16 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/features/brand_claims/controllers/brand_claim_controller.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/domain/models/brand_claim_models.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 
 /// Which brands this shop sells under, and what has been done about each.
 ///
@@ -38,26 +47,13 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
       body: Consumer<BrandClaimController>(
         builder: (context, brands, _) {
           if (brands.isLoading && brands.exposure.isEmpty && brands.claims.isEmpty) {
-            return Center(
-              child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-            );
+            return const LavkooBonesWidget(height: 130, count: 4, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
           }
 
           if (brands.exposure.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-                child: Text(getTranslated('you_do_not_sell_under_any_brand', context) ?? '',
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-              ),
-            );
+            return const NoDataScreen(title: 'you_do_not_sell_under_any_brand');
           }
 
-          // Needing action first. The rest are listed because a seller checking
-          // their standing wants the whole picture, not only the bad half.
           final List<BrandExposureModel> ordered = [
             ...brands.brandsNeedingAction,
             ...brands.exposure.where((brand) => !brand.needsAction),
@@ -65,24 +61,18 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
 
           return RefreshIndicator(
             onRefresh: brands.load,
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                Text(
-                  getTranslated(
-                          brands.enforcing
-                              ? 'brand_enforcement_is_on'
-                              : 'brand_enforcement_is_off',
-                          context) ??
-                      '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
+                LavkooNoticeWidget(
+                  icon: Icons.info_outline_rounded,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  child: Text(getTranslated(
+                      brands.enforcing ? 'brand_enforcement_is_on' : 'brand_enforcement_is_off', context) ?? ''),
                 ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-                ...ordered.map((brand) => _brand(context, brands, brand)),
+                for (final (int index, BrandExposureModel brand) in ordered.indexed)
+                  _brand(brands, brand).animateListEntrance(index),
               ],
             ),
           );
@@ -91,99 +81,86 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
     );
   }
 
-  Widget _brand(BuildContext context, BrandClaimController brands, BrandExposureModel brand) {
+  Widget _brand(BrandClaimController brands, BrandExposureModel brand) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final BrandClaimModel? claim = brands.claimFor(brand.brandId);
-    final Color tone = brand.needsAction ? LavkooPalette.of(context).warning : LavkooPalette.of(context).success;
+    final Color tone = brand.needsAction ? palette.warning : palette.success;
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      ),
+    final List<Widget> actions = [
+      if (claim != null && claim.isEditable && claim.documents.isNotEmpty)
+        FilledButton(
+          onPressed: brands.isBusy ? null : () => brands.submit(claim.id),
+          child: Text(getTranslated('send_for_review', context) ?? ''),
+        ),
+      if (claim == null || claim.isEditable)
+        OutlinedButton(
+          onPressed: brands.isBusy ? null : () => _openClaimSheet(brands, brand, claim),
+          child: Text(getTranslated(claim == null ? 'claim_this_brand' : 'edit_claim', context) ?? ''),
+        ),
+      if (claim != null && claim.isPending)
+        TextButton(
+          onPressed: brands.isBusy ? null : () => brands.withdraw(claim.id),
+          child: Text(getTranslated('take_it_back', context) ?? ''),
+        ),
+    ];
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Icon(brand.needsAction ? Icons.gpp_maybe_outlined : Icons.verified_user_outlined,
-              size: 20, color: tone),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Text(brand.brandName ?? '#${brand.brandId}',
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+                style: robotoBold.copyWith(fontSize: 16.5, color: palette.text)),
           ),
-          Text('${brand.products} ${getTranslated('listings', context) ?? ''}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
+          const SizedBox(width: 10),
+          LavkooPillWidget(text: '${brand.products} ${getTranslated('listings', context) ?? ''}', color: palette.primary),
         ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(
-          getTranslated(
+        const SizedBox(height: 10),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(brand.needsAction ? Icons.gpp_maybe_outlined : Icons.verified_user_outlined, size: 20, color: tone),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              getTranslated(
                   brand.needsAction
-                      ? (brands.enforcing
-                          ? 'these_listings_are_blocked'
-                          : 'somebody_else_holds_this_brand')
+                      ? (brands.enforcing ? 'these_listings_are_blocked' : 'somebody_else_holds_this_brand')
                       : 'you_may_list_under_this_brand',
-                  context) ??
-              '',
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: tone),
-        ),
-
-        if (claim != null) ...[
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-          Text(
-            '${getTranslated('your_claim', context) ?? ''}: '
-            '${getTranslated('claim_status_${claim.status}', context) ?? claim.status}'
-            ' · ${getTranslated('claim_type_${claim.claimType}', context) ?? claim.claimType}',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
+                  context) ?? '',
+              style: robotoMedium.copyWith(fontSize: 13.5, height: 1.5, color: tone),
+            ),
           ),
-          if (claim.reviewNote != null && claim.reviewNote!.isNotEmpty)
-            Text(claim.reviewNote!,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          if (claim.documents.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-              child: Text(
-                '${claim.documents.length} ${getTranslated('documents_attached', context) ?? ''}',
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-              ),
-            ),
-        ],
-
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        Wrap(spacing: Dimensions.paddingSizeSmall, children: [
-          if (claim == null || claim.isEditable)
-            TextButton(
-              onPressed: brands.isBusy ? null : () => _openClaimSheet(context, brands, brand, claim),
-              child: Text(
-                  getTranslated(claim == null ? 'claim_this_brand' : 'edit_claim', context) ?? '',
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).primaryColor)),
-            ),
-          if (claim != null && claim.isEditable && claim.documents.isNotEmpty)
-            TextButton(
-              onPressed: brands.isBusy ? null : () => brands.submit(claim.id),
-              child: Text(getTranslated('send_for_review', context) ?? '',
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).primaryColor)),
-            ),
-          if (claim != null && claim.isPending)
-            TextButton(
-              onPressed: brands.isBusy ? null : () => brands.withdraw(claim.id),
-              child: Text(getTranslated('take_it_back', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-            ),
         ]),
+        if (claim != null) ...[
+          const Divider(height: 29),
+          LavkooFactWidget(
+            name: getTranslated('your_claim', context) ?? '',
+            value: getTranslated('claim_status_${claim.status}', context) ?? claim.status,
+            isStrong: true,
+          ),
+          LavkooFactWidget(
+            name: getTranslated('you_are_the', context) ?? '',
+            value: getTranslated('claim_type_${claim.claimType}', context) ?? claim.claimType,
+          ),
+          if (claim.documents.isNotEmpty)
+            LavkooFactWidget(name: getTranslated('documents_attached', context) ?? '', value: '${claim.documents.length}'),
+          if (claim.reviewNote != null && claim.reviewNote!.isNotEmpty)
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(claim.reviewNote!, style: quiet)),
+        ],
+        if (actions.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Row(children: [
+            for (final (int index, Widget action) in actions.indexed) ...[
+              if (index > 0) const SizedBox(width: 10),
+              Expanded(child: action),
+            ],
+          ]),
+        ],
       ]),
     );
   }
 
   Future<void> _openClaimSheet(
-    BuildContext context,
     BrandClaimController brands,
     BrandExposureModel brand,
     BrandClaimModel? existing,
@@ -191,126 +168,100 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
     final TextEditingController statement = TextEditingController(text: existing?.statement ?? '');
     String claimType = existing?.claimType ?? 'owner';
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
-      ),
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-          left: Dimensions.paddingSizeDefault,
-          right: Dimensions.paddingSizeDefault,
-          top: Dimensions.paddingSizeDefault,
-          bottom: MediaQuery.of(sheetContext).viewInsets.bottom + Dimensions.paddingSizeDefault,
-        ),
-        child: StatefulBuilder(
-          builder: (sheetContext, setSheetState) => SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(brand.brandName ?? '#${brand.brandId}',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(getTranslated('a_person_reviews_this_claim', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
+    await showLavkooSheet<void>(
+      context,
+      (_) => StatefulBuilder(
+        builder: (sheetContext, setSheetState) {
+          final LavkooPalette palette = LavkooPalette.of(sheetContext);
+          final TextStyle quiet = robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText);
 
-              DropdownButtonFormField<String>(
-                initialValue: claimType,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: getTranslated('you_are_the', context) ?? '',
-                  border:
-                      OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-                ),
-                items: ['owner', 'authorized_reseller', 'distributor']
-                    .map((type) => DropdownMenuItem<String>(
-                          value: type,
-                          child: Text(getTranslated('claim_type_$type', context) ?? type,
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                        ))
-                    .toList(),
-                onChanged: (value) => setSheetState(() => claimType = value ?? 'owner'),
+          return LavkooSheetWidget(
+            title: brand.brandName ?? '#${brand.brandId}',
+            actions: [
+              FilledButton(
+                onPressed: () async {
+                  await brands.saveClaim(
+                    brandId: brand.brandId,
+                    claimType: claimType,
+                    statement: statement.text.trim(),
+                  );
+                  if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                },
+                child: Text(getTranslated('save', context) ?? ''),
               ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
+            ],
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(getTranslated('a_person_reviews_this_claim', context) ?? '', style: quiet),
+              const SizedBox(height: 20),
+
+              Text(getTranslated('you_are_the', context) ?? '',
+                  style: robotoBold.copyWith(fontSize: 14, color: palette.text)),
+              const SizedBox(height: 10),
+              LavkooChoicesWidget<String>(
+                padding: EdgeInsets.zero,
+                choices: {
+                  for (final String type in const ['owner', 'authorized_reseller', 'distributor'])
+                    type: getTranslated('claim_type_$type', context) ?? type,
+                },
+                chosen: claimType,
+                onChosen: (value) => setSheetState(() => claimType = value),
+              ),
+              const SizedBox(height: 20),
+
               TextField(
                 controller: statement,
-                maxLines: 3,
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+                minLines: 3,
+                maxLines: 6,
                 decoration: InputDecoration(
                   labelText: getTranslated('explain_the_relationship', context) ?? '',
-                  border:
-                      OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
+                  alignLabelWithHint: true,
                 ),
               ),
 
               if (existing != null && existing.isEditable) ...[
-                const SizedBox(height: Dimensions.paddingSizeDefault),
+                const SizedBox(height: 24),
                 Text(getTranslated('evidence', context) ?? '',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                // Said plainly: a claim with nothing behind it is refused when
-                // sent, so there is no point letting the seller discover that
-                // at the last step.
-                Text(getTranslated('a_claim_needs_at_least_one_document', context) ?? '',
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                        color: Theme.of(context).hintColor)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                ...existing.documents.map((document) => Row(children: [
-                      Expanded(
-                        child: Text(
-                          '${getTranslated(document.documentType, context) ?? document.documentType}'
-                          '${document.originalName == null ? '' : ' · ${document.originalName}'}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall),
-                        ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () async {
-                          await brands.removeDocument(existing.id, document.id);
-                          if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-                        },
-                      ),
-                    ])),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Wrap(spacing: Dimensions.paddingSizeSmall, children: [
-                  'trademark_certificate',
-                  'authorization_letter',
-                  'invoice',
-                ].map((type) => OutlinedButton(
-                      onPressed: () async {
-                        await _pickAndAttach(sheetContext, brands, existing.id, type);
-                      },
-                      child: Text(getTranslated('add_$type', context) ?? type,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-                    )).toList()),
-              ],
+                    style: robotoBold.copyWith(fontSize: 14, color: palette.text)),
+                const SizedBox(height: 4),
+                Text(getTranslated('a_claim_needs_at_least_one_document', context) ?? '', style: quiet),
+                const SizedBox(height: 8),
 
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: Theme.of(context).primaryColor),
-                  onPressed: () async {
-                    await brands.saveClaim(
-                      brandId: brand.brandId,
-                      claimType: claimType,
-                      statement: statement.text.trim(),
-                    );
-                    if (sheetContext.mounted) Navigator.of(sheetContext).pop();
-                  },
-                  child: Text(getTranslated('save', context) ?? '',
-                      style: robotoMedium.copyWith(color: Theme.of(context).colorScheme.onPrimary)),
-                ),
-              ),
+                for (final document in existing.documents)
+                  Row(children: [
+                    Icon(Icons.description_outlined, size: 20, color: palette.primary),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        '${getTranslated(document.documentType, context) ?? document.documentType}'
+                        '${document.originalName == null ? '' : ' · ${document.originalName}'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: robotoRegular.copyWith(fontSize: 14, color: palette.text),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: getTranslated('delete', context),
+                      icon: Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
+                      onPressed: () async {
+                        await brands.removeDocument(existing.id, document.id);
+                        if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+                      },
+                    ),
+                  ]),
+
+                for (final String type in const ['trademark_certificate', 'authorization_letter', 'invoice'])
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => _pickAndAttach(sheetContext, brands, existing.id, type),
+                      icon: const Icon(Icons.attach_file_rounded, size: 18),
+                      label: Text(getTranslated('add_$type', context) ?? type),
+                    ),
+                  ),
+              ],
             ]),
-          ),
-        ),
+          );
+        },
       ),
     );
 

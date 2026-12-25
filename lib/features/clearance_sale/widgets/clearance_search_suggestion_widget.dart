@@ -9,7 +9,7 @@ import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_head_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_head_widget.dart';
 
 /// Finds a product by its name and puts it in the list of the ones to add.
 class SearchSuggestion extends StatefulWidget {
@@ -130,7 +130,7 @@ class _SearchSuggestionState extends State<SearchSuggestion> {
                           },
                           child: Padding(
                             padding: const EdgeInsets.all(12),
-                            child: ClearanceProductHeadWidget(
+                            child: ProductHeadWidget(
                               product: product,
                               price: PriceConverter.convertPrice(context, product.unitPrice,
                                   discount: product.discount, discountType: product.discountType, money: product.money),

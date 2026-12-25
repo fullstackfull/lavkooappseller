@@ -7,7 +7,7 @@ import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_head_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_head_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class ClearanceAddListItem extends StatefulWidget {
@@ -62,7 +62,7 @@ class _ClearanceAddListItemState extends State<ClearanceAddListItem> {
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClearanceProductHeadWidget(
+          ProductHeadWidget(
             product: widget.product,
             price: PriceConverter.convertPrice(context, widget.product.unitPrice,
                 discountType: widget.product.discountType,

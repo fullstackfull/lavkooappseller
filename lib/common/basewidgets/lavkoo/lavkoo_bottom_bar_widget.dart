@@ -3,13 +3,20 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What to do about a page, at its foot and in reach of the thumb however long the page is.
 class LavkooBottomBarWidget extends StatelessWidget {
-  const LavkooBottomBarWidget({super.key, required this.children, this.above});
+  const LavkooBottomBarWidget(
+      {super.key,
+      required this.children,
+      this.above,
+      this.isShareEven = false});
 
   /// Side by side, sharing the width. The one that matters most is given last and takes more of it.
   final List<Widget> children;
 
   /// A line of news over the buttons, such as what the page is waiting for.
   final Widget? above;
+
+  /// For actions of the same weight.
+  final bool isShareEven;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +34,7 @@ class LavkooBottomBarWidget extends StatelessWidget {
                   in children.indexed) ...<Widget>[
                 if (index > 0) const SizedBox(width: 10),
                 Expanded(
-                    flex: index == children.length - 1 ? 3 : 2, child: child),
+                    flex: !isShareEven && index == children.length - 1 ? 3 : 2, child: child),
               ],
             ]),
           ]),

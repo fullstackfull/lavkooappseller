@@ -15,7 +15,7 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_head_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_head_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 
 /// A product in the sale: what it costs now, how much comes off it, and whether buyers see it there.
@@ -102,7 +102,7 @@ class _ClearanceProductWidgetState extends State<ClearanceProductWidget> {
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
         padding: const EdgeInsetsDirectional.fromSTEB(14, 14, 6, 6),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClearanceProductHeadWidget(
+          ProductHeadWidget(
             product: product,
             price: PriceConverter.convertPrice(
                 context, product?.unitPrice,

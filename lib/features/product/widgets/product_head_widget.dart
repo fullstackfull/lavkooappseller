@@ -5,14 +5,15 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// A product the way every part of the sale shows it: its picture and name, where it belongs, and what
-/// it is sold for.
-class ClearanceProductHeadWidget extends StatelessWidget {
-  const ClearanceProductHeadWidget({
+/// A product in a list that works on it: its picture and name, where it belongs, and what it is sold
+/// for.
+class ProductHeadWidget extends StatelessWidget {
+  const ProductHeadWidget({
     super.key,
     required this.product,
     required this.price,
     this.oldPrice,
+    this.note,
     this.beside,
     this.underPrice,
   });
@@ -22,6 +23,9 @@ class ClearanceProductHeadWidget extends StatelessWidget {
 
   /// What it cost before, when it is sold for less.
   final String? oldPrice;
+
+  /// In place of where it belongs, such as the size that was ordered.
+  final String? note;
 
   /// At the end of the row, across from the name.
   final Widget? beside;
@@ -61,10 +65,11 @@ class ClearanceProductHeadWidget extends StatelessWidget {
                   style: robotoMedium.copyWith(
                       fontSize: 14.5, height: 1.4, color: palette.text)),
               Text(
-                <String>[
-                  for (final (String name, String? value) in facts)
-                    if (value?.isNotEmpty ?? false) '$name: $value',
-                ].join('  ·  '),
+                note ??
+                    <String>[
+                      for (final (String name, String? value) in facts)
+                        if (value?.isNotEmpty ?? false) '$name: $value',
+                    ].join('  ·  '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: robotoRegular.copyWith(

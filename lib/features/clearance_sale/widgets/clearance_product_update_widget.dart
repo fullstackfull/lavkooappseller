@@ -9,7 +9,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_product_head_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_head_widget.dart';
 
 class ClearanceProductUpdateWidget extends StatefulWidget {
   final Products products;
@@ -110,7 +110,7 @@ class _ClearanceProductUpdateWidgetState
         ),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        ClearanceProductHeadWidget(
+        ProductHeadWidget(
           product: product,
           price: PriceConverter.convertPrice(
               context, product?.unitPrice,

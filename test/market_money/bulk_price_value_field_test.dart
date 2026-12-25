@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/controllers/bulk_job_controller.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/services/bulk_job_service_interface.dart';
@@ -105,7 +104,7 @@ Future<_RecordingBulkJobService> _openChange(WidgetTester tester, {required Mark
 
   await tester.tap(find.text('Rose serum'));
   await tester.pump();
-  await tester.tap(find.widgetWithText(CustomButtonWidget, button));
+  await tester.tap(find.text(button));
   await tester.pumpAndSettle();
 
   return service;
@@ -132,7 +131,7 @@ Future<void> _choose(WidgetTester tester, String mode) async {
 }
 
 Future<void> _apply(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(CustomButtonWidget, 'apply'));
+  await tester.tap(find.widgetWithText(FilledButton, 'apply'));
   await tester.pumpAndSettle();
 }
 

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 
 /// The colours a rule's state is allowed to use.
 ///
@@ -18,24 +20,11 @@ class RuleStatusStyle {
       case 'active':
         return LavkooPalette.of(context).success;
       case 'paused':
-        return Theme.of(context).hintColor;
+        return LavkooPalette.of(context).mutedText;
       case 'suspended':
-        return Theme.of(context).colorScheme.error;
+        return LavkooPalette.of(context).error;
       default:
-        return Theme.of(context).hintColor;
-    }
-  }
-
-  static IconData icon(String status) {
-    switch (status) {
-      case 'active':
-        return Icons.play_circle_outline;
-      case 'paused':
-        return Icons.pause_circle_outline;
-      case 'suspended':
-        return Icons.report_gmailerrorred_outlined;
-      default:
-        return Icons.help_outline;
+        return LavkooPalette.of(context).mutedText;
     }
   }
 }
@@ -61,152 +50,110 @@ class AutomationRuleCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color statusColor = RuleStatusStyle.color(context, rule.status);
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Icon(RuleStatusStyle.icon(rule.status), size: 20, color: statusColor),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Text(rule.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-              ),
-              Text(getTranslated('rule_status_${rule.status}', context) ?? rule.status,
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: statusColor)),
-            ]),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+    return LavkooCardWidget(
+      onTap: onTap,
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Text(rule.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: 16, height: 1.4, color: palette.text)),
+          ),
+          const SizedBox(width: 10),
+          LavkooPillWidget(
+            text: getTranslated('rule_status_${rule.status}', context) ?? rule.status,
+            color: RuleStatusStyle.color(context, rule.status),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        _part(palette, 'when', getTranslated('trigger_${rule.trigger}', context) ?? rule.trigger, context),
+        _part(palette, 'then', getTranslated('action_${rule.action}', context) ?? rule.action, context),
+        _part(palette, 'scope',
+            getTranslated(rule.isNarrowed ? 'limited_to_part_of_the_catalogue' : 'whole_catalogue', context) ?? '', context),
 
-            Text(
-              '${getTranslated('trigger_${rule.trigger}', context) ?? rule.trigger}'
-              ' → '
-              '${getTranslated('action_${rule.action}', context) ?? rule.action}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+        if (rule.isSuspended && rule.suspensionReason != null)
+          LavkooNoticeWidget(
+            icon: Icons.report_gmailerrorred_outlined,
+            color: palette.error,
+            margin: const EdgeInsets.only(top: 10),
+            child: Text(getTranslated(rule.suspensionReason!, context) ?? rule.suspensionReason!),
+          ),
+        if (rule.isStoppedByMarketplace)
+          LavkooNoticeWidget(
+            icon: Icons.info_outline_rounded,
+            margin: const EdgeInsets.only(top: 10),
+            child: Text(getTranslated('only_the_marketplace_can_start_this_rule_again', context) ?? ''),
+          ),
+        if (rule.hasNeverActed)
+          LavkooNoticeWidget(
+            icon: Icons.info_outline_rounded,
+            margin: const EdgeInsets.only(top: 10),
+            child: Text(getTranslated('rule_has_never_changed_anything', context) ?? ''),
+          ),
+
+        const SizedBox(height: 12),
+        Wrap(spacing: 18, runSpacing: 4, children: [
+          _stat(palette, getTranslated('times_run', context) ?? '', '${rule.runCount}'),
+          _stat(palette, getTranslated('changes_made', context) ?? '', '${rule.appliedCount}'),
+          if (rule.lastRunAt != null)
+            _stat(palette, getTranslated('last_run', context) ?? '',
+                DateConverter.isoStringToLocalDateOnly(rule.lastRunAt!)),
+        ]),
+
+        const Divider(height: 25),
+        Wrap(alignment: WrapAlignment.spaceBetween, children: [
+          if (onPreview != null)
+            TextButton.icon(
+              style: _small,
+              onPressed: isBusy ? null : onPreview,
+              icon: const Icon(Icons.visibility_outlined, size: 18),
+              label: Text(getTranslated('preview', context) ?? ''),
             ),
-
-            // Whether the rule is pointed at part of the shop or all of it. Said
-            // on the card because it is the difference between a rule that may
-            // touch four listings and one that may touch four thousand — the
-            // brands and categories themselves are named where they are edited,
-            // since resolving their names is a lookup a list should not make.
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(
-              getTranslated(rule.isNarrowed ? 'limited_to_part_of_the_catalogue' : 'whole_catalogue',
-                      context) ??
-                  '',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
+          if (onRun != null && !rule.isSuspended)
+            TextButton.icon(
+              style: _small,
+              onPressed: isBusy ? null : onRun,
+              icon: const Icon(Icons.bolt_rounded, size: 18),
+              label: Text(getTranslated('run_now', context) ?? ''),
             ),
-
-            if (rule.isSuspended && rule.suspensionReason != null) ...[
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _banner(
-                context,
-                Icons.report_gmailerrorred_outlined,
-                Theme.of(context).colorScheme.error,
-                getTranslated(rule.suspensionReason!, context) ?? rule.suspensionReason!,
-              ),
-            ],
-
-            // Said plainly, because the button that would otherwise be here is
-            // gone: a seller staring at a stopped rule with no way to start it
-            // needs to know that is the point, not a bug.
-            if (rule.isStoppedByMarketplace) ...[
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _banner(context, Icons.info_outline, Theme.of(context).hintColor,
-                  getTranslated('only_the_marketplace_can_start_this_rule_again', context) ?? ''),
-            ],
-
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Wrap(spacing: Dimensions.paddingSizeSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
-              _stat(context, getTranslated('times_run', context) ?? '', '${rule.runCount}'),
-              _stat(context, getTranslated('changes_made', context) ?? '', '${rule.appliedCount}'),
-              if (rule.lastRunAt != null)
-                _stat(context, getTranslated('last_run', context) ?? '',
-                    DateConverter.isoStringToLocalDateOnly(rule.lastRunAt!)),
-            ]),
-
-            // A rule that runs and never acts is not broken, but the seller
-            // should not have to compare two numbers to notice it.
-            if (rule.hasNeverActed) ...[
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              _banner(context, Icons.info_outline, Theme.of(context).hintColor,
-                  getTranslated('rule_has_never_changed_anything', context) ?? ''),
-            ],
-
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Row(children: [
-              if (onPreview != null)
-                TextButton.icon(
-                  onPressed: isBusy ? null : onPreview,
-                  icon: const Icon(Icons.visibility_outlined, size: 16),
-                  label: Text(getTranslated('preview', context) ?? '',
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-                ),
-              if (onRun != null && !rule.isSuspended)
-                TextButton.icon(
-                  onPressed: isBusy ? null : onRun,
-                  icon: const Icon(Icons.play_arrow_outlined, size: 16),
-                  label: Text(getTranslated('run_now', context) ?? '',
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-                ),
-              const Spacer(),
-              if (onStatus != null && !rule.isStoppedByMarketplace)
-                TextButton(
-                  onPressed: isBusy
-                      ? null
-                      : () => onStatus!(rule.isActive ? 'paused' : 'active'),
-                  child: Text(
-                    rule.isActive
-                        ? (getTranslated('pause', context) ?? '')
-                        // Restarting a stopped rule and switching a paused one
-                        // back on are the same act, deliberately: the reason it
-                        // stopped is still on screen while it happens.
-                        : (getTranslated(rule.isSuspended ? 'restart_rule' : 'resume', context) ?? ''),
-                    style: robotoMedium.copyWith(
-                        fontSize: Dimensions.fontSizeExtraSmall,
-                        color: Theme.of(context).primaryColor),
-                  ),
-                ),
-            ]),
-          ]),
-        ),
-      ),
+          if (onStatus != null && !rule.isStoppedByMarketplace)
+            TextButton.icon(
+              style: _small,
+              onPressed: isBusy ? null : () => onStatus!(rule.isActive ? 'paused' : 'active'),
+              icon: Icon(rule.isActive ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 18),
+              label: Text(rule.isActive
+                  ? (getTranslated('pause', context) ?? '')
+                  : (getTranslated(rule.isSuspended ? 'restart_rule' : 'resume', context) ?? '')),
+            ),
+        ]),
+      ]),
     );
   }
 
-  Widget _stat(BuildContext context, String label, String value) => Text(
-        '$label: $value',
-        style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-      );
+  static final ButtonStyle _small = TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: 6),
+    textStyle: robotoBold.copyWith(fontSize: 13),
+  );
 
-  Widget _banner(BuildContext context, IconData icon, Color color, String text) => Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-        ),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Icon(icon, size: 16, color: color),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Expanded(
-            child: Text(text,
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-          ),
-        ]),
-      );
+  Widget _part(LavkooPalette palette, String name, String words, BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text.rich(
+      TextSpan(children: [
+        TextSpan(text: '${getTranslated(name, context) ?? ''}: ', style: TextStyle(color: palette.mutedText)),
+        TextSpan(text: words),
+      ]),
+      style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: palette.text),
+    ),
+  );
+
+  Widget _stat(LavkooPalette palette, String label, String value) => Text(
+    '$label: $value',
+    style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText),
+  );
 }
 
 /// What a rule would do right now, listed row by row.
@@ -221,61 +168,50 @@ class AutomationPreviewWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     if (preview.matched == 0) {
       return Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+        padding: const EdgeInsets.symmetric(vertical: 24),
         child: Text(getTranslated('nothing_matches_this_rule_right_now', context) ?? '',
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+            style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText)),
       );
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (preview.capped)
-        Container(
-          margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.error.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          ),
-          child: Row(children: [
-            Icon(Icons.block_outlined, size: 16, color: Theme.of(context).colorScheme.error),
-            const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        LavkooNoticeWidget(
+          icon: Icons.block_rounded,
+          color: palette.error,
+          margin: const EdgeInsets.only(bottom: 14),
+          child: Text(getTranslated('this_would_stop_instead_of_running', context) ?? ''),
+        ),
+      Text('${getTranslated('would_match', context) ?? ''}: ${preview.matched}',
+          style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+      const SizedBox(height: 8),
+      for (final subject in preview.subjects)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Icon(
+              subject.willApply ? Icons.check_circle_outline_rounded : Icons.remove_circle_outline_rounded,
+              size: 20,
+              color: subject.willApply ? palette.success : palette.mutedText,
+            ),
+            const SizedBox(width: 10),
             Expanded(
-              child: Text(getTranslated('this_would_stop_instead_of_running', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).colorScheme.error)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(subject.label ?? '#${subject.subjectId}',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
+                if (subject.reason != null)
+                  Text(getTranslated(subject.reason!, context) ?? subject.reason!,
+                      style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+              ]),
             ),
           ]),
         ),
-      Text('${getTranslated('would_match', context) ?? ''}: ${preview.matched}',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ...preview.subjects.map((subject) => Padding(
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Icon(
-                subject.willApply ? Icons.check_circle_outline : Icons.remove_circle_outline,
-                size: 16,
-                color: subject.willApply ? LavkooPalette.of(context).success : Theme.of(context).hintColor,
-              ),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(subject.label ?? '#${subject.subjectId}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                  if (subject.reason != null)
-                    Text(getTranslated(subject.reason!, context) ?? subject.reason!,
-                        style: robotoRegular.copyWith(
-                            fontSize: Dimensions.fontSizeExtraSmall,
-                            color: Theme.of(context).hintColor)),
-                ]),
-              ),
-            ]),
-          )),
     ]);
   }
 }
@@ -295,68 +231,62 @@ class AutomationActivityTileWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final bool applied = activity.status == 'applied';
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(activity.subjectLabel ?? '#${activity.subjectId}',
-                maxLines: 1,
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(applied ? Icons.check_circle_outline_rounded : Icons.remove_circle_outline_rounded,
+            size: 22, color: applied ? palette.success : palette.mutedText),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(activity.subjectLabel ?? '#${activity.subjectId}',
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-          ),
-          if (activity.createdAt != null)
-            Text(DateConverter.isoStringToLocalDateOnly(activity.createdAt!),
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-        ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(getTranslated('action_${activity.action}', context) ?? activity.action,
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
+                style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
+            Text(getTranslated('action_${activity.action}', context) ?? activity.action, style: quiet),
 
-        if (!applied && activity.reason != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: Text(getTranslated(activity.reason!, context) ?? activity.reason!,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          ),
+            if (!applied && activity.reason != null)
+              Text(getTranslated(activity.reason!, context) ?? activity.reason!,
+                  style: quiet.copyWith(color: palette.warning)),
 
-        // The value before and after is the whole point of the trail: a seller
-        // who disagrees with an automated change has to be able to see exactly
-        // what it was.
-        if (applied && activity.before.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: Text('${_describe(activity.before)} → ${_describe(activity.after)}',
-                style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall)),
-          ),
+            // The value before and after is the whole point of the trail: a seller
+            // who disagrees with an automated change has to be able to see exactly
+            // what it was.
+            if (applied && activity.before.isNotEmpty)
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: _describe(activity.before)),
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Icon(Icons.arrow_forward_rounded, size: 15, color: palette.mutedText),
+                      ),
+                    ),
+                    TextSpan(text: _describe(activity.after)),
+                  ]),
+                  style: quiet.copyWith(color: palette.text),
+                ),
+              ),
 
+            if (activity.createdAt != null)
+              Text(DateConverter.isoStringToLocalDateOnly(activity.createdAt!), style: quiet),
+          ]),
+        ),
+        const SizedBox(width: 8),
         if (activity.revertedAt != null)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: Text(getTranslated('undone', context) ?? '',
-                style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          )
+          LavkooPillWidget(text: getTranslated('undone', context) ?? '', color: palette.mutedText)
         else if (activity.revertible && onRevert != null)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: isBusy ? null : onRevert,
-              child: Text(getTranslated('undo', context) ?? '',
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: Theme.of(context).primaryColor)),
-            ),
+          TextButton.icon(
+            onPressed: isBusy ? null : onRevert,
+            icon: const Icon(Icons.undo_rounded, size: 18),
+            label: Text(getTranslated('undo', context) ?? ''),
           ),
       ]),
     );
