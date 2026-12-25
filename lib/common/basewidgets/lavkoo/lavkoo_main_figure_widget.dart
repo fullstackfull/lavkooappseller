@@ -36,7 +36,7 @@ class LavkooMainFigureWidget extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(value,
-                      maxLines: 1,
+                      maxLines: '\n'.allMatches(value).length + 1,
                       style: robotoBold.copyWith(
                           fontSize: 32,
                           height: 1.3,

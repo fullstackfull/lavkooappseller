@@ -1,16 +1,14 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
-import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
+import 'package:provider/provider.dart';
+
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -20,59 +18,36 @@ class SettingsScreen extends StatelessWidget {
     Provider.of<SplashController>(context, listen: false).setFromSetting(true);
 
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('settings', context),),
-      body: ListView(physics: const BouncingScrollPhysics(), children: [
-
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-          TitleButton(
-            icon: Images.language,
-            title: getTranslated('choose_language', context),
-            onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChooseLanguageScreen())),
-          ).animateListEntrance(0),
-
-
-          TitleButton(
-            icon: Images.ship,
-            title: '${getTranslated('shipping_setting', context)}',
-            onTap: () => showAnimatedDialogWidget(context, const ChooseShippingDialogWidget()),
-          ).animateListEntrance(1),
-
-        ],
-      ),
-    );
-  }
-
-}
-class TitleButton extends StatelessWidget {
-  final String icon;
-  final String? title;
-  final Function onTap;
-  const TitleButton({super.key, required this.icon, required this.title, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-      child: InkWell(
-        onTap: onTap as void Function()?,
-        child: Container(
-          decoration: LavkooShape.paper(context),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical : Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeLarge),
-            child: Row(children: [
-              SizedBox(width:Dimensions.iconSizeLarge, height:Dimensions.iconSizeLarge, child: Image.asset(icon)),
-              const SizedBox(width: Dimensions.paddingSizeSmall,),
-              Text(title!, style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const Spacer(),
-              Icon(Icons.arrow_forward_ios, color: Theme.of(context).primaryColor,size: Dimensions.iconSizeSmall,),
-            ],
-
+      appBar: CustomAppBarWidget(title: getTranslated('settings', context)),
+      body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
+        LavkooRowsWidget(title: getTranslated('app_language', context), children: [
+          LavkooRowWidget(
+            icon: Icons.translate_rounded,
+            title: getTranslated('choose_language', context)!,
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ChooseLanguageScreen())),
+          ),
+        ]).animateSectionEntrance(index: 0),
+        LavkooRowsWidget(title: getTranslated('shipping', context), children: [
+          LavkooRowWidget(
+            icon: Icons.local_shipping_outlined,
+            title: getTranslated('shipping_setting', context)!,
+            note: getTranslated('shipping_setting_note', context),
+            onTap: () => showModalBottomSheet<void>(
+              context: context,
+              isScrollControlled: true,
+              builder: (_) => const ChooseShippingDialogWidget(),
             ),
           ),
-        ),
-      ),
+          LavkooRowWidget(
+            icon: Icons.sell_outlined,
+            title: getTranslated('shipping_costs', context)!,
+            note: getTranslated('shipping_costs_note', context),
+            onTap: () =>
+                Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShippingMainScreen())),
+          ),
+        ]).animateSectionEntrance(index: 1),
+      ]),
     );
   }
 }
-

@@ -1,102 +1,35 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/collected_cash_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class DeliveryManCollectedCashCardWidget extends StatelessWidget {
   final CollectedCash collectedCash;
   final int? index;
-  const DeliveryManCollectedCashCardWidget(
-      {super.key, required this.collectedCash, this.index});
+  const DeliveryManCollectedCashCardWidget({super.key, required this.collectedCash, this.index});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,
-          Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
-      child: Container(
-        decoration: LavkooShape.paper(context),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.only(
-                      topLeft:
-                          Radius.circular(Dimensions.paddingSizeExtraSmall),
-                      topRight:
-                          Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                  color: Theme.of(context).cardColor,
-                  boxShadow: [
-                    BoxShadow(
-                        color: Theme.of(context)
-                            .primaryColor
-                            .withValues(alpha: .07),
-                        blurRadius: 1,
-                        spreadRadius: 1,
-                        offset: const Offset(0, 1))
-                  ]),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text.rich(TextSpan(children: [
-                    TextSpan(
-                        text: '${getTranslated('xid', context)}# ',
-                        style: robotoRegular.copyWith(
-                            color:
-                                Theme.of(context).textTheme.bodyLarge?.color)),
-                    TextSpan(
-                      text: collectedCash.id.toString(),
-                      style: robotoMedium,
-                    )
-                  ])),
-                  Container(
-                    padding:
-                        const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                    decoration: BoxDecoration(
-                      color:
-                          Theme.of(context).primaryColor.withValues(alpha: .07),
-                      borderRadius: BorderRadius.circular(
-                          Dimensions.paddingSizeExtraSmall),
-                    ),
-                    child: Text(
-                      RiderMoney.ofRow(
-                          context,
-                          double.parse(collectedCash.credit!),
-                          collectedCash.currencyCode),
-                      style: robotoMedium.copyWith(
-                          color: Theme.of(context).primaryColor),
-                    ),
-                  )
-                ],
-              ),
-            ),
-            const SizedBox(
-              height: Dimensions.paddingSizeSmall,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(
-                  right: Dimensions.paddingSizeSmall,
-                  left: Dimensions.paddingSizeSmall,
-                  top: Dimensions.paddingSizeExtraSmall,
-                  bottom: Dimensions.paddingSizeExtraSmall),
-              child: Text(
-                  DateConverter.localDateToIsoStringAMPM(
-                      DateTime.parse(collectedCash.createdAt!)),
-                  style: robotoRegular.copyWith(
-                      color: Theme.of(context).hintColor)),
-            ),
-            const SizedBox(
-              height: Dimensions.paddingSizeExtraSmall,
-            ),
-          ],
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(DayNames.dayAndHour(context, collectedCash.createdAt),
+                style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
+            Text('${getTranslated('xid', context)} #${collectedCash.id}',
+                style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+          ]),
         ),
-      ),
+        const SizedBox(width: 12),
+        Text(RiderMoney.ofRow(context, double.parse(collectedCash.credit!), collectedCash.currencyCode),
+            style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+      ]),
     );
   }
 }

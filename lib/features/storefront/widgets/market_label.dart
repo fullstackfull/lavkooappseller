@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_mark
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The code and currency of the market the seller works in, for the title area of the screens that show money. Its text grows with
 /// the text size of the phone only up to one and three tenths, as the title of an app bar does, so that on a narrow phone it never
@@ -35,13 +36,13 @@ class MarketLabel extends StatelessWidget {
             vertical: Dimensions.paddingSizeVeryTiny,
           ),
           decoration: BoxDecoration(
-            color: Theme.of(context).primaryColor.withValues(alpha: 0.12),
+            color: LavkooPalette.of(context).primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(Dimensions.radiusPill),
           ),
           child: Text(
             '${market.countryCode} · ${market.currencyCode}',
             textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTextScaleFactor),
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).primaryColor),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: LavkooPalette.of(context).primary),
           ),
         );
       },

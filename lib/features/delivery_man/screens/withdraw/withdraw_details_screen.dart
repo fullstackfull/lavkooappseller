@@ -1,17 +1,20 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/widgets/bank_info_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_approve_deny_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_card.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class WithdrawDetailsScreen extends StatefulWidget {
   final Withdraws? withdraw;
@@ -23,165 +26,88 @@ class WithdrawDetailsScreen extends StatefulWidget {
 }
 
 class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
+  final TextEditingController noteController = TextEditingController();
+
   @override
   void initState() {
-    Provider.of<DeliveryManController>(context, listen: false).getDeliveryManWithdrawDetails(context, widget.withdraw!.id);
+    Provider.of<DeliveryManController>(context, listen: false)
+        .getDeliveryManWithdrawDetails(context, widget.withdraw!.id);
     super.initState();
   }
-  final TextEditingController noteController = TextEditingController();
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: CustomAppBarWidget(title: getTranslated('withdraw_details', context),isBackButtonExist: true),
-        body: Consumer<DeliveryManController>(
-          builder: (context, deliveryManProvider, _) {
-            return deliveryManProvider.details != null && deliveryManProvider.details!.deliveryMen != null?
-            SingleChildScrollView(
-              child: Column(children: [
-                  Padding(padding: const EdgeInsets.fromLTRB(10,10,10,0),
-                    child: WithdrawCardWidget(withdraw: widget.withdraw, isDetails: true)),
-              
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                    child: Container(
-                      decoration: LavkooShape.paper(context),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-              
-                        Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),topRight: Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                              color: Theme.of(context).cardColor,
-                              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,1))]
-                          ),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: '${getTranslated('delivery_man_info', context)}', style: robotoRegular),
-                                ],
-                              ),
-                            ),
-                          ],),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall,),
-                        InfoItem(icon: Images.personIcon, title: '${deliveryManProvider.details!.deliveryMen!.fName!} ${deliveryManProvider.details!.deliveryMen!.fName!}'),
-              
-                        InfoItem(icon: Images.callIcon, title: deliveryManProvider.details!.deliveryMen!.phone),
-              
-                        InfoItem(icon: Images.emailIcon, title: deliveryManProvider.details!.deliveryMen!.email),
-                        const SizedBox(height: Dimensions.paddingSizeSmall,),
-              
-                      ],),
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall,),
-              
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                    child: Container(
-                      decoration: LavkooShape.paper(context),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-              
-                        Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                              borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),topRight: Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                              color: Theme.of(context).cardColor,
-                              boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,1))]
-                          ),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                            Text.rich(
-                              TextSpan(
-                                children: [
-                                  TextSpan(text: '${getTranslated('bank_info', context)}', style: robotoRegular),
-                                ],
-                              )),
-                          ],),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall,),
-                        InfoItem(icon: Images.personIcon, title: '${getTranslated('account_holder', context)} : ${deliveryManProvider.details!.deliveryMen!.holderName??getTranslated('no_data_found', context)}'),
-                        InfoItem(icon: Images.creditCard, title: '${getTranslated('account_number', context)} ${deliveryManProvider.details!.deliveryMen!.accountNo??getTranslated('no_data_found', context)}',),
-                        InfoItem(icon: Images.bank, title: '${getTranslated('bank_name', context)} : ${deliveryManProvider.details!.deliveryMen!.bankName??getTranslated('no_data_found', context)}' ),
-                        InfoItem(icon: Images.branchIcon, title: '${getTranslated('branch_name', context)} : ${deliveryManProvider.details!.deliveryMen!.branch??getTranslated('no_data_found', context)}'),
-              
-                        const SizedBox(height: Dimensions.paddingSizeSmall,),
-              
-                      ],),
-                    ),
-                  ),
 
-                 (widget.withdraw?.approved == 0) ?
-                  Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    child: Row(children: [
-                      Expanded(child: CustomButtonWidget(
-                        btnTxt: getTranslated('deny', context),
-                        backgroundColor: Theme.of(context).colorScheme.error.withValues(alpha:.125),
-                        fontColor: Theme.of(context).colorScheme.error,
-                        onTap: (){
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return ApproveAndDenyWidget(icon: Images.denyW,
-                                  note: noteController,
-                                  title : getTranslated('deny_this_withdraw_request', context),
-                                  onYesPressed: () {
-                                deliveryManProvider.deliveryManWithdrawApprovedDenied(context, widget.withdraw!.id, noteController.text.trim(), 2, widget.index);
-                              }
-                              );
-                            },
-                          );
-                        },
-                      )),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Expanded(child: CustomButtonWidget(
-                        btnTxt: getTranslated('approve', context),
-                        backgroundColor: LavkooPalette.of(context).success,
-                        onTap: (){
-                          showDialog(
-                            context: context,
-                            builder: (BuildContext context) {
-                              return ApproveAndDenyWidget(icon: Images.approveW,
-                                  note: noteController,
-                                  isApprove: true,
-                                  title : getTranslated('approve_this_withdraw_request', context),
-                                  onYesPressed: () {
-                                    deliveryManProvider.deliveryManWithdrawApprovedDenied(context, widget.withdraw!.id, noteController.text.trim(), 1, widget.index);
-                                  }
-                              );
-                            },
-                          );
-                        },
-                      )),
-                    ]),
-                  ) : const SizedBox(),
-                ],
-              ),
-            ):
-            const CustomLoaderWidget()
-            ;
-          }
-        ));
+  @override
+  void dispose() {
+    noteController.dispose();
+    super.dispose();
   }
-}
 
-class InfoItem extends StatelessWidget {
-  final String? icon;
-  final String? title;
-  const InfoItem({super.key, this.icon, this.title});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingEye),
-      child: Row(children: [
-        SizedBox(width: Dimensions.iconSizeSmall, child: Image.asset(icon!, color: Theme.of(context).primaryColor,)),
-        const SizedBox(width: Dimensions.paddingSizeDefault,),
-
-        Expanded(
-          child: Text(title??'', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color), maxLines: 1,
-            overflow: TextOverflow.ellipsis),
-        )
-      ],),
+  void _answer(DeliveryManController deliveryManController, {required bool isApprove}) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext context) => ApproveAndDenyWidget(
+        note: noteController,
+        isApprove: isApprove,
+        title: getTranslated(
+            isApprove ? 'approve_this_withdraw_request' : 'deny_this_withdraw_request', context),
+        onYesPressed: () => deliveryManController.deliveryManWithdrawApprovedDenied(
+            context, widget.withdraw!.id, noteController.text.trim(), isApprove ? 1 : 2, widget.index),
+      ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Consumer<DeliveryManController>(builder: (context, deliveryManController, _) {
+      final rider = deliveryManController.details?.deliveryMen;
+
+      return Scaffold(
+        appBar: CustomAppBarWidget(title: getTranslated('withdraw_details', context)),
+        body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 24), children: [
+          WithdrawCardWidget(withdraw: widget.withdraw, isDetails: true).animateSectionEntrance(index: 0),
+          if (rider == null)
+            const LavkooBonesWidget(height: 180, count: 2, padding: EdgeInsets.zero)
+          else ...[
+            LavkooRowsWidget(title: getTranslated('delivery_man_info', context), children: [
+              LavkooRowWidget(
+                icon: Icons.person_outline_rounded,
+                title: '${rider.fName ?? ''} ${rider.lName ?? ''}'.trim(),
+              ),
+              LavkooRowWidget(icon: Icons.call_outlined, title: _given(context, rider.phone)),
+              LavkooRowWidget(icon: Icons.mail_outline_rounded, title: _given(context, rider.email)),
+            ]).animateSectionEntrance(index: 1),
+            LavkooSectionTitleWidget(
+              title: getTranslated('bank_info', context)!,
+              padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+            ),
+            BankInfoWidget(
+              name: rider.holderName,
+              bank: rider.bankName,
+              branch: rider.branch,
+              accountNo: rider.accountNo,
+            ).animateSectionEntrance(index: 2),
+          ],
+        ]),
+        bottomNavigationBar: rider == null || widget.withdraw?.approved != 0
+            ? null
+            : LavkooFootWidget(children: [
+                CustomButtonWidget(
+                  btnTxt: getTranslated('deny', context),
+                  backgroundColor: palette.error.withValues(alpha: .12),
+                  fontColor: palette.error,
+                  onTap: () => _answer(deliveryManController, isApprove: false),
+                ),
+                CustomButtonWidget(
+                  btnTxt: getTranslated('approve', context),
+                  onTap: () => _answer(deliveryManController, isApprove: true),
+                ),
+              ]),
+      );
+    });
+  }
+
+  String _given(BuildContext context, String? value) =>
+      (value?.isNotEmpty ?? false) ? value! : getTranslated('not_given_yet', context)!;
 }

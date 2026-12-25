@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_delegate_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/add_emergency_contact_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/emergency_contact_list_widget.dart';
+import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class EmergencyContactScreen extends StatefulWidget {
   const EmergencyContactScreen({super.key});
@@ -18,79 +19,78 @@ class EmergencyContactScreen extends StatefulWidget {
 }
 
 class _EmergencyContactScreenState extends State<EmergencyContactScreen> {
-  ScrollController scrollController = ScrollController();
   final TextEditingController searchController = TextEditingController();
+
   @override
   void initState() {
-    Provider.of<EmergencyContactController>(context, listen: false).toggleIsSearchActive(false, isUpdate: false);
-    Provider.of<EmergencyContactController>(context, listen: false).getEmergencyContactList();
+    final EmergencyContactController contacts = Provider.of<EmergencyContactController>(context, listen: false);
+    contacts.toggleIsSearchActive(false, isUpdate: false);
+    contacts.getEmergencyContactList();
     super.initState();
   }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  void _search(EmergencyContactController contacts) {
+    if (searchController.text.trim().isEmpty) {
+      contacts.toggleIsSearchActive(false);
+    } else {
+      contacts.toggleIsSearchActive(true);
+      contacts.getEmergencyContactListSearch(searchController.text);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('emergency_contact', context),isBackButtonExist: true,),
-      body: RefreshIndicator(
-        onRefresh: () async{
-        },
-        child: CustomScrollView(
-          slivers: [
-            SliverPersistentHeader(delegate: SliverDelegateWidget(
-                height: 90,
-                child : Consumer<EmergencyContactController>(
-                  builder: (context, emergencyContactProvider, child) {
-                    return Padding(
-                      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
-                      child: CustomSearchFieldWidget(
-                        controller: searchController,
-                        hint: getTranslated('search', context),
-                        prefix: !emergencyContactProvider.isSearchActive ? Images.iconsSearch : Images.crossIcon,
-                        iconPressed: () => () {
-                          if(emergencyContactProvider.isSearchActive) {
-                            emergencyContactProvider.toggleIsSearchActive(false);
-                            searchController.text =  '';
-                          } else {
-                            emergencyContactProvider.toggleIsSearchActive(true);
-                            emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
-                          }
-                        },
-                        onSubmit: (_) {
-                          if(emergencyContactProvider.isSearchActive) {
-                            emergencyContactProvider.toggleIsSearchActive(false);
-                            searchController.text =  '';
-                          } else {
-                            emergencyContactProvider.toggleIsSearchActive(true);
-                            emergencyContactProvider.getEmergencyContactListSearch(searchController.text);
-                          }
-                        },
-                        onChanged: (value){
-
-                        },
-                        isFilter: false,
-                      ),
-                    );
-                  }
-                )
-            )),
-             const SliverToBoxAdapter(
-              child: Column(
-                children: [
-                  EmergencyContactListViewWidget(),
-                ],
+    return Consumer<EmergencyContactController>(builder: (context, contacts, _) {
+      return Scaffold(
+        appBar: CustomAppBarWidget(title: getTranslated('emergency_contact', context)),
+        body: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+            child: Row(children: [
+              Expanded(
+                child: CustomSearchFieldWidget(
+                  controller: searchController,
+                  hint: getTranslated('search', context),
+                  prefix: Images.iconsSearch,
+                  iconPressed: () => _search(contacts),
+                  onSubmit: (_) => _search(contacts),
+                  onChanged: (String value) {
+                    if (value.isEmpty && contacts.isSearchActive) contacts.toggleIsSearchActive(false);
+                  },
+                ),
               ),
-            )
-          ],
-        ),),
-      floatingActionButton:FloatingActionButton(
-        backgroundColor: Theme.of(context).cardColor,
-        child: Icon(Icons.add_circle, size: Dimensions.iconSizeExtraLarge,
-          color: Theme.of(context).primaryColor,),
-        onPressed: (){
-          showDialog(context: context, builder: (_){
-            return const AddEmergencyContactWidget();});
-        },
-      ) ,
-    );
+              if (contacts.isSearchActive)
+                IconButton(
+                  tooltip: getTranslated('clear', context),
+                  onPressed: () {
+                    searchController.clear();
+                    contacts.toggleIsSearchActive(false);
+                  },
+                  icon: Icon(Icons.close_rounded, color: LavkooPalette.of(context).mutedText),
+                ),
+            ]),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: contacts.getEmergencyContactList,
+              child: const EmergencyContactListViewWidget(),
+            ),
+          ),
+        ]),
+        bottomNavigationBar: LavkooFootWidget(children: [
+          FilledButton.icon(
+            onPressed: () => AddEmergencyContactWidget.show(context),
+            icon: const Icon(Icons.add_rounded, size: 20),
+            label: Text(getTranslated('add_contact', context)!),
+          ),
+        ]),
+      );
+    });
   }
 }
-

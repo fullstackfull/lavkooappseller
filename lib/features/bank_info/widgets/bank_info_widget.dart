@@ -16,10 +16,10 @@ class BankInfoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LavkooRowsWidget(margin: EdgeInsets.zero, children: [
-      _fact(context, Icons.person_outline_rounded, 'ac_holder', name),
+      _fact(context, Icons.person_outline_rounded, 'account_holder', name),
       _fact(context, Icons.account_balance_outlined, 'bank', bank),
-      _fact(context, Icons.location_on_outlined, 'branch', branch),
-      _fact(context, Icons.numbers_rounded, 'account_no', accountNo, isNumber: true),
+      _fact(context, Icons.location_on_outlined, 'branch_name', branch),
+      _fact(context, Icons.numbers_rounded, 'account_number', accountNo, isNumber: true),
     ]);
   }
 

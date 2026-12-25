@@ -1,111 +1,61 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/shipping/domain/models/category_wise_shipping_model.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/features/shipping/domain/models/category_wise_shipping_model.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
 
+/// What delivering a product of a category costs, and whether each piece is charged for.
 class CategoryWiseShippingCardWidget extends StatelessWidget {
   final ShippingController? shipProv;
   final Category? category;
   final int? index;
-
   const CategoryWiseShippingCardWidget({super.key, this.shipProv, this.category, this.index});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
-      decoration: BoxDecoration(
-        color: Provider.of<ThemeController>(context).darkTheme ?
-        Theme.of(context).highlightColor.withValues(alpha: 0.9) :
-        Theme.of(context).highlightColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme?Theme.of(context).primaryColor.withValues(alpha:0):
-        Theme.of(context).primaryColor.withValues(alpha:.1), spreadRadius: 1, blurRadius: 1, offset: const Offset(0,1))],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String mark = Provider.of<SplashController>(context, listen: false).myCurrency!.symbol ?? '';
 
-        Container(padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-          decoration: BoxDecoration(
-            color: Theme.of(context).primaryColor.withValues(alpha:.095),
-            borderRadius: const BorderRadius.only(topLeft: Radius.circular(Dimensions.paddingSizeSmall), topRight: Radius.circular(Dimensions.paddingSizeSmall))
-          ),
-          child: Row(
-            children: [
-              Flexible(
-                child: Text(
-                  '${index! + 1}.  ${category!=null? category!.name:''}', maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
-                ),
-              ),
-            ],
-          ),
-        ),
-
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).hintColor.withValues(alpha:.05),
-                borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimensions.paddingSizeExtraSmall))
-              ),
-
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.iconSizeMedium),
-                      child: Text('${getTranslated('cost_per_product', context)} (${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol})',
-                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    ),
-
-                    CustomTextFieldWidget(
-                      border: true,
-                      controller: shipProv!.shippingCostController[index!],
-                      focusNode: shipProv!.shippingCostNode[index!],
-                      textInputAction: TextInputAction.next,
-                      textInputType: TextInputType.number,
-                      isAmount: true,
-                      // isAmount: true,
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeMedium,)
-                  ],
-                ),
-              ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(category?.name ?? '', maxLines: 2, overflow: TextOverflow.ellipsis,
+                  style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
+              Text('${getTranslated('cost_per_product', context)} ($mark)',
+                  style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+            ]),
+          ),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 124,
+            child: CustomTextFieldWidget(
+              border: true,
+              controller: shipProv!.shippingCostController[index!],
+              focusNode: shipProv!.shippingCostNode[index!],
+              textInputAction: TextInputAction.next,
+              textInputType: TextInputType.number,
+              isAmount: true,
             ),
           ),
-
-
+        ]),
+        const Divider(height: 18),
+        Row(children: [
           Expanded(
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).cardColor,
-                borderRadius: const BorderRadius.only(bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall))
-              ),
-              child: Column(mainAxisSize: MainAxisSize.max,
-                  crossAxisAlignment: CrossAxisAlignment.center, children: [
-                    Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge),
-                  child: Text('${getTranslated('multiply_with_qty', context)}',
-                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                ),
-                    FlutterSwitch(width: 40,height: 20,toggleSize: 16,padding: 2,
-                      value:shipProv!.isMultiply[index!],
-                  onToggle: (value){
-                    shipProv!.toggleMultiply(context,value,index!);
-                  },
-                ),
-                    const SizedBox(height: 42)
-              ]),
-            ),
+            child: Text(getTranslated('multiply_with_qty', context)!,
+                style: robotoRegular.copyWith(fontSize: 13.5, color: palette.text)),
+          ),
+          Switch(
+            value: shipProv!.isMultiply[index!],
+            onChanged: (bool value) => shipProv!.toggleMultiply(context, value, index!),
           ),
         ]),
       ]),

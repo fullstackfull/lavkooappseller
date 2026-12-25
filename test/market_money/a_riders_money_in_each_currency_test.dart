@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -163,6 +164,9 @@ Future<void> _collect(WidgetTester tester, String amount) async {
 
 /// i:140: what a delivery man holds is in the currencies of the orders he delivered, and no figure is riyals and dinars together.
 void main() {
+  // The app does this when it starts; the day of an order is written by its name.
+  setUpAll(initializeDateFormatting);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   tearDown(() => MarketMoney.lookUpWith(null));

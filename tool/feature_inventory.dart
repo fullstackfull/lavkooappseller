@@ -31,13 +31,26 @@ const Map<String, String> movedTo = <String, String>{
   'action_center/word/view_all': 'shared',
   'wallet/word/view_all': 'shared',
   // A page with nothing on it says so, and what to do about it, with LavkooEmptyWidget.
+  'action_center/page/NoDataScreen': 'shared',
   'chat/page/NoDataScreen': 'shared',
+  'settings/page/NoDataScreen': 'shared',
+  'shipping/page/NoDataScreen': 'shared',
+  'vat_management/page/NoDataScreen': 'shared',
+  'delivery_man/page/NoDataScreen': 'shared',
+  'emergency_contract/page/NoDataScreen': 'shared',
+  'seller_center/page/NoDataScreen': 'shared',
   'chat/word/search': 'shared',
   'notification/page/NoDataScreen': 'shared',
   'reports/page/NoDataScreen': 'shared',
   'statement/page/NoDataScreen': 'shared',
   'transaction/page/NoDataScreen': 'shared',
   'wallet/page/NoDataScreen': 'shared',
+  // The question before something that cannot be taken back is asked in LavkooAskWidget.
+  'security/word/cancel': 'shared',
+  // The account a rider is paid into is the same card his own page has, with the same names.
+  'delivery_man/word/account_holder': 'bank_info',
+  'delivery_man/word/account_number': 'bank_info',
+  'delivery_man/word/branch_name': 'bank_info',
   // The days a list is narrowed to are chosen and cleared in LavkooDaysWidget.
   'statement/word/any_date': 'shared',
   'shop/word/click_to_add': 'shared',
@@ -83,6 +96,16 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 /// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
     (kind == 'action' && (name == 'forward' || name == 'drive')) ||
+    // The frame a question was drawn in, a sheet now; the question itself is checked by its words.
+    (kind == 'sheet' && name == 'AlertDialog') ||
+    // One card shows the account of the shop and of its riders, with one name for whose it is.
+    (feature == 'bank_info' &&
+        name == 'ac_holder' &&
+        isStillThere(now, feature, kind, 'account_holder')) ||
+    // The heads of a table's columns: the ways of delivery are cards that name what is on them.
+    (feature == 'settings' &&
+        kind == 'word' &&
+        const <String>{'sl', 'action', 'details'}.contains(name)) ||
     (now[feature]?[kind]?.contains(name) ?? false) ||
     (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
     (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));

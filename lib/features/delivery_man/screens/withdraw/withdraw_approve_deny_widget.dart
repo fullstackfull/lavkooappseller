@@ -1,62 +1,49 @@
-
-
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
+
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// Asks whether a delivery man is paid what he asks for, with a word to him if the seller has one.
 class ApproveAndDenyWidget extends StatelessWidget {
-  final String? icon;
   final String? title;
   final Function? onYesPressed;
   final TextEditingController? note;
   final bool isApprove;
-  const ApproveAndDenyWidget({super.key, this.icon, this.title, this.onYesPressed, this.note, this.isApprove = false});
+  const ApproveAndDenyWidget({super.key, this.title, this.onYesPressed, this.note, this.isApprove = false});
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)),
-        insetPadding: const EdgeInsets.all(30),
-        clipBehavior: Clip.antiAliasWithSaveLayer,
-        child: SizedBox(width: 500, child: Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-              Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall,
-                bottom: Dimensions.paddingSizeLarge),
-                child: Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: Image.asset(icon!,width: Dimensions.logoHeight,),
-                ),
-              ),
-
-              title != null ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                child: Text(
-                  title!, textAlign: TextAlign.center,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeLarge),
-                ),
-              ) : const SizedBox(),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraLarge),
-                child: CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('note', context),
-                  controller: note,
-                  maxLine: 3,
-                ),
-              ),
-
-              CustomButtonWidget(
-                btnTxt: getTranslated('submit',context),
-                onTap: () =>  onYesPressed!(),
-              )
-            ])),
-        ));
+    return Consumer<DeliveryManController>(builder: (context, deliveryManController, _) {
+      return LavkooSheetWidget(
+        title: title ?? '',
+        actions: [
+          CustomButtonWidget(
+            btnTxt: getTranslated(isApprove ? 'approve' : 'deny', context),
+            isLoading: deliveryManController.isLoading,
+            backgroundColor: isApprove ? null : palette.error.withValues(alpha: .12),
+            fontColor: isApprove ? null : palette.error,
+            onTap: () => onYesPressed!(),
+          ),
+        ],
+        child: LavkooFieldWidget(
+          name: getTranslated('note_for_the_delivery_man', context)!,
+          margin: EdgeInsets.zero,
+          child: CustomTextFieldWidget(
+            border: true,
+            hintText: getTranslated('note', context),
+            controller: note,
+            maxLine: 3,
+          ),
+        ),
+      );
+    });
   }
 }
