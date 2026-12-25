@@ -102,6 +102,7 @@ class _ApprovedAndRejectWidgetState extends State<ApprovedAndRejectWidget> {
         return ConfirmationDialogWidget(
           icon:  Images.okIcon,
           description: getTranslated('are_you_sure_want_to_approve', context),
+          color: LavkooPalette.of(context).success,
           note: noteController,
           refund: true,
           onYesPressed: () {
