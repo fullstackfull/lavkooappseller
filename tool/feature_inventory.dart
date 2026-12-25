@@ -31,6 +31,14 @@ const Map<String, String> movedTo = <String, String>{
   'action_center/word/view_all': 'shared',
   // The button that has the assistant write a part of the product form stands beside the assistant.
   'addProduct/word/generating': 'ai',
+  // The list of coupons listened to its own scrolling to take the add button off the last coupon. The
+  // button has a bar of its own now, and only the shared paged list still has to listen.
+  'coupon/action/addListener': 'shared',
+  // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.
+  'refund/action/removeListener': 'shared',
+  // Under this name a refund showed the date it was asked for. It says so now, and only the page of
+  // an order speaks of the date of the order.
+  'refund/word/order_date_details': 'order_details',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;

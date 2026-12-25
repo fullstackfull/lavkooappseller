@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -42,42 +43,13 @@ class LavkooSelectWidget<T> extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final String? words = options[chosen];
-    final bool isEmpty = words == null;
-
-    return Semantics(
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(LavkooShape.input),
+  Widget build(BuildContext context) => LavkooTapFieldWidget(
+        label: label,
+        value: options[chosen],
+        placeholder: placeholder,
+        isRequired: isRequired,
         onTap: onChosen == null ? null : () => _open(context),
-        child: InputDecorator(
-          isEmpty: isEmpty && placeholder == null,
-          decoration: InputDecoration(
-            isDense: true,
-            contentPadding: const EdgeInsetsDirectional.fromSTEB(14, 13, 0, 13),
-            suffixIconConstraints:
-                const BoxConstraints(minWidth: 44, minHeight: 24),
-            suffixIcon: Icon(Icons.keyboard_arrow_down_rounded,
-                size: 22, color: palette.mutedText),
-            label: Text.rich(TextSpan(children: <InlineSpan>[
-              TextSpan(text: label),
-              if (isRequired)
-                TextSpan(text: ' *', style: TextStyle(color: palette.error)),
-            ])),
-          ),
-          child: Text(words ?? placeholder ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(
-                  fontSize: 14.5,
-                  height: 1.4,
-                  color: isEmpty ? palette.mutedText : palette.text)),
-        ),
-      ),
-    );
-  }
+      );
 }
 
 class _Options<T> extends StatefulWidget {

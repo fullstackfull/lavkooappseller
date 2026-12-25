@@ -2,10 +2,18 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:isolate';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
@@ -43,648 +51,252 @@ class ProductDetailsWidget extends StatefulWidget {
 
 class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
 
-
   @override
   void initState() {
     super.initState();
     Provider.of<ProductDetailsController>(context, listen: false).updateVisibleProductDescription(widget.productModel?.details ?? '', isInitialize: true, isUpdate: false);
   }
 
-  @override
-  Widget build(BuildContext context) {
-
-    String buildVatText() {
-      final vats = (widget.productModel?.taxVats ?? []).where((vat) => (vat.tax?.taxRate ?? 0) > 0).toList();
-      String result = '';
-
-      for (int i = 0; i < vats.length; i++) {
-        final vat = vats[i];
-        final name = vat.tax?.name ?? '';
-        final rate = vat.tax?.taxRate?.toStringAsFixed(2) ?? '0.00';
-        result += '$name $rate%';
-        if (i != vats.length - 1) {
-          result += ', ';
-        }
-      }
-      return result;
-    }
-
-    return Consumer<ProductDetailsController>(
-      builder: (context, productDetailsController,_) {
-        return Consumer<CategoryController>(
-            builder: (context, categoryProvider,_) {
-
-
-              bool isClearanceSaleActive = widget.productModel?.clearanceSale != null;
-
-              return RefreshIndicator(
-                onRefresh: () async{
-                  Provider.of<ProductDetailsController>(context, listen: false).getProductDetails(widget.productModel!.id);
-                  Provider.of<CategoryController>(context,listen: false).getCategoryList(context,null, LocalizationController.apiLanguageCode(context));
-                },
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall,
-                  ),
-                  child: Column(children: [
-                    Expanded(child: SingleChildScrollView(
-                      child: Column(children: [
-                        _ProductWidget(productModel: widget.productModel).animateSectionEntrance(index: 1),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        TitleAndDescriptionWidget(
-                          translations: productDetailsController.productDetails?.translations ?? [],
-                          languageList: Provider.of<SplashController>(context, listen: false).configModel!.languageList ?? [],
-                          productModel: widget.productModel,
-                        ).animateSectionEntrance(index: 2),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        /// General Information
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                          decoration: LavkooShape.paper(context),
-                          child: Column(children: [
-                            _InformationTitleWidget(title: getTranslated('general_information', context)!),
-                            const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                            if(widget.productModel!.productType == 'physical' && widget.productModel?.brand?.name != null)
-                              _InformationElementWidget(labelText: getTranslated('brand', context)!, infoText: widget.productModel?.brand?.name ?? ''),
-
-                            if(widget.productModel?.category != null && (widget.productModel?.category?.name?.isNotEmpty ?? false))
-                            _InformationElementWidget(labelText: getTranslated('category', context)!, infoText: widget.productModel?.category?.name ?? ''),
-
-                            _InformationElementWidget(
-                              labelText: getTranslated('product_type', context)!,
-                              infoText: '${getTranslated('${widget.productModel?.productType}', context)} ${widget.productModel?.productType == 'digital' ?
-                              '(${getTranslated('${widget.productModel?.digitalProductType}', context)})' : ''}',
-                            ),
-
-                            widget.productModel!.productType == 'physical' ?
-                            _InformationElementWidget(labelText: getTranslated('product_unit', context)!, infoText: widget.productModel?.unit ?? '') : const SizedBox(),
-
-                            widget.productModel!.productType == 'physical' ?
-                            _InformationElementWidget(
-                              labelText: getTranslated('current_stock', context)!,
-                              infoText: widget.productModel?.currentStock.toString() ?? '',
-                            ) : const SizedBox(),
-
-                            _InformationElementWidget(
-                              labelText: getTranslated('product_sku', context)!,
-                              infoText: widget.productModel?.code ?? '',
-                              showDivider: false,
-                            ),
-                          ]),
-                        ).animateSectionEntrance(index: 3),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-                        /// Price Information
-                        Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                          decoration: LavkooShape.paper(context),
-                          child: Column(children: [
-                            _InformationTitleWidget(title: getTranslated('price_information', context)!),
-                            const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                            _InformationElementWidget(
-                              labelText: getTranslated('unit_price', context)!,
-                              infoText: widget.productModel?.unitPrice?.toString() ?? '',
-                              valueWithSign: true,
-                            ),
-
-
-                            if(widget.productModel?.taxVats != null && widget.productModel!.taxVats!.isNotEmpty && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxType == 'product_wise' && Provider.of<SplashController>(Get.context!, listen: false).configModel?.systemTaxIncludeStatus == 0)
-                            _InformationElementWidget(
-                              labelText: getTranslated('tax', context)!,
-                              infoText: buildVatText(),
-                              isPercentage: false,
-                            ),
-
-                            widget.productModel!.productType == 'physical'?
-                            _InformationElementWidget(
-                              labelText: getTranslated('shipping_cost', context)!,
-                              infoText:  PriceConverter.convertPrice(context,  double.tryParse(widget.productModel?.shippingCost.toString() ?? '') ?? 0)  ,
-                            ) : const SizedBox(),
-
-                            if ((widget.productModel?.discount ?? 0) > 0 || (widget.productModel?.clearanceSale?.discountAmount ?? 0) > 0)
-                            isClearanceSaleActive ?
-                            _InformationElementWidget(
-                              labelText: getTranslated('discount', context)!,
-                              infoText: widget.productModel!.clearanceSale!.discountType == 'percentage'? widget.productModel!.clearanceSale!.discountAmount.toString() : '0',
-                              showDivider: false,
-                              isPercentage: widget.productModel!.clearanceSale!.discountType == 'percentage',
-                              valueWithSign: widget.productModel!.clearanceSale!.discountType == 'flat',
-                            ) :
-                            _InformationElementWidget(
-                              labelText: getTranslated('discount', context)!,
-                              infoText: widget.productModel!.discountType == 'percent'? widget.productModel!.discount.toString() : widget.productModel!.discount.toString(),
-                              valueWithSign : widget.productModel!.discountType == 'flat',
-                              isPercentage: widget.productModel!.discountType == 'percent',
-                              showDivider: false,
-                            ),
-                          ]),
-                        ).animateSectionEntrance(index: 4),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        /// Variation
-                        if((widget.productModel?.variation?.isNotEmpty ?? false) || (widget.productModel?.digitalVariation?.isNotEmpty ?? false))...[
-                          Container(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                            decoration: LavkooShape.paper(context),
-                            child: Column(children: [
-                              _InformationTitleWidget(title: getTranslated('variation', context)!),
-                              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                              if((widget.productModel?.variation?.isNotEmpty ?? false))
-                                ListView.separated(
-                                  padding: EdgeInsets.zero,
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemBuilder: (context, index){
-                                    return _VariationWidget(physicalProduct: widget.productModel!.variation![index], productModel: widget.productModel);
-                                  },
-                                  separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.3), thickness: 1),
-                                  itemCount: widget.productModel!.variation!.length,
-                                ),
-
-                              if((widget.productModel?.digitalVariation?.isNotEmpty ?? false))
-                                ListView.separated(
-                                  padding: EdgeInsets.zero,
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemBuilder: (context, index){
-                                    return _VariationWidget(digitalProduct: widget.productModel!.digitalVariation![index], productModel: widget.productModel, index: index);
-                                  },
-                                  separatorBuilder: (context, index) => Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.3), thickness: 1),
-                                  itemCount: widget.productModel!.digitalVariation!.length,
-                                ),
-                            ]),
-                          ),
-                          const SizedBox(height: Dimensions.paddingSizeSmall),
-                        ],
-
-
-                        // /// Description
-                        // if(widget.productModel?.details != null && widget.productModel!.details!.isNotEmpty)
-                        //   Consumer<ProductDetailsController>(
-                        //       builder: (context, productDetailsController, _) {
-                        //         return Container(
-                        //           padding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium),
-                        //           decoration: BoxDecoration(
-                        //             color: Theme.of(context).cardColor,
-                        //             boxShadow: [BoxShadow(
-                        //               offset: const Offset(0, 3),
-                        //               blurRadius: 8,
-                        //               color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
-                        //             )],
-                        //           ),
-                        //           child: Column(children: [
-                        //
-                        //             Padding(
-                        //               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                        //               child: _InformationTitleWidget(title: getTranslated('description', context)!),
-                        //             ),
-                        //             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                        //
-                        //             Padding(
-                        //               padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-                        //               child: InkWell(
-                        //                 onTap: () {
-                        //                   if((widget.productModel?.details?.length ?? 0) > 300) {
-                        //                     productDetailsController.updateVisibleProductDescription(
-                        //                       widget.productModel?.details ?? '',
-                        //                       isInitialize: false,
-                        //                       isUpdate: true,
-                        //                     );
-                        //                   }
-                        //                 },
-                        //                 child: Html(
-                        //                   data: productDetailsController.visibleProductDescription,
-                        //                   style: {
-                        //                     "body": Style(
-                        //                       color: Theme.of(context).textTheme.bodyLarge?.color,
-                        //                       fontSize: FontSize.medium,
-                        //                     ),
-                        //                     "table": Style(
-                        //                       backgroundColor: const Color.fromARGB(0x50, 0xee, 0xee, 0xee),
-                        //                       padding: HtmlPaddings.zero,
-                        //                       margin: Margins.zero,
-                        //                     ),
-                        //                     "tr": Style(
-                        //                       border: const Border(bottom: BorderSide(color: Colors.grey)),
-                        //                     ),
-                        //                     "th": Style(
-                        //                       padding: HtmlPaddings.all(6),
-                        //                       backgroundColor: Colors.grey,
-                        //                       margin: Margins.zero,
-                        //                     ),
-                        //                     "td": Style(
-                        //                       padding: HtmlPaddings.all(6),
-                        //                       alignment: AlignmentDirectional.topStart,
-                        //                       margin: Margins.zero,
-                        //                     ),
-                        //                     "p": Style(
-                        //                       color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-                        //                       fontSize: FontSize(Dimensions.fontSizeSmall),
-                        //                       fontWeight: FontWeight.w400,
-                        //                     ),
-                        //                   },
-                        //                 ),
-                        //               ),
-                        //             ),
-                        //           ]),
-                        //         );
-                        //       }
-                        //   ),
-
-
-                        /// Meta SEO Information
-                        if((widget.productModel?.metaSeoInfo?.metaTitle?.isNotEmpty ?? false) || (widget.productModel?.metaSeoInfo?.metaDescription?.isNotEmpty ?? false))
-                          Column(children: [
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                              decoration: LavkooShape.paper(context),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-                                _InformationTitleWidget(title: getTranslated('product_seo_and_meta_data', context)!),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                Text(widget.productModel?.metaSeoInfo?.metaTitle ?? getTranslated('meta_title_not_found', context)!, style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-                                )),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                Text(widget.productModel?.metaSeoInfo?.metaDescription ?? getTranslated('meta_description_not_found', context)!, style: robotoRegular.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-                                )),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                if(widget.productModel?.metaSeoInfo?.imageFullUrl?.path?.isNotEmpty ?? false)
-                                  Container(
-                                      decoration: BoxDecoration(
-                                          color: Theme.of(context).cardColor,
-                                          borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-                                          border: Border.all(color: Theme.of(context).dividerColor, width: 1)
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                        child: CustomImageWidget(
-                                          image: widget.productModel?.metaSeoInfo?.imageFullUrl?.path ?? '',
-                                          width: Dimensions.paddingSizeRevenueBottom,
-                                          height: Dimensions.paddingSizeRevenueBottom,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      )),
-
-                                const SizedBox(height: Dimensions.paddingSizeSmall),
-                              ]),
-                            ),
-                          ]),
-
-                        /// youtube video link
-                        if(widget.productModel?.videoUrl?.isNotEmpty ?? false)
-                          Column(children: [
-                            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                            Container(
-                              padding: const EdgeInsets.all(Dimensions.paddingSizeMedium).copyWith(bottom: Dimensions.paddingSizeExtraSmall),
-                              decoration: LavkooShape.paper(context),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-
-                                _InformationTitleWidget(title: getTranslated('product_video', context)!),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                Text(widget.productModel?.metaSeoInfo?.metaTitle ?? getTranslated('youtube_video_link', context)!, style: robotoMedium.copyWith(
-                                  fontSize: Dimensions.fontSizeSmall,
-                                  color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-                                )),
-                                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                InkWell(
-                                  onTap: () => launchUrl(Uri.parse(widget.productModel?.videoUrl ?? ''), mode: LaunchMode.externalApplication),
-                                  child: Text(widget.productModel?.videoUrl ?? '',
-                                    style: titilliumRegular.copyWith(
-                                      color: Theme.of(context).colorScheme.outline,
-                                      fontSize: Dimensions.fontSizeDefault,
-                                      decoration: TextDecoration.underline,
-                                      decorationColor: Theme.of(context).colorScheme.outline,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                              ]),
-                            ),
-                          ]),
-
-
-                      ]),
-                    )),
-
-                    Container(
-                      height: 70,
-                      decoration: LavkooShape.paper(context),
-                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeSmall,vertical: Dimensions.paddingSizeSmall),
-                      child: CustomButtonWidget(
-                        btnTxt: getTranslated('edit_product', context),
-                        backgroundColor: Theme.of(context).primaryColor,
-                        onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_)=> AddProductTabView(product: widget.productModel, fromHome: false))),
-                      ),
-                    ),
-                  ]),
-                ),
-              );
-            }
-        );
-      }
-    );
-  }
-}
-
-class _InformationTitleWidget extends StatelessWidget {
-  final String title;
-  const _InformationTitleWidget({
-    required this.title,
-  });
+  String _vatText() => [
+    for (final vat in (widget.productModel?.taxVats ?? []).where((vat) => (vat.tax?.taxRate ?? 0) > 0))
+      '${vat.tax?.name ?? ''} ${vat.tax?.taxRate?.toStringAsFixed(2) ?? '0.00'}%',
+  ].join(', ');
 
   @override
   Widget build(BuildContext context) {
-    final double widthSize = MediaQuery.sizeOf(context).width;
-    return Container(
-      width: widthSize,
-      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-      color: Theme.of(context).primaryColor.withValues(alpha: 0.125),
-      child: Text(title, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)),
-    );
-  }
-}
+    final Product product = widget.productModel!;
 
-class _InformationElementWidget extends StatelessWidget {
-  final String labelText;
-  final String infoText;
-  final bool showDivider;
-  final bool valueWithSign;
-  final bool isPercentage;
-
-  const _InformationElementWidget({
-    required this.labelText,
-    required this.infoText,
-    this.showDivider = true,
-    this.valueWithSign = false,
-    this.isPercentage = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(children: [
-      Row(children: [
-        Expanded(flex: 4, child: Text(labelText, style: robotoRegular.copyWith(
-          fontSize: Dimensions.fontSizeSmall,
-          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-        ), overflow: TextOverflow.ellipsis, maxLines: 1, textAlign: TextAlign.start)),
-
-        Expanded(flex: 6, child: valueWithSign ?
-        Text(PriceConverter.convertPrice(context, double.parse(infoText)), style: robotoRegular.copyWith(
-          fontSize: Dimensions.fontSizeSmall,
-          color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-        )) :
-        InkWell(
-          onTap: () {
-            debugPrint(infoText);
-          },
-          child: Text('$infoText${isPercentage ? "%" : ''}', style: robotoRegular.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.80),
-          ), overflow: TextOverflow.ellipsis, maxLines: 6, textAlign: TextAlign.start),
-        )),
-
-      ]),
-
-      if(showDivider) ...[
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-        Divider(height: 1, color: Theme.of(context).hintColor.withValues(alpha: 0.3), thickness: 1),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-      ]
-    ]);
-  }
-}
-
-class _ProductWidget extends StatelessWidget {
-  final Product? productModel;
-  const _ProductWidget({ this.productModel});
-
-  @override
-  Widget build(BuildContext context) {
-    final double widthSize = MediaQuery.sizeOf(context).width;
-    final double heightSize = MediaQuery.sizeOf(context).height;
-
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-      decoration: LavkooShape.paper(context),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-          Column(children: [
-            Stack(
-              children:[Container(
-                decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-                    border: Border.all(color: Theme.of(context).dividerColor, width: 1)
-                ),
-                child: InkWell(
-                  onTap: () {
-                    showDialog(
-                        context: context,
-                        builder: (_) {
-                          return Dialog(child: SizedBox(
-                            height: heightSize * 0.4,
-                            width: widthSize * 0.8,
-                            child: ImagePreviewDesign(imagePath: productModel?.thumbnailFullUrl?.path ?? ''),
-                          ));
-                        }
-                    );
-                  },
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-                    child: CustomImageWidget(image: '${productModel?.thumbnailFullUrl?.path}', height: 120, width: 120),
-                  ),
-                ),
-              ),
-                if((productModel?.clearanceSale?.discountAmount ?? 0) > 0)
-                  const Positioned(top: 0, left: 0,
-                    child: DiscountTagWidget(),
-                  ),
-              ]
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            (productModel?.productType == 'digital' && productModel?.previewFileFullUrl != null && productModel?.previewFileFullUrl?.path != '') ? InkWell(
-              onTap: () => showPreview(productModel?.previewFileFullUrl?.path ?? '', productModel?.name ?? '', productModel?.previewFileFullUrl?.key ?? '', context),
-              child: Text(
-                getTranslated('see_preview', context)!,
-                style: robotoRegular.copyWith(
-                  color: Colors.transparent,
-                  decoration: TextDecoration.underline,
-                  decorationColor: Theme.of(context).primaryColor,
-                  shadows: [Shadow(
-                    color: Theme.of(context).primaryColor,
-                    offset: const Offset(0, -5),
-                  )],
-                ),
-              ),
-            ) : const SizedBox(),
-          ]),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(
+    return Consumer2<ProductDetailsController, CategoryController>(
+      builder: (context, productDetailsController, _, __) => Column(children: [
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async {
+              Provider.of<ProductDetailsController>(context, listen: false).getProductDetails(product.id);
+              Provider.of<CategoryController>(context, listen: false).getCategoryList(context, null, LocalizationController.apiLanguageCode(context));
+            },
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               children: [
-                Expanded(
-                  child: Text(productModel!.name ?? '', style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color
-                  ), maxLines: 2, overflow: TextOverflow.ellipsis),
+                _ProductHead(product: product).animateSectionEntrance(index: 1),
+                if (product.requestStatus == 1) _visibility(productDetailsController, product),
+                _prices(product).animateSectionEntrance(index: 2),
+                if ((product.variation?.isNotEmpty ?? false) || (product.digitalVariation?.isNotEmpty ?? false)) _variations(product),
+                _general(product).animateSectionEntrance(index: 3),
+                TitleAndDescriptionWidget(
+                  translations: productDetailsController.productDetails?.translations ?? [],
+                  languageList: Provider.of<SplashController>(context, listen: false).configModel!.languageList ?? [],
+                  productModel: product,
                 ),
-
-
-                if(productModel?.digitalProductType == 'ready_product' && productModel?.digitalFileReady != null && productModel!.digitalVariation!.isEmpty)
-                  Consumer<OrderDetailsController>(
-                    builder: (context, orderDetails, _) {
-                      return InkWell(
-                        onTap: () {
-                          _downloadProduct(1, productModel!.digitalFileReadyFullUrl!);
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15)),
-                          ),
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          child:  (orderDetails.isDownloadLoading &&  orderDetails.downloadIndex == 1)  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator()) :
-                          Image.asset(Images.downloadIcon, height: 15, width: 15),
-                        ),
-                      );
-                    }
-                ),
+                if ((product.metaSeoInfo?.metaTitle?.isNotEmpty ?? false) || (product.metaSeoInfo?.metaDescription?.isNotEmpty ?? false)) _search(product),
+                if (product.videoUrl?.isNotEmpty ?? false) _video(product),
               ],
             ),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-            Row(children: [
-              Text(
-                PriceConverter.convertPrice(context, productModel!.unitPrice,
-                  discountType: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                    ? productModel?.clearanceSale?.discountType
-                    : productModel?.discountType,
-                  discount: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                    ? productModel?.clearanceSale?.discountAmount
-                    : productModel?.discount
-                ),
-                style: robotoMedium.copyWith(color: Theme.of(context).primaryColor),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-              (productModel!.discount! > 0 || (productModel?.clearanceSale?.discountAmount ?? 0) > 0) ?
-              Text(PriceConverter.convertPrice(context, productModel!.unitPrice),
-                maxLines: 1,overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error,
-                  decoration: TextDecoration.lineThrough,
-                  fontSize: Dimensions.fontSizeSmall,
-                  decorationColor: Theme.of(context).colorScheme.error
-                ),
-              ) : const SizedBox.shrink(),
-
-            ]),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall, vertical: Dimensions.paddingSizeVeryTiny),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimensions.paddingSizeOrder),
-                color: productModel!.requestStatus == 0?
-                Theme.of(context).colorScheme.outline.withValues(alpha: 0.16) :
-                productModel!.requestStatus == 1 ? Theme.of(context).colorScheme.onTertiaryContainer.withValues(alpha: 0.16) :
-                Theme.of(context).colorScheme.error.withValues(alpha: 0.16),
-              ),
-              child: Text(productModel!.requestStatus == 0 ? '${getTranslated('new_request', context)}' :
-              productModel!.requestStatus == 1? '${getTranslated('approved', context)}' : '${getTranslated('denied', context)}',
-                  style: robotoRegular.copyWith(
-                      color: productModel!.requestStatus == 0 ?
-                      Theme.of(context).colorScheme.outline : productModel!.requestStatus == 1
-                          ? Theme.of(context).colorScheme.onTertiaryContainer : Theme.of(context).colorScheme.error,
-                      fontSize: Dimensions.fontSizeSmall
-                  ),
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-            ),
-            const SizedBox(height: Dimensions.paddingEye),
-
-            productModel?.imagesFullUrl != null
-                ? SizedBox(
-              height: Dimensions.paddingSizeRevenueBottom,
-              child: ListView.builder(
-                itemCount: productModel!.imagesFullUrl!.length,
-                shrinkWrap: true,
-                scrollDirection: Axis.horizontal,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      final double itemWidth = widthSize * 0.8;
-                      final controller = ScrollController(initialScrollOffset: index * itemWidth);
-                      showDialog(
-                        context: context,
-                        builder: (_) {
-                          return ListView.builder(
-                            controller: controller,
-                            itemCount: productModel?.imagesFullUrl?.length,
-                            scrollDirection: Axis.horizontal,
-                            itemBuilder: (context, i) {
-                              return Dialog(
-                                insetPadding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                                child: SizedBox(
-                                  height: heightSize * 0.4,
-                                  width: productModel?.imagesFullUrl?.length == 1
-                                      ? widthSize * 0.8
-                                      : widthSize * 0.7,
-                                  child: ImagePreviewDesign(imagePath: productModel?.imagesFullUrl?[i].path ?? ''),
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      );
-                    },
-                    child: _ProductImageWidget(productModel: productModel, index: index),
-                  );
-                },
-              ),
-            ) : const SizedBox(),
-          ])),
-        ]),
-
-        if((productModel?.deniedNote?.isNotEmpty ?? false) && productModel?.requestStatus == 2)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: Dimensions.fontSizeSmall, vertical: Dimensions.paddingEye),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.error.withValues(alpha: 0.125),
-              borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-            ),
-            child: Text.rich(TextSpan(children: [
-              TextSpan(text: '${getTranslated('denied_note', context)!} : ', style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).colorScheme.error,
-              )),
-
-              TextSpan(text: productModel!.deniedNote ?? '', style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              )),
-            ])),
           ),
+        ),
+        LavkooBottomBarWidget(children: [
+          FilledButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddProductTabView(product: product, fromHome: false))),
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            label: Text(getTranslated('edit_product', context)!),
+          ),
+        ]),
+      ]),
+    );
+  }
+
+  /// Whether buyers see it, which only a product that was approved can be asked.
+  Widget _visibility(ProductDetailsController details, Product product) {
+    final bool isOn = (details.productDetails ?? product).status == 1;
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: LavkooSwitchRowWidget(
+        title: getTranslated('shown_in_the_shop', context)!,
+        note: getTranslated(isOn ? 'shown_in_the_shop_on' : 'shown_in_the_shop_off', context),
+        value: isOn,
+        onChanged: details.productDetails == null ? null : (bool value) => details.productStatusOnOff(context, product.id, value ? 1 : 0),
+      ),
+    );
+  }
+
+  Widget _prices(Product product) {
+    final config = Provider.of<SplashController>(Get.context!, listen: false).configModel;
+    final discount = ProductRowWidget.discountOf(product);
+
+    return LavkooGroupWidget(
+      title: getTranslated('price_information', context)!,
+      child: Column(children: [
+        LavkooFactWidget(name: getTranslated('unit_price', context)!, value: PriceConverter.convertPrice(context, product.unitPrice ?? 0)),
+        if ((discount.amount ?? 0) > 0)
+          LavkooFactWidget(
+            name: getTranslated('discount', context)!,
+            value: discount.type == 'flat' ? PriceConverter.convertPrice(context, discount.amount) : '${discount.amount}%'.replaceFirst('.0%', '%'),
+          ),
+        if ((product.taxVats?.isNotEmpty ?? false) && config?.systemTaxType == 'product_wise' && config?.systemTaxIncludeStatus == 0)
+          LavkooFactWidget(name: getTranslated('tax', context)!, value: _vatText()),
+        if (product.productType == 'physical')
+          LavkooFactWidget(
+            name: getTranslated('shipping_cost', context)!,
+            value: PriceConverter.convertPrice(context, double.tryParse(product.shippingCost.toString()) ?? 0),
+          ),
+      ]),
+    );
+  }
+
+  Widget _variations(Product product) {
+    final List<Widget> rows = [
+      for (final Variation variation in product.variation ?? []) _VariationWidget(physicalProduct: variation, productModel: product),
+      for (final (int index, DigitalVariation variation) in (product.digitalVariation ?? <DigitalVariation>[]).indexed)
+        _VariationWidget(digitalProduct: variation, productModel: product, index: index),
+    ];
+
+    return LavkooGroupWidget(
+      title: '${getTranslated('variation', context)!} (${rows.length})',
+      child: Column(children: [
+        for (final (int index, Widget row) in rows.indexed) ...[
+          if (index > 0) const Divider(height: 13),
+          row,
+        ],
+      ]),
+    );
+  }
+
+  Widget _general(Product product) {
+    final bool isPhysical = product.productType == 'physical';
+
+    return LavkooGroupWidget(
+      title: getTranslated('general_information', context)!,
+      child: Column(children: [
+        if (isPhysical && product.brand?.name != null) LavkooFactWidget(name: getTranslated('brand', context)!, value: product.brand!.name!),
+        if (product.category?.name?.isNotEmpty ?? false) LavkooFactWidget(name: getTranslated('category', context)!, value: product.category!.name!),
+        LavkooFactWidget(
+          name: getTranslated('product_type', context)!,
+          value: '${getTranslated('${product.productType}', context)}${product.productType == 'digital' ? ' (${getTranslated('${product.digitalProductType}', context)})' : ''}',
+        ),
+        if (isPhysical) ...[
+          LavkooFactWidget(name: getTranslated('product_unit', context)!, value: product.unit ?? ''),
+          LavkooFactWidget(name: getTranslated('current_stock', context)!, value: '${product.currentStock ?? 0}'),
+        ],
+        LavkooFactWidget(name: getTranslated('product_sku', context)!, value: product.code ?? ''),
+      ]),
+    );
+  }
+
+  Widget _search(Product product) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String picture = product.metaSeoInfo?.imageFullUrl?.path ?? '';
+
+    return LavkooGroupWidget(
+      title: getTranslated('product_seo_and_meta_data', context)!,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(product.metaSeoInfo?.metaTitle ?? getTranslated('meta_title_not_found', context)!, style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
+            const SizedBox(height: 4),
+            Text(product.metaSeoInfo?.metaDescription ?? getTranslated('meta_description_not_found', context)!, style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
+          ]),
+        ),
+        if (picture.isNotEmpty) ...[
+          const SizedBox(width: 12),
+          ClipRRect(borderRadius: BorderRadius.circular(LavkooShape.inner), child: CustomImageWidget(image: picture, width: 64, height: 64, fit: BoxFit.cover)),
+        ],
+      ]),
+    );
+  }
+
+  Widget _video(Product product) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      onTap: () => launchUrl(Uri.parse(product.videoUrl ?? ''), mode: LaunchMode.externalApplication),
+      child: Row(children: [
+        Icon(Icons.play_circle_outline_rounded, size: 28, color: palette.primary),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('product_video', context)!, style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+            Text('${getTranslated('youtube_video_link', context)!}: ${product.videoUrl}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+          ]),
+        ),
+        Icon(Icons.open_in_new_rounded, size: 19, color: palette.mutedText),
+      ]),
+    );
+  }
+}
+
+/// Its pictures, its name, what it costs a buyer and where it stands with the platform.
+class _ProductHead extends StatelessWidget {
+  const _ProductHead({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final discount = ProductRowWidget.discountOf(product);
+    final bool isOff = (discount.amount ?? 0) > 0;
+    final bool hasPreview = product.productType == 'digital' && product.previewFileFullUrl != null && product.previewFileFullUrl?.path != '';
+    final bool hasFile = product.digitalProductType == 'ready_product' && product.digitalFileReady != null && (product.digitalVariation?.isEmpty ?? true);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _Pictures(product: product, isOnClearance: discount.isClearance),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 14, 4, 4),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(product.name ?? '', style: robotoBold.copyWith(fontSize: 17, height: 1.45, color: palette.text)),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(
+                PriceConverter.convertPrice(context, product.unitPrice, discountType: discount.type, discount: discount.amount),
+                style: robotoBold.copyWith(fontSize: 22, color: palette.primary),
+              ),
+              if (isOff)
+                Text(
+                  PriceConverter.convertPrice(context, product.unitPrice),
+                  style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText, decoration: TextDecoration.lineThrough),
+                ),
+            ]),
+            const SizedBox(height: 10),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              switch (product.requestStatus) {
+                0 => LavkooPillWidget(text: getTranslated('new_request', context)!, color: palette.warning),
+                1 => LavkooPillWidget(text: getTranslated('approved', context)!, color: palette.success),
+                _ => LavkooPillWidget(text: getTranslated('denied', context)!, color: palette.error),
+              },
+              if (product.productType == 'physical')
+                LavkooPillWidget(
+                  text: (product.currentStock ?? 0) > 0 ? '${product.currentStock} ${getTranslated('in_stock', context)}' : getTranslated('stock_out', context)!,
+                  color: (product.currentStock ?? 0) > 0 ? palette.primary : palette.error,
+                ),
+            ]),
+            if ((product.deniedNote?.isNotEmpty ?? false) && product.requestStatus == 2)
+              LavkooNoticeWidget(
+                margin: const EdgeInsets.only(top: 12),
+                icon: Icons.info_outline_rounded,
+                color: palette.error,
+                title: getTranslated('denied_note', context)!,
+                child: Text(product.deniedNote!),
+              ),
+            if (hasPreview || hasFile)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(children: [
+                  if (hasPreview)
+                    TextButton.icon(
+                      onPressed: () => showPreview(product.previewFileFullUrl?.path ?? '', product.name ?? '', product.previewFileFullUrl?.key ?? '', context),
+                      icon: const Icon(Icons.visibility_outlined, size: 20),
+                      label: Text(getTranslated('see_preview', context)!),
+                    ),
+                  const Spacer(),
+                  if (hasFile) _DownloadButton(index: 1, onTap: () => _downloadProduct(1, product.digitalFileReadyFullUrl!)),
+                ]),
+              ),
+          ]),
+        ),
       ]),
     );
   }
@@ -700,87 +312,137 @@ class _ProductWidget extends StatelessWidget {
         index: index
     );
   }
-
 }
 
-class ImagePreviewDesign extends StatelessWidget {
-  const ImagePreviewDesign({
-    super.key,
-    required this.imagePath,
-  });
+class _DownloadButton extends StatelessWidget {
+  const _DownloadButton({required this.index, required this.onTap});
 
-  final String imagePath;
+  /// Which of the files of the page this one is.
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Consumer<OrderDetailsController>(
+    builder: (context, orderDetails, _) => LavkooIconButtonWidget(
+      icon: Icons.download_rounded,
+      label: getTranslated('download_now', context)!,
+      isBusy: orderDetails.isDownloadLoading && orderDetails.downloadIndex == index,
+      onTap: onTap,
+    ),
+  );
+}
+
+/// The first picture large and the others beneath it. Touching one shows it over the whole screen.
+class _Pictures extends StatefulWidget {
+  const _Pictures({required this.product, required this.isOnClearance});
+
+  final Product product;
+  final bool isOnClearance;
+
+  @override
+  State<_Pictures> createState() => _PicturesState();
+}
+
+class _PicturesState extends State<_Pictures> {
+  int _shown = 0;
+
+  late final List<String> _pictures = [
+    '${widget.product.thumbnailFullUrl?.path}',
+    for (final picture in widget.product.imagesFullUrl ?? []) '${picture.path}',
+  ];
+
+  void _enlarge() => showDialog<void>(context: context, builder: (_) => _LargePictures(pictures: _pictures, first: _shown));
 
   @override
   Widget build(BuildContext context) {
-    return Stack(clipBehavior: Clip.none, children: [
-      Positioned.fill(child: ClipRRect(
-        borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-        child: CustomImageWidget(image: imagePath),
-      )),
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-      Positioned(top: 0, right: 0,
-        child:  InkWell(onTap: ()=> Navigator.of(context).pop(),splashColor: Colors.transparent,highlightColor: Colors.transparent,
-          child: Padding(
-            padding: const EdgeInsets.all(2.0),
-            child: Container(decoration: BoxDecoration(color: Theme.of(context).hintColor,
-                borderRadius: BorderRadius.circular(100)),
-                child: Icon(Icons.clear, color: Theme.of(context).cardColor,size: 25,)),
+    return Column(children: [
+      Stack(children: [
+        AspectRatio(
+          aspectRatio: 1.35,
+          child: Material(
+            color: palette.surfaceAlt,
+            borderRadius: BorderRadius.circular(LavkooShape.inner),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(onTap: _enlarge, child: CustomImageWidget(image: _pictures[_shown], fit: BoxFit.contain)),
           ),
         ),
-      ),
+        if (widget.isOnClearance) const DiscountTagWidget(),
+      ]),
+      if (_pictures.length > 1) ...[
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 56,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _pictures.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 8),
+            itemBuilder: (context, index) => InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () => setState(() => _shown = index),
+              child: Container(
+                width: 56,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: index == _shown ? palette.primary : palette.border, width: index == _shown ? 2 : 1),
+                ),
+                child: ClipRRect(borderRadius: BorderRadius.circular(9), child: CustomImageWidget(image: _pictures[index], fit: BoxFit.cover)),
+              ),
+            ),
+          ),
+        ),
+      ],
     ]);
   }
 }
 
-class _ProductImageWidget extends StatelessWidget {
-  const _ProductImageWidget({
-    required this.productModel, required this.index,
-  });
+class _LargePictures extends StatelessWidget {
+  const _LargePictures({required this.pictures, required this.first});
 
-  final Product? productModel;
-  final int index;
+  final List<String> pictures;
+  final int first;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeSmall),
-      child: Container(
-          decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.paddingEye),
-              border: Border.all(color: Theme.of(context).dividerColor, width: 1)
+  Widget build(BuildContext context) => Dialog.fullscreen(
+    backgroundColor: LavkooPalette.of(context).background,
+    child: SafeArea(
+      child: Column(children: [
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: IconButton(tooltip: getTranslated('close', context), onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+        ),
+        Expanded(
+          child: PageView(
+            controller: PageController(initialPage: first),
+            children: [
+              for (final String picture in pictures) InteractiveViewer(maxScale: 4, child: CustomImageWidget(image: picture, fit: BoxFit.contain)),
+            ],
           ),
-          width: Dimensions.paddingSizeRevenueBottom,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            child: CustomImageWidget(
-              image: '${productModel!.imagesFullUrl![index].path}',
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-            ),
-          )),
-    );
-  }
+        ),
+      ]),
+    ),
+  );
 }
 
 void showPreview(String url, String productName, String fileName, BuildContext context) {
-  PreviewType type = ProductHelper.getFileType(url);
+  final PreviewType type = ProductHelper.getFileType(url);
 
-  showDialog(context: context, builder: (BuildContext context){
-    return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-      insetPadding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      child: (type == PreviewType.pdf) ?
-      PdfPreview(url: url, fileName: productName) : (type == PreviewType.image) ?
-      ImagePreview(url: url, fileName: productName) : (type == PreviewType.video) ?
-      VideoPreview(url: url, fileName: productName) : (type == PreviewType.audio)  ?
-      AudioPreview(url: url, fileName: productName) : (type == PreviewType.others) ?
-      DownloadPreview(url: url, fileName: fileName) :
-      const SizedBox(),
-    );
-  });
+  showDialog(
+    context: context,
+    builder: (BuildContext context) => Dialog(
+      insetPadding: const EdgeInsets.all(16),
+      clipBehavior: Clip.antiAlias,
+      child: switch (type) {
+        PreviewType.pdf => PdfPreview(url: url, fileName: productName),
+        PreviewType.image => ImagePreview(url: url, fileName: productName),
+        PreviewType.video => VideoPreview(url: url, fileName: productName),
+        PreviewType.audio => AudioPreview(url: url, fileName: productName),
+        PreviewType.others => DownloadPreview(url: url, fileName: fileName),
+      },
+    ),
+  );
 }
 
 class _VariationWidget extends StatefulWidget {
@@ -822,96 +484,27 @@ class _VariationWidgetState extends State<_VariationWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-      child: (widget.physicalProduct != null ) ?
-      Column(children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isPhysical = widget.physicalProduct != null;
+    final int left = widget.physicalProduct?.qty ?? 0;
 
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Flexible(child: Text(widget.physicalProduct?.type ?? '', style: robotoMedium.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color
-          ),maxLines: 1, overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-
-          Text(getTranslated('stock', context)!, style: robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6),
-          )),
-        ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Flexible(child: Text(
-              PriceConverter.convertPrice(context, widget.physicalProduct?.price),
-
-              style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color?.withValues(alpha: 0.6)
-              ),maxLines: 1, overflow: TextOverflow.ellipsis)),
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-
-          Text(widget.physicalProduct?.qty.toString() ?? '0', style: robotoMedium.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color,
-          )),
-        ])
-      ]) :
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        // productModel.digitalProductType == 'ready_product'
-
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.digitalProduct?.variantKey ?? '', style: robotoMedium.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color
-          ),maxLines: 1, overflow: TextOverflow.ellipsis),
-
-          if(widget.productModel?.digitalProductType == 'ready_product')...[
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-
-            Text(PriceConverter.convertPrice(context, widget.digitalProduct?.price),
-                style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                )
-            ),
-          ]
-        ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: LavkooShape.touch),
+      child: Row(children: [
+        Expanded(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text((isPhysical ? widget.physicalProduct?.type : widget.digitalProduct?.variantKey) ?? '',
+                maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
+            Text(PriceConverter.convertPrice(context, isPhysical ? widget.physicalProduct?.price : widget.digitalProduct?.price),
+                style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+          ]),
         ),
-
-
-        if(widget.productModel?.digitalProductType != 'ready_product')...[
-          const SizedBox(width: Dimensions.paddingSizeDefault),
-          Text(PriceConverter.convertPrice(context, widget.digitalProduct?.price),
-              style: robotoMedium.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.bodyLarge?.color,
-              )
-          ),
-        ],
-
-
-        if(widget.productModel?.digitalProductType == 'ready_product')
-          Consumer<OrderDetailsController>(
-              builder: (context, orderDetails, _) {
-                return InkWell(
-                  onTap: () {
-                    _downloadProduct(widget.index!, widget.digitalProduct!);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.15)),
-                    ),
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                    child:  (orderDetails.isDownloadLoading &&  orderDetails.downloadIndex == widget.index)  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator()) :
-                    Image.asset(Images.downloadIcon, height: 15, width: 15),
-                  ),
-                );
-              }
-          ),
-
-
+        const SizedBox(width: 12),
+        if (isPhysical)
+          Text('$left ${getTranslated('in_stock', context)}',
+              style: robotoMedium.copyWith(fontSize: 14, color: left > 0 ? palette.text : palette.error))
+        else if (widget.productModel?.digitalProductType == 'ready_product')
+          _DownloadButton(index: widget.index!, onTap: () => _downloadProduct(widget.index!, widget.digitalProduct!)),
       ]),
     );
   }
@@ -929,11 +522,11 @@ class _VariationWidgetState extends State<_VariationWidget> {
   }
 }
 
-
 class TitleAndDescriptionWidget extends StatefulWidget {
   final List<Translations> translations;
   final List<Language> languageList;
   final Product? productModel;
+
   const TitleAndDescriptionWidget({
     super.key,
     required this.translations,
@@ -945,153 +538,59 @@ class TitleAndDescriptionWidget extends StatefulWidget {
   State<TitleAndDescriptionWidget> createState() => _TitleAndDescriptionWidgetState();
 }
 
-class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> with SingleTickerProviderStateMixin {
-  late TabController _tabController;
+class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
   int _selectedIndex = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: widget.languageList.length, vsync: this);
-
-    _tabController.addListener(() {
-      if(!_tabController.indexIsChanging) {
-        setState(() {
-          _selectedIndex = _tabController.index;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
 
   String _getTranslation(String locale, String key) {
     Translations? t = widget.translations.firstWhere((tr) => tr.locale == locale
         && tr.key == key, orElse: () => Translations(value: ""),
     );
-
     return t.value ?? "";
   }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-      decoration: LavkooShape.paper(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            getTranslated('title_and_description', context) ?? 'Title & Description',
-            style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge?.color
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
+    final List<Language> languages = widget.languageList;
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-          Container(
-            height: 40,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                  width: 1,
-                ),
-              ),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              indicatorColor: Theme.of(context).primaryColor,
-              labelColor: Theme.of(context).primaryColor,
-              unselectedLabelColor: Theme.of(context).hintColor,
-              labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault),
-              unselectedLabelStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault),
-              indicatorSize: TabBarIndicatorSize.tab,
-              dividerColor: Colors.transparent,
-              tabs: widget.languageList.map((lang) => Tab(text: '${lang.name} (${lang.code})')).toList(),
-              onTap: (index) {
-                setState(() {
-                  _selectedIndex = index;
-                });
-              },
-            ),
-          ),
+    if (languages.isEmpty) return const SizedBox();
+    final locale = languages[_selectedIndex].code!.toLowerCase();
 
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          _buildContent(widget.languageList[_selectedIndex]),
-        ]
-      ),
-    );
-  }
-
-  Widget _buildContent(Language lang) {
-    final locale = lang.code!.toLowerCase();
     String title = _getTranslation(locale, 'name');
     String description = _getTranslation(locale, 'description');
-
-    String languageCode = LocalizationController.apiLanguageCode(context);
-
-    if(languageCode == locale){
+    if (LocalizationController.apiLanguageCode(context) == locale) {
       title = widget.productModel?.name ?? '';
       description = widget.productModel?.details ?? '';
     }
-
-    if(title.trim().isEmpty){
+    if (title.trim().isEmpty) {
       title = widget.productModel?.name ?? '';
     }
-
-    if(description.trim().isEmpty){
+    if (description.trim().isEmpty) {
       description = widget.productModel?.details ?? '';
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          getTranslated('title_text', context) ?? 'Title',
-          style: robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color
-          )
-        ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+    final TextStyle name = robotoMedium.copyWith(fontSize: 12.5, color: palette.mutedText);
 
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(12),
-          decoration: LavkooShape.paper(context),
-          child: Text(
-            title.isNotEmpty ? title : (getTranslated('no_title', context) ?? 'No Title'),
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeDefault,
-              color: Theme.of(context).textTheme.bodyLarge?.color
-            ),
+    return LavkooGroupWidget(
+      title: getTranslated('title_and_description', context)!,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (languages.length > 1) ...[
+          LavkooChoicesWidget<int>(
+            padding: EdgeInsets.zero,
+            choices: {for (final (int index, Language language) in languages.indexed) index: '${language.name}'},
+            chosen: _selectedIndex,
+            onChosen: (int index) => setState(() => _selectedIndex = index),
           ),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-
-        Text(
-          getTranslated('description', context) ?? 'Description',
-          style: robotoBold.copyWith(
-            fontSize: Dimensions.fontSizeSmall,
-            color: Theme.of(context).textTheme.bodyLarge?.color
-          )
-        ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-        ExpandableHtmlText(
-          htmlData: description.isNotEmpty ? description : "<p>${getTranslated('no_description', context) ?? 'No Description'}</p>",
-        ),
-      ],
+          const SizedBox(height: 14),
+        ],
+        Text(getTranslated('title_text', context)!, style: name),
+        const SizedBox(height: 2),
+        Text(title.isNotEmpty ? title : getTranslated('no_title', context)!, style: robotoMedium.copyWith(fontSize: 14.5, height: 1.5, color: palette.text)),
+        const SizedBox(height: 12),
+        Text(getTranslated('description', context)!, style: name),
+        const SizedBox(height: 2),
+        ExpandableHtmlText(htmlData: description.isNotEmpty ? description : "<p>${getTranslated('no_description', context)}</p>"),
+      ]),
     );
   }
 }
@@ -1147,52 +646,26 @@ class _ExpandableHtmlTextState extends State<ExpandableHtmlText> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-          decoration: LavkooShape.paper(context),
-          child: _expanded ? Html(
-            data: widget.htmlData,
-            style: {
+    final TextStyle words = robotoRegular.copyWith(fontSize: 14, height: 1.7, color: LavkooPalette.of(context).text);
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _expanded
+          ? Html(data: widget.htmlData, style: {
               "body": Style(
-                fontSize: FontSize(Dimensions.fontSizeSmall),
-                color: Theme.of(context).textTheme.bodyLarge?.color,
+                fontSize: FontSize(14),
+                color: LavkooPalette.of(context).text,
                 margin: Margins.zero,
                 padding: HtmlPaddings.zero,
               ),
-            },
-          ) : Text(
-            htmlToReadableText(plainText),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: robotoRegular.copyWith(
-              fontSize: Dimensions.fontSizeSmall,
-              color: Theme.of(context).textTheme.bodyLarge?.color,
-            ),
-          ),
+            })
+          : Text(htmlToReadableText(plainText), maxLines: 3, overflow: TextOverflow.ellipsis, style: words),
+      if (_isLongText)
+        TextButton(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, alignment: AlignmentDirectional.centerStart),
+          onPressed: () => setState(() => _expanded = !_expanded),
+          child: Text(getTranslated(_expanded ? 'see_less' : 'see_more', context) ?? ''),
         ),
-
-        if (_isLongText)
-          Padding(
-            padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-            child: InkWell(
-              onTap: () => setState(() => _expanded = !_expanded),
-              child: Text(
-                _expanded
-                    ? (getTranslated('see_less', context) ?? "")
-                    : (getTranslated('see_more', context) ?? ""),
-                style: robotoBold.copyWith(
-                  color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeSmall,
-                ),
-              ),
-            ),
-          ),
-      ],
-    );
+    ]);
   }
 
   String htmlToReadableText(String html) {
@@ -1239,7 +712,3 @@ class DiscountTagWidget extends StatelessWidget {
     );
   }
 }
-
-
-
-

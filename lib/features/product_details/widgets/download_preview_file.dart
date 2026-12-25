@@ -1,14 +1,14 @@
 import 'dart:isolate';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/preview_frame_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 
 class DownloadPreview extends StatefulWidget {
   final String url;
@@ -46,59 +46,27 @@ class _DownloadPreviewState extends State<DownloadPreview> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.4,
-      width: MediaQuery.of(context).size.height * 0.9,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-      ),
-      child: Column(
-        children: [
-          Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return PreviewFrameWidget(
+      title: '${getTranslated('download_preview_file', context)}',
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Icon(Icons.insert_drive_file_outlined, size: 48, color: palette.primary),
+        const SizedBox(height: 10),
+        Text(widget.fileName, textAlign: TextAlign.center, style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText)),
+        const SizedBox(height: 20),
+        Consumer<ProductDetailsController>(
+          builder: (context, productDetailsController, _) => SizedBox(
+            width: double.infinity,
+            child: LavkooBusyButtonWidget(
+              icon: Icons.download_rounded,
+              text: getTranslated('download_now', context)!,
+              isBusy: productDetailsController.isDownloadLoading,
+              onPressed: () => productDetailsController.previewDownload(url: widget.url, fileName: widget.fileName),
+            ),
           ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Image.asset(width:50, height: 50, Images.downloadPreviewIcon),
-
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Text('${getTranslated('download_preview_file', context)}',
-            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge)),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          Text(widget.fileName,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault)),
-          const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-
-
-          Consumer<ProductDetailsController>(
-            builder: (context, productDetailsController, _) {
-              return productDetailsController.isDownloadLoading ? const Center(child: SizedBox(height: 40, width: 40, child: CircularProgressIndicator())): SizedBox(
-                width: 150,
-                child: CustomButtonWidget(
-                  btnTxt: getTranslated('download_now', context),
-                  onTap: () {
-                    productDetailsController.previewDownload(url: widget.url, fileName: widget.fileName);
-                  },
-                ),
-              );
-            }
-          ),
-
-
-        ],
-      ),
+        ),
+      ]),
     );
   }
 }

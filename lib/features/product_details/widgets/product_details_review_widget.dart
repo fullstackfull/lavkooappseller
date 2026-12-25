@@ -6,10 +6,13 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/rating_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_review_item_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 
 class ProductReviewWidget extends StatefulWidget {
   final Product? productModel;
@@ -19,67 +22,16 @@ class ProductReviewWidget extends StatefulWidget {
 }
 
 class _ProductReviewWidgetState extends State<ProductReviewWidget> {
-  ScrollController scrollController = ScrollController();
-  late ScrollController _controller;
-  String message = "";
-  bool activated = false;
-  bool endScroll = false;
-
-  void _onStartScroll(ScrollMetrics metrics) {
-    setState(() {
-      message = "start";
-    });
-  }
-
-  void _onUpdateScroll(ScrollMetrics metrics) {
-    setState(() {
-      message = "scrolling";
-    });
-  }
-
-  void _onEndScroll(ScrollMetrics metrics) {
-    setState(() {
-      message = "end";
-    });
-  }
-
-  void _scrollListener() {
-    if (_controller.offset >= _controller.position.maxScrollExtent && !_controller.position.outOfRange) {
-      setState(() {
-        endScroll = true;
-        message = "bottom";
-      });
-    }
-  }
-
-  @override
-  void initState() {
-    _controller = ScrollController();
-    _controller.addListener(_scrollListener);
-    super.initState();
-  }
+  final ScrollController scrollController = ScrollController();
 
   @override
   void dispose() {
-    _controller.removeListener(_scrollListener);
-    _controller.dispose();
+    scrollController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if(message == 'end' && !endScroll){
-      Future.delayed(const Duration(seconds: 10), () {
-        if (mounted) {
-          setState(() {
-            activated = true;
-          });
-        }
-      });
-    }else{
-      activated = false;
-    }
-
     return RefreshIndicator(
       onRefresh: () async{
         Provider.of<ProductReviewController>(context, listen: false).getProductWiseReviewList(context, 1, widget.productModel!.id);
@@ -109,188 +61,87 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
               }
             }
 
-            return review.productReviewModel == null  ? const Center(child: CircularProgressIndicator()) : NotificationListener<ScrollNotification>(
-              onNotification: (scrollNotification) {
-                if (scrollNotification is ScrollStartNotification) {
-                  _onStartScroll(scrollNotification.metrics);
-                } else if (scrollNotification is ScrollUpdateNotification) {
-                  _onUpdateScroll(scrollNotification.metrics);
-                } else if (scrollNotification is ScrollEndNotification) {
-                  _onEndScroll(scrollNotification.metrics);
-                }
-                return false;
-              },
-              child: SingleChildScrollView(
-                controller: scrollController,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+            if (review.productReviewModel == null) return const LavkooBonesWidget(height: 150, count: 4);
 
-                      Container(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Theme.of(context).primaryColor.withValues(alpha: 0.02),
-                              spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-                            )
-                          ]
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical:  Dimensions.paddingSizeDefault, horizontal: Dimensions.paddingSizeSmall),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(
-                                    (review.productReviewModel?.averageRating ?? review.productReviewModel?.averageRating.toString()) ?? '',
-                                    style: robotoBold.copyWith(
-                                      color: Theme.of(context).primaryColor,
-                                      fontSize: 25
-                                    )
-                                  ),
+            final bool hasReviews = (review.productReviewModel?.totalSize ?? 0) > 0;
 
-                                  RatingBarIndicatorWidget(
-                                    rating: review.productReviewModel?.averageRating != null? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
-                                    itemBuilder: (context, index) => Icon(
-                                      Icons.star_rate_rounded,
-                                      color: Theme.of(context).colorScheme.secondary
-                                    ),
-                                    itemCount: 5,
-                                    itemSize: 16,
-                                    unratedColor: Theme.of(context).hintColor.withValues(alpha: 0.3),
-                                    direction: Axis.horizontal,
-                                  ),
-                                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                                  Text(
-                                    "${review.productReviewModel?.totalSize} ${getTranslated('reviews', context)}",
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.headlineLarge?.color),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-
-
-                            Expanded(
-                              flex: 7,
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeDefault),
-                                child: Column(
-                                  children: [
-                                    _progressBar(title: 'excellent', percent: fiveStar),
-                                    _progressBar(title: 'good', percent: fourStar),
-                                    _progressBar(title: 'average', percent: threeStar),
-                                    _progressBar(title: 'below_average', percent: twoStar),
-                                    _progressBar(title: 'poor', percent: oneStar),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                      if(review.productReviewModel != null && (review.productReviewModel?.totalSize ?? 0) > 0)...[
-                        Text(
-                          getTranslated('review_list', context)!,
-                          style: robotoBold.copyWith(
-                              fontSize: Dimensions.fontSizeLarge,
-                              color: Theme.of(context).textTheme.bodyLarge?.color
-                          ),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        PaginatedListViewWidget(
-                          reverse: false,
-                          scrollController: scrollController,
-                          totalSize: review.productReviewModel!.totalSize,
-                          offset: review.productReviewModel != null ? int.parse(review.productReviewModel!.offset!) : null,
-                          onPaginate: (int? offset) async {
-                            await review.getProductWiseReviewList(context, offset!, widget.productModel!.id);
-                          },
-                          itemView: ListView.builder(
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            itemCount: review.productReviewList.length,
-                            itemBuilder: (context, index){
-                              return ProductReviewItemWidget(
-                                reviewModel: review.productReviewList[index],
-                                index: index,
-                                productId: widget.productModel!.id!
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-
-                      if(review.productReviewModel == null || (review.productReviewModel?.totalSize ?? 0) == 0)
-                      NoDataScreen(
-                        title:  getTranslated('no_reviews_found', context),
-                      )
-                    ],
-                  ),
+            return ListView(
+              controller: scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+              children: hasReviews ? [
+                _summary(review, {
+                  'excellent': fiveStar,
+                  'good': fourStar,
+                  'average': threeStar,
+                  'below_average': twoStar,
+                  'poor': oneStar,
+                }),
+                LavkooSectionTitleWidget(title: getTranslated('review_list', context)!, padding: const EdgeInsets.only(top: 6, bottom: 10)),
+                PaginatedListViewWidget(
+                  reverse: false,
+                  scrollController: scrollController,
+                  totalSize: review.productReviewModel!.totalSize,
+                  offset: review.productReviewModel != null ? int.parse(review.productReviewModel!.offset!) : null,
+                  onPaginate: (int? offset) async {
+                    await review.getProductWiseReviewList(context, offset!, widget.productModel!.id);
+                  },
+                  itemView: Column(children: [
+                    for (final (int index, reviewModel) in review.productReviewList.indexed)
+                      ProductReviewItemWidget(reviewModel: reviewModel, index: index, productId: widget.productModel!.id!),
+                  ]),
                 ),
-              ),
+              ] : [
+                const SizedBox(height: 40),
+                NoDataScreen(title: getTranslated('no_reviews_found', context), padding: EdgeInsets.zero),
+              ],
             );
           }
       ),
     );
   }
 
-  Widget _progressBar({required String title, required double percent, Color? colr}) {
-    int percentageValue = (percent * 100).round();
+  Widget _summary(ProductReviewController review, Map<String, double> shares) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Row(children: [
+        Column(children: [
+          Text(review.productReviewModel?.averageRating ?? '', style: robotoBold.copyWith(fontSize: 32, height: 1.2, color: palette.text)),
+          RatingBarIndicatorWidget(
+            rating: review.productReviewModel?.averageRating != null ? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
+            itemBuilder: (context, index) => Icon(Icons.star_rate_rounded, color: palette.accent),
+            itemCount: 5,
+            itemSize: 17,
+            unratedColor: palette.border,
+            direction: Axis.horizontal,
+          ),
+          const SizedBox(height: 6),
+          Text('${getTranslated('reviews', context)}: ${review.productReviewModel?.totalSize}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+        ]),
+        const SizedBox(width: 20),
+        Expanded(child: Column(children: [for (final share in shares.entries) _progressBar(title: share.key, percent: share.value)])),
+      ]),
+    );
+  }
+
+  Widget _progressBar({required String title, required double percent}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle words = robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 80,
-            child: Text(
-              getTranslated(title, context)!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.headlineLarge?.color),
-            ),
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        SizedBox(width: 84, child: Text(getTranslated(title, context)!, maxLines: 1, overflow: TextOverflow.ellipsis, style: words)),
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(minHeight: 7, value: percent, color: palette.primary, backgroundColor: palette.surfaceAlt),
           ),
-
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              child: LinearProgressIndicator(
-                minHeight: 6,
-                value: percent,
-                valueColor: AlwaysStoppedAnimation<Color>(colr ?? Theme.of(context).primaryColor),
-                backgroundColor: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-          SizedBox(
-            width: 30,
-            child: Text(
-              '$percentageValue%',
-              style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
-                color: Theme.of(context).textTheme.headlineLarge?.color
-              ),
-              textAlign: TextAlign.end,
-            ),
-          ),
-        ],
-      ),
+        ),
+        SizedBox(width: 42, child: Text('${(percent * 100).round()}%', textAlign: TextAlign.end, style: words)),
+      ]),
     );
   }
 }

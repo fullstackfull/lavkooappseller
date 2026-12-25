@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 
 /// Correcting a stock level, with the reason it changed.
 ///
@@ -75,102 +78,79 @@ class _StockAdjustSheetState extends State<StockAdjustSheet> {
   @override
   Widget build(BuildContext context) {
     final InventoryController inventory = Provider.of<InventoryController>(context);
+    final LavkooPalette palette = LavkooPalette.of(context);
     final List<String> reasons = inventory.reasons;
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, color: palette.mutedText);
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
+    return LavkooSheetWidget(
+      title: getTranslated('correct_stock', context) ?? '',
+      actions: [
+        LavkooBusyButtonWidget(
+          text: getTranslated('apply', context) ?? '',
+          isBusy: inventory.isAdjusting,
+          onPressed: (_quantity <= 0 || _reason == null) ? null : () => _submit(inventory),
         ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(getTranslated('correct_stock', context) ?? '',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-          if (widget.productName != null) ...[
-            const SizedBox(height: 2),
-            Text(widget.productName!,
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-          ],
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Row(children: [
-            Expanded(
-              child: SegmentedButton<bool>(
-                segments: [
-                  ButtonSegment<bool>(value: true, label: Text(getTranslated('add', context) ?? '')),
-                  ButtonSegment<bool>(value: false, label: Text(getTranslated('remove', context) ?? '')),
-                ],
-                selected: {_isAdding},
-                onSelectionChanged: (selection) => setState(() => _isAdding = selection.first),
-              ),
-            ),
-          ]),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          TextField(
-            controller: _quantityController,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            onChanged: (_) => setState(() => _refusal = null),
-            decoration: InputDecoration(
-              labelText: getTranslated('quantity', context),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-            ),
-          ),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          Row(children: [
-            Text('${getTranslated('current_stock', context) ?? ''}: ${widget.currentStock}',
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-            const Spacer(),
-            if (_quantity > 0)
-              Text('${getTranslated('will_become', context) ?? ''} $_resulting',
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall,
-                      color: _resulting < 0
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).primaryColor)),
-          ]),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Wrap(spacing: Dimensions.paddingSizeExtraSmall, children: reasons.map((reason) => ChoiceChip(
-                label: Text(getTranslated('reason_$reason', context) ?? reason),
-                selected: _reason == reason,
-                onSelected: (_) => setState(() => _reason = reason),
-              )).toList()),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          TextField(
-            controller: _noteController,
-            maxLength: 255,
-            decoration: InputDecoration(
-              labelText: getTranslated('note_optional', context),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-            ),
+      ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (widget.productName != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(widget.productName!, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
           ),
 
-          if (_refusal != null) ...[
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(_refusal!,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).colorScheme.error)),
-          ],
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          CustomButtonWidget(
-            btnTxt: getTranslated('apply', context),
-            isLoading: inventory.isAdjusting,
-            // A reason is required, so the button says so by staying inert until
-            // one is chosen.
-            onTap: (_quantity <= 0 || _reason == null || inventory.isAdjusting) ? null : () => _submit(inventory),
-          ),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          Flexible(child: Text('${getTranslated('current_stock', context) ?? ''}: ${widget.currentStock}', style: quiet)),
+          if (_quantity > 0)
+            Flexible(child: Text('${getTranslated('will_become', context) ?? ''} $_resulting',
+                style: robotoBold.copyWith(fontSize: 15, color: _resulting < 0 ? palette.error : palette.primary))),
         ]),
-      ),
+        const SizedBox(height: 12),
+
+        SizedBox(
+          width: double.infinity,
+          child: SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment<bool>(value: true, icon: const Icon(Icons.add_rounded, size: 18), label: Text(getTranslated('add', context) ?? '')),
+              ButtonSegment<bool>(value: false, icon: const Icon(Icons.remove_rounded, size: 18), label: Text(getTranslated('remove', context) ?? '')),
+            ],
+            selected: {_isAdding},
+            onSelectionChanged: (selection) => setState(() => _isAdding = selection.first),
+          ),
+        ),
+        const SizedBox(height: 14),
+
+        TextField(
+          controller: _quantityController,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          onChanged: (_) => setState(() => _refusal = null),
+          decoration: InputDecoration(labelText: getTranslated('quantity', context)),
+        ),
+        const SizedBox(height: 18),
+
+        LavkooFilterPartWidget(title: getTranslated('why_the_change', context)!, children: [
+          for (final String reason in reasons)
+            ChoiceChip(
+              label: Text(getTranslated('reason_$reason', context) ?? reason),
+              selected: _reason == reason,
+              onSelected: (_) => setState(() => _reason = reason),
+            ),
+        ]),
+        const SizedBox(height: 18),
+
+        TextField(
+          controller: _noteController,
+          maxLength: 255,
+          decoration: InputDecoration(labelText: getTranslated('note_optional', context)),
+        ),
+        if (_refusal != null)
+          LavkooNoticeWidget(
+            icon: Icons.error_outline_rounded,
+            color: palette.error,
+            child: Text(_refusal!),
+          ),
+      ]),
     );
   }
 }

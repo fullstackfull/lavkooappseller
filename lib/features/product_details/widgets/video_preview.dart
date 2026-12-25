@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/preview_frame_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:video_player/video_player.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class VideoPreview extends StatefulWidget {
   final String url;
@@ -47,89 +48,42 @@ class _VideoPreviewState extends State<VideoPreview> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.3,
-      width: MediaQuery.of(context).size.height * 0.9,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha:0.50),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(widget.fileName,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isPlaying = _controller.value.isPlaying;
 
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
+    return PreviewFrameWidget(
+      title: widget.fileName,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(LavkooShape.inner),
+          child: AspectRatio(
+            aspectRatio: _controller.value.isInitialized ? _controller.value.aspectRatio : 16 / 9,
+            child: _controller.value.isInitialized ? VideoPlayer(_controller) : const Center(child: CircularProgressIndicator()),
           ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
+        ),
+        Row(children: [
+          IconButton(
+            tooltip: getTranslated(isPlaying ? 'pause' : 'play', context),
+            onPressed: () => setState(() => isPlaying ? _controller.pause() : _controller.play()),
+            icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30, color: palette.primary),
+          ),
           Expanded(
-            child: Stack(
-              children: [
-                VideoPlayer(_controller),
-                Positioned(top: 0, bottom: 0, left: 0, right: 0,
-                    child: IconButton(
-                      onPressed: () {
-                        debugPrint("RAtio===>${_controller.value.aspectRatio}");
-                        setState(() {
-                          _controller.value.isPlaying ? _controller.pause() : _controller.play();
-                        });
-                      },
-                      icon: Icon( _controller.value.isPlaying ? Icons.pause_sharp : Icons.play_arrow, color: Theme.of(context).primaryColor),
-                    )
-                ),
-
-                Positioned(
-                    bottom: 5, right: 5,
-                    child: IconButton(
-                      onPressed: () => _toggleFullScreen(context),
-                      icon: Icon( Icons.fullscreen, color: Theme.of(context).primaryColor),
-                    )
-                ),
-
-                Positioned(
-                  bottom: 10,
-                  child:SizedBox(
-                    width: MediaQuery.of(context).size.height * 0.7,
-                    child: VideoProgressIndicator(
-                      _controller,
-                      allowScrubbing: true,
-                      colors: VideoProgressColors(
-                        backgroundColor: Theme.of(context).hintColor,
-                        playedColor: Theme.of(context).primaryColor,
-                        bufferedColor: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-
-              ],
+            child: VideoProgressIndicator(
+              _controller,
+              allowScrubbing: true,
+              colors: VideoProgressColors(backgroundColor: palette.surfaceAlt, playedColor: palette.primary, bufferedColor: palette.border),
             ),
-          )
-
-
-
-        ],
-      ),
+          ),
+          IconButton(
+            tooltip: getTranslated('full_screen', context),
+            onPressed: () => _toggleFullScreen(context),
+            icon: Icon(Icons.fullscreen_rounded, size: 28, color: palette.primary),
+          ),
+        ]),
+      ]),
     );
   }
 }
-
-
 
 class FullScreenVideoPlayer extends StatelessWidget {
   final VideoPlayerController controller;
@@ -138,21 +92,18 @@ class FullScreenVideoPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Center(
-        child: AspectRatio(
-          aspectRatio: controller.value.aspectRatio,
-          child: VideoPlayer(controller),
-        ),
-      ),
-
-      floatingActionButton: FloatingActionButton (
-        backgroundColor: Theme.of(context).cardColor,
+      body: Center(child: AspectRatio(aspectRatio: controller.value.aspectRatio, child: VideoPlayer(controller))),
+      floatingActionButton: FloatingActionButton(
+        tooltip: getTranslated('close', context),
+        backgroundColor: palette.surface,
+        foregroundColor: palette.primary,
         onPressed: () => Navigator.pop(context),
-        child: Icon(Icons.fullscreen_exit, color: Theme.of(context).primaryColor),
+        child: const Icon(Icons.fullscreen_exit_rounded),
       ),
-
     );
   }
 }

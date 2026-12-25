@@ -1,7 +1,9 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/preview_frame_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class AudioPreview extends StatefulWidget {
   final String url;
@@ -77,77 +79,39 @@ class _AudioPreviewState extends State<AudioPreview> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.15,
-      width: MediaQuery.of(context).size.height * 0.9,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-          color: Theme.of(context).hintColor.withValues(alpha:0.50),
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-      ),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(widget.fileName,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge), maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle time = robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText);
 
-
-              SizedBox(
-                  height: 20, width: 20,
-                  child: IconButton(
-                      padding: EdgeInsets.zero,
-                      onPressed: ()=> Navigator.of(context, rootNavigator: true).pop(),
-                      icon: Icon(Icons.close, color: Theme.of(context).hintColor, size: 20,)
-                  )
-              ),
-            ],
-          ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              color: Theme.of(context).cardColor,
+    return PreviewFrameWidget(
+      title: widget.fileName,
+      child: Row(children: [
+        IconButton.filled(
+          tooltip: getTranslated(isPlaying ? 'pause' : 'play', context),
+          onPressed: _playPause,
+          icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded),
+        ),
+        Expanded(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Slider(
+              value: _position.inSeconds.toDouble(),
+              min: 0.0,
+              max: _duration.inSeconds.toDouble(),
+              onChanged: (double value) {
+                setState(() {
+                  _audioPlayer.seek(Duration(seconds: value.toInt()));
+                });
+              },
             ),
-            child: Row(
-              children: [
-
-                IconButton(
-                  onPressed: _playPause,
-                  icon : Icon(isPlaying ? Icons.pause : Icons.play_arrow),
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Slider(
-                  value: _position.inSeconds.toDouble(),
-                  min: 0.0,
-                  inactiveColor: Theme.of(context).hintColor,
-                  max: _duration.inSeconds.toDouble(),
-                  onChanged: (double value) {
-                    setState(() {
-                      _audioPlayer.seek(Duration(seconds: value.toInt()));
-                    });
-                  },
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(_formatDuration(_position)),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    Text(_formatDuration(_duration)),
-                  ],
-                ),
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                Text(_formatDuration(_position), style: time),
+                Text(_formatDuration(_duration), style: time),
+              ]),
             ),
-          )
-        ],
-      ),
+          ]),
+        ),
+      ]),
     );
   }
 }
