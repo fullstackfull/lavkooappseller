@@ -10,6 +10,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+// ignore: depend_on_referenced_packages
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
@@ -18,6 +20,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_entry_button.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/main.dart' as app;
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
@@ -28,20 +33,38 @@ import '../test/served_world/served_world.dart';
 /// with synthetic data. Nothing is answered by the film: every page shows what the server said.
 ///
 ///     ADMIN_EMAIL=... ADMIN_PASSWORD=... CODE="command that prints the code of now" BROWSER="command ADDRESS FOLDER" \
-///       PICTURES=/some/folder flutter test --dart-define=SHOP_ADDRESS=http://127.0.0.1:8360 \
+///       GALLERY=/a/banner.webp,/a/slide.webp PICTURES=/some/folder flutter test --dart-define=SHOP_ADDRESS=http://127.0.0.1:8360 \
 ///       --dart-define=GCC_PLATFORM_ADMIN_ENABLED=true tool/film_the_platform_owner_test.dart
 ///
 /// It keeps the frames with the moment each was drawn, and `moments.json` beside them: when the browser of
 /// the phone was opened, and what may be cut. The green cross is the test engine's own mark of a finger. `CODE` is run twice, for the sign-in and for the act. `BROWSER` is given
 /// the address the app hands to the phone's browser and keeps `browser-1.png` and so on of what that page is.
 ///
-/// It hides a product and shows it again, and changes a line of a theme's draft and takes it back.
+/// `GALLERY` is the two pictures the phone holds: the one a banner is given, and the one a slide of the theme is given.
+///
+/// It looks at what each market sold, an order, a coupon that waits and the support issues, hides a product and shows it
+/// again, gives a banner another picture, and drafts the theme: its words, a picture and the order of its sections, looked
+/// at in the browser, and the last step taken back.
 final Map<String, String> _asked = Platform.environment;
 
 const Size _phone = Size(392, 850);
 const double _density = 2;
 const String _product = 'TST1024';
+const String _order = '100102';
+const String _coupon = 'TESTEID10';
+const String _banner = 'بانر تجريبي';
+const String _pictureOfTheSlide = 'skincare-phone';
 const String _market = 'السعودية';
+
+class _Gallery extends ImagePickerPlatform {
+  final List<String> _pictures = _asked['GALLERY']!.split(',');
+
+  @override
+  Future<XFile?> getImageFromSource(
+          {required ImageSource source,
+          ImagePickerOptions options = const ImagePickerOptions()}) async =>
+      XFile(_pictures.removeAt(0));
+}
 
 class _Camera {
   final String folder = _asked['PICTURES'] ?? 'build/film';
@@ -135,6 +158,7 @@ void main() {
       tester.binding.defaultBinaryMessenger
           .setMockMethodCallHandler(MethodChannel(channel), browser);
     }
+    ImagePickerPlatform.instance = _Gallery();
     await Firebase.initializeApp();
 
     final _Camera camera = _Camera();
@@ -175,9 +199,9 @@ void main() {
       await wait(700);
     }
 
-    Future<void> press(Finder what, {Finder? then, int look = 700}) async {
+    Future<void> press(Finder what, {Finder? then, int look = 500}) async {
       await reach(what);
-      await wait(700);
+      await wait(450);
       await tester.tapAt(tester.getCenter(what.first));
       await wait(look);
       if (then != null) await waitFor(then);
@@ -191,6 +215,24 @@ void main() {
         await wait(50);
       }
       await wait(300);
+    }
+
+    Future<void> slideTo(Finder what) async {
+      for (int past = 0; past < 12 && what.evaluate().isEmpty; past++) {
+        await tester.timedDragFrom(_phone.center(const Offset(0, 120)),
+            const Offset(0, -260), const Duration(milliseconds: 450));
+        await wait(350);
+      }
+      unawaited(Scrollable.ensureVisible(tester.element(what.first),
+          alignment: .15,
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeInOut));
+      await wait(1000);
+    }
+
+    Future<void> goBack() async {
+      await press(find.byIcon(Icons.arrow_back_rounded).last);
+      await wait(400);
     }
 
     Future<String> codeOfNow() async {
@@ -264,9 +306,32 @@ void main() {
     await press(find.text(word('platform_admin_mfa_verify_button')),
         then: find.byType(PlatformAdminHomeScreen));
     await wait(2500);
-    await waitFor(find.text(_market));
+    for (final String market in <String>['الإمارات', 'الكويت']) {
+      await slideTo(find.descendant(
+          of: find.byType(PlatformMarketCard), matching: find.text(market)));
+      await wait(1600);
+      camera.note('look');
+    }
+    for (int past = 0; past < 5; past++) {
+      await tester.timedDragFrom(_phone.center(const Offset(0, -200)),
+          const Offset(0, 560), const Duration(milliseconds: 300));
+      await wait(60);
+    }
+    await wait(500);
     await press(find.text(_market), then: find.byType(PlatformAdminHomeScreen));
-    await wait(1500);
+    await wait(1800);
+
+    await openPart(Icons.receipt_long_outlined, find.textContaining(_order));
+    await press(
+        find.descendant(
+            of: find.ancestor(
+                of: find.textContaining(_order),
+                matching: find.byType(PlatformRowWidget)),
+            matching: find.text(word('platform_admin_move_order'))),
+        then: find.byType(BottomSheet));
+    await wait(2200);
+    await tester.tapAt(const Offset(196, 30));
+    await wait(900);
 
     await openPart(Icons.shopping_bag_outlined, find.text(_product));
     await press(find.text(_product),
@@ -280,17 +345,57 @@ void main() {
     await agree();
     await waitFor(find.text(word('platform_admin_hide_product')));
     await wait(1200);
-    await press(find.byIcon(Icons.arrow_back_rounded).last);
+    await goBack();
+
+    await openPart(Icons.view_carousel_outlined, find.text(_banner));
+    await press(find.text(word('platform_admin_change_picture')),
+        then: find.byType(PlatformPictureField));
+    await wait(1200);
+    await press(find.descendant(
+        of: find.byType(PlatformPictureField).first,
+        matching: find.byWidgetPredicate(
+            (Widget widget) => widget is ButtonStyleButton)));
+    await wait(1200);
+    await press(find.text(word('platform_admin_save_picture')));
+    await agree();
+    await waitFor(find.text(_banner));
+    await wait(1800);
+    camera.note('look');
+
+    await openPart(Icons.local_offer_outlined, find.textContaining(_coupon));
+    await wait(1800);
+    camera.note('look');
+    await openPart(Icons.support_agent_outlined, find.textContaining('تجريبي'));
+    await wait(2000);
+    camera.note('look');
 
     await openPart(
         Icons.palette_outlined, find.text(word('platform_admin_open_theme')));
     await wait(1200);
     await press(find.text(word('platform_admin_open_theme')),
-        then: find.text(word('platform_admin_open_section')));
+        then: find.text(word('platform_admin_start_draft')));
+    await press(find.text(word('platform_admin_start_draft')));
+    await agree();
+    await waitFor(find.text(word('platform_admin_open_section')));
     await wait(1500);
     await press(find.text(word('platform_admin_open_section')),
         then: find.byIcon(Icons.edit_outlined));
-    await press(find.byIcon(Icons.edit_outlined), then: find.byType(TextField));
+    await press(find.byIcon(Icons.edit_outlined),
+        then: find.byType(PlatformPictureField));
+    final Finder picture = find.byWidgetPredicate((Widget widget) =>
+        widget is PlatformPictureField &&
+        (widget.address ?? '').contains(_pictureOfTheSlide));
+    await slideTo(picture);
+    await press(
+        find.descendant(
+            of: picture,
+            matching: find.byWidgetPredicate(
+                (Widget widget) => widget is ButtonStyleButton)),
+        then: find.text(word('platform_admin_picture_from_phone')));
+    await wait(900);
+    await press(find.text(word('platform_admin_picture_from_phone')));
+    await agree();
+    await wait(1600);
     final TextEditingController title = tester
         .widgetList<TextField>(find.byType(TextField))
         .map((TextField field) => field.controller!)
@@ -303,10 +408,17 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await press(find.text(word('platform_admin_save_to_draft')));
     await agree();
-    await wait(2500);
-    await press(find.byIcon(Icons.arrow_back_rounded).last);
-    await press(find.byIcon(Icons.arrow_back_rounded).last,
-        then: find.text(word('platform_admin_look_at_draft')));
+    await wait(1500);
+    await goBack();
+    await goBack();
+    await waitFor(find.text(word('platform_admin_look_at_draft')));
+
+    await press(find.byIcon(Icons.arrow_downward_rounded));
+    await wait(1200);
+    await press(find.text(word('platform_admin_save_order')));
+    await agree();
+    await wait(1800);
+    await slideTo(find.text(word('platform_admin_look_at_draft')));
 
     await press(find.text(word('platform_admin_look_at_draft')));
     for (int past = 0; past < 200 && opened == null; past++) {
@@ -329,10 +441,6 @@ void main() {
     if (find.byType(Dialog).evaluate().isNotEmpty) await agree();
     await wait(2500);
 
-    await openPart(Icons.devices_other_outlined, find.text(word('logout')));
-    await wait(1000);
-    await press(find.text(word('logout')), then: find.byType(LoginScreen));
-    await wait(1500);
     await camera.stop();
-  }, timeout: const Timeout(Duration(minutes: 12)));
+  }, timeout: const Timeout(Duration(minutes: 20)));
 }

@@ -27,7 +27,10 @@ import '../test/platform_admin/support/harness.dart';
 /// screens, controllers, repositories and HTTP client against a backend that runs on this machine with synthetic data.
 ///
 ///     SERVER=http://127.0.0.1:8360 TOKEN=lkpa_... MARKET=SA LANGUAGE=ar LOOK=light \
-///       PICTURES=/some/folder flutter test tool/draw_the_daily_management_test.dart
+///       PICTURES=/some/folder flutter test --dart-define=SHOP_ADDRESS=http://127.0.0.1:8360 \
+///       tool/draw_the_daily_management_test.dart
+///
+/// `SHOP_ADDRESS` is where the pictures that name no host are fetched from: without it the app asks the live shop.
 ///
 /// `TOKEN` is of a session opened by hand, second factor included. It only reads, apart from the questions it opens and
 /// turns down.
@@ -158,6 +161,7 @@ void main() {
     Future<void> back() =>
         press(tester, find.byIcon(Icons.arrow_back_rounded).last);
 
+    await keep(tester, '00-overview');
     await press(tester, find.byIcon(Icons.apps_rounded));
     await tester.drag(
         find
@@ -187,6 +191,9 @@ void main() {
     await back();
 
     await open(Icons.view_carousel_outlined, '07-banners');
+    await press(tester, find.text(word('platform_admin_change_picture')));
+    await keep(tester, '16-banner-picture');
+    await back();
     await open(Icons.local_offer_outlined, '08-coupon-drafts');
     await press(tester, find.byIcon(Icons.add_rounded));
     await keep(tester, '09-new-coupon-draft');
@@ -204,6 +211,15 @@ void main() {
     await back();
     await press(tester, find.text(word('platform_admin_open_section')));
     await keep(tester, '13-theme-section');
+    await back();
+    await press(tester, find.text(word('platform_admin_add_section')));
+    await settle(tester);
+    await settle(tester);
+    await keep(tester, '17-ready-sections');
+    await back();
+    await back();
+    await press(tester, find.text(word('platform_admin_give_it_a_design')));
+    await keep(tester, '18-designs-to-start-with');
 
     await tester.pumpWidget(const SizedBox());
     await settle(tester);
