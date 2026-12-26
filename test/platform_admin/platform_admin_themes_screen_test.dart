@@ -169,7 +169,7 @@ void main() {
               widget is PlatformPicture &&
               (widget.address ?? '').endsWith('beauty_house.webp')),
           findsOneWidget);
-      expect(find.textContaining('published at the panel'), findsOneWidget);
+      expect(find.textContaining('until the design is published'), findsOneWidget);
 
       await ManagementShell.press(
           tester, ManagementShell.button('Start with this design').at(1));
@@ -292,18 +292,186 @@ void main() {
     expect(find.textContaining('Best size:'), findsWidgets);
   });
 
-  testWidgets('nothing in it publishes', (WidgetTester tester) async {
-    final ManagementShell shell = await openDraft(tester);
+  group('putting the draft in front of customers', () {
+    Future<ManagementShell> openPublication(WidgetTester tester,
+        {ManagementShell? shell}) async {
+      final ManagementShell opened = await openDraft(tester, shell: shell);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish or keep'));
+      return opened;
+    }
 
-    expect(find.textContaining('It is published at the panel'), findsOneWidget);
-    expect(
-        find.byWidgetPredicate((Widget widget) => widget is ButtonStyleButton),
-        findsWidgets);
-    expect(ManagementShell.button('Publish'), findsNothing);
-    expect(
-        shell.adapter.requests.where(
-            (RecordedRequest request) => request.uri.path.contains('publish')),
-        isEmpty);
+    Finder inDialog(String words) =>
+        find.descendant(of: find.byType(Dialog), matching: find.text(words));
+
+    testWidgets(
+        'says what customers see and what they will see, and is sent with both',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openPublication(tester);
+      expect(find.text('Kuwait look v1'), findsNWidgets(2));
+      expect(shell.writes, isEmpty);
+
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish the theme'));
+      expect(inDialog('Kuwait look v1'), findsNWidgets(2));
+      expect(inDialog('Draft of #1'), findsNWidgets(2));
+      expect(shell.writes, isEmpty, reason: 'nothing is sent before a yes');
+      await ManagementShell.agree(tester);
+
+      final RecordedRequest sent = shell.sent('POST /theme-publication').single;
+      expect(sent.uri.queryParameters['market'], 'KW');
+      expect(bodyOf(sent), <String, Object?>{
+        'draft_id': 2,
+        'stamp': stamp,
+        'seen': <String, Object?>{'web': 1, 'app': 1},
+      });
+      expect(find.text('The theme is published'), findsOneWidget);
+    });
+
+    testWidgets(
+        'is refused when customers see another version by now, and says nothing was published',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('POST /theme-publication', <ServerAnswer>[
+        ManagementShell.management('error_theme_version_changed')
+      ]);
+      await openPublication(tester, shell: shell);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish the theme'));
+      await ManagementShell.agree(tester);
+
+      expect(
+          find.text('Customers now see another version than the one shown here'),
+          findsOneWidget);
+      expect(find.text('The theme is published'), findsNothing);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Read it again'));
+      expect(shell.sent('GET /theme-publication'), hasLength(2));
+    });
+
+    testWidgets('names every market that sees the theme',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('GET /theme-publication', <ServerAnswer>[
+        changed(
+            'theme_publication',
+            (Map<String, dynamic> data) =>
+                data['markets'] = <Object?>['SA', 'AE'])
+      ]);
+      await openPublication(tester, shell: shell);
+      expect(find.text('Saudi Arabia · UAE'), findsOneWidget);
+
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish the theme'));
+      expect(
+          find.descendant(
+              of: find.byType(Dialog),
+              matching: find.textContaining('Saudi Arabia · UAE')),
+          findsOneWidget);
+    });
+
+    testWidgets('is left to an operator of every market that sees it',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('GET /theme-publication', <ServerAnswer>[
+        changed('theme_publication',
+            (Map<String, dynamic> data) => data['may_publish'] = false)
+      ]);
+      await openPublication(tester, shell: shell);
+
+      expect(find.textContaining('markets outside your grant'), findsOneWidget);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish the theme'));
+      expect(find.byType(Dialog), findsNothing);
+      expect(shell.writes, isEmpty);
+    });
+
+    testWidgets('waits for what the server found to be put right',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('GET /theme-publication', <ServerAnswer>[
+        changed(
+            'theme_publication',
+            (Map<String, dynamic> data) => data['blocking'] = <Object?>[
+                  <String, Object?>{
+                    'section_id': 3,
+                    'page': 'home',
+                    'section': 'Hero banner',
+                    'reason': 'The picture is missing',
+                    'remedy': 'Choose a picture'
+                  }
+                ])
+      ]);
+      await openPublication(tester, shell: shell);
+
+      expect(find.text('Hero banner: The picture is missing'), findsOneWidget);
+      expect(
+          tester
+              .widget<ButtonStyleButton>(
+                  ManagementShell.button('Publish the theme'))
+              .onPressed,
+          isNull);
+    });
+
+    testWidgets('and keeping it are each for the grant that holds them',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openPublication(tester,
+          shell: await ManagementShell.signIn(without: <PlatformCapability>{
+            PlatformCapability.themePublication
+          }));
+      expect(ManagementShell.button('Publish the theme'), findsNothing);
+
+      await ManagementShell.type(
+          tester, 'Name of the version', 'Before the feast');
+      await ManagementShell.settle(tester);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Keep this version'));
+      await ManagementShell.agree(tester);
+      expect(
+          bodyOf(shell.sent('POST /theme-versions').single), <String, Object?>{
+        'draft_id': 2,
+        'stamp': stamp,
+        'name': 'Before the feast'
+      });
+    });
+
+    testWidgets('is not offered to a grant that holds neither',
+        (WidgetTester tester) async {
+      await openDraft(tester,
+          shell: await ManagementShell.signIn(without: <PlatformCapability>{
+            PlatformCapability.themePublication,
+            PlatformCapability.themeVersions
+          }));
+
+      expect(ManagementShell.button('Publish or keep'), findsNothing);
+    });
+  });
+
+  testWidgets('an earlier version comes back as the draft, after a question',
+      (WidgetTester tester) async {
+    final ManagementShell shell = await openDraft(tester);
+    await ManagementShell.press(tester, find.byIcon(Icons.history_rounded));
+    expect(ManagementShell.button('Restore'), findsOneWidget,
+        reason: 'the draft itself is not restored');
+    await ManagementShell.press(tester, ManagementShell.button('Restore'));
+    expect(shell.writes, isEmpty);
+    await ManagementShell.agree(tester);
+
+    expect(bodyOf(shell.sent('POST /theme-versions/1/restoration').single),
+        <String, Object?>{'draft_id': 2});
+    expect(find.text('The version is your draft now'), findsOneWidget);
+  });
+
+  testWidgets('an earlier version is not restored by a grant that cannot',
+      (WidgetTester tester) async {
+    await openDraft(tester,
+        shell: await ManagementShell.signIn(without: <PlatformCapability>{
+          PlatformCapability.themeRestoration
+        }));
+    await ManagementShell.press(tester, find.byIcon(Icons.history_rounded));
+
+    expect(find.text('Kuwait look v1'), findsWidgets);
+    expect(ManagementShell.button('Restore'), findsNothing);
   });
 
   testWidgets('a market with no draft is offered one, after a question',

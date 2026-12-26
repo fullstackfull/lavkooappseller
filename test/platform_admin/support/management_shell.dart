@@ -10,10 +10,12 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_commerce_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_management_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_theme_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_commerce_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service.dart';
@@ -58,12 +60,32 @@ class ManagementShell {
     'POST /own-products/700/words': 'own_product',
     'POST /own-products/700/pictures': 'own_product',
     'POST /own-products/700/visibility': 'own_product',
+    'POST /own-products/700/details': 'own_product',
+    'GET /own-products/700/figures': 'own_product_figures',
+    'POST /own-products/700/price': 'own_product_figures',
+    'POST /own-products/700/stock': 'own_product_figures',
+    'GET /offers': 'offers',
+    'POST /offers': 'offer',
+    'GET /offers/90': 'offer',
+    'POST /offers/90': 'offer',
+    'POST /offers/90/products': 'offer',
+    'POST /offers/90/state': 'offer',
+    'GET /coupons': 'coupons',
+    'GET /product-sets': 'product_sets',
+    'POST /product-sets': 'product_set',
+    'GET /product-sets/95': 'product_set',
+    'POST /product-sets/95': 'product_set',
+    'POST /product-sets/95/state': 'product_set',
     'GET /orders/7000/step': 'order_step',
     'GET /banners': 'banners',
     'GET /coupon-drafts': 'coupon_drafts',
     'GET /campaign-drafts': 'campaign_drafts',
     'GET /themes': 'themes',
     'GET /theme-versions': 'theme_versions',
+    'POST /theme-versions': 'theme_change',
+    'POST /theme-versions/1/restoration': 'theme_change',
+    'GET /theme-publication': 'theme_publication',
+    'POST /theme-publication': 'theme_publication',
     'GET /theme-draft': 'theme_draft',
     'GET /theme-sections/4': 'theme_section',
     'GET /theme-look': 'theme_look',
@@ -137,6 +159,11 @@ class ManagementShell {
             return true;
           },
         ),
+        commerce: PlatformAdminCommerceService(
+          repository: PlatformAdminCommerceRepository(
+              apiClient: client, session: repository),
+          choosePicture: choose,
+        ),
       ),
       now: now,
     );
@@ -157,6 +184,10 @@ class ManagementShell {
     final Map<String, dynamic> answer = contractAnswer(name);
     return (status: answer['status'] as int, body: answer['body']);
   }
+
+  static Map<String, dynamic> couponOfTheList() =>
+      (contractBody('daily-management/coupons')['data'] as List<dynamic>).first
+          as Map<String, dynamic>;
 
   static ServerAnswer management(String name) =>
       contractFile('daily-management/$name');
@@ -192,6 +223,10 @@ class ManagementShell {
       'GET /overview' => contractFile('overview_all'),
       'GET /orders' => _ordersOf(),
       'GET /support-issues' => _issuesOf('open'),
+      'POST /coupons/81' || 'POST /coupons/81/state' => (
+          status: 200,
+          body: <String, Object?>{'data': couponOfTheList()}
+        ),
       'POST /support-issues/31/status' => (
           status: 200,
           body: <String, Object?>{

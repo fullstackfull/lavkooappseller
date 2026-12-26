@@ -245,7 +245,7 @@ void main() {
 
       expect(
           find.text(
-              'Set a price at the panel before this product can be shown.'),
+              'Set a price before this product can be shown.'),
           findsOneWidget);
       expect(ManagementShell.button('Show in the shop'), findsNothing);
     });
@@ -523,7 +523,7 @@ void main() {
       await openPart(tester, Icons.local_offer_outlined, shell: shell);
       expect(
           find.text(
-              'Nobody can use a coupon in this list. It is switched on at the panel.'),
+              'Nobody can use a coupon in this list until it is switched on.'),
           findsOneWidget);
 
       await ManagementShell.press(

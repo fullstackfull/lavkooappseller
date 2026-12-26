@@ -276,6 +276,7 @@ void main() {
       'platform_admin_repository.dart',
       'platform_admin_management_repository.dart',
       'platform_admin_theme_repository.dart',
+      'platform_admin_commerce_repository.dart',
     ]
         .expand((String file) => code['lib/features/platform_admin/domain/repositories/$file']!)
         .map(((int, String) line) => line.$2)
@@ -288,7 +289,7 @@ void main() {
         <({String method, String path, bool declares, bool sends})>[];
 
     for (final String chunk in repository.split(RegExp(r'\n  (?=Future<|@override)'))) {
-      final RegExpMatch? path = RegExp("apiClient\\.\\w+\\(\\s*'([^']+)'").firstMatch(chunk);
+      final RegExpMatch? path = RegExp("(?:apiClient\\.\\w+|_one|_list|_write)\\(\\s*(?:\\w+ == null\\s*\\?\\s*)?'([^']+)'").firstMatch(chunk);
       final RegExpMatch? method = RegExp(r'Future<[^(]*>\s+(\w+)\(').firstMatch(chunk);
       if (path == null || method == null) {
         continue;
@@ -298,7 +299,7 @@ void main() {
         method: method.group(1)!,
         path: path.group(1)!,
         declares: chunk.contains('required String market'),
-        sends: chunk.contains("'market': market"),
+        sends: RegExp(r"'market': market|\bmarket: market|_pageOf\(market").hasMatch(chunk),
       ));
     }
 
@@ -336,6 +337,10 @@ void main() {
       'writeProductWords': "/own-products/{id}/words -- the product's own market, read off the row (F-036)",
       'addProductPicture': "/own-products/{id}/pictures -- the product's own market, read off the row (F-036)",
       'showOrHideProduct': "/own-products/{id}/visibility -- the product's own market, read off the row (F-036)",
+      'writeProductDetails': "/own-products/{id}/details -- the product's own market, read off the row (F-048)",
+      'figures': "/own-products/{id}/figures -- the product's own market, read off the row (F-048)",
+      'setPrice': "/own-products/{id}/price -- the product's own market, read off the row (F-048)",
+      'setStock': "/own-products/{id}/stock -- the product's own market, read off the row (F-048)",
       'orderStep': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
       'moveOrder': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
       'openOrCloseSupportIssue': "/support-issues/{id}/status -- the issue's own market, read off the row (F-036)",
@@ -356,7 +361,9 @@ void main() {
     });
 
     test('a call that takes a market from its caller sends that market, and no other call sends one', () {
-      expect(calls, isNotEmpty);
+      expect(calls.map((({String method, String path, bool declares, bool sends}) call) => call.path),
+          containsAll(<String>['/offers', r'/offers/$offerId/state', r'/coupons/$couponId', '/product-sets', '/theme-publication']),
+          reason: 'the calls of the newest repository are read here too');
 
       for (final ({String method, String path, bool declares, bool sends}) call in calls) {
         expect(call.sends, call.declares,
@@ -365,10 +372,10 @@ void main() {
     });
   });
 
-  group('the daily management and the themes (F-036, F-037)', () {
+  group('the daily management and the themes (F-036, F-037, F-048)', () {
     String everyNewScreen() => code.entries
         .where((MapEntry<String, List<(int, String)>> file) => RegExp(
-                r'(own_products|banners|coupon_drafts|campaign_drafts|readiness|themes|theme_fields|theme_picture_sheet|form_widgets|order_step_sheet)')
+                r'(own_products|product_figures|product_details|offers|coupons|coupon_form|product_sets|set_rule|theme_publication|changes_widget|switch_widgets|banners|coupon_drafts|campaign_drafts|readiness|themes|theme_fields|theme_picture_sheet|form_widgets|order_step_sheet)')
             .hasMatch(file.key))
         .expand((MapEntry<String, List<(int, String)>> file) => file.value)
         .map(((int, String) line) => line.$2)
@@ -380,13 +387,23 @@ void main() {
           reason: 'which markets there are is the server\'s to say');
     });
 
-    test('no call of theirs publishes a theme, or switches a coupon or a campaign on', () {
-      final String calls = <String>['management', 'theme']
-          .expand((String part) => code['lib/features/platform_admin/domain/repositories/platform_admin_${part}_repository.dart']!)
+    String callsOf(List<String> parts) => parts
+        .expand((String part) => code['lib/features/platform_admin/domain/repositories/platform_admin_${part}_repository.dart']!)
+        .map(((int, String) line) => line.$2)
+        .join('\n');
+
+    test('no call of theirs starts a campaign, delivers, cancels, refunds or gives a permission', () {
+      expect(callsOf(<String>['management', 'theme', 'commerce']),
+          isNot(matches(RegExp('campaigns/|deliver|cancel|refund|permission|activate', caseSensitive: false))));
+    });
+
+    test('a price, a stock and a published theme are sent with what was on the page', () {
+      final String services = <String>['commerce', 'theme']
+          .expand((String part) => code['lib/features/platform_admin/domain/services/platform_admin_${part}_service.dart']!)
           .map(((int, String) line) => line.$2)
           .join('\n');
 
-      expect(calls, isNot(matches(RegExp('publish|activate|restore|/status.*coupon', caseSensitive: false))));
+      expect("'seen'".allMatches(services), hasLength(3));
     });
   });
 

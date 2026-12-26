@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 
 import 'support/contract.dart';
@@ -19,8 +20,11 @@ void main() {
     PlatformCapability.marketReadiness: Icons.checklist_rounded,
     PlatformCapability.ownProducts: Icons.shopping_bag_outlined,
     PlatformCapability.banners: Icons.view_carousel_outlined,
+    PlatformCapability.offers: Icons.bolt_outlined,
+    PlatformCapability.coupons: Icons.confirmation_number_outlined,
     PlatformCapability.couponDrafts: Icons.local_offer_outlined,
     PlatformCapability.campaignDrafts: Icons.campaign_outlined,
+    PlatformCapability.productSets: Icons.collections_bookmark_outlined,
     PlatformCapability.themes: Icons.palette_outlined,
   };
 
@@ -29,8 +33,11 @@ void main() {
       <PlatformCapability, IconData>{
     PlatformCapability.ownProducts: Icons.add_rounded,
     PlatformCapability.banners: Icons.add_rounded,
+    PlatformCapability.offers: Icons.add_rounded,
+    PlatformCapability.coupons: Icons.edit_outlined,
     PlatformCapability.couponDrafts: Icons.add_rounded,
     PlatformCapability.campaignDrafts: Icons.add_rounded,
+    PlatformCapability.productSets: Icons.add_rounded,
   };
 
   String word(String key, Locale locale) =>
@@ -77,6 +84,51 @@ void main() {
       }
 
       testWidgets(
+          'the price, the stock and the filing of a product fit too, and the question about a change, '
+          '${locale.languageCode}, ${darkTheme ? 'dark' : 'light'}',
+          (WidgetTester tester) async {
+        final ManagementShell shell = await ManagementShell.signIn();
+        await shell.pump(tester,
+            locale: locale,
+            textScale: 2,
+            darkTheme: darkTheme,
+            size: PlatformAdminHarness.narrowPhone);
+        await ManagementShell.open(tester, Icons.shopping_bag_outlined);
+        await ManagementShell.reach(tester, find.text('Rose serum'));
+        await ManagementShell.press(tester, find.text('Rose serum'));
+        await ManagementShell.reach(tester, find.byIcon(Icons.sell_outlined));
+        await ManagementShell.press(tester, find.byIcon(Icons.sell_outlined));
+        nothingIsWrong(tester, 'the figures');
+
+        await ManagementShell.reach(tester, find.byType(PlatformTextField));
+        await tester.enterText(
+            find.descendant(
+                of: find.byType(PlatformTextField).first,
+                matching: find.byType(TextField)),
+            '4.25');
+        await ManagementShell.settle(tester);
+        final Finder change = ManagementShell.button(
+            word('platform_admin_change_price', locale));
+        await ManagementShell.reach(tester, change);
+        await ManagementShell.press(tester, change);
+        expect(find.byType(PlatformChangesWidget), findsOneWidget);
+        nothingIsWrong(tester, 'the question');
+        await ManagementShell.press(
+            tester,
+            find.descendant(
+                of: find.byType(Dialog),
+                matching: find.text(word('cancel', locale))));
+        await ManagementShell.press(
+            tester, find.byIcon(Icons.arrow_back_rounded).last);
+
+        await ManagementShell.reach(
+            tester, find.byIcon(Icons.folder_open_outlined));
+        await ManagementShell.press(
+            tester, find.byIcon(Icons.folder_open_outlined));
+        nothingIsWrong(tester, 'the filing');
+      });
+
+      testWidgets(
           'the draft of a theme, a section, its look and its versions fit too, '
           '${locale.languageCode}, ${darkTheme ? 'dark' : 'light'}',
           (WidgetTester tester) async {
@@ -94,7 +146,8 @@ void main() {
         nothingIsWrong(tester, 'the draft');
         for (final IconData icon in <IconData>[
           Icons.palette_outlined,
-          Icons.history_rounded
+          Icons.history_rounded,
+          Icons.publish_rounded
         ]) {
           await ManagementShell.reach(tester, find.byIcon(icon));
           await ManagementShell.press(tester, find.byIcon(icon));
