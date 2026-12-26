@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
@@ -16,13 +17,14 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ro
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_fields.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_parts_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_picture_sheet.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_publication_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_starts_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The theme of each market, its first draft where it has none, and light work on a draft (F-037). What customers see is
-/// never changed from here: a draft is made, changed and looked at, and it is published at the panel.
+/// The theme of each market, its first draft where it has none, and light work on a draft (F-037). What customers see
+/// changes on one page only, the one a draft is published from (F-048). An earlier version comes back as a draft.
 class PlatformAdminThemesScreen extends StatelessWidget {
   final PlatformAdminThemesController part;
 
@@ -146,7 +148,7 @@ class _ThemeTile extends StatelessWidget {
   }
 }
 
-enum _View { draft, look, versions, section, parts }
+enum _View { draft, look, versions, section, parts, publication }
 
 /// One market's theme: its draft, the form of one section of it, its look and its versions, one at a time.
 class _MarketTheme extends StatefulWidget {
@@ -207,6 +209,10 @@ class _MarketThemeState extends State<_MarketTheme> {
               _part.loadParts(force: true);
               _go(_View.parts);
             },
+            onOpenPublication: () {
+              _part.loadPublication(force: true);
+              _go(_View.publication);
+            },
           ),
         _View.look => _LookPage(
             part: _part, market: widget.market, onBack: _backToTheDraft),
@@ -217,6 +223,8 @@ class _MarketThemeState extends State<_MarketTheme> {
             pageTitle: _part.pageTitle,
             onBack: _backToTheDraft,
             onAdded: _openSection),
+        _View.publication => PlatformThemePublicationPage(
+            part: _part, market: widget.market, onBack: _backToTheDraft),
         _View.section => _SectionPage(
             key: ValueKey<String>('$_sectionId/$_cardId'),
             part: _part,
@@ -258,6 +266,7 @@ class _DraftPage extends StatefulWidget {
   final VoidCallback onOpenLook;
   final VoidCallback onOpenVersions;
   final VoidCallback onOpenParts;
+  final VoidCallback onOpenPublication;
 
   const _DraftPage({
     required this.part,
@@ -267,6 +276,7 @@ class _DraftPage extends StatefulWidget {
     required this.onOpenLook,
     required this.onOpenVersions,
     required this.onOpenParts,
+    required this.onOpenPublication,
   });
 
   @override
@@ -483,6 +493,15 @@ class _DraftPageState extends State<_DraftPage> {
                 text: getTranslated('platform_admin_theme_versions', context)!,
                 onPressed: widget.onOpenVersions,
               ),
+              if (_part.may(PlatformCapability.themePublication) ||
+                  _part.may(PlatformCapability.themeVersions))
+                _Action(
+                  icon: Icons.publish_rounded,
+                  text: getTranslated('platform_admin_publish_or_keep', context)!,
+                  onPressed: _part.isWriting || _isRearranged(draft)
+                      ? null
+                      : widget.onOpenPublication,
+                ),
               if (_part.may(PlatformCapability.themeDrafts)) ...<Widget>[
                 _Action(
                   icon: Icons.undo_rounded,
@@ -1021,6 +1040,34 @@ class _VersionsPage extends StatelessWidget {
   const _VersionsPage(
       {required this.part, required this.market, required this.onBack});
 
+  /// Makes the version the draft of the market. Customers see nothing of it until the draft is published.
+  Future<void> _restore(
+      BuildContext context, PlatformThemeVersion version) async {
+    final int? draftId = part.draftSeen;
+    final bool isDone = await carryOutPlatformAct(
+      context,
+      part: part,
+      title: getTranslated('platform_admin_restore_version', context)!,
+      question:
+          '${getTranslated('platform_admin_restore_version_question', context)!}\n${PlatformAdminTexts.marketName(context, market)}',
+      changes: <PlatformChange>[
+        PlatformChange(
+          name: getTranslated('platform_admin_draft', context)!,
+          before: part.versions.value
+                  ?.where((PlatformThemeVersion each) => each.id == draftId)
+                  .firstOrNull
+                  ?.label ??
+              '',
+          after: version.label,
+          isFigure: false,
+        ),
+      ],
+      act: () => part.restore(version.id),
+      done: getTranslated('platform_admin_version_is_restored', context)!,
+    );
+    if (isDone) onBack();
+  }
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
@@ -1031,7 +1078,13 @@ class _VersionsPage extends StatelessWidget {
       onBack: onBack,
       onRefresh: () => part.loadVersions(force: true),
       children: <Widget>[
-        ..._refusalOf(context, part),
+        if (part.refusal?.kind == PlatformAdminFailureKind.changedMeanwhile)
+          PlatformRefusalView(part: part, onReadAgain: () {
+            part.readDraftAgain();
+            part.loadVersions(force: true);
+          })
+        else
+          ..._refusalOf(context, part),
         PlatformHeldView<List<PlatformThemeVersion>>(
           held: part.versions,
           onRetry: () => part.loadVersions(force: true),
@@ -1061,9 +1114,8 @@ class _VersionsPage extends StatelessWidget {
                       PlatformAdminTexts.moment(at),
                   ],
                   below: <Widget>[
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: _Action(
+                    Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                      _Action(
                         icon: Icons.visibility_outlined,
                         text: getTranslated(
                             'platform_admin_look_at_version', context)!,
@@ -1071,7 +1123,17 @@ class _VersionsPage extends StatelessWidget {
                             ? null
                             : () => part.openPreview(version: version.id),
                       ),
-                    ),
+                      if (version.id != part.draftSeen &&
+                          part.may(PlatformCapability.themeRestoration))
+                        _Action(
+                          icon: Icons.settings_backup_restore_rounded,
+                          text: getTranslated(
+                              'platform_admin_restore_version', context)!,
+                          onPressed: part.isWriting
+                              ? null
+                              : () => _restore(context, version),
+                        ),
+                    ]),
                   ],
                 ),
               ),

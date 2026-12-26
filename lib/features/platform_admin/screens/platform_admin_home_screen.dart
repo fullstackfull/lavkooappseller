@@ -13,11 +13,14 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_banners_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_offers_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_own_products_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_product_sets_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_readiness_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_themes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_configuration_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupons_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_logistics_screen.dart';
@@ -101,8 +104,8 @@ enum _Tab {
   /// What one market still lacks before it is sold in (F-036). It is only read.
   readiness(Icons.checklist_rounded, PlatformCapability.marketReadiness),
 
-  /// The shop front of one market (F-036, F-037). No price and no stock is written in any of these, a new coupon or
-  /// campaign is a draft, and a theme is published at the panel.
+  /// The shop front of one market (F-036, F-037, F-048). What changes a price, a stock or what customers see is agreed to
+  /// with what stands now beside what it becomes; a new offer, coupon, campaign or set of products begins switched off.
   ownProducts(
     Icons.shopping_bag_outlined,
     PlatformCapability.ownProducts,
@@ -113,6 +116,16 @@ enum _Tab {
     PlatformCapability.banners,
     PlatformAdminLevel.dailyOperations,
   ),
+  offers(
+    Icons.bolt_outlined,
+    PlatformCapability.offers,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  coupons(
+    Icons.confirmation_number_outlined,
+    PlatformCapability.coupons,
+    PlatformAdminLevel.dailyOperations,
+  ),
   couponDrafts(
     Icons.local_offer_outlined,
     PlatformCapability.couponDrafts,
@@ -121,6 +134,11 @@ enum _Tab {
   campaignDrafts(
     Icons.campaign_outlined,
     PlatformCapability.campaignDrafts,
+    PlatformAdminLevel.dailyOperations,
+  ),
+  productSets(
+    Icons.collections_bookmark_outlined,
+    PlatformCapability.productSets,
     PlatformAdminLevel.dailyOperations,
   ),
   themes(
@@ -178,6 +196,9 @@ enum _Tab {
         _Tab.readiness => getTranslated('platform_admin_market_readiness', context)!,
         _Tab.ownProducts => getTranslated('platform_admin_own_products', context)!,
         _Tab.banners => getTranslated('platform_admin_banners', context)!,
+        _Tab.offers => getTranslated('platform_admin_offers', context)!,
+        _Tab.coupons => getTranslated('platform_admin_coupons', context)!,
+        _Tab.productSets => getTranslated('platform_admin_product_sets', context)!,
         _Tab.couponDrafts => getTranslated('platform_admin_coupon_drafts', context)!,
         _Tab.campaignDrafts => getTranslated('platform_admin_campaign_drafts', context)!,
         _Tab.themes => getTranslated('platform_admin_themes', context)!,
@@ -207,8 +228,11 @@ enum _Family {
   shopFront(<_Tab>[
     _Tab.ownProducts,
     _Tab.banners,
+    _Tab.offers,
+    _Tab.coupons,
     _Tab.couponDrafts,
     _Tab.campaignDrafts,
+    _Tab.productSets,
     _Tab.themes,
   ]),
   access(<_Tab>[_Tab.sessions, _Tab.auditLog]);
@@ -383,6 +407,12 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _parts!.ownProducts.load();
       case _Tab.banners:
         _parts!.banners.load();
+      case _Tab.offers:
+        _parts!.offers.load();
+      case _Tab.coupons:
+        _parts!.coupons.load();
+      case _Tab.productSets:
+        _parts!.productSets.load();
       case _Tab.couponDrafts:
         _parts!.couponDrafts.load();
       case _Tab.campaignDrafts:
@@ -434,7 +464,14 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
         _Tab.marketSettings => const PlatformAdminMarketSettingsScreen(),
         _Tab.sellerTaskApprovals => const PlatformAdminSellerTaskApprovalsScreen(),
         _Tab.readiness => PlatformAdminReadinessScreen(part: _parts!.readiness),
-        _Tab.ownProducts => PlatformAdminOwnProductsScreen(key: ValueKey<String>('ownProducts $_restarts'), part: _parts!.ownProducts),
+        _Tab.ownProducts => PlatformAdminOwnProductsScreen(
+            key: ValueKey<String>('ownProducts $_restarts'), part: _parts!.ownProducts, figures: _parts!.figures),
+        _Tab.offers =>
+          PlatformAdminOffersScreen(key: ValueKey<String>('offers $_restarts'), part: _parts!.offers),
+        _Tab.coupons =>
+          PlatformAdminCouponsScreen(key: ValueKey<String>('coupons $_restarts'), part: _parts!.coupons),
+        _Tab.productSets =>
+          PlatformAdminProductSetsScreen(key: ValueKey<String>('productSets $_restarts'), part: _parts!.productSets),
         _Tab.banners => PlatformAdminBannersScreen(key: ValueKey<String>('banners $_restarts'), part: _parts!.banners),
         _Tab.couponDrafts =>
           PlatformAdminCouponDraftsScreen(key: ValueKey<String>('couponDrafts $_restarts'), part: _parts!.couponDrafts),

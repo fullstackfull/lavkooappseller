@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_own_products_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -15,26 +16,33 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_fo
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_details_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_figures_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The platform's own products of one market: their words, their pictures, whether customers see them, and a new one
-/// begun as a draft. A price and a stock are neither shown nor asked for: they are set at the panel.
+/// begun as a draft. How a product is filed, and its price and stock, are pages of their own, each by its own key.
 class PlatformAdminOwnProductsScreen extends StatefulWidget {
   final PlatformAdminOwnProductsController part;
+  final PlatformAdminFiguresController figures;
 
-  const PlatformAdminOwnProductsScreen({super.key, required this.part});
+  const PlatformAdminOwnProductsScreen(
+      {super.key, required this.part, required this.figures});
 
   @override
   State<PlatformAdminOwnProductsScreen> createState() =>
       _PlatformAdminOwnProductsScreenState();
 }
 
+enum _View { product, figures, details }
+
 class _PlatformAdminOwnProductsScreenState
     extends State<PlatformAdminOwnProductsScreen> {
   final TextEditingController _search = TextEditingController();
   int? _opened;
+  _View _view = _View.product;
   bool _isAdding = false;
 
   PlatformAdminOwnProductsController get _part => widget.part;
@@ -48,7 +56,25 @@ class _PlatformAdminOwnProductsScreenState
   void _open(int productId) {
     _part.forgetRefusal();
     _part.open(productId, force: true);
+    _go(_View.product);
     setState(() => _opened = productId);
+  }
+
+  void _go(_View view) {
+    _part.forgetRefusal();
+    widget.figures.forgetRefusal();
+    setState(() => _view = view);
+  }
+
+  void _openFigures(int productId) {
+    widget.figures.open(productId, force: true);
+    _go(_View.figures);
+  }
+
+  /// A product that was given its first price can be shown, so what is on the page is read again.
+  void _leaveFigures(int productId) {
+    _part.open(productId, force: true);
+    _go(_View.product);
   }
 
   void _backToTheList() {
@@ -64,11 +90,28 @@ class _PlatformAdminOwnProductsScreenState
         listenable: Listenable.merge(<Listenable>[_part, _part.session]),
         builder: (BuildContext context, _) {
           if (_opened case final int productId when !_part.needsOneMarket) {
+            if (_view == _View.figures) {
+              return PlatformProductFiguresPage(
+                  part: widget.figures,
+                  productId: productId,
+                  onBack: () => _leaveFigures(productId));
+            }
+            if (_part.product.value case final PlatformOwnProduct product
+                when _view == _View.details) {
+              return PlatformProductDetailsPage(
+                  part: _part,
+                  product: product,
+                  onBack: () => _go(_View.product));
+            }
+
             return _ProductPage(
-                key: ValueKey<int>(productId),
-                part: _part,
-                productId: productId,
-                onBack: _backToTheList);
+              key: ValueKey<int>(productId),
+              part: _part,
+              productId: productId,
+              onBack: _backToTheList,
+              onOpenFigures: () => _openFigures(productId),
+              onOpenDetails: () => _go(_View.details),
+            );
           }
           if (_isAdding && !_part.needsOneMarket) {
             return _NewProductPage(part: _part, onBack: _backToTheList);
@@ -204,12 +247,16 @@ class _ProductPage extends StatefulWidget {
   final PlatformAdminOwnProductsController part;
   final int productId;
   final VoidCallback onBack;
+  final VoidCallback onOpenFigures;
+  final VoidCallback onOpenDetails;
 
   const _ProductPage(
       {super.key,
       required this.part,
       required this.productId,
-      required this.onBack});
+      required this.onBack,
+      required this.onOpenFigures,
+      required this.onOpenDetails});
 
   @override
   State<_ProductPage> createState() => _ProductPageState();
@@ -344,6 +391,7 @@ class _ProductPageState extends State<_ProductPage> {
               <Widget>[
             _visibility(context, product),
             const SizedBox(height: 12),
+            ..._otherPages(context, product),
             _pictures(context, product),
             const SizedBox(height: 12),
             _words(context, product, mayWrite: mayWrite),
@@ -352,6 +400,36 @@ class _ProductPageState extends State<_ProductPage> {
       ],
     );
   }
+
+  /// The pages about the product that the grant includes. What was typed here is saved, or left, before one is opened.
+  List<Widget> _otherPages(BuildContext context, PlatformOwnProduct product) =>
+      <Widget>[
+        for (final (IconData icon, String name, PlatformCapability key, VoidCallback open)
+            in <(IconData, String, PlatformCapability, VoidCallback)>[
+          (
+            Icons.sell_outlined,
+            getTranslated('platform_admin_price_and_stock', context)!,
+            PlatformCapability.productFigures,
+            widget.onOpenFigures
+          ),
+          if (product.details != null)
+            (
+              Icons.folder_open_outlined,
+              getTranslated('platform_admin_product_filing', context)!,
+              PlatformCapability.productDetails,
+              widget.onOpenDetails
+            ),
+        ])
+          if (_part.may(key))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: OutlinedButton.icon(
+                onPressed: _isChanged || _part.isWriting ? null : open,
+                icon: Icon(icon),
+                label: Text(name),
+              ),
+            ),
+      ];
 
   Widget _visibility(BuildContext context, PlatformOwnProduct product) {
     final LavkooPalette palette = LavkooPalette.of(context);

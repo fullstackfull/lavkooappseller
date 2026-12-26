@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
@@ -413,6 +414,28 @@ abstract final class PlatformAdminTexts {
         'theme_draft.order' => getTranslated('platform_admin_action_theme_draft_order', context)!,
         'theme_section.visibility' => getTranslated('platform_admin_action_theme_section_visibility', context)!,
         'theme_look.write' => getTranslated('platform_admin_action_theme_look_write', context)!,
+        'own_products.details' => getTranslated('platform_admin_action_own_products_details', context)!,
+        'own_products.figures' => getTranslated('platform_admin_action_own_products_figures', context)!,
+        'own_products.price' => getTranslated('platform_admin_action_own_products_price', context)!,
+        'own_products.stock' => getTranslated('platform_admin_action_own_products_stock', context)!,
+        'offers.view' => getTranslated('platform_admin_action_offers_view', context)!,
+        'offers.one' => getTranslated('platform_admin_action_offers_one', context)!,
+        'offers.draft' => getTranslated('platform_admin_action_offers_draft', context)!,
+        'offers.change' => getTranslated('platform_admin_action_offers_change', context)!,
+        'offers.products' => getTranslated('platform_admin_action_offers_products', context)!,
+        'offers.switch' => getTranslated('platform_admin_action_offers_switch', context)!,
+        'coupons.view' => getTranslated('platform_admin_action_coupons_view', context)!,
+        'coupons.change' => getTranslated('platform_admin_action_coupons_change', context)!,
+        'coupons.switch' => getTranslated('platform_admin_action_coupons_switch', context)!,
+        'product_sets.view' => getTranslated('platform_admin_action_product_sets_view', context)!,
+        'product_sets.one' => getTranslated('platform_admin_action_product_sets_one', context)!,
+        'product_sets.draft' => getTranslated('platform_admin_action_product_sets_draft', context)!,
+        'product_sets.change' => getTranslated('platform_admin_action_product_sets_change', context)!,
+        'product_sets.switch' => getTranslated('platform_admin_action_product_sets_switch', context)!,
+        'theme_publication.view' => getTranslated('platform_admin_action_theme_publication_view', context)!,
+        'theme_publication.publish' => getTranslated('platform_admin_action_theme_publication_publish', context)!,
+        'theme_versions.keep' => getTranslated('platform_admin_action_theme_versions_keep', context)!,
+        'theme_versions.restore' => getTranslated('platform_admin_action_theme_versions_restore', context)!,
         _ => action,
       };
 
@@ -478,8 +501,9 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.notFound => getTranslated('platform_admin_row_not_found', context)!,
         PlatformAdminFailureKind.panelPermissionMissing =>
           getTranslated('platform_admin_panel_permission_missing', context)!,
-        PlatformAdminFailureKind.notPossible => _notPossible(context, failure.reason),
+        PlatformAdminFailureKind.notPossible => notPossible(context, failure.reason),
         PlatformAdminFailureKind.themeDraftChanged => getTranslated('platform_admin_theme_draft_changed', context)!,
+        PlatformAdminFailureKind.changedMeanwhile => _changedMeanwhile(context, failure.code),
         PlatformAdminFailureKind.invalidFields => getTranslated('platform_admin_invalid_fields', context)!,
         PlatformAdminFailureKind.sessionNotFound ||
         PlatformAdminFailureKind.deviceNotFound ||
@@ -489,8 +513,19 @@ abstract final class PlatformAdminTexts {
           getTranslated('something_went_wrong', context)!,
       };
 
+  /// What changed before the act arrived, by the code of the conflict.
+  static String _changedMeanwhile(BuildContext context, String? code) => switch (code) {
+        'product_price_changed' => getTranslated('platform_admin_price_changed_meanwhile', context)!,
+        'product_stock_changed' => getTranslated('platform_admin_stock_changed_meanwhile', context)!,
+        'offer_changed' => getTranslated('platform_admin_offer_changed_meanwhile', context)!,
+        'coupon_changed' => getTranslated('platform_admin_coupon_changed_meanwhile', context)!,
+        'product_set_changed' => getTranslated('platform_admin_set_changed_meanwhile', context)!,
+        'theme_version_changed' => getTranslated('platform_admin_theme_version_changed_meanwhile', context)!,
+        _ => getTranslated('platform_admin_theme_draft_in_use_changed', context)!,
+      };
+
   /// The rule that stood in the way of an act, by the word the API has for it.
-  static String _notPossible(BuildContext context, String? reason) => switch (reason) {
+  static String notPossible(BuildContext context, String? reason) => switch (reason) {
         'product_has_no_price' => getTranslated('platform_admin_not_possible_product_price', context)!,
         'product_is_not_approved' => getTranslated('platform_admin_not_possible_product_approval', context)!,
         'product_has_all_its_pictures' => getTranslated('platform_admin_not_possible_product_pictures', context)!,
@@ -502,6 +537,7 @@ abstract final class PlatformAdminTexts {
         'markets_do_not_have_banners_of_their_own' ||
         'markets_do_not_have_coupons_of_their_own' ||
         'markets_do_not_have_campaigns_of_their_own' ||
+        'markets_do_not_have_offers_of_their_own' ||
         'markets_do_not_have_themes_of_their_own' =>
           getTranslated('platform_admin_not_possible_markets_together', context)!,
         'campaigns_are_not_installed' => getTranslated('platform_admin_not_possible_no_campaigns', context)!,
@@ -513,6 +549,54 @@ abstract final class PlatformAdminTexts {
         'section_does_not_fit_the_page' => getTranslated('platform_admin_not_possible_section_page', context)!,
         'nothing_to_undo_or_redo' => getTranslated('platform_admin_not_possible_nothing_to_undo', context)!,
         'colours_cannot_be_read_on_each_other' => getTranslated('platform_admin_not_possible_colours', context)!,
+        'product_is_priced_by_its_files' =>
+          getTranslated('platform_admin_not_possible_product_files', context)!,
+        'discount_is_not_below_the_price' =>
+          getTranslated('platform_admin_not_possible_discount', context)!,
+        'price_is_zero' =>
+          getTranslated('platform_admin_not_possible_price_zero', context)!,
+        'product_is_not_counted' =>
+          getTranslated('platform_admin_not_possible_not_counted', context)!,
+        'stock_is_set_by_the_warehouse_sync' =>
+          getTranslated('platform_admin_not_possible_warehouse_stock', context)!,
+        'stock_is_below_what_is_held' =>
+          getTranslated('platform_admin_not_possible_stock_held', context)!,
+        'product_variant_not_found' =>
+          getTranslated('platform_admin_not_possible_variant', context)!,
+        'adjustment_would_make_stock_negative' =>
+          getTranslated('platform_admin_not_possible_stock_negative', context)!,
+        'product_has_no_unit' =>
+          getTranslated('platform_admin_not_possible_no_unit', context)!,
+        'offer_also_runs_in_another_market' =>
+          getTranslated('platform_admin_not_possible_offer_elsewhere', context)!,
+        'offer_would_replace_one_of_another_market' =>
+          getTranslated('platform_admin_not_possible_offer_replaces', context)!,
+        'product_is_not_sold_in_this_market' =>
+          getTranslated('platform_admin_not_possible_product_not_sold', context)!,
+        'offer_has_ended' =>
+          getTranslated('platform_admin_not_possible_offer_ended', context)!,
+        'offer_has_no_products' =>
+          getTranslated('platform_admin_not_possible_offer_empty', context)!,
+        'coupon_is_changed_on_the_web' =>
+          getTranslated('platform_admin_not_possible_coupon_on_the_web', context)!,
+        'coupon_market_has_no_active_currency' =>
+          getTranslated('platform_admin_not_possible_no_currency', context)!,
+        'coupon_has_ended' =>
+          getTranslated('platform_admin_not_possible_coupon_ended', context)!,
+        'product_set_belongs_to_every_market' =>
+          getTranslated('platform_admin_not_possible_set_of_every_market', context)!,
+        'product_set_name_is_taken' =>
+          getTranslated('platform_admin_not_possible_set_name', context)!,
+        'product_sets_are_not_ready_here' =>
+          getTranslated('platform_admin_not_possible_sets_not_ready', context)!,
+        'theme_is_seen_in_markets_that_are_not_yours' =>
+          getTranslated('platform_admin_not_possible_theme_elsewhere', context)!,
+        'theme_is_not_ready_to_publish' =>
+          getTranslated('platform_admin_not_possible_theme_not_ready', context)!,
+        'website_and_apps_are_published_together' =>
+          getTranslated('platform_admin_not_possible_surfaces_together', context)!,
+        'version_is_the_draft_already' =>
+          getTranslated('platform_admin_not_possible_version_is_draft', context)!,
         _ => getTranslated('platform_admin_not_possible', context)!,
       };
 
@@ -525,6 +609,66 @@ abstract final class PlatformAdminTexts {
         'visible' || 'shown' => getTranslated('platform_admin_visible', context)!,
         'hidden' => getTranslated('platform_admin_hidden', context)!,
         _ => state.toTitleCase(),
+      };
+
+  /// Whether an offer, a coupon or a set of products is on, by the server's word for it.
+  static String onOrOff(BuildContext context, {required bool isOn}) =>
+      getTranslated(isOn ? 'platform_admin_is_on' : 'platform_admin_is_off', context)!;
+
+  /// Why a stock is changed, by the word of the inventory ledger.
+  static String stockChangeReason(BuildContext context, String reason) => switch (reason) {
+        'count_correction' => getTranslated('platform_admin_stock_reason_count', context)!,
+        'damage' => getTranslated('platform_admin_stock_reason_damage', context)!,
+        'loss' => getTranslated('platform_admin_stock_reason_loss', context)!,
+        'theft' => getTranslated('platform_admin_stock_reason_theft', context)!,
+        'found' => getTranslated('platform_admin_stock_reason_found', context)!,
+        'expiry' => getTranslated('platform_admin_stock_reason_expiry', context)!,
+        'other' => getTranslated('platform_admin_stock_reason_other', context)!,
+        _ => reason.toTitleCase(),
+      };
+
+  static String offerKind(BuildContext context, String kind) => switch (kind) {
+        PlatformOffer.flash => getTranslated('platform_admin_flash_deal', context)!,
+        PlatformOffer.featured => getTranslated('platform_admin_feature_deal', context)!,
+        _ => kind.toTitleCase(),
+      };
+
+  /// What a rule of a set of products is about.
+  static String setField(BuildContext context, String field) => switch (field) {
+        'price' => getTranslated('price', context)!,
+        'stock' => getTranslated('platform_admin_stock_available', context)!,
+        'discount' => getTranslated('discount', context)!,
+        'category' => getTranslated('category', context)!,
+        'brand' => getTranslated('brand', context)!,
+        'featured' => getTranslated('platform_admin_set_featured', context)!,
+        'created_at' => getTranslated('platform_admin_set_added', context)!,
+        'rating' => getTranslated('platform_admin_set_rating', context)!,
+        'sales_30d' => getTranslated('platform_admin_set_sales', context)!,
+        'views_30d' => getTranslated('platform_admin_set_views', context)!,
+        'carted_30d' => getTranslated('platform_admin_set_carted', context)!,
+        'wishlist_count' => getTranslated('platform_admin_set_wishlist', context)!,
+        _ => field.toTitleCase(),
+      };
+
+  static String setOperator(BuildContext context, String operator) => switch (operator) {
+        'equals' => getTranslated('platform_admin_rule_equals', context)!,
+        'not_equals' => getTranslated('platform_admin_rule_not_equals', context)!,
+        'greater_than' => getTranslated('platform_admin_rule_more', context)!,
+        'greater_than_or_equal' => getTranslated('platform_admin_rule_at_least', context)!,
+        'less_than' => getTranslated('platform_admin_rule_less', context)!,
+        'less_than_or_equal' => getTranslated('platform_admin_rule_at_most', context)!,
+        'between' => getTranslated('platform_admin_rule_between', context)!,
+        'in' => getTranslated('platform_admin_rule_in', context)!,
+        'not_in' => getTranslated('platform_admin_rule_not_in', context)!,
+        'within_last_days' => getTranslated('platform_admin_rule_within_days', context)!,
+        _ => operator.toTitleCase(),
+      };
+
+  static String setSort(BuildContext context, String sort) => switch (sort) {
+        'newest' => getTranslated('platform_admin_sort_newest', context)!,
+        'price_low' => getTranslated('platform_admin_sort_price_low', context)!,
+        'price_high' => getTranslated('platform_admin_sort_price_high', context)!,
+        _ => setField(context, sort),
       };
 
   static String versionState(BuildContext context, String state) => switch (state) {
@@ -590,6 +734,7 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.panelPermissionMissing =>
           getTranslated('platform_admin_panel_permission_missing_hint', context),
         PlatformAdminFailureKind.themeDraftChanged => getTranslated('platform_admin_theme_draft_changed_hint', context),
+        PlatformAdminFailureKind.changedMeanwhile => getTranslated('platform_admin_changed_meanwhile_hint', context),
         PlatformAdminFailureKind.invalidFields => getTranslated('platform_admin_invalid_fields_hint', context),
         _ => null,
       };
@@ -603,7 +748,9 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.panelPermissionMissing ||
         PlatformAdminFailureKind.unauthenticated =>
           Icons.lock_outline,
-        PlatformAdminFailureKind.themeDraftChanged => Icons.sync_problem_rounded,
+        PlatformAdminFailureKind.themeDraftChanged ||
+        PlatformAdminFailureKind.changedMeanwhile =>
+          Icons.sync_problem_rounded,
         PlatformAdminFailureKind.notAvailable => Icons.block_outlined,
         PlatformAdminFailureKind.notReady => Icons.hourglass_empty_rounded,
         // Chosen because it is already in this app's own code and therefore compiles: there is no Flutter here to check a prettier one against.

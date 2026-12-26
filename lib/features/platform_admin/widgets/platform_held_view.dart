@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -65,6 +66,7 @@ class PlatformManagedListView<T> extends StatelessWidget {
     required this.nothingHere,
     required this.tileOf,
     this.above = const <Widget>[],
+    this.onReadAgain,
   });
 
   final PlatformAdminPartController part;
@@ -77,6 +79,9 @@ class PlatformManagedListView<T> extends StatelessWidget {
 
   /// Between the choice of the market and the rows, and only once a market is chosen.
   final List<Widget> above;
+
+  /// Reads the rows again, where a write names the row as it was read.
+  final VoidCallback? onReadAgain;
 
   @override
   Widget build(BuildContext context) {
@@ -96,11 +101,7 @@ class PlatformManagedListView<T> extends StatelessWidget {
             PlatformAdminEmpty(
                 icon: Icons.public_rounded, text: chooseOneMarket)
           else ...<Widget>[
-            if (part.refusal
-                case final PlatformAdminFailure refusal) ...<Widget>[
-              PlatformAdminFailureBanner(failure: refusal),
-              const SizedBox(height: 10),
-            ],
+            PlatformRefusalView(part: part, onReadAgain: onReadAgain),
             ...above,
             PlatformHeldView<PlatformManagedPage<T>>(
               held: held,
