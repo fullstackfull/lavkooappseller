@@ -300,10 +300,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                   label: 'quantity_sold',
                   value: _count(group['sold_quantity'])),
               ReportRowWidget(
-                  label: 'sales_value', value: _amount(group['sold_amount'])),
+                  label: 'sales_value', value: _amount(context, group.currencyCode, group['sold_amount'])),
               ReportRowWidget(
                   label: 'discount_given',
-                  value: _amount(group['discount_given'])),
+                  value: _amount(context, group.currencyCode, group['discount_given'])),
             ]),
           )),
     ];
@@ -312,8 +312,10 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
   /// A figure in its own currency, never converted to the display currency: the
   /// point of the per-currency answer is that these are different kinds of
   /// money.
-  String _amount(double? figure) =>
-      figure == null ? '\u2014' : figure.toStringAsFixed(2);
+  String _amount(BuildContext context, String currencyCode, double? figure) =>
+      figure == null
+          ? '\u2014'
+          : PriceConverter.amountOfCurrency(context, figure, currencyCode);
 
   /// A count, which has no currency and so is written as it came.
   String _count(double? figure) =>

@@ -44,8 +44,7 @@ class MarketMoney {
   }
 
   /// The money of an amount that names its own currency, whatever market the
-  /// seller works in. Without [decimals] they are those of the market this build
-  /// knows the currency from, and two for any other.
+  /// seller works in. Without [decimals] they are those of the currency itself.
   static MarketMoney forCurrency(String currencyCode, {int? decimals}) {
     return MarketMoney._(
         currencyCode: currencyCode,
@@ -139,10 +138,15 @@ class MarketMoney {
   /// right of the digits when [markOnRight], and on the left otherwise.
   String amountWithCurrency(double amount,
       {required bool markOnRight, bool truncate = false}) {
-    final String digits = _grouped(amountText(amount, truncate: truncate));
+    final String digits = amountGrouped(amount, truncate: truncate);
 
     return markOnRight ? '$digits $currencyCode' : '$currencyCode $digits';
   }
+
+  /// [amount] grouped in thousands, without a mark: the figure of a group that
+  /// is named by its currency already.
+  String amountGrouped(double amount, {bool truncate = false}) =>
+      _grouped(amountText(amount, truncate: truncate));
 
   /// Commas in the whole part only, so that none lands among the decimals.
   static String _grouped(String amount) {

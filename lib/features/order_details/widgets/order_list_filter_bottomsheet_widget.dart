@@ -73,8 +73,8 @@ class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet>
   void initState() {
     final ProductController productController = Provider.of<ProductController>(context, listen: false);
     productController.initFilterData(context);
-    minPriceController.text = (productController.minPrice ?? 0).toStringAsFixed(0);
-    maxPriceController.text = (productController.maxPrice ?? 0).toStringAsFixed(0);
+    minPriceController.text = PriceConverter.amountToType(context, productController.minPrice ?? 0);
+    maxPriceController.text = PriceConverter.amountToType(context, productController.maxPrice ?? 0);
     super.initState();
   }
 
@@ -318,13 +318,13 @@ void _onCheckPriceRangeValidity(TextEditingController minController, TextEditing
 
     if(tempMin > systemMaxPrice || tempMax > systemMaxPrice){
       productController.setPriceRange(systemMaxPrice, systemMaxPrice);
-      minController.text = systemMaxPrice.toString();
-      maxController.text = systemMaxPrice.toString();
+      minController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
+      maxController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
     }
     else if(tempMin > tempMax){
       productController.setPriceRange(tempMin, tempMin);
-      minController.text = tempMin.toString();
-      maxController.text = tempMin.toString();
+      minController.text = PriceConverter.amountToType(Get.context!, tempMin);
+      maxController.text = PriceConverter.amountToType(Get.context!, tempMin);
     }
   }
 }

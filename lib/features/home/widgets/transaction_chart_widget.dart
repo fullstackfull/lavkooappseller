@@ -94,6 +94,11 @@ class TransactionChart extends StatelessWidget {
           enable: true,
           color: palette.primary,
           textStyle: robotoMedium.copyWith(color: palette.onPrimary)),
+      onTooltipRender: (TooltipArgs args) {
+        final List<ChartData> touched = args.seriesIndex == 0 ? earnings : commissions;
+        final ChartData point = touched[args.pointIndex!.toInt()];
+        args.text = '${point.x} : ${PriceConverter.getUnitCurrency(context, point.y)}';
+      },
       primaryXAxis: CategoryAxis(
           labelStyle: axis,
           majorGridLines: const MajorGridLines(width: 0),

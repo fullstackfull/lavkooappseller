@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_xlider/flutter_xlider.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -57,7 +57,7 @@ class ProductPriceRangeWidget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeSmall),
                         child: Center(
                           child: Text(
-                            value.toStringAsFixed(0),
+                            PriceConverter.amountToType(context, double.tryParse('$value') ?? 0),
                             style: TextStyle(color: Theme.of(context).highlightColor, fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
                           ),
                         ),
@@ -95,8 +95,8 @@ class ProductPriceRangeWidget extends StatelessWidget {
 
               disabled: false,
               onDragging: (handlerIndex, lowerValue, upperValue) {
-                minPriceController.text = lowerValue.toStringAsFixed(0);
-                maxPriceController.text = upperValue.toStringAsFixed(0);
+                minPriceController.text = PriceConverter.amountToType(context, lowerValue);
+                maxPriceController.text = PriceConverter.amountToType(context, upperValue);
 
                 productController.setPriceRange(lowerValue, upperValue);
               },
@@ -115,9 +115,9 @@ class ProductPriceRangeWidget extends StatelessWidget {
                       borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
                       border: true,
                       variant: true,
-                      textInputType: TextInputType.number,
+                      textInputType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
+                        MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context)),
                       ],
                       onChanged: (String text) {
 
@@ -149,9 +149,9 @@ class ProductPriceRangeWidget extends StatelessWidget {
                       borderColor: Theme.of(context).hintColor.withValues(alpha: .5),
                       border: true,
                       variant: true,
-                      textInputType: TextInputType.number,
+                      textInputType: const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [
-                        FilteringTextInputFormatter.allow(RegExp(r'^[0-9]*$')), // Allow only digits
+                        MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context)),
                       ],
                       onChanged: (String text) {
 

@@ -1,10 +1,8 @@
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
-import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 
@@ -16,8 +14,6 @@ class InfoItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String symbol = Provider.of<SplashController>(context, listen: false).myCurrency?.symbol ?? '';
-
     return LavkooCardWidget(
       padding: EdgeInsets.zero,
       child: IntrinsicHeight(
@@ -27,7 +23,7 @@ class InfoItemWidget extends StatelessWidget {
           _figure(context, 'orders', '${seller.ordersCount ?? 0}'),
           const VerticalDivider(width: 1, indent: 14, endIndent: 14),
           _figure(context, 'earned',
-              '$symbol ${NumberFormat.compact().format(double.tryParse('${seller.wallet?.totalEarning}') ?? 0)}'),
+              PriceConverter.convertPrice(context, double.tryParse('${seller.wallet?.totalEarning}') ?? 0)),
         ]),
       ),
     );

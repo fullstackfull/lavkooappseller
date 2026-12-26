@@ -116,7 +116,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
             'on_hold': group['reserved'],
             'already_paid_out': group['paid'],
             'total_balance': group['balance'],
-          }, inOwnCurrency: true)
+          }, currencyCode: group.currencyCode)
       else
         _buckets(context, getTranslated('where_your_money_stands', context)!, <String, double?>{
           'available': payouts.available,
@@ -173,7 +173,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
   ///
   /// A figure in a currency the card names is written as it came rather than converted to the display currency:
   /// these are different kinds of money. A figure the server refused to produce is a dash, never a zero.
-  Widget _buckets(BuildContext context, String title, Map<String, double?> buckets, {bool inOwnCurrency = false}) {
+  Widget _buckets(BuildContext context, String title, Map<String, double?> buckets, {String? currencyCode}) {
     return LavkooGroupWidget(
       title: title,
       child: Column(children: [
@@ -181,7 +181,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
           if (bucket.key == 'total_balance') const Divider(height: 18),
           LavkooFactWidget(
             name: getTranslated(bucket.key, context)!,
-            value: _figure(context, bucket.value, inOwnCurrency),
+            value: _figure(context, bucket.value, currencyCode),
             isStrong: bucket.key == 'total_balance',
           ),
         ],
@@ -190,9 +190,11 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
   }
 
   /// Kept from left to right, or the minus of a held amount lands on its wrong side in Arabic.
-  String _figure(BuildContext context, double? amount, bool inOwnCurrency) {
+  String _figure(BuildContext context, double? amount, String? currencyCode) {
     if (amount == null) return '—';
-    final String figure = inOwnCurrency ? amount.toStringAsFixed(2) : PriceConverter.convertPrice(context, amount);
+    final String figure = currencyCode == null
+        ? PriceConverter.convertPrice(context, amount)
+        : PriceConverter.amountOfCurrency(context, amount, currencyCode);
 
     return amount < 0 ? '\u2066$figure\u2069' : figure;
   }

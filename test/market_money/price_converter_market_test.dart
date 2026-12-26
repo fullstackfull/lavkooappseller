@@ -22,8 +22,8 @@ class _Check {
 }
 
 /// A store as the config describes it, and what each call of the formatter writes for it, worked out by hand from the rules of the formatter: an amount is
-/// multiplied by the shown currency's rate over the base currency's rate in `multi_currency`, rounded (or cut, for a withdrawal) to the decimal setting, which is
-/// 1 when the config has none, and written with the symbol of the shown currency on the side the config names.
+/// multiplied by the shown currency's rate over the base currency's rate in `multi_currency`, rounded (or cut, for a withdrawal) to the decimals of the
+/// shown currency, and written with the symbol of the shown currency on the side the config names.
 class _Store {
   const _Store(this.name,
       {required this.config,
@@ -170,7 +170,7 @@ final List<_Store> _stores = <_Store>[
     ],
   ),
   _Store(
-    'one currency, symbol on the right, 3 decimals',
+    'one currency of two decimals, symbol on the right, where the operator typed 3',
     config: moneyStoreConfig(
         currencyModel: 'single_currency',
         symbolPosition: 'right',
@@ -185,21 +185,21 @@ final List<_Store> _stores = <_Store>[
       _Check(
           'convertPrice 1234.5',
           (BuildContext c) => PriceConverter.convertPrice(c, 1234.5),
-          '1,234.500£'),
+          '1,234.50£'),
       _Check(
           'convertPriceForWithdraw 1234.5699',
           (BuildContext c) =>
               PriceConverter.convertPriceForWithdraw(c, 1234.5699),
-          '1,234.569£'),
+          '1,234.56£'),
       _Check(
           'convertPriceWithoutSymbol 1234.5',
           (BuildContext c) =>
               PriceConverter.convertPriceWithoutSymbol(c, 1234.5),
-          '1234.500'),
+          '1234.50'),
       _Check(
           'getUnitCurrency 1234.5',
           (BuildContext c) => PriceConverter.getUnitCurrency(c, 1234.5),
-          '1,234.500£'),
+          '1,234.50£'),
       _Check(
           'discountCalculation 10 percent of 200',
           (BuildContext c) =>
@@ -213,7 +213,7 @@ final List<_Store> _stores = <_Store>[
     ],
   ),
   _Store(
-    'one currency, no decimal setting, which the formatter reads as 1',
+    'one currency of two decimals, where the operator typed none',
     config: moneyStoreConfig(
         currencyModel: 'single_currency',
         symbolPosition: 'left',
@@ -227,20 +227,20 @@ final List<_Store> _stores = <_Store>[
       _Check(
           'convertPrice 1234.56',
           (BuildContext c) => PriceConverter.convertPrice(c, 1234.56),
-          r'$1,234.6'),
+          r'$1,234.56'),
       _Check(
           'convertPriceWithoutSymbol 1234.56',
           (BuildContext c) =>
               PriceConverter.convertPriceWithoutSymbol(c, 1234.56),
-          '1234.6'),
+          '1234.56'),
       _Check(
           'getUnitCurrency 1234.56',
           (BuildContext c) => PriceConverter.getUnitCurrency(c, 1234.56),
-          r'$1,234.6'),
+          r'$1,234.56'),
     ],
   ),
   _Store(
-    'one currency, 0 decimals',
+    'one currency of two decimals, where the operator typed 0',
     config: moneyStoreConfig(
         currencyModel: 'single_currency',
         symbolPosition: 'left',
@@ -255,16 +255,51 @@ final List<_Store> _stores = <_Store>[
       _Check(
           'convertPrice 1234.5',
           (BuildContext c) => PriceConverter.convertPrice(c, 1234.5),
-          r'$1,235'),
+          r'$1,234.50'),
       _Check(
           'convertPriceForWithdraw 1234.9',
           (BuildContext c) => PriceConverter.convertPriceForWithdraw(c, 1234.9),
-          r'$1,234'),
+          r'$1,234.90'),
       _Check(
           'convertPriceWithoutSymbol 1234.5',
           (BuildContext c) =>
               PriceConverter.convertPriceWithoutSymbol(c, 1234.5),
-          '1235'),
+          '1234.50'),
+    ],
+  ),
+  _Store(
+    'one currency of three decimals, where the operator typed 2',
+    config: moneyStoreConfig(
+        currencyModel: 'single_currency',
+        symbolPosition: 'left',
+        decimals: 2,
+        currencies: <Map<String, dynamic>>[
+          moneyStoreCurrency(1, 'KD', 'KWD', 1),
+          moneyStoreCurrency(2, r'$', 'USD', 1)
+        ]),
+    shownCurrencyCode: 'KWD',
+    checks: <_Check>[
+      _Check(
+          'convertPrice 1.255',
+          (BuildContext c) => PriceConverter.convertPrice(c, 1.255),
+          'KD1.255'),
+      _Check(
+          'convertPriceForWithdraw 1234.5699',
+          (BuildContext c) =>
+              PriceConverter.convertPriceForWithdraw(c, 1234.5699),
+          'KD1,234.569'),
+      _Check(
+          'convertPriceWithoutSymbol 1.255',
+          (BuildContext c) =>
+              PriceConverter.convertPriceWithoutSymbol(c, 1.255),
+          '1.255'),
+      _Check(
+          'discountCalculationWithOutSymbol 1.234 amount',
+          (BuildContext c) => PriceConverter.discountCalculationWithOutSymbol(
+              c, 200, 1.234, 'amount'),
+          '1.234'),
+      _Check('convertAmount 1.2554',
+          (BuildContext c) => PriceConverter.convertAmount(1.2554, c), 1.255),
     ],
   ),
   _Store(
@@ -386,8 +421,8 @@ final List<_Store> _stores = <_Store>[
 
 /// The one money formatter of the app, run through its real calls with a real [SplashController] that holds the config of a store.
 ///
-/// While storefronts are off, or no GCC market is stored, every call must write what it has always written: the symbol, position, decimals and exchange rate
-/// of the shared config. In a market the same calls write the money of the market and multiply by no exchange rate.
+/// While storefronts are off, or no GCC market is stored, every call must write the symbol, position and exchange rate of the shared config, with the
+/// decimals of its currency. In a market the same calls write the money of the market and multiply by no exchange rate.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -396,7 +431,7 @@ void main() {
     await GetIt.instance.reset();
   });
 
-  void expectEveryCallToWriteWhatItAlwaysWrote() {
+  void expectEveryCallToWriteTheMoneyOfThePlatform() {
     for (final _Store store in _stores) {
       testWidgets(store.name, (WidgetTester tester) async {
         final BuildContext context = await _contextOf(tester, store);
@@ -409,7 +444,7 @@ void main() {
   }
 
   group('with no market stored', () {
-    expectEveryCallToWriteWhatItAlwaysWrote();
+    expectEveryCallToWriteTheMoneyOfThePlatform();
   });
 
   group('with storefronts off and a market stored', () {
@@ -419,7 +454,7 @@ void main() {
               <String, Object>{AppConstants.storefrontCountry: 'KW'}));
     });
 
-    expectEveryCallToWriteWhatItAlwaysWrote();
+    expectEveryCallToWriteTheMoneyOfThePlatform();
   }, skip: StorefrontConfig.enabled ? 'the flag is on in this run' : false);
 
   group('with storefronts on and no GCC market stored', () {
@@ -436,7 +471,7 @@ void main() {
               () => MarketMoney.fromPreferences(preferences));
         });
 
-        expectEveryCallToWriteWhatItAlwaysWrote();
+        expectEveryCallToWriteTheMoneyOfThePlatform();
       });
     }
   });

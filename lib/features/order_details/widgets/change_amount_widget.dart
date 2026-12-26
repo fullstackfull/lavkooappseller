@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -21,7 +22,9 @@ class ChangeAmountWidget extends StatelessWidget {
       child: Text.rich(TextSpan(children: <TextSpan>[
         TextSpan(
             text: getTranslated('please_ensure_the_deliveryman_has', context)),
-        TextSpan(text: ' $amount $currency ', style: robotoBold),
+        TextSpan(
+            text:
+                ' ${PriceConverter.amountOfCurrency(context, amount, currency)} $currency ', style: robotoBold),
         TextSpan(
             text: getTranslated('in_change_ready_for_the_customer', context)),
       ])),
