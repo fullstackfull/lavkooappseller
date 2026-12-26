@@ -35,7 +35,7 @@ class CustomFieldWithTitleWidget extends StatelessWidget {
               text: TextSpan(
                 text: title, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
                 children: <TextSpan>[
-                 requiredField ? TextSpan(text: '  *', style: robotoRegular.copyWith(color: Colors.red)) : const TextSpan(),
+                 requiredField ? TextSpan(text: '  *', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error)) : const TextSpan(),
                 ],
               ),
             ),

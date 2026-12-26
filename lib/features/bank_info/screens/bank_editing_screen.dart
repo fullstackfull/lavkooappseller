@@ -9,10 +9,10 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 
 class BankEditingScreen extends StatefulWidget {
 
@@ -116,87 +116,64 @@ class BankEditingScreenState extends State<BankEditingScreen> {
     return Scaffold(
       key: _scaffoldKey,
       appBar: CustomAppBarWidget(title: getTranslated('bank_info', context),),
-      body: Padding(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Consumer<AuthController>(
-          builder: (context, authProvider, child) => Form(
-            key: _formKeyLogin,
-            child: ListView(physics: const BouncingScrollPhysics(), children: [
-
-                Text(getTranslated('holder_name', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: 'Ex: mr.john',
-                  controller: _holderNameController,
-                  focusNode: _holderNameNode,
-                  nextNode: _bankNameNode,
-                  textInputAction: TextInputAction.next,
-                  textInputType: TextInputType.text,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                Text(getTranslated('bank_name', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('bank_name_hint', context),
-                  focusNode: _bankNameNode,
-                  nextNode: _branchNode,
-                  controller: _bankNameController,
-                  textInputType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-
-                Text(getTranslated('branch_name', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).hintColor,)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText: getTranslated('branch_name_hint', context),
-                  focusNode: _branchNode,
-                  controller: _branchController,
-                  textInputType: TextInputType.text,
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                Text(getTranslated('account_no', context)!,
-                    style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).hintColor,)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                CustomTextFieldWidget(
-                  border: true,
-                  hintText:  getTranslated('account_no_hint', context),
-                  controller: _accountController,
-                  focusNode: _accountNode,
-                  textInputAction: TextInputAction.done,
-                  textInputType: TextInputType.number,
-                ),
-                // for save button
-                const SizedBox(height: Dimensions.paddingSizeButton),
-
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                  child: !Provider.of<BankInfoController>(context).isLoading ?
-                  CustomButtonWidget(onTap: _updateUserAccount,
-                      btnTxt: getTranslated('save', context)) :
-                  Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
-                ),
-              ],
+      body: Form(
+        key: _formKeyLogin,
+        child: ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+          LavkooFieldWidget(
+            name: getTranslated('holder_name', context)!,
+            child: CustomTextFieldWidget(
+              border: true,
+              controller: _holderNameController,
+              focusNode: _holderNameNode,
+              nextNode: _bankNameNode,
+              textInputAction: TextInputAction.next,
+              textInputType: TextInputType.text,
             ),
           ),
-        ),
+          LavkooFieldWidget(
+            name: getTranslated('bank_name', context)!,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('bank_name_hint', context),
+              focusNode: _bankNameNode,
+              nextNode: _branchNode,
+              controller: _bankNameController,
+              textInputType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('branch_name', context)!,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('branch_name_hint', context),
+              focusNode: _branchNode,
+              nextNode: _accountNode,
+              controller: _branchController,
+              textInputType: TextInputType.text,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('account_no', context)!,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('account_no_hint', context),
+              controller: _accountController,
+              focusNode: _accountNode,
+              textInputAction: TextInputAction.done,
+              textInputType: TextInputType.number,
+            ),
+          ),
+        ]),
       ),
+      bottomNavigationBar: LavkooFootWidget(children: [
+        CustomButtonWidget(
+          isLoading: Provider.of<BankInfoController>(context).isLoading,
+          onTap: _updateUserAccount,
+          btnTxt: getTranslated('save', context),
+        ),
+      ]),
     );
   }
 }

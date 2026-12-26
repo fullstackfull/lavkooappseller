@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_split_bar_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_export_button_widget.dart';
@@ -9,7 +18,6 @@ import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dar
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Orders over a period: how many, in what state, worth how much, and paid by
@@ -91,11 +99,9 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
 
           return RefreshIndicator(
             onRefresh: () => reports.getOrderReport(),
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
               children: [
                 ReportPeriodPickerWidget(
                   period: report?.period ?? ReportPeriodModel(),
@@ -103,141 +109,167 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
                   onChanged: (type) => reports.getOrderReport(dateType: type),
                   onPickRange: () => _pickRange(reports),
                 ),
-                if (report?.period.isCustom ?? false) ...[
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text('${report!.period.from ?? ''}  —  ${report.period.to ?? ''}',
-                      style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-                ],
-                const SizedBox(height: Dimensions.paddingSizeSmall),
+                const SizedBox(height: 14),
 
                 if (report == null)
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * .5,
-                    child: Center(child: reports.isLoading
-                        ? CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                        : const NoDataScreen()),
-                  )
-                else ...[
-                  Row(children: [
-                    ReportMetricWidget(title: 'total_orders', value: '${report.total}'),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'delivered',
-                      value: '${report.delivered}',
-                      valueColor: Theme.of(context).colorScheme.onTertiaryContainer,
-                    ),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  Row(children: [
-                    ReportMetricWidget(
-                      title: 'ongoing',
-                      value: '${report.ongoing}',
-                      valueColor: Theme.of(context).primaryColor,
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'canceled',
-                      value: '${report.canceled}',
-                      valueColor: report.canceled > 0 ? Theme.of(context).colorScheme.error : null,
-                    ),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  // Two currencies in the period and there is no one amount to
-                  // show, so the reason goes where the figure would have been
-                  // and each currency is listed under it. The screen must never
-                  // draw the refusal as 0.00: a zero is a figure a seller acts
-                  // on, and this one would say they are owed nothing.
-                  if (report.totalsRefused)
-                    ..._perCurrency(context, report)
-                  else ...[
-                    ReportCardWidget(children: [
-                      Text(getTranslated('order_amount', context)!,
-                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      ReportRowWidget(
-                        label: 'settled',
-                        value: PriceConverter.convertPrice(context, report.settled ?? 0),
-                        valueColor: Theme.of(context).colorScheme.onTertiaryContainer,
-                      ),
-                      ReportRowWidget(
-                        label: 'due',
-                        value: PriceConverter.convertPrice(context, report.due ?? 0),
-                      ),
-                      const Divider(height: Dimensions.paddingSizeDefault),
-                      ReportRowWidget(
-                        label: 'total',
-                        value: PriceConverter.convertPrice(context, report.turnover ?? 0),
-                      ),
-                    ]),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ],
-
-                  if (report.payments?.hasAny ?? false) ...[
-                    ReportCardWidget(children: [
-                      Text(getTranslated('payments_received', context)!,
-                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                      ReportRowWidget(label: 'cash_payments',
-                          value: PriceConverter.convertPrice(context, report.payments!.cash)),
-                      ReportRowWidget(label: 'digital_payments',
-                          value: PriceConverter.convertPrice(context, report.payments!.digital)),
-                      ReportRowWidget(label: 'wallet',
-                          value: PriceConverter.convertPrice(context, report.payments!.wallet)),
-                      ReportRowWidget(label: 'offline_payments',
-                          value: PriceConverter.convertPrice(context, report.payments!.offline)),
-                      if (report.payments!.returned > 0)
-                        ReportRowWidget(
-                          label: 'returned_amount',
-                          value: '- ${PriceConverter.convertPrice(context, report.payments!.returned)}',
-                          valueColor: Theme.of(context).colorScheme.error,
-                        ),
-                      const Divider(height: Dimensions.paddingSizeDefault),
-                      // The server has already folded in what an order edit
-                      // added and taken back what it returned, so this is not
-                      // the sum of the rows above and must not be recomputed.
-                      ReportRowWidget(label: 'total_payment',
-                          value: PriceConverter.convertPrice(context, report.payments!.total)),
-                    ]),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ],
-
-                  // One chart per currency when there is no one series: the
-                  // combined values are null and a chart of nulls is a flat
-                  // line that reads as "nothing sold".
-                  if (report.totalsRefused)
-                    ...report.chartByCurrency.map((series) => Padding(
-                          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                          child: ReportChartWidget(
-                            chart: ReportChartModel(labels: report.chart.labels, values: series.values),
-                            title: 'settled_over_time',
-                            subtitle: series.currencyCode,
-                          ),
-                        ))
-                  else
-                    ReportChartWidget(chart: report.chart, title: 'settled_over_time'),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  if (report.orders.isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                      child: Text('${getTranslated('orders', context)}  (${report.totalOrderCount})',
-                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    ),
-                    ...report.orders.map((order) => Padding(
-                      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                      child: _OrderRowWidget(order: order),
-                    )),
-                  ],
-                ],
+                  reports.isLoading
+                      ? const LavkooBonesWidget(height: 150, count: 4, padding: EdgeInsets.zero)
+                      : LavkooEmptyWidget(
+                          icon: Icons.list_alt_rounded,
+                          title: getTranslated('no_report_yet', context)!,
+                          note: getTranslated('no_report_yet_note', context),
+                        )
+                else
+                  ..._report(context, report),
               ],
             ),
           );
         },
       ),
     );
+  }
+
+  List<Widget> _report(BuildContext context, OrderReportModel report) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return [
+      _panel(context, report),
+      const SizedBox(height: 12),
+      LavkooFiguresWidget(figures: [
+        LavkooFigure(
+          name: getTranslated('total_orders', context)!,
+          value: '${report.total}',
+          icon: Icons.shopping_bag_outlined,
+        ),
+        LavkooFigure(
+          name: getTranslated('delivered', context)!,
+          value: '${report.delivered}',
+          icon: Icons.check_circle_outline_rounded,
+          color: palette.success,
+        ),
+        LavkooFigure(
+          name: getTranslated('ongoing', context)!,
+          value: '${report.ongoing}',
+          icon: Icons.schedule_rounded,
+        ),
+        LavkooFigure(
+          name: getTranslated('canceled', context)!,
+          value: '${report.canceled}',
+          icon: Icons.cancel_outlined,
+          color: report.canceled > 0 ? palette.error : null,
+        ),
+      ]),
+
+      // Two currencies in the period and there is no one amount to
+      // show, so the reason goes where the figure would have been
+      // and each currency is listed under it. The screen must never
+      // draw the refusal as 0.00: a zero is a figure a seller acts
+      // on, and this one would say they are owed nothing.
+      if (report.totalsRefused) ..._perCurrency(context, report),
+
+      if (report.payments?.hasAny ?? false) ...[
+        LavkooGroupWidget(
+          title: getTranslated('payments_received', context)!,
+          child: Column(children: [
+            ReportRowWidget(label: 'cash_payments',
+                value: PriceConverter.convertPrice(context, report.payments!.cash)),
+            ReportRowWidget(label: 'digital_payments',
+                value: PriceConverter.convertPrice(context, report.payments!.digital)),
+            ReportRowWidget(label: 'wallet',
+                value: PriceConverter.convertPrice(context, report.payments!.wallet)),
+            ReportRowWidget(label: 'offline_payments',
+                value: PriceConverter.convertPrice(context, report.payments!.offline)),
+            if (report.payments!.returned > 0)
+              ReportRowWidget(
+                label: 'returned_amount',
+                value: '\u2066- ${PriceConverter.convertPrice(context, report.payments!.returned)}\u2069',
+                valueColor: palette.error,
+              ),
+            const Divider(height: 20),
+            // The server has already folded in what an order edit
+            // added and taken back what it returned, so this is not
+            // the sum of the rows above and must not be recomputed.
+            LavkooFactWidget(
+              name: getTranslated('total_payment', context)!,
+              value: PriceConverter.convertPrice(context, report.payments!.total),
+              isStrong: true,
+            ),
+          ]),
+        ),
+      ],
+
+      // One chart per currency when there is no one series: the
+      // combined values are null and a chart of nulls is a flat
+      // line that reads as "nothing sold".
+      if (report.totalsRefused)
+        ...report.chartByCurrency.map((series) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: ReportChartWidget(
+                chart: ReportChartModel(labels: report.chart.labels, values: series.values),
+                title: 'settled_over_time',
+                subtitle: series.currencyCode,
+                amountText: (double amount) => PriceConverter.amountOfCurrency(context, amount, series.currencyCode),
+              ),
+            ))
+      else
+        ReportChartWidget(
+          chart: report.chart,
+          title: 'settled_over_time',
+          amountText: (double amount) => PriceConverter.convertPrice(context, amount),
+        ),
+
+      if (report.orders.isNotEmpty)
+        LavkooRowsWidget(
+          title: '${getTranslated('orders', context)} (${report.totalOrderCount})',
+          margin: const EdgeInsets.only(top: 24),
+          children: [for (final order in report.orders) _OrderRowWidget(order: order)],
+        ),
+    ];
+  }
+
+  /// What the orders of the period come to, and how much of it has reached the seller.
+  Widget _panel(BuildContext context, OrderReportModel report) {
+    final String? days = report.period.isCustom
+        ? '${report.period.from ?? ''}  –  ${report.period.to ?? ''}'
+        : null;
+
+    return LavkooNightPanelWidget(
+      margin: EdgeInsets.zero,
+      child: Builder(builder: (BuildContext context) {
+        final LavkooPalette night = LavkooPalette.of(context);
+
+        if (report.totalsRefused) {
+          return LavkooMainFigureWidget(
+              name: getTranslated('total_orders', context)!, value: '${report.total}', note: days);
+        }
+        final double settled = report.settled ?? 0;
+        final double due = report.due ?? 0;
+
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooMainFigureWidget(
+            name: getTranslated('order_amount', context)!,
+            value: PriceConverter.convertPrice(context, report.turnover ?? 0),
+            note: days,
+          ),
+          const SizedBox(height: 14),
+          LavkooSplitBarWidget(parts: [(settled.round(), night.accent), (due.round(), night.surfaceAlt)]),
+          const SizedBox(height: 10),
+          _part(context, 'settled', settled, night.accent),
+          _part(context, 'due', due, night.mutedText),
+        ]);
+      }),
+    );
+  }
+
+  Widget _part(BuildContext context, String name, double amount, Color color) {
+    return Row(children: [
+      Icon(Icons.circle, size: 9, color: color),
+      const SizedBox(width: 8),
+      Expanded(child: LavkooFactWidget(
+        name: getTranslated(name, context)!,
+        value: PriceConverter.convertPrice(context, amount),
+      )),
+    ]);
   }
 
   /// The amounts of a period that holds more than one currency.
@@ -248,31 +280,23 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
   /// a footnote: the figure is the thing a seller reads, and there isn't one.
   List<Widget> _perCurrency(BuildContext context, OrderReportModel report) {
     return [
-      ReportCardWidget(children: [
-        Row(children: [
-          Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.error),
-          const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-          Expanded(
-            child: Text(
-              getTranslated(report.totalsRefusedBecause!, context) ?? report.totalsRefusedBecause!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-            ),
-          ),
-        ]),
-      ]),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ...report.amountsByCurrency.map((group) => Padding(
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-            child: ReportCardWidget(children: [
-              Text(group.currencyCode, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall)),
-              ReportRowWidget(label: 'settled', value: _amount(group['settled'])),
-              ReportRowWidget(label: 'due', value: _amount(group['due'])),
-              const Divider(height: Dimensions.paddingSizeDefault),
-              ReportRowWidget(label: 'cash_payments', value: _amount(group['cash'])),
-              ReportRowWidget(label: 'digital_payments', value: _amount(group['digital'])),
-              ReportRowWidget(label: 'wallet', value: _amount(group['wallet'])),
-              ReportRowWidget(label: 'offline_payments', value: _amount(group['offline'])),
-              ReportRowWidget(label: 'total_payment', value: _amount(group['total'])),
+      ReportRefusalWidget(
+          reason: getTranslated(report.totalsRefusedBecause!, context) ?? report.totalsRefusedBecause!),
+      ...report.amountsByCurrency.map((group) => LavkooGroupWidget(
+            title: group.currencyCode,
+            child: Column(children: [
+              ReportRowWidget(label: 'settled', value: _amount(context, group.currencyCode, group['settled'])),
+              ReportRowWidget(label: 'due', value: _amount(context, group.currencyCode, group['due'])),
+              const Divider(height: 20),
+              ReportRowWidget(label: 'cash_payments', value: _amount(context, group.currencyCode, group['cash'])),
+              ReportRowWidget(label: 'digital_payments', value: _amount(context, group.currencyCode, group['digital'])),
+              ReportRowWidget(label: 'wallet', value: _amount(context, group.currencyCode, group['wallet'])),
+              ReportRowWidget(label: 'offline_payments', value: _amount(context, group.currencyCode, group['offline'])),
+              LavkooFactWidget(
+                name: getTranslated('total_payment', context)!,
+                value: _amount(context, group.currencyCode, group['total']),
+                isStrong: true,
+              ),
             ]),
           )),
     ];
@@ -280,36 +304,51 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
 
   /// A figure in its own currency, never converted to the display currency: the
   /// point of the per-currency answer is that these are different kinds of money.
-  String _amount(double? figure) => figure == null ? '\u2014' : figure.toStringAsFixed(2);
+  String _amount(BuildContext context, String currencyCode, double? figure) =>
+      figure == null
+          ? '\u2014'
+          : PriceConverter.amountOfCurrency(context, figure, currencyCode);
 }
 
+/// One order: its number, where it stands and what it comes to, then what was taken off it.
 class _OrderRowWidget extends StatelessWidget {
   final ReportOrderModel order;
   const _OrderRowWidget({required this.order});
 
   @override
   Widget build(BuildContext context) {
-    return ReportCardWidget(children: [
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('#${order.id}',
-            style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-        Text(getTranslated(order.orderStatus ?? '', context) ?? (order.orderStatus ?? ''),
-            style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<(String, double)> parts = [
+      ('product_discount', order.productDiscount),
+      ('coupon_discount', order.couponDiscount),
+      ('tax', order.tax),
+      ('commission', order.commission),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Text('#${order.id}', style: robotoBold.copyWith(fontSize: 14.5, color: palette.text)),
+          const SizedBox(width: 10),
+          Flexible(child: LavkooPillWidget.ofOrder(context,
+              status: order.orderStatus,
+              text: getTranslated(order.orderStatus ?? '', context) ?? (order.orderStatus ?? ''))),
+          const Spacer(),
+          Text(PriceConverter.convertPrice(context, order.orderAmount),
+              style: robotoBold.copyWith(fontSize: 15.5, color: palette.primary)),
+        ]),
+        if (parts.any(((String, double) part) => part.$2 > 0))
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Wrap(spacing: 14, runSpacing: 2, children: [
+              for (final (String name, double amount) in parts)
+                if (amount > 0)
+                  Text('${getTranslated(name, context) ?? name} ${PriceConverter.convertPrice(context, amount)}',
+                      style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+            ]),
+          ),
       ]),
-      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-      ReportRowWidget(label: 'amount', value: PriceConverter.convertPrice(context, order.orderAmount)),
-      if (order.productDiscount > 0)
-        ReportRowWidget(label: 'product_discount',
-            value: PriceConverter.convertPrice(context, order.productDiscount)),
-      if (order.couponDiscount > 0)
-        ReportRowWidget(label: 'coupon_discount',
-            value: PriceConverter.convertPrice(context, order.couponDiscount)),
-      if (order.tax > 0)
-        ReportRowWidget(label: 'tax', value: PriceConverter.convertPrice(context, order.tax)),
-      if (order.commission > 0)
-        ReportRowWidget(label: 'commission',
-            value: PriceConverter.convertPrice(context, order.commission)),
-    ]);
+    );
   }
 }

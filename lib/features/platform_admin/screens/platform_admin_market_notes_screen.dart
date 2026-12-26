@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -42,15 +43,11 @@ class _PlatformAdminMarketNotesScreenState
       builder: (BuildContext context, PlatformAdminController controller,
           Widget? child) {
         if (controller.marketNotesNeedOneMarket) {
-          return Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Text(
-              getTranslated(
-                  'platform_admin_market_notes_choose_market', context)!,
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-            ),
-          );
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: <Widget>[
+            PlatformMarketSelector(controller: controller, onChanged: controller.loadMarketNotes),
+            PlatformAdminEmpty(icon: Icons.public_rounded, text: getTranslated(
+                  'platform_admin_market_notes_choose_market', context)!),
+          ]);
         }
 
         final List<PlatformMarketNoteModel>? notes = controller.marketNotes;
@@ -59,13 +56,15 @@ class _PlatformAdminMarketNotesScreenState
         return RefreshIndicator(
           onRefresh: () => controller.loadMarketNotes(force: true),
           child: ListView(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: <Widget>[
+              PlatformMarketSelector(controller: controller, onChanged: controller.loadMarketNotes),
+              const SizedBox(height: 16),
               Text(
                 getTranslated(
                     'platform_admin_market_notes_explainer', context)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(context).hintColor),
               ),
               const SizedBox(height: Dimensions.paddingSizeDefault),
@@ -78,15 +77,7 @@ class _PlatformAdminMarketNotesScreenState
               if (notes == null)
                 const SizedBox(height: 240, child: PlatformAdminLoader())
               else if (notes.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                  child: Text(
-                    getTranslated('platform_admin_no_market_notes', context)!,
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(
-                        color: Theme.of(context).hintColor),
-                  ),
-                )
+                PlatformAdminEmpty(text: getTranslated('platform_admin_no_market_notes', context)!)
               else
                 ...notes.map(
                     (PlatformMarketNoteModel note) => _tile(context, note)),
@@ -120,9 +111,9 @@ class _PlatformAdminMarketNotesScreenState
           maxLines: 3,
           maxLength: 2000,
           textInputAction: TextInputAction.newline,
+          onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             labelText: getTranslated('platform_admin_market_note', context),
-            border: const OutlineInputBorder(),
           ),
         ),
         Align(
@@ -136,7 +127,8 @@ class _PlatformAdminMarketNotesScreenState
                       child: CircularProgressIndicator(strokeWidth: 2)),
                 )
               : TextButton.icon(
-                  onPressed: _note.text.trim().isEmpty
+                  style: platformActionStyle(context),
+                    onPressed: _note.text.trim().isEmpty
                       ? null
                       : () => _write(context, controller),
                   icon: const Icon(Icons.add_comment_outlined,
@@ -154,25 +146,19 @@ class _PlatformAdminMarketNotesScreenState
 
   Widget _tile(BuildContext context, PlatformMarketNoteModel note) => Padding(
         padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(
-                color: Theme.of(context).hintColor.withValues(alpha: .2)),
-          ),
+        child: PlatformAdminPanel(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(note.note,
                     style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeDefault)),
+                        fontSize: 15)),
                 const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                 Text(
                   '#${note.writtenBy}'
                   '${note.writtenAt == null ? '' : ' · ${PlatformAdminTexts.moment(note.writtenAt!)}'}',
                   style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
+                      fontSize: 13.5,
                       color: Theme.of(context).hintColor),
                 ),
               ]),

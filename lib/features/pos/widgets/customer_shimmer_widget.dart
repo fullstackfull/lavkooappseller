@@ -28,13 +28,13 @@ class CustomerShimmer extends StatelessWidget {
                   Container(
                     height: 12,
                     width: width * 0.5,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                   ),
                   const SizedBox(height: Dimensions.paddingSizeMedium),
                   Container(
                     height: 0.5,
                     width: double.infinity,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                   ),
                 ],
               ),

@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
@@ -16,116 +15,51 @@ class CategoryFilterBottomSheetWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<CategoryController>(
-      builder: (context, categoryProvider, _) {
-        List<CategoryModel>? categoryList = [];
-        categoryList = categoryProvider.categoryList;
-        return Container(
-          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault, bottom: 10),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(Dimensions.paddingSizeSmall),
-              topRight: Radius.circular(Dimensions.paddingSizeSmall),
-            )
-          ),
-          child: (categoryList != null && categoryList.isNotEmpty && categoryProvider.selectedCategory.isNotEmpty) ? Column( mainAxisSize: MainAxisSize.min,
-            children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Expanded(
-                    flex: 1,
-                    child: SizedBox()),
+    return Consumer2<CategoryController, ProductController>(
+      builder: (context, categoryProvider, productProvider, _) {
+        final List<CategoryModel>? categoryList = categoryProvider.categoryList;
+        final bool isReady = categoryList != null && categoryList.isNotEmpty && categoryProvider.selectedCategory.isNotEmpty;
 
-                  Expanded(
-                    flex: 2,
-                    child: Text(getTranslated('category_wise_filter', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color))
+        return LavkooSheetWidget(
+          title: getTranslated('category_wise_filter', context)!,
+          actions: [
+            if(productProvider.isFilterApplied) CustomButtonWidget(
+              btnTxt: getTranslated('reset', context),
+              backgroundColor: palette.mutedText,
+              onTap: () {
+                Navigator.pop(context);
+                productProvider.isFilterReset(false);
+                productProvider.getPosProductList(1, context, []);
+                Provider.of<CategoryController>(context,listen: false).getCategoryList(context, null, LocalizationController.apiLanguageCode(context));
+              },
+            ),
+            if(isReady) CustomButtonWidget(
+              btnTxt: getTranslated('search', context),
+              onTap: () {
+                if(categoryProvider.selectedCategory.isNotEmpty){
+                  final List<String> ids = [
+                    for(int i=0; i< categoryProvider.selectedCategory.length; i++)
+                      if(categoryProvider.selectedCategory[i]!) categoryList[i].id.toString(),
+                  ];
+                  Navigator.pop(context);
+                  Provider.of<ProductController>(context, listen: false).getPosProductList(1, context, ids);
+                }else{
+                  showCustomSnackBarWidget(getTranslated('please_select_a_category_to_filter', context), context, isToaster: true);
+                }
+              },
+            ),
+          ],
+          child: !isReady
+              ? const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
+              : Wrap(spacing: 8, runSpacing: 8, children: [
+                  for(int index = 0; index < categoryList.length; index++) FilterChip(
+                    label: Text(categoryList[index].name ?? ''),
+                    selected: categoryProvider.selectedCategory[index] ?? false,
+                    onSelected: (bool isSelected) => categoryProvider.setSelectedCategoryForFilter(index, isSelected),
                   ),
-
-
-                  Expanded(
-                    flex: 1,
-                    child: Consumer<ProductController>(
-                      builder: (context, productProvider, _) {
-                        return Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            if(productProvider.isFilterApplied)
-                            InkWell(
-                              onTap: () {
-                                Navigator.pop(context);
-                                productProvider.isFilterReset(false);
-                                productProvider.getPosProductList(1, context, []);
-                                Provider.of<CategoryController>(context,listen: false).getCategoryList(context, null, LocalizationController.apiLanguageCode(context));
-                              },
-                              child: Row(children: [
-                                SizedBox(width: 20, child: Image.asset(Images.reset)),
-                                Text('${getTranslated('reset', context)}', style: robotoRegular.copyWith(color: Theme.of(context).primaryColor)),
-                                const SizedBox(width: Dimensions.paddingSizeDefault,)
-                              ]),
-                            ),
-
-                          ],
-                        );
-                      }
-                    )
-                  ),
-                ],
-              ),
-
-
-
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        itemCount: categoryList.length,
-                        itemBuilder: (context, index){
-                          return Row(children: [
-                            Checkbox(value: categoryProvider.selectedCategory[index],
-                              onChanged: (onChanged){
-                                categoryProvider.setSelectedCategoryForFilter(index, onChanged);
-                              }),
-                            Text(categoryList![index].name!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                          ],);
-                        }),
-                    ],
-                  ),
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                child: Consumer<ProductController>(
-                  builder: (context, productProvider, _) {
-                    List<String> ids = [];
-                    return CustomButtonWidget(btnTxt: getTranslated('search', context),
-                      onTap: (){
-                        if(categoryProvider.selectedCategory.isNotEmpty){
-                          for(int i=0; i< categoryProvider.selectedCategory.length; i++){
-                            if(categoryProvider.selectedCategory[i]!){
-                              ids.add(categoryList![i].id.toString());
-                            }
-                          }
-                          Navigator.pop(context);
-                          Provider.of<ProductController>(context, listen: false).getPosProductList(1, context, ids);
-                        }else{
-                          showCustomSnackBarWidget(getTranslated('please_select_a_category_to_filter', context), context, isToaster: true);
-                        }},);
-                  }
-                ),
-              )
-
-
-
-            ],
-          ) : const Center(child: CircularProgressIndicator()),
+                ]),
         );
       }
     );

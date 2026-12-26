@@ -30,6 +30,7 @@ class ConfigModel {
   String? _companyPhone;
   String? _companyEmail;
   int? _decimalPointSetting;
+  Map<String, int> _currencyDecimals = const <String, int>{};
   String? _companyLogo;
   ImageFullUrl? _companyLogoImage;
   int? _posActive;
@@ -207,6 +208,10 @@ class ConfigModel {
   String? get companyPhone => _companyPhone;
   String? get companyEmail => _companyEmail;
   int? get decimalPointSetting => _decimalPointSetting;
+
+  /// How many decimals the shop writes each of its currencies with, by currency
+  /// code. Empty for a server that names none.
+  Map<String, int> get currencyDecimals => _currencyDecimals;
   String? get companyLogo => _companyLogo;
   ImageFullUrl? get companyLogoImage => _companyLogoImage;
   int? get posActive => _posActive;
@@ -215,6 +220,14 @@ class ConfigModel {
   int? get otpResendTime => _otpResendTime;
 
 
+
+  static Map<String, int> _decimalsByCurrency(Object? named) => <String, int>{
+        if (named is Map)
+          for (final MapEntry<dynamic, dynamic> currency in named.entries)
+            if (int.tryParse('${currency.value}') case final int decimals
+                when decimals >= 0 && decimals <= 4)
+              '${currency.key}'.trim().toUpperCase(): decimals,
+      };
 
   ConfigModel.fromJson(Map<String, dynamic> json) {
     _systemDefaultCurrency = json['system_default_currency'];
@@ -259,6 +272,7 @@ class ConfigModel {
     _sellerRegistration = json['seller_registration'].toString();
     _companyPhone = json['company_phone'].toString();
     _companyEmail = json['company_email'].toString();
+    _currencyDecimals = _decimalsByCurrency(json['currency_decimals']);
     if(json['decimal_point_settings'] != null && json['decimal_point_settings'] != "" ){
       _decimalPointSetting = int.parse(json['decimal_point_settings'].toString());
     }

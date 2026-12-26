@@ -1,4 +1,10 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/offline_sales_banner.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
@@ -14,12 +20,9 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_divider_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
@@ -28,7 +31,6 @@ import 'package:syriacosmeticsmanger/features/pos/widgets/confirm_purchase_dialo
 import 'package:syriacosmeticsmanger/features/pos/widgets/coupon_apply_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/item_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/pos_no_product_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 
 
@@ -98,585 +100,330 @@ class PosScreenState extends State<PosScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      resizeToAvoidBottomInset: false,
-      appBar: const PosAppbarWidget(),
-      body: RefreshIndicator(
-        color: Theme.of(context).cardColor,
-        backgroundColor: Theme.of(context).primaryColor,
-        onRefresh: () async {
-        },
-        child: CustomScrollView(
+    return Consumer2<CartController, CustomerController>(builder: (context, cartController, customerController, _) {
+      _reckon(context, cartController);
+
+      final List<CartModel> lines = cartController.currentCartModel?.cart ?? <CartModel>[];
+      final bool isEmpty = lines.isEmpty;
+
+      return Scaffold(
+        appBar: const PosAppbarWidget(),
+        bottomNavigationBar: isEmpty ? null : _foot(context, cartController),
+        body: ListView(
           controller: _scrollController,
-          slivers: [
-            const SliverToBoxAdapter(child: OfflineSalesBanner()),
-            SliverToBoxAdapter(child: Consumer<CartController>(
-              builder: (context,cartController, _) {
-                  hasDigitalProduct = false;
-                  productDiscount = 0;
-                  total = 0;
-                  productTax = 0;
-                  subTotal = 0;
-                  includeTax = 0;
-
-                  List<CartModel> cartList = [];
-
-
-                  if( cartController.currentCartModel != null && ((cartController.currentCartModel?.cart?.length ?? 0) > 0) ) {
-                    subTotal = cartController.amount;
-                    cartList = cartController.currentCartModel?.cart ?? [];
-
-                    _calculateCartDetails(cartController, cartList);
-                  }
-
-
-                  if(cartController.currentCartModel != null) {
-                    couponAmount = cartController.currentCartModel?.couponAmount ?? 0;
-                    extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
-                  }
-
-                  payableWithoutExDiscount = subTotal - productDiscount - couponAmount;
-
-                  extraDiscountAmount =
-                    Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType == 'percent' ?
-                    double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: true)) :
-                    double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: false));
-
-                  total = subTotal - productDiscount - couponAmount - double.tryParse(PriceConverter.reverseConvertPriceWithoutSymbol(context, extraDiscountAmount))! + productTax;
-
-                  payable = total;
-
-                  // debugPrint("<<====InitCall=====>>${cartController.currentCartModel?.toJson()}");
-                  // print('----01---${PriceConverter.convertPrice(context, subTotal)}');
-                  // print('----02---${PriceConverter.convertPrice(context, couponAmount)}');
-                  // print('----03---${PriceConverter.convertPrice(context, (subTotal - couponAmount))}');
-                  //
-                  // print('----TYPE---${Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType}');
-
-
-                  if(isNotSet || cartController.updatePaidAmount) {
-                    _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
-                    cartController.setPaidAmountles(false, isUpdate: false);
-                    if(cartController.updatePaidAmount) {
-                      cartController.setUpdatePaidAmount(false, isUpdate: false);
-                    }
-                    isNotSet = false;
-                  }
-
-
-                  return SingleChildScrollView(
-                    child: Column(children: [
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      Consumer<CustomerController>(
-                        builder: (context,customerController,_) {
-                          return Container(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, 0),
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.start ,children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: GestureDetector(
-                                        onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const CustomerSearchScreen())),
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            border: Border.all(width: .50, color: Theme.of(context).primaryColor.withValues(alpha:.75)),
-                                            color: Theme.of(context).cardColor,
-                                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                                          ),
-                                          child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSize),
-                                            child: Text(cartController.searchCustomerController.text, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color) ))
-                                        )
-                                      ),
-                                    ),
-                                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                                    InkWell(
-                                      onTap: () {
-                                        Navigator.push(context, MaterialPageRoute(builder: (_) => const AddNewCustomerScreen()));
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                        decoration: BoxDecoration(
-                                          color: Theme.of(context).primaryColor,
-                                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault)
-                                        ),
-                                        child: Icon(Icons.person_add_alt_1_sharp, color: Theme.of(context).cardColor),
-                                      ),
-                                    )
-                                  ],
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                                Row(
-                                  children: [
-                                    const Icon(Icons.person, size: 20),
-                                    const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                    Text('${getTranslated('customer_information', context)} :',
-                                      style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                Text(
-                                    '${getTranslated('name', context)}     : ${customerController.customerSelectedName ?? ''}', maxLines: 1,overflow: TextOverflow.ellipsis,
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                ),
-
-                                if(customerController.customerSelectedMobile != 'NULL' && customerController.customerSelectedMobile != '' && cartController.containsNumberExceptZero(customerController.customerSelectedMobile ?? ''))...[
-                                  Text( '${getTranslated('phone_no', context)} : ${customerController.customerSelectedMobile != 'NULL'? customerController.customerSelectedMobile??'':''}',
-                                    style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                  ),
-                                ],
-                              ]),
-                          );
-                        }
-                      ).animateSectionEntrance(index: 1),
-                      const SizedBox(height: 35),
-
-                      Container(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0, Dimensions.paddingSizeDefault, 0),
-                        height: 50,
-                        decoration: BoxDecoration(color: Theme.of(context).primaryColor.withValues(alpha:.06),),
-                        child: Row(children: [
-                          Text(
-                            getTranslated('cart_product_list', context) ?? 'Cart Product List',
-                            style: robotoMedium.copyWith(
-                              fontSize: Dimensions.fontSizeDefault,
-                              color: Theme.of(context).textTheme.bodyLarge?.color
-                            ),
-                          ),
-                        ]),
-                      ).animateSectionEntrance(index: 2),
-                      (cartController.currentCartModel?.cart?.length  ?? 0) > 0 ?
-                      Consumer<CartController>(builder: (context,custController,_) {
-                        return ListView.builder(
-                          itemCount: cartController.currentCartModel?.cart?.length,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (itemContext, index){
-                            return ItemCartWidget(cartModel: cartController.currentCartModel?.cart![index], index:  index, onChanged: () {
-                              isNotSet=true;
-                            },);
-                          });
-                      }).animateSectionEntrance(index: 3) : const SizedBox(),
-                    
-                    
-                      (cartController.currentCartModel != null && (cartController.currentCartModel?.cart?.length  ?? 0) > 0) ?
-                      Padding(
-                        padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Theme.of(context).cardColor,
-                            boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                            Theme.of(context).primaryColor.withValues(alpha:.05), blurRadius: 1, spreadRadius: 1, offset: const Offset(0,0))]
-                          ),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start,children: [
-                    
-                            const SizedBox(height: Dimensions.paddingSizeSmall),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.fontSizeDefault,  Dimensions.paddingSizeExtraSmall, Dimensions.fontSizeDefault,Dimensions.fontSizeDefault,),
-                              child: Row(children: [
-                                Expanded(child: Text(getTranslated('bill_summery', context)!,
-                                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color))),
-                                SizedBox(width: 120,height: 40,child: CustomButtonWidget(btnTxt: getTranslated('edit_discount', context),
-                                  onTap: () async {
-                                    await showDialog<bool>(
-                                      context: context, builder: (ctx) => Stack(
-                                        children: [
-                                          Positioned(
-                                            top: 50, left: 0, right: 0,
-                                            child: Material(
-                                              type: MaterialType.transparency, // Make sure the dialog has material styling
-                                              child: ExtraDiscountAndCouponDialogWidget(
-                                                payable: payableWithoutExDiscount,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    );
-                                  },)),
-                              ],),
-                            ),
-                            PricingWidget(title: getTranslated('subtotal', context), amount: PriceConverter.convertPrice(context, subTotal+includeTax)),
-                            PricingWidget(title: getTranslated('product_discount', context), amount: PriceConverter.convertPrice(context,productDiscount)),
-                            PricingWidget(title: getTranslated('coupon_discount', context), amount: PriceConverter.convertPrice(context,couponAmount),
-                              isCoupon: true, onTap: () {
-                                showAnimatedDialogWidget(
-                                  context,
-                                  CouponDialogWidget(extraDiscountAmount: extraDiscountAmount, productDiscountAmount: productDiscount),
-                                  dismissible: false,
-                                  isFlip: false
-                                );
-                              }
-                            ),
-                            PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
-                                subTotal, extraDiscountAmount, 'amount')),
-                            PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
-                            Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
-                              child: CustomDividerWidget(height: .4,color: Theme.of(context).hintColor.withValues(alpha:1),),),
-                    
-                            PricingWidget(title: getTranslated('total', context), amount: PriceConverter.convertPrice(context, total), isTotal: true),
-
-
-
-                            Padding( padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall,
-                              Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
-                              child: Text(getTranslated('paid_by', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color))
-                            ),
-
-                            Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                              child: Consumer<CustomerController>(
-                                  builder: (context, customerProvider, _) {
-                                  return SizedBox(height: 35, child: ListView.builder(
-                                      itemCount:(customerProvider.customerId != 0 && !customerProvider.customerSelectedName!.contains('Walk')) ? _paymentVia.length : 2,
-                                      scrollDirection: Axis.horizontal,
-                                      itemBuilder: (context, index){
-                                        return Padding(
-                                          padding:  const EdgeInsets.only(left : Dimensions.paddingSizeSmall),
-                                          child: GestureDetector(
-                                            onTap: () {
-                                              cartController.setPaymentTypeIndex(index, true);
-                                              _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                                              decoration: BoxDecoration(
-                                                  color: cartController.paymentTypeIndex == index? Theme.of(context).primaryColor : Theme.of(context).cardColor,
-                                                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                                  border: Border.all(width: .5, color: Theme.of(context).hintColor)
-                                              ),
-                                              child: Center(child: Text(getTranslated(_paymentVia[index], context)!,
-                                                style: robotoRegular.copyWith(color: cartController.paymentTypeIndex == index?
-                                                Colors.white :  Theme.of(context).textTheme.bodyLarge?.color, fontSize: cartController.paymentTypeIndex == index? Dimensions.fontSizeLarge : Dimensions.fontSizeDefault),)),
-                                            ),
-                                          ),
-                                        );
-                                      }));
-                                }
-                              ),
-                            ),
-
-                            const SizedBox(height: Dimensions.paddingSizeDefault),
-
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                              child: Container (
-                                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSeven, vertical: Dimensions.paddingSize),
-                                decoration: BoxDecoration (
-                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                  color: Theme.of(context).hintColor.withValues(alpha:0.10),
-                                  border: Border.all(color: Theme.of(context).hintColor.withValues(alpha:0.30))
-                                ),
-                                child: Consumer<CustomerController>(
-                                  builder: (context, customerController, _) {
-                                    return Column( crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-
-                                        (cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(
-                                            customerController.customerId, payable)) ?
-                                          Center(
-                                            child: Padding(
-                                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                              child: Container(
-                                                padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                                decoration: BoxDecoration (
-                                                  borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                                                  color: Theme.of(context).colorScheme.error.withValues(alpha:0.30),
-                                                ),
-                                                child: Text(
-                                                  getTranslated('insufficient_balance', context)!,
-                                                  style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),
-                                                ),
-                                              ),
-                                            ),
-                                          ) : const SizedBox(),
-
-                                        (cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable)) ?
-                                           const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
-
-
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-
-                                              Text('${getTranslated('paid_amount', context)!} :', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                                              SizedBox(
-                                                height: 45, width: 150,
-                                                child: PaidAmountFieldWidget(
-                                                  controller: _paidAmountController,
-                                                  focusNode: _paidAmountNode,
-                                                  isEnabled: cartController.paymentTypeIndex == 0,
-                                                  isPaidAmountLess: cartController.isPaidAmountLess,
-                                                  onChanged: (value) {
-                                                    double? amount = double.tryParse(value);
-
-                                                    debugPrint('------>>${double.parse(PriceConverter.convertPriceWithoutSymbol(context, total))}');
-                                                    debugPrint('------>>$amount');
-                                                    debugPrint('------>>${cartController.isPaidAmountLess}');
-
-                                                    debugPrint('${amount! < double.parse(PriceConverter.convertPriceWithoutSymbol(context, total))}');
-
-                                                    if((amount >= total)) {
-                                                      cartController.setPaidAmountles(false);
-                                                    }
-
-                                                    if ((amount < double.parse(PriceConverter.convertPriceWithoutSymbol(context, total))) && !cartController.isPaidAmountLess) {
-                                                      debugPrint("paid amount less");
-                                                      cartController.setPaidAmountles(true);
-                                                    }
-
-                                                    if (_paidAmountNode.hasFocus && MediaQuery.of(context).viewInsets.bottom > 0) {
-                                                      // _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
-                                                      // FocusScope.of(context).unfocus();
-                                                    }
-                                                  },
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                        Padding(
-                                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text('${getTranslated('change_amount', context)!} :', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                                              Text(getChangeAmount(context),
-                                                style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                         const SizedBox(height: Dimensions.paddingSizeDefault),
-                                      ],
-                                    );
-                                  }
-                                ),
-                              ),
-                            ),
-                            SizedBox(height:  MediaQuery.of(context).viewInsets.bottom > 0 ? 100 : Dimensions.paddingSizeDefault),
-                    
-                    
-                    
-                    
-                            Container(
-                              padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,
-                              Dimensions.paddingSizeDefault, Dimensions.paddingSizeExtraSmall),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).cardColor,
-                                boxShadow: [
-                                  BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-                                  Theme.of(context).primaryColor.withValues(alpha:.10),
-                                    offset: const Offset(0, 2.0), blurRadius: 4.0,
-                                  )
-                                ]
-                              ),
-
-                              height: 50,child: Row(children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: InkWell(
-                                    onTap: cartController.isLoading ? null : () {
-                                      subTotal = 0; productDiscount = 0; total = 0; payable = 0; couponAmount = 0; extraDiscountAmount = 0; productTax = 0;
-                                      cartController.resetUserCard();
-                                      // cartController.saveCardData();
-                                    },
-                                    child: Container(
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                          color:  cartController.isLoading ? Theme.of(context).hintColor.withValues(alpha:0.25) : Theme.of(context).colorScheme.error.withValues(alpha:0.25),
-                                          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                          border: Border.all(color:  cartController.isLoading ? Theme.of(context).hintColor.withValues(alpha:0.25) : Theme.of(context).colorScheme.error.withValues(alpha:0.50) )
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          getTranslated('clear', context)!,
-                                          style: robotoMedium.copyWith(color: cartController.isLoading ? Theme.of(context).hintColor : Theme.of(context).colorScheme.error, fontSize: Dimensions.fontSizeSmall),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                                Expanded(
-                                  flex: 3,
-                                  child: InkWell(
-                                    onTap: cartController.isLoading ? null : () {
-                                      if((cartController.currentCartModel?.cart?.length ?? 0) <= 0) {
-                                        showCustomSnackBarWidget(getTranslated('no_item_in_your_cart', context)!, context);
-                                      } else {
-                                        cartController.addToHoldUserList();
-                                        cartController.removeModifiedTax();
-                                      }
-                                    },
-                                    child: Container(
-                                      height: 40,
-                                      decoration: BoxDecoration(
-                                        color: cartController.isLoading ? Theme.of(context).hintColor.withValues(alpha:0.25) : Theme.of(context).colorScheme.onSecondary.withValues(alpha:0.25),
-                                        borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                                        border: Border.all(color: cartController.isLoading ? Theme.of(context).hintColor.withValues(alpha:0.50) : Theme.of(context).colorScheme.error.withValues(alpha:0.50) )
-                                      ),
-                                      child: Center(
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(Icons.pause, color: cartController.isLoading ? Theme.of(context).hintColor : Theme.of(context).colorScheme.onSecondary),
-                                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                            Text(
-                                              getTranslated('hold', context)!,
-                                              style: robotoMedium.copyWith(color: cartController.isLoading ? Theme.of(context).hintColor : Theme.of(context).colorScheme.onSecondary, fontSize: Dimensions.fontSizeSmall),
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: Dimensions.paddingSizeSmall),
-
-
-                                Expanded(flex: 5,
-                                  child: cartController.isLoading ?
-                                   const Center(child: SizedBox(height: 25,  width: 25, child: CircularProgressIndicator(strokeWidth: 2))) :
-                                  Consumer<CouponDiscountController>(
-                                      builder: (context, couponDiscountController,_) {
-                                        return CustomButtonWidget(btnTxt: getTranslated('place_order', context),
-                                        onTap: () {
-                                          debugPrint("===123456===>>${cartController.customerCartList.length}");
-
-                                          CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
-
-                                          if(hasDigitalProduct && PosCustomerId.isWalkIn(customerController.customerId)) {
-                                            showCustomSnackBarWidget(getTranslated('orders_with_digital_products', context), context, sanckBarType: SnackBarType.warning);
-                                          } else if((cartController.paymentTypeIndex == 0 && cartController.isPaidAmountLess)) {
-                                            showCustomSnackBarWidget(getTranslated('paid_amount_cannot_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
-                                          } else if(double.tryParse(_paidAmountController.text) ==0){
-                                            showCustomSnackBarWidget(getTranslated('paid_amount_cannot_zero', context), context, sanckBarType: SnackBarType.warning);
-                                          } else if (cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable)) {
-                                            showCustomSnackBarWidget(getTranslated('your_wallet_balance_is_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
-                                          } else if((cartController.currentCartModel?.cart?.length ?? 0) <= 0)  {
-                                            showCustomSnackBarWidget(getTranslated('please_select_at_least_one_product', context), context);
-                                          }
-                                          else{
-                                            showAnimatedDialogWidget(context,
-                                              ConfirmPurchaseDialogWidget(
-                                                onYesPressed: cartController.isLoading ? null : () {
-                                                  List<Cart> carts = [];
-                                                  productDiscount = 0;
-                                                  for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-                                                    CartModel cart = cartController.currentCartModel!.cart![index];
-                                                    double? digitalVPrice = cart.digitalVariationPrice;
-                                                    carts.add(Cart(
-                                                      cart.product!.id.toString(),
-                                                      cart.price.toString(),
-                                                      cart.product!.discountType == 'flat'?
-                                                      productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
-                                                      cart.quantity,
-                                                      cart.variant,
-                                                      cart.varientKey,
-                                                      cart.digitalVariationPrice,
-                                                      cart.variation !=null ?
-                                                      [cart.variation] : [],
-                                                    ));
-                                                  }
-
-
-                                                  PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text);
-
-                                                  cartController.placeOrder(Get.context!, placeOrderBody).then((value) {
-                                                    // A refusal comes with a 200 too, and the cart a refused sale keeps must keep its priced lines: the retry is sent with them.
-                                                    if(PosOrderAnswer.isPlacedAnswer(statusCode: value.response?.statusCode, data: value.response?.data)) {
-                                                      couponAmount = 0;
-                                                      extraDiscountAmount = 0;
-                                                      cartController.removeModifiedTax();
-                                                    }
-                                                  });
-
-                                                }
-                                              ),
-                                             dismissible: false, isFlip: false
-                                            );
-                                          }
-                                        });
-                                      }
-                                    )
-                                ),
-                            ],),),
-                    
-                    
-                            const SizedBox(height: Dimensions.paddingSizeRevenueBottom),
-
-                          ],),),
-                      ).animateSectionEntrance(index: 4) : const PosNoProductWidget(),
-                    ],),
-                  );
-
-                }
-            ))
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          children: [
+            const OfflineSalesBanner(),
+            const SizedBox(height: 8),
+            _customer(context, cartController, customerController),
+            if(isEmpty) const PosNoProductWidget()
+            else ...[
+              LavkooGroupWidget(
+                title: '${getTranslated('cart_product_list', context)} (${lines.length})',
+                child: Column(children: [
+                  for(int index = 0; index < lines.length; index++) ...[
+                    if(index > 0) Divider(height: 1, color: LavkooPalette.of(context).border),
+                    ItemCartWidget(cartModel: lines[index], index: index, onChanged: () => isNotSet = true),
+                  ],
+                ]),
+              ),
+              _bill(context, cartController),
+              _payment(context, cartController, customerController),
+            ],
           ],
         ),
-      ),
+      );
+    });
+  }
+
+  /// What the cart comes to. The figures are read by everything that is drawn after it.
+  void _reckon(BuildContext context, CartController cartController) {
+    hasDigitalProduct = false;
+    productDiscount = 0;
+    total = 0;
+    productTax = 0;
+    subTotal = 0;
+    includeTax = 0;
+
+    List<CartModel> cartList = [];
+
+
+    if( cartController.currentCartModel != null && ((cartController.currentCartModel?.cart?.length ?? 0) > 0) ) {
+      subTotal = cartController.amount;
+      cartList = cartController.currentCartModel?.cart ?? [];
+
+      _calculateCartDetails(cartController, cartList);
+    }
+
+
+    if(cartController.currentCartModel != null) {
+      couponAmount = cartController.currentCartModel?.couponAmount ?? 0;
+      extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
+    }
+
+    payableWithoutExDiscount = subTotal - productDiscount - couponAmount;
+
+    extraDiscountAmount =
+      Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType == 'percent' ?
+      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: true)) :
+      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: false));
+
+    total = subTotal - productDiscount - couponAmount - double.tryParse(PriceConverter.reverseConvertPriceWithoutSymbol(context, extraDiscountAmount))! + productTax;
+
+    payable = total;
+
+
+
+    if(isNotSet || cartController.updatePaidAmount) {
+      _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
+      cartController.setPaidAmountles(false, isUpdate: false);
+      if(cartController.updatePaidAmount) {
+        cartController.setUpdatePaidAmount(false, isUpdate: false);
+      }
+      isNotSet = false;
+    }
+  }
+
+  Widget _customer(BuildContext context, CartController cartController, CustomerController customerController) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String name = PosCustomerId.isWalkIn(customerController.customerId)
+        ? getTranslated('walk_in_customer', context) ?? ''
+        : customerController.customerSelectedName ?? '';
+    final String mobile = customerController.customerSelectedMobile ?? '';
+    final bool hasMobile = mobile != 'NULL' && mobile != '' && cartController.containsNumberExceptZero(mobile);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen())),
+      child: Row(children: [
+        Icon(Icons.person_outline_rounded, color: palette.primary),
+        const SizedBox(width: 12),
+        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(getTranslated('customer_information', context) ?? '',
+            style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText),
+          ),
+          Text(name,
+            semanticsLabel: '${getTranslated('name', context)}: $name',
+            maxLines: 1, overflow: TextOverflow.ellipsis,
+            style: robotoBold.copyWith(fontSize: 15.5, color: palette.text),
+          ),
+          if(hasMobile) Text(mobile,
+            semanticsLabel: '${getTranslated('phone_no', context)}: $mobile',
+            textDirection: TextDirection.ltr,
+            style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText),
+          ),
+        ])),
+        LavkooIconButtonWidget(
+          icon: Icons.person_add_alt_1_outlined,
+          label: getTranslated('add_new_customer', context) ?? '',
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddNewCustomerScreen())),
+        ),
+      ]),
     );
   }
 
+  Widget _bill(BuildContext context, CartController cartController) {
+    return LavkooGroupWidget(
+      title: getTranslated('bill_summery', context) ?? '',
+      trailing: TextButton.icon(
+        style: TextButton.styleFrom(foregroundColor: LavkooPalette.of(context).primary, textStyle: robotoMedium.copyWith(fontSize: 13.5)),
+        icon: const Icon(Icons.percent_rounded, size: 18),
+        label: Text(getTranslated('edit_discount', context) ?? ''),
+        onPressed: () => showDialog<bool>(
+          context: context,
+          builder: (_) => ExtraDiscountAndCouponDialogWidget(payable: payableWithoutExDiscount),
+        ),
+      ),
+      child: Column(children: [
+        PricingWidget(title: getTranslated('subtotal', context), amount: PriceConverter.convertPrice(context, subTotal+includeTax)),
+        PricingWidget(title: getTranslated('product_discount', context), amount: PriceConverter.convertPrice(context,productDiscount)),
+        PricingWidget(title: getTranslated('coupon_discount', context), amount: PriceConverter.convertPrice(context,couponAmount),
+          isCoupon: true, onTap: () {
+            showAnimatedDialogWidget(
+              context,
+              CouponDialogWidget(extraDiscountAmount: extraDiscountAmount, productDiscountAmount: productDiscount),
+              dismissible: false,
+              isFlip: false
+            );
+          }
+        ),
+        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
+            subTotal, extraDiscountAmount, 'amount')),
+        PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
+      ]),
+    );
+  }
+
+  Widget _payment(BuildContext context, CartController cartController, CustomerController customerController) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final int ways = (customerController.customerId != 0 && !customerController.customerSelectedName!.contains('Walk')) ? _paymentVia.length : 2;
+    final bool isWalletShort = cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable);
+
+    return LavkooGroupWidget(
+      title: getTranslated('paid_by', context) ?? '',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        LavkooChoicesWidget<int>(
+          padding: EdgeInsets.zero,
+          choices: <int, String>{
+            for(int index = 0; index < ways; index++) index: getTranslated(_paymentVia[index], context) ?? _paymentVia[index],
+          },
+          chosen: cartController.paymentTypeIndex,
+          onChosen: (int index) {
+            cartController.setPaymentTypeIndex(index, true);
+            _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
+          },
+        ),
+        const SizedBox(height: 16),
+        if(isWalletShort) LavkooNoticeWidget(
+          icon: Icons.account_balance_wallet_outlined,
+          color: palette.error,
+          child: Text(getTranslated('insufficient_balance', context) ?? ''),
+        ),
+        Row(children: [
+          Expanded(child: Text(getTranslated('paid_amount', context) ?? '',
+            style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text),
+          )),
+          const SizedBox(width: 12),
+          SizedBox(width: 170, child: PaidAmountFieldWidget(
+            controller: _paidAmountController,
+            focusNode: _paidAmountNode,
+            isEnabled: cartController.paymentTypeIndex == 0,
+            isPaidAmountLess: cartController.isPaidAmountLess,
+            onChanged: (value) {
+              double? amount = double.tryParse(value);
+
+              if((amount! >= total)) {
+                cartController.setPaidAmountles(false);
+              }
+
+              if ((amount < double.parse(PriceConverter.convertPriceWithoutSymbol(context, total))) && !cartController.isPaidAmountLess) {
+                cartController.setPaidAmountles(true);
+              }
+            },
+          )),
+        ]),
+        const SizedBox(height: 8),
+        LavkooFactWidget(name: getTranslated('change_amount', context) ?? '', value: getChangeAmount(context), isStrong: true),
+      ]),
+    );
+  }
+
+  /// The total and what can be done with the sale, in reach however long the cart is.
+  Widget _foot(BuildContext context, CartController cartController) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return DecoratedBox(
+      decoration: LavkooShape.bar(context),
+      child: SafeArea(top: false, child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(children: [
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated('total', context) ?? '', style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(PriceConverter.convertPrice(context, total),
+                style: robotoBold.copyWith(fontSize: 24, height: 1.3, color: palette.text),
+              )),
+            ])),
+            LavkooIconButtonWidget(
+              icon: Icons.delete_sweep_outlined,
+              label: getTranslated('clear', context) ?? '',
+              color: palette.error,
+              onTap: cartController.isLoading ? null : () {
+                subTotal = 0; productDiscount = 0; total = 0; payable = 0; couponAmount = 0; extraDiscountAmount = 0; productTax = 0;
+                cartController.resetUserCard();
+              },
+            ),
+            const SizedBox(width: 8),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: palette.primary,
+                backgroundColor: palette.primary.withValues(alpha: .07),
+                minimumSize: const Size(0, LavkooShape.touch),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                textStyle: robotoMedium.copyWith(fontSize: 14),
+              ),
+              icon: const Icon(Icons.pause_rounded, size: 20),
+              label: Text(getTranslated('hold', context) ?? ''),
+              onPressed: cartController.isLoading ? null : () {
+                if((cartController.currentCartModel?.cart?.length ?? 0) <= 0) {
+                  showCustomSnackBarWidget(getTranslated('no_item_in_your_cart', context)!, context);
+                } else {
+                  cartController.addToHoldUserList();
+                  cartController.removeModifiedTax();
+                }
+              },
+            ),
+          ]),
+          const SizedBox(height: 10),
+          cartController.isLoading
+              ? const SizedBox(height: LavkooShape.touch, child: Center(child: SizedBox.square(dimension: 25, child: CircularProgressIndicator(strokeWidth: 2))))
+              : CustomButtonWidget(
+                  btnTxt: getTranslated('place_order', context),
+                  textSize: 16,
+                  onTap: () => _placeOrder(context, cartController),
+                ),
+        ]),
+      )),
+    );
+  }
+
+  void _placeOrder(BuildContext context, CartController cartController) {
+    CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
+
+    if(hasDigitalProduct && PosCustomerId.isWalkIn(customerController.customerId)) {
+      showCustomSnackBarWidget(getTranslated('orders_with_digital_products', context), context, sanckBarType: SnackBarType.warning);
+    } else if((cartController.paymentTypeIndex == 0 && cartController.isPaidAmountLess)) {
+      showCustomSnackBarWidget(getTranslated('paid_amount_cannot_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
+    } else if(double.tryParse(_paidAmountController.text) ==0){
+      showCustomSnackBarWidget(getTranslated('paid_amount_cannot_zero', context), context, sanckBarType: SnackBarType.warning);
+    } else if (cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable)) {
+      showCustomSnackBarWidget(getTranslated('your_wallet_balance_is_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
+    } else if((cartController.currentCartModel?.cart?.length ?? 0) <= 0)  {
+      showCustomSnackBarWidget(getTranslated('please_select_at_least_one_product', context), context);
+    }
+    else{
+      showAnimatedDialogWidget(context,
+        ConfirmPurchaseDialogWidget(
+          onYesPressed: cartController.isLoading ? null : () {
+            List<Cart> carts = [];
+            productDiscount = 0;
+            for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
+              CartModel cart = cartController.currentCartModel!.cart![index];
+              double? digitalVPrice = cart.digitalVariationPrice;
+              carts.add(Cart(
+                cart.product!.id.toString(),
+                cart.price.toString(),
+                cart.product!.discountType == 'flat'?
+                productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
+                cart.quantity,
+                cart.variant,
+                cart.varientKey,
+                cart.digitalVariationPrice,
+                cart.variation !=null ?
+                [cart.variation] : [],
+              ));
+            }
 
 
-  // PlaceOrderBody placeOrder() {
-  //   CartController cartController = Provider.of<CartController>(context,listen: false);
-  //   CustomerController customerController = Provider.of<CustomerController>(context,listen: false);
-  //   CouponDiscountController couponDiscountController = Provider.of<CouponDiscountController>(context,listen: false);
-  //
-  //   List<Cart> carts = [];
-  //   productDiscount = 0;
-  //   for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-  //     CartModel cart = cartController.currentCartModel!.cart![index];
-  //     double? digitalVPrice = cart.digitalVariationPrice;
-  //     carts.add(Cart(
-  //       cart.product!.id.toString(),
-  //       cart.price.toString(),
-  //       cart.product!.discountType == 'flat'?
-  //       productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
-  //       cart.quantity,
-  //       cart.variant,
-  //       cart.varientKey,
-  //       cart.digitalVariationPrice,
-  //       cart.variation !=null ?
-  //       [cart.variation] : [],
-  //     ));
-  //   }
-  //
-  //   PlaceOrderBody placeOrderBody = PlaceOrderBody(
-  //     cart: carts,
-  //     couponDiscountAmount: cartController.couponCodeAmount,
-  //     couponCode: cartController.currentCartModel?.couponCode,
-  //     couponAmount: cartController.currentCartModel?.couponAmount,
-  //     orderAmount: double.tryParse(PriceConverter.convertPriceWithoutSymbol(context, cartController.amount)),
-  //     userId:  customerController.customerId.toString().length == 4 ? 0 : customerController.customerId,
-  //     extraDiscountType: couponDiscountController.selectedDiscountType,
-  //     paymentMethod: cartController.paymentTypeIndex == 0 ? 'cash' : cartController.paymentTypeIndex == 1 ? 'card' : 'wallet' ,
-  //     extraDiscount: couponDiscountController.extraDiscountController.text.trim().isEmpty ? 0.0 :
-  //     couponDiscountController.selectedDiscountType == 'percent' ? cartController.currentCartModel?.extraDiscount :
-  //     extraDiscountAmount,
-  //     paidAmount: double.tryParse(_paidAmountController.text)
-  //   );
-  //
-  //   return placeOrderBody;
-  // }
+            PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text);
+
+            cartController.placeOrder(Get.context!, placeOrderBody).then((value) {
+              // A refusal comes with a 200 too, and the cart a refused sale keeps must keep its priced lines: the retry is sent with them.
+              if(PosOrderAnswer.isPlacedAnswer(statusCode: value.response?.statusCode, data: value.response?.data)) {
+                couponAmount = 0;
+                extraDiscountAmount = 0;
+                cartController.removeModifiedTax();
+              }
+            });
+
+          }
+        ),
+       dismissible: false, isFlip: false
+      );
+    }
+  }
 
 
   String getChangeAmount(BuildContext context) {

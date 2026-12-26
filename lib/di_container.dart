@@ -100,6 +100,11 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/domain/repositories
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/services/clearance_sale_service.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/services/clearance_sale_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/repositories/coupon_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/domain/repositories/platform_offers_repository.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/domain/repositories/platform_offers_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/domain/services/platform_offers_service.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/domain/services/platform_offers_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/services/coupon_service.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/services/coupon_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/repositories/delivery_man_repository_interface.dart';
@@ -262,6 +267,10 @@ Future<void> init() async {
   // a role changed there reaches the screens on the next load rather than on the next sign-in (K-08). A build whose role
   // screens are off never asks and never hides, which is why the flag is the controller's own default and is named nowhere here.
   sl.registerLazySingleton(() => SellerPermissionController(source: SellerPermissionSource(sl())));
+  // One for the whole app as well: the menu and the coupons ask it whether the platform offers the shop anything.
+  sl.registerLazySingleton<PlatformOffersRepositoryInterface>(() => PlatformOffersRepository(dioClient: sl()));
+  sl.registerLazySingleton<PlatformOffersServiceInterface>(() => PlatformOffersService(repository: sl()));
+  sl.registerLazySingleton(() => PlatformOffersController(service: sl()));
 
   // Interface
   AuthRepositoryInterface authRepoInterface = AuthRepository(dioClient: sl(), sharedPreferences: sl(), sessionToken: sl());

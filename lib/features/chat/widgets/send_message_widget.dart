@@ -5,10 +5,9 @@ import 'package:syriacosmeticsmanger/features/chat/domain/models/message_body.da
 import 'package:syriacosmeticsmanger/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:flutter/foundation.dart' as foundation;
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 
 class SendMessageWidget extends StatefulWidget {
@@ -48,97 +47,85 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
   Widget build(BuildContext context) {
     return Consumer<ChatController>(
       builder: (context, chatController, _) {
-        return ColoredBox(
-          color: Theme.of(context).primaryColor.withValues(alpha:0.1),
-          child: Column(children: [
+        final LavkooPalette palette = LavkooPalette.of(context);
+        final bool isReady = _isSendingButtonActive(chatController);
+
+        return DecoratedBox(
+          decoration: LavkooShape.bar(context),
+          child: SafeArea(
+            top: false,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
               Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                child: SizedBox(height: 40,
-                  child: Padding(padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeSmall),
-                    child: Row(children: [
-                      Expanded(
-                        child: Container(
-                          decoration: BoxDecoration(
-                              border: Border.all(color: Theme.of(context).primaryColor,width: 1),
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          ),
-                          child: TextField(
-                            controller: _controller,
-                            style: titilliumRegular,
-                            keyboardType: TextInputType.multiline,
-                            maxLines: null,
-                            expands: true,
-                            onTap: (){
-                              setState(() {
-                                emojiPicker = false;
-                                chatController.setEmojiPickerValue(false, notify: true);
-                              });
-                            },
-                            decoration: InputDecoration(
-                              hintText: getTranslated('type_here', context),
-                              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-                              border: InputBorder.none,
-
-                              prefixIcon: GestureDetector(onTap: (){
-                                setState(() {
-                                  chatController.setEmojiPickerValue(!emojiPicker, notify: true);
-                                  emojiPicker = !emojiPicker;
-                                  FocusManager.instance.primaryFocus?.unfocus();
-                                });
-                              },
-                                child: Padding(padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: Image.asset(Images.emoji),),
-                              ),
-
-                              suffixIcon: Row( mainAxisSize : MainAxisSize.min, children: [
-                                  GestureDetector(onTap: ()=> chatController.pickOtherFile(false),
-                                    child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                                      child: Image.asset(Images.file, height: 30, width: 30)),
-                                  ),
-                                  InkWell(onTap: ()=> showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal:  Dimensions.paddingSizeExtraSmall),
-                                      child: Image.asset(Images.attachment, height: 30, width: 30, color: Theme.of(context).primaryColor),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            onChanged: (String newText) => _toggleSendingButtonActive(chatController, newText),
-                          ),
-                        ),
-                      ),
-
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-
-                      chatController.isLoading? const Center(child: SizedBox(width: 30,height: 30,child: CircularProgressIndicator())):
-                      GestureDetector(
-                        onTap: () {
-                          if(_isSendingButtonActive(chatController)){
-                            MessageBody messageBody = MessageBody(sellerId: widget.id, message: _controller.text.trim());
-                            chatController.sendMessage(messageBody).then((value){
-                              if(value.statusCode == 200){
-                                _controller.clear();
-                                chatController.toggleSendButtonActivity();
-                              }
-                            });
-                          }
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            border: Border.all(color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor, width: 2),
-                          ),
-                          child: SizedBox(width: Dimensions.iconSizeLarge,height: Dimensions.iconSizeLarge,
-                            child: Image.asset(Images.send,
-                              color: _isSendingButtonActive(chatController) ? Theme.of(context).primaryColor : Theme.of(context).hintColor),
-                          ),
-                        ),
-                      ),
-                    ]),
+                padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 10, 8),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  IconButton(
+                    tooltip: getTranslated('add_photos_or_a_video', context),
+                    onPressed: () => showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
+                    icon: Icon(Icons.photo_camera_outlined, color: palette.primary),
                   ),
-                ),
+                  IconButton(
+                    tooltip: getTranslated('attach_a_file', context),
+                    onPressed: () => chatController.pickOtherFile(false),
+                    icon: Icon(Icons.attach_file_rounded, color: palette.primary),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      style: robotoRegular.copyWith(fontSize: 15, height: 1.4, color: palette.text),
+                      keyboardType: TextInputType.multiline,
+                      minLines: 1,
+                      maxLines: 5,
+                      onTap: (){
+                        setState(() {
+                          emojiPicker = false;
+                          chatController.setEmojiPickerValue(false, notify: true);
+                        });
+                      },
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: getTranslated('type_here', context),
+                        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 13, 8, 13),
+                        suffixIcon: IconButton(
+                          tooltip: getTranslated('emoji', context),
+                          onPressed: () {
+                            setState(() {
+                              chatController.setEmojiPickerValue(!emojiPicker, notify: true);
+                              emojiPicker = !emojiPicker;
+                              FocusManager.instance.primaryFocus?.unfocus();
+                            });
+                          },
+                          icon: Icon(emojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
+                              color: palette.mutedText),
+                        ),
+                      ),
+                      onChanged: (String newText) => _toggleSendingButtonActive(chatController, newText),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filled(
+                    tooltip: getTranslated('send', context),
+                    onPressed: chatController.isLoading || !isReady ? null : () {
+                      MessageBody messageBody = MessageBody(sellerId: widget.id, message: _controller.text.trim());
+                      chatController.sendMessage(messageBody).then((value){
+                        if(value.statusCode == 200){
+                          _controller.clear();
+                          chatController.toggleSendButtonActivity();
+                        }
+                      });
+                    },
+                    style: IconButton.styleFrom(
+                      minimumSize: const Size.square(LavkooShape.touch),
+                      backgroundColor: palette.primary,
+                      foregroundColor: palette.onPrimary,
+                      disabledBackgroundColor: palette.surfaceAlt,
+                      disabledForegroundColor: palette.mutedText,
+                    ),
+                    icon: chatController.isLoading
+                        ? SizedBox.square(
+                            dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: palette.primary))
+                        : const Icon(Icons.send_rounded, size: 21),
+                  ),
+                ]),
               ),
 
               if(emojiPicker)
@@ -151,6 +138,7 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                       height: 256,
                       checkPlatformCompatibility: true,
                       emojiViewConfig: EmojiViewConfig(
+                        backgroundColor: palette.surface,
                         // Issue: https://github.com/flutter/flutter/issues/28894
                         emojiSizeMax: 28 *
                             (foundation.defaultTargetPlatform ==
@@ -159,13 +147,26 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                                 : 1.0),
                       ),
                       skinToneConfig: const SkinToneConfig(),
-                      categoryViewConfig: const CategoryViewConfig(),
-                      bottomActionBarConfig: const BottomActionBarConfig(),
-                      searchViewConfig: const SearchViewConfig(),
+                      categoryViewConfig: CategoryViewConfig(
+                        backgroundColor: palette.surface,
+                        dividerColor: palette.border,
+                        indicatorColor: palette.primary,
+                        iconColor: palette.mutedText,
+                        iconColorSelected: palette.primary,
+                      ),
+                      bottomActionBarConfig: BottomActionBarConfig(
+                        backgroundColor: palette.surfaceAlt,
+                        buttonColor: palette.surfaceAlt,
+                        buttonIconColor: palette.primary,
+                      ),
+                      searchViewConfig: SearchViewConfig(
+                        backgroundColor: palette.surface,
+                        buttonIconColor: palette.primary,
+                      ),
                     ),
                   ),
                 ),
-            ],
+            ]),
           ),
         );
       }

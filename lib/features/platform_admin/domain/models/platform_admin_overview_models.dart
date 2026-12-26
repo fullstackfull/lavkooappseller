@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 
 /// The windows the app offers, and how one is asked for.
 abstract final class PlatformWindows {
@@ -86,23 +87,6 @@ class PlatformOrderFigures {
       );
 }
 
-/// Why there is no sales figure.
-///
-/// This is all the app keeps of `sales`. An order stores no currency, so the
-/// server reports no money; if it ever does, there is still nothing here that
-/// could hold an amount, and the app shows a reason instead of a number.
-class PlatformSalesFigure {
-  final String? reason;
-
-  const PlatformSalesFigure({this.reason});
-
-  factory PlatformSalesFigure.fromJson(Map<String, dynamic> json) =>
-      PlatformSalesFigure(reason: PlatformJson.string(json['reason']));
-
-  @override
-  String toString() => 'PlatformSalesFigure(reason: $reason)';
-}
-
 /// How many alerts a market has, by how serious they are.
 class PlatformAlertCounts {
   final int critical;
@@ -161,12 +145,12 @@ class PlatformStockAllocation {
 /// `pendingFulfilment` and the stock figures are states of the moment; the
 /// orders and the refund requests are flows of the window.
 ///
-/// Every figure here is a whole count. `stockOversoldUnits` and the units of a
-/// hold or a pool are units of stock and never money: the shell has nowhere to
-/// keep an amount and no way to write one.
+/// Every figure here is a whole count, except the amounts of [sales], which stay
+/// the strings the server sent. `stockOversoldUnits` and the units of a hold or a
+/// pool are units of stock and never money.
 class PlatformFigures {
   final PlatformOrderFigures orders;
-  final PlatformSalesFigure sales;
+  final PlatformSalesSummary sales;
   final int pendingFulfilment;
   final int refundRequests;
   final int refundRequestsPending;
@@ -205,7 +189,7 @@ class PlatformFigures {
 
     return PlatformFigures(
       orders: PlatformOrderFigures.fromJson(PlatformJson.map(json['orders'])),
-      sales: PlatformSalesFigure.fromJson(PlatformJson.map(json['sales'])),
+      sales: PlatformSalesSummary.fromJson(PlatformJson.map(json['sales'])),
       pendingFulfilment: PlatformJson.count(PlatformJson.map(json['pending_fulfilment'])['count']),
       refundRequests: PlatformJson.count(returns['refund_requests']),
       refundRequestsPending: PlatformJson.count(returns['pending']),

@@ -11,15 +11,15 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
-import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/review/widgets/review_filter_bottom_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/review/widgets/review_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 
 
 class ProductReviewScreen extends StatefulWidget {
@@ -61,62 +61,45 @@ class _ProductReviewScreenState extends State<ProductReviewScreen> {
       appBar: CustomAppBarWidget(title: getTranslated('reviews', context),),
       body: Consumer<ProductReviewController>(
         builder: (context, reviewProvider, child) {
-          List<ReviewModel> reviewList;
-          reviewList = reviewProvider.reviewList;
-          return
-          Column(children: [
-            //const SizedBox(height: Dimensions.paddingSizeSmall),
-            Container(height: 70,
-              color: Theme.of(context).canvasColor,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Dimensions.paddingSizeSmall, 0,
-                  Dimensions.paddingSizeSmall, 0
-                ),
-                child: CustomSearchFieldWidget(
-                  controller: searchController,
-                  hint: getTranslated('search_by_product_name', context),
-                  prefix: Images.iconsSearch,
-                  iconPressed: () => () {},
-                  onSubmit: (text) => () {},
-                  onChanged: (value) {
-                    _debounce.run(() async {
-                      await reviewProvider.searchReviewList(context, value);
-                    });
-                  },
-                  isFilter: true,
-                  filterAction: () {
-                    showModalBottomSheet(
-                      backgroundColor: Colors.transparent,
-                      isScrollControlled: true,
-                      context: context, builder: (_) => const ReviewFilterBottomSheetWidget()
-                    );
-                  },
-                ),
+          final List<ReviewModel> reviewList = reviewProvider.reviewList;
+
+          return Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: CustomSearchFieldWidget(
+                controller: searchController,
+                hint: getTranslated('search_by_product_name', context),
+                prefix: Images.iconsSearch,
+                iconPressed: () => () {},
+                onSubmit: (text) => () {},
+                onChanged: (value) {
+                  _debounce.run(() async {
+                    await reviewProvider.searchReviewList(context, value);
+                  });
+                },
+                isFilter: true,
+                filterAction: () => showLavkooSheet<void>(context, (_) => const ReviewFilterBottomSheetWidget()),
               ),
             ),
-
-            (!reviewProvider.isLoading || !reviewProvider.isSearching) ? reviewList.isNotEmpty?
             Expanded(
-              child: ListView.builder(
-                itemCount: reviewList.length,
-                padding: const EdgeInsets.all(0),
-                shrinkWrap: true,
-                itemBuilder: (BuildContext context, int index) {
-                  return InkWell(
-                    onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> ReviewReplyScreen(reviewModel: reviewList[index], index: index, productId: reviewList[index].productId,  formProduct: false))),
-                    child: Padding(
-                      padding: EdgeInsets.only(bottom: reviewList.length == index+1 ? Dimensions.paddingSizeSmall : 0),
-                      child: ReviewWidget(reviewModel: reviewList[index], index: index))
-                  ).animateListEntrance(index);
-                },
-              ),
-            ) : const Expanded(child: NoDataScreen()): const Expanded(child: OrderShimmer()),
-
-
-            ],
-          );
-        },
+              child: (!reviewProvider.isLoading || !reviewProvider.isSearching)
+                  ? reviewList.isNotEmpty
+                      ? ListView.builder(
+                          itemCount: reviewList.length,
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          itemBuilder: (BuildContext context, int index) => ReviewWidget(
+                            reviewModel: reviewList[index],
+                            index: index,
+                            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReviewReplyScreen(
+                              reviewModel: reviewList[index], index: index, productId: reviewList[index].productId, formProduct: false,
+                            ))),
+                          ).animateListEntrance(index),
+                        )
+                      : reviewProvider.isLoading ? const LavkooBonesWidget(height: 150, count: 5) : const NoDataScreen(title: 'no_reviews_found')
+                  : const LavkooBonesWidget(height: 150, count: 5),
+            ),
+          ]);
+        }
       ),
     );
   }

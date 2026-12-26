@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart';
@@ -77,86 +75,49 @@ class ResetPasswordWidgetState extends State<ResetPasswordWidget> {
           Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const AuthScreen()));
         }
       },
-      child: Scaffold(
-        body: Column(
-          children: [
-            const SizedBox(height: Dimensions.paddingSizeButton),
-
-            Expanded(
-              child: Form(
-                key: _formKeyReset,
-                child: Consumer<AuthController>(
-                    builder: (authContext, authProvider, _) {
-                      return ListView(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall), children: [
-                        Padding(
-                          padding: const EdgeInsets.all(50),
-                          child: Image.asset(Images.logoWithAppName, height: 100, width: 150),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                          child: Text(getTranslated('password_reset', context)!, style: robotoBold),
-                        ),
-                        // for new password
-                        Container(
-                            margin:
-                            const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                                bottom: Dimensions.paddingSizeSmall),
-                            child: CustomPasswordTextFieldWidget(
-                              hintTxt: getTranslated('new_password', context),
-                              focusNode: _newPasswordNode,
-                              nextNode: _confirmPasswordNode,
-                              controller: _passwordController,
-                              onChanged: (String? value) {
-                                if(value != null && value.isNotEmpty){
-                                  if(!authProvider.showPassView){
-                                    authProvider.showHidePass();
-                                  }
-                                  authProvider.validPassCheck(value);
-                                }else{
-                                  if(authProvider.showPassView){
-                                    authProvider.showHidePass();
-                                  }
-                                }
-                              },
-                            )),
-
-
-                        authProvider.showPassView ? const Padding(
-                            padding:  EdgeInsetsDirectional.only(start: Dimensions.paddingSizeDefault, end: Dimensions.paddingSizeSmall),
-                            child: PassView()) : const SizedBox(),
-                        authProvider.showPassView ? const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
-
-                        // for confirm Password
-                        Container(
-                            margin:
-                            const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                                bottom: Dimensions.paddingSizeLarge),
-                            child: CustomPasswordTextFieldWidget(
-                              hintTxt: getTranslated('confirm_password', context),
-                              textInputAction: TextInputAction.done,
-                              focusNode: _confirmPasswordNode,
-                              controller: _confirmPasswordController,
-                            )),
-
-                        Container(
-                          margin: const EdgeInsets.only(left: 20, right: 20, bottom: 20, top: 30),
-                          child: Provider.of<AuthController>(context).isLoading
-                              ? Center(child: CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              Theme.of(context).primaryColor,
-                            ),
-                          ),
-                          ) : CustomButtonWidget(onTap: resetPassword, btnTxt: getTranslated('reset_password', context)),
-                        ),
-                      ],
-                      );
+      child: Form(
+        key: _formKeyReset,
+        child: Consumer<AuthController>(
+          builder: (authContext, authProvider, _) => LavkooGateWidget(
+            title: getTranslated('password_reset', context)!,
+            noteUnder: widget.mobileNumber,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              CustomPasswordTextFieldWidget(
+                border: true,
+                hintTxt: getTranslated('new_password', context),
+                focusNode: _newPasswordNode,
+                nextNode: _confirmPasswordNode,
+                controller: _passwordController,
+                onChanged: (String? value) {
+                  if(value != null && value.isNotEmpty){
+                    if(!authProvider.showPassView){
+                      authProvider.showHidePass();
                     }
-                ),
+                    authProvider.validPassCheck(value);
+                  }else{
+                    if(authProvider.showPassView){
+                      authProvider.showHidePass();
+                    }
+                  }
+                },
               ),
-            ),
+              if(authProvider.showPassView) const PassView(),
+              const SizedBox(height: 14),
 
-          ],
+              CustomPasswordTextFieldWidget(
+                border: true,
+                hintTxt: getTranslated('confirm_password', context),
+                textInputAction: TextInputAction.done,
+                focusNode: _confirmPasswordNode,
+                controller: _confirmPasswordController,
+              ),
+              const SizedBox(height: 24),
+
+              authProvider.isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : CustomButtonWidget(onTap: resetPassword, btnTxt: getTranslated('reset_password', context)),
+            ]),
+          ),
         ),
       ),
     );

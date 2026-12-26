@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'dart:isolate';
 import 'dart:ui';
@@ -18,7 +19,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
@@ -85,122 +85,71 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
       }
     }
 
-    return  widget.orderDetailsModel!.productDetails != null?
-    Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-      child: Container(decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-          border: Border.all(width: .5, color: Theme.of(context).primaryColor.withValues(alpha:.125))),
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical:Dimensions.paddingSizeSmall),
-        child: Column( children: [
-          Row(mainAxisAlignment: MainAxisAlignment.start, children: [
+    if (widget.orderDetailsModel!.productDetails == null) return const SizedBox();
 
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final product = widget.orderDetailsModel!.productDetails!;
+    final bool hasVariant = widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty;
+    final double price = (hasVariant && product.productType == 'digital' && digitalVariation != null) ?
+      double.parse(digitalVariation!.price!.toString()) :
+      (product.productType == 'physical' && product.variation != null && product.variation!.isNotEmpty) ?
+      variation?.price ?? 0 : product.unitPrice!.toDouble();
+    final bool hasDiscount = (product.discount ?? 0) > 0;
+
+    return Column(children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Stack(children: [
-              Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  border: Border.all(width: .5, color: Theme.of(context).primaryColor.withValues(alpha:.125)),
-                ),
-                height: Dimensions.imageSize, width: Dimensions.imageSize,
-                child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: CustomImageWidget(height: Dimensions.imageSize, width: Dimensions.imageSize,
-                        image: '${widget.orderDetailsModel!.productDetails?.thumbnailFullUrl?.path}')
-                ),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(LavkooShape.inner),
+                child: CustomImageWidget(height: 72, width: 72,
+                  image: '${product.thumbnailFullUrl?.path}'),
               ),
 
-              if((widget.orderDetailsModel?.productDetails?.discount ?? 0) > 0 || widget.orderDetailsModel?.productDetails?.clearanceSale != null)
-                Positioned(top: 10, left: 0, child: Container(height: 20,
-                  padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeExtraSmall),
-                  decoration: BoxDecoration(color: Theme.of(context).primaryColor,
-                    borderRadius: const BorderRadius.only(topRight: Radius.circular(Dimensions.paddingSizeExtraSmall), bottomRight: Radius.circular(Dimensions.paddingSizeExtraSmall)),),
-
-                  child: Center(
-                    child: Text(widget.orderDetailsModel?.productDetails?.clearanceSale != null ?
-                    PriceConverter.percentageCalculation(
+              if(hasDiscount || product.clearanceSale != null)
+                PositionedDirectional(bottom: 4, start: 4, child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(LavkooShape.button)),
+                  child: Text(PriceConverter.percentageCalculation(
                       context,
-                      widget.orderDetailsModel?.productDetails?.unitPrice,
-                      widget.orderDetailsModel?.productDetails?.clearanceSale?.discountAmount,
-                      widget.orderDetailsModel?.productDetails?.clearanceSale?.discountType,
-                    ) :
-                    PriceConverter.percentageCalculation(
-                      context,
-                      widget.orderDetailsModel?.productDetails?.unitPrice,
-                      widget.orderDetailsModel?.productDetails?.discount,
-                      widget.orderDetailsModel?.productDetails?.discountType,
-                    ), style: titilliumRegular.copyWith(
-                      color: Theme.of(context).cardColor,
-                      fontSize: Dimensions.fontSizeSmall,
-                    )),
-                  ),
+                      product.unitPrice,
+                      product.clearanceSale != null ? product.clearanceSale?.discountAmount : product.discount,
+                      product.clearanceSale != null ? product.clearanceSale?.discountType : product.discountType,
+                    ), style: robotoBold.copyWith(color: palette.onPrimary, fontSize: 11)),
                 )),
             ]),
-            const SizedBox(width: Dimensions.paddingSizeDefault),
-
+            const SizedBox(width: 12),
 
             Expanded(
-              child: Column(crossAxisAlignment:CrossAxisAlignment.start, children: [
-                Text(widget.orderDetailsModel!.productDetails?.name??'',
-                  style: titilliumSemiBold.copyWith(fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge?.color),
-                  maxLines: 1, overflow: TextOverflow.ellipsis),
-
-
-
-                Row( children: [
-                  (widget.orderDetailsModel!.productDetails!.discount! > 0 &&
-                      widget.orderDetailsModel!.productDetails!.discount!= null)?
-                  Text(PriceConverter.convertPrice(context,
-                      (widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty && widget.orderDetailsModel!.productDetails?.productType == 'digital' && digitalVariation != null) ?
-                      double.parse(digitalVariation!.price!.toString()) :
-                      (widget.orderDetailsModel!.productDetails?.productType == 'physical' && widget.orderDetailsModel!.productDetails?.variation != null && widget.orderDetailsModel!.productDetails!.variation!.isNotEmpty) ?
-                      variation?.price ?? 0
-                          : widget.orderDetailsModel!.productDetails!.unitPrice!.toDouble()
-                  ),
-                    style: titilliumRegular.copyWith(color: Theme.of(context).colorScheme.error,fontSize: Dimensions.fontSizeSmall,
-                        decoration: TextDecoration.lineThrough),):const SizedBox(),
-                  SizedBox(width: widget.orderDetailsModel!.productDetails!.discount! > 0?
-                  Dimensions.paddingSizeDefault : 0),
-
-
-
-                  Text(PriceConverter.convertPrice(context,
-                      (widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty && widget.orderDetailsModel!.productDetails?.productType == 'digital' && digitalVariation != null) ?
-                      double.parse(digitalVariation!.price!.toString()) :
-                      (widget.orderDetailsModel!.productDetails?.productType == 'physical' && widget.orderDetailsModel!.productDetails?.variation != null && widget.orderDetailsModel!.productDetails!.variation!.isNotEmpty) ?
-                      variation?.price ?? 0 :
-                      widget.orderDetailsModel!.productDetails!.unitPrice!.toDouble(),
-                      discount :widget.orderDetailsModel!.productDetails!.discount,
-                      discountType :widget.orderDetailsModel!.productDetails!.discountType),
-                    style: titilliumSemiBold.copyWith(color: Theme.of(context).primaryColor),),
-
-
-                ],),
-
-                // Padding(padding: const EdgeInsets.symmetric(vertical: 0.0),
-                //     child: widget.orderDetailsModel!.productDetails!.taxModel == 'exclude'?
-                //     Text('${getTranslated('tax', context)} ${PriceConverter.convertPrice(context, widget.orderDetailsModel!.tax)}',
-                //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color)):
-                //     Text('${getTranslated('tax', context)} ${widget.orderDetailsModel!.productDetails!.taxModel}',
-                //         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color))),
-
-                // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                (widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty) ?
-                Padding(padding: const EdgeInsets.only(top: 0.0),
-                  child: Text(widget.orderDetailsModel!.variant!,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).disabledColor,)),) : const SizedBox(),
-                // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                Row(children: [
-                  Text(getTranslated('qty', context)!,
-                      style: titilliumRegular.copyWith(color: Theme.of(context).hintColor)),
-
-                  Text(': ${widget.orderDetailsModel!.qty}',
-                      style: titilliumRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color))]),
-
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(product.name ?? '',
+                  style: robotoMedium.copyWith(fontSize: 14, height: 1.4, color: palette.text),
+                  maxLines: 2, overflow: TextOverflow.ellipsis),
+                if(hasVariant)
+                  Text(widget.orderDetailsModel!.variant!,
+                    style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+                const SizedBox(height: 6),
+                Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text(PriceConverter.convertPrice(context, price, discount: product.discount, discountType: product.discountType),
+                    style: robotoBold.copyWith(fontSize: 14.5, color: palette.primary)),
+                  if(hasDiscount)
+                    Text(PriceConverter.convertPrice(context, price),
+                      style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText, decoration: TextDecoration.lineThrough)),
+                ]),
               ]),
+            ),
+            const SizedBox(width: 8),
+
+            Semantics(
+              label: '${getTranslated('qty', context)}: ${widget.orderDetailsModel!.qty}',
+              excludeSemantics: true,
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 40),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(color: palette.surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.button)),
+                child: Text('\u00d7 ${widget.orderDetailsModel!.qty}', textDirection: TextDirection.ltr,
+                  style: robotoBold.copyWith(fontSize: 13, color: palette.text)),
+              ),
             ),
           ]),
 
@@ -211,33 +160,19 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
           Consumer<OrderDetailsController>(
               builder: (context, orderDetailsController, _) {
                 return Row(mainAxisAlignment: MainAxisAlignment.end,crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  InkWell(onTap : () async {
-                    if(widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell' &&
-                        widget.orderDetailsModel!.digitalFileAfterSell == null ){
-                      showCustomSnackBarWidget(getTranslated('product_not_uploaded_yet', context), context, isToaster: true);
-
-                    }else{
-                      _downloadProduct(widget.index!);
-                    }
-
-                  },
-                    child:  Container(
-                      height: 38,width: 120,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                          color: Theme.of(context).primaryColor
-                      ),
-                      alignment: Alignment.center,
-                      child: (orderDetailsController.isDownloadLoading &&  orderDetailsController.downloadIndex == widget.index) ? const SizedBox(height: 25, width: 25, child: CircularProgressIndicator(color: Colors.white)) : Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text('${getTranslated('download', context)}',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Colors.white)),
-                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                          SizedBox(width: Dimensions.iconSizeDefault,
-                              child: Image.asset(Images.download, color: Colors.white))
-                        ],
-                      )),
-                    ),
+                  FilledButton.icon(
+                    onPressed: () {
+                      if(widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell' &&
+                          widget.orderDetailsModel!.digitalFileAfterSell == null ){
+                        showCustomSnackBarWidget(getTranslated('product_not_uploaded_yet', context), context, isToaster: true);
+                      }else{
+                        _downloadProduct(widget.index!);
+                      }
+                    },
+                    icon: (orderDetailsController.isDownloadLoading && orderDetailsController.downloadIndex == widget.index) ?
+                      SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onPrimary)) :
+                      const Icon(Icons.download_rounded, size: 18),
+                    label: Text('${getTranslated('download', context)}'),
                   ),
                   const SizedBox(width: Dimensions.paddingSizeDefault),
                   widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell' ?
@@ -297,73 +232,32 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                                         style: robotoRegular.copyWith()):
                                     Text(fileNamed != null? fileNamed?.name??'':'',maxLines: 2,overflow: TextOverflow.ellipsis,
                                         style: robotoRegular.copyWith()),
-                                    fileNamed == null?
-                                    Container(
-                                      padding: const EdgeInsetsDirectional.only(start: 5),
-                                      height: 38,
-                                      decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                                          color: Theme.of(context).colorScheme.onTertiaryContainer
-                                      ),
-                                      alignment: Alignment.center,
-                                      child: Center(child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text('${getTranslated('choose_file', context)}',
-                                            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color:Colors.white),),
-                                          const SizedBox(width: Dimensions.paddingSizeSmall),
-                                          RotatedBox(
-                                            quarterTurns:2,
-                                            child: SizedBox(width: Dimensions.iconSizeDefault,
-                                                child: Image.asset(Images.download, color : Colors.white)),
-                                          )
-                                        ],
-                                      )),
-                                    ):const SizedBox(),
+                                    if(fileNamed == null)
+                                    IgnorePointer(child: OutlinedButton.icon(onPressed: () {},
+                                      icon: const Icon(Icons.attach_file_rounded, size: 18),
+                                      label: Text('${getTranslated('choose_file', context)}'))),
                                   ]);
                             }
                         ),
                       ),
 
-                      fileNamed != null?
-                      InkWell(
-                        onTap:(){
+                      if(fileNamed != null)
+                      FilledButton.icon(
+                        onPressed: (){
                           Provider.of<OrderDetailsController>(context, listen: false).uploadReadyAfterSellDigitalProduct(context, orderDetailsController.selectedFileForImport,
                               Provider.of<AuthController>(context, listen: false).getUserToken(), widget.orderDetailsModel!.id.toString());
                         },
-                        child: Container(
-                          height: 38,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                            color: Theme.of(context).colorScheme.onTertiaryContainer,
-                          ),
-                          alignment: Alignment.center,
-                          child: Center(child: orderDetailsController.isUploadLoading ?
-                          SizedBox(height: 25, width: 25, child: CircularProgressIndicator(color: Theme.of(context).cardColor)) :
-                          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-
-                            Text('${getTranslated('upload', context)}',
-                              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall,color: Theme.of(context).cardColor),),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            RotatedBox(
-                              quarterTurns:2,
-                              child: SizedBox(width: Dimensions.iconSizeDefault,
-                                child: Image.asset(Images.downloadFile, color: Theme.of(context).cardColor),),
-                            ),
-                          ])),
-                        ),
-                      ) : const SizedBox(),
+                        icon: orderDetailsController.isUploadLoading ?
+                          SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onPrimary)) :
+                          const Icon(Icons.upload_rounded, size: 18),
+                        label: Text('${getTranslated('upload', context)}'),
+                      ),
                     ]),
                   ) : const SizedBox()
                 ]);
               }
           ) : const SizedBox(),
-
-
-        ],
-        ),
-      ),
-    ) : const SizedBox();
+        ]);
   }
 
   void _downloadProduct(int index ){

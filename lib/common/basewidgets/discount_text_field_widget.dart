@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -42,7 +43,7 @@ class ProductDiscountTextFieldWidget extends StatefulWidget {
   final bool variant;
   final bool focusBorder;
   final bool showBorder;
-  final Color borderColor;
+  final Color? borderColor;
   final bool required;
   final bool formProduct;
   final bool isDiscountAmount;
@@ -81,7 +82,7 @@ class ProductDiscountTextFieldWidget extends StatefulWidget {
       this.variant = false,
       this.focusBorder = true,
       this.showBorder = false,
-      this.borderColor = const Color(0x26136040),
+      this.borderColor,
       this.required = false,
       this.formProduct = false,
       this.isDiscountAmount = false,
@@ -109,6 +110,10 @@ class _ProductDiscountTextFieldWidgetState
     });
   }
 
+  String _unit(bool isAmount) => isAmount
+      ? '${getTranslated('amount', context)} (${widget.currencyMark})'
+      : '${getTranslated('percent', context)} %';
+
   @override
   Widget build(context) {
     return Container(
@@ -116,7 +121,7 @@ class _ProductDiscountTextFieldWidgetState
       decoration: BoxDecoration(
         //border : !widget.formProduct ? widget.border? Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha:.35)):null : null,
         color: Theme.of(context).highlightColor,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(LavkooShape.input),
       ),
       child: TextFormField(
         controller: widget.controller,
@@ -139,7 +144,7 @@ class _ProductDiscountTextFieldWidgetState
                     ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9]'))]
                     : null,
         keyboardType: widget.isAmount
-            ? TextInputType.number
+            ? const TextInputType.numberWithOptions(decimal: true)
             : widget.textInputType ?? TextInputType.text,
         textInputAction: widget.textInputAction ?? TextInputAction.next,
         onFieldSubmitted: widget.onFieldSubmit ??
@@ -190,71 +195,35 @@ class _ProductDiscountTextFieldWidgetState
                       : 40,
               minHeight: widget.variant ? 5 : 20),
 
-          suffixIcon: Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: Dimensions.paddingSizeSmall),
-            height: 50,
-            decoration: BoxDecoration(
-                borderRadius: const BorderRadius.only(
-                  topRight: Radius.circular(8),
-                  bottomRight: Radius.circular(8),
+          suffixIcon: PopupMenuButton<int>(
+            offset: const Offset(0, 48),
+            onSelected: (value) {
+              _toggleDiscountType();
+              widget.onDiscountTypeChanged!(
+                  _isDiscountAmount ? 'amount' : 'percent');
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 1, child: Text(_unit(false))),
+              PopupMenuItem(value: 2, child: Text(_unit(true))),
+            ],
+            child: Container(
+              height: 48,
+              padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 8, 0),
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadiusDirectional.horizontal(
+                  end: Radius.circular(LavkooShape.input - 1),
                 ),
-                color: Theme.of(context).hintColor.withValues(alpha: 0.15)),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _isDiscountAmount
-                      ? '${getTranslated('amount', context)} (${widget.currencyMark})'
-                      : '${getTranslated('percent', context)} %',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeDefault,
-                      color: Theme.of(context).textTheme.bodyLarge?.color),
-                  maxLines: 2,
-                ),
-                const SizedBox(width: Dimensions.paddingSizeSmall),
-                PopupMenuButton<int>(
-                  offset: const Offset(0, 40),
-                  onSelected: (value) {
-                    _toggleDiscountType();
-                    widget.onDiscountTypeChanged!(
-                        _isDiscountAmount ? 'amount' : 'percent');
-                  },
-                  itemBuilder: (context) => [
-                    PopupMenuItem(
-                      value: 1,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '%',
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault),
-                            maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 2,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            widget.currencyMark,
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault),
-                            maxLines: 2,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  child: Icon(Icons.arrow_drop_down,
-                      color: Theme.of(context).hintColor,
-                      size: Dimensions.paddingSizeDefault),
-                ),
-              ],
+                color: LavkooPalette.of(context).surfaceAlt,
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(_unit(_isDiscountAmount),
+                    style: robotoMedium.copyWith(
+                        fontSize: 13.5,
+                        color: LavkooPalette.of(context).text)),
+                const SizedBox(width: 4),
+                Icon(Icons.keyboard_arrow_down_rounded,
+                    size: 20, color: LavkooPalette.of(context).mutedText),
+              ]),
             ),
           ),
 
@@ -262,16 +231,12 @@ class _ProductDiscountTextFieldWidgetState
           // child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
 
           hintText: widget.hintText ?? '',
-          focusedBorder: widget.focusBorder
-              ? OutlineInputBorder(
-                  borderSide: BorderSide(
-                      color: widget.borderColor.withValues(alpha: 1)))
-              : null,
-
-          // OutlineInputBorder(borderRadius: BorderRadius.circular(8),
-          //   borderSide: BorderSide(color: Theme.of(context).primaryColor,//widget.borderColor,
-          //   width: widget.showBorder ? 0 : .75,)),
-
+          focusedBorder: LavkooShape.field(
+              widget.borderColor?.withValues(alpha: 1) ??
+                  Theme.of(context).primaryColor,
+              1.6),
+          enabledBorder: LavkooShape.field(
+              widget.borderColor ?? Theme.of(context).dividerColor),
           filled: widget.fillColor != null,
           fillColor: widget.fillColor,
           isDense: true,
@@ -282,26 +247,6 @@ class _ProductDiscountTextFieldWidgetState
           hintStyle:
               titilliumRegular.copyWith(color: Theme.of(context).hintColor),
           errorStyle: const TextStyle(height: 1.5),
-          border: widget.formProduct
-              ? InputBorder.none
-              : widget.border
-                  ? OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide(
-                        color: widget.borderColor,
-                        width: widget.showBorder ? 0 : .75,
-                      ))
-                  : InputBorder.none,
-
-          enabledBorder: widget.border
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide(
-                    color: widget.borderColor,
-                    width: widget.showBorder ? 0 : .75,
-                  ))
-              : null,
-
           label: widget.formProduct
               ? Text.rich(TextSpan(children: [
                   TextSpan(

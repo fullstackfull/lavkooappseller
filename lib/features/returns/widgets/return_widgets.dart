@@ -1,9 +1,11 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 
 /// Where a return has got to, in one word and one colour.
 ///
@@ -18,23 +20,14 @@ class ReturnStatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color color = colorFor(context, status);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeExtraSmall),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: .12),
-        borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-      ),
-      child: Text(getTranslated('return_status_$status', context) ?? status,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: color)),
-    );
+    return LavkooPillWidget(text: getTranslated('return_status_$status', context) ?? status, color: color);
   }
 
   static Color colorFor(BuildContext context, String status) => switch (status) {
-        'restocked' => Colors.green.shade600,
-        'received' => Colors.blueGrey.shade600,
+        'restocked' => LavkooPalette.of(context).success,
+        'received' => Theme.of(context).hintColor,
         'rejected' => Theme.of(context).colorScheme.error,
-        'in_transit' => Colors.orange.shade700,
+        'in_transit' => LavkooPalette.of(context).warning,
         _ => Theme.of(context).primaryColor,
       };
 }
@@ -46,45 +39,34 @@ class ReturnCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: .08)),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
+
+    return LavkooCardWidget(
+      onTap: onTap,
+      padding: const EdgeInsets.all(14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Text(shipment.productName ?? shipment.reference ?? '#${shipment.id}',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: 15, height: 1.45, color: palette.text)),
           ),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text(shipment.productName ?? shipment.reference ?? '#${shipment.id}',
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-              ),
-              ReturnStatusChip(status: shipment.status),
-            ]),
-            const SizedBox(height: 2),
-            Text(
-              [
-                '${getTranslated('quantity', context) ?? ''} ${shipment.qty}',
-                if (shipment.reference != null) shipment.reference!,
-                if (shipment.reason != null && shipment.reason!.isNotEmpty) shipment.reason!,
-              ].join(' · '),
-              maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-            ),
-            if (shipment.createdAt != null)
-              Text(DateConverter.isoStringToLocalDateOnly(shipment.createdAt!),
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-          ]),
+          const SizedBox(width: 10),
+          ReturnStatusChip(status: shipment.status),
+        ]),
+        const SizedBox(height: 4),
+        Text(
+          [
+            '${getTranslated('quantity', context) ?? ''} ${shipment.qty}',
+            if (shipment.createdAt != null) DateConverter.isoStringToLocalDateOnly(shipment.createdAt!),
+            if (shipment.reference != null) shipment.reference!,
+          ].join('  ·  '),
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet,
         ),
-      ),
+        if (shipment.reason != null && shipment.reason!.isNotEmpty)
+          Text(shipment.reason!, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet.copyWith(color: palette.text)),
+      ]),
     );
   }
 }

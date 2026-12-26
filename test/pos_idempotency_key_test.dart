@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_order.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/place_order_body.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_idempotency_key.dart';
@@ -16,12 +17,14 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 /// Answers every request with an order number and keeps what it was asked.
 class _RecordingAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = <RequestOptions>[];
+  int status = 200;
+  String body = '{"order_id": 7}';
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
 
-    return ResponseBody.fromString('{"order_id": 7}', 200, headers: <String, List<String>>{
+    return ResponseBody.fromString(body, status, headers: <String, List<String>>{
       Headers.contentTypeHeader: <String>[Headers.jsonContentType],
     });
   }
@@ -89,6 +92,20 @@ void main() {
       expect(sent.headers['Authorization'], 'Bearer a-real-looking-session-token-value');
       expect(sent.headers['Content-Type'], isNotNull);
     });
+
+    for (final (int status, bool isRefused) in <(int, bool)>[(403, true), (422, true), (401, false), (500, false), (503, false)]) {
+      test('${isRefused ? 'keeps' : 'loses'} the answer of a server that said $status', () async {
+        final env = await _repository();
+        env.adapter
+          ..status = status
+          ..body = '{"message": "Paid amount is less than total amount"}';
+
+        final ApiResponse answer = await env.repository.placeOrder(_sale(), idempotencyKey: PosIdempotencyKey.generate());
+
+        expect(answer.response?.statusCode, isRefused ? status : isNull, reason: 'a sale with no answer goes to the outbox and is sent again');
+        if (isRefused) expect('${answer.error}', 'Paid amount is less than total amount');
+      });
+    }
 
     test('is replayed under the same key, whatever the body is read back as', () async {
       final env = await _repository();

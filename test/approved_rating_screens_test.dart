@@ -71,7 +71,7 @@ void main() {
       final Map<String, String> reads = <String, String>{
         'lib/features/pos/widgets/product_variation_selection_dialog_widget.dart': 'ProductHelper.getApprovedReviewAverage(widget.product!.reviews)',
         'lib/features/order_edit/widgets/edit _product_bottomsheet.dart': 'ProductHelper.getApprovedReviewAverage(widget.product!.reviews)',
-        'lib/common/basewidgets/product_widget.dart': 'ProductHelper.getApprovedReviewAverage(widget.productModel.reviews)',
+        'lib/common/basewidgets/product_widget.dart': 'ProductHelper.getApprovedReviewAverage(productModel.reviews)',
       };
 
       for (final MapEntry<String, String> read in reads.entries) {

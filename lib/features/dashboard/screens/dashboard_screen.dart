@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:get_it/get_it.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
-import 'package:syriacosmeticsmanger/theme/app_glass.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
@@ -19,9 +20,7 @@ import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controll
 import 'package:syriacosmeticsmanger/helper/network_info.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
 import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
@@ -73,11 +72,14 @@ class DashboardScreenState extends State<DashboardScreen> {
     }
 
     _screens = [
-      HomePageScreen(callback: () {
-        setState(() {
-          setPage(1);
-        });
-      }),
+      HomePageScreen(
+        callback: () {
+          setState(() {
+            setPage(1);
+          });
+        },
+        onSelectTab: setPage,
+      ),
 
       const OrderScreen(),
       const POSProductScreen(),
@@ -132,57 +134,22 @@ class DashboardScreenState extends State<DashboardScreen> {
 
       child: Scaffold(
         key: _scaffoldKey,
-        extendBody: true, // 👈 مهم حتى يمشي المحتوى خلف الشريط ويشتغل تأثير الزجاج
+        extendBody: true, // The page runs on behind the glass of the bar.
 
         floatingActionButton: posEnabled && _pageIndex == 2 ? FloatingActionButton(
-          backgroundColor: Theme.of(context).primaryColor,
           onPressed: () {
             Provider.of<BarcodeScanController>(context, listen: false).scanProductBarCode(context);
           },
-          child: Padding(padding: const EdgeInsets.all(12.0), child: Image.asset(Images.scanner)),
+          child: Padding(padding: const EdgeInsets.all(12.0), child: Image.asset(Images.scanner, color: Theme.of(context).colorScheme.onPrimary)),
         ) : null,
 
-        // 👇 الشريط الجديد: عائم + زجاجي
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(28),
-            child: BackdropFilter(
-              filter: AppGlass.of(context).blurFilter,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: [
-                      Theme.of(context).cardColor.withValues(alpha: 0.82),
-                      Theme.of(context).cardColor.withValues(alpha: 0.62),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusXLarge),
-                  border: Border.all(color: AppGlass.of(context).border),
-                  boxShadow: AppGlass.of(context).shadowMedium,
-                ),
-                child: BottomNavigationBar(
-                  backgroundColor: Colors.transparent, // 👈 ضروري حتى يبين الزجاج
-                  elevation: 0,
-                  selectedItemColor: Theme.of(context).primaryColor,
-                  unselectedItemColor: Theme.of(context).hintColor,
-                  selectedFontSize: Dimensions.fontSizeSmall,
-                  unselectedFontSize: Dimensions.fontSizeSmall,
-                  selectedLabelStyle: robotoBold,
-                  showUnselectedLabels: true,
-                  currentIndex: _selectedNavIndex(navItems),
-                  type: BottomNavigationBarType.fixed,
-                  items: [
-                    for (final item in navItems)
-                      _barItem(item.icon, getTranslated(item.label, context), item.page),
-                  ],
-                  onTap: (int index) => setPage(navItems[index].page),
-                ),
-              ),
-            ),
-          ),
+        bottomNavigationBar: LavkooNavBarWidget(
+          places: [
+            for (final item in navItems)
+              LavkooNavPlace(icon: item.icon, label: getTranslated(item.label, context) ?? item.label),
+          ],
+          currentIndex: _selectedNavIndex(navItems),
+          onTap: (int index) => setPage(navItems[index].page),
         ),
         // IndexedStack keeps each tab's State alive. With PageView.builder the
         // Home tab was disposed on every switch and re-fired its ~16 startup
@@ -195,37 +162,6 @@ class DashboardScreenState extends State<DashboardScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  BottomNavigationBarItem _barItem(String icon, String? label, int index) {
-    final bool isSelected = index == _pageIndex;
-    return BottomNavigationBarItem(
-      icon: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSize,
-          vertical: Dimensions.paddingSizeExtraSmall,
-        ),
-        margin: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? Theme.of(context).primaryColor.withValues(alpha: 0.14)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            SizedBox(width: index == _pageIndex ? Dimensions.iconSizeLarge : Dimensions.iconSizeMedium,
-                child: Image.asset(icon, color: index == _pageIndex ?
-                Theme.of(context).primaryColor : Theme.of(context).hintColor)
-            ),
-          ],
-        ),
-      ),
-      label: label,
     );
   }
 
@@ -243,7 +179,7 @@ class DashboardScreenState extends State<DashboardScreen> {
 
 
   Future<bool> _onWillPop(BuildContext context) async {
-    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut,
+    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut, color: LavkooPalette.of(context).primary,
       title: getTranslated('exit_app', context),
       description: getTranslated('do_you_want_to_exit_the_app', context),
       onYesPressed: () {

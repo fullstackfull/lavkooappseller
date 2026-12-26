@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -26,15 +27,11 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
       builder: (BuildContext context, PlatformAdminController controller,
           Widget? child) {
         if (controller.marketSettingsNeedOneMarket) {
-          return Padding(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-            child: Text(
-              getTranslated(
-                  'platform_admin_market_settings_choose_market', context)!,
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-            ),
-          );
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: <Widget>[
+            PlatformMarketSelector(controller: controller, onChanged: controller.loadMarketSettings),
+            PlatformAdminEmpty(icon: Icons.public_rounded, text: getTranslated(
+                  'platform_admin_market_settings_choose_market', context)!),
+          ]);
         }
 
         final PlatformMarketSettingsPage? page = controller.marketSettings;
@@ -56,8 +53,10 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
         return RefreshIndicator(
           onRefresh: () => controller.loadMarketSettings(force: true),
           child: ListView(
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: <Widget>[
+              PlatformMarketSelector(controller: controller, onChanged: controller.loadMarketSettings),
+              const SizedBox(height: 16),
               if (failure != null) ...<Widget>[
                 PlatformAdminFailureBanner(failure: failure),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -81,13 +80,7 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
 
   /// What this screen cannot change, as the SERVER lists it, and why.
   Widget _outOfScope(BuildContext context, PlatformMarketSettingsPage page) =>
-      Container(
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          border: Border.all(
-              color: Theme.of(context).hintColor.withValues(alpha: .2)),
-        ),
+      PlatformAdminPanel(
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
@@ -95,7 +88,7 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
                 getTranslated(
                     'platform_admin_market_settings_not_in_scope', context)!,
                 style:
-                    robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+                    robotoMedium.copyWith(fontSize: 15),
               ),
               const SizedBox(height: Dimensions.paddingSizeExtraSmall),
               ...page.notInScope.entries
@@ -104,7 +97,7 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
                         child: Text(
                           '${entry.key} — ${entry.value}',
                           style: robotoRegular.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
+                              fontSize: 13.5,
                               color: Theme.of(context).hintColor),
                         ),
                       )),
@@ -152,24 +145,24 @@ class _SettingTileState extends State<_SettingTile> {
     final bool mayChange = controller.canChangeMarketSettings;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-      child: Column(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: PlatformAdminPanel(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(widget.setting.setting,
                 style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault)),
+                    fontSize: 15)),
             Text(
               widget.setting.means,
               style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
+                  fontSize: 13.5,
                   color: Theme.of(context).hintColor),
             ),
             const SizedBox(height: Dimensions.paddingSizeExtraSmall),
             Text(
               _state(context),
               style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
+                  fontSize: 13.5,
                   color: Theme.of(context).hintColor),
             ),
             if (mayChange) ...<Widget>[
@@ -178,7 +171,7 @@ class _SettingTileState extends State<_SettingTile> {
                 controller: _value,
                 maxLength: widget.setting.limit,
                 maxLines: widget.setting.limit > 200 ? 3 : 1,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
+                decoration: const InputDecoration(),
               ),
               Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
                 if (busy)
@@ -197,6 +190,7 @@ class _SettingTileState extends State<_SettingTile> {
                         'platform_admin_clear_setting', context)!),
                   ),
                   TextButton(
+                    style: platformActionStyle(context),
                     onPressed: () => controller.changeMarketSetting(
                         setting: widget.setting.setting,
                         value: _value.text.trim().isEmpty
@@ -208,7 +202,7 @@ class _SettingTileState extends State<_SettingTile> {
                 ],
               ]),
             ],
-          ]),
+          ])),
     );
   }
 

@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/invoice_model.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/shop_model.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -32,17 +31,11 @@ class InvoiceDialogWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     double fontSize = View.of(context).physicalSize.width > 1000 ? Dimensions.fontSizeExtraSmall : Dimensions.paddingSizeSmall;
-    final splashProvider = Provider.of<SplashController>(context, listen: false);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       child: Column(
         children: [
           Container(
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-              boxShadow: const [BoxShadow(color: Colors.black12, spreadRadius: 0, blurRadius: 5)],
-            ),
             width: MediaQuery.of(context).size.width - ((View.of(context).physicalSize.width - 700) * 0.4),
             padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
             child: Screenshot(
@@ -184,7 +177,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                           Expanded(
                             flex: 3,
                             child: Text(
-                              '${detail.price}',
+                              _amount(context, detail.price),
                               style: robotoRegular.copyWith(fontSize: fontSize),
                               textAlign: TextAlign.right,
                             ),
@@ -206,7 +199,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          subTotal!.toStringAsFixed(splashProvider.configModel!.decimalPointSettings!),
+                          _amount(context, subTotal),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -225,7 +218,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          '$discountProduct',
+                          _amount(context, discountProduct),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -245,7 +238,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          '$couponDiscountProduct',
+                          _amount(context, couponDiscountProduct),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -264,7 +257,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          '$extraDiscountAmount',
+                          _amount(context, extraDiscountAmount),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -283,7 +276,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          '$tax',
+                          _amount(context, tax),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -303,7 +296,7 @@ class InvoiceDialogWidget extends StatelessWidget {
                       Expanded(
                         flex: 4,
                         child: Text(
-                          '$total',
+                          _amount(context, total),
                           style: robotoRegular.copyWith(fontSize: fontSize),
                           textAlign: TextAlign.right,
                         ),
@@ -347,4 +340,7 @@ class InvoiceDialogWidget extends StatelessWidget {
       ),
     );
   }
+
+  /// An amount of the receipt, which says its currency once: the figure alone, with the decimals of that currency.
+  String _amount(BuildContext context, double? figure) => PriceConverter.amountToType(context, figure ?? 0);
 }

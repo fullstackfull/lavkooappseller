@@ -40,7 +40,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               PlatformMarketSelector(
                   controller: controller,
@@ -50,6 +50,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
                   child: TextButton.icon(
+                    style: platformActionStyle(context),
                     onPressed: controller.askingAboutProductId == null
                         ? () => _ask(context, controller)
                         : null,
@@ -83,15 +84,8 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
   ) {
     if (controller.stockReviewsNeedOneMarket) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Text(
-            getTranslated(
-                'platform_admin_stock_reviews_choose_market', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ),
+        PlatformAdminEmpty(text: getTranslated(
+                'platform_admin_stock_reviews_choose_market', context)!),
       ];
     }
 
@@ -117,14 +111,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
 
     if (reviews.isEmpty) {
       return [
-        Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-          child: Text(
-            getTranslated('platform_admin_no_stock_reviews', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-          ),
-        ),
+        PlatformAdminEmpty(text: getTranslated('platform_admin_no_stock_reviews', context)!),
       ];
     }
 
@@ -202,7 +189,6 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: getTranslated(
                       'platform_admin_product_number', dialogContext)!,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -213,14 +199,13 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
                 decoration: InputDecoration(
                   labelText: getTranslated(
                       'platform_admin_stock_review_note', dialogContext)!,
-                  border: const OutlineInputBorder(),
                 ),
               ),
               Text(
                 getTranslated('platform_admin_stock_review_writes_no_stock',
                     dialogContext)!,
                 style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(dialogContext).hintColor),
               ),
             ]),
@@ -268,7 +253,7 @@ class _StockReviewTile extends StatelessWidget {
             child: Text(
               '${getTranslated('platform_admin_product_number', context)!} #${review.productId}',
               style:
-                  robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+                  robotoMedium.copyWith(fontSize: 15),
             ),
           ),
           PlatformAdminTag(
@@ -279,14 +264,14 @@ class _StockReviewTile extends StatelessWidget {
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         Text(
           '${getTranslated('seller', context)!} #${review.sellerId}',
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
+          style: robotoRegular.copyWith(fontSize: 13.5),
         ),
         if (asked != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(
             PlatformAdminTexts.moment(asked),
             style: robotoRegular.copyWith(
-                fontSize: Dimensions.fontSizeSmall,
+                fontSize: 13.5,
                 color: Theme.of(context).hintColor),
           ),
         ],
@@ -294,7 +279,7 @@ class _StockReviewTile extends StatelessWidget {
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(note,
               style:
-                  robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
+                  robotoRegular.copyWith(fontSize: 13.5)),
         ],
         const SizedBox(height: Dimensions.paddingSizeSmall),
         // An ask that still stands is what this screen is for, so it carries the

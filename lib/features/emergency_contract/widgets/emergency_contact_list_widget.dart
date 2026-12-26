@@ -1,52 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/emergency_contact_card_widget.dart';
-
-
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class EmergencyContactListViewWidget extends StatelessWidget {
   const EmergencyContactListViewWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<EmergencyContactController>(
-      builder: (context, emergencyContactProvider, child) {
-        List<ContactList> contactList;
-        contactList = !emergencyContactProvider.isSearchActive ? emergencyContactProvider.contactList : emergencyContactProvider.contactSearchList;
+    return Consumer<EmergencyContactController>(builder: (context, contacts, _) {
+      final shown = contacts.isSearchActive ? contacts.contactSearchList : contacts.contactList;
 
+      if (contacts.isLoading) {
+        return const SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          child: LavkooBonesWidget(height: 92, count: 6, padding: EdgeInsets.fromLTRB(16, 4, 16, 16)),
+        );
+      }
+      if (shown.isEmpty) {
+        return LavkooEmptyWidget(
+          icon: contacts.isSearchActive ? Icons.search_off_rounded : Icons.emergency_outlined,
+          title: getTranslated(contacts.isSearchActive ? 'no_contact_matches' : 'no_contact_yet', context)!,
+          note: contacts.isSearchActive ? null : getTranslated('no_contact_yet_note', context),
+        );
+      }
 
-        return Column(mainAxisSize: MainAxisSize.min, children: [
-          !emergencyContactProvider.isLoading ? contactList.isNotEmpty ?
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall,
-                vertical: Dimensions.paddingSizeSmall),
-            child: ListView.builder(
-              padding: const EdgeInsets.all(0),
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: contactList.length,
-              itemBuilder: (context, index) {
-                return EmergencyContactCardWidget(contactList: contactList[index], index: index);
-              },
-            ),
-          ): Padding(
-            padding: EdgeInsets.only(top: MediaQuery.of(context).size.height/4),
-            child: const NoDataScreen(),
-          ) :Container(transform: Matrix4.translationValues(0, -MediaQuery.of(context).size.height/2.5, 0),
-              child: const CustomLoaderWidget()),
-
-          emergencyContactProvider.isLoading ? Center(child: Padding(
-            padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),
-            child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-          )) : const SizedBox.shrink(),
-
-        ]);
-      },
-    );
+      return ListView.builder(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        itemCount: shown.length,
+        itemBuilder: (_, int index) =>
+            EmergencyContactCardWidget(contactList: shown[index], index: index).animateListEntrance(index),
+      );
+    });
   }
 }

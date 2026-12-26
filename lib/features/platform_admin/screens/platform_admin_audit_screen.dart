@@ -7,7 +7,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_audit_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What the platform admin API did and who asked, newest first, a page at a time.
 ///
@@ -29,7 +28,7 @@ class PlatformAdminAuditScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               if (failure != null && lines != null) ...[
                 PlatformAdminFailureBanner(failure: failure),
@@ -43,14 +42,7 @@ class PlatformAdminAuditScreen extends StatelessWidget {
               else if (lines == null)
                 const SizedBox(height: 320, child: PlatformAdminLoader())
               else if (lines.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                  child: Text(
-                    getTranslated('platform_admin_audit_empty', context)!,
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                  ),
-                )
+                PlatformAdminEmpty(text: getTranslated('platform_admin_audit_empty', context)!)
               else ...[
                 for (final PlatformAuditLine line in lines)
                   Padding(

@@ -24,7 +24,7 @@ class CustomBottomSheetWidget extends StatelessWidget {
           Theme.of(context).highlightColor.withValues(alpha: 0.9) :
           Theme.of(context).highlightColor,
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!,
+          boxShadow: [BoxShadow(color: Theme.of(context).dividerColor,
               spreadRadius: 0.5, blurRadius: 0.3)],
         ),
         child: Column(

@@ -1,162 +1,97 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
-import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
-class CustomerContactWidget extends StatefulWidget {
+/// Who ordered, and the two ways to reach them.
+class CustomerContactWidget extends StatelessWidget {
   final Order? orderModel;
   const CustomerContactWidget({super.key, this.orderModel});
 
   @override
-  State<CustomerContactWidget> createState() => _CustomerContactWidgetState();
-}
-
-class _CustomerContactWidgetState extends State<CustomerContactWidget> {
-
-  @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Order order = orderModel!;
+    final bool isGuest = order.isGuest ?? false;
+    final bool isKnown = order.customerId != 0;
+    final BillingAddressData? address =
+        order.shippingAddressData ?? order.billingAddressData;
 
-    String? phone = widget.orderModel!.isGuest! ? '${widget.orderModel!.shippingAddressData != null? widget.orderModel!.shippingAddressData?.phone :
-    '${widget.orderModel?.billingAddressData?.phone}'}' :
-    '${widget.orderModel!.customer?.phone}';
+    final String name = isGuest
+        ? address?.contactPersonName ?? ''
+        : '${order.customer?.fName ?? ''} ${order.customer?.lName ?? ''}'
+            .trim();
+    final String phone =
+        (isGuest ? address?.phone : order.customer?.phone) ?? '';
+    final String email =
+        (isGuest ? address?.email : order.customer?.email) ?? '';
+    final String place = <String?>[address?.city, address?.country]
+        .where((String? part) => part != null && part.isNotEmpty)
+        .join(', ');
 
-    String? email = widget.orderModel!.isGuest! ? '${widget.orderModel!.shippingAddressData != null? widget.orderModel!.shippingAddressData?.email :
-    '${widget.orderModel?.billingAddressData?.email}'}' :
-    '${widget.orderModel!.customer?.email}';
-
-
-    return Container(
-      // padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeMedium),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        boxShadow: [BoxShadow(color: Theme.of(context).hintColor.withValues(alpha:0.2), spreadRadius:1.5, blurRadius: 3)],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-          child: Row(
-            children: [
-              widget.orderModel!.isGuest! ?
-              Text('${getTranslated('customer_info', context)} (${getTranslated('guest_customer', context)})',
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)
-              ) :
-              Text('${getTranslated('customer_info', context)}',
-                  style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).textTheme.bodyLarge?.color)
-              ),
-            ],
-          ),
+    return LavkooGroupWidget(
+      title: isGuest
+          ? '${getTranslated('customer_info', context)} (${getTranslated('guest_customer', context)})'
+          : getTranslated('customer_info', context) ?? '',
+      child: Row(children: <Widget>[
+        ClipOval(
+          child: CustomImageWidget(
+              height: 48,
+              width: 48,
+              fit: BoxFit.cover,
+              image: '${order.customer?.imageFullPath?.path}'),
         ),
-        Divider(thickness: 0.2, height: 1, color: Theme.of(context).hintColor.withValues(alpha: .65)),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(50),
-                child: CustomImageWidget( height: 50,width: 50, fit: BoxFit.cover,
-                image: '${widget.orderModel?.customer?.imageFullPath?.path}')
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.orderModel!.isGuest! ? '${widget.orderModel!.shippingAddressData != null? widget.orderModel!.shippingAddressData?.contactPersonName :
-                      '${widget.orderModel?.billingAddressData?.contactPersonName}'}' :
-                      '${widget.orderModel!.customer?.fName ?? ''} ''${widget.orderModel!.customer?.lName ?? ''}',
-                      style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeDefault)
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    if (widget.orderModel?.customerId != 0)
-                    Flexible(
-                      child: Text(widget.orderModel!.isGuest! ? widget.orderModel!.shippingAddressData != null ?
-                      '${widget.orderModel!.shippingAddressData?.city}, ${widget.orderModel!.shippingAddressData?.country}' :
-                      '${widget.orderModel?.billingAddressData?.city}, ${widget.orderModel?.billingAddressData?.country}' : '',
-                       style: titilliumRegular.copyWith(
-                         color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7),
-                         fontSize: Dimensions.fontSizeDefault),
-                       maxLines: 1, overflow: TextOverflow.ellipsis
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              if (widget.orderModel?.customerId != 0)
-              Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-                child: InkWell(
-                  onTap: () {
-                    if(email.isNotEmpty) {
-                      sendEmail(email);
-                    }
-                  },
-                  child: const CustomAssetImageWidget(Images.email, height: 25, width: 25)),
-              ),
-              if (widget.orderModel?.customerId != 0)
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              if (widget.orderModel?.customerId != 0)
-              InkWell(
-                onTap: () {
-                  if(phone.isNotEmpty) {
-                    callPhone(phone);
-                  }
-                },
-                child: const CustomAssetImageWidget(Images.customerCallIcon, height: 25, width: 25)
-              ),
-
-            ],
-          ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(name,
+                    style: robotoBold.copyWith(
+                        fontSize: 15, color: palette.text)),
+                if (isKnown && isGuest && place.isNotEmpty)
+                  Text(place,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: robotoRegular.copyWith(
+                          fontSize: Dimensions.fontSizeDefault,
+                          color: palette.mutedText)),
+              ]),
         ),
-
+        if (isKnown) ...<Widget>[
+          LavkooIconButtonWidget(
+            icon: Icons.mail_outline_rounded,
+            label: getTranslated('email', context) ?? '',
+            isDimmed: email.isEmpty,
+            onTap: email.isEmpty ? null : () => _open(_mail(email)),
+          ),
+          const SizedBox(width: 8),
+          LavkooIconButtonWidget(
+            icon: Icons.call_outlined,
+            label: getTranslated('call', context) ?? '',
+            isDimmed: phone.isEmpty,
+            onTap: phone.isEmpty
+                ? null
+                : () => _open(Uri(scheme: 'tel', path: phone)),
+          ),
+        ],
       ]),
     );
   }
 
-
-  Future<void> sendEmail(String email) async {
-    final Uri url = Uri(
+  Uri _mail(String email) => Uri(
       scheme: 'mailto',
       path: email,
-      query: Uri.encodeFull('subject=Support&body='),
-    );
+      query: Uri.encodeFull('subject=Support&body='));
 
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      throw 'Could not launch $url';
-    }
+  Future<void> _open(Uri url) async {
+    if (!await canLaunchUrl(url)) throw 'Could not launch $url';
+    await launchUrl(url);
   }
-
-  Future<void> callPhone(String phoneNumber) async {
-    final Uri url = Uri(scheme: 'tel', path: phoneNumber);
-
-    if (await canLaunchUrl(url)) {
-      await launchUrl(url);
-    } else {
-      throw 'Could not launch $url';
-    }
-  }
-
-
-
 }

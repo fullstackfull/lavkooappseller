@@ -1,8 +1,10 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 
 /// How bad, in one colour.
 ///
@@ -13,11 +15,39 @@ class InsightSeverity {
   static const List<String> order = <String>['critical', 'high', 'medium', 'low'];
 
   static Color color(BuildContext context, String severity) => switch (severity) {
-        'critical' => Theme.of(context).colorScheme.error,
-        'high' => Colors.deepOrange.shade600,
-        'medium' => Colors.amber.shade800,
-        _ => Theme.of(context).primaryColor,
+        'critical' => LavkooPalette.of(context).error,
+        'high' => LavkooPalette.of(context).warning,
+        'medium' => LavkooPalette.of(context).warning,
+        _ => LavkooPalette.of(context).primary,
       };
+}
+
+/// How pressing something is: a mark of its colour, and its name for whoever does not see colours.
+class SeverityMarkWidget extends StatelessWidget {
+  final String severity;
+  const SeverityMarkWidget({super.key, required this.severity});
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color = InsightSeverity.color(context, severity);
+
+    return Semantics(
+      label: getTranslated('severity_$severity', context) ?? severity,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(color: color.withValues(alpha: .1), shape: BoxShape.circle),
+        child: Icon(
+            switch (severity) {
+              'critical' => Icons.error_outline_rounded,
+              'high' || 'medium' => Icons.warning_amber_rounded,
+              _ => Icons.info_outline_rounded,
+            },
+            size: 21,
+            color: color),
+      ),
+    );
+  }
 }
 
 /// One thing waiting, with what it is about and the way to open it.
@@ -34,60 +64,43 @@ class InsightCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = InsightSeverity.color(context, insight.severity);
+    final LavkooPalette palette = LavkooPalette.of(context);
     final String? detail = _detail(context);
+    final bool isDismissible = insight.dismissible && onDismiss != null;
 
-    return Material(
-      color: Theme.of(context).cardColor,
-      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            border: Border.all(color: color.withValues(alpha: .25)),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Container(
-              width: 4, height: 38,
-              decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-            ),
-            const SizedBox(width: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(getTranslated(insight.title, context) ?? insight.title,
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: color)),
-                if (insight.body != null && insight.body!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(insight.body!,
-                      maxLines: 2, overflow: TextOverflow.ellipsis,
-                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                ],
-                if (detail != null) ...[
-                  const SizedBox(height: 2),
-                  Text(detail,
-                      style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-                ],
-              ]),
-            ),
-            if (insight.dismissible && onDismiss != null)
-              IconButton(
-                onPressed: onDismiss,
-                tooltip: getTranslated('dismiss', context),
-                icon: Icon(Icons.close, size: 18, color: Theme.of(context).hintColor),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-                child: Icon(Icons.arrow_forward_ios_rounded, size: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).hintColor),
-              ),
+    return LavkooCardWidget(
+      onTap: onTap,
+      padding: EdgeInsetsDirectional.fromSTEB(14, 12, isDismissible ? 2 : 12, 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        SeverityMarkWidget(severity: insight.severity),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated(insight.title, context) ?? insight.title,
+                style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+            if (insight.body?.isNotEmpty ?? false)
+              Text(insight.body!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText)),
+            if (detail != null)
+              Text(detail,
+                  style: robotoMedium.copyWith(
+                      fontSize: 13, height: 1.6, color: InsightSeverity.color(context, insight.severity))),
           ]),
         ),
-      ),
+        if (isDismissible)
+          IconButton(
+            onPressed: onDismiss,
+            tooltip: getTranslated('dismiss', context),
+            icon: Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
+          )
+        else
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Icon(Icons.chevron_right_rounded, size: 20, color: palette.mutedText),
+          ),
+      ]),
     );
   }
 
@@ -129,43 +142,18 @@ class InsightSeverityFilterWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 40,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-        children: [
-          _chip(context, null, getTranslated('all', context) ?? '', counts['total'] ?? 0),
-          ...InsightSeverity.order.map((severity) => _chip(
-                context,
-                severity,
-                getTranslated('severity_$severity', context) ?? severity,
-                counts[severity] ?? 0,
-              )),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(BuildContext context, String? severity, String label, int count) {
-    final bool isSelected = selected == severity;
-    final Color color = severity == null
-        ? Theme.of(context).primaryColor
-        : InsightSeverity.color(context, severity);
-
-    return Padding(
-      padding: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-      child: ChoiceChip(
-        label: Text(count > 0 ? '$label ($count)' : label),
-        selected: isSelected,
-        selectedColor: color.withValues(alpha: .15),
-        labelStyle: robotoMedium.copyWith(
-          fontSize: Dimensions.fontSizeExtraSmall,
-          color: isSelected ? color : Theme.of(context).hintColor,
-        ),
-        onSelected: (_) => onChanged(severity),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooChoicesWidget<String>(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        choices: <String, String>{
+          '': getTranslated('all', context)!,
+          for (final String severity in InsightSeverity.order)
+            severity: getTranslated('severity_$severity', context) ?? severity,
+        },
+        counts: <String, int>{
+          '': counts['total'] ?? 0,
+          for (final String severity in InsightSeverity.order) severity: counts[severity] ?? 0,
+        },
+        chosen: selected ?? '',
+        onChosen: (String severity) => onChanged(severity.isEmpty ? null : severity),
+      );
 }

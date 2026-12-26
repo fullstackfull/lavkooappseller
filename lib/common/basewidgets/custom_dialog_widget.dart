@@ -8,7 +8,7 @@ void showAnimatedDialogWidget(BuildContext context, Widget dialog, {bool isFlip 
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha:0.5),
     pageBuilder: (context, animation1, animation2) => dialog,
-    transitionDuration: const Duration(milliseconds: 500),
+    transitionDuration: const Duration(milliseconds: 220),
     transitionBuilder: (context, a1, a2, widget) {
       if(isFlip) {
         return Rotation3DTransition(
@@ -20,12 +20,13 @@ void showAnimatedDialogWidget(BuildContext context, Widget dialog, {bool isFlip 
           ),
         );
       }else {
-        return Transform.scale(
-          scale: a1.value,
-          child: Opacity(
-            opacity: a1.value,
-            child: widget,
-          ),
+        final Animation<double> arriving = CurvedAnimation(parent: a1, curve: Curves.easeOutCubic);
+
+        return FadeTransition(
+          opacity: arriving,
+          child: MediaQuery.disableAnimationsOf(context)
+              ? widget
+              : ScaleTransition(scale: Tween<double>(begin: .96, end: 1).animate(arriving), child: widget),
         );
       }
     },

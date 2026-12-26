@@ -54,7 +54,57 @@ enum PlatformCapability {
   /// delegated go on applying, and withholding one only narrows. Apart from
   /// `sellers`, which READS a market's shops: being shown which shops sell in a
   /// market is not being trusted to decide what their teams may do in it.
-  sellerTaskApprovals('seller_task_approvals');
+  sellerTaskApprovals('seller_task_approvals'),
+
+  /// What a market still lacks before it is sold in. It is only read (F-036).
+  marketReadiness('market_readiness'),
+
+  /// The daily management of the platform (F-036). The first of each kind READS its list, and every act is a key of its own.
+  ownProducts('own_products'),
+  productWords('product_words'),
+  productPictures('product_pictures'),
+  productVisibility('product_visibility'),
+  productDrafts('product_drafts'),
+  orderSteps('order_steps'),
+  supportStatus('support_status'),
+  banners('banners'),
+  bannerWords('banner_words'),
+  bannerPictures('banner_pictures'),
+  bannerVisibility('banner_visibility'),
+  bannerDrafts('banner_drafts'),
+  couponDrafts('coupon_drafts'),
+  campaignDrafts('campaign_drafts'),
+
+  /// The themes of the markets (F-037): reading them, starting the first one of a market, and the kinds of change to a DRAFT.
+  themes('themes'),
+  themeWords('theme_words'),
+  themeArrangement('theme_arrangement'),
+  themeLook('theme_look'),
+  themeDrafts('theme_drafts'),
+  themeStarts('theme_starts'),
+  themeAdditions('theme_additions'),
+
+  /// What the owner allowed on 2026-12-26 (F-048), a key for each act: the filing, the price and the stock of the platform's
+  /// own products, the offers, the coupons and the sets of products, and keeping, publishing and restoring a theme.
+  productDetails('product_details'),
+  productFigures('product_figures'),
+  productPrices('product_prices'),
+  productStock('product_stock'),
+  offers('offers'),
+  offerDrafts('offer_drafts'),
+  offerChanges('offer_changes'),
+  offerProducts('offer_products'),
+  offerSwitch('offer_switch'),
+  coupons('coupons'),
+  couponChanges('coupon_changes'),
+  couponSwitch('coupon_switch'),
+  productSets('product_sets'),
+  productSetDrafts('product_set_drafts'),
+  productSetChanges('product_set_changes'),
+  productSetSwitch('product_set_switch'),
+  themeVersions('theme_versions'),
+  themePublication('theme_publication'),
+  themeRestoration('theme_restoration');
 
   const PlatformCapability(this.wireName);
 

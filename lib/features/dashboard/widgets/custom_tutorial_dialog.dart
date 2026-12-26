@@ -219,7 +219,7 @@ class CircularProgressWithPercentage extends StatelessWidget {
           child: CircularProgressIndicator(
             value: progress,
             strokeWidth: 5,
-            backgroundColor: Colors.grey.shade300,
+            backgroundColor: Theme.of(context).dividerColor,
             valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).colorScheme.onTertiaryContainer),
           ),
         ),

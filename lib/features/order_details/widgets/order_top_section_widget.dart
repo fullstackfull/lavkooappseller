@@ -1,174 +1,128 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
-
+/// The head of an order's page: the way back, the number of the order, changing it and its invoice.
 class OrderTopSectionWidget extends StatelessWidget {
   final Order? orderModel;
   final bool? fromNotification;
-  const OrderTopSectionWidget({super.key, this.orderModel, this.fromNotification});
+  const OrderTopSectionWidget(
+      {super.key, this.orderModel, this.fromNotification});
 
   @override
   Widget build(BuildContext context) {
-    return orderModel != null?
-      Stack(children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              RichText(
-                text: TextSpan(
-                  text: '${getTranslated('order', context)}# ',
-                  style: robotoRegular.copyWith(
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                    fontSize: Dimensions.fontSizeDefault,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: orderModel?.id.toString(),
-                      style: robotoBold.copyWith(
-                        color: Theme.of(context).textTheme.bodyLarge?.color,
-                        fontSize: Dimensions.fontSizeLarge,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-              RichText(
-                text: TextSpan(
-                  text: getTranslated('your_order_is', context),
-                  style: titilliumRegular.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: Theme.of(context).hintColor,
-                  ),
-                  children: [
-                    TextSpan(
-                      text: ' ${getTranslated('${orderModel?.orderStatus}', context)}',
-                      style: robotoBold.copyWith(
-                        fontSize: Dimensions.fontSizeLarge,
-                        color: orderModel?.orderStatus == 'delivered'
-                          ? Theme.of(context).colorScheme.onTertiaryContainer
-                          : orderModel?.orderStatus == 'pending'
-                          ? Theme.of(context).primaryColor
-                          : orderModel?.orderStatus == 'confirmed'
-                          ? Theme.of(context).colorScheme.onTertiaryContainer
-                          : orderModel?.orderStatus == 'processing'
-                          ? Theme.of(context).colorScheme.outline
-                          : ((orderModel?.orderStatus == 'canceled' || orderModel?.orderStatus == "failed")
-                          ? Theme.of(context).colorScheme.error
-                          : Theme.of(context).colorScheme.secondary
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
+    return Row(children: <Widget>[
+      IconButton(
+        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onPressed: () => _leave(context),
+        icon: Icon(Icons.arrow_back_ios_new_rounded,
+            size: 20, color: palette.text),
       ),
+      Expanded(
+        child: orderModel == null
+            ? const SizedBox()
+            : Text(
+                '${getTranslated('order', context)} #${orderModel!.id}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: robotoBold.copyWith(fontSize: 18, color: palette.text),
+              ),
+      ),
+      if (orderModel != null)
+        Consumer<OrderDetailsController>(
+            builder: (BuildContext context, OrderDetailsController controller,
+                    _) =>
+                _actions(context, controller)),
+    ]);
+  }
 
-      InkWell(
+  void _leave(BuildContext context) {
+    if (fromNotification == true) {
+      Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(
+              builder: (BuildContext context) => const DashboardScreen()),
+          (Route<dynamic> route) => false);
+    } else {
+      Navigator.of(context).pop();
+    }
+    Provider.of<OrderDetailsController>(context, listen: false)
+        .emptyOrderDetails();
+  }
+
+  Widget _actions(BuildContext context, OrderDetailsController controller) {
+    final String status = orderModel?.orderStatus?.toLowerCase() ?? '';
+    final bool canEdit =
+        Provider.of<SplashController>(Get.context!, listen: false)
+                    .configModel
+                    ?.canVendorEditOrder ==
+                1 &&
+            (status == 'pending' || status == 'confirmed');
+    final bool isOnlyDigital = controller.orderDetails?.length == 1 &&
+        controller.orderDetails?[0].productDetails?.productType == 'digital';
+    final bool waitsForPayment = orderModel?.paymentStatus != 'paid' &&
+        orderModel?.paymentMethod == 'offline_payment';
+
+    void refuse(String why) => showCustomSnackBarWidget(
+        getTranslated(why, context) ?? '', context,
+        sanckBarType: SnackBarType.warning);
+
+    return Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+      LavkooIconButtonWidget(
+        icon: Icons.edit_outlined,
+        label: getTranslated('edit_this_order', context) ?? '',
+        isDimmed: !canEdit || isOnlyDigital || waitsForPayment,
         onTap: () {
-        if(fromNotification == true) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-        }else{
-          Navigator.of(context).pop();
-        }
-          Provider.of<OrderDetailsController>(context, listen: false).emptyOrderDetails();
-        },
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical : Dimensions.paddingSizeDefault, horizontal: 0),
-          child: Icon(CupertinoIcons.back),
-        ),
-      ),
-
-      Positioned(
-        right: 0,
-        child: Consumer<OrderDetailsController>(
-          builder: (context, orderProvider, _) {
-            bool canEdit = (Provider.of<SplashController>(Get.context!, listen: false).configModel?.canVendorEditOrder == 1
-              && (orderModel?.orderStatus!.toLowerCase() == 'pending' || orderModel?.orderStatus!.toLowerCase() == 'confirmed'));
-
-            bool onlyDigitalProduct = (orderProvider.orderDetails != null && orderProvider.orderDetails?.length == 1 && orderProvider.orderDetails?[0].productDetails?.productType  == 'digital') ;
-
-            bool isPaymentVerified = (orderModel?.paymentStatus != 'paid' && orderModel?.paymentMethod == 'offline_payment');
-
-            return Row(
-              children: [
-                InkWell(
-                  onTap: () {
-                    if(isPaymentVerified) {
-                      showCustomSnackBarWidget(getTranslated('please_confirm_offline_payment', context) ?? '', context, sanckBarType: SnackBarType.warning);
-                    } else if(onlyDigitalProduct) {
-                      showCustomSnackBarWidget(getTranslated('order_containing_only_digital', context) ?? '', context, sanckBarType: SnackBarType.warning);
-                    } else if(canEdit) {
-                      showAnimatedDialogWidget(
+          if (waitsForPayment) {
+            refuse('please_confirm_offline_payment');
+          } else if (isOnlyDigital) {
+            refuse('order_containing_only_digital');
+          } else if (canEdit) {
+            showAnimatedDialogWidget(
+                context,
+                CustomConfirmationDialogWidget(
+                  icon: Images.editOrderWarningIcon,
+                  title: getTranslated('edit_this_order', context) ?? '',
+                  description: getTranslated(
+                          'make_sure_you_have_saved_all_changes', context) ??
+                      '',
+                  onYesPressed: () {
+                    Navigator.of(context).pop();
+                    Navigator.push(
                         context,
-                        CustomConfirmationDialogWidget(
-                          icon: Images.editOrderWarningIcon,
-                          title: getTranslated('edit_this_order', context) ?? '',
-                          description: getTranslated('make_sure_you_have_saved_all_changes', context) ?? '',
-                          onYesPressed: () {
-                            Navigator.of(context).pop();
-                            Navigator.push(context, MaterialPageRoute(builder: (_) => EditProductScreen(orderDetails: orderProvider.orderDetails ?? [])));
-                          },
-                        )
-                      );
-                    } else {
-                      showCustomSnackBarWidget(getTranslated('vendors_are_not_allowed_to_edit', context) ?? '', context, sanckBarType: SnackBarType.warning);
-                    }
+                        MaterialPageRoute<void>(
+                            builder: (_) => EditProductScreen(
+                                orderDetails:
+                                    controller.orderDetails ?? const [])));
                   },
-                  child: CustomAssetImageWidget(Images.editOrderIcon, height: 20, width: 20,
-                    color: (canEdit && !onlyDigitalProduct && !isPaymentVerified) ? Theme.of(context).primaryColor : Theme.of(context).primaryColor.withValues(alpha: 0.4)
-                  )
-                ),
-
-                InkWell(
-                  onTap: () {
-                    orderProvider.getOrderInvoice(orderModel!.id.toString(), context);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    ),
-                    child: orderProvider.isInvoiceLoading
-                        ? const Padding(
-                        padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                        child: SizedBox(height: 30, width: 30, child: CircularProgressIndicator(strokeWidth: 1)
-                        )) : const Padding(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      child: CustomAssetImageWidget(Images.downloadInvoice, height: 30, width: 30),
-                    ),
-                  ),
-                )
-              ],
-            );
-          },
-        ),
+                ));
+          } else {
+            refuse('vendors_are_not_allowed_to_edit');
+          }
+        },
       ),
-
-
-
-    ]) : const SizedBox();
+      const SizedBox(width: 8),
+      LavkooIconButtonWidget(
+        icon: Icons.receipt_long_outlined,
+        label: getTranslated('invoice', context) ?? '',
+        isBusy: controller.isInvoiceLoading,
+        onTap: () =>
+            controller.getOrderInvoice(orderModel!.id.toString(), context),
+      ),
+    ]);
   }
 }

@@ -1,16 +1,15 @@
 import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:dotted_border/dotted_border.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
+import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart';
@@ -19,6 +18,12 @@ import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.da
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_field_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 
 
@@ -50,362 +55,268 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
   }
   @override
   Widget build(BuildContext context) {
-    final double widthSize = MediaQuery.sizeOf(context).width;
-    return Consumer<AuthController>(
-        builder: (context, authController, _) {
-          return Consumer<DeliveryManController>(
-              builder: (authContext, deliveryManProvider, _) {
-                return SingleChildScrollView(
-                  child: Column( crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if(!widget.isPassword) Column(children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                          child: Align(alignment: Alignment.center, child: DottedBorder(
-                            options: RoundedRectDottedBorderOptions (
-                              strokeWidth: 2,
-                              dashPattern: const [10,5],
-                              color: Theme.of(context).hintColor,
-                              radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                            ),
-
-                            child: Stack(children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                child: deliveryManProvider.profileImage != null ?  Image.file(File(deliveryManProvider.profileImage!.path),
-                                  width: 150, height: 150, fit: BoxFit.cover,
-                                ) :widget.deliveryMan!=null? FadeInImage.assetNetwork(
-                                  placeholder: Images.placeholderImage,
-                                  image: widget.deliveryMan!.imageFullUrl?.path ?? '',
-                                  height: 150, width: 150, fit: BoxFit.cover,
-                                  imageErrorBuilder: (c, o, s) => Image.asset(Images.placeholderImage,
-                                      height: 150, width: 150, fit: BoxFit.cover),
-                                ):SizedBox(height: 150,
-                                    width: 150,
-                                    child: Image.asset(Images.cameraPlaceholder,scale: 3,)),
-                              ),
-                              Positioned(
-                                bottom: 0, right: 0, top: 0, left: 0,
-                                child: InkWell(
-                                  onTap: () => deliveryManProvider.pickImage(true,false),
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: Theme.of(context).hintColor.withValues(alpha:.08),
-                                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                    ),
-
-                                  ),
-                                ),
-                              ),
-                            ]),
-                          )),
-                        ),
-
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeDefault),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(getTranslated('profile_image', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                              const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                              Text('(1:1)', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error),),
-                            ],
-                          ),
-                        ),
-
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              border: true,
-                              hintText: getTranslated('first_name', context),
-                              focusNode: deliveryManProvider.firstNameNode,
-                              nextNode: deliveryManProvider.lastNameNode,
-                              textInputType: TextInputType.name,
-                              controller: deliveryManProvider.firstNameController,
-                              textInputAction: TextInputAction.next,
-                            )),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              border: true,
-                              hintText: getTranslated('last_name', context),
-                              focusNode: deliveryManProvider.lastNameNode,
-                              nextNode: deliveryManProvider.emailNode,
-                              textInputType: TextInputType.name,
-                              controller: deliveryManProvider.lastNameController,
-                              textInputAction: TextInputAction.next,
-                            )),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              border: true,
-                              hintText: getTranslated('email_address', context),
-                              focusNode: deliveryManProvider.emailNode,
-                              nextNode: deliveryManProvider.phoneNode,
-                              textInputType: TextInputType.emailAddress,
-                              controller: deliveryManProvider.emailController,
-                              textInputAction: TextInputAction.next,
-                            )),
-                        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                        Container(
-                          margin: const EdgeInsets.only(left: Dimensions.paddingSizeDefault,
-                              right: Dimensions.paddingSizeDefault),
-                          child: Row(children: [
-                            CodePickerWidget(
-                              onChanged: (CountryCode countryCode) {
-                                _countryDialCode = countryCode.dialCode;
-                                deliveryManProvider.setCountryDialCode(_countryDialCode);
-                              },
-                              initialSelection: deliveryManProvider.countryDialCode,
-                              favorite: [deliveryManProvider.countryDialCode!],
-                              showDropDownButton: true,
-                              padding: EdgeInsets.zero,
-                              showFlagMain: true,
-                              textStyle: TextStyle(color: Theme.of(context).textTheme.displayLarge!.color),
-                            ),
-
-                            Expanded(child: CustomTextFieldWidget(
-                              hintText: getTranslated('enter_phone_number', context),
-                              controller: deliveryManProvider.phoneController,
-                              focusNode: deliveryManProvider.phoneNode,
-                              nextNode: deliveryManProvider.addressNode,
-                              isPhoneNumber: true,
-                              border: true,
-                              textInputAction: TextInputAction.next,
-                              textInputType: TextInputType.phone,
-
-                            )),
-                          ]),
-                        ),
-                        const SizedBox(height: Dimensions.paddingSizeMedium),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              controller: deliveryManProvider.addressController,
-                              border: true,
-                              maxLine: 2,
-                              hintText: getTranslated('address', context),
-                              focusNode: deliveryManProvider.addressNode,
-                              textInputType: TextInputType.name,
-                              textInputAction: TextInputAction.done,
-                            )),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                          child: Container(height: 40,
-                            padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(color: Theme.of(context).cardColor,
-                              borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                              border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.7)),
-                            ),
-                            child: DropdownButton<String>(
-                              hint: deliveryManProvider.identityType == null ? Text(getTranslated('select_identity_type', context)!) :
-                              Text(deliveryManProvider.identityType!, style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                              items: deliveryManProvider.identityTypeList.map((String value) {
-                                return DropdownMenuItem<String>(
-                                    value: value,
-                                    child: Text(value));}).toList(),
-                              onChanged: (val) {
-                                setState(() {deliveryManProvider.setIdentityType(val);},);},
-                              isExpanded: true,
-                              underline: const SizedBox(),
-                            ),
-                          ),
-                        ),
-
-                        const SizedBox(height: Dimensions.paddingSizeDefault),
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                            child: CustomTextFieldWidget(
-                              border: true,
-                              hintText: getTranslated('identity_number', context),
-                              focusNode: deliveryManProvider.identityNumberNode,
-                              textInputType: TextInputType.name,
-                              controller: deliveryManProvider.identityNumber,
-                              textInputAction: TextInputAction.done,
-                            )),
-                        const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, 0,Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall),
-                          child: Row(
-                            children: [
-                              Text(getTranslated('identity_image', context)!,
-                                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                            ],
-                          ),
-                        ),
-
-
-                        widget.deliveryMan != null && widget.deliveryMan!.identityImageFullUrl!.isNotEmpty?
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge,vertical: Dimensions.fontSizeExtraSmall),
-                          child: ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount : widget.deliveryMan!.identityImageFullUrl!.length,
-
-                              itemBuilder: (BuildContext context, index){
-                                if (kDebugMode) {
-                                  // print('==>image path==$baseUrl/${widget.deliveryMan!.identityImage![index]}');
-                                }
-                                return Stack(children: [
-                                  Container(
-                                    decoration: const BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.all(Radius.circular(20)),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                                      child: CustomImageWidget(
-                                        height: widthSize / 4.3,
-                                        width: widthSize,
-                                        image: '${widget.deliveryMan!.identityImageFullUrl![index].path}',
-                                      ),
-                                    ),
-                                  ),
-                                ]);
-                              }),
-                        ) : const SizedBox(),
-
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                          child: ListView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount : deliveryManProvider.identityImages.length + 1 ,
-                              itemBuilder: (BuildContext context, index){
-                                return index ==  deliveryManProvider.identityImages.length ?
-                                GestureDetector(
-                                  onTap: ()=> deliveryManProvider.pickImage(false, false,),
-                                  child: DottedBorder(
-                                    options: RoundedRectDottedBorderOptions (
-                                      strokeWidth: 2,
-                                      dashPattern: const [10,5],
-                                      color: Theme.of(context).hintColor,
-                                      radius: const Radius.circular(Dimensions.paddingSizeSmall),
-                                    ),
-                                    child: Stack(children: [
-                                      ClipRRect(
-                                        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                        child:  SizedBox(height: widthSize / 4.3,
-                                          width: widthSize,
-                                          child: Image.asset(Images.cameraPlaceholder, scale: 3,
-                                          ),
-                                        ),
-                                      ),
-                                      Positioned(bottom: 0, right: 0, top: 0, left: 0,
-                                        child: Container(
-                                          decoration: BoxDecoration(
-                                            color: Theme.of(context).hintColor.withValues(alpha:0.07),
-                                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                                          ),
-                                        ),
-                                      ),
-                                    ]),
-                                  ),
-                                ) :
-                                Stack(children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                    child: Container(
-                                      decoration: const BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.all(Radius.circular(20)),
-                                      ),
-                                      child: ClipRRect(
-                                        borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingSizeExtraSmall)),
-                                        child: Image.file(File(deliveryManProvider.identityImages[index]!.path),
-                                          width: widthSize,
-                                          height: widthSize / 4.3,
-                                          fit: BoxFit.cover,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Positioned(top:0,right:0,
-                                    child: InkWell(
-                                      onTap :() => deliveryManProvider.removeImage(index),
-                                      child: Container(decoration: const BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.all(Radius.circular(Dimensions.paddingSizeDefault))),
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(4.0),
-                                          child: Icon(Icons.delete_forever_rounded,color: Colors.red,size: 15,),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ]);
-                              }),
-                        ),
-                      ]),
-
-
-                      if(widget.isPassword)Column(children: [
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge, right: Dimensions.paddingSizeLarge,
-                            bottom: Dimensions.paddingSizeSmall),
-                          child: CustomTextFieldWidget(
-                            border: true,
-                            idDate: true,
-                            fillColor: Theme.of(context).hintColor.withValues(alpha:.25),
-                            hintText: '${deliveryManProvider.countryDialCode} ${deliveryManProvider.phoneController.text}',
-                          ),
-                        ),
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,
-                            right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeExtraSmall),
-                          child: CustomPasswordTextFieldWidget(border: true,
-                              hintTxt: getTranslated('password', context),
-                              textInputAction: TextInputAction.next,
-                              focusNode: deliveryManProvider.passwordNode,
-                              nextNode: deliveryManProvider.confirmPasswordNode,
-                              controller: deliveryManProvider.passwordController,
-                              onChanged: (value){
-                                if(value != null && value.isNotEmpty){
-                                  if(!authController.showPassView){
-                                    authController.showHidePass();
-                                  }
-                                  authController.validPassCheck(value);
-                                }else{
-                                  if(authController.showPassView){
-                                    authController.showHidePass();
-                                  }
-                                }
-                              }
-                          ),
-                        ),
-
-                        authController.showPassView ? const PassView() : const SizedBox(),
-                        authController.showPassView ? const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox(),
-
-
-
-                        Container(margin: const EdgeInsets.only(left: Dimensions.paddingSizeLarge,
-                            right: Dimensions.paddingSizeLarge, bottom: Dimensions.paddingSizeDefault),
-                            child: CustomPasswordTextFieldWidget(
-                                border: true,
-                                hintTxt: getTranslated('confirm_password', context),
-                                textInputAction: TextInputAction.done,
-                                focusNode: deliveryManProvider.confirmPasswordNode,
-                                controller: deliveryManProvider.confirmPasswordController)),
-
-                        SizedBox(height: MediaQuery.of(context).size.height-420),
-                      ])
-                    ],
-                  ),
-                );
-              }
-          );
-        }
+    return Consumer2<AuthController, DeliveryManController>(
+      builder: (context, authController, deliveryManController, _) => ListView(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        children: widget.isPassword
+            ? _account(context, authController, deliveryManController)
+            : _person(context, deliveryManController),
+      ),
     );
   }
+
+  List<Widget> _person(BuildContext context, DeliveryManController deliveryManController) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final DeliveryMan? rider = widget.deliveryMan;
+    final List<ImageFullUrl> kept = rider?.identityImageFullUrl ?? <ImageFullUrl>[];
+
+    return [
+      LavkooGroupWidget(
+        title: getTranslated('who_he_is', context)!,
+        child: Column(children: [
+          LavkooFaceWidget(
+            name: rider?.fName ?? '',
+            address: rider?.imageFullUrl?.path,
+            path: deliveryManController.profileImage?.path,
+            size: 104,
+            onPick: () => deliveryManController.pickImage(true, false),
+          ),
+          const SizedBox(height: 8),
+          Text('${getTranslated('profile_image', context)} (1:1)${rider == null ? ' *' : ''}',
+              style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+          const MediaGuidanceWidget(of: 'person', textAlign: TextAlign.center),
+          const SizedBox(height: 16),
+          LavkooFieldWidget(
+            name: getTranslated('first_name', context)!,
+            isRequired: true,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('first_name', context),
+              focusNode: deliveryManController.firstNameNode,
+              nextNode: deliveryManController.lastNameNode,
+              textInputType: TextInputType.name,
+              controller: deliveryManController.firstNameController,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('last_name', context)!,
+            isRequired: true,
+            margin: EdgeInsets.zero,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('last_name', context),
+              focusNode: deliveryManController.lastNameNode,
+              nextNode: deliveryManController.emailNode,
+              textInputType: TextInputType.name,
+              controller: deliveryManController.lastNameController,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+        ]),
+      ),
+      LavkooGroupWidget(
+        title: getTranslated('how_to_reach_him', context)!,
+        child: Column(children: [
+          LavkooFieldWidget(
+            name: getTranslated('phone', context)!,
+            isRequired: true,
+            child: Row(children: [
+              CodePickerWidget(
+                onChanged: (CountryCode countryCode) {
+                  _countryDialCode = countryCode.dialCode;
+                  deliveryManController.setCountryDialCode(_countryDialCode);
+                },
+                initialSelection: deliveryManController.countryDialCode,
+                favorite: [deliveryManController.countryDialCode!],
+                showDropDownButton: true,
+                padding: EdgeInsets.zero,
+                showFlagMain: true,
+                textStyle: robotoMedium.copyWith(fontSize: 14, color: palette.text),
+              ),
+              Expanded(
+                child: CustomTextFieldWidget(
+                  hintText: getTranslated('enter_phone_number', context),
+                  controller: deliveryManController.phoneController,
+                  focusNode: deliveryManController.phoneNode,
+                  nextNode: deliveryManController.addressNode,
+                  isPhoneNumber: true,
+                  border: true,
+                  textInputAction: TextInputAction.next,
+                  textInputType: TextInputType.phone,
+                ),
+              ),
+            ]),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('email_address', context)!,
+            isRequired: true,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('email_address', context),
+              focusNode: deliveryManController.emailNode,
+              nextNode: deliveryManController.phoneNode,
+              textInputType: TextInputType.emailAddress,
+              controller: deliveryManController.emailController,
+              textInputAction: TextInputAction.next,
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('address', context)!,
+            margin: EdgeInsets.zero,
+            child: CustomTextFieldWidget(
+              controller: deliveryManController.addressController,
+              border: true,
+              maxLine: 2,
+              hintText: getTranslated('address', context),
+              focusNode: deliveryManController.addressNode,
+              textInputType: TextInputType.name,
+              textInputAction: TextInputAction.done,
+            ),
+          ),
+        ]),
+      ),
+      LavkooGroupWidget(
+        title: getTranslated('his_identity', context)!,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooFieldWidget(
+            name: getTranslated('identity_type', context)!,
+            note: deliveryManController.identityType == null
+                ? getTranslated('select_identity_type', context)
+                : null,
+            child: LavkooChoicesWidget<String>(
+              padding: EdgeInsets.zero,
+              choices: <String, String>{
+                for (final String type in deliveryManController.identityTypeList) type: _identityName(context, type),
+              },
+              chosen: deliveryManController.identityTypeList
+                  .where((String type) => _isSameIdentity(type, deliveryManController.identityType))
+                  .firstOrNull,
+              onChosen: (String type) => setState(() => deliveryManController.setIdentityType(type)),
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('identity_number', context)!,
+            isRequired: true,
+            child: CustomTextFieldWidget(
+              border: true,
+              hintText: getTranslated('identity_number', context),
+              focusNode: deliveryManController.identityNumberNode,
+              textInputType: TextInputType.name,
+              controller: deliveryManController.identityNumber,
+              textInputAction: TextInputAction.done,
+            ),
+          ),
+          LavkooFieldWidget(
+            name: getTranslated('identity_image', context)!,
+            isRequired: rider == null,
+            margin: EdgeInsets.zero,
+            child: Column(children: [
+              for (final ImageFullUrl image in kept)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(LavkooShape.button),
+                    child: CustomImageWidget(
+                        image: '${image.path}', height: 120, width: double.infinity, fit: BoxFit.cover),
+                  ),
+                ),
+              for (final (int index, XFile? image) in deliveryManController.identityImages.indexed)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Stack(children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(LavkooShape.button),
+                      child: Image.file(File(image!.path),
+                          height: 120, width: double.infinity, fit: BoxFit.cover),
+                    ),
+                    PositionedDirectional(
+                      top: 4,
+                      end: 4,
+                      child: IconButton(
+                        tooltip: getTranslated('delete', context),
+                        style: IconButton.styleFrom(backgroundColor: palette.surface),
+                        onPressed: () => deliveryManController.removeImage(index),
+                        icon: Icon(Icons.delete_outline_rounded, size: 20, color: palette.error),
+                      ),
+                    ),
+                  ]),
+                ),
+              LavkooPhotoFieldWidget(
+                  height: 104, onPick: () => deliveryManController.pickImage(false, false)),
+              const SizedBox(height: 8),
+              const MediaGuidanceWidget(of: 'identity_photo'),
+            ]),
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  List<Widget> _account(
+      BuildContext context, AuthController authController, DeliveryManController deliveryManController) {
+    return [
+      LavkooGroupWidget(
+        title: getTranslated('sign_in_of_his_app', context)!,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooFactWidget(
+            name: getTranslated('he_signs_in_with_this_phone', context)!,
+            valueWidget: Text(
+              '${deliveryManController.countryDialCode} ${deliveryManController.phoneController.text}',
+              textDirection: TextDirection.ltr,
+              style: robotoBold.copyWith(fontSize: 15, color: LavkooPalette.of(context).text),
+            ),
+          ),
+          const SizedBox(height: 16),
+          LavkooFieldWidget(
+            name: getTranslated('password', context)!,
+            isRequired: widget.deliveryMan == null,
+            note: widget.deliveryMan == null ? null : getTranslated('leave_password_empty_to_keep_it', context),
+            child: CustomPasswordTextFieldWidget(
+              border: true,
+              hintTxt: getTranslated('password', context),
+              textInputAction: TextInputAction.next,
+              focusNode: deliveryManController.passwordNode,
+              nextNode: deliveryManController.confirmPasswordNode,
+              controller: deliveryManController.passwordController,
+              onChanged: (value) {
+                final bool isTyped = value != null && value.isNotEmpty;
+                if (isTyped != authController.showPassView) authController.showHidePass();
+                if (isTyped) authController.validPassCheck(value);
+              },
+            ),
+          ),
+          if (authController.showPassView)
+            const Padding(padding: EdgeInsets.only(bottom: 16), child: PassView()),
+          LavkooFieldWidget(
+            name: getTranslated('confirm_password', context)!,
+            isRequired: widget.deliveryMan == null,
+            margin: EdgeInsets.zero,
+            child: CustomPasswordTextFieldWidget(
+              border: true,
+              hintTxt: getTranslated('confirm_password', context),
+              textInputAction: TextInputAction.done,
+              focusNode: deliveryManController.confirmPasswordNode,
+              controller: deliveryManController.confirmPasswordController,
+            ),
+          ),
+        ]),
+      ),
+    ];
+  }
+
+  static bool _isSameIdentity(String type, String? given) =>
+      given != null && type.toLowerCase().replaceAll(' ', '_') == given.toLowerCase().replaceAll(' ', '_');
+
+  /// The names the server knows are English; the seller reads them in his own words.
+  static String _identityName(BuildContext context, String type) =>
+      getTranslated(
+          switch (type) {
+            'Passport' => 'passport',
+            'Driving Licence' => 'driving_license',
+            'Nid' => 'nid',
+            _ => 'company_id',
+          },
+          context) ??
+      type;
 }

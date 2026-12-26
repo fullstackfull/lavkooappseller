@@ -1,6 +1,6 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/chearance_slale_add_model.dart';
@@ -8,9 +8,11 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_a
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_search_suggestion_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 
 class ClearanceSearchProductScreen extends StatefulWidget {
   const ClearanceSearchProductScreen({super.key});
@@ -31,132 +33,66 @@ class _ClearanceSearchProductScreenState extends State<ClearanceSearchProductScr
   }
 
 
+  void _addAll(ClearanceSaleController clearanceSaleController) {
+    bool isWrongAmount = false;
+    for(ClearanceSaleAddModel product in clearanceSaleController.clearanceSaleAddModel){
+      if(product.isWrongAmount == true) {
+        isWrongAmount = true;
+        break;
+      }
+    }
+
+    if(clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise' && isWrongAmount) {
+      showCustomSnackBarWidget(getTranslated('some_product_contains_wrong_amount', context), context, isError: false, sanckBarType: SnackBarType.warning);
+    } else {
+      clearanceSaleController.clearanceSaleProductAdd();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size(double.maxFinite, 50),
-        child: Container(
-          decoration: BoxDecoration(boxShadow: [
-            BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-            Theme.of(context).primaryColor.withValues(alpha:.10),
-              offset: const Offset(0, 2.0), blurRadius: 4.0,
-            )
-          ]),
-          child: AppBar(
-            centerTitle: true,
-            title: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(getTranslated('clearance_sale', context)!,
-                  style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
-                ),
-                Text(getTranslated('product_list', context)!,
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault), maxLines: 2,
-                ),
-              ],
-            ),
-            leading: IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-              color: Theme.of(context).textTheme.bodyLarge!.color,
-              onPressed: () => Navigator.pop(context)
-            ),
-          ),
-        ),
-      ),
-
+      appBar: CustomAppBarWidget(title: getTranslated('clearance_sale', context)),
       body: Consumer<ClearanceSaleController>(
-          builder: (context, clearanceSaleController, child) {
-          return Column(
-            children: [
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-          
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const SearchSuggestion(),
+        builder: (context, clearanceSaleController, child) {
+          final bool isEmpty = clearanceSaleController.selectedProductModel!.isEmpty;
 
-                    ListView.builder(
-                      itemCount: clearanceSaleController.selectedProductModel?.length,
-                      padding: const EdgeInsets.all(0),
-                      physics: const NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        return ClearanceAddListItem(
-                          product: clearanceSaleController.selectedProductModel![index],
-                          index: index,
-                          skuController: TextEditingController(),
-                          onDiscountTypeChanged: (String value) {},
-                        );
-                      },
-                    ),
-                  ]),
-                )
-              ),
+          return Column(children: [
+            const SearchSuggestion(),
 
-
-              Opacity(
-                opacity: clearanceSaleController.selectedProductModel!.isEmpty ? 0.5 : 1.0,
-                child: AbsorbPointer(
-                  absorbing: clearanceSaleController.selectedProductModel!.isEmpty,
-                  child: Container(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      boxShadow: [
-                        BoxShadow(color: Colors.grey[200]!, spreadRadius: 0.5, blurRadius: 0.3)
-                      ],
-                    ),
-                    height: 80,child: Row(children: [
-                      Expanded(child: InkWell(
-                        splashColor: Colors.transparent,
-                        onTap: () {
-                          clearanceSaleController.clearSelectedProducts();
-                        },
-                        child: CustomButtonWidget(
-                          isColor: true,
-                          btnTxt: '${getTranslated('cancel', context)}',
-                          backgroundColor: Theme.of(context).cardColor,
-                          fontColor: Theme.of(context).colorScheme.error,
-                          borderColor: Theme.of(context).colorScheme.error,
+            Expanded(
+              child: isEmpty
+                  ? const NoDataScreen(title: 'clearance_choose_products')
+                  : SingleChildScrollView(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        LavkooSectionTitleWidget(
+                          title: getTranslated('product_list', context)!,
+                          trailing: LavkooPillWidget(text: '${clearanceSaleController.selectedProductModel!.length}', color: palette.primary),
                         ),
-                      )),
-                     const SizedBox(width: Dimensions.paddingSizeSmall),
+                        for (int index = 0; index < clearanceSaleController.selectedProductModel!.length; index++)
+                          ClearanceAddListItem(
+                            product: clearanceSaleController.selectedProductModel![index],
+                            index: index,
+                          ),
+                      ]),
+                    ),
+            ),
 
-                     Expanded(
-                       child: clearanceSaleController.isLoading ?
-                       const Center(
-                         child: SizedBox(
-                           height:  30, width: 30,
-                           child: CircularProgressIndicator(),
-                         ),
-                       ) : CustomButtonWidget(
-                        btnTxt:  getTranslated('add_products', context),
-                        onTap: () {
-                          bool isWrongAmount = false;
-
-                          for(ClearanceSaleAddModel product in clearanceSaleController.clearanceSaleAddModel){
-                            if(product.isWrongAmount == true) {
-                              isWrongAmount = true;
-                              break;
-                            }
-                          }
-
-                          if(clearanceSaleController.clearanceConfigModel?.discountType ==  'product_wise' && isWrongAmount) {
-                            showCustomSnackBarWidget(getTranslated('some_product_contains_wrong_amount', context), context, isError: false, sanckBarType: SnackBarType.warning);
-                          } else {
-                            clearanceSaleController.clearanceSaleProductAdd();
-                          }
-
-                        },
-                      )
-                     ),
-                  ])
-                  ),
-                ),
-              )
-            ],
-          );
-        }
+            LavkooBottomBarWidget(children: [
+              OutlinedButton(
+                onPressed: isEmpty ? null : clearanceSaleController.clearSelectedProducts,
+                child: Text('${getTranslated('cancel', context)}'),
+              ),
+              LavkooBusyButtonWidget(
+                text: getTranslated('add_products', context)!,
+                isBusy: clearanceSaleController.isLoading && !isEmpty,
+                onPressed: isEmpty ? null : () => _addAll(clearanceSaleController),
+              ),
+            ]),
+          ]);
+        },
       ),
     );
   }

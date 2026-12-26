@@ -1,6 +1,9 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:provider/provider.dart';
@@ -15,13 +18,10 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/notification/models/notification_body.dart';
 import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 import 'package:syriacosmeticsmanger/notification/notification_screens.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
-import '../../../theme/controllers/theme_controller.dart';
 
 class SplashScreen extends StatefulWidget {
   final NotificationBody? body;
@@ -130,62 +130,55 @@ class SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    const LavkooPalette night = LavkooPalette.dark;
+
     return Scaffold(
-        backgroundColor: Provider.of<ThemeController>(context).darkTheme ? Colors.black : Colors.white,
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Hero(
-                tag: 'logo',
-                child: Image.asset(
-                  width: 0.8 * MediaQuery.of(context).size.width,
-                  Images.logoWithAppName,
-                  fit: BoxFit.cover,
+      backgroundColor: LavkooPalette.light.primary,
+      body: Stack(children: [
+        PositionedDirectional(
+          end: -120, bottom: -60,
+          child: ExcludeSemantics(child: Opacity(
+            opacity: .06,
+            child: SvgPicture.asset('assets/svg/lavkoo-monogram-ivory.svg', width: 420),
+          )),
+        ),
+        Center(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const Hero(tag: 'logo', child: LavkooLogoWidget(height: 76, onDark: true)),
+            if (_configFailed) Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
+              child: Column(children: [
+                Icon(Icons.wifi_off_rounded, size: 40, color: night.accent),
+                const SizedBox(height: 16),
+                Text(getTranslated('connection_failed_title', context) ?? '',
+                  textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(fontSize: 18, color: night.text),
                 ),
-              ),
-              if (_configFailed) Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeExtraLarge,
-                  vertical: Dimensions.paddingSizeLarge,
+                const SizedBox(height: 6),
+                Text(getTranslated('connection_failed_message', context) ?? '',
+                  textAlign: TextAlign.center,
+                  style: robotoRegular.copyWith(fontSize: 14, height: 1.6, color: night.mutedText),
                 ),
-                child: Column(children: [
-                  Icon(Icons.wifi_off_rounded, size: 44, color: Theme.of(context).hintColor),
-                  const SizedBox(height: Dimensions.paddingSize),
-                  Text(
-                    getTranslated('connection_failed_title', context) ?? '',
-                    textAlign: TextAlign.center,
-                    style: titilliumSemiBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: LavkooPalette.light.surface,
+                    foregroundColor: LavkooPalette.light.primary,
+                    minimumSize: const Size(160, LavkooShape.touch),
+                    shape: const StadiumBorder(),
                   ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text(
-                    getTranslated('connection_failed_message', context) ?? '',
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(
-                      color: Theme.of(context).hintColor,
-                      fontSize: Dimensions.fontSizeSmall,
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                  ElevatedButton.icon(
-                    onPressed: _retrying ? null : initCall,
-                    icon: const Icon(Icons.refresh_rounded, size: Dimensions.iconSizeDefault),
-                    label: Text(getTranslated('retry', context) ?? ''),
-                  ),
-                ]),
-              ) else if (_retrying) Padding(
-                padding: const EdgeInsets.only(top: Dimensions.paddingSizeLarge),
-                child: SizedBox(
-                  height: 22, width: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: Theme.of(context).primaryColor,
-                  ),
+                  onPressed: _retrying ? null : initCall,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: Text(getTranslated('retry', context) ?? ''),
                 ),
-              ),
-            ],
-          ),
-        )
+              ]),
+            ) else if (_retrying) Padding(
+              padding: const EdgeInsets.only(top: 28),
+              child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2, color: night.accent)),
+            ),
+          ]),
+        ),
+      ]),
     );
   }
 

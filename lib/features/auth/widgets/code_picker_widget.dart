@@ -204,7 +204,7 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
                           : const EdgeInsetsDirectional.only(end: 0.0),
                       child: Icon(
                         Icons.arrow_drop_down,
-                        color: Colors.grey,
+                        color: Theme.of(context).hintColor,
                         size: widget.flagWidth,
                       )),
                 ),
@@ -274,7 +274,7 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
 
   void showCodePickerWidgetDialog() async {
     final item = await showDialog(
-      barrierColor: widget.barrierColor ?? Colors.grey.withValues(alpha:0.5),
+      barrierColor: widget.barrierColor ?? Theme.of(context).dividerColor,
       context: context,
       builder: (context) => Center(
         child: Dialog(

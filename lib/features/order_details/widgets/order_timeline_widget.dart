@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -23,21 +24,9 @@ class OrderTimelineWidget extends StatelessWidget {
         final List<OrderTimelineEventModel> events = orderDetails.breakdown?.timeline ?? const [];
         if (events.isEmpty) return const SizedBox();
 
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            boxShadow: [
-              BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-                  spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-            ],
-          ),
+        return LavkooGroupWidget(
+          title: getTranslated('order_timeline', context) ?? '',
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(getTranslated('order_timeline', context) ?? '',
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
             ...events.asMap().entries.map((entry) => _event(
                   context,
                   entry.value,

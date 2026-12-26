@@ -1,10 +1,9 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/models/language_model.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class LanguageWidget extends StatelessWidget {
@@ -15,44 +14,30 @@ class LanguageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-        Colors.grey[Provider.of<ThemeController>(context).darkTheme ? 800 : 200]!, blurRadius: 5, spreadRadius: 1)],
-      ),
-      child: InkWell(
-        splashColor: Colors.transparent,
-        onTap: (){
-          localizationController.setLanguage(Locale(
-            AppConstants.languages[index].languageCode!,
-            AppConstants.languages[index].countryCode,
-          ), index);
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isChosen = localizationController.languageIndex == index;
 
-        },
-
-        child: Stack(children: [
-
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(height: 65, width: 65,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-                  border: Border.all(color: Theme.of(context).textTheme.bodyLarge!.color!, width: 1)),
-                alignment: Alignment.center,
-                child: Image.asset(languageModel.imageUrl!, width: 36, height: 36)),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-
-              Text(languageModel.languageName!, style: robotoMedium.copyWith(color: Theme.of(context).primaryColor)),
-            ]),
+    return Semantics(
+      selected: isChosen,
+      button: true,
+      child: LavkooCardWidget(
+        margin: const EdgeInsets.only(bottom: 12),
+        borderColor: isChosen ? palette.primary : null,
+        onTap: () => localizationController.setLanguage(Locale(
+          AppConstants.languages[index].languageCode!,
+          AppConstants.languages[index].countryCode,
+        ), index),
+        child: Row(children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: palette.surfaceAlt,
+            child: ExcludeSemantics(
+              child: Text(languageModel.languageCode == 'ar' ? 'ع' : 'En', style: robotoBold.copyWith(fontSize: 15, color: palette.primary)),
+            ),
           ),
-
-          localizationController.languageIndex == index ?
-          Positioned(top: 10, right: 10,
-            child: Icon(Icons.check_circle, color: Theme.of(context).primaryColor, size: 25),
-          ) : const SizedBox(),
-
+          const SizedBox(width: 14),
+          Expanded(child: Text(languageModel.languageName!, style: robotoMedium.copyWith(fontSize: 16, color: palette.text))),
+          Icon(isChosen ? Icons.check_circle_rounded : Icons.circle_outlined, color: isChosen ? palette.primary : palette.border),
         ]),
       ),
     );

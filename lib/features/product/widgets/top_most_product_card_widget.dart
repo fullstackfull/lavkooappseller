@@ -1,4 +1,6 @@
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -6,148 +8,150 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'dart:ui' as ui;
 
 
-class TopMostProductWidget extends StatelessWidget{
+/// A product and how well it sells, as one line of a list: its [rank], what it costs and, in the list of
+/// best sellers, how many were sold.
+class TopMostProductWidget extends StatelessWidget {
   final Product? productModel;
   final bool isPopular;
   final String? totalSold;
-  const TopMostProductWidget({super.key, this.productModel, this.isPopular = false, this.totalSold});
+  final int? rank;
+  const TopMostProductWidget(
+      {super.key,
+      this.productModel,
+      this.isPopular = false,
+      this.totalSold,
+      this.rank});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Product product = productModel!;
+    final double rating = (product.rating?.isNotEmpty ?? false)
+        ? double.parse('${product.rating?[0].average}')
+        : 0;
+    final bool isOnClearance = (product.clearanceSale?.discountAmount ?? 0) > 0;
+    final bool hasDiscount = isOnClearance || (product.discount ?? 0) > 0;
 
-    double ratting = (productModel?.rating?.isNotEmpty ?? false) ?  double.parse('${productModel?.rating?[0].average}') : 0;
-
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeExtraSmall,0,Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeExtraSmall),
-      child: GestureDetector(
-        onTap: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> ProductDetailsScreen(productModel: productModel))),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-            boxShadow: [BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme?Theme.of(context).primaryColor.withValues(alpha:0):
-            Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]
+    return LavkooCardWidget(
+      corner: LavkooShape.inner,
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 14, 10),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => ProductDetailsScreen(productModel: product))),
+      child: Row(children: <Widget>[
+        if (rank != null)
+          SizedBox(
+            width: 26,
+            child: Text('$rank',
+                style: robotoBold.copyWith(
+                    fontSize: 18,
+                    color: rank! <= 3 ? palette.primary : palette.mutedText)),
           ),
-          child: Column(children: [
-            Stack(
-              children: [
-                Container(decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha:.10),
-                  borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-                  width: MediaQuery.of(context).size.width/2,
-                  height: MediaQuery.of(context).size.width/2-50,
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                      topRight: Radius.circular(Dimensions.paddingSizeExtraSmall),
-                    ),
-                    child: CachedNetworkImage(
-                      placeholder: (ctx, url) => Image.asset(Images.placeholderImage,
-                        height: Dimensions.imageSize,width: Dimensions.imageSize,fit: BoxFit.cover,),
-                      fit: BoxFit.cover,
-                      height: Dimensions.imageSize,width: Dimensions.imageSize,
-                      errorWidget: (ctx,url,err) => Image.asset(Images.placeholderImage,fit: BoxFit.cover,
-                        height: Dimensions.imageSize,width: Dimensions.imageSize,),
-                      imageUrl: productModel?.thumbnailFullUrl?.path ?? ''),
-                  ),
-                ),
-
-
-                isPopular ? const SizedBox() : Positioned(
-                  left: 0, right: 0, bottom: 10,
-                  child: Center(child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall, horizontal: Dimensions.paddingSizeSmall),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).primaryColor,
-                      borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)
-                    ),
-                    child: Text('${NumberFormat.compact().format(double.parse(totalSold!))} ${getTranslated('sold', context)}',
-                      style: robotoMedium.copyWith(color: Colors.white),),
-                  )),
-                ),
-
-
-
-               if(hasDiscount())
-                 DiscountTagWidget(positionedTop: 5, positionedLeft: 0, positionedRight: 0, productModel: productModel!),
-
-
-              ],
-            ),
-            Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeExtraSmall, 0,Dimensions.paddingSizeExtraSmall,Dimensions.paddingSizeExtraSmall,),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Text(productModel!.name!.trim(), textAlign: TextAlign.center, style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeDefault,
-                  color: Theme.of(context).textTheme.bodyLarge?.color,
-                ), maxLines: 1, overflow: TextOverflow.ellipsis),
-                // const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                if(hasDiscount())
-                  Text(PriceConverter.convertPrice(context, productModel?.unitPrice), style: robotoRegular.copyWith(
-                    color: Theme.of(context).hintColor,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: Theme.of(context).hintColor,
-                    fontSize: Dimensions.fontSizeSmall,
-                  )),
-
-                Text(
-                  PriceConverter.convertPrice(
-                    context, productModel?.unitPrice,
-                    discountType: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                      ? productModel?.clearanceSale?.discountType
-                      : productModel?.discountType,
-                    discount: (productModel?.clearanceSale?.discountAmount ?? 0) > 0
-                      ? productModel?.clearanceSale?.discountAmount
-                      : productModel?.discount
-                  ),
-                  style: robotoBold.copyWith(color:  Provider.of<ThemeController>(context).darkTheme ?
-                  Theme.of(context).textTheme.bodyLarge?.color :
-                  Theme.of(context).primaryColor,fontSize: Dimensions.fontSizeDefault),
-                ),
-
-
-                if(ratting > 0) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.star_rate_rounded, color: Colors.orange, size: Dimensions.paddingSizeDefault),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 2.0),
-                    child: Text(ratting.toStringAsFixed(1), style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    )),
-                  ),
-
-                  Text('(${PriceConverter.longToShortPrice(productModel?.reviewsCount?.toDouble() ?? 0, withDecimalPoint: false)})',
-                    style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).textTheme.bodyLarge?.color),
-                  ),
-                ]),
-
-
-
-
-
-              ]),
-            ),
-          ]),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: ColoredBox(
+            color: palette.surfaceAlt,
+            child: CustomImageWidget(
+                image: product.thumbnailFullUrl?.path ?? '',
+                width: 60,
+                height: 60,
+                fit: BoxFit.cover),
+          ),
         ),
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(product.name?.trim() ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: robotoMedium.copyWith(
+                        fontSize: Dimensions.fontSizeDefault,
+                        height: 1.35,
+                        color: palette.text)),
+                const SizedBox(height: 4),
+                Wrap(
+                    spacing: 8,
+                    runSpacing: 2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      Text(
+                          PriceConverter.convertPrice(
+                              context, product.unitPrice,
+                              discountType: isOnClearance
+                                  ? product.clearanceSale?.discountType
+                                  : product.discountType,
+                              discount: isOnClearance
+                                  ? product.clearanceSale?.discountAmount
+                                  : product.discount),
+                          style: robotoBold.copyWith(
+                              fontSize: Dimensions.fontSizeDefault,
+                              color: palette.primary)),
+                      if (hasDiscount) ...<Widget>[
+                        Text(
+                            PriceConverter.convertPrice(
+                                context, product.unitPrice),
+                            style: robotoRegular.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: palette.mutedText,
+                                decoration: TextDecoration.lineThrough)),
+                        Text(
+                            isOnClearance
+                                ? PriceConverter.percentageCalculation(
+                                    context,
+                                    product.unitPrice,
+                                    product.clearanceSale?.discountAmount,
+                                    product.clearanceSale?.discountType)
+                                : PriceConverter.percentageCalculation(
+                                    context,
+                                    product.unitPrice,
+                                    product.discount,
+                                    product.discountType),
+                            textDirection: ui.TextDirection.ltr,
+                            style: robotoBold.copyWith(
+                                fontSize: Dimensions.fontSizeSmall,
+                                color: palette.error)),
+                      ],
+                    ]),
+                if (rating > 0)
+                  Row(children: <Widget>[
+                    Icon(Icons.star_rounded, size: 16, color: palette.accent),
+                    const SizedBox(width: 4),
+                    Text(rating.toStringAsFixed(1),
+                        style: robotoMedium.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: palette.text)),
+                    const SizedBox(width: 4),
+                    Text(
+                        '(${PriceConverter.longToShortPrice(product.reviewsCount?.toDouble() ?? 0, withDecimalPoint: false)})',
+                        style: robotoRegular.copyWith(
+                            fontSize: Dimensions.fontSizeSmall,
+                            color: palette.mutedText)),
+                  ]),
+              ]),
+        ),
+        if (!isPopular) ...<Widget>[
+          const SizedBox(width: 10),
+          Column(children: <Widget>[
+            Text(NumberFormat.compact().format(double.parse(totalSold!)),
+                style: robotoBold.copyWith(fontSize: 18, color: palette.text)),
+            Text(getTranslated('sold', context) ?? '',
+                style: robotoRegular.copyWith(
+                    fontSize: Dimensions.fontSizeSmall,
+                    color: palette.mutedText)),
+          ]),
+        ],
+      ]),
     );
   }
-
-  bool hasDiscount() => (productModel?.discount != null && productModel!.discount! > 0) || (productModel?.clearanceSale?.discountAmount ?? 0) > 0;
-
 }
-
-
 
 class DiscountTagWidget extends StatelessWidget {
   const DiscountTagWidget({
@@ -191,7 +195,7 @@ class DiscountTagWidget extends StatelessWidget {
                   productModel.clearanceSale != null ?
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.clearanceSale?.discountAmount, productModel.clearanceSale?.discountType) :
                   PriceConverter.percentageCalculation(context, productModel.unitPrice, productModel.discount, productModel.discountType),
-                  style: robotoBold.copyWith(color: Colors.white, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
+                  style: robotoBold.copyWith(color: Theme.of(context).colorScheme.onPrimary, fontSize: Dimensions.fontSizeSmall), textAlign: TextAlign.center,
                 ),
               )
           ),

@@ -40,6 +40,26 @@ enum PlatformAdminFailureKind {
   /// the viewer may not see. The API does not say which, and nor does this.
   alertNotFound,
 
+  /// 404 for a row that is not there, or is not of the market asked about. The API does not say which.
+  notFound,
+
+  /// 403: the token and the grant are good, and the admin's own role in the panel does not hold this part of it in this
+  /// market. What the phone may do is the narrower of the two.
+  panelPermissionMissing,
+
+  /// 409: what the panel itself would refuse now. [PlatformAdminFailure.reason] says which rule, where it is one the API names.
+  notPossible,
+
+  /// 409: somebody else changed the draft of a theme after this phone read it. Nothing was written, and it has to be read again.
+  themeDraftChanged,
+
+  /// 409: what this phone was looking at -- a price, a stock, an offer, a coupon, a set of products, a published version --
+  /// changed before the act arrived. Nothing was written, and it has to be read again and decided again.
+  changedMeanwhile,
+
+  /// 422 from a form: [PlatformAdminFailure.fields] names the fields the server did not take.
+  invalidFields,
+
   /// Any other 404: the API is switched off, or the router has no such route.
   notAvailable,
 
@@ -98,7 +118,14 @@ class PlatformAdminFailure {
   /// The part of the API a grant lacks, for a call it refused for that. Null when the API does not name one this app knows.
   final PlatformCapability? capability;
 
-  const PlatformAdminFailure._(this.kind, {this.statusCode, this.code, this.retryAt, this.capability});
+  /// The word of the API for the rule that stood in the way, for a [PlatformAdminFailureKind.notPossible]. A sentence is not kept.
+  final String? reason;
+
+  /// The names of the fields a form was refused for, and nothing of what the server said about them.
+  final List<String> fields;
+
+  const PlatformAdminFailure._(this.kind,
+      {this.statusCode, this.code, this.retryAt, this.capability, this.reason, this.fields = const <String>[]});
 
   const PlatformAdminFailure.network() : this._(PlatformAdminFailureKind.network);
 
@@ -130,6 +157,8 @@ class PlatformAdminFailure {
             PlatformAdminFailure._(PlatformAdminFailureKind.stepUpRequired, statusCode: statusCode, code: code),
           'level_not_allowed' =>
             PlatformAdminFailure._(PlatformAdminFailureKind.levelNotAllowed, statusCode: statusCode, code: code),
+          'panel_permission_missing' =>
+            PlatformAdminFailure._(PlatformAdminFailureKind.panelPermissionMissing, statusCode: statusCode, code: code),
           _ => PlatformAdminFailure._(PlatformAdminFailureKind.server, statusCode: statusCode, code: code),
         },
       404 => PlatformAdminFailure._(
@@ -137,6 +166,7 @@ class PlatformAdminFailure {
             'session_not_found' => PlatformAdminFailureKind.sessionNotFound,
             'device_not_found' => PlatformAdminFailureKind.deviceNotFound,
             'alert_not_found' => PlatformAdminFailureKind.alertNotFound,
+            final String row when row.endsWith('_not_found') => PlatformAdminFailureKind.notFound,
             // The API is switched off, or the router has no such route.
             _ => PlatformAdminFailureKind.notAvailable,
           },
@@ -151,12 +181,28 @@ class PlatformAdminFailure {
           switch (code) {
             'order_market_not_recorded' => PlatformAdminFailureKind.orderMarketNotRecorded,
             'order_legal_entity_not_recorded' => PlatformAdminFailureKind.orderLegalEntityNotRecorded,
+            'not_possible' => PlatformAdminFailureKind.notPossible,
+            'theme_draft_changed' => PlatformAdminFailureKind.themeDraftChanged,
+            'product_price_changed' ||
+            'product_stock_changed' ||
+            'offer_changed' ||
+            'coupon_changed' ||
+            'product_set_changed' ||
+            'theme_version_changed' ||
+            'theme_draft_in_use_changed' =>
+              PlatformAdminFailureKind.changedMeanwhile,
             _ => PlatformAdminFailureKind.server,
           },
           statusCode: statusCode,
           code: code,
+          reason: _firstErrorReason(body),
         ),
-      422 => PlatformAdminFailure._(PlatformAdminFailureKind.invalidRequest, statusCode: statusCode, code: code),
+      422 => PlatformAdminFailure._(
+          code == 'invalid_body' ? PlatformAdminFailureKind.invalidFields : PlatformAdminFailureKind.invalidRequest,
+          statusCode: statusCode,
+          code: code,
+          fields: PlatformJson.map(_firstError(body)['fields']).keys.toList(),
+        ),
       426 => PlatformAdminFailure._(PlatformAdminFailureKind.appTooOld, statusCode: statusCode, code: code),
       429 => PlatformAdminFailure._(
           PlatformAdminFailureKind.throttled,
@@ -169,14 +215,17 @@ class PlatformAdminFailure {
     };
   }
 
-  static String? _firstErrorCode(Object? body) {
-    final List<Object?> errors = PlatformJson.list(PlatformJson.map(body)['errors']);
-    return errors.isEmpty ? null : PlatformJson.string(PlatformJson.map(errors.first)['code']);
-  }
+  static Map<String, dynamic> _firstError(Object? body) =>
+      PlatformJson.map(PlatformJson.list(PlatformJson.map(body)['errors']).firstOrNull);
 
-  static PlatformCapability? _firstErrorCapability(Object? body) {
-    final List<Object?> errors = PlatformJson.list(PlatformJson.map(body)['errors']);
-    return errors.isEmpty ? null : PlatformCapability.parse(PlatformJson.map(errors.first)['capability']);
+  static String? _firstErrorCode(Object? body) => PlatformJson.string(_firstError(body)['code']);
+
+  static PlatformCapability? _firstErrorCapability(Object? body) =>
+      PlatformCapability.parse(_firstError(body)['capability']);
+
+  static String? _firstErrorReason(Object? body) {
+    final String? reason = PlatformJson.string(_firstError(body)['reason']);
+    return reason != null && RegExp(r'^[a-z_]+$').hasMatch(reason) ? reason : null;
   }
 
   /// `Retry-After` as a number of seconds. A date, a fraction, zero or text is no

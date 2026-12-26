@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_guide_button_widget.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
@@ -7,15 +8,16 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -82,7 +84,6 @@ import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/splash/screens/splash_screen.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 export 'package:syriacosmeticsmanger/core/app_context.dart' show Get, navigatorKey, flutterLocalNotificationsPlugin;
 
@@ -263,6 +264,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isLtr  = Provider.of<LocalizationController>(context, listen: false).isLtr;
 
+    // The shared text styles are read without a context, so they are told here whose letters to take.
+    final Locale locale = Provider.of<LocalizationController>(context).locale;
+    LavkooType.readIn(locale.languageCode);
+
     List<Locale> locals = [];
     for (var language in AppConstants.languages) {
       locals.add(Locale(language.languageCode!, language.countryCode));
@@ -274,7 +279,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: Provider.of<ThemeController>(context).darkTheme ? dark : light,
-      locale: Provider.of<LocalizationController>(context).locale,
+      locale: locale,
       builder:(context,child) {
         return Consumer<ShopController>(
           builder: (context, shopController, _) {
@@ -311,27 +316,9 @@ class MyApp extends StatelessWidget {
                                         Selector<TutorialController, bool>(
                                           selector: (_, provider) => provider.isVisible,
                                           builder: (_, isVisible, __) {
-                                            return isVisible ? Container(
-                                              margin: EdgeInsets.only(
-                                                top: Dimensions.radiusDefault,
-                                                right: isLtr ? Dimensions.radiusDefault : 0,
-                                                left: isLtr ? 0 : Dimensions.radiusDefault
-                                              ),
-                                              height: 50, width: 50,
-                                              decoration: BoxDecoration(
-                                                color: Theme.of(context).cardColor,
-                                                borderRadius: BorderRadius.only(
-                                                  topRight: Radius.circular(TutorialDialogController().isDialogOpen && isLtr ? Dimensions.radiusDefault : 0),
-                                                  topLeft: Radius.circular(TutorialDialogController().isDialogOpen && isLtr ? 0 : Dimensions.radiusDefault),
-                                                  bottomLeft: const Radius.circular(Dimensions.radiusDefault),
-                                                  bottomRight: const Radius.circular(Dimensions.radiusDefault),
-                                                ),
-                                                boxShadow: [BoxShadow(color: Colors.grey[200]!, blurRadius: 3, spreadRadius: 1)],
-                                              ),
-                                              child: const Padding(
-                                                padding: EdgeInsets.all(Dimensions.paddingSize),
-                                                child: CustomAssetImageWidget(Images.tutorialFlowIcon, width: 20, height: 20)
-                                              ),
+                                            return isVisible ? const Padding(
+                                              padding: EdgeInsetsDirectional.only(top: 6, end: 6),
+                                              child: SetupGuideButtonWidget(),
                                             ) : const SizedBox();
                                           }
                                         ) ,
@@ -457,14 +444,31 @@ class _BottomSheetObserver extends NavigatorObserver {
   final BuildContext context;
   final Set<Route> _activeOverlayRoutes = {};
 
+  /// The pages, one over the other. The way to the setup steps belongs to the first of them, the tabs of the app; over a page of
+  /// work it lay on the button at its foot. It is one list for the app, whose observer is made anew whenever the look or the
+  /// language changes.
+  static final List<Route> _pages = [];
+
   _BottomSheetObserver({required this.context});
 
   bool _isOverlay(Route route) =>
       route is ModalBottomSheetRoute || route is DialogRoute;
 
   void _updateState() {
-    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty;
+    // The first page is pushed while the app is being built.
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => _tellTheApp());
+    } else {
+      _tellTheApp();
+    }
+  }
+
+  void _tellTheApp() {
+    if (!context.mounted) return;
+    _pages.removeWhere((Route page) => !page.isActive);
+    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty || _pages.length > 1;
     final controller = Provider.of<ShowBottomSheetController>(context, listen: false);
+    if (hasActiveOverlay == controller.isBottomSheetOpen) return;
     hasActiveOverlay ? controller.openBottomSheet() : controller.closeBottomSheet();
   }
 
@@ -472,6 +476,9 @@ class _BottomSheetObserver extends NavigatorObserver {
   void didPush(Route route, Route? previousRoute) {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.add(route);
+      _updateState();
+    } else if (route is PageRoute) {
+      _pages.add(route);
       _updateState();
     }
   }
@@ -481,6 +488,8 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.remove(route);
       _updateState();
+    } else {
+      _leave(route);
     }
   }
 
@@ -489,6 +498,8 @@ class _BottomSheetObserver extends NavigatorObserver {
     if (_isOverlay(route)) {
       _activeOverlayRoutes.remove(route);
       _updateState();
+    } else {
+      _leave(route);
     }
   }
 
@@ -496,6 +507,11 @@ class _BottomSheetObserver extends NavigatorObserver {
   void didReplace({Route? newRoute, Route? oldRoute}) {
     if (_isOverlay(oldRoute!)) _activeOverlayRoutes.remove(oldRoute);
     if (_isOverlay(newRoute!)) _activeOverlayRoutes.add(newRoute);
+    if (_pages.remove(oldRoute) && newRoute is PageRoute) _pages.add(newRoute);
     _updateState();
+  }
+
+  void _leave(Route route) {
+    if (_pages.remove(route)) _updateState();
   }
 }

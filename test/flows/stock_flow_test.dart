@@ -1108,15 +1108,10 @@ void main() {
           reason: 'the sheet stays open, so the entry is not lost');
     });
 
-    // DEFECT K-16.4-D6, found by finishing the test above rather than read out of the code. The row that reads the stock
-    // the product has beside the stock it will have puts two Texts and a Spacer in a Row and allows neither Text to
-    // shrink, so the row is wider than the sheet as soon as the resulting number is more than a character or two long.
-    // At 400 logical pixels, the width of a great many phones, "Current stock Qty: 12" beside "will become -78" is
-    // already 9 pixels too wide, and a shop whose stock runs to four digits would overflow with no minus sign at all.
-    // How it should give way -- shortening, wrapping, or dropping the stock the product has -- is a question for the
-    // design of the sheet, so the overflow is taken and asserted here rather than guessed at.
+    // The row of numbers used to be wider than the sheet once the resulting stock was long. The two numbers
+    // share the width now and wrap when they must.
     testWidgets(
-        'overflows the row of numbers at phone width once the resulting stock is long, which is a defect',
+        'keeps the row of numbers inside the sheet at phone width however long the resulting stock is',
         (WidgetTester tester) async {
       await pumpSheet(tester, <ScriptedAnswer>[]);
 
@@ -1124,9 +1119,7 @@ void main() {
 
       expect(find.text('will become -888'), findsOneWidget,
           reason: 'the number the seller came to read is drawn');
-      expect(tester.takeException(), isFlutterError,
-          reason:
-              'and it does not fit: the row is wider than the sheet that holds it');
+      expect(tester.takeException(), isNull);
     });
 
     // DEFECT K-16.4-D2 again, in the sheet: it shows the error handler's key as it came, because `adjust` answers the key

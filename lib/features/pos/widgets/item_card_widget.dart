@@ -1,10 +1,12 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
 import 'package:syriacosmeticsmanger/helper/debounce_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
@@ -34,170 +36,78 @@ class _ItemCartWidgetState extends State<ItemCartWidget> {
     }
 
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-      child: Dismissible(
-        key: UniqueKey(),
-        direction: DismissDirection.endToStart,
-        background: Container(
-          color: Theme.of(context).colorScheme.error,
-          alignment: AlignmentDirectional.centerEnd,
-          padding: const EdgeInsetsDirectional.only(end: Dimensions.paddingSizeDefault),
-          child: const Icon(Icons.delete, color: Colors.white),
-        ),
-        onDismissed: (DismissDirection direction) {
-          Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
-          widget.onChanged();
-          Provider.of<CartController>(context, listen: false).getTaxAmount();
-        },
-        child: Container(
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            // borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-            boxShadow: [
-              BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.05),
-                spreadRadius: 1, blurRadius: 5, offset: const Offset(0, 2)
-              )
-            ]
-          ),
-          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeMedium),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                height: 40, width: 40,
-                decoration: BoxDecoration(
-                  border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.1)),
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-                  child: CustomImageWidget(
-                    image: '${widget.cartModel!.product!.thumbnailFullUrl?.path}',
-                    placeholder: Images.placeholderImage,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Dismissible(
+      key: UniqueKey(),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        color: palette.error,
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 16),
+        child: Icon(Icons.delete_outline_rounded, color: palette.onPrimary),
+      ),
+      onDismissed: (_) => _remove(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(children: [
+          Row(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: CustomImageWidget(
+                image: '${widget.cartModel!.product!.thumbnailFullUrl?.path}',
+                placeholder: Images.placeholderImage,
+                width: 48, height: 48,
+                fit: BoxFit.cover,
               ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${widget.cartModel!.product!.name}',
-                            maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: robotoRegular.copyWith(
-                                fontSize: Dimensions.fontSizeDefault,
-                                color: Theme.of(context).textTheme.bodyLarge?.color
-                            ),
-                          ),
-                        ),
-                        InkWell(
-                          onTap: () {
-                            Provider.of<CartController>(context, listen: false).removeFromCart(widget.index!);
-                            widget.onChanged();
-                            Provider.of<CartController>(context, listen: false).getTaxAmount();
-                          },
-                          child: Icon(Icons.close, size: 20, color: Theme.of(context).hintColor),
-                        )
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-
-
-                    Text(
-                      PriceConverter.convertPrice(context, price!),
-                      style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall,
-                        color: Theme.of(context).textTheme.bodyLarge?.color
-                      ),
-                    ),
-
-                    const SizedBox(height: 4),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const SizedBox(),
-                        // Text(
-                        //   getTranslated('tax_included', context) ?? 'Tax Included',
-                        //   style: robotoRegular.copyWith(
-                        //       fontSize: Dimensions.fontSizeSmall,
-                        //       color: Theme.of(context).hintColor
-                        //   ),
-                        // ),
-
-                        Consumer<CartController>(
-                          builder: (context, cartController, _) {
-                            return Row(
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    cartController.setQuantity(context, false, widget.index, showToaster: true);
-                                    widget.onChanged();
-                                    _debounce.run(() => cartController.getTaxAmount());
-                                  },
-                                  child: Container(
-                                    width: 28, height: 28,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Theme.of(context).cardColor,
-                                      border: Border.all(color: Theme.of(context).hintColor.withValues(alpha: 0.2)),
-                                    ),
-                                    child: Icon(Icons.remove, size: 16, color: Theme.of(context).textTheme.bodyLarge?.color),
-                                  ),
-                                ),
-
-                                SizedBox(
-                                  width: 30,
-                                  child: Center(
-                                    child: Text(
-                                        widget.cartModel!.quantity.toString(),
-                                        style: robotoBold.copyWith(
-                                            fontSize: Dimensions.fontSizeLarge,
-                                            color: Theme.of(context).textTheme.bodyLarge?.color
-                                        )
-                                    ),
-                                  ),
-                                ),
-
-                                InkWell(
-                                  onTap: () {
-                                    cartController.setQuantity(context, true, widget.index, showToaster: true);
-                                    widget.onChanged();
-                                    _debounce.run(() => cartController.getTaxAmount());
-                                  },
-                                  child: Container(
-                                    width: 28, height: 28,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: Theme.of(context).primaryColor,
-                                    ),
-                                    child: const Icon(Icons.add, size: 16, color: Colors.white),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text('${widget.cartModel!.product!.name}',
+              maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: robotoMedium.copyWith(fontSize: 14, height: 1.35, color: palette.text),
+            )),
+            IconButton(
+              tooltip: getTranslated('delete', context),
+              onPressed: _remove,
+              icon: Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
+            ),
+          ]),
+          Row(children: [
+            Expanded(child: Text(PriceConverter.convertPrice(context, price!),
+              style: robotoBold.copyWith(fontSize: 16, color: palette.text),
+            )),
+            _step(isIncrement: false, icon: Icons.remove_rounded, label: 'decrease'),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 44),
+              child: Text('${widget.cartModel!.quantity}',
+                textAlign: TextAlign.center,
+                style: robotoBold.copyWith(fontSize: 17, color: palette.text),
               ),
-            ],
-          ),
-        ),
+            ),
+            _step(isIncrement: true, icon: Icons.add_rounded, label: 'increase'),
+          ]),
+        ]),
       ),
     );
+  }
+
+  Widget _step({required bool isIncrement, required IconData icon, required String label}) {
+    return LavkooIconButtonWidget(
+      icon: icon,
+      label: getTranslated(label, context) ?? '',
+      onTap: () {
+        final CartController cartController = Provider.of<CartController>(context, listen: false);
+        cartController.setQuantity(context, isIncrement, widget.index, showToaster: true);
+        widget.onChanged();
+        _debounce.run(() => cartController.getTaxAmount());
+      },
+    );
+  }
+
+  void _remove() {
+    final CartController cartController = Provider.of<CartController>(context, listen: false);
+    cartController.removeFromCart(widget.index!);
+    widget.onChanged();
+    cartController.getTaxAmount();
   }
 }

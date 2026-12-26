@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -30,18 +28,8 @@ class CustomPasswordTextFieldWidgetState extends State<CustomPasswordTextFieldWi
 
   @override
   Widget build(BuildContext context) {
-    return Container(height: 50, width: double.infinity,
-      decoration: BoxDecoration(
-        border:widget.border? Border.all(width: 1, color: Theme.of(context).hintColor.withValues(alpha:.35)):null,
-        color: Theme.of(context).highlightColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-        boxShadow: [
-          BoxShadow(color: Provider.of<ThemeController>(context, listen: false).darkTheme? Theme.of(context).primaryColor.withValues(alpha:0):
-          Colors.grey.withValues(alpha:0.2), spreadRadius: 1, blurRadius: 7, offset: const Offset(0, 1)) // changes position of shadow
-        ],
-      ),
-      child: ClipRRect( borderRadius: BorderRadius.circular(6),
-        child: TextFormField(
+    return SizedBox(width: double.infinity,
+      child: TextFormField(
           cursorColor: Theme.of(context).primaryColor,
           controller: widget.controller,
           obscureText: _obscureText,
@@ -64,20 +52,16 @@ class CustomPasswordTextFieldWidgetState extends State<CustomPasswordTextFieldWi
                   child: Image.asset(widget.prefixIconImage!,width: 20, height: 20,)):const SizedBox(),
 
               suffixIcon: GestureDetector(onTap: _toggle,
-                  child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility, size: 20,)),
+                  child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility, size: 20, color: Theme.of(context).hintColor)),
               suffixIconConstraints:  const BoxConstraints( minWidth: 50, minHeight: 20,),
               hintText: widget.hintTxt ?? '',
               contentPadding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15),
               isDense: true,
               filled: true,
-              focusedBorder: OutlineInputBorder( borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  borderSide: BorderSide(color: Theme.of(context).primaryColor)),
               fillColor: Theme.of(context).highlightColor,
-              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-              border: InputBorder.none),
+              hintStyle: titilliumRegular.copyWith(color: Theme.of(context).hintColor)),
           onChanged: widget.onChanged as void Function(String)?,
         ),
-      ),
     );
   }
 }

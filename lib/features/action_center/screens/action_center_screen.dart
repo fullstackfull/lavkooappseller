@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
 import 'package:syriacosmeticsmanger/features/action_center/widgets/action_center_widgets.dart';
 import 'package:syriacosmeticsmanger/features/action_center/widgets/insight_action_handler.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 
 /// Everything waiting for the seller, in one list, worst first.
 ///
@@ -37,67 +37,50 @@ class _ActionCenterScreenState extends State<ActionCenterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('action_center', context)),
-      body: Consumer<ActionCenterController>(
-        builder: (context, actions, _) {
-          final List<SellerInsightModel> insights = actions.insights;
+      body: Consumer<ActionCenterController>(builder: (context, actions, _) {
+        final List<SellerInsightModel> insights = actions.insights;
 
-          return Column(children: [
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            InsightSeverityFilterWidget(
-              selected: actions.severity,
-              counts: actions.actionCenter?.counts ?? const <String, int>{},
-              onChanged: (severity) => severity == null
-                  ? actions.getInsights(clearSeverity: true)
-                  : actions.getInsights(severity: severity),
-            ),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Expanded(
-              child: RefreshIndicator(
-                onRefresh: () => actions.getInsights(),
-                color: Theme.of(context).cardColor,
-                backgroundColor: Theme.of(context).primaryColor,
-                child: insights.isEmpty
-                    ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * .6,
-                          child: Center(
-                            child: actions.isLoading
-                                ? CircularProgressIndicator(
-                                    valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                                : Column(mainAxisSize: MainAxisSize.min, children: [
-                                    const NoDataScreen(),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                                      // An empty Action Center is a good day, not a broken screen.
-                                      child: Text(getTranslated('nothing_needs_attention', context) ?? '',
-                                          textAlign: TextAlign.center,
-                                          style: robotoRegular.copyWith(
-                                              fontSize: Dimensions.fontSizeSmall,
-                                              color: Theme.of(context).hintColor)),
-                                    ),
-                                  ]),
+        return Column(children: [
+          const SizedBox(height: 6),
+          InsightSeverityFilterWidget(
+            selected: actions.severity,
+            counts: actions.actionCenter?.counts ?? const <String, int>{},
+            onChanged: (severity) => severity == null
+                ? actions.getInsights(clearSeverity: true)
+                : actions.getInsights(severity: severity),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => actions.getInsights(),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                children: [
+                  if (insights.isEmpty)
+                    actions.isLoading
+                        ? const LavkooBonesWidget(height: 84, count: 6, padding: EdgeInsets.zero)
+                        // An empty Action Center is a good day, not a broken screen.
+                        : LavkooEmptyWidget(
+                            icon: Icons.task_alt_rounded,
+                            title: getTranslated('all_done', context)!,
+                            note: getTranslated('nothing_needs_attention', context),
+                            padding: const EdgeInsets.fromLTRB(32, 96, 32, 40),
                           ),
-                        ),
-                      ])
-                    : ListView.separated(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        itemCount: insights.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: Dimensions.paddingSizeSmall),
-                        itemBuilder: (context, index) {
-                          final SellerInsightModel insight = insights[index];
-                          return InsightCardWidget(
-                            insight: insight,
-                            onTap: () => InsightActionHandler.open(context, insight),
-                            onDismiss: insight.dismissible ? () => actions.dismiss(insight.id) : null,
-                          );
-                        },
+                  for (final (int index, SellerInsightModel insight) in insights.indexed)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: InsightCardWidget(
+                        insight: insight,
+                        onTap: () => InsightActionHandler.open(context, insight),
+                        onDismiss: insight.dismissible ? () => actions.dismiss(insight.id) : null,
                       ),
+                    ).animateListEntrance(index),
+                ],
               ),
             ),
-          ]);
-        },
-      ),
+          ),
+        ]);
+      }),
     );
   }
 }

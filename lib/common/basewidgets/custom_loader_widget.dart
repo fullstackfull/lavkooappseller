@@ -19,9 +19,9 @@ class CustomLoaderWidget extends StatelessWidget {
                 color: Theme.of(context).primaryColor,
                 borderRadius: BorderRadius.circular(Dimensions.paddingSizeDefault)),
 
-                child: const Center(
+                child: Center(
                   child: SpinKitCircle(
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     size: 50.0,
                   ),
                 ),

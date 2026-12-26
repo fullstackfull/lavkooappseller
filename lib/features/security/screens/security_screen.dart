@@ -2,26 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/domain/models/security_models.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/security_sheets.dart';
 import 'package:syriacosmeticsmanger/features/security/widgets/security_widgets.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Who can act as this shop, and what they have done with it.
 ///
-/// Four tabs rather than four screens, because they are one question seen from
-/// four sides: the people, the authorities those people hold, the keys standing
-/// in for systems rather than people, and the record of what all of them did.
+/// Four parts of one page, because they are one question seen from four sides: the people, the
+/// authorities those people hold, the keys standing in for systems rather than people, and the record
+/// of what all of them did.
 class SecurityScreen extends StatefulWidget {
-  const SecurityScreen({super.key});
+  /// The part it opens on: people, roles, keys or log.
+  final String part;
+  const SecurityScreen({super.key, this.part = 'people'});
 
   @override
   State<SecurityScreen> createState() => _SecurityScreenState();
 }
 
-class _SecurityScreenState extends State<SecurityScreen> with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 4, vsync: this);
+class _SecurityScreenState extends State<SecurityScreen> {
+  late String _part = widget.part;
 
   @override
   void initState() {
@@ -32,215 +43,227 @@ class _SecurityScreenState extends State<SecurityScreen> with SingleTickerProvid
   }
 
   @override
-  void dispose() {
-    _tabs.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('security_centre', context)),
-      body: Consumer<SecurityController>(
-        builder: (context, security, _) {
-          if (security.isLoading && security.access.isEmpty) {
-            return Center(
-              child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-            );
-          }
+    return Consumer<SecurityController>(builder: (context, security, _) {
+      final bool isWaiting = security.isLoading && security.access.isEmpty;
 
-          // Shown the moment a credential is created and never again, because
-          // there is no endpoint that returns it a second time.
-          final String? credential = security.freshKey ?? security.freshSecret;
+      // Shown the moment a credential is created and never again, because
+      // there is no endpoint that returns it a second time.
+      final String? credential = security.freshKey ?? security.freshSecret;
 
-          return Column(children: [
-            if (credential != null)
-              FreshCredentialBanner(
-                credential: credential,
-                isKey: security.freshKey != null,
-                onCopy: () => Clipboard.setData(ClipboardData(text: credential)),
-                onDismiss: security.clearFreshCredentials,
+      return Scaffold(
+        appBar: CustomAppBarWidget(title: getTranslated('security_centre', context)),
+        bottomNavigationBar: isWaiting ? null : _foot(context, security),
+        body: Column(children: [
+          if (credential != null)
+            FreshCredentialBanner(
+              credential: credential,
+              isKey: security.freshKey != null,
+              onCopy: () => Clipboard.setData(ClipboardData(text: credential)),
+              onDismiss: security.clearFreshCredentials,
+            ),
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: LavkooChoicesWidget<String>(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              choices: <String, String>{
+                'people': getTranslated('people', context)!,
+                'roles': getTranslated('roles', context)!,
+                'keys': getTranslated('keys_and_webhooks', context)!,
+                'log': getTranslated('activity_log', context)!,
+              },
+              chosen: _part,
+              onChosen: (String part) => setState(() => _part = part),
+            ),
+          ),
+          if (_part == 'log') _AuditFilters(security: security),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: security.load,
+              child: ListView(
+                key: ValueKey<String>(_part),
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                children: isWaiting
+                    ? const [LavkooBonesWidget(height: 84, count: 6, padding: EdgeInsets.zero)]
+                    : switch (_part) {
+                        'people' => _people(context, security),
+                        'roles' => _roles(context, security),
+                        'keys' => _integrations(context, security),
+                        _ => _log(context, security),
+                      },
               ),
-            TabBar(
-              controller: _tabs,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              labelStyle: robotoBold.copyWith(fontSize: Dimensions.fontSizeSmall),
-              unselectedLabelStyle: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
-              tabs: [
-                Tab(text: getTranslated('people', context)),
-                Tab(text: getTranslated('roles', context)),
-                Tab(text: getTranslated('keys_and_webhooks', context)),
-                Tab(text: getTranslated('activity_log', context)),
-              ],
             ),
-            Expanded(
-              child: TabBarView(controller: _tabs, children: [
-                _PeopleTab(security: security),
-                _RolesTab(security: security),
-                _IntegrationsTab(security: security),
-                _AuditTab(security: security),
-              ]),
-            ),
-          ]);
-        },
-      ),
-    );
+          ),
+        ]),
+      );
+    });
   }
+
+  Widget? _foot(BuildContext context, SecurityController security) {
+    Widget button(String name, VoidCallback onPressed, {bool isMain = true}) {
+      final Text label =
+          Text(getTranslated(name, context)!, maxLines: 1, overflow: TextOverflow.ellipsis);
+
+      return isMain
+          ? FilledButton(onPressed: onPressed, child: label)
+          : OutlinedButton(onPressed: onPressed, child: label);
+    }
+
+    return switch (_part) {
+      'people' => LavkooFootWidget(children: [button('add_person', () => showStaffSheet(context, security))]),
+      'roles' => LavkooFootWidget(children: [button('add_role', () => showRoleSheet(context, security))]),
+      'keys' => LavkooFootWidget(children: [
+          button('add_endpoint', () => showWebhookSheet(context, security), isMain: false),
+          button('issue_key', () => showKeySheet(context, security)),
+        ]),
+      _ => null,
+    };
+  }
+
+  /// Everybody who can act as the shop, once each: the owner, then the people the owner added.
+  List<Widget> _people(BuildContext context, SecurityController security) {
+    final Set<int> managed = <int>{for (final SellerStaffModel member in security.staff) member.id};
+
+    return [
+      LavkooSectionTitleWidget(
+        title: getTranslated('who_can_act_as_this_shop', context)!,
+        note: getTranslated('signed_in_means_a_live_session_right_now', context),
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+      ),
+      for (final AccessHolderModel holder in security.access)
+        if (holder.isOwner || !managed.contains(holder.id)) AccessHolderTile(holder: holder),
+      if (security.staff.isEmpty)
+        LavkooEmptyWidget(
+          icon: Icons.group_add_outlined,
+          title: getTranslated('nobody_else_yet', context)!,
+          note: getTranslated('nobody_else_yet_note', context),
+        ),
+      for (final (int index, SellerStaffModel member) in security.staff.indexed)
+        StaffTile(
+          member: member,
+          onEdit: () => showStaffSheet(context, security, member: member),
+          onSignOut: member.signedIn ? () => security.signOutStaff(member.id) : null,
+          onDelete: () => confirmThen(
+            context,
+            title: getTranslated('remove_person', context)!,
+            note: getTranslated('remove_this_person_from_the_shop', context)!,
+            action: () => security.deleteStaff(member.id),
+          ),
+        ).animateListEntrance(index),
+    ];
+  }
+
+  List<Widget> _roles(BuildContext context, SecurityController security) => [
+        _Lead(text: getTranslated('a_change_here_takes_effect_on_the_next_request', context)!),
+        if (security.roles.isEmpty)
+          LavkooEmptyWidget(
+            icon: Icons.badge_outlined,
+            title: getTranslated('no_roles_yet', context)!,
+            note: getTranslated('no_roles_yet_note', context),
+          ),
+        for (final (int index, SellerRoleModel role) in security.roles.indexed)
+          RoleTile(
+            role: role,
+            onEdit: () => showRoleSheet(context, security, role: role),
+            onDelete: () => confirmThen(
+              context,
+              title: getTranslated('delete_role', context)!,
+              note: getTranslated('anybody_holding_this_role_keeps_their_account_and_loses_its_rights', context)!,
+              action: () => security.deleteRole(role.id),
+            ),
+          ).animateListEntrance(index),
+      ];
+
+  List<Widget> _integrations(BuildContext context, SecurityController security) => [
+        LavkooSectionTitleWidget(
+          title: getTranslated('api_keys', context)!,
+          note: getTranslated('a_key_is_shown_once_and_can_never_be_read_again', context),
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 10),
+        ),
+        if (security.keys.isEmpty) EmptyNote(text: getTranslated('no_keys_yet', context)!),
+        for (final ApiKeyModel key in security.keys)
+          ApiKeyTile(
+            apiKey: key,
+            onRevoke: key.usable
+                ? () => confirmThen(
+                      context,
+                      title: getTranslated('revoke_key', context)!,
+                      note: getTranslated('anything_using_this_key_stops_working_immediately', context)!,
+                      action: () => security.revokeKey(key.id),
+                    )
+                : null,
+          ),
+        LavkooSectionTitleWidget(
+          title: getTranslated('webhooks', context)!,
+          note: getTranslated('we_call_these_when_something_happens_in_your_shop', context),
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 14, bottom: 10),
+        ),
+        if (security.webhooks.isEmpty) EmptyNote(text: getTranslated('no_endpoints_yet', context)!),
+        for (final WebhookModel webhook in security.webhooks)
+          WebhookTile(
+            webhook: webhook,
+            onEdit: () => showWebhookSheet(context, security, webhook: webhook),
+            onTest: () => security.testWebhook(webhook.id, webhook.events.isEmpty ? '' : webhook.events.first),
+            onToggle: () => security.setWebhookStatus(webhook.id, webhook.isActive ? 'paused' : 'active'),
+            onDelete: () => confirmThen(
+              context,
+              title: getTranslated('delete_endpoint', context)!,
+              note: getTranslated('the_record_of_what_was_sent_stays', context)!,
+              action: () => security.deleteWebhook(webhook.id),
+            ),
+            onDeliveries: () => security.showDeliveriesFor(webhook.id),
+          ),
+        if (security.deliveries.isNotEmpty) ...[
+          LavkooSectionTitleWidget(
+            title: getTranslated('recent_deliveries', context)!,
+            padding: const EdgeInsetsDirectional.only(start: 4, top: 14, bottom: 10),
+            trailing: TextButton(
+              onPressed: () => security.showDeliveriesFor(null),
+              child: Text(getTranslated('show_all', context)!),
+            ),
+          ),
+          for (final WebhookDeliveryModel delivery in security.deliveries) DeliveryTile(delivery: delivery),
+        ],
+      ];
+
+  List<Widget> _log(BuildContext context, SecurityController security) => [
+        if (security.audit.isEmpty)
+          LavkooEmptyWidget(
+            icon: Icons.history_rounded,
+            title: getTranslated('nothing_recorded_yet', context)!,
+            note: getTranslated('nothing_recorded_yet_note', context),
+          )
+        else
+          LavkooCardWidget(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(children: [
+              for (final AuditEntryModel entry in security.audit) AuditTile(entry: entry),
+            ]),
+          ),
+      ];
 }
 
-class _PeopleTab extends StatelessWidget {
-  final SecurityController security;
-  const _PeopleTab({required this.security});
+/// The one line a part of the page opens with.
+class _Lead extends StatelessWidget {
+  final String text;
+  const _Lead({required this.text});
 
   @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: security.load,
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        children: [
-          SectionHeader(
-            title: getTranslated('who_can_act_as_this_shop', context),
-            subtitle: getTranslated('signed_in_means_a_live_session_right_now', context),
-            action: getTranslated('add_person', context),
-            onAction: () => showStaffSheet(context, security),
-          ),
-          ...security.access.map((holder) => AccessHolderTile(holder: holder)),
-          if (security.staff.isNotEmpty) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            SectionHeader(title: getTranslated('staff', context)),
-            ...security.staff.map((member) => StaffTile(
-                  member: member,
-                  onEdit: () => showStaffSheet(context, security, member: member),
-                  onSignOut: member.signedIn ? () => security.signOutStaff(member.id) : null,
-                  onDelete: () => confirmThen(
-                    context,
-                    getTranslated('remove_this_person_from_the_shop', context),
-                    () => security.deleteStaff(member.id),
-                  ),
-                )),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, bottom: 12),
+        child: Text(text,
+            style: robotoRegular.copyWith(
+                fontSize: 13.5, height: 1.5, color: LavkooPalette.of(context).mutedText)),
+      );
 }
 
-class _RolesTab extends StatelessWidget {
+class _AuditFilters extends StatelessWidget {
   final SecurityController security;
-  const _RolesTab({required this.security});
+  const _AuditFilters({required this.security});
 
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: security.load,
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        children: [
-          SectionHeader(
-            title: getTranslated('roles', context),
-            subtitle: getTranslated('a_change_here_takes_effect_on_the_next_request', context),
-            action: getTranslated('add_role', context),
-            onAction: () => showRoleSheet(context, security),
-          ),
-          if (security.roles.isEmpty)
-            EmptyNote(text: getTranslated('no_roles_yet', context)),
-          ...security.roles.map((role) => RoleTile(
-                role: role,
-                onEdit: () => showRoleSheet(context, security, role: role),
-                onDelete: () => confirmThen(
-                  context,
-                  getTranslated('anybody_holding_this_role_keeps_their_account_and_loses_its_rights', context),
-                  () => security.deleteRole(role.id),
-                ),
-              )),
-        ],
-      ),
-    );
-  }
-}
-
-class _IntegrationsTab extends StatelessWidget {
-  final SecurityController security;
-  const _IntegrationsTab({required this.security});
-
-  @override
-  Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: security.load,
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        children: [
-          SectionHeader(
-            title: getTranslated('api_keys', context),
-            subtitle: getTranslated('a_key_is_shown_once_and_can_never_be_read_again', context),
-            action: getTranslated('issue_key', context),
-            onAction: () => showKeySheet(context, security),
-          ),
-          if (security.keys.isEmpty) EmptyNote(text: getTranslated('no_keys_yet', context)),
-          ...security.keys.map((key) => ApiKeyTile(
-                apiKey: key,
-                onRevoke: key.usable
-                    ? () => confirmThen(
-                          context,
-                          getTranslated('anything_using_this_key_stops_working_immediately', context),
-                          () => security.revokeKey(key.id),
-                        )
-                    : null,
-              )),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-          SectionHeader(
-            title: getTranslated('webhooks', context),
-            subtitle: getTranslated('we_call_these_when_something_happens_in_your_shop', context),
-            action: getTranslated('add_endpoint', context),
-            onAction: () => showWebhookSheet(context, security),
-          ),
-          if (security.webhooks.isEmpty) EmptyNote(text: getTranslated('no_endpoints_yet', context)),
-          ...security.webhooks.map((webhook) => WebhookTile(
-                webhook: webhook,
-                onEdit: () => showWebhookSheet(context, security, webhook: webhook),
-                onTest: () => security.testWebhook(webhook.id, webhook.events.isEmpty ? '' : webhook.events.first),
-                onToggle: () => security.setWebhookStatus(webhook.id, webhook.isActive ? 'paused' : 'active'),
-                onDelete: () => confirmThen(
-                  context,
-                  getTranslated('the_record_of_what_was_sent_stays', context),
-                  () => security.deleteWebhook(webhook.id),
-                ),
-                onDeliveries: () => security.showDeliveriesFor(webhook.id),
-              )),
-          if (security.deliveries.isNotEmpty) ...[
-            const SizedBox(height: Dimensions.paddingSizeDefault),
-            SectionHeader(
-              title: getTranslated('recent_deliveries', context),
-              action: getTranslated('show_all', context),
-              onAction: () => security.showDeliveriesFor(null),
-            ),
-            ...security.deliveries.map((delivery) => DeliveryTile(delivery: delivery)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _AuditTab extends StatelessWidget {
-  final SecurityController security;
-  const _AuditTab({required this.security});
-
-  /// The filters worth offering, which are the things a seller comes here
-  /// asking about: who changed the team, what the rules did, where the money
-  /// went.
+  /// The filters worth offering, which are the things a seller comes here asking about: who changed the
+  /// team, what the rules did, where the money went.
   static const Map<String, String> _filters = {
     'all': '',
     'team': 'seller.staff',
@@ -249,46 +272,16 @@ class _AuditTab extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
-    return Column(children: [
-      SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-        child: Row(
-          children: _filters.entries.map((entry) {
-            final bool selected = (security.auditFilter ?? '') == entry.value;
-
-            return Padding(
-              padding: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-              child: ChoiceChip(
-                label: Text(getTranslated('audit_filter_${entry.key}', context) ?? entry.key),
-                selected: selected,
-                onSelected: (_) => security.filterAudit(entry.value.isEmpty ? null : entry.value),
-              ),
-            );
-          }).toList(),
-        ),
+  Widget build(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: LavkooChoicesWidget<String>(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+        choices: <String, String>{
+          for (final MapEntry<String, String> filter in _filters.entries)
+            filter.value: getTranslated('audit_filter_${filter.key}', context) ?? filter.key,
+        },
+        chosen: security.auditFilter ?? '',
+        onChosen: (String action) => security.filterAudit(action.isEmpty ? null : action),
       ),
-      Expanded(
-        child: RefreshIndicator(
-          onRefresh: security.load,
-          color: Theme.of(context).cardColor,
-          backgroundColor: Theme.of(context).primaryColor,
-          child: security.audit.isEmpty
-              ? ListView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  children: [
-                    EmptyNote(text: getTranslated('nothing_recorded_yet', context)),
-                  ],
-                )
-              : ListView.builder(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  itemCount: security.audit.length,
-                  itemBuilder: (context, index) => AuditTile(entry: security.audit[index]),
-                ),
-        ),
-      ),
-    ]);
-  }
+      );
 }

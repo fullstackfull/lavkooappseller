@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +23,7 @@ class NetworkInfo {
         bool isConnected = result.contains(ConnectivityResult.wifi)  || result.contains(ConnectivityResult.mobile);
         !isConnected ? const SizedBox() : ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
         ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(
-          backgroundColor: !isConnected ? Colors.red : Colors.green,
+          backgroundColor: !isConnected ? Theme.of(Get.context!).colorScheme.error : LavkooPalette.of(Get.context!).success,
           duration: Duration(seconds: !isConnected ? 6000 : 3),
           content: Text(
             !isConnected ? getTranslated('no_connection', Get.context!)! : getTranslated('connected', Get.context!)!,

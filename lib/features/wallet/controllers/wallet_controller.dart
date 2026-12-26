@@ -254,14 +254,14 @@ class WalletController with ChangeNotifier{
 
 
 
-  void showToast({Color backGroundColor = Colors.red, required String message}) {
+  void showToast({required String message}) {
     Fluttertoast.showToast(
       msg: message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,
-      backgroundColor: backGroundColor,
-      textColor: Colors.white,
+      backgroundColor: Theme.of(Get.context!).colorScheme.error,
+      textColor: Theme.of(Get.context!).colorScheme.onPrimary,
       fontSize: Dimensions.fontSizeDefault
     );
   }

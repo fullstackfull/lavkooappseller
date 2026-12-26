@@ -1,19 +1,20 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/profile/widgets/info_item_widget.dart';
+import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_asset_image_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/widgets/theme_changer_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 
 
@@ -42,181 +43,51 @@ class ProfileScreenViewState extends State<ProfileScreenView> {
       appBar: CustomAppBarWidget(isBackButtonExist: true,title: getTranslated('my_profile', context)),
       body: Consumer<ProfileController>(
         builder: (context, profile, child) {
+          final ProfileInfoModel? seller = profile.userInfoModel;
+          if (seller == null) {
+            return const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: LavkooBonesWidget(height: 110, count: 4, padding: EdgeInsets.all(16)));
+          }
 
-          return SingleChildScrollView(
-            child: Column(children: [
-                Padding(padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                  child: Stack(children: [
+          final LavkooPalette palette = LavkooPalette.of(context);
+          final String name = '${seller.fName} ${seller.lName ?? ''}';
 
-                    Padding(padding: const EdgeInsets.only(top: Dimensions.paddingSizeMedium, left: Dimensions.paddingSizeExtraSmall, right: Dimensions.paddingSizeExtraSmall),
-                      child: Container(
-                        height: 120,
-                        width: MediaQuery.of(context).size.width,
-                        decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceTint,
-                            borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall)
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                          child: Row(children: [
-
-                            Padding(padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, 0),
-                              child: Container(
-                                width: 70,height: 70,
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).highlightColor,
-                                  border: Border.all(color: Colors.white, width: 3),
-                                  shape: BoxShape.circle,),
-                                child: ClipRRect(borderRadius: const BorderRadius.all(Radius.circular(50)),
-                                  child: CustomImageWidget(width: 70, height: 70,
-                                    image: '${profile.userInfoModel!.imageFullUrl?.path}',fit: BoxFit.cover,),
-                                ),
-                              ),
-                            ),
-
-                            Flexible(
-                              flex: 4,
-                              child: Padding(padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeSmall, 0, Dimensions.paddingSizeSmall, Dimensions.paddingSizeSmall),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text('${profile.userInfoModel!.fName} ${profile.userInfoModel!.lName ?? ''}',
-                                      maxLines: 2,textAlign: TextAlign.start,
-                                      style: robotoBold.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
-                                        fontSize: Dimensions.fontSizeExtraLarge, overflow: TextOverflow.ellipsis),
-                                    ),
-                                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                              
-                                    Text('${profile.userInfoModel!.phone}',
-                                      maxLines: 2,textAlign: TextAlign.center,
-                                      style: titilliumRegular.copyWith(color:  Theme.of(context).colorScheme.secondaryContainer,
-                                        fontSize: Dimensions.fontSizeSmall),),
-                                  ],
-                                ),
-                              ),
-                            ),
-
-                            const Flexible(
-                              flex: 1,
-                              child: SizedBox(width: Dimensions.paddingSizeSmall),
-                            ),
-                          ]),
-                        ),),
-                    ),
-
-                    Container(
-                      height: 135,
-                      width: MediaQuery.of(context).size.width / 1.3,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor.withValues(alpha:.10),
-                        borderRadius: BorderRadius.only(
-                          bottomLeft: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr? 0 : MediaQuery.of(context).size.width),
-                          bottomRight: Radius.circular(Provider.of<LocalizationController>(context, listen: false).isLtr?MediaQuery.of(context).size.width : 0),
-                        ),
-                      ),
-                    ),
-
-                    Align(alignment: Provider.of<LocalizationController>(context, listen: false).isLtr? Alignment.topRight: Alignment.topLeft,
-                        child: GestureDetector(
-                          onTap: ()=> Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
-                          child: Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-                            child: SizedBox(width: Dimensions.iconSizeLarge,
-                                child: Image.asset(Images.editProfileIcon)),
-                          ),
-                        ))
-                  ],),
+          return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 28), children: [
+            LavkooCardWidget(
+              margin: const EdgeInsets.only(bottom: 12),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
+              child: Row(children: [
+                LavkooFaceWidget(size: 66, name: name, address: seller.imageFullUrl?.path),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(name, maxLines: 2, overflow: TextOverflow.ellipsis,
+                        style: robotoBold.copyWith(fontSize: 18, height: 1.35, color: palette.text)),
+                    const SizedBox(height: 2),
+                    if (seller.phone?.isNotEmpty ?? false)
+                      Text(seller.phone!, textDirection: TextDirection.ltr,
+                        style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText)),
+                    if (seller.email?.isNotEmpty ?? false)
+                      Text(seller.email!, maxLines: 1, overflow: TextOverflow.ellipsis, textDirection: TextDirection.ltr,
+                          style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText)),
+                  ]),
                 ),
-
-                Padding(
-                  padding: const EdgeInsets.fromLTRB( Dimensions.paddingSizeMedium,
-                       Dimensions.paddingSeven, Dimensions.paddingSizeMedium, Dimensions.paddingSizeMedium),
-                  child: Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children: [
-
-                    Expanded(child: InfoItem(icon: Images.totalProducts, title: 'products',amount: profile.userInfoModel!.productCount.toString())),
-                    const SizedBox(width: Dimensions.paddingSizeSmall,),
-                    Expanded(child: InfoItem(icon: Images.totalOrders, title: 'orders',amount: profile.userInfoModel!.ordersCount.toString())),
-                    const SizedBox(width: Dimensions.paddingSizeSmall,),
-                    Expanded(child: InfoItem(icon: Images.totalEarningIcon, title: 'earned',amount: profile.userInfoModel?.wallet?.totalEarning.toString(), isMoney: true)),
-
-                  ],),
+                const SizedBox(width: 8),
+                LavkooIconButtonWidget(
+                  icon: Icons.edit_outlined,
+                  label: getTranslated('edit_profile', context)!,
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProfileScreen())),
                 ),
-
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium),
-                  child: ThemeChangerWidget(),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: Dimensions.paddingSizeDefault,bottom: Dimensions.paddingSizeExtraLarge),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(getTranslated('app_version', context)!),
-                      Padding(
-                        padding: const EdgeInsetsDirectional.only(start: Dimensions.fontSizeExtraSmall),
-                        child: Text(AppVersion.current),
-                      ),
-                    ],
-                  ),
-                )
-              ],
-            ),
-          );
+              ]),
+            ).animateSectionEntrance(index: 0),
+            InfoItemWidget(seller: seller).animateSectionEntrance(index: 1),
+            const SizedBox(height: 20),
+            const ThemeChangerWidget().animateSectionEntrance(index: 2),
+            Text('${getTranslated('app_version', context)!} ${AppVersion.current}',
+                textAlign: TextAlign.center,
+                style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+          ]);
         },
       ),
-    );
-  }
-}
-
-class InfoItem extends StatelessWidget {
-  final String? icon;
-  final String? title;
-  final String? amount;
-  final bool isMoney;
-  const InfoItem({super.key, this.icon, this.title, this.amount, this.isMoney = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 120,
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
-        boxShadow: [
-          BoxShadow(
-            color: Theme.of(context).primaryColor.withValues(alpha:.05),
-            spreadRadius: 0,
-            blurRadius: 2,
-            offset: Offset.fromDirection(0,0),
-          ),
-
-          BoxShadow(
-            color: Theme.of(context).primaryColor.withValues(alpha:.05),
-            spreadRadius: -5,
-            blurRadius: 12,
-            offset: Offset.fromDirection(0,6),
-          ),
-        ],
-      ),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-
-        CustomAssetImageWidget(icon!, width: Dimensions.iconSizeExtraLarge, height: Dimensions.iconSizeExtraLarge),
-
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-            child: !isMoney ?
-            Text(amount!, style: robotoBold.copyWith(
-                color: Theme.of(context).primaryColor,
-                  fontSize: Dimensions.fontSizeLarge,
-            )) :
-            Text('${Provider.of<SplashController>(context, listen: false).myCurrency!.symbol} ${NumberFormat.compact().format(double.parse(amount!))}',
-              style: robotoBold.copyWith(color: Theme.of(context).primaryColor, fontSize: Dimensions.fontSizeLarge),
-            ),
-          ),
-
-
-          Text(getTranslated(title, context)!, textAlign: TextAlign.center, style: titilliumRegular.copyWith(
-              color:  Theme.of(context).hintColor,
-              fontSize: Dimensions.fontSizeSmall
-          )),
-        ]),
     );
   }
 }

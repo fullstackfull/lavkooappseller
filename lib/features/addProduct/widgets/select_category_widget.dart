@@ -1,132 +1,111 @@
-import 'dart:developer';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/dropdown_decorator_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-class SelectCategoryWidget extends StatefulWidget {
-  final Product? product;
+/// Where a product belongs: its category, and the ones under it as soon as there are any.
+class SelectCategoryWidget extends StatelessWidget {
   const SelectCategoryWidget({super.key, required this.product});
 
-  @override
-  SelectCategoryWidgetState createState() => SelectCategoryWidgetState();
-}
+  final Product? product;
 
-class SelectCategoryWidgetState extends State<SelectCategoryWidget> {
-  
   @override
   Widget build(BuildContext context) {
-    log("category section===>");
-    return Consumer<AddProductController>(
-      builder: (context, addProductController, child){
-        return Consumer<CategoryController>(
-          builder: (context, categoryController, child){
-            return Column(crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: Dimensions.paddingSizeSmall),
+    return Consumer<CategoryController>(
+      builder: (BuildContext context, CategoryController categories, _) {
+        if (categories.categoryList == null) {
+          return const LavkooBonesWidget(
+              height: 48, padding: EdgeInsets.only(bottom: 14));
+        }
+        if (categories.categoryList!.isEmpty) {
+          return const NoDataScreen(title: 'no_category_found', padding: EdgeInsets.zero);
+        }
 
-                categoryController.categoryList != null ? categoryController.categoryList!.isNotEmpty ?
-                Column(
-                  children: [
-                    DropdownDecoratorWidget(
-                        child: DropdownButton<int>(
-                          icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                          value:   categoryController.categoryIds.isEmpty ? 0 : categoryController.categoryIndex == -1 ? 0 : categoryController.categoryIndex,
-                          items: categoryController.categoryIds.map((int? value) {
-                            return DropdownMenuItem<int>(
-                              value: categoryController.categoryIds.indexOf(value),
-                              child: Text(value != 0
-                                  ? categoryController.categoryList![(categoryController.categoryIds.indexOf(value) -1)].name!
-                                  : getTranslated('select_category', context)!,
-                                style: robotoMedium.copyWith(color: value == 0 ? Theme.of(context).hintColor : null),
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (int? value) {
-                            categoryController.setCategoryIndex(value, true);
-                            categoryController.getSubCategoryList(context, value != 0 ?
-                            categoryController.categorySelectedIndex : 0, true, widget.product);},
-                          isExpanded: true, underline: const SizedBox())
-                    ),
+        return Column(children: <Widget>[
+          _field(
+            context,
+            label: getTranslated('category', context)!,
+            isRequired: true,
+            placeholder: getTranslated('select_category', context)!,
+            ids: categories.categoryIds,
+            nameAt: (int place) => categories.categoryList![place].name!,
+            chosen: categories.categoryIds.isEmpty ||
+                    categories.categoryIndex == -1
+                ? 0
+                : categories.categoryIndex,
+            onChosen: (int place) {
+              categories.setCategoryIndex(place, true);
+              categories.getSubCategoryList(
+                  context,
+                  place != 0 ? categories.categorySelectedIndex : 0,
+                  true,
+                  product);
+            },
+          ),
+          if (categories.subCategoryList?.isNotEmpty ?? false)
+            _field(
+              context,
+              label: getTranslated('sub_category', context)!,
+              ids: categories.subCategoryIds,
+              nameAt: (int place) => categories.subCategoryList![place].name!,
+              chosen: categories.subCategoryIndex == -1
+                  ? 0
+                  : categories.subCategoryIndex,
+              onChosen: (int place) {
+                categories.setSubCategoryIndex(place, true);
+                categories.getSubSubCategoryList(
+                    place != 0 ? categories.subCategorySelectedIndex : 0, true);
+              },
+            ),
+          if (categories.subSubCategoryList?.isNotEmpty ?? false)
+            _field(
+              context,
+              label: getTranslated('sub_sub_category', context)!,
+              ids: categories.subSubCategoryIds,
+              nameAt: (int place) =>
+                  categories.subSubCategoryList![place].name!,
+              chosen: categories.subSubCategoryIndex == -1
+                  ? 0
+                  : categories.subSubCategoryIndex,
+              onChosen: (int place) =>
+                  categories.setSubSubCategoryIndex(place, true),
+            ),
+        ]);
+      },
+    );
+  }
 
-                    addProductController.productTypeIndex == 0 ? const SizedBox(height: Dimensions.paddingSizeMedium) : const SizedBox.shrink(),
-                  ],
-                ) : const NoDataScreen(title: 'no_category_found',) : const SizedBox.shrink(),
+  /// The first of [ids] is 0, for nothing chosen yet; the names of the others start one place earlier.
+  Widget _field(
+    BuildContext context, {
+    required String label,
+    required List<int?> ids,
+    required String Function(int place) nameAt,
+    required int? chosen,
+    required ValueChanged<int> onChosen,
+    String? placeholder,
+    bool isRequired = false,
+  }) {
+    final String nothing =
+        placeholder ?? getTranslated('without_choice', context)!;
 
-
-                categoryController.subCategoryList != null ? categoryController.subCategoryList!.isNotEmpty ?
-                Column(children: [
-                  DropdownDecoratorWidget(
-                    child: DropdownButton<int>(
-                      icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                      borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                      value: categoryController.subCategoryIndex == -1 ? 0 : categoryController.subCategoryIndex,
-                      items: categoryController.subCategoryIds.map((int? value) {
-                        return DropdownMenuItem<int>(
-                          value: categoryController.subCategoryIds.indexOf(value),
-                          child: Text(value != 0
-                              ? categoryController.subCategoryList![(categoryController.subCategoryIds.indexOf(value) - 1)].name!
-                              : getTranslated('sub_category', context)!,
-                            style: robotoMedium.copyWith(color: value == 0 ? Theme.of(context).hintColor : null),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (int? value) {
-                        categoryController.setSubCategoryIndex(value, true);
-                        categoryController.getSubSubCategoryList( value != 0 ? categoryController.subCategorySelectedIndex : 0, true);
-                      },
-                      isExpanded: true,
-                      underline: const SizedBox(),
-                    ),
-                  ),
-
-                  addProductController.productTypeIndex == 0 ? const SizedBox(height: Dimensions.paddingSizeMedium) : const SizedBox.shrink(),
-                ],
-                ) : const SizedBox.shrink() : const SizedBox.shrink(),
-
-                categoryController.subSubCategoryList != null ? categoryController.subSubCategoryList!.isNotEmpty ?
-                Column(
-                  children: [
-                    DropdownDecoratorWidget(
-                        child: DropdownButton<int>(
-                          icon: const Icon(Icons.keyboard_arrow_down_outlined),
-                          borderRadius: const BorderRadius.all(Radius.circular(Dimensions.paddingEye)),
-                          value: categoryController.subSubCategoryIndex == -1 ? null :categoryController.subSubCategoryIndex,
-                          items: categoryController.subSubCategoryIds.map((int? value) {
-                            return DropdownMenuItem<int>(
-                                value:  categoryController.subSubCategoryIds.indexOf(value),
-                                child: Text(value != 0
-                                    ? categoryController.subSubCategoryList![(categoryController.subSubCategoryIds.indexOf(value)-1)].name!
-                                    : getTranslated('sub_sub_category', context)!,
-                                  style: robotoMedium.copyWith(color: value == 0 ? Theme.of(context).hintColor : null),
-                                )
-                            );
-                          }).toList(),
-                          onChanged: (int? value) {
-                            categoryController.setSubSubCategoryIndex(value, true);
-                          },
-                          isExpanded: true,
-                          underline: const SizedBox(),
-                        ),
-                    ),
-
-                    addProductController.productTypeIndex == 0 ? const SizedBox(height: Dimensions.paddingSizeMedium) : const SizedBox.shrink(),
-                  ],
-                ) : const SizedBox.shrink() : const SizedBox.shrink(),
-
-              ],);
-          },
-
-        );
-      }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: LavkooSelectWidget<int>(
+        label: label,
+        isRequired: isRequired,
+        placeholder: nothing,
+        options: <int, String>{
+          for (int place = 0; place < ids.length; place++)
+            place: place == 0 ? nothing : nameAt(place - 1),
+        },
+        chosen: chosen,
+        onChosen: onChosen,
+      ),
     );
   }
 }

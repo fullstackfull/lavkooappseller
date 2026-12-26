@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
+
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/settings/controllers/business_controller.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_add_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/widgets/order_wise_shipping_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shipping_type_widget.dart';
-import 'package:syriacosmeticsmanger/features/shop/widgets/animated_floating_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class OrderWiseShippingScreen extends StatefulWidget {
   const OrderWiseShippingScreen({super.key});
@@ -25,85 +22,62 @@ class OrderWiseShippingScreen extends StatefulWidget {
 }
 
 class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
-
   @override
   void initState() {
-    Provider.of<ShippingController>(context, listen: false).iniType('order_wise');
     super.initState();
+    Provider.of<ShippingController>(context, listen: false).iniType('order_wise');
+    Provider.of<BusinessController>(context, listen: false).getBusinessList(context);
+    _load();
   }
+
+  Future<void> _load() => Provider.of<ShippingController>(context, listen: false)
+      .getShippingList(Provider.of<AuthController>(context, listen: false).getUserToken());
+
   @override
   Widget build(BuildContext context) {
-    Provider.of<BusinessController>(context, listen: false).getBusinessList(context);
-    Provider.of<ShippingController>(context, listen: false).getShippingList(Provider.of<AuthController>(context,listen: false).getUserToken());
-    ScrollController scrollController = ScrollController();
-
     return Scaffold(
-      backgroundColor: Provider.of<ThemeController>(context).darkTheme
-        ? Theme.of(context).highlightColor.withValues(alpha: 0.8) : Theme.of(context).highlightColor,
-      appBar: CustomAppBarWidget(title: getTranslated('business_settings', context), isBackButtonExist: true),
-      body: Stack(children: [ Column( children: [
-              const DropDownForShippingTypeWidget(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault,Dimensions.paddingSizeExtraSmall),
-                child: Container(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                  decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor.withValues(alpha:.125),
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('${getTranslated('sl', context)}    ${getTranslated('details', context)}', style: robotoMedium,),
-                    Text(getTranslated('action', context)!, style: robotoMedium,)
-                  ],),
-                ),
-              ),
+      appBar: CustomAppBarWidget(title: getTranslated('business_settings', context)),
+      body: Column(children: [
+        const DropDownForShippingTypeWidget(),
+        Expanded(
+          child: Consumer<ShippingController>(builder: (context, shipProv, _) {
+            final ways = shipProv.shippingList;
 
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  child: Consumer<ShippingController>(
-                      builder: (context, shipProv, child) {
-                        return  shipProv.shippingList !=null ? shipProv.shippingList!.isNotEmpty ?
-                        Padding(
-                          padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall, bottom: 70),
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            controller: scrollController,
-                              itemCount: shipProv.shippingList!.length,
-                              itemBuilder: (context, index){
-                                return OrderWiseShippingCardWidget(shipProv: shipProv,shippingModel: shipProv.shippingList![index], index: index,);
-                              }
-                          ),
-                        ) : const NoDataScreen()
-                            : Center(child: CircularProgressIndicator(color: Theme.of(context).primaryColor));
-                      }
-                  ),
-                ),
-              ),
-            ],
-          ),
+            if (ways == null) {
+              return const SingleChildScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                child: LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.all(16)),
+              );
+            }
+            if (ways.isEmpty) {
+              return LavkooEmptyWidget(
+                icon: Icons.local_shipping_outlined,
+                title: getTranslated('no_shipping_way_yet', context)!,
+                note: getTranslated('no_shipping_way_yet_note', context),
+              );
+            }
 
-          Positioned(
-            child: Align(
-              alignment: Provider.of<LocalizationController>(context, listen: false).isLtr? Alignment.bottomRight: Alignment.bottomLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(Dimensions.paddingSizeMedium),
-                child: ScrollingFabAnimated(
-                  width: 150,
-                  color: Theme.of(context).cardColor,
-                  icon: SizedBox(width: Dimensions.iconSizeExtraLarge,child: Image.asset(Images.addIcon)),
-                  text: Text(getTranslated('add_new', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                  onPress: () => showAnimatedDialogWidget(context, const OrderWiseShippingAddScreen()),
-                  animateIcon: true,
-                  inverted: false,
-                  scrollController: scrollController,
-                  radius: 100.0,
-                ),
+            return RefreshIndicator(
+              onRefresh: _load,
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                itemCount: ways.length,
+                itemBuilder: (_, int index) =>
+                    OrderWiseShippingCardWidget(shipProv: shipProv, shippingModel: ways[index], index: index)
+                        .animateListEntrance(index),
               ),
-            ),
-          )
-        ],
-      ),
+            );
+          }),
+        ),
+      ]),
+      bottomNavigationBar: LavkooFootWidget(children: [
+        FilledButton.icon(
+          onPressed: () => OrderWiseShippingAddScreen.show(context),
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: Text(getTranslated('add_shipping_way', context)!),
+        ),
+      ]),
     );
   }
 }

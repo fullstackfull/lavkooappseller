@@ -1,7 +1,11 @@
+import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/filter_icon_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/status_filter_widget.dart';
@@ -11,7 +15,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
@@ -31,7 +34,6 @@ class ProductListMenuScreen extends StatefulWidget {
 class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
   final DebounceHelper _debounce = DebounceHelper(milliseconds: 500);
   TextEditingController searchController = TextEditingController();
-  int? userId;
 
 
 
@@ -44,9 +46,13 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
 
   @override
   void initState() {
-    userId = Provider.of<ProfileController>(context, listen: false).userId;
     Provider.of<ProductController>(context, listen: false).clearFilterData();
     _getBrandList();
+    // A notification can open this screen before anything has asked who the seller is; as a tab, the home page asks.
+    final ProfileController profile = Provider.of<ProfileController>(context, listen: false);
+    if (widget.fromNotification && profile.userId == null) {
+      profile.getSellerInfo();
+    }
     super.initState();
   }
 
@@ -59,6 +65,8 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final int? sellerId = context.select((ProfileController profile) => profile.userId);
+
     return PopScope(
       canPop: widget.isTab,
       onPopInvokedWithResult: (didPop, _) async {
@@ -86,65 +94,64 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
             }
           },
         ),
-        body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            padding: const EdgeInsets.only(top : Dimensions.paddingSizeMedium),
-            color: Theme.of(context).cardColor,
-            child: StatusFilterWidget(
-              onFilterChanged: (index) {},
-            ),
-          ),
-
-          SizedBox(height: 80,
+        // The list, the search and the filters all ask for the products of one seller, so none of them is shown until the seller is known.
+        body: sellerId == null ? RefreshIndicator(
+          onRefresh: Provider.of<ProfileController>(context, listen: false).getSellerInfo,
+          child: const OrderShimmer(),
+        ) : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Consumer<ProductController>(
-              builder: (context, productController, _) {
-                return Container(
-                  color: Theme.of(context).cardColor,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeMedium, vertical: Dimensions.paddingSizeExtraSmall),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: CustomSearchFieldWidget(
-                            controller: searchController,
-                            hint: getTranslated('search_by_product_name', context),
-                            prefix: Images.iconsSearch,
-                            iconPressed: () => (){},
-                            onSubmit: (text) => (){},
-                            onChanged: (value)=> _debounce.run(() async {
+              builder: (context, productController, _) => Row(children: [
+                Expanded(
+                  child: CustomSearchFieldWidget(
+                    controller: searchController,
+                    hint: getTranslated('search_by_product_name', context),
+                    prefix: Images.iconsSearch,
+                    iconPressed: () => (){},
+                    onSubmit: (text) => (){},
+                    onChanged: (value)=> _debounce.run(() async {
                               productController.getSellerProductList(
-                                userId.toString(), 1, LocalizationController.apiLanguageCode(context), value,
+                                sellerId.toString(), 1, LocalizationController.apiLanguageCode(context), value,
                                 filterSearchModel: productController.filterModel.copyWith(reload: true),
                               );
                             }),
-                          ),
-                        ),
-                        const SizedBox(width: Dimensions.paddingSize),
-
-                        ///filter Icon
-                        FilterIconWidget(
-                          filterCount: _getFilterCount(productController.sellerProductModel),
-                          onTap: productController.sellerProductModel == null ? null : () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (builder) => const ProductFilterBottomSheet(),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
                   ),
-                );
-              }
-            )
+                ),
+                const SizedBox(width: 10),
+                FilterIconWidget(
+                  filterCount: _getFilterCount(productController.sellerProductModel),
+                  onTap: productController.sellerProductModel == null ? null : () => showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    builder: (builder) => const ProductFilterBottomSheet(),
+                  ),
+                ),
+              ]),
+            ),
           ),
-          const SizedBox(height: Dimensions.paddingSize),
+          StatusFilterWidget(onFilterChanged: (index) {}),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 4, 12, 4),
+            child: Consumer<ProductController>(builder: (context, productController, _) => Row(children: [
+              Expanded(child: Text(
+                productController.sellerProductModel?.totalSize == null
+                    ? '' : '${getTranslated('products', context)}: ${productController.sellerProductModel!.totalSize}',
+                style: robotoRegular.copyWith(fontSize: 13.5, color: LavkooPalette.of(context).mutedText),
+              )),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const StockOutProductScreen())),
+                icon: const Icon(Icons.inventory_2_outlined, size: 18),
+                label: Text(getTranslated('limited_stocks', context)!),
+              ),
+            ])),
+          ),
 
           Expanded(child: ProductViewWidget(
-           sellerId: userId,
+           sellerId: sellerId,
            fromNotification: widget.fromNotification,
+           isTab: widget.isTab,
            keyboardHeight: MediaQuery.of(context).viewInsets.bottom,
           ))
 

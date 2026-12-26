@@ -82,6 +82,7 @@ class PlatformAdminExportPanel extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2)),
                     )
                   : TextButton.icon(
+                      style: platformActionStyle(context),
                       onPressed: () => _export(context),
                       icon: const Icon(Icons.file_download_outlined,
                           size: Dimensions.iconSizeDefault),
@@ -92,7 +93,7 @@ class PlatformAdminExportPanel extends StatelessWidget {
             Text(
               getTranslated('platform_admin_export_watermark_note', context)!,
               style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall,
+                  fontSize: 12.5,
                   color: Theme.of(context).hintColor),
             ),
           ],

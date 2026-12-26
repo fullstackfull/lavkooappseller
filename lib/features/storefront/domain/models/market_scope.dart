@@ -42,17 +42,29 @@ class MarketScope {
   }
 
   /// The digits after the decimal point of [currencyCode] for an answer that
-  /// does not say: those of the market this build knows the currency from, and
-  /// two for any other.
+  /// does not say: those ISO 4217 gives the currency, which is two for all but
+  /// the ones below. The server's `WorldCurrency` holds the same list.
   static int decimalsOfCurrency(String currencyCode) {
-    for (final MarketScope scope in gccMarkets) {
-      if (scope.currencyCode == currencyCode) {
-        return scope.decimals!;
+    final String code = currencyCode.trim().toUpperCase();
+    for (final MapEntry<int, Set<String>> currencies
+        in _currenciesOfOtherDecimals.entries) {
+      if (currencies.value.contains(code)) {
+        return currencies.key;
       }
     }
 
     return 2;
   }
+
+  static const Map<int, Set<String>> _currenciesOfOtherDecimals =
+      <int, Set<String>>{
+    0: <String>{
+      'BIF', 'CLP', 'DJF', 'GNF', 'ISK', 'JPY', 'KMF', 'KRW', 'PYG', //
+      'RWF', 'UGX', 'UYI', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
+    },
+    3: <String>{'BHD', 'IQD', 'JOD', 'KWD', 'LYD', 'OMR', 'TND'},
+    4: <String>{'CLF', 'UYW'},
+  };
 
   final String? countryCode;
   final String? currencyCode;

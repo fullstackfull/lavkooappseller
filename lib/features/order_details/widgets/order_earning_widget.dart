@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -35,11 +37,9 @@ class OrderEarningWidget extends StatelessWidget {
               : const SizedBox();
         }
 
-        return _card(context, children: [
-          Text(getTranslated('your_earning', context) ?? '',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
+        return LavkooGroupWidget(
+          title: getTranslated('your_earning', context) ?? '',
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _row(context, 'items_total', PriceConverter.convertPrice(context, fees.itemsPrice)),
           if (fees.itemsDiscount > 0)
             _row(context, 'discount', '- ${PriceConverter.convertPrice(context, fees.itemsDiscount)}'),
@@ -67,16 +67,15 @@ class OrderEarningWidget extends StatelessWidget {
                 ),
               )),
 
+          for (final OrderDiscountShareModel share in fees.discounts) _whoPaid(context, share),
+
           const Divider(height: Dimensions.paddingSizeLarge),
 
           if (fees.sellerReceives != null)
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(getTranslated('you_receive', context) ?? '',
-                  style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-              Text(PriceConverter.convertPrice(context, fees.sellerReceives),
-                  style: robotoBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge, color: Theme.of(context).primaryColor)),
-            ])
+            LavkooFactWidget(
+                name: getTranslated('you_receive', context) ?? '',
+                value: PriceConverter.convertPrice(context, fees.sellerReceives),
+                isStrong: true)
           else
             Row(children: [
               Icon(Icons.info_outline, size: 16, color: Theme.of(context).hintColor),
@@ -113,43 +112,37 @@ class OrderEarningWidget extends StatelessWidget {
                           : '- ${PriceConverter.convertPrice(context, entry.debit)}',
                       style: robotoMedium.copyWith(
                           fontSize: Dimensions.fontSizeExtraSmall,
-                          color: entry.credit > 0 ? Colors.green.shade700 : Theme.of(context).colorScheme.error),
+                          color: entry.credit > 0 ? LavkooPalette.of(context).success : Theme.of(context).colorScheme.error),
                     ),
                   ]),
                 )),
           ],
-        ]);
+        ]));
       },
     );
   }
 
-  Widget _card(BuildContext context, {required List<Widget> children}) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-          boxShadow: [
-            BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-                spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-          ],
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-      );
-
-  Widget _row(BuildContext context, String label, String value, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Expanded(
-            child: Text(getTranslated(label, context) ?? label,
-                maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
+  /// The parts of a discount beside each other: what the platform bore comes to the shop, and what the shop bore does not.
+  Widget _whoPaid(BuildContext context, OrderDiscountShareModel share) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooFactWidget(
+              name: getTranslated(share.source == 'set' ? 'discount_of_a_set' : 'coupon_discount', context) ?? '',
+              value: PriceConverter.convertPrice(context, share.discount)),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
+            child: Column(children: [
+              if (share.paidByThePlatform > 0)
+                _row(context, 'paid_by_the_platform', PriceConverter.convertPrice(context, share.paidByThePlatform),
+                    color: LavkooPalette.of(context).success),
+              if (share.paidByTheShop > 0)
+                _row(context, 'paid_by_your_shop', PriceConverter.convertPrice(context, share.paidByTheShop),
+                    color: Theme.of(context).colorScheme.error),
+            ]),
           ),
-          Text(value,
-              style: robotoMedium.copyWith(
-                  fontSize: Dimensions.fontSizeSmall,
-                  color: color ?? Theme.of(context).textTheme.bodyLarge?.color)),
         ]),
       );
+
+  Widget _row(BuildContext context, String label, String value, {Color? color}) =>
+      LavkooFactWidget(name: getTranslated(label, context) ?? label, value: value, color: color);
 }

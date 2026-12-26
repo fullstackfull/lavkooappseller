@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_picker_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The entry of the "more" screen that shows the market the seller works in and opens the list of markets to change it.
@@ -22,51 +22,26 @@ class MarketSelectorTile extends StatelessWidget {
     return ListenableBuilder(
       listenable: controller,
       builder: (BuildContext context, Widget? child) {
-        final ThemeData theme = Theme.of(context);
-        final BorderRadius borderRadius = BorderRadius.circular(12);
+        final LavkooPalette palette = LavkooPalette.of(context);
 
-        return Padding(
-          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeLarge),
-          child: InkWell(
-            borderRadius: borderRadius,
-            onTap: () => _openMarkets(context, controller),
-            child: Container(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: theme.highlightColor,
-                borderRadius: borderRadius,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey[theme.brightness == Brightness.dark ? 800 : 200]!,
-                    spreadRadius: 0.5,
-                    blurRadius: 0.3,
-                  ),
-                ],
+        return LavkooCardWidget(
+          margin: const EdgeInsets.only(bottom: 24),
+          corner: LavkooShape.inner,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          onTap: () => _openMarkets(context, controller),
+          child: Row(children: [
+            Icon(Icons.public_rounded, size: 22, color: palette.primary),
+            const SizedBox(width: 12),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(getTranslated('market', context)!,
+                style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText),
               ),
-              child: Row(
-                children: [
-                  Image.asset(Images.countryIconAddress, width: Dimensions.iconSizeLarge, height: Dimensions.iconSizeLarge),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          getTranslated('market', context)!,
-                          style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: theme.hintColor),
-                        ),
-                        Text(
-                          MarketNames.of(controller.market, context) ?? '',
-                          style: titilliumSemiBold.copyWith(color: theme.textTheme.bodyLarge?.color),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(Icons.arrow_forward_ios, color: theme.primaryColor, size: Dimensions.iconSizeSmall),
-                ],
+              Text(MarketNames.of(controller.market, context) ?? '',
+                style: robotoBold.copyWith(fontSize: 15, color: palette.text),
               ),
-            ),
-          ),
+            ])),
+            Icon(Icons.unfold_more_rounded, color: palette.primary, size: 22),
+          ]),
         );
       },
     );

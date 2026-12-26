@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_config.dart';
 
 /// What a successful call answered: `data`, and `meta` for a list.
@@ -96,6 +97,33 @@ class PlatformAdminApiClient {
   }) =>
       _send('POST', path, bearerToken: bearerToken, query: query, body: body);
 
+  /// A write that carries a picture: the same call as [post], with its fields and its pictures sent as a form. A field
+  /// that is null is left out, because a form has no way to say null.
+  Future<PlatformAdminResult<PlatformAdminReply>> postForm(
+    String path, {
+    String? bearerToken,
+    Map<String, String>? query,
+    required Map<String, String?> fields,
+    required Map<String, PlatformPickedPicture?> pictures,
+  }) =>
+      _send(
+        'POST',
+        path,
+        bearerToken: bearerToken,
+        query: query,
+        body: FormData()
+          ..fields.addAll(<MapEntry<String, String>>[
+            for (final MapEntry<String, String?> field in fields.entries)
+              if (field.value case final String value) MapEntry<String, String>(field.key, value),
+          ])
+          ..files.addAll(<MapEntry<String, MultipartFile>>[
+            for (final MapEntry<String, PlatformPickedPicture?> picture in pictures.entries)
+              if (picture.value case final PlatformPickedPicture chosen)
+                MapEntry<String, MultipartFile>(
+                    picture.key, MultipartFile.fromBytes(chosen.bytes, filename: chosen.name)),
+          ]),
+      );
+
   Future<PlatformAdminResult<PlatformAdminReply>> delete(String path, {String? bearerToken}) =>
       _send('DELETE', path, bearerToken: bearerToken);
 
@@ -163,7 +191,7 @@ class PlatformAdminApiClient {
     String path, {
     String? bearerToken,
     Map<String, String>? query,
-    Map<String, Object?>? body,
+    Object? body,
   }) async {
     try {
       final Response<Object?> response = await dio.request<Object?>(

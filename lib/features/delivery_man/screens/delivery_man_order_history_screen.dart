@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+
+import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_order_history_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class DeliveryManOrderListScreen extends StatefulWidget {
   final DeliveryMan? deliveryMan;
@@ -15,44 +19,59 @@ class DeliveryManOrderListScreen extends StatefulWidget {
 }
 
 class _DeliveryManOrderListScreenState extends State<DeliveryManOrderListScreen> {
-  ScrollController scrollController = ScrollController();
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DeliveryManController>(
-      builder: (context, order, child) {
+    return Consumer<DeliveryManController>(builder: (context, deliveryManController, _) {
+      final history = deliveryManController.deliverymanOrderList;
+      final orders = history?.orders;
 
-        if(order.deliveryManDetails == null) return const Center(child: CircularProgressIndicator());
+      if (deliveryManController.deliveryManDetails == null) {
+        return const SingleChildScrollView(
+          physics: NeverScrollableScrollPhysics(),
+          child: LavkooBonesWidget(height: 104, count: 5, padding: EdgeInsets.fromLTRB(16, 6, 16, 16)),
+        );
+      }
+      if (orders?.isEmpty ?? true) {
+        return LavkooEmptyWidget(
+          icon: Icons.receipt_long_outlined,
+          title: getTranslated('no_order_found', context)!,
+          note: getTranslated('no_rider_order_note', context),
+        );
+      }
 
-        return (order.deliverymanOrderList?.orders?.isNotEmpty ?? false) ?
-        RefreshIndicator(
-          backgroundColor: Theme.of(context).primaryColor,
-          onRefresh: () async {
-            await order.getDeliveryManOrderList(context,1,widget.deliveryMan!.id);
-          },
-          child: SingleChildScrollView(
-            controller: scrollController,
-            child: PaginatedListViewWidget (
-              scrollController: scrollController,
-              totalSize: order.deliverymanOrderList!.totalSize,
-              offset: int.tryParse(order.deliverymanOrderList!.offset!),
-              onPaginate: (int? offset) async {
-                await order.getDeliveryManOrderList(context, offset!, widget.deliveryMan!.id, reload: false);
-              },
-              itemView: ListView.builder (
-                //controller: scrollController,
-                physics: const NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: order.deliverymanOrderList!.orders!.length,
-                padding: const EdgeInsets.all(0),
-                itemBuilder: (context, index) {
-                  return DeliveryManOrderHistoryWidget(orderModel: order.deliverymanOrderList!.orders![index]);
-                }
-              ),
+      return RefreshIndicator(
+        onRefresh: () => deliveryManController.getDeliveryManOrderList(context, 1, widget.deliveryMan!.id),
+        child: SingleChildScrollView(
+          controller: scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+          child: PaginatedListViewWidget(
+            scrollController: scrollController,
+            totalSize: history!.totalSize,
+            offset: int.tryParse(history.offset!),
+            onPaginate: (int? offset) async {
+              await deliveryManController.getDeliveryManOrderList(context, offset!, widget.deliveryMan!.id,
+                  reload: false);
+            },
+            itemView: ListView.builder(
+              physics: const NeverScrollableScrollPhysics(),
+              shrinkWrap: true,
+              itemCount: orders!.length,
+              padding: EdgeInsets.zero,
+              itemBuilder: (_, int index) =>
+                  DeliveryManOrderHistoryWidget(orderModel: orders[index]).animateListEntrance(index),
             ),
           ),
-        ) : const NoDataScreen(title: 'no_order_found', padding: EdgeInsets.only(top: 100));
-      }
-    );
+        ),
+      );
+    });
   }
 }

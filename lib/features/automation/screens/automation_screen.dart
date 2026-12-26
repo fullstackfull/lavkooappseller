@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -6,8 +7,12 @@ import 'package:syriacosmeticsmanger/features/automation/domain/models/automatio
 import 'package:syriacosmeticsmanger/features/automation/screens/automation_rule_form_screen.dart';
 import 'package:syriacosmeticsmanger/features/automation/widgets/automation_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 
 /// The seller's rules, and everything those rules have done to the shop.
 ///
@@ -40,19 +45,19 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('automation', context)),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Theme.of(context).primaryColor,
-        onPressed: () => _openForm(context, null),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
       body: Column(children: [
         TabBar(
           controller: _tabs,
-          labelColor: Theme.of(context).primaryColor,
-          unselectedLabelColor: Theme.of(context).hintColor,
-          indicatorColor: Theme.of(context).primaryColor,
+          labelColor: palette.primary,
+          unselectedLabelColor: palette.mutedText,
+          indicatorColor: palette.primary,
+          dividerColor: palette.border,
+          labelStyle: robotoBold.copyWith(fontSize: 14.5),
+          unselectedLabelStyle: robotoMedium.copyWith(fontSize: 14.5),
           tabs: [
             Tab(text: getTranslated('rules', context)),
             Tab(text: getTranslated('what_automation_did', context)),
@@ -62,10 +67,7 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
           child: Consumer<AutomationController>(
             builder: (context, automation, _) {
               if (automation.isLoading) {
-                return Center(
-                  child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-                );
+                return const LavkooBonesWidget(height: 180, count: 3, padding: EdgeInsets.all(16));
               }
 
               return TabBarView(controller: _tabs, children: [
@@ -75,86 +77,79 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
             },
           ),
         ),
+        LavkooBottomBarWidget(children: [
+          FilledButton.icon(
+            onPressed: () => _openForm(context, null),
+            icon: const Icon(Icons.add_rounded),
+            label: Text(getTranslated('new_rule', context) ?? ''),
+          ),
+        ]),
       ]),
     );
   }
 
-  Widget _rules(BuildContext context, AutomationController automation) {
-    if (automation.rules.isEmpty) {
-      return _empty(context, Icons.auto_mode_outlined, 'no_rules_yet', 'rules_explained');
-    }
+  Widget _rules(BuildContext context, AutomationController automation) => RefreshIndicator(
+    onRefresh: automation.load,
+    child: automation.rules.isEmpty
+        ? _empty(Icons.auto_mode_outlined, 'no_rules_yet', 'rules_explained')
+        : ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            itemCount: automation.rules.length,
+            itemBuilder: (context, index) {
+              final AutomationRuleModel rule = automation.rules[index];
 
-    return RefreshIndicator(
-      onRefresh: automation.load,
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        itemCount: automation.rules.length,
-        itemBuilder: (context, index) {
-          final AutomationRuleModel rule = automation.rules[index];
+              return AutomationRuleCardWidget(
+                rule: rule,
+                isBusy: automation.isBusy,
+                onTap: () => _openForm(context, rule),
+                onPreview: () => _showPreview(context, automation, rule),
+                onRun: () => automation.runRule(rule.id),
+                onStatus: (status) => automation.setStatus(rule.id, status),
+              ).animateListEntrance(index);
+            },
+          ),
+  );
 
-          return Padding(
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-            child: AutomationRuleCardWidget(
-              rule: rule,
-              isBusy: automation.isBusy,
-              onTap: () => _openForm(context, rule),
-              onPreview: () => _showPreview(context, automation, rule),
-              onRun: () => automation.runRule(rule.id),
-              onStatus: (status) => automation.setStatus(rule.id, status),
-            ),
-          );
-        },
-      ),
+  Widget _activity(BuildContext context, AutomationController automation) => RefreshIndicator(
+    onRefresh: () => automation.loadActivity(),
+    child: automation.activity.isEmpty
+        ? _empty(Icons.history_rounded, 'automation_has_done_nothing_yet', 'automation_trail_explained')
+        : ListView.builder(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            itemCount: automation.activity.length,
+            itemBuilder: (context, index) {
+              final AutomationActivityModel row = automation.activity[index];
+
+              return AutomationActivityTileWidget(
+                activity: row,
+                isBusy: automation.isBusy,
+                onRevert: () => automation.revert(row.id),
+              );
+            },
+          ),
+  );
+
+  Widget _empty(IconData icon, String title, String body) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(32, 96, 32, 32),
+      children: [
+        Icon(icon, size: 48, color: palette.primary),
+        const SizedBox(height: 16),
+        Text(getTranslated(title, context) ?? '',
+            textAlign: TextAlign.center,
+            style: robotoBold.copyWith(fontSize: 17, color: palette.text)),
+        const SizedBox(height: 8),
+        Text(getTranslated(body, context) ?? '',
+            textAlign: TextAlign.center,
+            style: robotoRegular.copyWith(fontSize: 14, height: 1.7, color: palette.mutedText)),
+      ],
     );
   }
-
-  Widget _activity(BuildContext context, AutomationController automation) {
-    if (automation.activity.isEmpty) {
-      return _empty(context, Icons.history_outlined, 'automation_has_done_nothing_yet',
-          'automation_trail_explained');
-    }
-
-    return RefreshIndicator(
-      onRefresh: () => automation.loadActivity(),
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        itemCount: automation.activity.length,
-        itemBuilder: (context, index) {
-          final AutomationActivityModel row = automation.activity[index];
-
-          return AutomationActivityTileWidget(
-            activity: row,
-            isBusy: automation.isBusy,
-            onRevert: () => automation.revert(row.id),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _empty(BuildContext context, IconData icon, String title, String body) => Center(
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 48, color: Theme.of(context).hintColor),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
-            Text(getTranslated(title, context) ?? '',
-                textAlign: TextAlign.center,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
-            const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-            Text(getTranslated(body, context) ?? '',
-                textAlign: TextAlign.center,
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-          ]),
-        ),
-      );
 
   Future<void> _openForm(BuildContext context, AutomationRuleModel? rule) async {
     await Navigator.of(context).push(MaterialPageRoute(
@@ -171,37 +166,20 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
   ) async {
     automation.loadPreview(rule.id);
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Theme.of(context).cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
-      ),
-      builder: (_) => Consumer<AutomationController>(
-        builder: (context, live, __) => Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(rule.name, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(getTranslated('preview_changes_nothing', context) ?? '',
-                  style: robotoRegular.copyWith(
-                      fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              if (live.preview == null)
-                Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                    child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor)),
-                  ),
-                )
-              else
-                AutomationPreviewWidget(preview: live.preview!),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-            ]),
-          ),
+    await showLavkooSheet<void>(
+      context,
+      (_) => Consumer<AutomationController>(
+        builder: (context, live, __) => LavkooSheetWidget(
+          title: rule.name,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(getTranslated('preview_changes_nothing', context) ?? '',
+                style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: LavkooPalette.of(context).mutedText)),
+            const SizedBox(height: 16),
+            if (live.preview == null)
+              const SizedBox(height: 150, child: LavkooBonesWidget(height: 40, count: 3, padding: EdgeInsets.zero))
+            else
+              AutomationPreviewWidget(preview: live.preview!),
+          ]),
         ),
       ),
     );

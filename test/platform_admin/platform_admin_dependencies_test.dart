@@ -3,8 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_config.dart';
@@ -33,6 +35,7 @@ void main() {
         locator.isRegistered<PlatformAdminApiClient>(),
         locator.isRegistered<PlatformAdminRepositoryInterface>(),
         locator.isRegistered<PlatformAdminServiceInterface>(),
+        locator.isRegistered<PlatformAdminPartServices>(),
         locator.isRegistered<PlatformAdminController>(),
       ].every((bool isRegistered) => isRegistered);
 
@@ -41,6 +44,7 @@ void main() {
         locator.isRegistered<PlatformAdminApiClient>(),
         locator.isRegistered<PlatformAdminRepositoryInterface>(),
         locator.isRegistered<PlatformAdminServiceInterface>(),
+        locator.isRegistered<PlatformAdminPartServices>(),
         locator.isRegistered<PlatformAdminController>(),
       ].any((bool isRegistered) => isRegistered);
 
@@ -74,6 +78,11 @@ void main() {
       expect(
           identical(locator<PlatformAdminRepositoryInterface>(), locator<PlatformAdminRepositoryInterface>()), isTrue);
       expect(identical(locator<PlatformAdminController>(), locator<PlatformAdminController>()), isFalse);
+    });
+
+    test('hands the controller the services of the daily management, on the one session there is', () {
+      expect(locator<PlatformAdminController>().partServices, isNotNull);
+      expect(identical(locator<PlatformAdminSessionHolder>(), locator<PlatformAdminRepositoryInterface>()), isTrue);
     });
 
     test(

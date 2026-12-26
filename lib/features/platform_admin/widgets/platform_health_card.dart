@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_health_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
@@ -32,13 +33,13 @@ class PlatformHealthCard extends StatelessWidget {
     final PlatformWebhookHealth? webhooks = health.webhooks;
     final Color border = health.needsAttention
         ? Theme.of(context).colorScheme.error.withValues(alpha: .35)
-        : Theme.of(context).hintColor.withValues(alpha: .2);
+        : LavkooPalette.of(context).border;
 
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
+        borderRadius: BorderRadius.circular(LavkooShape.card),
         border: Border.all(color: border),
       ),
       child: Column(
@@ -89,7 +90,7 @@ class PlatformHealthCard extends StatelessWidget {
           const Divider(height: Dimensions.paddingSizeLarge),
           Text(
             getTranslated('platform_admin_books', context)!,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+            style: robotoBold.copyWith(fontSize: 15),
           ),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           _figure(
@@ -116,13 +117,13 @@ class PlatformHealthCard extends StatelessWidget {
               health.books.lastPostedAt == null
                   ? getTranslated('platform_admin_never_posted', context)!
                   : '${getTranslated('platform_admin_last_posted', context)!}: ${PlatformAdminTexts.moment(health.books.lastPostedAt!)}',
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+              style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
             ),
           ),
           const Divider(height: Dimensions.paddingSizeLarge),
           Text(
             getTranslated('platform_admin_issues', context)!,
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+            style: robotoBold.copyWith(fontSize: 15),
           ),
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           _figure(
@@ -150,13 +151,13 @@ class PlatformHealthCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(name, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+        Text(name, style: robotoBold.copyWith(fontSize: 18)),
         if (health.isUnattributed && means['unattributed'] != null)
           Padding(
             padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
             child: Text(
               means['unattributed']!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+              style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
             ),
           ),
         if (!health.isUnattributed && health.legalEntity != null)
@@ -164,7 +165,7 @@ class PlatformHealthCard extends StatelessWidget {
             padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
             child: Text(
               health.legalEntity!,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+              style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
             ),
           ),
       ],
@@ -185,7 +186,7 @@ class PlatformHealthCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(heading, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault)),
+        Text(heading, style: robotoBold.copyWith(fontSize: 15)),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         _figure(context, label: connectionsLabel, value: connections),
         _figure(
@@ -201,7 +202,7 @@ class PlatformHealthCard extends StatelessWidget {
             lastSuccessAt == null
                 ? getTranslated('platform_admin_never_succeeded', context)!
                 : '${getTranslated('platform_admin_last_success', context)!}: ${PlatformAdminTexts.moment(lastSuccessAt)}',
-            style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+            style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
           ),
         ),
       ],
@@ -215,7 +216,7 @@ class PlatformHealthCard extends StatelessWidget {
       children: [
         Text(
           getTranslated('webhooks', context)!,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          style: robotoBold.copyWith(fontSize: 15),
         ),
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
         _figure(
@@ -264,7 +265,7 @@ class PlatformHealthCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
             child: Text(
               meaning,
-              style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
+              style: robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor),
             ),
           ),
       ],

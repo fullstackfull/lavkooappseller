@@ -1,14 +1,20 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_adjust_sheet.dart';
-import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 
 /// The shop's stock, and why every number is what it is.
 ///
@@ -69,11 +75,9 @@ class _InventoryViewState extends State<InventoryView> {
     // column is what the seller last saw, which may be a screen old.
     final int currentStock = inventory.movements?.movements.firstOrNull?.balanceAfter ?? widget.currentStock;
 
-    await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => StockAdjustSheet(
+    await showLavkooSheet<bool>(
+      context,
+      (_) => StockAdjustSheet(
         productId: widget.productId!,
         productName: widget.productName,
         currentStock: currentStock,
@@ -83,212 +87,188 @@ class _InventoryViewState extends State<InventoryView> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(children: [
-      Consumer<InventoryController>(
-        builder: (context, inventory, _) {
-          final InventoryOverviewModel? overview = inventory.overview;
-          final List<StockMovementModel> movements = inventory.movements?.movements ?? const [];
+    return Consumer<InventoryController>(
+      builder: (context, inventory, _) {
+        final InventoryOverviewModel? overview = inventory.overview;
+        final List<StockMovementModel> movements = inventory.movements?.movements ?? const [];
 
-          return RefreshIndicator(
-            onRefresh: _load,
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              children: [
-                if (overview != null && widget.productId == null) ...[
-                  Row(children: [
-                    ReportMetricWidget(title: 'products', value: '${overview.products}'),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'out_of_stock', value: '${overview.outOfStock}',
-                      valueColor: overview.outOfStock > 0 ? Theme.of(context).colorScheme.error : null,
-                    ),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'running_low', value: '${overview.runningLow}',
-                      valueColor: overview.runningLow > 0 ? Colors.orange.shade800 : null,
-                    ),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ReportCardWidget(children: [
-                    // What "low" means here, in the seller's own reorder level rather than a number
-                    // the app decided. The panel says the same thing beside the same count.
-                    if (overview.lowStockThreshold != null)
-                      ReportRowWidget(
-                        label: 'low_stock_threshold',
-                        value: '${overview.lowStockThreshold}',
+        return Column(children: [
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                children: [
+                  if (overview != null && widget.productId == null) _overview(context, overview),
+                  if (widget.productId != null) _balance(context, movements.firstOrNull?.balanceAfter ?? widget.currentStock),
+
+                  if (overview != null && overview.batchesEnabled) ...[
+                    if (inventory.expired.isNotEmpty)
+                      _batchSection(context, 'expired_batches', inventory.expired, color: LavkooPalette.of(context).error),
+                    if (inventory.expiringSoon.isNotEmpty)
+                      _batchSection(context, 'expiring_soon', inventory.expiringSoon, color: LavkooPalette.of(context).warning),
+                  ],
+                  if (overview != null && overview.warehousesEnabled && inventory.warehouses.isNotEmpty) _warehouses(context, inventory),
+
+                  if (movements.isNotEmpty)
+                    LavkooGroupWidget(
+                      title: getTranslated('stock_movements', context) ?? '',
+                      child: Column(children: [
+                        for (final (int index, StockMovementModel movement) in movements.indexed) ...[
+                          if (index > 0) const Divider(height: 25),
+                          _movement(context, movement),
+                        ],
+                      ]),
+                    )
+                  else if (inventory.isLoading)
+                    SizedBox(height: 420, child: LavkooBonesWidget(height: 72, count: 5, padding: EdgeInsets.zero))
+                  else
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24),
+                      child: NoDataScreen(
+                        title: widget.productId == null ? getTranslated('no_stock_movements_yet', context) : getTranslated('no_stock_movements_of_the_product', context),
+                        padding: EdgeInsets.zero,
                       ),
-                    ReportRowWidget(label: 'units_on_hand', value: '${overview.unitsOnHand}'),
-                    ReportRowWidget(label: 'movements_recorded', value: '${overview.movementsRecorded}'),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
+                    ),
                 ],
-
-                if (overview != null && overview.warehousesEnabled && inventory.warehouses.isNotEmpty) ...[
-                  Text(getTranslated('warehouses', context) ?? '',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ...inventory.warehouses.map((warehouse) => Padding(
-                        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-                        child: ReportCardWidget(
-                          padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                          children: [
-                            Row(children: [
-                              Expanded(
-                                child: Text(warehouse.name ?? '#${warehouse.id}',
-                                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                              ),
-                              if (warehouse.isDefault)
-                                Text(getTranslated('default', context) ?? '',
-                                    style: robotoRegular.copyWith(
-                                        fontSize: Dimensions.fontSizeExtraSmall,
-                                        color: Theme.of(context).primaryColor)),
-                            ]),
-                            if (warehouse.address != null && warehouse.address!.isNotEmpty)
-                              Text(warehouse.address!,
-                                  maxLines: 2, overflow: TextOverflow.ellipsis,
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeExtraSmall,
-                                      color: Theme.of(context).hintColor)),
-                          ],
-                        ),
-                      )),
-                  const SizedBox(height: Dimensions.paddingSizeLarge),
-                ],
-
-                if (overview != null && overview.batchesEnabled) ...[
-                  if (inventory.expired.isNotEmpty)
-                    _batchSection(context, 'expired_batches', inventory.expired,
-                        color: Theme.of(context).colorScheme.error),
-                  if (inventory.expiringSoon.isNotEmpty)
-                    _batchSection(context, 'expiring_soon', inventory.expiringSoon,
-                        color: Colors.orange.shade800),
-                ],
-
-                Text(getTranslated('stock_movements', context) ?? '',
-                    style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if (movements.isEmpty)
-                  Center(
-                    child: inventory.isLoading
-                        ? CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                        : Column(mainAxisSize: MainAxisSize.min, children: [
-                            const NoDataScreen(),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge),
-                              // Nothing recorded is a real answer for a shop that
-                              // has not moved stock yet.
-                              child: Text(getTranslated('no_stock_movements_yet', context) ?? '',
-                                  textAlign: TextAlign.center,
-                                  style: robotoRegular.copyWith(
-                                      fontSize: Dimensions.fontSizeSmall,
-                                      color: Theme.of(context).hintColor)),
-                            ),
-                          ]),
-                  )
-                else
-                  ...movements.map((movement) => Padding(
-                        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-                        child: _movement(context, movement),
-                      )),
-              ],
+              ),
             ),
-          );
-        },
-      ),
-
-      // Offered only with a product in hand. A correction is always to one
-      // product's balance, so the shop-wide view has nothing to correct.
-      if (widget.productId != null)
-        Positioned(
-          right: Dimensions.paddingSizeDefault,
-          bottom: Dimensions.paddingSizeDefault,
-          child: FloatingActionButton.extended(
-            heroTag: 'correct-stock',
-            onPressed: _openAdjustSheet,
-            backgroundColor: Theme.of(context).primaryColor,
-            icon: const Icon(Icons.tune, color: Colors.white),
-            label: Text(getTranslated('correct_stock', context) ?? '',
-                style: robotoMedium.copyWith(color: Colors.white)),
           ),
-        ),
-    ]);
+          if (widget.productId != null)
+            LavkooBottomBarWidget(children: [
+              FilledButton.icon(
+                onPressed: _openAdjustSheet,
+                icon: const Icon(Icons.tune_rounded, size: 20),
+                label: Text(getTranslated('correct_stock', context) ?? ''),
+              ),
+            ]),
+        ]);
+      },
+    );
+  }
+
+  /// The units on hand first, then how many products can be sold, are about to run out, and are gone.
+  Widget _overview(BuildContext context, InventoryOverviewModel overview) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(getTranslated('units_on_hand', context) ?? '', style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+        Text('${overview.unitsOnHand}', style: robotoBold.copyWith(fontSize: 30, height: 1.3, color: palette.text)),
+        const SizedBox(height: 14),
+        Row(children: [
+          _count(context, 'products', overview.products, palette.text),
+          _count(context, 'running_low', overview.runningLow, overview.runningLow > 0 ? palette.warning : palette.text),
+          _count(context, 'out_of_stock', overview.outOfStock, overview.outOfStock > 0 ? palette.error : palette.text),
+        ]),
+        const Divider(height: 29),
+        if (overview.lowStockThreshold != null)
+          LavkooFactWidget(name: getTranslated('low_stock_threshold', context) ?? '', value: '${overview.lowStockThreshold}'),
+        LavkooFactWidget(name: getTranslated('movements_recorded', context) ?? '', value: '${overview.movementsRecorded}'),
+      ]),
+    );
+  }
+
+  Widget _count(BuildContext context, String name, int count, Color color) => Expanded(
+    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text('$count', style: robotoBold.copyWith(fontSize: 20, color: color)),
+      Text(getTranslated(name, context) ?? name, maxLines: 2, style: robotoRegular.copyWith(fontSize: 12.5, color: LavkooPalette.of(context).mutedText)),
+    ]),
+  );
+
+  Widget _balance(BuildContext context, int stock) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Row(children: [
+        Expanded(child: Text(getTranslated('current_stock', context) ?? '', style: robotoMedium.copyWith(fontSize: 14.5, color: palette.mutedText))),
+        Text('$stock', style: robotoBold.copyWith(fontSize: 30, height: 1.2, color: stock > 0 ? palette.text : palette.error)),
+      ]),
+    );
+  }
+
+  Widget _warehouses(BuildContext context, InventoryController inventory) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooGroupWidget(
+      title: getTranslated('warehouses', context) ?? '',
+      child: Column(children: [
+        for (final (int index, warehouse) in inventory.warehouses.indexed) ...[
+          if (index > 0) const Divider(height: 25),
+          Row(children: [
+            Icon(Icons.warehouse_outlined, size: 22, color: palette.primary),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(warehouse.name ?? '#${warehouse.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
+                if (warehouse.address != null && warehouse.address!.isNotEmpty)
+                  Text(warehouse.address!, maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+              ]),
+            ),
+            if (warehouse.isDefault) LavkooPillWidget(text: getTranslated('default', context) ?? '', color: palette.primary),
+          ]),
+        ],
+      ]),
+    );
   }
 
   Widget _batchSection(BuildContext context, String title, List<ProductBatchModel> batches, {required Color color}) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(getTranslated(title, context) ?? '',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge, color: color)),
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      ...batches.map((batch) => Padding(
-            padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-            child: ReportCardWidget(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-              children: [
-                Row(children: [
-                  Expanded(
-                    child: Text(batch.batchNumber ?? '#${batch.id}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis,
-                        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                  ),
-                  Text('${batch.quantity}',
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: color)),
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooNoticeWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      icon: Icons.event_busy_outlined,
+      color: color,
+      title: getTranslated(title, context) ?? '',
+      child: Column(children: [
+        for (final ProductBatchModel batch in batches)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(batch.batchNumber ?? '#${batch.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
+                  if (batch.expiryDate != null)
+                    Text('${getTranslated('expires', context) ?? ''} ${batch.expiryDate}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
                 ]),
-                if (batch.expiryDate != null)
-                  Text('${getTranslated('expires', context) ?? ''} ${batch.expiryDate}',
-                      style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-              ],
-            ),
-          )),
-      const SizedBox(height: Dimensions.paddingSizeLarge),
-    ]);
+              ),
+              Text('${batch.quantity}', style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+            ]),
+          ),
+      ]),
+    );
   }
 
   Widget _movement(BuildContext context, StockMovementModel movement) {
-    final Color color = movement.isIncrease ? Colors.green.shade700 : Theme.of(context).colorScheme.error;
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Color color = movement.isIncrease ? palette.success : palette.error;
+    final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
+    final String about = [
+      if (movement.reason != null) getTranslated('reason_${movement.reason}', context) ?? movement.reason!,
+      if (movement.note != null && movement.note!.isNotEmpty) movement.note!,
+      if (movement.createdByType != null) getTranslated(movement.createdByType!, context) ?? movement.createdByType!,
+    ].join(' · ');
 
-    return ReportCardWidget(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      children: [
-        Row(children: [
-          Expanded(
-            child: Text(getTranslated('movement_${movement.type}', context) ?? movement.type,
-                style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-          ),
-          Text(movement.isIncrease ? '+${movement.qtyChange}' : '${movement.qtyChange}',
-              style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault, color: color)),
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Icon(movement.isIncrease ? Icons.south_west_rounded : Icons.north_east_rounded, size: 20, color: color),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(getTranslated('movement_${movement.type}', context) ?? movement.type, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
+          if (about.isNotEmpty) Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
+          if (movement.createdAt != null) Text(DateConverter.isoStringToLocalDateAndTime(movement.createdAt!), style: quiet),
         ]),
-        Row(children: [
-          Expanded(
-            child: Text(
-              [
-                if (movement.reason != null) getTranslated('reason_${movement.reason}', context) ?? movement.reason!,
-                if (movement.note != null && movement.note!.isNotEmpty) movement.note!,
-                if (movement.createdByType != null) getTranslated(movement.createdByType!, context) ?? movement.createdByType!,
-              ].join(' · '),
-              maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-            ),
-          ),
-          // The balance the change left behind, so the log reads without being
-          // replayed from the top.
-          if (movement.balanceAfter != null)
-            Text('→ ${movement.balanceAfter}',
-                style: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-        ]),
-        if (movement.createdAt != null)
-          Text(DateConverter.isoStringToLocalDateAndTime(movement.createdAt!),
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-      ],
-    );
+      ),
+      const SizedBox(width: 12),
+      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Text(movement.isIncrease ? '+${movement.qtyChange}' : '${movement.qtyChange}',
+            textDirection: TextDirection.ltr, style: robotoBold.copyWith(fontSize: 16, color: color)),
+        if (movement.balanceAfter != null)
+          Text('${getTranslated('balance_after', context)} ${movement.balanceAfter}', style: quiet),
+      ]),
+    ]);
   }
 }

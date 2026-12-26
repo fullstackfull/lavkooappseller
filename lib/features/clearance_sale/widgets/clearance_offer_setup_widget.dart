@@ -1,374 +1,182 @@
+import 'package:syriacosmeticsmanger/helper/plain_number.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_date_picker_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/clearance_sale_section_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/time_picker_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-class ClearanceOfferSetupWidget extends StatelessWidget {
+/// The terms of the sale: read in a few lines, and open for changes on demand.
+class ClearanceOfferSetupWidget extends StatefulWidget {
   const ClearanceOfferSetupWidget({super.key});
 
+  @override
+  State<ClearanceOfferSetupWidget> createState() => _ClearanceOfferSetupWidgetState();
+}
+
+class _ClearanceOfferSetupWidgetState extends State<ClearanceOfferSetupWidget> {
+  bool _isOpen = false;
+
+  void _save(ClearanceSaleController clearanceController) {
+    if(clearanceController.startDate == null) {
+      showCustomSnackBarWidget(getTranslated('start_date_is_required', context), sanckBarType: SnackBarType.warning, context, isError: false);
+    } else if (clearanceController.endDate == null) {
+      showCustomSnackBarWidget(getTranslated('end_date_is_required', context), sanckBarType: SnackBarType.warning, context, isError: false);
+    } else if (!clearanceController.isEndDateValid(clearanceController.startDate!, clearanceController.endDate!)) {
+      showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), sanckBarType: SnackBarType.warning, context, isError: false);
+    } else if (clearanceController.selectedOfferActiveType == 2 && (clearanceController.offerStartTime == null || clearanceController.offerStartTime == null)) {
+      showCustomSnackBarWidget(getTranslated('select_start_and_end_time', context), sanckBarType: SnackBarType.warning, context, isError: false);
+    } else if (clearanceController.selectedOfferActiveType == 2 && !clearanceController.isEndTimeValid(clearanceController.offerStartTime!, clearanceController.offerEndTime!)) {
+      showCustomSnackBarWidget(getTranslated('end_time_cannot_be', context), sanckBarType: SnackBarType.warning, context, isError: false);
+    }  else {
+      clearanceController.saveClearanceConfigData();
+    }
+  }
+
+  String? _day(DateTime? date) => date == null ? null : DateConverter.localDateToIsoStringAMPMOrder(date);
 
   @override
   Widget build(BuildContext context) {
     return Consumer<ClearanceSaleController>(
-        builder: (context, clearanceController, child) {
-          return AbsorbPointer(
-            absorbing: false,
-            child: ClearanceSaleSectionWidget(
-              title: getTranslated('setup_offer_logic', context)!,
-              childrens: [
+      builder: (context, clearanceController, child) {
+        final bool isNew = clearanceController.clearanceConfigModel?.id == null;
 
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  child: Row(
-                    children: [
-                      Expanded(child: CustomDatePickerWidget(
-                        fromClearance: true,
-                        title: getTranslated('start_date', context),
-                        image: Images.calenderIcon,
-                        text: clearanceController.startDate != null ?
-                        clearanceController.dateFormat.format(clearanceController.startDate!).toString() : getTranslated('select_date', context),
-                        selectDate: () => clearanceController.selectDate("start", context),
-                      )),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(child: CustomDatePickerWidget(
-                        fromClearance: true,
-                        title: getTranslated('end_date', context),
-                        image: Images.calenderIcon,
-                        text: clearanceController.endDate != null ?
-                        clearanceController.dateFormat.format(clearanceController.endDate!).toString() : getTranslated('select_date', context),
-                        selectDate: () => clearanceController.selectDate("end", context),
-                      )),
-                    ],
-                  ),
-                ),
-
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: Dimensions.paddingSizeDefault,
-                    end: Dimensions.paddingSizeDefault,
-                  ),
-                  child: Text(getTranslated('discount_type', context,)!, style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-                ),
-
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
-                  ),
-                  child: RadioGroup<int>(
-                    groupValue: clearanceController.selectedDiscountType,
-                    onChanged: (value) {
-                      if (value != null) clearanceController.setSelectedDiscountType(value);
-                    },
-                    child: Row(children: [
-                      InkWell(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        onTap: () => clearanceController.setSelectedDiscountType(1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            color: clearanceController.selectedDiscountType == 1
-                                ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
-                                : Colors.transparent,
-                          ),
-                          child:
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            const SizedBox(height: Dimensions.paddingSizeLarge, width: Dimensions.paddingSizeLarge, child: Radio<int>(value: 1)),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            Text(getTranslated('flat_discount', context)!, style: robotoTitleRegular.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
-                            )),
-                            const SizedBox(width: Dimensions.paddingSizeDefault),
-                          ]),
-                        ),
-                      ),
-
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          onTap: () => clearanceController.setSelectedDiscountType(2),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              color: clearanceController.selectedDiscountType == 2
-                                  ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
-                                  : Colors.transparent,
-                            ),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              const SizedBox(height: Dimensions.paddingSizeLarge, width: Dimensions.paddingSizeLarge, child: Radio<int>(value: 2)),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Text(getTranslated('product_wise_discount', context)!, style: robotoTitleRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              )),
-                            ]),
-                          ),
-                        ),
-                      ),
-                    ],
-                    ),
-                  ),
-                ),
-
-
-                if(clearanceController.selectedDiscountType == 1)...[
-                  Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: Dimensions.paddingSizeDefault,
-                        end: Dimensions.paddingSizeDefault,
-                      ),
-                      child: Text(getTranslated('discount_amount', context)!, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault,  color: Theme.of(context).textTheme.bodyLarge?.color))
-                  )
-                ],
-
-                clearanceController.selectedDiscountType == 1 ?
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
-                  ),
-                  child: IntrinsicHeight(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                      Expanded(
-                        child: CustomTextFieldWidget(
-                            border: true,
-                            controller: clearanceController.discountController,
-                            // focusNode: _taxNode,
-                            // nextNode: _discountNode,
-                            isAmount: true,
-                            textInputAction: TextInputAction.next,
-                            textInputType: TextInputType.number,
-                            hintText: getTranslated('discount_amount', context)!,
-                            maxSize : 2
-                        ),
-                      ),
-
-                      Container(
-                        padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSize, horizontal: Dimensions.paddingSizeMedium),
-                        decoration: BoxDecoration(
-                          borderRadius: const BorderRadius.only(
-                            bottomRight: Radius.circular(Dimensions.radiusDefault),
-                            topRight: Radius.circular(Dimensions.radiusDefault),
-                          ),
-                          color: Theme.of(context).primaryColor.withValues(alpha:0.25),
-                        ),
-                        child:  Center(child: Text('%', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge))),
-                      )
-
-                    ]),
-                  ),
-                ) : const SizedBox(),
-
-
-
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: Dimensions.paddingSizeDefault,
-                    end: Dimensions.paddingSizeDefault,
-                  ),
-                  child: Text(getTranslated('offer_active_time', context)!, style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeDefault,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-                ),
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
-                  ),
-                  child: RadioGroup<int>(
-                    groupValue: clearanceController.selectedOfferActiveType,
-                    onChanged: (value) {
-                      if (value != null) clearanceController.setSelectedOfferActiveType(value);
-                    },
-                    child: Row(children: [
-
-                      InkWell(
-                        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                        onTap: () => clearanceController.setSelectedOfferActiveType(1),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                            color: clearanceController.selectedOfferActiveType == 1
-                                ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
-                                : Colors.transparent,
-                          ),
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            const SizedBox(height: 20, width: 20, child: Radio<int>(value: 1)),
-                            const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                            Text(getTranslated('always_active', context)!, style: robotoTitleRegular.copyWith(
-                              fontSize: Dimensions.fontSizeSmall,
-                              color: Theme.of(context).textTheme.bodyLarge?.color,
-                            )),
-                            const SizedBox(width: Dimensions.paddingSizeDefault),
-                          ]),
-                        ),
-                      ),
-
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                          onTap: () => clearanceController.setSelectedOfferActiveType(2),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                              color: clearanceController.selectedOfferActiveType == 2
-                                  ? Theme.of(context).primaryColor.withValues(alpha: 0.05)
-                                  : Colors.transparent,
-                            ),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              const SizedBox(height: 20, width: 20, child: Radio<int>(value: 2)),
-                              const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                              Text(getTranslated('specific_time_in_a_day', context)!, style: robotoTitleRegular.copyWith(
-                                fontSize: Dimensions.fontSizeSmall,
-                                color: Theme.of(context).textTheme.bodyLarge?.color,
-                              )),
-                            ]),
-                          ),
-                        ),
-                      ),
-                    ]),
-                  ),
-                ),
-
-
-                clearanceController.selectedOfferActiveType == 2 ?
-                Container(
-                  margin: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-                  decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                      border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha:0.50))
-                  ),
-                  child: Row(
-                    children: [
-                      const SizedBox(width: Dimensions.paddingSizeDefault),
-                      Text(getTranslated('from', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      TimePickerWidget(
-                        title: getTranslated('open_time', context)!,
-                        time: clearanceController.offerStartTime,
-                        onTimeChanged: (time){
-                          clearanceController.setOfferStartTime = time;
-                        },
-                      ),
-
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      Text(getTranslated('till', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),),
-                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                      TimePickerWidget(
-                        title: getTranslated('close_time', context)!,
-                        time: clearanceController.offerEndTime,
-                        onTimeChanged: (time) => clearanceController.setServiceEndTime = time,
-                      ),
-                    ],
-                  ),
-                ) : const SizedBox(),
-
-
-
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Container(
-                        width: 250,
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                        ),
-                        height: 80,child: Row(children: [
-                      Expanded(child: InkWell(
-                        splashColor: Colors.transparent,
-                        onTap: () {
-                          clearanceController.resetConfig();
-                        },
-                        child: CustomButtonWidget(
-                          isColor: true,
-                          btnTxt: '${getTranslated('reset', context)}',
-                          backgroundColor: Theme.of(context).cardColor,
-                          fontColor: Theme.of(context).primaryColor,
-                          borderColor: Theme.of(context).primaryColor,
-                        ),
-                      )),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                      Expanded(
-                          child: clearanceController.isConfigLoading ?
-                          const Center(
-                            child: SizedBox(
-                              height:  30, width: 30,
-                              child: CircularProgressIndicator(),
-                            ),
-                          ) :
-                          CustomButtonWidget(
-                            btnTxt:  getTranslated('save', context),
-                            onTap: () {
-                              if(clearanceController.startDate == null) {
-                                showCustomSnackBarWidget(getTranslated('start_date_is_required', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                              } else if (clearanceController.endDate == null) {
-                                showCustomSnackBarWidget(getTranslated('end_date_is_required', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                              } else if (!clearanceController.isEndDateValid(clearanceController.startDate!, clearanceController.endDate!)) {
-                                showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                              } else if (clearanceController.selectedOfferActiveType == 2 && (clearanceController.offerStartTime == null || clearanceController.offerStartTime == null)) {
-                                showCustomSnackBarWidget(getTranslated('select_start_and_end_time', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                              } else if (clearanceController.selectedOfferActiveType == 2 && !clearanceController.isEndTimeValid(clearanceController.offerStartTime!, clearanceController.offerEndTime!)) {
-                                showCustomSnackBarWidget(getTranslated('end_time_cannot_be', context), sanckBarType: SnackBarType.warning, context, isError: false);
-                              }  else {
-                                clearanceController.saveClearanceConfigData();
-                              }
-                            },
-                          )
-                      ),
-                    ])
-                    )
-                  ],
-                )
-
-
-
-              ],
-            ),
-          );
-        }
+        return LavkooGroupWidget(
+          title: getTranslated('setup_offer_logic', context)!,
+          trailing: isNew ? null : TextButton.icon(
+            onPressed: () => setState(() => _isOpen = !_isOpen),
+            icon: Icon(_isOpen ? Icons.expand_less_rounded : Icons.edit_outlined, size: 18),
+            label: Text(getTranslated(_isOpen ? 'close' : 'edit', context)!),
+          ),
+          child: isNew || _isOpen ? _form(clearanceController) : _terms(clearanceController),
+        );
+      },
     );
   }
+
+  Widget _terms(ClearanceSaleController clearanceController) {
+    final config = clearanceController.clearanceConfigModel!;
+
+    return Column(children: [
+      LavkooFactWidget(name: getTranslated('start_date', context)!, value: _day(clearanceController.startDate) ?? '—'),
+      LavkooFactWidget(name: getTranslated('end_date', context)!, value: _day(clearanceController.endDate) ?? '—'),
+      LavkooFactWidget(
+        name: getTranslated('discount', context)!,
+        value: config.discountType == 'product_wise'
+            ? getTranslated('product_wise_discount', context)
+            : '${getTranslated('flat_discount', context)} ${plainNumber(config.discountAmount?.toDouble())}%',
+      ),
+      LavkooFactWidget(
+        name: getTranslated('offer_active_time', context)!,
+        value: config.offerActiveTime == 'specific_time'
+            ? '${getTranslated('from', context)} ${clearanceController.offerStartTime ?? '—'} ${getTranslated('till', context)} ${clearanceController.offerEndTime ?? '—'}'
+            : getTranslated('always_active', context),
+      ),
+    ]);
+  }
+
+  Widget _form(ClearanceSaleController clearanceController) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      LavkooTapFieldWidget(
+        label: getTranslated('start_date', context)!,
+        value: _day(clearanceController.startDate),
+        placeholder: getTranslated('select_date', context)!,
+        icon: Icons.calendar_today_outlined,
+        onTap: () => clearanceController.selectDate("start", context),
+      ),
+      const SizedBox(height: 12),
+      LavkooTapFieldWidget(
+        label: getTranslated('end_date', context)!,
+        value: _day(clearanceController.endDate),
+        placeholder: getTranslated('select_date', context)!,
+        icon: Icons.event_available_outlined,
+        onTap: () => clearanceController.selectDate("end", context),
+      ),
+
+      _name('discount_type'),
+      LavkooChoicesWidget<int>(
+        padding: EdgeInsets.zero,
+        choices: {1: getTranslated('flat_discount', context)!, 2: getTranslated('product_wise_discount', context)!},
+        chosen: clearanceController.selectedDiscountType,
+        onChosen: clearanceController.setSelectedDiscountType,
+      ),
+      if (clearanceController.selectedDiscountType == 1)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: TextField(
+            controller: clearanceController.discountController,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.next,
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              LengthLimitingTextInputFormatter(2),
+            ],
+            decoration: InputDecoration(
+              labelText: getTranslated('discount_amount', context)!,
+              suffixText: '%',
+            ),
+          ),
+        ),
+
+      _name('offer_active_time'),
+      LavkooChoicesWidget<int>(
+        padding: EdgeInsets.zero,
+        choices: {1: getTranslated('always_active', context)!, 2: getTranslated('specific_time_in_a_day', context)!},
+        chosen: clearanceController.selectedOfferActiveType,
+        onChosen: clearanceController.setSelectedOfferActiveType,
+      ),
+      if (clearanceController.selectedOfferActiveType == 2)
+        Padding(
+          padding: const EdgeInsets.only(top: 14),
+          child: Row(children: [
+            Expanded(
+              child: TimePickerWidget(
+                title: getTranslated('open_time', context)!,
+                time: clearanceController.offerStartTime,
+                onTimeChanged: (time) => clearanceController.setOfferStartTime = time,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: TimePickerWidget(
+                title: getTranslated('close_time', context)!,
+                time: clearanceController.offerEndTime,
+                onTimeChanged: (time) => clearanceController.setServiceEndTime = time,
+              ),
+            ),
+          ]),
+        ),
+
+      const SizedBox(height: 20),
+      Row(children: [
+        Expanded(
+          child: OutlinedButton(
+            onPressed: clearanceController.resetConfig,
+            child: Text('${getTranslated('reset', context)}'),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: LavkooBusyButtonWidget(
+            text: getTranslated('save', context)!,
+            isBusy: clearanceController.isConfigLoading,
+            onPressed: () => _save(clearanceController),
+          ),
+        ),
+      ]),
+    ]);
+  }
+
+  Widget _name(String name) => Padding(
+    padding: const EdgeInsets.only(top: 20, bottom: 10),
+    child: Text(getTranslated(name, context)!, style: robotoBold.copyWith(fontSize: 14, color: LavkooPalette.of(context).text)),
+  );
 }

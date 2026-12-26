@@ -444,6 +444,7 @@ class CartController extends ChangeNotifier{
       Navigator.push(Get.context!, MaterialPageRoute(builder: (_)=> InVoiceScreen(orderId: response.response!.data['order_id'])));
 
     }else{
+      _isLoading = false;
       ApiChecker.checkApi( response);
     }
     notifyListeners();

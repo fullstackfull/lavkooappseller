@@ -1,11 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller_center_models.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/tier_badge_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_split_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The full performance scorecard — the same metrics and health tier the
@@ -33,197 +43,170 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
       body: RefreshIndicator(
         onRefresh: () {
           final SellerCenterController sellerCenter = Provider.of<SellerCenterController>(context, listen: false);
-          // First load (or a failed one) needs the whole overview; after that a
-          // pull only refreshes the performance metrics.
+
+          // First load (or a failed one) needs the whole overview; after that a pull only refreshes the
+          // performance metrics.
           return sellerCenter.overview == null
               ? sellerCenter.getSellerCenterOverview()
               : sellerCenter.getScorecard();
         },
-        color: Theme.of(context).cardColor,
-        backgroundColor: Theme.of(context).primaryColor,
-        child: Consumer<SellerCenterController>(
-          builder: (context, sellerCenter, _) {
-            final ScorecardModel? scorecard = sellerCenter.scorecard;
-            if (scorecard == null) {
-              // Scrollable so pull-to-refresh still works when the first
-              // request failed and the screen is stuck on this state.
-              return ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                children: [
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * .6,
-                    child: Center(child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
-                    )),
-                  ),
-                ],
-              );
-            }
+        child: Consumer<SellerCenterController>(builder: (context, sellerCenter, _) {
+          final ScorecardModel? scorecard = sellerCenter.scorecard;
 
+          if (scorecard == null) {
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-              children: [
-                _SectionCardWidget(children: [
-                  Row(children: [
-                    Text(getTranslated('performance', context)!,
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color),
-                    ),
-                    const Spacer(),
-                    TierBadgeWidget(tier: scorecard.tier, fontSize: Dimensions.fontSizeDefault),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                  Row(children: [
-                    _CountStatWidget(title: 'total_orders', value: '${scorecard.ordersTotal}'),
-                    _CountStatWidget(title: 'rating', value: scorecard.avgRating != null
-                        ? scorecard.avgRating!.toStringAsFixed(1) : '-'),
-                    _CountStatWidget(title: 'reviews', value: '${scorecard.reviewCount}'),
-                  ]),
-                ]),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _SectionCardWidget(children: [
-                  // Fulfilment has no ceiling — it is the one rate a seller wants
-                  // high, so there is no line to be over.
-                  _RateRowWidget(title: 'fulfillment_rate', rate: scorecard.fulfillmentRate,
-                      color: Theme.of(context).colorScheme.onTertiaryContainer),
-                  _RateRowWidget(title: 'cancellation_rate', rate: scorecard.cancellationRate,
-                      ceiling: scorecard.ceilingFor('cancellation_rate'),
-                      color: _riskColor(context, scorecard, 'cancellation_rate', scorecard.cancellationRate)),
-                  _RateRowWidget(title: 'return_rate', rate: scorecard.returnRate,
-                      ceiling: scorecard.ceilingFor('return_rate'),
-                      color: _riskColor(context, scorecard, 'return_rate', scorecard.returnRate)),
-                  _RateRowWidget(title: 'refund_rate', rate: scorecard.refundRate,
-                      ceiling: scorecard.ceilingFor('refund_rate'),
-                      color: _riskColor(context, scorecard, 'refund_rate', scorecard.refundRate)),
-                ]),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                if (scorecard.openBreaches.isNotEmpty)
-                  _SectionCardWidget(children: [
-                    Text(getTranslated('lines_you_are_currently_over', context)!,
-                      style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge,
-                          color: Theme.of(context).textTheme.bodyLarge?.color)),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    // The record a suspension would rest on. It was written daily
-                    // and shown nowhere, so a seller learned about a breach when
-                    // somebody acted on it.
-                    ...scorecard.openBreaches.map((SlaBreachModel breach) => _DetailRowWidget(
-                      title: breach.metric,
-                      // The measurement beside the line it crossed. A breach
-                      // without its threshold is an accusation; with it, a task.
-                      value: '${_asMetric(breach.metric, breach.actualValue)}'
-                          ' / ${_asMetric(breach.metric, breach.threshold)}',
-                      valueColor: Theme.of(context).colorScheme.error,
-                    )),
-                  ]),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                _SectionCardWidget(children: [
-                  _DetailRowWidget(title: 'delivered', value: '${scorecard.delivered}'),
-                  _DetailRowWidget(title: 'canceled', value: '${scorecard.canceled}'),
-                  _DetailRowWidget(title: 'returned', value: '${scorecard.returned}'),
-                  _DetailRowWidget(title: 'failed', value: '${scorecard.failed}'),
-                  Divider(height: Dimensions.paddingSizeLarge, color: Theme.of(context).hintColor.withValues(alpha: .15)),
-                  _DetailRowWidget(title: 'moderation_strikes', value: '${scorecard.moderationStrikes}',
-                      valueColor: scorecard.moderationStrikes > 0 ? Theme.of(context).colorScheme.error : null),
-                  _DetailRowWidget(title: 'verification',
-                      value: getTranslated(sellerCenter.overview?.verificationStatus ?? scorecard.kycStatus ?? 'unverified', context) ?? ''),
-                ]),
-              ],
+              children: const [LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.all(16))],
             );
-          },
+          }
+
+          return ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: _parts(context, sellerCenter, scorecard),
+          );
+        }),
+      ),
+    );
+  }
+
+  List<Widget> _parts(BuildContext context, SellerCenterController sellerCenter, ScorecardModel scorecard) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return [
+      LavkooNightPanelWidget(
+        margin: const EdgeInsets.only(bottom: 12),
+        child: LavkooMainFigureWidget(
+          name: getTranslated('performance', context)!,
+          value: getTranslated('tier_${scorecard.tier}', context) ?? scorecard.tier,
+          note: getTranslated('performance_note', context),
+          trailing: Builder(
+            builder: (BuildContext context) => Icon(Icons.monitor_heart_outlined,
+                size: 28, color: TierBadgeWidget.tierColor(context, scorecard.tier)),
+          ),
         ),
-      ),
-    );
+      ).animateSectionEntrance(index: 0),
+      LavkooFiguresWidget(figures: [
+        LavkooFigure(
+            name: getTranslated('total_orders', context)!,
+            value: '${scorecard.ordersTotal}',
+            icon: Icons.receipt_long_outlined),
+        LavkooFigure(
+            name: getTranslated('rating', context)!,
+            value: scorecard.avgRating != null ? scorecard.avgRating!.toStringAsFixed(1) : '—',
+            icon: Icons.star_outline_rounded),
+        LavkooFigure(
+            name: getTranslated('reviews', context)!,
+            value: '${scorecard.reviewCount}',
+            icon: Icons.rate_review_outlined),
+      ]).animateSectionEntrance(index: 1),
+      // The record a suspension would rest on, so a seller learns about a breach before somebody acts on it.
+      if (scorecard.openBreaches.isNotEmpty)
+        LavkooNoticeWidget(
+          icon: Icons.warning_amber_rounded,
+          title: getTranslated('lines_you_are_currently_over', context),
+          color: palette.error,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final SlaBreachModel breach in scorecard.openBreaches)
+              // The measurement beside the line it crossed. A breach without its threshold is an accusation;
+              // with it, a task.
+              Text('${getTranslated(breach.metric, context) ?? breach.metric}: '
+                  '${_asMetric(breach.metric, breach.actualValue)}'
+                  ' / ${_asMetric(breach.metric, breach.threshold)}'),
+          ]),
+        ).animateSectionEntrance(index: 2),
+      LavkooGroupWidget(
+        title: getTranslated('rates', context)!,
+        child: Column(children: [
+          // Fulfilment has no ceiling: it is the one rate a seller wants high.
+          _RateRowWidget(
+              title: 'fulfillment_rate', rate: scorecard.fulfillmentRate, color: palette.success),
+          for (final (String metric, double rate) in <(String, double)>[
+            ('cancellation_rate', scorecard.cancellationRate),
+            ('return_rate', scorecard.returnRate),
+            ('refund_rate', scorecard.refundRate),
+          ])
+            _RateRowWidget(
+              title: metric,
+              rate: rate,
+              ceiling: scorecard.ceilingFor(metric),
+              color: _riskColor(context, scorecard, metric, rate),
+            ),
+        ]),
+      ).animateSectionEntrance(index: 3),
+      _outcomes(context, scorecard).animateSectionEntrance(index: 4),
+      LavkooRowsWidget(children: [
+        LavkooRowWidget(
+          icon: Icons.gavel_rounded,
+          title: getTranslated('moderation_strikes', context)!,
+          color: scorecard.moderationStrikes > 0 ? palette.error : null,
+          trailing: Text('${scorecard.moderationStrikes}',
+              style: robotoBold.copyWith(
+                  fontSize: 16, color: scorecard.moderationStrikes > 0 ? palette.error : palette.text)),
+        ),
+        LavkooRowWidget(
+          icon: Icons.verified_user_outlined,
+          title: getTranslated('verification', context)!,
+          trailing: StatusPillWidget(
+              status: sellerCenter.overview?.verificationStatus ?? scorecard.kycStatus ?? 'unverified'),
+        ),
+      ]).animateSectionEntrance(index: 5),
+    ];
   }
 
-  /// Colour a rate against the marketplace's published ceiling, never against a
-  /// number written into this screen.
-  ///
-  /// The app used to carry its own amber and red thresholds. A market that
-  /// lowered its cancellation ceiling to 8% then had a phone calling 10%
-  /// comfortable, a web panel calling it a breach, and the platform opening one
-  /// — three answers to a question with one correct answer.
-  ///
-  /// With no published ceiling the rate is drawn plainly. Judging it against a
-  /// guess is the bug, not the absence of a colour.
-  Color _riskColor(BuildContext context, ScorecardModel scorecard, String metric, double rate) {
-    // The server's own verdict wins where it has one. It evaluates on the same
-    // metrics but with the rounding and the grace the policy actually applies,
-    // so a client that recomputed the comparison could disagree with the breach
-    // the platform just opened.
-    if (scorecard.isOverTheLine(metric)) {
-      return Theme.of(context).colorScheme.error;
-    }
+  /// What became of the orders, as one whole and its parts.
+  Widget _outcomes(BuildContext context, ScorecardModel scorecard) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<(String, int, Color)> outcomes = [
+      ('delivered', scorecard.delivered, palette.success),
+      ('canceled', scorecard.canceled, palette.error),
+      ('returned', scorecard.returned, palette.warning),
+      ('failed', scorecard.failed, palette.mutedText),
+    ];
 
-    final double? ceiling = scorecard.ceilingFor(metric);
-
-    if (ceiling == null || ceiling <= 0) {
-      return Theme.of(context).colorScheme.onTertiaryContainer;
-    }
-    if (rate > ceiling) {
-      return Theme.of(context).colorScheme.error;
-    }
-    // Approaching is worth a warning: the point of showing the line is that a
-    // seller can stop short of it.
-    if (rate >= ceiling * .8) {
-      return Theme.of(context).colorScheme.tertiary;
-    }
-    return Theme.of(context).colorScheme.onTertiaryContainer;
-  }
-
-  /// A metric in the units it is actually in.
-  ///
-  /// Every SLA line but one is a rate; the rating is a rating. Printing "3.5" as
-  /// "350.0%" would make the one metric a seller understands instantly the one
-  /// that reads as nonsense.
-  String _asMetric(String metric, double value) => metric.endsWith('_rating')
-      ? value.toStringAsFixed(2)
-      : '${(value * 100).toStringAsFixed(1)}%';
-}
-
-class _SectionCardWidget extends StatelessWidget {
-  final List<Widget> children;
-  const _SectionCardWidget({required this.children});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        boxShadow: [
-          BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha: .05),
-              spreadRadius: -3, blurRadius: 12, offset: Offset.fromDirection(0, 6)),
-        ],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
-    );
-  }
-}
-
-class _CountStatWidget extends StatelessWidget {
-  final String title;
-  final String value;
-  const _CountStatWidget({required this.title, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
+    return LavkooGroupWidget(
+      title: getTranslated('what_became_of_your_orders', context)!,
       child: Column(children: [
-        Text(value, style: robotoBold.copyWith(fontSize: Dimensions.fontSizeExtraLarge,
-            color: Theme.of(context).textTheme.bodyLarge?.color)),
-        const SizedBox(height: 2),
-        Text(getTranslated(title, context)!,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-          maxLines: 1, overflow: TextOverflow.ellipsis,
-        ),
+        LavkooSplitBarWidget(parts: [for (final (_, int amount, Color color) in outcomes) (amount, color)]),
+        const SizedBox(height: 10),
+        for (final (String name, int amount, Color color) in outcomes)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(children: [
+              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(getTranslated(name, context)!,
+                    style: robotoRegular.copyWith(fontSize: 14, color: palette.text)),
+              ),
+              Text('$amount', style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+            ]),
+          ),
       ]),
     );
   }
+
+  /// Colour a rate against the marketplace's published ceiling, never against a number written into this
+  /// screen: with no published ceiling the rate is drawn plainly.
+  Color _riskColor(BuildContext context, ScorecardModel scorecard, String metric, double rate) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    // The server's own verdict wins where it has one. It evaluates on the same metrics but with the rounding
+    // and the grace the policy actually applies, so a client that recomputed the comparison could disagree
+    // with the breach the platform just opened.
+    if (scorecard.isOverTheLine(metric)) return palette.error;
+
+    final double? ceiling = scorecard.ceilingFor(metric);
+    if (ceiling == null || ceiling <= 0) return palette.success;
+    if (rate > ceiling) return palette.error;
+
+    // Approaching is worth a warning: the point of showing the line is that a seller can stop short of it.
+    return rate >= ceiling * .8 ? palette.warning : palette.success;
+  }
+
+  /// A metric in the units it is actually in: every SLA line but one is a rate; the rating is a rating.
+  String _asMetric(String metric, double value) =>
+      metric.endsWith('_rating') ? value.toStringAsFixed(2) : '${(value * 100).toStringAsFixed(1)}%';
 }
 
 class _RateRowWidget extends StatelessWidget {
@@ -233,70 +216,44 @@ class _RateRowWidget extends StatelessWidget {
 
   /// The marketplace's published limit, or null when it has not published one.
   final double? ceiling;
-
   const _RateRowWidget({required this.title, required this.rate, required this.color, this.ceiling});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(getTranslated(title, context)!,
-              style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-          Text('${(rate * 100).toStringAsFixed(1)}%', style: robotoMedium.copyWith(color: color)),
+        Row(children: [
+          Expanded(
+            child: Text(getTranslated(title, context)!,
+                style: robotoRegular.copyWith(fontSize: 14.5, color: palette.text)),
+          ),
+          // The ceiling in words, because the bar alone cannot say where the line is.
+          if (ceiling != null && ceiling! > 0)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: Text('${getTranslated('ceiling_is', context)} ${(ceiling! * 100).toStringAsFixed(1)}%',
+                  style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+            ),
+          Text('${(rate * 100).toStringAsFixed(1)}%', style: robotoBold.copyWith(fontSize: 15.5, color: color)),
         ]),
-        // The ceiling in words beside the bar, because the bar alone cannot say
-        // where the line is: a rate is a statistic, a rate beside its limit is a
-        // position.
-        if (ceiling != null && ceiling! > 0)
-          Text('${getTranslated('ceiling_is', context) ?? ''} ${(ceiling! * 100).toStringAsFixed(1)}%',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        const SizedBox(height: 7),
         ClipRRect(
-          borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+          borderRadius: BorderRadius.circular(4),
           child: LinearProgressIndicator(
-            // Scaled to the ceiling rather than to 100%, so a bar that looks
-            // full means "at the line" rather than "every order cancelled".
+            // Scaled to the ceiling rather than to 100%, so a bar that looks full means "at the line".
             value: _fill(),
-            minHeight: 6,
-            backgroundColor: Theme.of(context).hintColor.withValues(alpha: .12),
-            valueColor: AlwaysStoppedAnimation<Color>(color),
+            minHeight: 8,
+            backgroundColor: palette.surfaceAlt,
+            color: color,
           ),
         ),
       ]),
     );
   }
 
-  double _fill() {
-    if (ceiling == null || ceiling! <= 0) {
-      return rate.clamp(0, 1).toDouble();
-    }
-
-    return (rate / ceiling!).clamp(0, 1).toDouble();
-  }
-}
-
-class _DetailRowWidget extends StatelessWidget {
-  final String title;
-  final String value;
-  final Color? valueColor;
-  const _DetailRowWidget({required this.title, required this.value, this.valueColor});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeExtraSmall),
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        // Falls back to the key rather than asserting it away. Some titles here
-        // are metric names the server chose, so a marketplace that adds an SLA
-        // line the app has no copy for must show its name, not crash.
-        Text(getTranslated(title, context) ?? title,
-            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-        Text(value, style: robotoMedium.copyWith(
-            color: valueColor ?? Theme.of(context).textTheme.bodyLarge?.color)),
-      ]),
-    );
-  }
+  double _fill() =>
+      (ceiling == null || ceiling! <= 0 ? rate : rate / ceiling!).clamp(0, 1).toDouble();
 }

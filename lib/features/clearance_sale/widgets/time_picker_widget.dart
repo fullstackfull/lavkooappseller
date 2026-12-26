@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/show_custom_time_picker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 
 class TimePickerWidget extends StatefulWidget {
   final String title;
@@ -25,45 +24,18 @@ class _TimePickerWidgetState extends State<TimePickerWidget> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    //_myTime = widget.time;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    //_myTime = widget.time;
-    return InkWell(
+    return LavkooTapFieldWidget(
+      label: widget.title,
+      value: widget.time,
+      placeholder: getTranslated('pick_time', context)!,
+      icon: Icons.schedule_rounded,
       onTap: () async {
-        // Get.find<UserProfileController>().trialWidgetShow(route: "");
-
         TimeOfDay? time = await showCustomTimePicker();
-
         if(time != null) {
           widget.onTimeChanged(formatTimeOfDay(time));
         }
       },
-      child: Container(
-        alignment: Alignment.center,
-        padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(Dimensions.radiusSmall),
-          // border: Border.all(color: Theme.of(context).textTheme.bodySmall!.color!.withValues(alpha:0.2))
-        ),
-        child: Row(children: [
-
-          Text(
-            widget.time != null ? widget.time!: getTranslated('pick_time', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color),
-            maxLines: 1,
-          ),
-
-          const SizedBox(width: Dimensions.paddingSizeSmall,),
-
-          const Icon(Icons.access_time, size: 20),
-
-        ]),
-      ),
     );
   }
 }

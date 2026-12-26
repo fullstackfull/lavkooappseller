@@ -173,7 +173,7 @@ class ApiErrorHandler {
                     errorDescription = errorResponse.errors != null &&
                             errorResponse.errors!.isNotEmpty
                         ? errorResponse
-                        : 'something_went_wrong';
+                        : _messageFromBody(error) ?? 'something_went_wrong';
                   } else {
                     errorDescription =
                         _textOfANonObjectBody(error.response!.data) ??

@@ -35,10 +35,10 @@ class PlatformAdminSessionsScreen extends StatelessWidget {
           backgroundColor: Theme.of(context).primaryColor,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             children: [
               _SignedInAs(name: controller.profile?.name ?? ''),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
+              const SizedBox(height: 12),
               if (failure != null && sessions != null) ...[
                 PlatformAdminFailureBanner(failure: failure),
                 const SizedBox(height: Dimensions.paddingSizeSmall),
@@ -52,14 +52,7 @@ class PlatformAdminSessionsScreen extends StatelessWidget {
               else if (sessions == null)
                 const SizedBox(height: 280, child: PlatformAdminLoader())
               else if (sessions.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                  child: Text(
-                    getTranslated('platform_admin_no_sessions', context)!,
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                  ),
-                )
+                PlatformAdminEmpty(text: getTranslated('platform_admin_no_sessions', context)!)
               else
                 ...sessions.map(
                   (PlatformSessionModel session) => Padding(
@@ -82,19 +75,20 @@ class PlatformAdminSessionsScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: Dimensions.paddingSizeDefault),
-              CustomButtonWidget(
-                borderRadius: 16,
-                backgroundColor: Theme.of(context).colorScheme.error,
-                btnTxt: getTranslated('logout', context),
-                onTap: () => signOutOfPlatformAdmin(context, controller),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Text(
-                getTranslated('platform_admin_sign_out_here', context)!,
-                textAlign: TextAlign.center,
-                style:
-                    robotoRegular.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor),
-              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                CustomButtonWidget(
+                  backgroundColor: Theme.of(context).colorScheme.error,
+                  btnTxt: getTranslated('logout', context),
+                  onTap: () => signOutOfPlatformAdmin(context, controller),
+                ),
+                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Text(
+                  getTranslated('platform_admin_sign_out_here', context)!,
+                  textAlign: TextAlign.center,
+                  style:
+                      robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor),
+                ),
+              ]),
               const SizedBox(height: Dimensions.paddingSizeLarge),
             ],
           ),
@@ -190,7 +184,7 @@ class _EndOthersButton extends StatelessWidget {
       label: Text(
         getTranslated('platform_admin_end_other_sessions', context)!,
         textAlign: TextAlign.center,
-        style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: color),
+        style: robotoMedium.copyWith(fontSize: 15, color: color),
       ),
     );
   }
@@ -209,7 +203,7 @@ class _SignedInAs extends StatelessWidget {
       Expanded(
         child: Text(
           '${getTranslated('platform_admin_signed_in_as', context)!} $name',
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault),
+          style: robotoMedium.copyWith(fontSize: 15),
         ),
       ),
     ]);

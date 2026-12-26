@@ -1,17 +1,17 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_divider_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 
@@ -38,19 +38,15 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('search_customer', context)),
       body: Column(children: [
-        SizedBox(height: 85,
-          child: Consumer<CustomerController>(
-            builder: (context, customerProvider, _) {
-              return Consumer<CouponController>(
-                builder: (context, couponProvider,_) {
-                  return Container(
-                    color: Theme.of(context).cardColor,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault, Dimensions.paddingSizeDefault),
-                      child: CustomSearchFieldWidget(
+        Consumer2<CustomerController, CouponController>(
+          builder: (context, customerProvider, couponProvider, _) => Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: CustomSearchFieldWidget(
                         controller: searchController,
                         hint: getTranslated('search', context),
                         prefix: Images.iconsSearch,
@@ -67,13 +63,9 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                             customerProvider.searchCustomer(context,'');
                           }
                         },
-                      ),
-                    ),
-                  );
-                }
-              );
-            }
-        ),),
+            ),
+          ),
+        ),
 
         Expanded(
           child: Consumer<CouponController>(
@@ -85,7 +77,7 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                       customerList.add(
                         Customers(
                           id: -1,
-                          fName: "All Customers",
+                          fName: getTranslated('all_customer', context),
                           lName: '',
                           phone:  null,
                           image: null,
@@ -102,10 +94,15 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                     return customerList.isNotEmpty ?
                     ListView.builder(
                         itemCount: customerList.length,
-                        physics: const BouncingScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemBuilder: (ctx,index){
-                          return InkWell(
-                            splashColor: Colors.transparent,
+                          final Customers customer = customerList[index];
+                          final String name = '${customer.fName} ${customer.lName}';
+
+                          return LavkooCardWidget(
+                            margin: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            corner: LavkooShape.inner,
                             onTap: () {
                               if(widget.isCoupon) {
                                 couponProvider.setCustomerInfo(customerList[index].id,
@@ -120,19 +117,17 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                               }
                               Navigator.pop(context);
                             },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.start,crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('${customerList[index].fName} ${customerList[index].lName}',
-                                      style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
-                                    const SizedBox(height: Dimensions.paddingSizeMedium,),
-                                    CustomDividerWidget(height: .5,color: Theme.of(context).hintColor),
-                                  ],
-                                )),
-                            ),
+                            child: Row(children: [
+                              Icon(customer.id == -1 ? Icons.groups_outlined : Icons.person_outline_rounded, color: palette.primary),
+                              const SizedBox(width: 12),
+                              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                Text(name, style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
+                                if((customer.phone ?? '').isNotEmpty) Text(customer.phone!,
+                                  textDirection: TextDirection.ltr,
+                                  style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText),
+                                ),
+                              ])),
+                            ]),
                           );
                         }) : const NoDataScreen();
                   }

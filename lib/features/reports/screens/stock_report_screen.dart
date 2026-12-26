@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_export_button_widget.dart';
@@ -9,7 +15,6 @@ import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dar
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What is left on the shelf, lowest first.
@@ -63,66 +68,61 @@ class _StockReportScreenState extends State<StockReportScreen> {
 
           return RefreshIndicator(
             onRefresh: () => reports.getStockReport(),
-            color: Theme.of(context).cardColor,
-            backgroundColor: Theme.of(context).primaryColor,
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
+              padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
               children: [
                 if (report == null)
-                  SizedBox(
-                    height: MediaQuery.of(context).size.height * .6,
-                    child: Center(child: reports.isLoading
-                        ? CircularProgressIndicator(
-                            valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))
-                        : const NoDataScreen()),
-                  )
+                  reports.isLoading
+                      ? const LavkooBonesWidget(height: 110, count: 5, padding: EdgeInsets.zero)
+                      : LavkooEmptyWidget(
+                          icon: Icons.stacked_bar_chart_rounded,
+                          title: getTranslated('no_report_yet', context)!,
+                          note: getTranslated('no_report_yet_note', context),
+                        )
                 else ...[
-                  Row(children: [
-                    ReportMetricWidget(title: 'products', value: '${report.totalSize}'),
-                    const SizedBox(width: Dimensions.paddingSizeSmall),
-                    ReportMetricWidget(
-                      title: 'running_low',
-                      value: '${report.lowStockCount}',
-                      valueColor: report.lowStockCount > 0 ? Theme.of(context).colorScheme.error : null,
-                    ),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  _panel(context, report),
+                  const SizedBox(height: 16),
 
-                  ReportCardWidget(children: [
-                    ReportRowWidget(label: 'low_stock_threshold', value: '${report.stockLimit}'),
-                  ]),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [
-                    Expanded(
-                      child: _SortToggleWidget(
-                        sort: reports.stockSort,
-                        onChanged: (sort) => reports.getStockReport(sort: sort),
-                      ),
-                    ),
-                  ]),
+                  LavkooChoicesWidget<String>(
+                    padding: EdgeInsets.zero,
+                    choices: <String, String>{
+                      'asc': getTranslated('low_to_high', context)!,
+                      'desc': getTranslated('high_to_low', context)!,
+                    },
+                    chosen: reports.stockSort,
+                    onChosen: (sort) => reports.getStockReport(sort: sort),
+                  ),
 
                   if (report.categories.isNotEmpty) ...[
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                    _CategoryFilterWidget(
-                      categories: report.categories,
-                      selected: reports.stockCategoryId,
-                      onChanged: (id) => id == null
+                    const SizedBox(height: 8),
+                    // The first choice clears the filter, so "all" is a choice rather
+                    // than something only reachable by deselecting.
+                    LavkooChoicesWidget<int?>(
+                      padding: EdgeInsets.zero,
+                      choices: <int?, String>{
+                        null: getTranslated('all', context) ?? 'all',
+                        for (final StockCategoryModel category in report.categories)
+                          category.id: category.name ?? '#${category.id}',
+                      },
+                      chosen: reports.stockCategoryId,
+                      onChosen: (id) => id == null
                           ? reports.getStockReport(clearCategory: true)
                           : reports.getStockReport(categoryId: id),
                     ),
                   ],
-
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
+                  const SizedBox(height: 16),
 
                   if (report.products.isEmpty)
-                    const NoDataScreen()
+                    LavkooEmptyWidget(
+                      icon: Icons.inventory_2_outlined,
+                      title: getTranslated('no_products_in_this_choice', context)!,
+                    )
                   else
-                    ...report.products.map((product) => Padding(
-                      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                      child: _StockRowWidget(product: product),
-                    )),
+                    LavkooRowsWidget(
+                      margin: EdgeInsets.zero,
+                      children: [for (final product in report.products) _StockRowWidget(product: product)],
+                    ),
                 ],
               ],
             ),
@@ -131,85 +131,21 @@ class _StockReportScreenState extends State<StockReportScreen> {
       ),
     );
   }
-}
 
-class _SortToggleWidget extends StatelessWidget {
-  final String sort;
-  final ValueChanged<String> onChanged;
-  const _SortToggleWidget({required this.sort, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      for (final String option in const ['asc', 'desc'])
-        Padding(
-          padding: const EdgeInsets.only(right: Dimensions.paddingSizeExtraSmall),
-          child: InkWell(
-            onTap: () => onChanged(option),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-            child: Container(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
-              decoration: BoxDecoration(
-                color: sort == option
-                    ? Theme.of(context).primaryColor
-                    : Theme.of(context).hintColor.withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-              ),
-              child: Text(getTranslated(option == 'asc' ? 'low_to_high' : 'high_to_low', context)!,
-                  style: (sort == option ? robotoBold : robotoRegular).copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: sort == option ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-            ),
-          ),
+  /// What runs low, which is what the report is opened for, among how many products and from what
+  /// number on.
+  Widget _panel(BuildContext context, StockReportModel report) {
+    return LavkooNightPanelWidget(
+      margin: EdgeInsets.zero,
+      child: Column(children: [
+        LavkooMainFigureWidget(
+          name: getTranslated('running_low', context)!,
+          value: '${report.lowStockCount}',
         ),
-    ]);
-  }
-}
-
-class _CategoryFilterWidget extends StatelessWidget {
-  final List<StockCategoryModel> categories;
-  final int? selected;
-  final ValueChanged<int?> onChanged;
-  const _CategoryFilterWidget({required this.categories, required this.selected, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 36,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        // One extra leading chip clears the filter, so "all" is a choice rather
-        // than something only reachable by deselecting.
-        itemCount: categories.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-        itemBuilder: (context, index) {
-          final StockCategoryModel? category = index == 0 ? null : categories[index - 1];
-          final bool isSelected = category == null ? selected == null : selected == category.id;
-
-          return InkWell(
-            onTap: () => onChanged(category?.id),
-            borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-            child: Container(
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Theme.of(context).primaryColor
-                    : Theme.of(context).hintColor.withValues(alpha: .1),
-                borderRadius: BorderRadius.circular(Dimensions.radiusPill),
-              ),
-              child: Text(category?.name ?? getTranslated('all', context) ?? 'all',
-                  maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: (isSelected ? robotoBold : robotoRegular).copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: isSelected ? Colors.white : Theme.of(context).textTheme.bodyLarge?.color,
-                  )),
-            ),
-          );
-        },
-      ),
+        const SizedBox(height: 10),
+        ReportRowWidget(label: 'products', value: '${report.totalSize}'),
+        ReportRowWidget(label: 'low_stock_threshold', value: '${report.stockLimit}'),
+      ]),
     );
   }
 }
@@ -220,33 +156,33 @@ class _StockRowWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReportCardWidget(children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Row(children: [
         Expanded(
-          child: Text(product.name ?? '#${product.id}',
-              maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(product.name ?? '#${product.id}',
+                maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: robotoMedium.copyWith(fontSize: 14.5, height: 1.35, color: palette.text)),
+            const SizedBox(height: 2),
+            Text(PriceConverter.convertPrice(context, product.unitPrice),
+                style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+          ]),
         ),
-        const SizedBox(width: Dimensions.paddingSizeSmall),
+        const SizedBox(width: 12),
         // The server decides what counts as low against this seller's own
         // threshold; the screen only reports its verdict.
-        Text('${product.currentStock}',
-            style: robotoBold.copyWith(
-              fontSize: Dimensions.fontSizeLarge,
-              color: product.isLowStock
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.onTertiaryContainer,
-            )),
+        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text('${product.currentStock}',
+              style: robotoBold.copyWith(
+                  fontSize: 19, color: product.isLowStock ? palette.error : palette.success)),
+          if (product.isLowStock)
+            Text(getTranslated('running_low', context)!,
+                style: robotoMedium.copyWith(fontSize: 12, color: palette.error)),
+        ]),
       ]),
-      const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-      ReportRowWidget(label: 'price', value: PriceConverter.convertPrice(context, product.unitPrice)),
-      if (product.isLowStock)
-        Padding(
-          padding: const EdgeInsets.only(top: Dimensions.paddingSizeExtraSmall),
-          child: Text(getTranslated('running_low', context)!,
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).colorScheme.error)),
-        ),
-    ]);
+    );
   }
 }

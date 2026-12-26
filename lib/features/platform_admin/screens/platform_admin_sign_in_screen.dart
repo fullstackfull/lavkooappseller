@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
@@ -12,7 +12,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/helper/email_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What a device is called in the list of sessions until the admin names it.
 abstract final class PlatformAdminDeviceName {
@@ -65,100 +64,80 @@ class _PlatformAdminSignInScreenState extends State<PlatformAdminSignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('platform_admin_title', context)),
-      body: SafeArea(
-        child: Consumer<PlatformAdminController>(
-          builder: (BuildContext context, PlatformAdminController controller, _) {
-            final PlatformAdminFailure? failure = controller.signInFailure;
+    return Consumer<PlatformAdminController>(
+      builder: (BuildContext context, PlatformAdminController controller, _) {
+        final PlatformAdminFailure? failure = controller.signInFailure;
 
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(
-                  getTranslated('platform_admin_title', context)!,
-                  style: titilliumBold.copyWith(
-                    fontSize: Dimensions.fontSizeOverlarge,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                Text(
-                  getTranslated('platform_admin_sign_in_subtitle', context)!,
-                  style: titilliumRegular.copyWith(color: Theme.of(context).hintColor),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeLarge),
-                if (controller.sessionEnded) ...[
-                  PlatformAdminNote(
-                    text: getTranslated('platform_admin_session_ended', context)!,
-                    icon: Icons.lock_clock_outlined,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
-                if (controller.secondFactorEnd != null) ...[
-                  PlatformAdminNote(
-                    text: PlatformAdminTexts.secondFactorEnd(context, controller.secondFactorEnd!),
-                    icon: Icons.timer_off_outlined,
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
-                if (failure != null) ...[
-                  PlatformAdminFailureBanner(
-                    failure: failure,
-                    message: PlatformAdminTexts.signInFailure(context, failure),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                ],
-                CustomTextFieldWidget(
-                  border: false,
-                  fillColor: Theme.of(context).primaryColor.withValues(alpha: 0.04),
-                  prefixIcon: Icons.email_outlined,
-                  hintText: getTranslated('enter_email_address', context),
-                  focusNode: _emailFocus,
-                  nextNode: _passwordFocus,
-                  textInputType: TextInputType.emailAddress,
-                  controller: _email,
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-                // The hint of this field is a row of dots, which a screen reader cannot read as "password".
-                Semantics(
-                  label: getTranslated('password', context),
-                  child: CustomTextFieldWidget(
-                    border: false,
-                    fillColor: Theme.of(context).primaryColor.withValues(alpha: 0.04),
-                    isPassword: true,
-                    prefixIcon: Icons.lock_open,
-                    hintText: getTranslated('password_hint', context),
-                    focusNode: _passwordFocus,
-                    nextNode: _deviceNameFocus,
-                    controller: _password,
-                  ),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-                CustomTextFieldWidget(
-                  border: false,
-                  fillColor: Theme.of(context).primaryColor.withValues(alpha: 0.04),
-                  prefixIcon: Icons.phone_android_outlined,
-                  hintText: getTranslated('platform_admin_device_name_hint', context),
-                  focusNode: _deviceNameFocus,
-                  textInputAction: TextInputAction.done,
-                  maxSize: PlatformAdminDeviceName.maxLength,
-                  controller: _deviceName,
-                  onFieldSubmit: (_) => _submit(),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-                CustomButtonWidget(
-                  borderRadius: 16,
-                  backgroundColor: Theme.of(context).primaryColor,
-                  btnTxt: getTranslated('platform_admin_sign_in_button', context),
-                  isLoading: controller.stage == PlatformAdminStage.signingIn,
-                  onTap: _submit,
-                ),
-              ]),
-            );
-          },
-        ),
-      ),
+        return LavkooGateWidget(
+          title: getTranslated('platform_admin_title', context)!,
+          note: getTranslated('platform_admin_sign_in_subtitle', context),
+          onBack: () => Navigator.maybePop(context),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if (controller.sessionEnded) ...[
+              PlatformAdminNote(
+                text: getTranslated('platform_admin_session_ended', context)!,
+                icon: Icons.lock_clock_outlined,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+            ],
+            if (controller.secondFactorEnd != null) ...[
+              PlatformAdminNote(
+                text: PlatformAdminTexts.secondFactorEnd(context, controller.secondFactorEnd!),
+                icon: Icons.timer_off_outlined,
+              ),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+            ],
+            if (failure != null) ...[
+              PlatformAdminFailureBanner(
+                failure: failure,
+                message: PlatformAdminTexts.signInFailure(context, failure),
+              ),
+              const SizedBox(height: Dimensions.paddingSizeDefault),
+            ],
+            CustomTextFieldWidget(
+              border: true,
+              prefixIcon: Icons.email_outlined,
+              hintText: getTranslated('enter_email_address', context),
+              focusNode: _emailFocus,
+              nextNode: _passwordFocus,
+              textInputType: TextInputType.emailAddress,
+              controller: _email,
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            // The hint of this field is a row of dots, which a screen reader cannot read as "password".
+            Semantics(
+              label: getTranslated('password', context),
+              child: CustomTextFieldWidget(
+              border: true,
+                isPassword: true,
+                prefixIcon: Icons.lock_open,
+                hintText: getTranslated('password_hint', context),
+                focusNode: _passwordFocus,
+                nextNode: _deviceNameFocus,
+                controller: _password,
+              ),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeDefault),
+            CustomTextFieldWidget(
+              border: true,
+              prefixIcon: Icons.phone_android_outlined,
+              hintText: getTranslated('platform_admin_device_name_hint', context),
+              focusNode: _deviceNameFocus,
+              textInputAction: TextInputAction.done,
+              maxSize: PlatformAdminDeviceName.maxLength,
+              controller: _deviceName,
+              onFieldSubmit: (_) => _submit(),
+            ),
+            const SizedBox(height: Dimensions.paddingSizeExtraLarge),
+            CustomButtonWidget(
+              backgroundColor: Theme.of(context).primaryColor,
+              btnTxt: getTranslated('platform_admin_sign_in_button', context),
+              isLoading: controller.stage == PlatformAdminStage.signingIn,
+              onTap: _submit,
+            ),
+          ]),
+        );
+      },
     );
   }
 

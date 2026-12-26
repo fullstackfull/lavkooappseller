@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/widgets/inventory_view.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:provider/provider.dart';
@@ -7,9 +8,6 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_details_review_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_details_widget.dart';
@@ -25,7 +23,7 @@ class ProductDetailsScreen extends StatefulWidget{
 
 class _ProductDetailsScreenState extends State<ProductDetailsScreen> with TickerProviderStateMixin {
   TabController? _tabController;
-  int selectedIndex = 0;
+  int _shown = 0;
 
   void load(BuildContext context) {
     Provider.of<ProductReviewController>(context, listen: false).getProductWiseReviewList(context, 1, widget.productModel!.id);
@@ -38,144 +36,56 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> with Ticker
     super.initState();
     load(context);
     _tabController = TabController(length: 3, initialIndex: 0, vsync: this);
-    _tabController?.addListener((){
-    });
+    _tabController!.addListener(_onTab);
   }
 
+  void _onTab() {
+    if (_shown != _tabController!.index) setState(() => _shown = _tabController!.index);
+  }
+
+  @override
+  void dispose() {
+    _tabController!.removeListener(_onTab);
+    _tabController!.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(
-        title: getTranslated('product_details', context),
-        titleTextStyle: titilliumSemiBold.copyWith(
-          fontSize: Dimensions.fontSizeLarge,
-          color: Theme.of(context).textTheme.bodyLarge!.color,
+      appBar: CustomAppBarWidget(title: getTranslated('product_details', context)),
+      body: Column(children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 12),
+          child: LavkooChoicesWidget<int>(
+            choices: {
+              0: getTranslated('the_product', context)!,
+              1: getTranslated('reviews', context)!,
+              2: getTranslated('stock', context)!,
+            },
+            chosen: _shown,
+            onChosen: _tabController!.animateTo,
+          ),
         ),
-        isBackButtonExist: true,
-        isSwitch: widget.productModel!.requestStatus == 1 ? true: false,
-        isAction: true,
-      productSwitch: true,
-      switchAction: (value) {
-       if(value) {
-         Provider.of<ProductDetailsController>(context, listen: false).productStatusOnOff(context, widget.productModel!.id, 1);
-       } else{
-         Provider.of<ProductDetailsController>(context, listen: false).productStatusOnOff(context, widget.productModel!.id, 0);
-       }}),
-      body: RefreshIndicator(
-        onRefresh: () async{
-          load(context);
-        },
-        child: Consumer<AuthController>(
-          builder: (authContext,authProvider, _) {
-            return Column(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              Row(
-                children: [
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: IntrinsicWidth(
-                      child: TabBar(
-                        controller: _tabController,
-                        isScrollable: false,
-                        padding: EdgeInsets.zero,
-                        indicator: const BoxDecoration(), // remove default indicator
-                        labelPadding: EdgeInsets.zero,
-
-                        onTap: (index) {
-                          setState(() {}); // refresh to update selected/unselected colors
-                        },
-                        dividerColor: Colors.transparent,
-                        tabs: [
-                          Tab(
-                            child: Container(
-                              height: 36,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              //margin: const EdgeInsetsDirectional.only(end: 10),
-                              decoration: BoxDecoration(
-                                color: _tabController?.index == 0 ? Theme.of(context).primaryColor : Colors.grey[300],
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                              child: Text(
-                                getTranslated("product_details", context)!,
-                                style: TextStyle(
-                                  fontWeight: _tabController?.index == 0 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 0 ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          Tab(
-                            child: Container(
-                              height: 36,
-                              width: 85,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: _tabController?.index == 1 ? Theme.of(context).primaryColor : Colors.grey[300],
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                              child: Text(
-                                getTranslated("reviews", context)!,
-                                style: TextStyle(
-                                  fontWeight: _tabController?.index == 1 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 1 ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
-                          // The stock ledger for this product: what changed, by
-                          // how much, why, and who did it. The number on the
-                          // details tab is the current balance; this is how it
-                          // got there.
-                          Tab(
-                            child: Container(
-                              height: 36,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 12),
-                              decoration: BoxDecoration(
-                                color: _tabController?.index == 2 ? Theme.of(context).primaryColor : Colors.grey[300],
-                                borderRadius: BorderRadius.circular(50),
-                              ),
-                              child: Text(
-                                getTranslated("stock", context)!,
-                                style: TextStyle(
-                                  fontWeight: _tabController?.index == 2 ? FontWeight.bold : FontWeight.w400,
-                                  color: _tabController?.index == 2 ? Colors.white : Colors.black,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              Expanded(child: TabBarView(
-                physics: const NeverScrollableScrollPhysics(),
-                controller: _tabController,
-                children: [
-                  ProductDetailsWidget(productModel: widget.productModel),
-                  ProductReviewWidget(productModel: widget.productModel),
-                  InventoryView(
-                    productId: widget.productModel?.id,
-                    productName: widget.productModel?.name,
-                    currentStock: widget.productModel?.currentStock ?? 0,
-                  ),
-                ],
-              )),
-            ]);
-          }
+        Expanded(
+          child: RefreshIndicator(
+            onRefresh: () async => load(context),
+            child: TabBarView(
+              physics: const NeverScrollableScrollPhysics(),
+              controller: _tabController,
+              children: [
+                ProductDetailsWidget(productModel: widget.productModel),
+                ProductReviewWidget(productModel: widget.productModel),
+                InventoryView(
+                  productId: widget.productModel?.id,
+                  productName: widget.productModel?.name,
+                  currentStock: widget.productModel?.currentStock ?? 0,
+                ),
+              ],
+            ),
+          ),
         ),
-      )
+      ]),
     );
   }
 }

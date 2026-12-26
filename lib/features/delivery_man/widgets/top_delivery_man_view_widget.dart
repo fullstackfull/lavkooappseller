@@ -1,12 +1,11 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/title_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/top_delivery_man_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/top_delivery_man_widget.dart';
 
@@ -26,41 +25,24 @@ class TopDeliveryManViewWidget extends StatelessWidget {
 
         return Column(mainAxisSize: MainAxisSize.min, children: [
 
-          isMain?
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeDefault,
-                vertical: Dimensions.paddingSizeSmall),
-            child: Row(
-              children: [
-                SizedBox(width: Dimensions.iconSizeDefault, child: Image.asset(Images.topDeliveryMan)),
-                const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                Expanded(
-                  child: TitleRowWidget(title: '${getTranslated('top_delivery_man', context)}',
-                    onTap: (deliveryManList != null && deliveryManList.length > 4) ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopDeliveryMAnScreen())) : null),
-                ),
-              ],
+          if (isMain)
+            LavkooSectionTitleWidget(
+              title: getTranslated('top_delivery_man', context)!,
+              onViewAll: (deliveryManList != null && deliveryManList.length > 4)
+                  ? () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TopDeliveryMAnScreen()))
+                  : null,
             ),
-          ):const SizedBox(),
 
           !deliveryProvider.isLoading ? deliveryManList!.isNotEmpty ?
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal : Dimensions.paddingSizeSmall,
-                vertical: Dimensions.paddingSizeSmall),
-            child: GridView.builder(
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 9,
-                crossAxisSpacing: 5,
-                childAspectRatio: MediaQuery.of(context).size.width < 400? 1/1.15 : MediaQuery.of(context).size.width < 415? 1/1.23: 1/1.35,
-              ),
+            padding: EdgeInsets.fromLTRB(16, isMain ? 0 : 16, 16, 0),
+            child: ListView.builder(
               padding: const EdgeInsets.all(0),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: isMain && deliveryManList.length > 4 ? 4: deliveryManList.length,
               itemBuilder: (context, index) {
-                return ColoredBox(
-                  color: Colors.transparent,
-                  child: TopDeliveryManWidget(deliveryMan : deliveryManList![index]));
+                return TopDeliveryManWidget(deliveryMan : deliveryManList![index]);
               },
             ),
           ): Padding(padding: EdgeInsets.only(top: isMain ? 0.0 :MediaQuery.of(context).size.height/3),

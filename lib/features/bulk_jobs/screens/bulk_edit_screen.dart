@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/controllers/bulk_job_controller.dart';
@@ -13,11 +12,16 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/debounce_helper.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 
 /// Choose the products, then choose what to do to them.
 ///
@@ -70,12 +74,7 @@ class _BulkEditScreenState extends State<BulkEditScreen> {
   }
 
   Future<void> _openOperationSheet(String type) async {
-    final BulkJobModel? job = await showModalBottomSheet<BulkJobModel>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _BulkOperationSheet(type: type),
-    );
+    final BulkJobModel? job = await showLavkooSheet<BulkJobModel>(context, (_) => _BulkOperationSheet(type: type));
 
     if (job == null || !mounted) return;
 
@@ -88,30 +87,17 @@ class _BulkEditScreenState extends State<BulkEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Consumer<BulkJobController>(
       builder: (context, bulk, _) {
         final List<Product> products = bulk.products;
 
         return Scaffold(
-          appBar: CustomAppBarWidget(
-            title: bulk.selectedCount > 0
-                ? '${bulk.selectedCount} ${getTranslated('bulk_selected', context) ?? ''}'
-                : getTranslated('bulk_choose_products', context),
-            isAction: bulk.selectedCount > 0,
-            isTooltip: true,
-            widget: bulk.selectedCount > 0
-                ? IconButton(
-                    onPressed: bulk.clearSelection,
-                    tooltip: getTranslated('clear', context),
-                    icon: const Icon(Icons.close),
-                  )
-                : null,
-          ),
+          appBar: CustomAppBarWidget(title: getTranslated('bulk_choose_products', context)),
           body: Column(children: [
-            Container(
-              color: Theme.of(context).cardColor,
-              padding: const EdgeInsets.symmetric(
-                  horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeSmall),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
               child: CustomSearchFieldWidget(
                 controller: _searchController,
                 hint: getTranslated('search_by_product_name', context),
@@ -124,37 +110,43 @@ class _BulkEditScreenState extends State<BulkEditScreen> {
 
             if (products.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 8, 0),
                 child: Row(children: [
+                  Expanded(
+                    child: bulk.selectedCount == 0
+                        ? Text('${products.length}/${bulk.totalSize}',
+                            style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText))
+                        : Text('${getTranslated('bulk_selected', context) ?? ''}: ${bulk.selectedCount}',
+                            style: robotoBold.copyWith(fontSize: 14, color: palette.text)),
+                  ),
+                  if (bulk.selectedCount > 0)
+                    TextButton(
+                      onPressed: bulk.clearSelection,
+                      child: Text(getTranslated('clear', context) ?? ''),
+                    ),
                   TextButton(
                     onPressed: bulk.selectLoaded,
-                    // "Select all" on a paged list can only honestly mean the rows
-                    // that are loaded, so it says so.
                     child: Text('${getTranslated('bulk_select_loaded', context) ?? ''} (${products.length})'),
                   ),
-                  const Spacer(),
-                  Text('${products.length}/${bulk.totalSize}',
-                      style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeExtraSmall, color: Theme.of(context).hintColor)),
-                  const SizedBox(width: Dimensions.paddingSizeSmall),
                 ]),
               ),
 
             Expanded(
-              child: products.isEmpty && !bulk.isLoadingProducts
-                  ? const Center(child: NoDataScreen())
+              child: products.isEmpty
+                  ? bulk.isLoadingProducts
+                      ? const LavkooBonesWidget(height: 76, count: 7, padding: EdgeInsets.all(16))
+                      : const NoDataScreen()
                   : ListView.builder(
                       controller: _scrollController,
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                       itemCount: products.length + (bulk.isLoadingProducts ? 1 : 0),
                       itemBuilder: (context, index) {
                         if (index >= products.length) {
-                          return Padding(
-                            padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                            child: Center(child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))),
+                          return const Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Center(child: CircularProgressIndicator()),
                           );
                         }
-
                         final Product product = products[index];
                         return BulkProductTileWidget(
                           product: product,
@@ -164,32 +156,22 @@ class _BulkEditScreenState extends State<BulkEditScreen> {
                       },
                     ),
             ),
-          ]),
-          bottomNavigationBar: bulk.selectedCount == 0
-              ? null
-              : SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                    child: Row(children: [
-                      Expanded(
-                        child: CustomButtonWidget(
-                          btnTxt: getTranslated('bulk_change_price', context),
-                          onTap: () => _openOperationSheet('price_update'),
-                        ),
-                      ),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Expanded(
-                        child: CustomButtonWidget(
-                          btnTxt: getTranslated('bulk_change_stock', context),
-                          backgroundColor: Theme.of(context).cardColor,
-                          fontColor: Theme.of(context).primaryColor,
-                          borderColor: Theme.of(context).primaryColor,
-                          onTap: () => _openOperationSheet('stock_update'),
-                        ),
-                      ),
-                    ]),
+
+            if (bulk.selectedCount > 0)
+              LavkooBottomBarWidget(
+                isShareEven: true,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => _openOperationSheet('stock_update'),
+                    child: Text(getTranslated('bulk_change_stock', context) ?? ''),
                   ),
-                ),
+                  FilledButton(
+                    onPressed: () => _openOperationSheet('price_update'),
+                    child: Text(getTranslated('bulk_change_price', context) ?? ''),
+                  ),
+                ],
+              ),
+          ]),
         );
       },
     );
@@ -241,55 +223,43 @@ class _BulkOperationSheetState extends State<_BulkOperationSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final BulkJobController bulk = Provider.of<BulkJobController>(context);
     final List<String> modes = _isPrice ? _priceModes : _stockModes;
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
+    return LavkooSheetWidget(
+      title: getTranslated(_isPrice ? 'bulk_change_price' : 'bulk_change_stock', context) ?? '',
+      actions: [
+        LavkooBusyButtonWidget(
+          text: getTranslated('apply', context) ?? '',
+          isBusy: bulk.isSubmitting,
+          onPressed: () => _submit(bulk),
         ),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(getTranslated(_isPrice ? 'bulk_change_price' : 'bulk_change_stock', context) ?? '',
-              style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeLarge)),
-          const SizedBox(height: 2),
-          // Named before the change is made, not after: this is the number people
-          // get wrong.
-          Text('${bulk.selectedCount} ${getTranslated('bulk_products_will_change', context) ?? ''}',
-              style: robotoRegular.copyWith(
-                  fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor)),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          Wrap(spacing: Dimensions.paddingSizeExtraSmall, children: modes.map((mode) => ChoiceChip(
-                label: Text(getTranslated('bulk_mode_$mode', context) ?? mode),
-                selected: _mode == mode,
-                onSelected: (_) => setState(() => _mode = mode),
-              )).toList()),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          TextField(
-            controller: _valueController,
-            keyboardType: TextInputType.numberWithOptions(decimal: _isPrice),
-            inputFormatters: _isMoney
-                ? MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: 2)])
-                : [FilteringTextInputFormatter.allow(_isPrice ? RegExp(r'^\d*\.?\d{0,2}') : RegExp(r'^\d*'))],
-            decoration: InputDecoration(
-              labelText: getTranslated('value', context),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(Dimensions.radiusDefault)),
-            ),
+      ],
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text('${getTranslated('bulk_products_will_change', context) ?? ''}: ${bulk.selectedCount}',
+            style: robotoMedium.copyWith(fontSize: 14, color: palette.mutedText)),
+        const SizedBox(height: 16),
+        Wrap(spacing: 8, runSpacing: 4, children: modes.map((mode) => ChoiceChip(
+              label: Text(getTranslated('bulk_mode_$mode', context) ?? mode),
+              selected: _mode == mode,
+              onSelected: (_) => setState(() => _mode = mode),
+            )).toList()),
+        const SizedBox(height: 16),
+        TextField(
+          controller: _valueController,
+          keyboardType: TextInputType.numberWithOptions(decimal: _isPrice),
+          inputFormatters: _isMoney
+              ? MarketMoney.inputFormatters(
+                  outsideMarket: [MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))])
+              : [FilteringTextInputFormatter.allow(_isPrice ? RegExp(r'^\d*\.?\d{0,2}') : RegExp(r'^\d*'))],
+          style: robotoBold.copyWith(fontSize: 20, color: palette.text),
+          decoration: InputDecoration(
+            labelText: getTranslated('value', context),
+            suffixText: _percentModes.contains(_mode) ? '%' : null,
           ),
-          const SizedBox(height: Dimensions.paddingSizeLarge),
-
-          CustomButtonWidget(
-            btnTxt: getTranslated('apply', context),
-            isLoading: bulk.isSubmitting,
-            onTap: bulk.isSubmitting ? null : () => _submit(bulk),
-          ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 }

@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/auth/enums/from_page.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/otp_verification_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
@@ -330,6 +331,9 @@ class AuthController with ChangeNotifier {
     if (GetIt.instance.isRegistered<SellerPermissionController>()) {
       GetIt.instance<SellerPermissionController>()
           .apply(const SellerPermissionScope.unrestricted());
+    }
+    if (GetIt.instance.isRegistered<PlatformOffersController>()) {
+      GetIt.instance<PlatformOffersController>().forget();
     }
 
     // The credential this phone is giving up, read BEFORE the local sign-out

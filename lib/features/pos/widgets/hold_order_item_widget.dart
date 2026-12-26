@@ -1,147 +1,71 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/hold_order_product_list_popup.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-class HoldOrderItemWidget extends StatefulWidget {
+class HoldOrderItemWidget extends StatelessWidget {
   final TemporaryCartListModel customerCard;
   final int index;
-  final bool formSearch;
-  const HoldOrderItemWidget({super.key, required this.customerCard, required this.index, this.formSearch = false});
+  const HoldOrderItemWidget({super.key, required this.customerCard, required this.index});
 
-  @override
-  State<HoldOrderItemWidget> createState() => _HoldOrderItemWidgetState();
-}
-
-class _HoldOrderItemWidgetState extends State<HoldOrderItemWidget> {
   @override
   Widget build(BuildContext context) {
-    return Consumer<CartController>(
-      builder: (context, cartController, _) {
-        return Stack(
-          children: [
-            Positioned(
-              top: 0, right: 0,
-              child: InkWell(
-                onTap: () {
-                  cartController.removeCartItem(widget.index);
-                },
-                child: Padding(
-                  padding:  const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                  child: Container(
-                    height: 30, width: 30,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).hintColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(Icons.close, color: Theme.of(context).cardColor),
-                  ),
-                ),
-              )
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final CartController cartController = Provider.of<CartController>(context, listen: false);
+    final String phone = customerCard.phoneNumber ?? '';
+    final bool hasPhone = phone != 'NULL' && phone != '' && cartController.containsNumberExceptZero(phone);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(PosCustomerId.isWalkIn(customerCard.userId) ? getTranslated('walk_in_customer', context)! : customerCard.customerName ?? '',
+              style: robotoBold.copyWith(fontSize: 16, color: palette.text),
             ),
-
-            Padding(
-              padding: EdgeInsets.only(
-                top:  Dimensions.paddingSizeDefault,
-                left: widget.formSearch ? 0 : Dimensions.paddingSizeDefault,
-                right: Dimensions.paddingSizeDefault,
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-                    color: Theme.of(context).hintColor.withValues(alpha:0.15)
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSize),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            text: getTranslated('hold_Id', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault),
-                            children: <TextSpan>[
-                              TextSpan(text: widget.customerCard.userIndex.toString(), style: robotoBold.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeDefault)),
-                            ],
-                          ),
-                        ),
-                      ),
-
-
-                      Column(
-                        children: [
-                          Text(widget.customerCard.customerName ?? '',
-                            style: robotoBold.copyWith(fontSize: Dimensions.fontSizeDefault)
-                          ),
-
-                          if(widget.customerCard.phoneNumber != 'NULL' && widget.customerCard.phoneNumber != '' && Provider.of<CartController>(context, listen: false).containsNumberExceptZero(widget.customerCard.phoneNumber ?? ''))...[
-                            Text(widget.customerCard.phoneNumber ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault)),
-                          ]
-                        ],
-                      )
-                    ],
-                    ),
-                  ),
-                  Divider(color: Theme.of(context).hintColor.withValues(alpha:0.50)),
-
-                  Padding(
-                    padding: const EdgeInsets.all(Dimensions.paddingSize),
-                    child: Row(
-                      children: [
-                        InkWell(
-                          onTap: () {
-                            showDialog(context: context, builder: (BuildContext context) {
-                              return HoldOrderProductListPopup(cart: widget.customerCard.cart);
-                            });
-                          },
-                          child: RichText(
-                            text: TextSpan(
-                              text: (widget.customerCard.cart?.length).toString(),
-                              style: robotoBold.copyWith(
-                                  color: Theme.of(context).primaryColor,
-                                  fontSize: Dimensions.fontSizeLarge,
-                                  decoration: TextDecoration.underline
-                              ),
-                              children: <TextSpan>[
-                                TextSpan(text: ' ${getTranslated('items', context)!}',
-                                  style: robotoRegular.copyWith(
-                                    color: Theme.of(context).primaryColor,
-                                    fontSize: Dimensions.fontSizeLarge,
-                                    decoration: TextDecoration.underline
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const Spacer(),
-
-                        SizedBox(
-                          width: 90,
-                          child: CustomButtonWidget(
-                            btnTxt: getTranslated('resume', context)!,
-                            onTap: () {
-                              cartController.resumeHoldOrder(widget.customerCard, widget.index);
-                              Provider.of<CartController>(context, listen: false).getTaxAmount();
-                              Navigator.of(context).pop();
-                            },
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-
-                ],
-                ),
+            Text('${getTranslated('hold_Id', context)}${customerCard.userIndex}${hasPhone ? '  ·  $phone' : ''}',
+              style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText),
+            ),
+          ])),
+          LavkooIconButtonWidget(
+            icon: Icons.delete_outline_rounded,
+            label: getTranslated('delete', context)!,
+            color: palette.error,
+            onTap: () => cartController.removeCartItem(index),
+          ),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              icon: const Icon(Icons.receipt_long_outlined, size: 20),
+              label: Text('${customerCard.cart?.length} ${getTranslated('items', context)}'),
+              onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => HoldOrderProductListPopup(cart: customerCard.cart),
               ),
             ),
-          ],
-        );
-      }
+          )),
+          Expanded(child: CustomButtonWidget(
+            btnTxt: getTranslated('resume', context)!,
+            onTap: () {
+              cartController.resumeHoldOrder(customerCard, index);
+              cartController.getTaxAmount();
+              Navigator.of(context).pop();
+            },
+          )),
+        ]),
+      ]),
     );
   }
 }

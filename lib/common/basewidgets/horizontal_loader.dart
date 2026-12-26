@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class HorizontalLoader extends StatefulWidget {
   const HorizontalLoader({super.key});
@@ -50,7 +51,7 @@ class HorizontalLoaderState extends State<HorizontalLoader> with SingleTickerPro
             child: Container(
               width: 10,
               height: 10,
-              color: Theme.of(context).primaryColor,
+              decoration: BoxDecoration(color: LavkooPalette.of(context).primary, shape: BoxShape.circle),
             ),
           );
         }),

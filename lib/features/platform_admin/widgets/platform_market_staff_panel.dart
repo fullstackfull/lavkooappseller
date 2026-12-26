@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
@@ -39,15 +40,7 @@ class PlatformMarketStaffPanel extends StatelessWidget {
     final String? shopReason =
         PlatformAdminTexts.marketScopeReason(context, shopPrincipals.reason);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(Dimensions.radiusDefault),
-        border: Border.all(
-            color: Theme.of(context).hintColor.withValues(alpha: .15)),
-      ),
+    return PlatformAdminPanel(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         PlatformFigureRow(
           label: getTranslated('platform_admin_in_house_products', context)!,
@@ -56,7 +49,7 @@ class PlatformMarketStaffPanel extends StatelessWidget {
         const SizedBox(height: Dimensions.paddingSizeSmall),
         Text(
           getTranslated('platform_admin_who_may_work_here', context)!,
-          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
+          style: robotoMedium.copyWith(fontSize: 13.5),
         ),
         const SizedBox(height: 2),
         // A scope that is not recorded shows no figure at all: a nought in its

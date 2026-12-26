@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -10,7 +11,6 @@ class CustomButtonWidget extends StatelessWidget {
   final Color? backgroundColor;
   final Color? fontColor;
   final Color? borderColor;
-  final double? borderRadius;
   final double? buttonHeight;
   final double? textSize;
   final bool isLoading;
@@ -22,57 +22,49 @@ class CustomButtonWidget extends StatelessWidget {
     this.backgroundColor,
     this.isColor = false,
     this.fontColor,
-    this.borderRadius,
     this.borderColor,
-    this.buttonHeight = 40,
+    this.buttonHeight = LavkooShape.touch,
     this.textSize = Dimensions.fontSizeDefault,
     this.isLoading = false, this.textStyle,
   });
 
   @override
   Widget build(BuildContext context) {
-    return isLoading ? Center(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-       SizedBox(
-        height: 15, width: 15,
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor),
-          strokeWidth: 2,
-        ),
-      ),
-      const SizedBox(width: Dimensions.paddingSizeSmall),
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-      Text(getTranslated('loading', context)!, style: robotoBold.copyWith(color: Theme.of(context).primaryColor)),
-
-    ])) : GestureDetector(
-      onTap: onTap as void Function()?,
-      child: Container(
-        width: double.infinity,
-        height: buttonHeight, alignment: Alignment.center,
-        decoration: BoxDecoration(
-            color: backgroundColor ?? Theme.of(context).primaryColor,          borderRadius: BorderRadius.circular(borderRadius != null? borderRadius! : Dimensions.radiusDefault),
-          border: Border.all(color: borderColor ?? Colors.transparent, width: borderColor != null ? 1 : 0),
-          boxShadow: [
-            if (backgroundColor == null || backgroundColor == Theme.of(context).primaryColor)
-              BoxShadow(
-                color: Theme.of(context).primaryColor.withValues(alpha: 0.25),
-                blurRadius: 15,
-                spreadRadius: 1,
-                offset: const Offset(0, 5),
-              )
-            else
-              BoxShadow(
-                color: Theme.of(context).hintColor.withValues(alpha: 0.1),
-                blurRadius: 10,
-                spreadRadius: 0,
-                offset: const Offset(0, 3),
-              ),
-          ]
+    if (isLoading) {
+      return Center(child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        SizedBox(height: 15, width: 15,
+          child: CircularProgressIndicator(color: palette.primary, strokeWidth: 2),
         ),
-        child: Text(btnTxt!,
-            style: textStyle ?? robotoBold.copyWith(
-              fontSize: textSize,
-              color: fontColor ?? Colors.white,
-            )),
+        const SizedBox(width: Dimensions.paddingSizeSmall),
+
+        Text(getTranslated('loading', context)!, style: robotoBold.copyWith(color: palette.primary)),
+      ]));
+    }
+
+    // The quiet button of a pair, and one that cannot be pressed yet, are asked for in the colour of quiet words.
+    final Color fill = backgroundColor == palette.mutedText ? palette.surfaceAlt : backgroundColor ?? palette.primary;
+
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: onTap as void Function()?,
+        child: Container(
+          width: double.infinity,
+          height: buttonHeight, alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+          decoration: BoxDecoration(
+            color: fill,
+            borderRadius: BorderRadius.circular(LavkooShape.button),
+            border: borderColor == null ? null : Border.all(color: borderColor!),
+          ),
+          child: Text(btnTxt!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: textStyle ?? robotoBold.copyWith(fontSize: textSize, color: fontColor ?? palette.wordsOn(fill)),
+          ),
+        ),
       ),
     );
   }

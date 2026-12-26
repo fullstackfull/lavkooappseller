@@ -430,7 +430,7 @@ class _Grouped extends StatelessWidget {
               Text(
                 caption.join(' \u2014 '),
                 style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
+                    fontSize: 13.5,
                     color: Theme.of(context).primaryColor),
               ),
             ...rows,

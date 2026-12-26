@@ -20,15 +20,35 @@ class PosProductListWidget extends StatelessWidget {
         onPaginate: (int? offset) async {
           await productProvider!.getPosProductList(offset!, context, productProvider!.posSelectedCategoryIds, reload: false);
         },
-        itemView: ListView.builder(
+        itemView: PosProductGridWidget(
           itemCount: productList!.length,
-          padding: const EdgeInsets.all(0),
-          physics: const NeverScrollableScrollPhysics(),
-          shrinkWrap: true,
-          itemBuilder: (BuildContext context, int index) {
-            return POSProductWidget(productModel: productList![index], index: index,);
-          },
+          itemBuilder: (BuildContext context, int index) => POSProductWidget(productModel: productList![index], index: index),
         ),
       );
+  }
+}
+
+/// The shelf of the till: as many products side by side as the screen has room for.
+class PosProductGridWidget extends StatelessWidget {
+  const PosProductGridWidget({super.key, required this.itemCount, required this.itemBuilder});
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      physics: const NeverScrollableScrollPhysics(),
+      shrinkWrap: true,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 220,
+        mainAxisExtent: 116 + MediaQuery.textScalerOf(context).scale(94),
+        crossAxisSpacing: 10,
+        mainAxisSpacing: 10,
+      ),
+      itemCount: itemCount,
+      itemBuilder: itemBuilder,
+    );
   }
 }

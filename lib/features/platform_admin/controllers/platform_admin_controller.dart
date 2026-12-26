@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
@@ -129,8 +130,12 @@ class PlatformAdminController with ChangeNotifier {
   /// all. Overridden only by a test: a widget test runs on neither phone.
   final TargetPlatform _buildPlatform;
 
+  /// What the daily management is asked through. A shell that was handed none offers none of its parts.
+  final PlatformAdminPartServices? partServices;
+
   PlatformAdminController({
     required this.platformAdminServiceInterface,
+    this.partServices,
     this.backgroundGrace = const Duration(minutes: 5),
     DateTime Function()? now,
     Future<String?> Function()? readPushToken,
@@ -2885,6 +2890,12 @@ class PlatformAdminController with ChangeNotifier {
 
     _endSession();
     return true;
+  }
+
+  /// What a part of the shell with a controller of its own was refused is heard here, as every refusal of a call made
+  /// here is: a session the server ended is over, and a grant that lost a part is read again.
+  Future<void> hear(PlatformAdminFailure? failure) async {
+    if (!_endedBy(failure)) await _readAgainIfRefused(<PlatformAdminFailure?>[failure]);
   }
 
   void _endSession() {

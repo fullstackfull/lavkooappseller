@@ -72,15 +72,9 @@ class GlassStatCard extends StatelessWidget {
                     colors: colors,
                   ),
                   borderRadius: BorderRadius.circular(Dimensions.radiusTiny),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.last.withValues(alpha: 0.35),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
                 ),
-                child: Icon(icon, size: Dimensions.iconSizeDefault, color: Colors.white),
+                child: Icon(icon, size: Dimensions.iconSizeDefault,
+                    color: tone == StatTone.brand ? Colors.white : theme.colorScheme.onPrimary),
               ),
             const Spacer(),
             if (trend != null)

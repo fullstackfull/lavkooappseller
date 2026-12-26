@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/helper/color_helper.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -17,14 +16,14 @@ class ProductCalculationItemWidget extends StatelessWidget {
       isQ?
       Text('${getTranslated(title, context)} (x 1)',
           style: titilliumRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-              color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))):
+              color: Theme.of(context).hintColor)):
       Text('${getTranslated(title, context)}',
           style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-              color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+              color: Theme.of(context).hintColor)),
       const Spacer(),
       Text('-${PriceConverter.convertPrice(context, price)}',
           style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault,
-              color: ColorHelper.blendColors(Colors.white, Theme.of(context).textTheme.bodyLarge!.color!, 0.7))),
+              color: Theme.of(context).hintColor)),
     ],);
   }
 }

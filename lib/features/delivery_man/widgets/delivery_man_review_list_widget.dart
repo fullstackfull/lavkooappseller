@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_review_model.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_review_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class DeliveryManReviewListWidget extends StatelessWidget {
   final DeliveryMan? deliveryMan;
@@ -12,20 +14,23 @@ class DeliveryManReviewListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DeliveryManController>(
-        builder: (context, review, _) {
-          List<DeliveryManReview> reviewList = [];
-          reviewList = review.deliveryManReviewList;
-          return reviewList.isNotEmpty?
-          ListView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: reviewList.length,
-            itemBuilder: (context, index){
-              return DeliveryManReviewCardWidget(reviewModel: reviewList[index]);
-            }) : const NoDataScreen(padding: EdgeInsets.only(top: 100)
-          );
-        }
-    );
+    return Consumer<DeliveryManController>(builder: (context, deliveryManController, _) {
+      final reviews = deliveryManController.deliveryManReviewList;
+
+      if (reviews.isEmpty) {
+        return LavkooEmptyWidget(
+          icon: Icons.star_outline_rounded,
+          title: getTranslated('no_rider_review_yet', context)!,
+          note: getTranslated('no_rider_review_yet_note', context),
+        );
+      }
+
+      return ListView.builder(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        itemCount: reviews.length,
+        itemBuilder: (_, int index) =>
+            DeliveryManReviewCardWidget(reviewModel: reviews[index]).animateListEntrance(index),
+      );
+    });
   }
 }

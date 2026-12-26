@@ -5,7 +5,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_config.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_shell_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The one way into the platform admin shell: a discreet text button on the
@@ -36,7 +35,7 @@ class PlatformAdminEntryButton extends StatelessWidget {
         onPressed: () => _open(context),
         child: Text(
           getTranslated('platform_admin_sign_in_entry', context)!,
-          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall, color: Theme.of(context).hintColor),
+          style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
         ),
       ),
     );

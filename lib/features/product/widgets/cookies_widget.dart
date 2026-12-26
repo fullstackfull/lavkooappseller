@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
@@ -25,13 +26,7 @@ class CookiesWidget extends StatelessWidget {
                 child: SingleChildScrollView(
                   child: Container(
                     width: MediaQuery.of(context).size.width,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).cardColor,
-                      borderRadius: const BorderRadius.all(
-                        Radius.circular(Dimensions.paddingSize)
-                      ),
-                        boxShadow: [BoxShadow(color: Theme.of(context).primaryColor.withValues(alpha:.125), blurRadius: 1,spreadRadius: 1,offset: const Offset(1,2))]
-                    ),
+                    decoration: LavkooShape.paper(context),
               
                     padding: const EdgeInsets.symmetric(
                       vertical: Dimensions.paddingSizeDefault,
