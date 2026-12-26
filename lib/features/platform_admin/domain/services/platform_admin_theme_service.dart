@@ -45,6 +45,31 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
       repository.pictures(market: market, page: page);
 
   @override
+  Future<PlatformAdminResult<PlatformThemeStarts>> starts(
+          {required String market}) =>
+      repository.starts(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStarted>> begin(
+          {required String market, String? starter, String? fromMarket}) =>
+      repository.begin(
+          market: market, starter: starter, fromMarket: fromMarket);
+
+  @override
+  Future<PlatformAdminResult<List<PlatformThemePart>>> parts(
+          {required String market, required String page}) =>
+      repository.parts(market: market, page: page);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> addPart({
+    required String market,
+    required String stamp,
+    required String page,
+    required String part,
+  }) =>
+      repository.addPart(market: market, stamp: stamp, page: page, part: part);
+
+  @override
   Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
           {required String market}) =>
       repository.startDraft(market: market);

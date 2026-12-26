@@ -16,7 +16,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The banners of one market: showing and hiding one, writing its words, and a new one that begins hidden.
+/// The banners of one market: showing and hiding one, writing its words, changing its pictures, and a new one that begins hidden.
 class PlatformAdminBannersScreen extends StatefulWidget {
   final PlatformAdminBannersController part;
 
@@ -30,9 +30,18 @@ class PlatformAdminBannersScreen extends StatefulWidget {
 class _PlatformAdminBannersScreenState
     extends State<PlatformAdminBannersScreen> {
   PlatformBannerModel? _opened;
+  bool _isAboutPictures = false;
   bool _isAdding = false;
 
   PlatformAdminBannersController get _part => widget.part;
+
+  void _open(PlatformBannerModel banner, {bool isAboutPictures = false}) {
+    _part.forgetRefusal();
+    setState(() {
+      _opened = banner;
+      _isAboutPictures = isAboutPictures;
+    });
+  }
 
   void _backToTheList() {
     _part.forgetRefusal();
@@ -62,8 +71,11 @@ class _PlatformAdminBannersScreenState
         builder: (BuildContext context, _) {
           if (_opened case final PlatformBannerModel banner
               when !_part.needsOneMarket) {
-            return _BannerWordsPage(
-                part: _part, banner: banner, onBack: _backToTheList);
+            return _isAboutPictures
+                ? _BannerPicturesPage(
+                    part: _part, banner: banner, onBack: _backToTheList)
+                : _BannerWordsPage(
+                    part: _part, banner: banner, onBack: _backToTheList);
           }
           if (_isAdding && !_part.needsOneMarket) {
             return _NewBannerPage(part: _part, onBack: _backToTheList);
@@ -97,11 +109,12 @@ class _PlatformAdminBannersScreenState
               isBusy: _part.isWriting,
               onWrite:
                   banner.mayChange && _part.may(PlatformCapability.bannerWords)
-                      ? () {
-                          _part.forgetRefusal();
-                          setState(() => _opened = banner);
-                        }
+                      ? () => _open(banner)
                       : null,
+              onChangePicture: banner.mayChange &&
+                      _part.may(PlatformCapability.bannerPictures)
+                  ? () => _open(banner, isAboutPictures: true)
+                  : null,
               onShowOrHide: banner.mayChange &&
                       _part.may(PlatformCapability.bannerVisibility)
                   ? () => _showOrHide(banner)
@@ -116,12 +129,14 @@ class _BannerTile extends StatelessWidget {
   final PlatformBannerModel banner;
   final bool isBusy;
   final VoidCallback? onWrite;
+  final VoidCallback? onChangePicture;
   final VoidCallback? onShowOrHide;
 
   const _BannerTile(
       {required this.banner,
       required this.isBusy,
       this.onWrite,
+      this.onChangePicture,
       this.onShowOrHide});
 
   @override
@@ -166,7 +181,9 @@ class _BannerTile extends StatelessWidget {
                     style: robotoRegular.copyWith(
                         fontSize: 13, height: 1.5, color: palette.warning)),
               ),
-            if (onWrite != null || onShowOrHide != null)
+            if (onWrite != null ||
+                onChangePicture != null ||
+                onShowOrHide != null)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
@@ -176,6 +193,13 @@ class _BannerTile extends StatelessWidget {
                       onPressed: isBusy ? null : onWrite,
                       child: Text(
                           getTranslated('platform_admin_edit_words', context)!),
+                    ),
+                  if (onChangePicture != null)
+                    TextButton(
+                      style: platformActionStyle(context),
+                      onPressed: isBusy ? null : onChangePicture,
+                      child: Text(getTranslated(
+                          'platform_admin_change_picture', context)!),
                     ),
                   if (onShowOrHide != null)
                     TextButton(
@@ -313,6 +337,99 @@ class _BannerWordsPageState extends State<_BannerWordsPage> {
   }
 }
 
+/// Another picture for a banner: the one of wide screens, the one of phones, or both.
+class _BannerPicturesPage extends StatefulWidget {
+  final PlatformAdminBannersController part;
+  final PlatformBannerModel banner;
+  final VoidCallback onBack;
+
+  const _BannerPicturesPage(
+      {required this.part, required this.banner, required this.onBack});
+
+  @override
+  State<_BannerPicturesPage> createState() => _BannerPicturesPageState();
+}
+
+class _BannerPicturesPageState extends State<_BannerPicturesPage> {
+  PlatformPickedPicture? _picture;
+  PlatformPickedPicture? _mobilePicture;
+
+  bool get _isChanged => _picture != null || _mobilePicture != null;
+
+  Future<void> _pick(void Function(PlatformPickedPicture picture) keep) async {
+    final PlatformPickedPicture? picture =
+        await widget.part.service.pickPicture();
+    if (picture != null && mounted) setState(() => keep(picture));
+  }
+
+  Future<void> _save() async {
+    final bool isDone = await carryOutPlatformAct(
+      context,
+      part: widget.part,
+      title: getTranslated('platform_admin_change_picture', context)!,
+      question:
+          '${getTranslated(widget.banner.isShown ? 'platform_admin_picture_of_shown_banner_question' : 'platform_admin_picture_of_hidden_banner_question', context)!}\n${PlatformAdminTexts.marketName(context, widget.part.session.market)}',
+      act: () => widget.part.replacePictures(widget.banner.id,
+          picture: _picture, mobilePicture: _mobilePicture),
+      done: getTranslated('platform_admin_saved', context)!,
+    );
+    if (isDone) widget.onBack();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final PlatformAdminFailure? refusal = widget.part.refusal;
+    final List<String> refused = refusal?.fields ?? const <String>[];
+    final PlatformBannerModel banner = widget.banner;
+    final String place = PlatformAdminTexts.bannerPlace(context, banner.place);
+
+    return PlatformInsidePage(
+      title: getTranslated('platform_admin_change_picture', context)!,
+      note: banner.title == null ? place : '${banner.title} \u00b7 $place',
+      onBack: widget.onBack,
+      hasUnsaved: _isChanged,
+      foot: PlatformFormFoot(
+        text: getTranslated('platform_admin_save_picture', context)!,
+        isBusy: widget.part.isWriting,
+        onPressed: _isChanged ? _save : null,
+      ),
+      children: <Widget>[
+        if (refusal != null) ...<Widget>[
+          PlatformAdminFailureBanner(failure: refusal),
+          const SizedBox(height: 14)
+        ],
+        PlatformPictureField(
+          name: getTranslated('platform_admin_banner_picture', context)!,
+          address: banner.picture,
+          picked: _picture,
+          fits: widget.part.fits(banner.place, field: 'picture'),
+          error: PlatformAdminTexts.fieldError(context, refused, 'picture'),
+          onPick: () =>
+              _pick((PlatformPickedPicture picture) => _picture = picture),
+          onRemove:
+              _picture == null ? null : () => setState(() => _picture = null),
+        ),
+        PlatformPictureField(
+          name: getTranslated('platform_admin_banner_mobile_picture', context)!,
+          address: banner.mobilePicture,
+          note: banner.mobilePicture == null
+              ? getTranslated('platform_admin_phones_see_the_other', context)
+              : null,
+          picked: _mobilePicture,
+          fits: widget.part.fits(banner.place, field: 'mobile_picture'),
+          error:
+              PlatformAdminTexts.fieldError(context, refused, 'mobile_picture'),
+          onPick: () => _pick(
+              (PlatformPickedPicture picture) => _mobilePicture = picture),
+          onRemove: _mobilePicture == null
+              ? null
+              : () => setState(() => _mobilePicture = null),
+        ),
+      ],
+    );
+  }
+}
+
 class _NewBannerPage extends StatefulWidget {
   final PlatformAdminBannersController part;
   final VoidCallback onBack;
@@ -412,6 +529,7 @@ class _NewBannerPageState extends State<_NewBannerPage> {
           name: getTranslated('platform_admin_banner_picture', context)!,
           isRequired: true,
           picked: _picture,
+          fits: widget.part.fits(_place, field: 'picture'),
           error: PlatformAdminTexts.fieldError(context, refused, 'picture'),
           onPick: () =>
               _pick((PlatformPickedPicture picture) => _picture = picture),
@@ -421,6 +539,7 @@ class _NewBannerPageState extends State<_NewBannerPage> {
           name: getTranslated('platform_admin_banner_mobile_picture', context)!,
           note: getTranslated('optional', context),
           picked: _mobilePicture,
+          fits: widget.part.fits(_place, field: 'mobile_picture'),
           error:
               PlatformAdminTexts.fieldError(context, refused, 'mobile_picture'),
           onPick: () => _pick(

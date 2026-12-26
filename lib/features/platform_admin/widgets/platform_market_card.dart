@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_sales_block.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -11,11 +12,11 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One market, as the platform owner reads it: whether it is open and legally
-/// ready, what its orders are doing, what waits, what was asked back, what is
-/// short, what is wrong, and the one thing that is not reported.
+/// ready, what it sold, what its orders are doing, what waits, what was asked
+/// back, what is short and what is wrong.
 ///
-/// Every figure is the market's own. Nothing here is added to another market's,
-/// and there is no money on it: where sales would be, the card says why not.
+/// Every figure is the market's own and nothing here is added to another
+/// market's. The one money figure is [PlatformSalesBlock].
 class PlatformMarketCard extends StatelessWidget {
   final PlatformMarketOverview overview;
 
@@ -52,11 +53,11 @@ class PlatformMarketCard extends StatelessWidget {
           ],
         ]),
         const SizedBox(height: Dimensions.paddingSizeDefault),
+        PlatformSalesBlock(sales: overview.figures.sales, company: facts?.legalEntity),
+        const SizedBox(height: Dimensions.paddingSizeSmall),
         PlatformFiguresBlock(figures: overview.figures),
         const SizedBox(height: Dimensions.paddingSizeSmall),
         _AlertCounts(counts: overview.alerts, onOpen: onOpenAlerts),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        PlatformSalesNote(sales: overview.figures.sales),
       ],
     );
   }
@@ -75,8 +76,7 @@ class PlatformMarketCard extends StatelessWidget {
 /// a zero there would say nothing is held when the truth is that nothing is
 /// recorded -- and a note says so when either is missing.
 ///
-/// Every value here is a whole count of products or units. There is no money on
-/// this card: see [PlatformSalesNote] for the one thing that is not reported.
+/// Every value here is a whole count of products or units, and none is money.
 class PlatformFiguresBlock extends StatelessWidget {
   final PlatformFigures figures;
 
@@ -274,16 +274,6 @@ class PlatformFigureRow extends StatelessWidget {
   }
 }
 
-/// Where sales would be, and why they are not.
-class PlatformSalesNote extends StatelessWidget {
-  final PlatformSalesFigure sales;
-
-  const PlatformSalesNote({super.key, required this.sales});
-
-  @override
-  Widget build(BuildContext context) => PlatformFigureNote(text: PlatformAdminTexts.sales(context, sales));
-}
-
 /// The orders that belong to no single market, kept apart from every market's own.
 class PlatformUnattributedCard extends StatelessWidget {
   final PlatformUnattributedOverview unattributed;
@@ -308,9 +298,9 @@ class PlatformUnattributedCard extends StatelessWidget {
           style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
         ),
         const SizedBox(height: Dimensions.paddingSizeDefault),
-        PlatformFiguresBlock(figures: unattributed.figures),
+        PlatformSalesBlock(sales: unattributed.figures.sales),
         const SizedBox(height: Dimensions.paddingSizeSmall),
-        PlatformSalesNote(sales: unattributed.figures.sales),
+        PlatformFiguresBlock(figures: unattributed.figures),
       ],
     );
   }
@@ -326,7 +316,7 @@ class _Header extends StatelessWidget {
   /// It is on the card because a market is a selling company and not only a
   /// country (GCC-20 AC2): the figures under it are that company's books, and
   /// an owner reading six cards has to be able to tell whose. It is drawn as a
-  /// name and never beside a figure, which is the rule the money note keeps.
+  /// name and never beside a figure.
   final String? legalEntity;
 
   /// The name that company trades under, where the platform records one that is

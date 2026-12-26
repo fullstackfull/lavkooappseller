@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_themes_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
@@ -14,15 +16,19 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Chooses a picture out of the ones kept for the theme of the market, or adds one of the phone to them first. Answers its address.
 Future<String?> choosePlatformThemePicture(
-    BuildContext context, PlatformAdminThemesController part) {
+    BuildContext context, PlatformAdminThemesController part,
+    {MediaSpecification? fits}) {
   part.loadPictures();
-  return showLavkooSheet<String>(context, (_) => _Pictures(part: part));
+  return showLavkooSheet<String>(
+      context, (_) => _Pictures(part: part, fits: fits));
 }
 
 class _Pictures extends StatelessWidget {
   final PlatformAdminThemesController part;
 
-  const _Pictures({required this.part});
+  final MediaSpecification? fits;
+
+  const _Pictures({required this.part, this.fits});
 
   Future<void> _addOne(BuildContext context) async {
     final PlatformPickedPicture? picked = await part.service.pickPicture();
@@ -62,6 +68,11 @@ class _Pictures extends StatelessWidget {
                   label: Text(getTranslated(
                       'platform_admin_picture_from_phone', context)!),
                 ),
+                if (fits != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: MediaFitsTextWidget(fits!),
+                  ),
                 const SizedBox(height: 12),
                 PlatformHeldView<PlatformThemePictures>(
                   held: part.pictures,

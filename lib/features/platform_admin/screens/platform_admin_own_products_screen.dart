@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_own_products_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -404,6 +405,11 @@ class _ProductPageState extends State<_ProductPage> {
             for (final String picture in product.pictures)
               PlatformPicture(address: picture, size: 84),
           ]),
+          if (mayAdd && _part.fits != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: MediaFitsTextWidget(_part.fits!),
+            ),
           if (mayAdd)
             Padding(
               padding: const EdgeInsets.only(top: 12),
@@ -600,6 +606,7 @@ class _NewProductPageState extends State<_NewProductPage> {
           name: getTranslated('image', context)!,
           isRequired: true,
           picked: _picture,
+          fits: _part.fits,
           error: PlatformAdminTexts.fieldError(context, refused, 'picture'),
           onPick: () async {
             final PlatformPickedPicture? picture =

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -61,6 +63,7 @@ class PlatformPictureField extends StatelessWidget {
     this.address,
     this.note,
     this.error,
+    this.fits,
     this.onRemove,
     this.isRequired = false,
   });
@@ -71,6 +74,9 @@ class PlatformPictureField extends StatelessWidget {
   final String? address;
   final String? note;
   final String? error;
+
+  /// What the server takes here, and what looks best.
+  final MediaSpecification? fits;
   final VoidCallback? onRemove;
   final bool isRequired;
 
@@ -137,6 +143,7 @@ class PlatformPictureField extends StatelessWidget {
                       style: TextStyle(color: palette.error)),
                 ),
             ]),
+            if (fits != null) MediaFitsTextWidget(fits!),
             if (error != null || note != null)
               Text(error ?? note!,
                   style: robotoRegular.copyWith(

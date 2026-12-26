@@ -32,12 +32,32 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
   final PlatformAdminHeld<PlatformThemePictures> pictures =
       PlatformAdminHeld<PlatformThemePictures>();
 
+  final PlatformAdminHeld<PlatformThemeStarts> starts =
+      PlatformAdminHeld<PlatformThemeStarts>();
+  final PlatformAdminHeld<List<PlatformThemePart>> parts =
+      PlatformAdminHeld<List<PlatformThemePart>>();
+
   String? _market;
+  bool _isStarting = false;
+  PlatformThemeStarted? _started;
   String _page = home;
   int _picturesPage = 1;
 
   String? get market => _market;
   String get page => _page;
+
+  String get pageTitle =>
+      draft.value?.pages
+          .where((PlatformThemePage page) => page.slug == _page)
+          .firstOrNull
+          ?.title ??
+      _page;
+
+  /// Whether the market that is open is choosing what its first draft begins with.
+  bool get isStarting => _isStarting;
+
+  /// What did not come along with the draft that was just started, until the market is left.
+  PlatformThemeStarted? get started => _started;
 
   PlatformMarketTheme? get theme => themes.value
       ?.where((PlatformMarketTheme theme) => theme.market == _market)
@@ -57,10 +77,16 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
     loadDraft();
   }
 
+  /// Opens a market that has no theme of its own, on what it can start from.
+  void openStarts(String market) {
+    _market = market;
+    _isStarting = true;
+    forgetRefusal();
+    loadStarts();
+  }
+
   void closeMarket() {
-    _market = null;
-    <PlatformAdminHeld<Object?>>[draft, section, look, versions, pictures]
-        .forEach(drop);
+    _leaveMarket();
     forgetRefusal();
     tell();
     load(force: true);
@@ -128,6 +154,49 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
                   hasMore: more.hasMore));
         });
       });
+
+  Future<void> loadStarts({bool force = false}) =>
+      _ofMarket((String market) => read<PlatformThemeStarts>(starts,
+          of: market, force: force, ask: () => service.starts(market: market)));
+
+  Future<void> loadParts({bool force = false}) =>
+      _ofMarket((String market) => read<List<PlatformThemePart>>(parts,
+          of: '$market/$_page',
+          force: force,
+          ask: () => service.parts(market: market, page: _page)));
+
+  /// Makes the first draft of the market, from a ready-made theme or from the theme of another market, and opens it.
+  Future<bool> begin({String? starter, String? fromMarket}) async {
+    final String? market = _market;
+    if (market == null) return false;
+
+    final PlatformThemeStarted? started = await write<PlatformThemeStarted>(
+        () => service.begin(
+            market: market, starter: starter, fromMarket: fromMarket));
+    if (started == null) return false;
+
+    _isStarting = false;
+    _started = started;
+    openMarket(market);
+    await load(force: true);
+    return true;
+  }
+
+  /// Puts a ready-made section last on the page that is open. Answers the section, or null where it was refused.
+  Future<int?> addPart(String part) async {
+    int? added;
+    await _change((String market) async {
+      final PlatformAdminResult<PlatformThemeStamp> answer =
+          await service.addPart(
+              market: market,
+              stamp: draft.value!.stamp.stamp,
+              page: draft.value!.page,
+              part: part);
+      added = answer.value?.addedSectionId;
+      return answer;
+    });
+    return added;
+  }
 
   Future<bool> startDraft() =>
       _change((String market) => service.startDraft(market: market));
@@ -224,16 +293,24 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
     if (market != null) await work(market);
   }
 
-  @override
-  void forget() {
+  void _leaveMarket() {
     <PlatformAdminHeld<Object?>>[
-      themes,
       draft,
       section,
       look,
       versions,
-      pictures
+      pictures,
+      starts,
+      parts,
     ].forEach(drop);
     _market = null;
+    _isStarting = false;
+    _started = null;
+  }
+
+  @override
+  void forget() {
+    drop(themes);
+    _leaveMarket();
   }
 }

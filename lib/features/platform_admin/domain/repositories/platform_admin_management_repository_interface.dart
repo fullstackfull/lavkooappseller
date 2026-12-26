@@ -73,6 +73,13 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required String buttonText,
   });
 
+  Future<PlatformAdminResult<PlatformBannerModel>> replaceBannerPictures({
+    required String market,
+    required int bannerId,
+    PlatformPickedPicture? picture,
+    PlatformPickedPicture? mobilePicture,
+  });
+
   Future<PlatformAdminResult<PlatformBannerModel>> showOrHideBanner({
     required String market,
     required int bannerId,

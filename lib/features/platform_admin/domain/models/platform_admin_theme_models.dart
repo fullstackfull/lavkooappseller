@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 
 /// One version of a theme: the one customers see, a draft, or one that was replaced.
@@ -76,11 +77,15 @@ class PlatformThemeStamp {
   final int undo;
   final int redo;
 
+  /// The section this change put on the page, where it put one.
+  final int? addedSectionId;
+
   const PlatformThemeStamp(
       {required this.draftId,
       required this.stamp,
       required this.undo,
-      required this.redo});
+      required this.redo,
+      this.addedSectionId});
 
   factory PlatformThemeStamp.fromJson(Map<String, dynamic> json) {
     final Map<String, dynamic> steps = PlatformJson.map(json['steps']);
@@ -90,8 +95,137 @@ class PlatformThemeStamp {
       stamp: PlatformJson.string(json['stamp']) ?? '',
       undo: PlatformJson.count(steps['undo']),
       redo: PlatformJson.count(steps['redo']),
+      addedSectionId: PlatformJson.integer(json['section_id']),
     );
   }
+}
+
+/// A ready-made theme a market can start from.
+class PlatformReadyTheme {
+  final String key;
+  final String name;
+  final String about;
+  final String? picture;
+  final List<String> pages;
+  final int sections;
+
+  /// The kinds of category the shop has nothing for, whose sections would not come along.
+  final List<String> leftOut;
+
+  const PlatformReadyTheme({
+    required this.key,
+    required this.name,
+    required this.about,
+    required this.pages,
+    required this.sections,
+    required this.leftOut,
+    this.picture,
+  });
+
+  factory PlatformReadyTheme.fromJson(Map<String, dynamic> json) =>
+      PlatformReadyTheme(
+        key: PlatformJson.string(json['key']) ?? '',
+        name: PlatformJson.string(json['name']) ?? '',
+        about: PlatformJson.string(json['about']) ?? '',
+        picture: PlatformJson.string(json['picture']),
+        pages: PlatformJson.strings(json['pages']),
+        sections: PlatformJson.count(json['sections']),
+        leftOut: PlatformJson.strings(json['left_out']),
+      );
+}
+
+/// The theme customers of another market of this operator see.
+class PlatformThemeOfAnother {
+  final String market;
+  final String name;
+  final String version;
+  final int sections;
+
+  const PlatformThemeOfAnother({
+    required this.market,
+    required this.name,
+    required this.version,
+    required this.sections,
+  });
+
+  factory PlatformThemeOfAnother.fromJson(Map<String, dynamic> json) =>
+      PlatformThemeOfAnother(
+        market: PlatformJson.string(json['market']) ?? '',
+        name: PlatformJson.string(json['name']) ?? '',
+        version: PlatformJson.string(json['version']) ?? '',
+        sections: PlatformJson.count(json['sections']),
+      );
+}
+
+/// What a market without a theme of its own can start from.
+class PlatformThemeStarts {
+  final List<PlatformReadyTheme> readyMade;
+  final List<PlatformThemeOfAnother> others;
+
+  const PlatformThemeStarts({required this.readyMade, required this.others});
+
+  factory PlatformThemeStarts.fromJson(Map<String, dynamic> json) =>
+      PlatformThemeStarts(
+        readyMade: PlatformJson.maps(json['starters'])
+            .map(PlatformReadyTheme.fromJson)
+            .toList(),
+        others: PlatformJson.maps(json['themes'])
+            .map(PlatformThemeOfAnother.fromJson)
+            .toList(),
+      );
+}
+
+/// What did not come along when a market was given its first draft.
+class PlatformThemeStarted {
+  final List<String> leftOut;
+  final int products;
+  final int pictures;
+  final int banners;
+
+  const PlatformThemeStarted({
+    required this.leftOut,
+    required this.products,
+    required this.pictures,
+    required this.banners,
+  });
+
+  bool get isWhole =>
+      leftOut.isEmpty && products == 0 && pictures == 0 && banners == 0;
+
+  factory PlatformThemeStarted.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic> notBrought =
+        PlatformJson.map(json['not_brought']);
+
+    return PlatformThemeStarted(
+      leftOut: PlatformJson.strings(json['left_out']),
+      products: PlatformJson.count(notBrought['products']),
+      pictures: PlatformJson.count(notBrought['pictures']),
+      banners: PlatformJson.count(notBrought['banners']),
+    );
+  }
+}
+
+/// A ready-made section of the library of the web editor.
+class PlatformThemePart {
+  final String key;
+  final String name;
+  final String about;
+  final String? picture;
+
+  const PlatformThemePart({
+    required this.key,
+    required this.name,
+    required this.about,
+    this.picture,
+  });
+
+  factory PlatformThemePart.fromJson(Map<String, dynamic> json) =>
+      PlatformThemePart(
+        key: PlatformJson.string(json['key']) ?? '',
+        name: PlatformJson.string(json['name']) ?? '',
+        about: PlatformJson.string(json['about']) ?? '',
+        picture: PlatformJson.string(json['picture']),
+      );
 }
 
 class PlatformThemePage {
@@ -216,6 +350,9 @@ class PlatformThemeField {
   final num? step;
   final List<PlatformThemeFieldLanguage> languages;
 
+  /// What fits a picture here, as the section is set now.
+  final MediaSpecification? fits;
+
   const PlatformThemeField({
     required this.key,
     required this.type,
@@ -227,6 +364,7 @@ class PlatformThemeField {
     this.max,
     this.step,
     this.languages = const <PlatformThemeFieldLanguage>[],
+    this.fits,
   });
 
   static List<PlatformThemeField> listFrom(Object? value) =>
@@ -260,6 +398,7 @@ class PlatformThemeField {
                     value: language['value'],
                   ),
               ],
+              fits: MediaSpecification.orNone(json['guide']),
             ),
       ];
 

@@ -106,6 +106,67 @@ class PlatformAdminThemeRepository
       );
 
   @override
+  Future<PlatformAdminResult<PlatformThemeStarts>> starts(
+          {required String market}) =>
+      session.asTheOperator<PlatformThemeStarts>(
+        (String token) => apiClient.get(
+          '/theme-starts',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+        ),
+        _row(PlatformThemeStarts.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStarted>> begin(
+          {required String market, String? starter, String? fromMarket}) =>
+      session.asTheOperator<PlatformThemeStarted>(
+        (String token) => apiClient.post(
+          '/theme-starts',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          body: <String, Object?>{
+            if (starter != null) 'starter': starter,
+            if (fromMarket != null) 'from_market': fromMarket,
+          },
+        ),
+        _row(PlatformThemeStarted.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<List<PlatformThemePart>>> parts(
+          {required String market, required String page}) =>
+      session.asTheOperator<List<PlatformThemePart>>(
+        (String token) => apiClient.get(
+          '/theme-parts',
+          bearerToken: token,
+          query: <String, String>{'market': market, 'page': page},
+        ),
+        (PlatformAdminReply reply) => reply.data is List
+            ? PlatformJson.maps(reply.data)
+                .map(PlatformThemePart.fromJson)
+                .toList()
+            : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> addPart({
+    required String market,
+    required String stamp,
+    required String page,
+    required String part,
+  }) =>
+      session.asTheOperator<PlatformThemeStamp>(
+        (String token) => apiClient.post(
+          '/theme-parts',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          body: <String, Object?>{'stamp': stamp, 'page': page, 'part': part},
+        ),
+        _row(PlatformThemeStamp.fromJson),
+      );
+
+  @override
   Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
           {required String market}) =>
       session.asTheOperator<PlatformThemeStamp>(

@@ -39,9 +39,11 @@ void main() {
       'theme_change',
       'theme_draft',
       'theme_look',
+      'theme_parts',
       'theme_pictures',
       'theme_preview',
       'theme_section',
+      'theme_starts',
       'theme_versions',
       'themes',
     ]);

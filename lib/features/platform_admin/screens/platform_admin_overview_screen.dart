@@ -16,8 +16,8 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// window of days, counted by the server when the screen asked.
 ///
 /// The market chosen here is the market of every screen of the shell. The figures
-/// of one market are never added to another's, and there is no money on this
-/// screen: sales say why they are not reported.
+/// of one market are never added to another's, and what each sold is written in
+/// its own currency.
 class PlatformAdminOverviewScreen extends StatelessWidget {
   /// Opens the alerts of a market. Without it the alert counts of a card are only read.
   final ValueChanged<String>? onOpenAlerts;
