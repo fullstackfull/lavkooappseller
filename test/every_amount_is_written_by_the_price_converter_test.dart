@@ -74,7 +74,8 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
     '_clearanceConfigModel?.discountAmount ?? 0': _box,
   },
   'lib/features/coupon/screens/add_new_coupon_screen.dart': <String, String>{
-    'widget.coupons!.discount': 'a discount in per cent; an amount is written beside it by PriceConverter',
+    'widget.coupons!.discount':
+        'a discount in per cent; an amount is written beside it by PriceConverter',
   },
   'lib/features/shop/screens/other_setup_screen.dart': <String, String>{
     'profileController.userInfoModel?.minimumOrderAmount?': _box,
@@ -220,8 +221,7 @@ Set<String> amountsWrittenAsTheyAre(String source) {
           .trim()
           .replaceAll(RegExp(r'\.(round|truncate|toInt|toString)\(\)$'), '')
           .replaceAll(RegExp(r'[!?]+$'), '');
-      if (_namesAnAmount.hasMatch(name) &&
-          !_writers.any(expression.contains)) {
+      if (_namesAnAmount.hasMatch(name) && !_writers.any(expression.contains)) {
         found.add(expression.trim());
       }
     }
@@ -234,8 +234,10 @@ Set<String> amountsWrittenAsTheyAre(String source) {
 int decimalsGivenBy(String source) => source
     .split('\n')
     .where((String line) => !line.trimLeft().startsWith('//'))
-    .fold(0,
-        (int total, String line) => total + _givenDecimals.allMatches(line).length);
+    .fold(
+        0,
+        (int total, String line) =>
+            total + _givenDecimals.allMatches(line).length);
 
 /// What a person reads: a screen, its widgets, and the controllers that fill its boxes.
 bool _isRead(String path) =>
@@ -256,19 +258,17 @@ void main() {
 
   group('the census', () {
     test('finds no amount but the ones that were looked at', () {
-      expect(
-          <String, Set<String>>{
-            for (final MapEntry<String, String> source in sources.entries)
-              if (_isRead(source.key))
-                if (amountsWrittenAsTheyAre(source.value)
-                    case final Set<String> amounts when amounts.isNotEmpty)
-                  source.key: amounts,
-          },
-          <String, Set<String>>{
-            for (final MapEntry<String, Map<String, String>> file
-                in _written.entries)
-              file.key: file.value.keys.toSet(),
-          },
+      expect(<String, Set<String>>{
+        for (final MapEntry<String, String> source in sources.entries)
+          if (_isRead(source.key))
+            if (amountsWrittenAsTheyAre(source.value)
+                case final Set<String> amounts when amounts.isNotEmpty)
+              source.key: amounts,
+      }, <String, Set<String>>{
+        for (final MapEntry<String, Map<String, String>> file
+            in _written.entries)
+          file.key: file.value.keys.toSet(),
+      },
           reason:
               'an amount of money is written by PriceConverter, with the decimals of its currency; anything else is listed above with what it is');
     });
@@ -281,7 +281,9 @@ void main() {
       }, <String, int>{
         for (final MapEntry<String, (int, String)> file in _fixed.entries)
           file.key: file.value.$1,
-      }, reason: 'is the number an amount of money? Then PriceConverter writes it.');
+      },
+          reason:
+              'is the number an amount of money? Then PriceConverter writes it.');
     });
 
     test('sees an amount however it is put into a text', () {
@@ -314,7 +316,8 @@ void main() {
     });
   });
 
-  test('a currency is written with its own decimals, whatever the server says of it',
+  test(
+      'a currency is written with its own decimals, whatever the server says of it',
       () {
     expect(<String, int>{
       for (final String code in <String>[
@@ -329,7 +332,8 @@ void main() {
 
   /// A shop of one currency whose operator typed [typed] decimals, the number that used to be every currency's.
   Future<List<SingleChildWidget>> shopOf(String code,
-      {int? typed, Map<String, dynamic> alsoTold = const <String, dynamic>{}}) async {
+      {int? typed,
+      Map<String, dynamic> alsoTold = const <String, dynamic>{}}) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
 
     return <SingleChildWidget>[
@@ -337,18 +341,16 @@ void main() {
           value: ThemeController(
               sharedPreferences: await SharedPreferences.getInstance())),
       ChangeNotifierProvider<SplashController>.value(
-          value: await loadedSplashController(
-              config: <String, dynamic>{
-            ...moneyStoreConfig(
-                currencyModel: 'single_currency',
-                symbolPosition: 'left',
-                decimals: typed,
-                currencies: <Map<String, dynamic>>[
-                  moneyStoreCurrency(1, code, code, 1)
-                ]),
-            ...alsoTold,
-          },
-              shownCurrencyCode: code)),
+          value: await loadedSplashController(config: <String, dynamic>{
+        ...moneyStoreConfig(
+            currencyModel: 'single_currency',
+            symbolPosition: 'left',
+            decimals: typed,
+            currencies: <Map<String, dynamic>>[
+              moneyStoreCurrency(1, code, code, 1)
+            ]),
+        ...alsoTold,
+      }, shownCurrencyCode: code)),
     ];
   }
 
@@ -362,7 +364,8 @@ void main() {
   }
 
   group('on the screen', () {
-    for (final (String code, String earned, String price) in <(String, String, String)>[
+    for (final (String code, String earned, String price)
+        in <(String, String, String)>[
       ('SAR', 'SAR13.99', '13.99'),
       ('EGP', 'EGP13.99', '13.99'),
       ('SYP', 'SYP13.99', '13.99'),
@@ -375,8 +378,8 @@ void main() {
           final List<String> texts = await read(
               tester,
               InfoItemWidget(
-                  seller: ProfileInfoModel(
-                      wallet: Wallet(totalEarning: 13.99))),
+                  seller:
+                      ProfileInfoModel(wallet: Wallet(totalEarning: 13.99))),
               await shopOf(code, typed: typed));
 
           expect(texts, contains(earned));
@@ -421,7 +424,8 @@ void main() {
             everyElement(contains(price)));
         expect(texts.where((String text) => text.contains(price)).length,
             greaterThanOrEqualTo(7),
-            reason: 'the line, three discounts, the tax, the subtotal and the total');
+            reason:
+                'the line, three discounts, the tax, the subtotal and the total');
       });
     }
 
@@ -440,8 +444,7 @@ void main() {
       final List<String> texts = await read(
           tester,
           InfoItemWidget(
-              seller:
-                  ProfileInfoModel(wallet: Wallet(totalEarning: 1250))),
+              seller: ProfileInfoModel(wallet: Wallet(totalEarning: 1250))),
           await shopOf('SYP', typed: 2, alsoTold: <String, dynamic>{
             'currency_decimals': <String, dynamic>{'SYP': 0},
           }));
