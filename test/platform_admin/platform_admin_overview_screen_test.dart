@@ -215,6 +215,21 @@ void main() {
       }
     });
 
+    testWidgets('offers a market that was added from the panel by the name the platform gives it', (WidgetTester tester) async {
+      final Map<String, dynamic> answer = fixtureData('markets_owner');
+      service.onMarkets = () async => PlatformAdminResult<PlatformMarketDirectory>.success(PlatformMarketDirectory.fromJson(<String, dynamic>{
+            ...answer,
+            'markets': <dynamic>[
+              ...answer['markets'] as List<dynamic>,
+              <String, dynamic>{'code': 'EG', 'path': 'eg', 'currency': 'EGP', 'active': false, 'name': 'Egypt', 'names': <String, String>{'ar': 'مصر'}},
+            ],
+          }));
+      await pumpOverview(tester);
+
+      expect(find.widgetWithText(InkWell, 'Egypt'), findsOneWidget);
+      expect(find.widgetWithText(InkWell, 'EG'), findsNothing);
+    });
+
     testWidgets('asks for that market alone, and no card of any other market is left on the screen',
         (WidgetTester tester) async {
       await pumpOverview(tester);

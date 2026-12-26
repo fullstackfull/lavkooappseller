@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 
 /// One market the SERVER says this seller may work in, exactly as it answered it.
 ///
@@ -19,6 +20,7 @@ class OfferedMarket {
     required this.decimals,
     required this.active,
     required this.isDefault,
+    this.servedName = const ServedMarketName(),
   });
 
   /// The market as the server listed it, or null when the entry carries no country or no currency: a market with neither cannot be
@@ -43,6 +45,7 @@ class OfferedMarket {
           : decimalsFrom(entry['currency_decimals']),
       active: entry['active'] == true,
       isDefault: entry['is_default'] == true,
+      servedName: ServedMarketName.fromJson(entry),
     );
   }
 
@@ -55,6 +58,9 @@ class OfferedMarket {
   final bool active;
 
   final bool isDefault;
+
+  /// How the shop calls the market, where its answer says it.
+  final ServedMarketName servedName;
 
   /// @return the markets of an answer, in the order the server listed them, with any entry it could not read left out
   static List<OfferedMarket> listFromJson(Object? markets) {
@@ -78,6 +84,7 @@ class OfferedMarket {
                   'currency_decimals': market.decimals,
                   'active': market.active,
                   'is_default': market.isDefault,
+                  ...market.servedName.toJson(),
                 })
             .toList(growable: false),
       );

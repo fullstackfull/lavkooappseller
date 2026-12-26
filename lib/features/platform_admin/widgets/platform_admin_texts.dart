@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
@@ -10,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 
 /// The words of the platform admin shell, chosen by the codes the API speaks in.
 ///
@@ -21,16 +24,26 @@ abstract final class PlatformAdminTexts {
   /// A moment, in the zone of the phone, as the rest of the app writes one.
   static String moment(DateTime moment) => DateConverter.formatDateWithCommaAnd24Hour(moment);
 
-  /// The market chip, and the name of a market on its card. A market the app has no
-  /// name for is shown by its code, which is what the platform calls it.
-  static String marketName(BuildContext context, String code) => switch (code) {
-        'SA' => getTranslated('platform_admin_market_sa', context)!,
-        'AE' => getTranslated('platform_admin_market_ae', context)!,
-        'KW' => getTranslated('platform_admin_market_kw', context)!,
-        'QA' => getTranslated('platform_admin_market_qa', context)!,
-        'BH' => getTranslated('platform_admin_market_bh', context)!,
-        'OM' => getTranslated('platform_admin_market_om', context)!,
-        _ => code,
+  /// The market chip, and the name of a market on its card: as the platform calls it, then as this app does, and by its code when neither names it.
+  static String marketName(BuildContext context, String code) {
+    final String? own = _ownMarketName(context, code);
+    final ServedMarketName? served =
+        Provider.of<PlatformAdminController?>(context, listen: false)?.marketInfo(code)?.servedName;
+
+    return (served == null
+            ? own
+            : served.inLanguage(Localizations.maybeLocaleOf(context)?.languageCode, orOwn: own)) ??
+        code;
+  }
+
+  static String? _ownMarketName(BuildContext context, String code) => switch (code) {
+        'SA' => getTranslated('platform_admin_market_sa', context),
+        'AE' => getTranslated('platform_admin_market_ae', context),
+        'KW' => getTranslated('platform_admin_market_kw', context),
+        'QA' => getTranslated('platform_admin_market_qa', context),
+        'BH' => getTranslated('platform_admin_market_bh', context),
+        'OM' => getTranslated('platform_admin_market_om', context),
+        _ => null,
       };
 
   /// The chip that means every market the viewer may see: all of them for the
