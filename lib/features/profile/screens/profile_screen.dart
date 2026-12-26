@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -155,6 +156,8 @@ class ProfileScreenState extends State<ProfileScreen> {
                     onPick: _choose,
                   ),
                 ),
+                const SizedBox(height: 8),
+                const MediaGuidanceWidget(of: 'person', textAlign: TextAlign.center),
                 const SizedBox(height: 20),
                 LavkooGroupWidget(
                   title: getTranslated('personal_information', context)!,

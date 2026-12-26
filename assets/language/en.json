@@ -2716,5 +2716,8 @@
   "platform_admin_action_theme_pictures_keep": "Added a picture to a design",
   "platform_admin_action_theme_draft_order": "Changed the order of sections",
   "platform_admin_action_theme_section_visibility": "Showed or hid a part of a design",
-  "platform_admin_action_theme_look_write": "Changed the colours or motion of a design"
+  "platform_admin_action_theme_look_write": "Changed the colours or motion of a design",
+  "best_size": "Best size",
+  "pixels": "pixels",
+  "file_types": "Formats"
 }

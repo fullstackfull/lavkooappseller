@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
@@ -83,6 +84,7 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
           const SizedBox(height: 8),
           Text('${getTranslated('profile_image', context)} (1:1)${rider == null ? ' *' : ''}',
               style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
+          const MediaGuidanceWidget(of: 'person', textAlign: TextAlign.center),
           const SizedBox(height: 16),
           LavkooFieldWidget(
             name: getTranslated('first_name', context)!,
@@ -242,6 +244,8 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
                 ),
               LavkooPhotoFieldWidget(
                   height: 104, onPick: () => deliveryManController.pickImage(false, false)),
+              const SizedBox(height: 8),
+              const MediaGuidanceWidget(of: 'identity_photo'),
             ]),
           ),
         ]),

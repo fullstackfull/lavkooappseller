@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'dart:math';
@@ -361,7 +362,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                   ]), style: name),
                   const SizedBox(height: 4),
                   Text(getTranslated('thumbnail_note', context)!, style: note),
-                  Text('${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}', style: note),
+                  MediaGuidanceWidget(of: 'product', otherwise: '${getTranslated('jpg_png_less_then_1_mb', context) ?? ''} ${getTranslated('ratio_1_1', context) ?? ''}', style: note),
                 ]),
               ),
             ]),
@@ -370,6 +371,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
             Text(getTranslated('additional_product_images', context)!, style: name),
             const SizedBox(height: 2),
             Text(getTranslated('upload_any_additional_images_for', context)!, style: note),
+            MediaGuidanceWidget(of: 'product', style: note),
             const SizedBox(height: 10),
             ProductPhotosWidget(children: [
               if (_update)

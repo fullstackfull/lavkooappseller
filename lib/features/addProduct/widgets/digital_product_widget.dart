@@ -115,6 +115,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
 
         return AddProductSectionWidget(
           title: getTranslated('upload_file', context)!,
+          media: 'digital_product',
           childrens: <Widget>[
             ProductFileTileWidget(
               label: getTranslated('click_to_add', context)!,

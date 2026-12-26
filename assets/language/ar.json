@@ -2716,5 +2716,8 @@
   "platform_admin_action_theme_pictures_keep": "إضافة صورة إلى تصميم",
   "platform_admin_action_theme_draft_order": "تغيير ترتيب الأقسام",
   "platform_admin_action_theme_section_visibility": "إظهار أو إخفاء جزء من تصميم",
-  "platform_admin_action_theme_look_write": "تعديل ألوان تصميم أو حركته"
+  "platform_admin_action_theme_look_write": "تعديل ألوان تصميم أو حركته",
+  "best_size": "أفضل مقاس",
+  "pixels": "بكسل",
+  "file_types": "الصيغ"
 }
