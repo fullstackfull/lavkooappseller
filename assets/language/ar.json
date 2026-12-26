@@ -2789,6 +2789,7 @@
   "platform_admin_not_possible_stock_held": "لا يمكن أن يقل المخزون عن الكمية المحجوزة للطلبات.",
   "platform_admin_not_possible_variant": "لم يعد هذا الخيار من المنتج موجودًا.",
   "platform_admin_not_possible_stock_negative": "لا يمكن أن يقل المخزون عن الصفر.",
+  "platform_admin_not_possible_stock_not_recorded": "لم يتغير المخزون لأن الحركة لم تُسجَّل. حاول مرة أخرى.",
   "platform_admin_not_possible_no_unit": "يُسلَّم هذا المنتج كملف وليست له وحدة.",
   "platform_admin_not_possible_offer_elsewhere": "يعمل هذا العرض أيضًا في سوق خارج صلاحياتك، لذلك يتم تعديله من لوحة الإدارة.",
   "platform_admin_not_possible_offer_replaces": "تفعيل هذا العرض يوقف عرضًا في سوق خارج صلاحياتك.",

@@ -565,6 +565,8 @@ abstract final class PlatformAdminTexts {
           getTranslated('platform_admin_not_possible_variant', context)!,
         'adjustment_would_make_stock_negative' =>
           getTranslated('platform_admin_not_possible_stock_negative', context)!,
+        'stock_change_could_not_be_written_down' =>
+          getTranslated('platform_admin_not_possible_stock_not_recorded', context)!,
         'product_has_no_unit' =>
           getTranslated('platform_admin_not_possible_no_unit', context)!,
         'offer_also_runs_in_another_market' =>

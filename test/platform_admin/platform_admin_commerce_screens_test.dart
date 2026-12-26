@@ -301,6 +301,37 @@ void main() {
       expect(find.text('Saved'), findsNothing);
     });
 
+    testWidgets('that could not be recorded says that nothing changed',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('POST /own-products/700/stock', <ServerAnswer>[
+        (
+          status: 409,
+          body: <String, Object?>{
+            'errors': <Object?>[
+              <String, Object?>{
+                'code': 'not_possible',
+                'reason': 'stock_change_could_not_be_written_down'
+              }
+            ]
+          }
+        ),
+      ]);
+      await openFigures(tester, shell: shell);
+      await ManagementShell.type(tester, 'New stock', '5');
+      await ManagementShell.settle(tester);
+      await chooseReason(tester, 'Damaged');
+
+      await ManagementShell.press(
+          tester, ManagementShell.button('Change the stock'));
+      await ManagementShell.agree(tester);
+      expect(
+          find.text(
+              'The stock did not change because the movement could not be recorded. Try again.'),
+          findsOneWidget);
+      expect(find.text('Saved'), findsNothing);
+    });
+
     testWidgets('kept by a warehouse says so in place of the button',
         (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();

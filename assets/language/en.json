@@ -2789,6 +2789,7 @@
   "platform_admin_not_possible_stock_held": "The stock cannot be lower than what is held for orders.",
   "platform_admin_not_possible_variant": "This choice of the product is not there any more.",
   "platform_admin_not_possible_stock_negative": "The stock cannot go below zero.",
+  "platform_admin_not_possible_stock_not_recorded": "The stock did not change because the movement could not be recorded. Try again.",
   "platform_admin_not_possible_no_unit": "This product is delivered as a file and has no unit.",
   "platform_admin_not_possible_offer_elsewhere": "This offer also runs in a market outside your grant, so it is changed at the panel.",
   "platform_admin_not_possible_offer_replaces": "Switching this on would switch off an offer of a market outside your grant.",
