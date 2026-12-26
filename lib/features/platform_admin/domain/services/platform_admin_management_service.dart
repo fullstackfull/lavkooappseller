@@ -155,6 +155,20 @@ class PlatformAdminManagementService
       );
 
   @override
+  Future<PlatformAdminResult<PlatformBannerModel>> replaceBannerPictures({
+    required String market,
+    required int bannerId,
+    PlatformPickedPicture? picture,
+    PlatformPickedPicture? mobilePicture,
+  }) =>
+      repository.replaceBannerPictures(
+        market: market,
+        bannerId: bannerId,
+        picture: picture,
+        mobilePicture: mobilePicture,
+      );
+
+  @override
   Future<PlatformAdminResult<PlatformBannerModel>> showOrHideBanner({
     required String market,
     required int bannerId,

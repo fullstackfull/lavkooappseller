@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
@@ -375,6 +376,7 @@ abstract final class PlatformAdminTexts {
         'banners.view' => getTranslated('platform_admin_action_banners_view', context)!,
         'banners.draft' => getTranslated('platform_admin_action_banners_draft', context)!,
         'banners.words' => getTranslated('platform_admin_action_banners_words', context)!,
+        'banners.picture' => getTranslated('platform_admin_action_banners_picture', context)!,
         'banners.visibility' => getTranslated('platform_admin_action_banners_visibility', context)!,
         'coupon_drafts.view' => getTranslated('platform_admin_action_coupon_drafts_view', context)!,
         'coupon_drafts.write' => getTranslated('platform_admin_action_coupon_drafts_write', context)!,
@@ -387,6 +389,10 @@ abstract final class PlatformAdminTexts {
         'theme_look.view' => getTranslated('platform_admin_action_theme_look_view', context)!,
         'theme_pictures.view' => getTranslated('platform_admin_action_theme_pictures_view', context)!,
         'theme_preview.view' => getTranslated('platform_admin_action_theme_preview_view', context)!,
+        'theme_starts.view' => getTranslated('platform_admin_action_theme_starts_view', context)!,
+        'theme_starts.begin' => getTranslated('platform_admin_action_theme_starts_begin', context)!,
+        'theme_parts.view' => getTranslated('platform_admin_action_theme_parts_view', context)!,
+        'theme_parts.add' => getTranslated('platform_admin_action_theme_parts_add', context)!,
         'theme_draft.start' => getTranslated('platform_admin_action_theme_draft_start', context)!,
         'theme_draft.step' => getTranslated('platform_admin_action_theme_draft_step', context)!,
         'theme_section.words' => getTranslated('platform_admin_action_theme_section_words', context)!,
@@ -433,8 +439,8 @@ abstract final class PlatformAdminTexts {
         : '$how \u00b7 ${getTranslated('platform_admin_updated', context)!} ${moment(generatedAt)}';
   }
 
-  /// Why there is no sales figure. Never an amount: the app is never given one to show.
-  static String sales(BuildContext context, PlatformSalesFigure sales) => switch (sales.reason) {
+  /// Why there is no sales figure.
+  static String noSales(BuildContext context, PlatformSalesSummary sales) => switch (sales.reason) {
         'order_currency_not_recorded' => getTranslated('platform_admin_sales_order_currency_not_recorded', context)!,
         _ => getTranslated('platform_admin_sales_not_shown', context)!,
       };
@@ -489,6 +495,9 @@ abstract final class PlatformAdminTexts {
         'theme_draft_is_there_already' => getTranslated('platform_admin_not_possible_draft_exists', context)!,
         'theme_has_no_published_version' =>
           getTranslated('platform_admin_not_possible_nothing_published', context)!,
+        'market_has_a_theme_of_its_own' => getTranslated('platform_admin_not_possible_has_a_theme', context)!,
+        'the_theme_could_not_be_copied' => getTranslated('platform_admin_not_possible_theme_copy', context)!,
+        'section_does_not_fit_the_page' => getTranslated('platform_admin_not_possible_section_page', context)!,
         'nothing_to_undo_or_redo' => getTranslated('platform_admin_not_possible_nothing_to_undo', context)!,
         'colours_cannot_be_read_on_each_other' => getTranslated('platform_admin_not_possible_colours', context)!,
         _ => getTranslated('platform_admin_not_possible', context)!,

@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 
@@ -48,6 +49,9 @@ void main() {
   }
 
   const String stamp = 'the-stamp-it-has-now';
+  String stampOfTheDraft() =>
+      ((ManagementShell.management('theme_draft').body! as Map)['data']
+          as Map)['stamp'] as String;
 
   testWidgets(
       'the markets are the ones the server lists, each with the theme it is served',
@@ -82,9 +86,210 @@ void main() {
             'a market this version of the app has not heard of is still there');
     expect(ManagementShell.button('Open the draft'), findsOneWidget);
     expect(
-        find.text(
-            'This market has no design of its own to edit. Give it one at the panel.'),
-        findsOneWidget);
+        find.text('This market has no design of its own yet.'), findsOneWidget);
+    expect(ManagementShell.button('Start a design'), findsOneWidget);
+  });
+
+  group('a market without a design of its own', () {
+    Future<ManagementShell> openQatar(WidgetTester tester,
+        {Set<PlatformCapability> without =
+            const <PlatformCapability>{}}) async {
+      final ManagementShell shell =
+          await ManagementShell.signIn(without: without);
+      final Object? kuwait =
+          ((ManagementShell.management('themes').body! as Map)['data'] as List)
+              .single;
+      Map<String, Object?> qatar({required bool hasItsOwn}) =>
+          <String, Object?>{
+            ...kuwait! as Map<String, dynamic>,
+            'market': 'QA',
+            'can_be_edited': hasItsOwn,
+            'theme': <String, Object?>{
+              'name': 'Shop look',
+              'is_own': hasItsOwn
+            },
+          };
+      shell.answer('GET /themes', <ServerAnswer>[
+        for (final bool hasItsOwn in <bool>[false, true])
+          (
+            status: 200,
+            body: <String, Object?>{
+              'data': <Object?>[qatar(hasItsOwn: hasItsOwn)]
+            }
+          )
+      ]);
+      shell.answer('GET /theme-starts', <ServerAnswer>[
+        changed('theme_starts', (Map<String, dynamic> data) {
+          data['has_its_own'] = false;
+          data['themes'] = <Object?>[
+            <String, Object?>{
+              'market': 'KW',
+              'name': 'Kuwait look',
+              'version': 'First',
+              'sections': 2
+            }
+          ];
+        })
+      ]);
+      shell.answer('POST /theme-starts', <ServerAnswer>[
+        (
+          status: 200,
+          body: <String, Object?>{
+            'data': <String, Object?>{
+              'draft_id': 9,
+              'stamp': stamp,
+              'steps': <String, Object?>{'undo': 0, 'redo': 0},
+              'left_out': <String>['Make-up'],
+              'not_brought': <String, Object?>{
+                'products': 2,
+                'pictures': 0,
+                'banners': 0
+              },
+            }
+          }
+        )
+      ]);
+      await openThemes(tester, shell: shell);
+      return shell;
+    }
+
+    testWidgets(
+        'is given a draft of a ready-made one, whose picture and pages are seen first',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openQatar(tester);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Start a design'));
+
+      expect(shell.sent('GET /theme-starts').single.uri.queryParameters,
+          <String, String>{'market': 'QA'});
+      expect(find.text('LAVKOO Beauty House'), findsOneWidget);
+      expect(find.text('Pages: 16 · Sections: 113'), findsOneWidget);
+      expect(
+          find.byWidgetPredicate((Widget widget) =>
+              widget is PlatformPicture &&
+              (widget.address ?? '').endsWith('beauty_house.webp')),
+          findsOneWidget);
+      expect(find.textContaining('published at the panel'), findsOneWidget);
+
+      await ManagementShell.press(
+          tester, ManagementShell.button('Start with this design').at(1));
+      expect(shell.writes, isEmpty, reason: 'nothing is made before a yes');
+      await ManagementShell.agree(tester);
+
+      final RecordedRequest sent = shell.sent('POST /theme-starts').single;
+      expect(sent.uri.queryParameters, <String, String>{'market': 'QA'});
+      expect(bodyOf(sent), <String, Object?>{'starter': 'beauty_house'});
+      expect(find.text('Hero banner'), findsOneWidget,
+          reason: 'the draft that was made is opened');
+      expect(find.textContaining('Products: 2'), findsOneWidget);
+      expect(find.textContaining('Make-up'), findsOneWidget);
+    });
+
+    testWidgets('is given a copy of the one of another market',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openQatar(tester);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Start a design'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Start with this design').first);
+      await ManagementShell.agree(tester);
+
+      expect(bodyOf(shell.sent('POST /theme-starts').single),
+          <String, Object?>{'from_market': 'KW'});
+    });
+
+    testWidgets('is only told of to a grant that cannot start one',
+        (WidgetTester tester) async {
+      await openQatar(tester,
+          without: <PlatformCapability>{PlatformCapability.themeStarts});
+
+      expect(ManagementShell.button('Start a design'), findsNothing);
+      expect(find.textContaining('Give it one at the panel'), findsOneWidget);
+    });
+  });
+
+  group('a ready-made section', () {
+    testWidgets(
+        'is chosen by its picture, added to the draft with its stamp, and its form is opened',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('POST /theme-parts', <ServerAnswer>[
+        changed('theme_change',
+            (Map<String, dynamic> data) => data['section_id'] = 4)
+      ]);
+      await openDraft(tester, shell: shell);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Add a section'));
+
+      expect(shell.sent('GET /theme-parts').single.uri.queryParameters,
+          <String, String>{'market': 'KW', 'page': 'home'});
+      expect(find.text('Editorial banner'), findsOneWidget);
+      expect(find.text('Beauty collections'), findsOneWidget);
+
+      await ManagementShell.press(
+          tester,
+          find.descendant(
+              of: find.ancestor(
+                  of: find.text('Editorial banner'),
+                  matching: find.byType(PlatformAdminPanel)),
+              matching: find.text('Add to the draft')));
+      await ManagementShell.agree(tester);
+
+      expect(bodyOf(shell.sent('POST /theme-parts').single), <String, Object?>{
+        'stamp': stampOfTheDraft(),
+        'page': 'home',
+        'part': 'story'
+      });
+      expect(shell.sent('GET /theme-sections/4'), isNotEmpty);
+      expect(ManagementShell.button('Save to the draft'), findsOneWidget);
+    });
+
+    testWidgets(
+        'that was refused leaves the list where it was, with the reason',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await ManagementShell.signIn();
+      shell.answer('POST /theme-parts', <ServerAnswer>[
+        (
+          status: 409,
+          body: <String, Object?>{
+            'errors': <Object?>[
+              <String, Object?>{
+                'code': 'not_possible',
+                'reason': 'section_does_not_fit_the_page'
+              }
+            ]
+          }
+        )
+      ]);
+      await openDraft(tester, shell: shell);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Add a section'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Add to the draft').first);
+      await ManagementShell.agree(tester);
+
+      expect(
+          find.text('This section cannot stand on this page.'), findsOneWidget);
+      expect(find.text('Editorial banner'), findsOneWidget);
+    });
+
+    testWidgets('is not offered to a grant that cannot add one',
+        (WidgetTester tester) async {
+      await openDraft(tester,
+          shell: await ManagementShell.signIn(without: <PlatformCapability>{
+            PlatformCapability.themeAdditions
+          }));
+
+      expect(ManagementShell.button('Add a section'), findsNothing);
+    });
+  });
+
+  testWidgets('a picture of the draft says what fits it, on its field',
+      (WidgetTester tester) async {
+    await openSection(tester);
+    await ManagementShell.press(tester, find.byIcon(Icons.edit_outlined));
+
+    expect(find.textContaining('Best size:'), findsWidgets);
   });
 
   testWidgets('nothing in it publishes', (WidgetTester tester) async {

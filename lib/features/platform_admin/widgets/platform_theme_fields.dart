@@ -57,7 +57,7 @@ class PlatformThemeFields extends StatelessWidget {
   final List<String> brand;
 
   /// Lets a picture be chosen, and answers its address.
-  final Future<String?> Function()? choosePicture;
+  final Future<String?> Function(PlatformThemeField field)? choosePicture;
 
   const PlatformThemeFields({
     super.key,
@@ -135,10 +135,11 @@ class PlatformThemeFields extends StatelessWidget {
           note: note,
           error: error,
           address: now is String ? now : null,
+          fits: field.fits,
           onPick: !isEnabled || choosePicture == null
               ? null
               : () async {
-                  final String? chosen = await choosePicture!();
+                  final String? chosen = await choosePicture!(field);
                   if (chosen != null) _write(key, chosen);
                 },
           onRemove: isEnabled ? () => _write(key, null) : null,

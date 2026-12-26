@@ -184,6 +184,9 @@ class PlatformBannerModel {
   final String? url;
   final String? picture;
 
+  /// The one phones are shown. None where they are shown [picture].
+  final String? mobilePicture;
+
   /// False for a banner that also runs in a market this operator does not see.
   final bool mayChange;
 
@@ -197,6 +200,7 @@ class PlatformBannerModel {
     this.buttonText,
     this.url,
     this.picture,
+    this.mobilePicture,
   });
 
   bool get isShown => state == shown;
@@ -211,6 +215,7 @@ class PlatformBannerModel {
         buttonText: PlatformJson.string(json['button_text']),
         url: PlatformJson.string(json['url']),
         picture: PlatformJson.string(json['picture']),
+        mobilePicture: PlatformJson.string(json['mobile_picture']),
         mayChange: PlatformJson.flag(json['may_change']),
       );
 }

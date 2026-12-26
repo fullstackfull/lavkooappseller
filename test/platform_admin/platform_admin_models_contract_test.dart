@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 
 import 'support/fixtures.dart';
@@ -410,7 +411,7 @@ void main() {
     });
   });
 
-  group('money is never reported', () {
+  group('the sales of a market', () {
     test('every market and the bucket say why there is no sales figure, and carry no amount', () {
       final PlatformOverviewModel overview = PlatformOverviewModel.fromJson(fixtureData('overview_owner_all'));
 
@@ -420,21 +421,37 @@ void main() {
       expect(overview.unattributed!.figures.sales.reason, 'order_currency_not_recorded');
     });
 
-    test('an answer that one day carries amounts still gives the app nothing to show but a reason', () {
+    test('are read by currency and company, each amount as the string it was sent', () {
       final Map<String, dynamic> body = fixtureData('overview_owner_all');
       final Map<String, dynamic> saudi = (body['markets'] as List).first as Map<String, dynamic>;
       saudi['sales'] = <String, dynamic>{
         'by_currency': <Object?>[
-          <String, dynamic>{'market': 'SA', 'currency': 'SAR', 'total': 1234567.89, 'orders': 5},
+          <String, dynamic>{
+            'currency': 'SAR',
+            'legal_entity_id': 1,
+            'legal_entity': 'Lavkoo Trading',
+            'orders': 5,
+            'gross': '1234567.80'
+          },
         ],
-        'reason': null,
+        'unpriced': <String, dynamic>{'orders': 0, 'reason': 'order_currency_not_recorded'},
+        'combined': null,
+        'reason': 'no_conversion_rule_recorded',
       };
 
-      final PlatformSalesFigure sales = PlatformOverviewModel.fromJson(body).markets.first.figures.sales;
+      final PlatformSalesSummary sales = PlatformOverviewModel.fromJson(body).markets.first.figures.sales;
 
-      expect(sales.reason, isNull);
-      expect(sales.toString(), isNot(contains('1234567')));
-      expect(sales.toString(), isNot(contains('SAR')));
+      expect(sales.byCurrency!.single.gross, '1234567.80');
+      expect(<Object?>[sales.byCurrency!.single.currency, sales.byCurrency!.single.orders], <Object?>['SAR', 5]);
+      expect(sales.isNothing, isFalse);
+    });
+
+    test('are nothing where nothing was sold, which is not the same as no record of it', () {
+      const PlatformSalesSummary nothing = PlatformSalesSummary(byCurrency: <PlatformSalesRow>[], unpricedOrders: 0);
+
+      expect(nothing.isNothing, isTrue);
+      expect(const PlatformSalesSummary(reason: 'order_currency_not_recorded').isNothing, isFalse);
+      expect(const PlatformSalesSummary(byCurrency: <PlatformSalesRow>[], unpricedOrders: 2).isNothing, isFalse);
     });
 
     test('a missing sales section is a missing reason and not an invented one', () {

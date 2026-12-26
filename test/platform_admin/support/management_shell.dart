@@ -69,6 +69,8 @@ class ManagementShell {
     'GET /theme-look': 'theme_look',
     'GET /theme-pictures': 'theme_pictures',
     'GET /theme-preview': 'theme_preview',
+    'GET /theme-starts': 'theme_starts',
+    'GET /theme-parts': 'theme_parts',
     'POST /theme-draft': 'theme_change',
     'POST /theme-draft/step': 'theme_change',
     'POST /theme-draft/order': 'theme_change',

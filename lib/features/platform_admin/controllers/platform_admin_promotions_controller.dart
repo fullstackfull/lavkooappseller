@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_part_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
@@ -17,6 +18,11 @@ class PlatformAdminBannersController extends PlatformAdminPartController {
   /// Where a new banner can stand, as the server lists it.
   List<String> get places =>
       PlatformJson.strings(banners.value?.meta['places']);
+
+  /// What fits a picture of a banner of this place: [field] is `picture` or `mobile_picture`.
+  MediaSpecification? fits(String? place, {required String field}) =>
+      MediaSpecification.orNone(PlatformJson.map(
+          PlatformJson.map(banners.value?.meta['guides'])[place])[field]);
 
   Future<void> load({bool force = false}) async {
     if (needsOneMarket) return;
@@ -51,6 +57,19 @@ class PlatformAdminBannersController extends PlatformAdminPartController {
               buttonText: buttonText,
             ));
     return _readAgain(written != null);
+  }
+
+  Future<bool> replacePictures(int bannerId,
+      {PlatformPickedPicture? picture,
+      PlatformPickedPicture? mobilePicture}) async {
+    final PlatformBannerModel? changed =
+        await write<PlatformBannerModel>(() => service.replaceBannerPictures(
+              market: session.market,
+              bannerId: bannerId,
+              picture: picture,
+              mobilePicture: mobilePicture,
+            ));
+    return _readAgain(changed != null);
   }
 
   Future<bool> showOrHide(int bannerId, {required bool isShown}) async {

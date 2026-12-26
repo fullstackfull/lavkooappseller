@@ -22,6 +22,22 @@ abstract interface class PlatformAdminThemeServiceInterface {
   Future<PlatformAdminResult<PlatformThemePictures>> pictures(
       {required String market, required int page});
 
+  Future<PlatformAdminResult<PlatformThemeStarts>> starts(
+      {required String market});
+
+  Future<PlatformAdminResult<PlatformThemeStarted>> begin(
+      {required String market, String? starter, String? fromMarket});
+
+  Future<PlatformAdminResult<List<PlatformThemePart>>> parts(
+      {required String market, required String page});
+
+  Future<PlatformAdminResult<PlatformThemeStamp>> addPart({
+    required String market,
+    required String stamp,
+    required String page,
+    required String part,
+  });
+
   Future<PlatformAdminResult<PlatformThemeStamp>> startDraft(
       {required String market});
 

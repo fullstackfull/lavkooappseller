@@ -69,18 +69,21 @@ enum PlatformCapability {
   supportStatus('support_status'),
   banners('banners'),
   bannerWords('banner_words'),
+  bannerPictures('banner_pictures'),
   bannerVisibility('banner_visibility'),
   bannerDrafts('banner_drafts'),
   couponDrafts('coupon_drafts'),
   campaignDrafts('campaign_drafts'),
 
-  /// The themes of the markets (F-037): reading them, and the four kinds of change to a DRAFT. There is no key for
+  /// The themes of the markets (F-037): reading them, starting the first one of a market, and the kinds of change to a DRAFT. There is no key for
   /// publishing one, because publishing is not done from a phone.
   themes('themes'),
   themeWords('theme_words'),
   themeArrangement('theme_arrangement'),
   themeLook('theme_look'),
-  themeDrafts('theme_drafts');
+  themeDrafts('theme_drafts'),
+  themeStarts('theme_starts'),
+  themeAdditions('theme_additions');
 
   const PlatformCapability(this.wireName);
 

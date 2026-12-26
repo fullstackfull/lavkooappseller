@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_part_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
@@ -28,6 +29,10 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
 
   List<PlatformProductCategory> get categories =>
       PlatformProductCategory.listFrom(products.value?.meta['categories']);
+
+  /// What fits a picture of a product.
+  MediaSpecification? get fits =>
+      MediaSpecification.orNone(products.value?.meta['guide']);
 
   Future<void> load({bool force = false}) async {
     if (needsOneMarket) return;

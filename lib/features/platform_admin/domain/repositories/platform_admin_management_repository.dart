@@ -224,6 +224,27 @@ class PlatformAdminManagementRepository
       );
 
   @override
+  Future<PlatformAdminResult<PlatformBannerModel>> replaceBannerPictures({
+    required String market,
+    required int bannerId,
+    PlatformPickedPicture? picture,
+    PlatformPickedPicture? mobilePicture,
+  }) =>
+      session.asTheOperator<PlatformBannerModel>(
+        (String token) => apiClient.postForm(
+          '/banners/$bannerId/picture',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          fields: const <String, String?>{},
+          pictures: <String, PlatformPickedPicture?>{
+            'picture': picture,
+            'mobile_picture': mobilePicture,
+          },
+        ),
+        _row(PlatformBannerModel.fromJson),
+      );
+
+  @override
   Future<PlatformAdminResult<PlatformBannerModel>> showOrHideBanner({
     required String market,
     required int bannerId,

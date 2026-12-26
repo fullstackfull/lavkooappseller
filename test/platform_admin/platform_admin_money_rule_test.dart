@@ -12,14 +12,11 @@ import 'support/fake_service.dart';
 import 'support/fixtures.dart';
 import 'support/harness.dart';
 
-/// The platform admin API reports no money, because an order stores no currency
-/// and its amounts are in the platform's base currency whatever market it was
-/// sold in. The app must therefore never display, compute or sum money, and where
-/// sales would be it says why there is no figure.
+/// The platform admin app shows money only as the server wrote it: a string, beside its own currency, in the market it was
+/// taken in. It never computes an amount, converts one, or adds two, whether of two currencies or of two markets.
 ///
-/// Three ways to break that are closed here: a helper that formats money cannot be
-/// used, a model has no place to keep an amount, and a screen shows no amount even
-/// if the server one day sends one, and adds no figure of one market to another's.
+/// Three ways to break that are closed here: a helper that formats money cannot be used, a model has no place to keep an
+/// amount as a number, and a screen shows no amount but the ones the server sent as sales.
 void main() {
   final List<File> sources = Directory('lib/features/platform_admin')
       .listSync(recursive: true)
@@ -60,15 +57,13 @@ void main() {
       expect(json, isNot(contains('toDouble')));
     });
 
-    test('the sales of a market keep a reason and nothing else of the sales section', () {
-      final String overview =
-          codeOf(File('lib/features/platform_admin/domain/models/platform_admin_overview_models.dart'));
-      final int start = overview.indexOf('class PlatformSalesFigure');
-      final String sales = overview.substring(start, overview.indexOf('\n}\n', start));
+    test('an amount of the sales of a market is a string, and no member adds two', () {
+      final String sales = codeOf(File('lib/features/platform_admin/domain/models/platform_admin_sales_models.dart'));
 
-      expect(sales, isNot(contains('by_currency')));
-      expect(RegExp(r'final\s+\S+\s+\w+;').allMatches(sales).map((RegExpMatch match) => match.group(0)),
-          <String?>['final String? reason;']);
+      expect(sales, contains('typedef PlatformMoney = String?;'));
+      expect(RegExp(r'final\s+(\S+)\s+gross;').allMatches(sales).map((RegExpMatch match) => match.group(1)).toSet(),
+          <String?>{'PlatformMoney'});
+      expect(sales, isNot(matches(RegExp(r'\.fold|\.reduce|\.parse|\s\+\s'))));
     });
   });
 
@@ -94,55 +89,73 @@ void main() {
       return PlatformAdminHarness.texts(tester);
     }
 
-    /// An answer of a server that has begun to report sales, with amounts in it everywhere.
-    Map<String, dynamic> answerWithAmounts() {
+    /// What the server sends once orders record their currency: each market's own, one of them in two currencies.
+    Map<String, dynamic> answerWithSales() {
       final Map<String, dynamic> body = fixtureData('overview_owner_all');
-      Map<String, dynamic> sales(String market, String currency) => <String, dynamic>{
-            'by_currency': <Object?>[
-              <String, dynamic>{
-                'market': market,
-                'currency': currency,
-                'total': 1234567.89,
-                'paid': 7654321.5,
-                'orders': 5
-              },
-            ],
-            'reason': null,
+      Map<String, dynamic> row(String currency, String gross) => <String, dynamic>{
+            'currency': currency,
+            'legal_entity_id': 1,
+            'legal_entity': 'Lavkoo Trading',
+            'orders': 5,
+            'gross': gross,
           };
+      Map<String, dynamic> sales(List<Map<String, dynamic>> rows, {int unpriced = 0}) => <String, dynamic>{
+            'by_currency': rows,
+            'unpriced': <String, dynamic>{'orders': unpriced, 'reason': 'order_currency_not_recorded'},
+            'combined': null,
+            'reason': 'no_conversion_rule_recorded',
+          };
+      final Map<String, List<Map<String, dynamic>>> sold = <String, List<Map<String, dynamic>>>{
+        'SA': <Map<String, dynamic>>[row('SAR', '1234567.89')],
+        'KW': <Map<String, dynamic>>[row('KWD', '90.125'), row('SAR', '10.00')],
+      };
       for (final Map<String, dynamic> market in (body['markets'] as List).cast<Map<String, dynamic>>()) {
-        market['sales'] = sales(market['market'] as String, market['storefront_currency'] as String);
+        market['sales'] = sales(sold[market['market']] ?? <Map<String, dynamic>>[]);
         market['revenue'] = 4242424.24;
       }
-      (body['unattributed'] as Map<String, dynamic>)['sales'] = sales('none', 'SAR');
+      (body['unattributed'] as Map<String, dynamic>)['sales'] = sales(<Map<String, dynamic>>[], unpriced: 3);
       return body;
     }
 
-    testWidgets('no amount is shown even when the server sends one, in any form', (WidgetTester tester) async {
-      final List<String> texts = await textsOfOverview(tester, answerWithAmounts());
-      final String everything = texts.join(' | ');
-
-      for (final String amount in <String>['1234567', '1,234,567', '7654321', '4242424']) {
-        expect(everything, isNot(contains(amount)), reason: amount);
-      }
-      expect(texts.where((String text) => RegExp(r'\d+[.,]\d+').hasMatch(text)), isEmpty,
-          reason: 'no figure with a fraction or a thousands separator');
-      expect(texts.where((String text) => RegExp(r'(?<![\d:])\d{5,}').hasMatch(text)), isEmpty,
-          reason: 'no figure of five digits or more');
-      expect(
-          texts.where(
-              (String text) => RegExp(r'\d\s*(SAR|AED|KWD|QAR|BHD|OMR)|(SAR|AED|KWD|QAR|BHD|OMR)\s*\d').hasMatch(text)),
-          isEmpty,
-          reason: 'no number next to a currency');
-    });
-
-    testWidgets('it says that sales are not shown, once for each card and for the orders without a market',
+    testWidgets('an amount is shown character for character beside its own currency, and no other figure is one',
         (WidgetTester tester) async {
-      final List<String> texts = await textsOfOverview(tester, answerWithAmounts());
+      final List<String> texts = await textsOfOverview(tester, answerWithSales());
 
-      expect(texts.where((String text) => text == 'Sales are not shown in this version of the app.'), hasLength(7));
+      expect(
+          texts.where((String text) => RegExp(r'\d[.,]\d').hasMatch(text)).map((String text) => text.replaceAll(RegExp('[\u2066\u2069]'), '')),
+          <String>['1234567.89 SAR', '90.125 KWD', '10.00 SAR']);
+      expect(texts.where((String text) => text.contains('4242424')), isEmpty,
+          reason: 'a member the app does not know is not shown');
     });
 
-    testWidgets('the currency of a market is shown as a label of the market, never beside a figure',
+    testWidgets('two amounts are never added: not of two currencies, and not of one currency in two markets',
+        (WidgetTester tester) async {
+      final String everything = (await textsOfOverview(tester, answerWithSales())).join(' | ');
+
+      for (final String sum in <String>['1234577.89', '1234658', '1234668', '100.12']) {
+        expect(everything, isNot(contains(sum)), reason: sum);
+      }
+    });
+
+    testWidgets('a market that sold nothing says so, and orders without a currency are counted and given no amount',
+        (WidgetTester tester) async {
+      final List<String> texts = await textsOfOverview(tester, answerWithSales());
+
+      expect(texts.where((String text) => text == 'Nothing was sold in this period.'), hasLength(4));
+      expect(texts.where((String text) => text == 'Orders with no currency recorded'), hasLength(1));
+      expect(texts, contains('3'));
+    });
+
+    testWidgets('where the platform records no currency there is a reason and no amount', (WidgetTester tester) async {
+      final List<String> texts = await textsOfOverview(tester, fixtureData('overview_owner_all'));
+
+      expect(
+          texts.where((String text) => text == 'Sales are not shown: orders do not record their currency yet.'), hasLength(7));
+      expect(texts.where((String text) => RegExp(r'\d+[.,]\d+').hasMatch(text)), isEmpty);
+      expect(texts.where((String text) => RegExp(r'(?<![\d:])\d{5,}').hasMatch(text)), isEmpty);
+    });
+
+    testWidgets('the currency of a market is shown as a label of the market, never beside a count',
         (WidgetTester tester) async {
       final List<String> texts = await textsOfOverview(tester, fixtureData('overview_owner_all'));
 

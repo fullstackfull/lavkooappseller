@@ -14,13 +14,15 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_in
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_fields.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_parts_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_picture_sheet.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_starts_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The theme of each market, and light work on its draft (F-037). What customers see is never changed from here: a draft
-/// is made, changed and looked at, and it is published at the panel.
+/// The theme of each market, its first draft where it has none, and light work on a draft (F-037). What customers see is
+/// never changed from here: a draft is made, changed and looked at, and it is published at the panel.
 class PlatformAdminThemesScreen extends StatelessWidget {
   final PlatformAdminThemesController part;
 
@@ -31,10 +33,12 @@ class PlatformAdminThemesScreen extends StatelessWidget {
         listenable: Listenable.merge(<Listenable>[part, part.session]),
         builder: (BuildContext context, _) => part.market == null
             ? _MarketThemes(part: part)
-            : _MarketTheme(
-                key: ValueKey<String>(part.market!),
-                part: part,
-                market: part.market!),
+            : part.isStarting
+                ? PlatformThemeStartsPage(part: part, market: part.market!)
+                : _MarketTheme(
+                    key: ValueKey<String>(part.market!),
+                    part: part,
+                    market: part.market!),
       );
 }
 
@@ -74,6 +78,11 @@ class _MarketThemes extends StatelessWidget {
                       theme: theme,
                       onOpen: theme.canBeEdited
                           ? () => part.openMarket(theme.market)
+                          : null,
+                      onStart: !theme.canBeEdited &&
+                              !theme.isOwn &&
+                              part.may(PlatformCapability.themeStarts)
+                          ? () => part.openStarts(theme.market)
                           : null),
                 ),
             ],
@@ -87,8 +96,10 @@ class _MarketThemes extends StatelessWidget {
 class _ThemeTile extends StatelessWidget {
   final PlatformMarketTheme theme;
   final VoidCallback? onOpen;
+  final VoidCallback? onStart;
 
-  const _ThemeTile({required this.theme, required this.onOpen});
+  const _ThemeTile(
+      {required this.theme, required this.onOpen, required this.onStart});
 
   @override
   Widget build(BuildContext context) {
@@ -110,16 +121,24 @@ class _ThemeTile extends StatelessWidget {
         if (theme.published != null)
           '${getTranslated('platform_admin_theme_published', context)!}: ${theme.published!.label}',
         if (!theme.canBeEdited)
-          getTranslated('platform_admin_theme_at_the_panel', context)!,
+          getTranslated(
+              onStart == null
+                  ? 'platform_admin_theme_at_the_panel'
+                  : 'platform_admin_theme_can_be_started',
+              context)!,
       ],
       below: <Widget>[
-        if (onOpen != null)
+        if (onOpen ?? onStart case final VoidCallback go)
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton(
               style: platformActionStyle(context),
-              onPressed: onOpen,
-              child: Text(getTranslated('platform_admin_open_theme', context)!),
+              onPressed: go,
+              child: Text(getTranslated(
+                  onOpen == null
+                      ? 'platform_admin_give_it_a_design'
+                      : 'platform_admin_open_theme',
+                  context)!),
             ),
           ),
       ],
@@ -127,7 +146,7 @@ class _ThemeTile extends StatelessWidget {
   }
 }
 
-enum _View { draft, look, versions, section }
+enum _View { draft, look, versions, section, parts }
 
 /// One market's theme: its draft, the form of one section of it, its look and its versions, one at a time.
 class _MarketTheme extends StatefulWidget {
@@ -184,11 +203,20 @@ class _MarketThemeState extends State<_MarketTheme> {
               _part.loadVersions(force: true);
               _go(_View.versions);
             },
+            onOpenParts: () {
+              _part.loadParts(force: true);
+              _go(_View.parts);
+            },
           ),
         _View.look => _LookPage(
             part: _part, market: widget.market, onBack: _backToTheDraft),
         _View.versions => _VersionsPage(
             part: _part, market: widget.market, onBack: _backToTheDraft),
+        _View.parts => PlatformThemePartsPage(
+            part: _part,
+            pageTitle: _part.pageTitle,
+            onBack: _backToTheDraft,
+            onAdded: _openSection),
         _View.section => _SectionPage(
             key: ValueKey<String>('$_sectionId/$_cardId'),
             part: _part,
@@ -229,6 +257,7 @@ class _DraftPage extends StatefulWidget {
   final ValueChanged<int> onOpenSection;
   final VoidCallback onOpenLook;
   final VoidCallback onOpenVersions;
+  final VoidCallback onOpenParts;
 
   const _DraftPage({
     required this.part,
@@ -237,6 +266,7 @@ class _DraftPage extends StatefulWidget {
     required this.onOpenSection,
     required this.onOpenLook,
     required this.onOpenVersions,
+    required this.onOpenParts,
   });
 
   @override
@@ -354,6 +384,11 @@ class _DraftPageState extends State<_DraftPage> {
             onRetry: () => _part.loadDraft(force: true),
             builder: (BuildContext context, PlatformThemeDraft draft) =>
                 <Widget>[
+              if (_part.started case final PlatformThemeStarted started
+                  when !started.isWhole) ...<Widget>[
+                PlatformAdminNote(text: _notBrought(context, started)),
+                const SizedBox(height: 12),
+              ],
               _whatCanBeDone(context, draft),
               const SizedBox(height: 14),
               PlatformChipRow<String>(
@@ -366,15 +401,36 @@ class _DraftPageState extends State<_DraftPage> {
                 onSelected: _part.openPage,
               ),
               const SizedBox(height: 14),
-              if (draft.page == _part.page)
-                _sections(context, draft)
-              else
+              if (draft.page == _part.page) ...<Widget>[
+                _sections(context, draft),
+                if (_part.may(PlatformCapability.themeAdditions))
+                  OutlinedButton.icon(
+                    onPressed: _part.isWriting || _isRearranged(draft)
+                        ? null
+                        : widget.onOpenParts,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(
+                        getTranslated('platform_admin_add_section', context)!),
+                  ),
+              ] else
                 const PlatformAdminLoader(),
             ],
           ),
       ],
     );
   }
+
+  String _notBrought(BuildContext context, PlatformThemeStarted started) =>
+      <String>[
+        getTranslated('platform_admin_design_not_whole', context)!,
+        if (started.leftOut.isNotEmpty) started.leftOut.join(' \u00b7 '),
+        for (final (String name, int count) in <(String, int)>[
+          ('products', started.products),
+          ('platform_admin_pictures', started.pictures),
+          ('platform_admin_banners', started.banners),
+        ])
+          if (count > 0) '${getTranslated(name, context)!}: $count',
+      ].join('\n');
 
   Widget _noDraft(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -732,7 +788,8 @@ class _SectionPageState extends State<_SectionPage> {
               edits: _edits,
               isEnabled: mayWrite && !_part.isWriting,
               refused: _part.refusal?.fields ?? const <String>[],
-              choosePicture: () => choosePlatformThemePicture(context, _part),
+              choosePicture: (PlatformThemeField field) =>
+                  choosePlatformThemePicture(context, _part, fits: field.fits),
               onChanged: () => setState(() {}),
             ),
             if (widget.cardId == null) ...<Widget>[

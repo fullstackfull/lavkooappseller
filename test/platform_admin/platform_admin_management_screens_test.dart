@@ -255,6 +255,7 @@ void main() {
           await ManagementShell.signIn(chosen: ManagementShell.picture);
       await openPart(tester, Icons.shopping_bag_outlined, shell: shell);
       await ManagementShell.press(tester, find.text('Rose serum'));
+      expect(find.textContaining('Best size:'), findsOneWidget);
       await ManagementShell.press(
           tester, ManagementShell.button('Add a picture'));
       await ManagementShell.agree(tester);
@@ -375,6 +376,7 @@ void main() {
           findsOneWidget);
       expect(ManagementShell.button('Show the banner'), findsNothing);
       expect(ManagementShell.button('Edit the words'), findsNothing);
+      expect(ManagementShell.button('Change the picture'), findsNothing);
     });
 
     testWidgets(
@@ -419,12 +421,76 @@ void main() {
           reason: 'what was typed is still there to be put right');
     });
 
+    testWidgets(
+        'are given another picture, after a question, with a fresh second factor and the size that fits',
+        (WidgetTester tester) async {
+      final ManagementShell shell =
+          await ManagementShell.signIn(chosen: ManagementShell.picture);
+      shell.answer('POST /banners/70/picture', <ServerAnswer>[
+        ManagementShell.stepUpRequired,
+        (
+          status: 200,
+          body: <String, Object?>{
+            'data': <String, Object?>{'id': 70, 'state': 'hidden'}
+          }
+        )
+      ]);
+      await openPart(tester, Icons.view_carousel_outlined, shell: shell);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Change the picture'));
+
+      expect(find.textContaining('Best size:'), findsNWidgets(2),
+          reason: 'one for each of its two pictures');
+      expect(
+          find.text('Phones are shown the picture above now.'), findsOneWidget);
+      expect(
+          tester
+              .widget<ButtonStyleButton>(
+                  ManagementShell.button('Save the picture'))
+              .onPressed,
+          isNull,
+          reason: 'there is nothing to save yet');
+
+      await ManagementShell.press(
+          tester, ManagementShell.button('Choose a picture'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('Save the picture'));
+      expect(shell.writes, isEmpty);
+      await ManagementShell.agree(tester);
+      final Finder again = find.byType(PlatformAdminStepUpDialog);
+      await tester.enterText(
+          find.descendant(of: again, matching: find.byType(TextField)),
+          '123456');
+      await tester.pump();
+      await ManagementShell.press(
+          tester,
+          find
+              .descendant(
+                  of: again,
+                  matching: find.byWidgetPredicate(
+                      (Widget widget) => widget is ButtonStyleButton))
+              .last);
+
+      final RecordedRequest sent = shell.sent('POST /banners/70/picture').last;
+      expect(shell.sent('POST /banners/70/picture'), hasLength(2),
+          reason: 'the same act is sent again once the factor is proved');
+      expect(sent.uri.queryParameters['market'], 'KW');
+      expect(
+          (sent.data! as FormData)
+              .files
+              .map((MapEntry<String, MultipartFile> file) => file.key),
+          <String>['mobile_picture'],
+          reason: 'the picture that was not touched is not sent');
+      expect(find.text('Banner 70'), findsOneWidget);
+    });
+
     testWidgets('offer no act the grant does not hold',
         (WidgetTester tester) async {
       final ManagementShell shell =
           await ManagementShell.signIn(without: <PlatformCapability>{
         PlatformCapability.bannerDrafts,
         PlatformCapability.bannerWords,
+        PlatformCapability.bannerPictures,
         PlatformCapability.bannerVisibility,
       });
       await openPart(tester, Icons.view_carousel_outlined, shell: shell);
@@ -433,6 +499,7 @@ void main() {
       for (final String act in <String>[
         'New banner',
         'Edit the words',
+        'Change the picture',
         'Show the banner'
       ]) {
         expect(ManagementShell.button(act), findsNothing, reason: act);
