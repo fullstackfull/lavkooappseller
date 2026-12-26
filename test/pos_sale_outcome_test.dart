@@ -111,6 +111,19 @@ void main() {
     });
   });
 
+  testWidgets('a sale the server refused by its rules is told, stays in the cart and is not queued', (WidgetTester tester) async {
+    final _Counter counter = await _counter(tester);
+    counter.service.answer = ApiResponse(Response<dynamic>(requestOptions: RequestOptions(path: '/'), statusCode: 403), 'Paid amount is less than total amount');
+
+    await counter.cart.placeOrder(Get.context!, _sale());
+    await tester.pump();
+
+    expect(find.text('Paid amount is less than total amount'), findsOneWidget);
+    expect(counter.cart.collectedCashController.text, '1600');
+    expect(counter.outbox.pending, isEmpty);
+    expect(counter.cart.isLoading, isFalse);
+  });
+
   group('a sale whose request got no answer', () {
     testWidgets('is parked in the outbox under the key it was sent with, and the cart is cleared because the outbox holds the sale now', (WidgetTester tester) async {
       final _Counter counter = await _counter(tester);

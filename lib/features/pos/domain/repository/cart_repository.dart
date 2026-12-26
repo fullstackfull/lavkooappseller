@@ -47,8 +47,16 @@ class CartRepository implements CartRepositoryInterface{
       final response = await dioClient!.post(AppConstants.placeOrderUri, data: placeOrderBody.toJson(), options: _headersOf(idempotencyKey: idempotencyKey));
       return ApiResponse.withSuccess(response);
     } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+      return ApiResponse(_refusalIn(e), ApiErrorHandler.getMessage(e));
     }
+  }
+
+  /// The answer of a server that refused the sale by its rules. Such a sale is told to the cashier and stays in the cart; without an answer it would be
+  /// taken for one that never arrived, put away and sent again to the same refusal.
+  Response? _refusalIn(Object failure) {
+    final Response? answer = failure is DioException ? failure.response : null;
+
+    return <int>[403, 422].contains(answer?.statusCode) ? answer : null;
   }
 
   @override
