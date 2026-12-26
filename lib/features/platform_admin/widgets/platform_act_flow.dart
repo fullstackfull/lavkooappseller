@@ -76,7 +76,8 @@ class PlatformRefusalView extends StatelessWidget {
           if (onReadAgain != null) ...<Widget>[
             const SizedBox(height: 6),
             Text(
-                getTranslated('platform_admin_changed_meanwhile_hint', context)!,
+                getTranslated(
+                    'platform_admin_changed_meanwhile_hint', context)!,
                 style: robotoRegular.copyWith(
                     fontSize: 13.5,
                     height: 1.5,

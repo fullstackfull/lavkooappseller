@@ -497,7 +497,8 @@ class _DraftPageState extends State<_DraftPage> {
                   _part.may(PlatformCapability.themeVersions))
                 _Action(
                   icon: Icons.publish_rounded,
-                  text: getTranslated('platform_admin_publish_or_keep', context)!,
+                  text:
+                      getTranslated('platform_admin_publish_or_keep', context)!,
                   onPressed: _part.isWriting || _isRearranged(draft)
                       ? null
                       : widget.onOpenPublication,
@@ -1079,10 +1080,12 @@ class _VersionsPage extends StatelessWidget {
       onRefresh: () => part.loadVersions(force: true),
       children: <Widget>[
         if (part.refusal?.kind == PlatformAdminFailureKind.changedMeanwhile)
-          PlatformRefusalView(part: part, onReadAgain: () {
-            part.readDraftAgain();
-            part.loadVersions(force: true);
-          })
+          PlatformRefusalView(
+              part: part,
+              onReadAgain: () {
+                part.readDraftAgain();
+                part.loadVersions(force: true);
+              })
         else
           ..._refusalOf(context, part),
         PlatformHeldView<List<PlatformThemeVersion>>(

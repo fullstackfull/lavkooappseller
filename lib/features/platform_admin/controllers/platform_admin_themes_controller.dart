@@ -132,8 +132,8 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
           force: force,
           ask: () => service.versions(market: market)));
 
-  Future<void> loadPublication({bool force = false}) => _ofMarket(
-      (String market) => read<PlatformThemePublication>(publication,
+  Future<void> loadPublication({bool force = false}) =>
+      _ofMarket((String market) => read<PlatformThemePublication>(publication,
           of: market,
           force: force,
           ask: () => service.publication(market: market)));
@@ -153,9 +153,8 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
     if (market == null) return false;
 
     final PlatformThemePublication? published =
-        await write<PlatformThemePublication>(() =>
-            service.publish(
-                market: market, seen: seen, note: note, surface: surface));
+        await write<PlatformThemePublication>(() => service.publish(
+            market: market, seen: seen, note: note, surface: surface));
     if (published == null) return false;
 
     keep<PlatformThemePublication>(publication, published);

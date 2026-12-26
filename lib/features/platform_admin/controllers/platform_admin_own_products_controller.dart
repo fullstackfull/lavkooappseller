@@ -81,8 +81,8 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
       _written(
           () => service.writeProductWords(productId: productId, words: words));
 
-  Future<bool> writeDetails(PlatformOwnProduct seen,
-          PlatformProductDetails details) =>
+  Future<bool> writeDetails(
+          PlatformOwnProduct seen, PlatformProductDetails details) =>
       _written(() => service.writeProductDetails(
           productId: seen.id, seen: seen.details!, details: details));
 

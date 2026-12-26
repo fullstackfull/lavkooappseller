@@ -404,8 +404,12 @@ class _ProductPageState extends State<_ProductPage> {
   /// The pages about the product that the grant includes. What was typed here is saved, or left, before one is opened.
   List<Widget> _otherPages(BuildContext context, PlatformOwnProduct product) =>
       <Widget>[
-        for (final (IconData icon, String name, PlatformCapability key, VoidCallback open)
-            in <(IconData, String, PlatformCapability, VoidCallback)>[
+        for (final (
+              IconData icon,
+              String name,
+              PlatformCapability key,
+              VoidCallback open
+            ) in <(IconData, String, PlatformCapability, VoidCallback)>[
           (
             Icons.sell_outlined,
             getTranslated('platform_admin_price_and_stock', context)!,

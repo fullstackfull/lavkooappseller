@@ -169,7 +169,8 @@ void main() {
               widget is PlatformPicture &&
               (widget.address ?? '').endsWith('beauty_house.webp')),
           findsOneWidget);
-      expect(find.textContaining('until the design is published'), findsOneWidget);
+      expect(
+          find.textContaining('until the design is published'), findsOneWidget);
 
       await ManagementShell.press(
           tester, ManagementShell.button('Start with this design').at(1));
@@ -341,7 +342,8 @@ void main() {
       await ManagementShell.agree(tester);
 
       expect(
-          find.text('Customers now see another version than the one shown here'),
+          find.text(
+              'Customers now see another version than the one shown here'),
           findsOneWidget);
       expect(find.text('The theme is published'), findsNothing);
       await ManagementShell.press(
