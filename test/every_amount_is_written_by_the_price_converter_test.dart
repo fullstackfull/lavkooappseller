@@ -6,7 +6,12 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:screenshot/screenshot.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/change_amount_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_details/widgets/order_payment_info_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/invoice_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/invoice_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
@@ -439,6 +444,20 @@ void main() {
       expect(texts.join(), contains('12.500 KWD'));
     });
 
+    testWidgets('and stands at the head of the order as an amount',
+        (WidgetTester tester) async {
+      final List<String> texts = await read(
+          tester,
+          const OrderPaymentInfoWidget(total: 20),
+          <SingleChildWidget>[
+            ...await shopOf('SAR', typed: 2),
+            ChangeNotifierProvider<OrderDetailsController>(
+                create: (_) => _AnOrderThatAskedForChange()),
+          ]);
+
+      expect(texts.join(), contains('12.500 KWD'));
+    });
+
     testWidgets('the decimals the server names for a currency are used',
         (WidgetTester tester) async {
       final List<String> texts = await read(
@@ -472,4 +491,25 @@ void main() {
 
     expect(typed.text, '1.255');
   });
+}
+
+class _AnOrderThatAskedForChange extends OrderDetailsController {
+  _AnOrderThatAskedForChange()
+      : super(orderDetailsServiceInterface: _NoService());
+
+  @override
+  List<OrderDetailsModel> get orderDetails => <OrderDetailsModel>[
+        OrderDetailsModel(
+            order: Order(
+                orderStatus: 'pending',
+                orderType: 'default_type',
+                createdAt: '2026-12-24T09:30:00.000000Z',
+                bringCashAmount: 12.5,
+                bringChangeAmountCurrency: 'KWD')),
+      ];
+}
+
+class _NoService implements OrderDetailsServiceInterface {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => null;
 }

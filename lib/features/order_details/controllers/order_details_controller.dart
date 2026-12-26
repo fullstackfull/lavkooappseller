@@ -223,7 +223,7 @@ class OrderDetailsController extends ChangeNotifier{
         bool fileExists = await savedFile.exists();
 
         if (fileExists) {
-          ScaffoldMessenger.of(Get.context!).showSnackBar(const SnackBar(content: Text("File already downloaded")));
+          ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(content: Text(getTranslated('file_already_downloaded', Get.context!) ?? '')));
           _isDownloadLoading = false;
         } else {
           apiResponse.listen((d) => downloadData.addAll(d), onDone: () {

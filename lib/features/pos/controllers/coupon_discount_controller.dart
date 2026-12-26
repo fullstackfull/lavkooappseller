@@ -44,13 +44,13 @@ class CouponDiscountController extends ChangeNotifier{
 
       Provider.of<CartController>(Get.context!, listen: false).setCouponCodeAndAmount(_couponCodeAmount, couponCode);
 
-      showCustomSnackBarWidget('You got ${PriceConverter.convertPrice(Get.context!, _couponCodeAmount ?? 0)} discount',Get.context!, isToaster: true, isError: false);
+      showCustomSnackBarWidget('${getTranslated('coupon_discount', Get.context!)}: ${PriceConverter.convertPrice(Get.context!, _couponCodeAmount ?? 0)}', Get.context!, isToaster: true, isError: false);
 
-      if((orderAmount + (_couponCodeAmount ?? 0))  < extraDisAmount && _selectedDiscountType == 'amount') {
+      if((orderAmount - (_couponCodeAmount ?? 0)) < extraDisAmount && _selectedDiscountType == 'amount') {
         Provider.of<CartController>(Get.context!, listen: false).setExtraDiscountAmount(0);
          await Future.delayed(const Duration(milliseconds: 500));
          showCustomSnackBarWidget(getTranslated('extra_discount_exceeds', Get.context!), Get.context!, isToaster: true, isError: false, sanckBarType: SnackBarType.warning);
-      } else if ((orderAmount + (_couponCodeAmount ?? 0))  < extraDisAmount && _selectedDiscountType == 'percent' && extraDisAmount > 0) {
+      } else if ((orderAmount - (_couponCodeAmount ?? 0)) < extraDisAmount && _selectedDiscountType == 'percent' && extraDisAmount > 0) {
         double exDis = double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, (orderAmount - (_couponCodeAmount ?? 0)), _extraDiscountAmount, _selectedDiscountType, convertCurrency: true));
         Provider.of<CartController>(Get.context!, listen: false).setExtraDiscountAmount(exDis);
       }

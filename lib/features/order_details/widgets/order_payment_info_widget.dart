@@ -40,8 +40,8 @@ class OrderPaymentInfoWidget extends StatelessWidget {
                         ?.orderVerification ==
                     1 &&
                 !isPos;
-        final double change =
-            double.tryParse('${order.bringChangeAmountCurrency}') ?? 0;
+        final double change = order.bringCashAmount ?? 0;
+        final String changeCurrency = order.bringChangeAmountCurrency ?? '';
 
         return LavkooNightPanelWidget(
           margin: EdgeInsets.zero,
@@ -127,7 +127,7 @@ class OrderPaymentInfoWidget extends StatelessWidget {
                               text: getTranslated('please_bring', context)),
                           TextSpan(
                               text:
-                                  ' ${PriceConverter.convertPrice(context, change)} ',
+                                  ' ${PriceConverter.amountOfCurrency(context, change, changeCurrency)} $changeCurrency ',
                               style: robotoBold.copyWith(color: palette.text)),
                           TextSpan(
                               text: getTranslated(
