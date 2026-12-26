@@ -67,6 +67,8 @@ class OrderEarningWidget extends StatelessWidget {
                 ),
               )),
 
+          for (final OrderDiscountShareModel share in fees.discounts) _whoPaid(context, share),
+
           const Divider(height: Dimensions.paddingSizeLarge),
 
           if (fees.sellerReceives != null)
@@ -119,6 +121,27 @@ class OrderEarningWidget extends StatelessWidget {
       },
     );
   }
+
+  /// The parts of a discount beside each other: what the platform bore comes to the shop, and what the shop bore does not.
+  Widget _whoPaid(BuildContext context, OrderDiscountShareModel share) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          LavkooFactWidget(
+              name: getTranslated(share.source == 'set' ? 'discount_of_a_set' : 'coupon_discount', context) ?? '',
+              value: PriceConverter.convertPrice(context, share.discount)),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
+            child: Column(children: [
+              if (share.paidByThePlatform > 0)
+                _row(context, 'paid_by_the_platform', PriceConverter.convertPrice(context, share.paidByThePlatform),
+                    color: LavkooPalette.of(context).success),
+              if (share.paidByTheShop > 0)
+                _row(context, 'paid_by_your_shop', PriceConverter.convertPrice(context, share.paidByTheShop),
+                    color: Theme.of(context).colorScheme.error),
+            ]),
+          ),
+        ]),
+      );
 
   Widget _row(BuildContext context, String label, String value, {Color? color}) =>
       LavkooFactWidget(name: getTranslated(label, context) ?? label, value: value, color: color);

@@ -86,6 +86,10 @@ enum SellerScreen {
   restock(<SellerPermission>[SellerPermission.productsView, SellerPermission.productsManage]),
   clearanceSale(<SellerPermission>[SellerPermission.promotionsManage]),
   coupons(<SellerPermission>[SellerPermission.promotionsManage]),
+
+  /// The platform's discounts that ask the shop to pay a part. Whoever manages promotions answers one offer; agreeing beforehand to those to
+  /// come binds the shop, and the page leaves that to the account holder.
+  platformOffers(<SellerPermission>[SellerPermission.promotionsManage]),
   reviews(<SellerPermission>[SellerPermission.reviewsView]),
 
   pointOfSale(<SellerPermission>[SellerPermission.ordersManage]),

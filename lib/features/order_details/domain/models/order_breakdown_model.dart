@@ -63,6 +63,7 @@ class OrderFeesModel {
   final String? paymentStatus;
 
   final List<OrderLedgerEntryModel> ledger;
+  final List<OrderDiscountShareModel> discounts;
 
   const OrderFeesModel({
     required this.source,
@@ -85,6 +86,7 @@ class OrderFeesModel {
     this.paymentMethod,
     this.paymentStatus,
     this.ledger = const <OrderLedgerEntryModel>[],
+    this.discounts = const <OrderDiscountShareModel>[],
   });
 
   factory OrderFeesModel.fromJson(Map<String, dynamic> json) {
@@ -124,8 +126,37 @@ class OrderFeesModel {
               .map((row) => OrderLedgerEntryModel.fromJson(Map<String, dynamic>.from(row)))
               .toList()
           : const <OrderLedgerEntryModel>[],
+      discounts: json['discounts'] is List
+          ? (json['discounts'] as List)
+              .whereType<Map>()
+              .map((row) => OrderDiscountShareModel.fromJson(Map<String, dynamic>.from(row)))
+              .toList()
+          : const <OrderDiscountShareModel>[],
     );
   }
+}
+
+/// Who paid for one discount of the order, by the terms it was sold with. An order from before these were kept has none.
+class OrderDiscountShareModel {
+  /// `set` or `coupon`.
+  final String source;
+  final double discount;
+  final double paidByThePlatform;
+  final double paidByTheShop;
+
+  const OrderDiscountShareModel({
+    required this.source,
+    this.discount = 0,
+    this.paidByThePlatform = 0,
+    this.paidByTheShop = 0,
+  });
+
+  factory OrderDiscountShareModel.fromJson(Map<String, dynamic> json) => OrderDiscountShareModel(
+        source: json['source']?.toString() ?? '',
+        discount: OrderBreakdownModel._double(json['discount']) ?? 0,
+        paidByThePlatform: OrderBreakdownModel._double(json['paid_by_the_platform']) ?? 0,
+        paidByTheShop: OrderBreakdownModel._double(json['paid_by_the_shop']) ?? 0,
+      );
 }
 
 /// The rule that charged, so a seller can see why rather than only how much.

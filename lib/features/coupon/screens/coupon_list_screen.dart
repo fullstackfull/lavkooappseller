@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_details_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -10,6 +11,8 @@ import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_scre
 import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/widgets/platform_coupons_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/widgets/platform_offers_entry_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
@@ -17,7 +20,10 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar
 
 
 class CouponListScreen extends StatefulWidget {
-  const CouponListScreen({super.key});
+  /// The platform's offers to the shop; those of the app when none are given.
+  final PlatformOffersController? platformOffers;
+
+  const CouponListScreen({super.key, this.platformOffers});
   @override
   State<CouponListScreen> createState() => _CouponListScreenState();
 }
@@ -25,10 +31,13 @@ class CouponListScreen extends StatefulWidget {
 class _CouponListScreenState extends State<CouponListScreen> {
 
   ScrollController scrollController = ScrollController();
+  late final PlatformOffersController? _platformOffers = widget.platformOffers ??
+      (GetIt.instance.isRegistered<PlatformOffersController>() ? GetIt.instance<PlatformOffersController>() : null);
 
   @override
   void initState() {
     Provider.of<CouponController>(context, listen: false).getCouponList(context,1);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _platformOffers?.load());
     super.initState();
   }
 
@@ -45,6 +54,7 @@ class _CouponListScreenState extends State<CouponListScreen> {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('coupon_list', context)),
       body: Column(children: [
+        if (_platformOffers != null) PlatformOffersEntryWidget(controller: _platformOffers),
         Expanded(
           child: Consumer<CouponController>(
             builder: (context, couponProvider, _) {
@@ -76,7 +86,7 @@ class _CouponListScreenState extends State<CouponListScreen> {
                         ),
                     ]),
                   ),
-                  if (platformCoupons.isNotEmpty) PlatformCouponsWidget(coupons: platformCoupons),
+                  if (platformCoupons.isNotEmpty) PlatformCouponsWidget(coupons: platformCoupons, platformOffers: _platformOffers),
                 ]),
               );
             },

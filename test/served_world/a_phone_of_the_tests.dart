@@ -41,13 +41,13 @@ Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
     return codec.encodeSuccessEnvelope(null);
   };
 
-  await _readTheAppsOwnFonts();
+  await readTheAppsOwnFonts();
 
   return files;
 }
 
 /// Without them every letter of a test is a square, and a line that fits a phone does not fit here.
-Future<void> _readTheAppsOwnFonts() async {
+Future<void> readTheAppsOwnFonts() async {
   final List<dynamic> families =
       jsonDecode(await rootBundle.loadString('FontManifest.json'))
           as List<dynamic>;
