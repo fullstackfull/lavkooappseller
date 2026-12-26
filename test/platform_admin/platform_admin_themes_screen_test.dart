@@ -163,7 +163,7 @@ void main() {
       expect(shell.sent('GET /theme-starts').single.uri.queryParameters,
           <String, String>{'market': 'QA'});
       expect(find.text('LAVKOO Beauty House'), findsOneWidget);
-      expect(find.text('Pages: 16 · Sections: 113'), findsOneWidget);
+      expect(find.text('Pages: 18 · Sections: 120'), findsOneWidget);
       expect(
           find.byWidgetPredicate((Widget widget) =>
               widget is PlatformPicture &&
