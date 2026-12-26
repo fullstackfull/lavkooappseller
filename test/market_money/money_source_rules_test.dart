@@ -38,6 +38,18 @@ String _callAround(String code, String locator) {
   return code.substring(start, end);
 }
 
+/// Where a function of the formatter turns an amount at a rate, itself or through the one helper that does.
+final RegExp _multiplies =
+    RegExp(r'exchangeRate|_inTheMoneyOfThePlatform\(splashProvider');
+
+/// Where a function of the formatter asks whether a market is working, itself or through `_moneyInForce`, which asks it first.
+final RegExp _asksTheMarket =
+    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)');
+
+/// A function a screen can call; a private one is reached only through them.
+bool _isOfAScreen(MapEntry<String, String> function) =>
+    !function.key.startsWith('_');
+
 /// The static functions of the money formatter, by name, with their source.
 Map<String, String> _formatterFunctions() {
   final List<String> chunks = _codeOf('lib/helper/price_converter.dart')
@@ -56,9 +68,9 @@ Map<String, String> _formatterFunctions() {
 final RegExp _noFormattersOfItsOwn =
     RegExp(r'MarketMoney\.inputFormatters\(\s*\)');
 
-/// The call a field makes when it had the formatter of two decimals outside a market.
-final RegExp _twoDecimalsOutsideAMarket = RegExp(
-    r'MarketMoney\.inputFormatters\(\s*outsideMarket:\s*\[\s*MoneyInputFormatter\(decimals: 2\)\s*\]\s*\)');
+/// The call a field makes when outside a market it takes the decimals of the currency the platform works in (F-045).
+final RegExp _platformDecimalsOutsideAMarket = RegExp(
+    r'MarketMoney\.inputFormatters\(\s*outsideMarket:\s*\[\s*MoneyInputFormatter\(decimals: PriceConverter\.decimalsToType\(context\)\)\s*\]\s*\)');
 
 /// The call a field makes when it had a formatter written in the field itself outside a market.
 final RegExp _ownFunctionOutsideAMarket = RegExp(
@@ -73,13 +85,13 @@ final List<({String path, String field, String controller, RegExp call})>
     path: 'lib/features/seller_center/widgets/request_payout_sheet_widget.dart',
     field: 'the amount of a payout request',
     controller: 'controller: _amountController',
-    call: _twoDecimalsOutsideAMarket
+    call: _platformDecimalsOutsideAMarket
   ),
   (
     path: 'lib/features/bulk_jobs/screens/bulk_edit_screen.dart',
     field: 'the value of a bulk price change',
     controller: 'controller: _valueController',
-    call: _twoDecimalsOutsideAMarket
+    call: _platformDecimalsOutsideAMarket
   ),
   (
     path: 'lib/features/pos/widgets/paid_amount_field_widget.dart',
@@ -172,8 +184,8 @@ void main() {
         () {
       final Map<String, String> multiplying = <String, String>{
         for (final MapEntry<String, String> function
-            in _formatterFunctions().entries)
-          if (function.value.contains('exchangeRate'))
+            in _formatterFunctions().entries.where(_isOfAScreen))
+          if (_multiplies.hasMatch(function.value))
             function.key: function.value,
       };
 
@@ -190,12 +202,12 @@ void main() {
           ]));
 
       for (final MapEntry<String, String> function in multiplying.entries) {
-        final int market = function.value.indexOf('MarketMoney.current()');
+        final int market = function.value.indexOf(_asksTheMarket);
 
         expect(market, isNonNegative,
             reason:
                 '${function.key} multiplies by an exchange rate and never asks whether a market is working');
-        expect(market, lessThan(function.value.indexOf('exchangeRate')),
+        expect(market, lessThan(function.value.indexOf(_multiplies)),
             reason:
                 '${function.key} reads an exchange rate before it asks whether a market is working');
       }
@@ -239,12 +251,14 @@ void main() {
         'percentageCalculation',
         // Shortens a count (the reviews of a product), and has no currency.
         'longToShortPrice',
+        // Writes an amount in the currency it is told, whichever market the app works in.
+        'amountOfCurrency',
       };
 
       final Set<String> withoutMarketBranch = <String>{
         for (final MapEntry<String, String> function
-            in _formatterFunctions().entries)
-          if (!function.value.contains('MarketMoney.current()')) function.key,
+            in _formatterFunctions().entries.where(_isOfAScreen))
+          if (!_asksTheMarket.hasMatch(function.value)) function.key,
       };
 
       expect(withoutMarketBranch, writeNoMoney);
@@ -390,29 +404,29 @@ void main() {
     });
 
     test(
-        'the exact calls tell a call with no argument from one with the formatter of two decimals or one of its own (it guards the guard)',
+        'the exact calls tell a call with no argument from one with the decimals of the platform or one of its own (it guards the guard)',
         () {
       const String none = 'inputFormatters: MarketMoney.inputFormatters(),';
       const String noneOnSeveralLines =
           'inputFormatters: MarketMoney.inputFormatters(\n  ),';
-      const String twoDecimals =
-          'inputFormatters: MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: 2)]),';
-      const String threeDecimals =
+      const String platformDecimals =
+          'inputFormatters: MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))]),';
+      const String typedDecimals =
           'inputFormatters: MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: 3)]),';
       const String ownFunction =
           'inputFormatters: MarketMoney.inputFormatters(outsideMarket: [\n TextInputFormatter.withFunction((a, b) => b),\n ]),';
 
       expect(_noFormattersOfItsOwn.hasMatch(none), isTrue);
       expect(_noFormattersOfItsOwn.hasMatch(noneOnSeveralLines), isTrue);
-      expect(_noFormattersOfItsOwn.hasMatch(twoDecimals), isFalse);
+      expect(_noFormattersOfItsOwn.hasMatch(platformDecimals), isFalse);
       expect(_noFormattersOfItsOwn.hasMatch(ownFunction), isFalse);
 
-      expect(_twoDecimalsOutsideAMarket.hasMatch(twoDecimals), isTrue);
-      expect(_twoDecimalsOutsideAMarket.hasMatch(threeDecimals), isFalse);
-      expect(_twoDecimalsOutsideAMarket.hasMatch(none), isFalse);
+      expect(_platformDecimalsOutsideAMarket.hasMatch(platformDecimals), isTrue);
+      expect(_platformDecimalsOutsideAMarket.hasMatch(typedDecimals), isFalse);
+      expect(_platformDecimalsOutsideAMarket.hasMatch(none), isFalse);
 
       expect(_ownFunctionOutsideAMarket.hasMatch(ownFunction), isTrue);
-      expect(_ownFunctionOutsideAMarket.hasMatch(twoDecimals), isFalse);
+      expect(_ownFunctionOutsideAMarket.hasMatch(platformDecimals), isFalse);
     });
   });
 }

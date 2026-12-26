@@ -208,10 +208,15 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
                 chart: ReportChartModel(labels: report.chart.labels, values: series.values),
                 title: 'settled_over_time',
                 subtitle: series.currencyCode,
+                amountText: (double amount) => PriceConverter.amountOfCurrency(context, amount, series.currencyCode),
               ),
             ))
       else
-        ReportChartWidget(chart: report.chart, title: 'settled_over_time'),
+        ReportChartWidget(
+          chart: report.chart,
+          title: 'settled_over_time',
+          amountText: (double amount) => PriceConverter.convertPrice(context, amount),
+        ),
 
       if (report.orders.isNotEmpty)
         LavkooRowsWidget(
@@ -280,16 +285,16 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
       ...report.amountsByCurrency.map((group) => LavkooGroupWidget(
             title: group.currencyCode,
             child: Column(children: [
-              ReportRowWidget(label: 'settled', value: _amount(group['settled'])),
-              ReportRowWidget(label: 'due', value: _amount(group['due'])),
+              ReportRowWidget(label: 'settled', value: _amount(context, group.currencyCode, group['settled'])),
+              ReportRowWidget(label: 'due', value: _amount(context, group.currencyCode, group['due'])),
               const Divider(height: 20),
-              ReportRowWidget(label: 'cash_payments', value: _amount(group['cash'])),
-              ReportRowWidget(label: 'digital_payments', value: _amount(group['digital'])),
-              ReportRowWidget(label: 'wallet', value: _amount(group['wallet'])),
-              ReportRowWidget(label: 'offline_payments', value: _amount(group['offline'])),
+              ReportRowWidget(label: 'cash_payments', value: _amount(context, group.currencyCode, group['cash'])),
+              ReportRowWidget(label: 'digital_payments', value: _amount(context, group.currencyCode, group['digital'])),
+              ReportRowWidget(label: 'wallet', value: _amount(context, group.currencyCode, group['wallet'])),
+              ReportRowWidget(label: 'offline_payments', value: _amount(context, group.currencyCode, group['offline'])),
               LavkooFactWidget(
                 name: getTranslated('total_payment', context)!,
-                value: _amount(group['total']),
+                value: _amount(context, group.currencyCode, group['total']),
                 isStrong: true,
               ),
             ]),
@@ -299,7 +304,10 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
 
   /// A figure in its own currency, never converted to the display currency: the
   /// point of the per-currency answer is that these are different kinds of money.
-  String _amount(double? figure) => figure == null ? '\u2014' : figure.toStringAsFixed(2);
+  String _amount(BuildContext context, String currencyCode, double? figure) =>
+      figure == null
+          ? '\u2014'
+          : PriceConverter.amountOfCurrency(context, figure, currencyCode);
 }
 
 /// One order: its number, where it stands and what it comes to, then what was taken off it.

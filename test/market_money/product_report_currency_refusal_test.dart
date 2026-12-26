@@ -193,19 +193,20 @@ void main() {
       expect(
           screen,
           contains(
-              "label: 'sales_value', value: _amount(group['sold_amount'])"));
-      expect(screen, contains("value: _amount(group['discount_given'])"));
+              "label: 'sales_value', value: _amount(context, group.currencyCode, group['sold_amount'])"));
+      expect(
+          screen,
+          contains(
+              "value: _amount(context, group.currencyCode, group['discount_given'])"));
     });
 
     test(
-        'a per-currency figure is written as it came, never converted to the display currency',
+        'a per-currency figure is written in its own currency, never converted to the display currency',
         () {
       expect(
           screen,
           contains(
-              "String _amount(double? figure) => figure == null ? '\\u2014' : figure.toStringAsFixed(2);"));
-      expect(
-          screen, isNot(contains('_amount(double? figure) => PriceConverter')));
+              "String _amount(BuildContext context, String currencyCode, double? figure) => figure == null ? '\\u2014' : PriceConverter.amountOfCurrency(context, figure, currencyCode);"));
     });
   });
 }

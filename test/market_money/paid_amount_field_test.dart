@@ -61,10 +61,10 @@ void main() {
   tearDown(() => MarketMoney.lookUpWith(null));
 
   group('with no market working', () {
-    testWidgets('the keyboard is the number pad, as it always was', (WidgetTester tester) async {
+    testWidgets('the keyboard has a decimal point, so that 13.99 can be typed on a phone whose number pad has none', (WidgetTester tester) async {
       await _openField(tester, market: null);
 
-      expect(_field(tester).keyboardType, TextInputType.number);
+      expect(_field(tester).keyboardType, const TextInputType.numberWithOptions(decimal: true));
     });
 
     testWidgets('the field takes digits and points, with any number of decimals, as it always did', (WidgetTester tester) async {

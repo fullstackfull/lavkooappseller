@@ -51,7 +51,7 @@ Future<void> _type(WidgetTester tester, String text) async {
 }
 
 /// K-10.3: the extra discount of a sale takes the decimals of the market, and a keyboard with a decimal point, while it is an amount. While it is a percent, or while
-/// no market is working, it keeps the formatters and the number pad it had.
+/// no market is working, it keeps the formatters it had.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -66,10 +66,10 @@ void main() {
       expect(_discountField(tester), '1.23456');
     });
 
-    testWidgets('with no market working keeps the number pad it always had', (WidgetTester tester) async {
+    testWidgets('with no market working has a keyboard with a decimal point', (WidgetTester tester) async {
       await _openDialog(tester, market: null, asPercent: false);
 
-      expect(_keyboard(tester), TextInputType.number);
+      expect(_keyboard(tester), const TextInputType.numberWithOptions(decimal: true));
     });
 
     testWidgets('in Kuwait has a keyboard with a decimal point, so that 0.500 can be typed on a phone whose number pad has none', (WidgetTester tester) async {
@@ -121,16 +121,16 @@ void main() {
       expect(_discountField(tester), '15');
     });
 
-    testWidgets('in Kuwait keeps the number pad it always had, as a percent has no use for a decimal point of its own', (WidgetTester tester) async {
+    testWidgets('in Kuwait has a keyboard with a decimal point, for 12.5 percent', (WidgetTester tester) async {
       await _openDialog(tester, market: MarketScope.kuwait, asPercent: true);
 
-      expect(_keyboard(tester), TextInputType.number);
+      expect(_keyboard(tester), const TextInputType.numberWithOptions(decimal: true));
     });
 
-    testWidgets('with no market working keeps the number pad and the formatter of the shared amount field', (WidgetTester tester) async {
+    testWidgets('with no market working keeps the formatter of the shared amount field', (WidgetTester tester) async {
       await _openDialog(tester, market: null, asPercent: true);
 
-      expect(_keyboard(tester), TextInputType.number);
+      expect(_keyboard(tester), const TextInputType.numberWithOptions(decimal: true));
       expect(tester.widget<TextField>(find.byType(TextField)).inputFormatters, everyElement(isNot(isA<MoneyInputFormatter>())));
     });
   });

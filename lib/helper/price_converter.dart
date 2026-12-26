@@ -1,12 +1,11 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 
 /// The formatter of every amount the app shows. A function that is given the [ProductMoney] of the product an amount belongs to writes it in
-/// that money; without one it asks which market the app works in.
+/// that money; without one it asks which market the app works in. The decimals
+/// are always those of the currency the amount is in.
 class PriceConverter {
   static String convertPrice(BuildContext context, double? price,
       {double? discount, String? discountType, ProductMoney? money}) {
@@ -20,38 +19,15 @@ class PriceConverter {
       }
     }
 
-    bool singleCurrency =
-        splashProvider.configModel?.currencyModel == 'single_currency';
-
-    bool inRight = Provider.of<SplashController>(context, listen: false)
-            .configModel!
-            .currencySymbolPosition ==
-        'right';
-
     final market = money == null ? MarketMoney.current() : money.market;
     if (market != null) {
-      return market.amountWithCurrency(price!, markOnRight: inRight);
+      return market.amountWithCurrency(price!, markOnRight: _isTheMarkOnTheRight(splashProvider));
     }
 
-    final decimal = splashProvider.configModel?.decimalPointSettings ?? 1;
-
-    double finalPrice = singleCurrency
-        ? price!
-        : price! *
-            splashProvider.myCurrency!.exchangeRate! *
-            (1 / splashProvider.usdCurrency!.exchangeRate!);
-
-    final mod = pow(10.0, decimal);
-    finalPrice = (finalPrice * mod).roundToDouble() / mod;
-
-    final formatted = finalPrice.toStringAsFixed(decimal).replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]},',
-        );
-
-    return '${inRight ? '' : splashProvider.myCurrency!.symbol}'
-        '$formatted'
-        '${inRight ? splashProvider.myCurrency!.symbol : ''}';
+    return _withTheMarkOfThePlatform(
+        splashProvider,
+        _moneyOfThePlatform(splashProvider).amountGrouped(
+            _inTheMoneyOfThePlatform(splashProvider, price!)));
   }
 
   static String convertPriceForWithdraw(BuildContext context, double? price,
@@ -66,39 +42,16 @@ class PriceConverter {
       }
     }
 
-    bool singleCurrency =
-        splashProvider.configModel?.currencyModel == 'single_currency';
-
-    bool inRight = Provider.of<SplashController>(context, listen: false)
-            .configModel!
-            .currencySymbolPosition ==
-        'right';
-
     final market = MarketMoney.current();
     if (market != null) {
       return market.amountWithCurrency(price!,
-          markOnRight: inRight, truncate: true);
+          markOnRight: _isTheMarkOnTheRight(splashProvider), truncate: true);
     }
 
-    final decimal = splashProvider.configModel?.decimalPointSettings ?? 1;
-
-    double finalPrice = singleCurrency
-        ? price!
-        : price! *
-            splashProvider.myCurrency!.exchangeRate! *
-            (1 / splashProvider.usdCurrency!.exchangeRate!);
-
-    final mod = pow(10.0, decimal);
-    finalPrice = (finalPrice * mod).truncateToDouble() / mod;
-
-    final formatted = finalPrice.toStringAsFixed(decimal).replaceAllMapped(
-          RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-          (Match m) => '${m[1]},',
-        );
-
-    return '${inRight ? '' : splashProvider.myCurrency!.symbol}'
-        '$formatted'
-        '${inRight ? splashProvider.myCurrency!.symbol : ''}';
+    return _withTheMarkOfThePlatform(
+        splashProvider,
+        _moneyOfThePlatform(splashProvider).amountGrouped(
+            _inTheMoneyOfThePlatform(splashProvider, price!), truncate: true));
   }
 
   static double? convertWithDiscount(BuildContext context, double? price,
@@ -129,20 +82,8 @@ class PriceConverter {
       return market.amountText(price!);
     }
 
-    bool singleCurrency =
-        splashProvider.configModel?.currencyModel == 'single_currency';
-    final decimal = splashProvider.configModel?.decimalPointSettings ?? 1;
-
-    double finalPrice = singleCurrency
-        ? price!
-        : price! *
-            splashProvider.myCurrency!.exchangeRate! *
-            (1 / splashProvider.usdCurrency!.exchangeRate!);
-
-    final mod = pow(10.0, decimal);
-    finalPrice = (finalPrice * mod).roundToDouble() / mod;
-
-    return finalPrice.toStringAsFixed(decimal);
+    return _moneyOfThePlatform(splashProvider).amountText(
+        _inTheMoneyOfThePlatform(splashProvider, price!));
   }
 
   static String convertPriceWithoutSymbolForWithdraw(
@@ -164,20 +105,8 @@ class PriceConverter {
       return market.amountText(price!, truncate: true);
     }
 
-    bool singleCurrency =
-        splashProvider.configModel?.currencyModel == 'single_currency';
-    final decimal = splashProvider.configModel?.decimalPointSettings ?? 1;
-
-    double finalPrice = singleCurrency
-        ? price!
-        : price! *
-            splashProvider.myCurrency!.exchangeRate! *
-            (1 / splashProvider.usdCurrency!.exchangeRate!);
-
-    final mod = pow(10.0, decimal);
-    finalPrice = (finalPrice * mod).truncateToDouble() / mod;
-
-    return finalPrice.toStringAsFixed(decimal);
+    return _moneyOfThePlatform(splashProvider).amountText(
+        _inTheMoneyOfThePlatform(splashProvider, price!), truncate: true);
   }
 
   static String reverseConvertPriceWithoutSymbol(
@@ -241,10 +170,9 @@ class PriceConverter {
     if (market != null) {
       return double.parse(market.amountText(amount));
     }
-    return double.parse((amount *
-            splashProvider.myCurrency!.exchangeRate! *
-            (1 / splashProvider.usdCurrency!.exchangeRate!))
-        .toStringAsFixed(splashProvider.configModel!.decimalPointSettings!));
+    return double.parse(_moneyOfThePlatform(splashProvider).amountText(amount *
+        splashProvider.myCurrency!.exchangeRate! *
+        (1 / splashProvider.usdCurrency!.exchangeRate!)));
   }
 
   static String percentageCalculation(BuildContext context, double? price,
@@ -271,7 +199,8 @@ class PriceConverter {
           (1 / splashProvider.usdCurrency!.exchangeRate!)));
     }
 
-    return market?.amountText(discount) ?? discount.toStringAsFixed(2);
+    return (market ?? _moneyOfThePlatform(splashProvider))
+        .amountText(discount);
   }
 
   static String discountCalculation(BuildContext context, double price,
@@ -287,7 +216,8 @@ class PriceConverter {
     if (market != null) {
       return '${market.currencyCode} ${market.amountText(discount)}';
     }
-    return '${splashProvider.myCurrency!.symbol} ${discount.toStringAsFixed(2)}';
+    return '${splashProvider.myCurrency!.symbol} '
+        '${_moneyOfThePlatform(splashProvider).amountText(discount)}';
   }
 
   static String currencyMark(BuildContext context, {ProductMoney? money}) {
@@ -301,25 +231,78 @@ class PriceConverter {
   }
 
   static String getUnitCurrency(BuildContext context, double? price) {
-    bool singleCurrency = Provider.of<SplashController>(context, listen: false)
-            .configModel!
-            .currencyModel ==
-        'single_currency';
-    bool inRight = Provider.of<SplashController>(context, listen: false)
-            .configModel!
-            .currencySymbolPosition ==
-        'right';
+    final splashProvider =
+        Provider.of<SplashController>(context, listen: false);
 
     final market = MarketMoney.current();
     if (market != null) {
-      return market.amountWithCurrency(price!, markOnRight: inRight);
+      return market.amountWithCurrency(price!,
+          markOnRight: _isTheMarkOnTheRight(splashProvider));
     }
 
-    return '${inRight ? '' : Provider.of<SplashController>(context, listen: false).myCurrency!.symbol}'
-        '${(singleCurrency ? price : price!)!.toStringAsFixed(Provider.of<SplashController>(context, listen: false).configModel!.decimalPointSettings ?? 1).replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]},')}'
-        '${inRight ? Provider.of<SplashController>(context, listen: false).myCurrency!.symbol : ''}';
+    return _withTheMarkOfThePlatform(splashProvider,
+        _moneyOfThePlatform(splashProvider).amountGrouped(price!));
   }
 
+  /// [amount] of a group that names its own [currencyCode], in that currency and
+  /// never converted: a dinar with its three decimals beside a riyal with its
+  /// two, whichever market the app works in.
+  static String amountOfCurrency(
+          BuildContext context, double amount, String currencyCode) =>
+      _moneyOf(Provider.of<SplashController>(context, listen: false),
+              currencyCode)
+          .amountGrouped(amount);
+
+  /// [amount], already in the money the app writes, as the digits of a field:
+  /// no mark, no grouping and no rate.
+  static String amountToType(BuildContext context, double amount) =>
+      _moneyInForce(context).amountText(amount);
+
+  /// How many decimals an amount typed in the money the app writes may have.
+  static int decimalsToType(BuildContext context) =>
+      _moneyInForce(context).decimals;
+
+  static MarketMoney _moneyInForce(BuildContext context) =>
+      MarketMoney.current() ??
+      _moneyOfThePlatform(
+          Provider.of<SplashController>(context, listen: false));
+
+  /// The money the shared currency settings of the config write: the currency
+  /// chosen there, with the decimals of that currency. The operator's
+  /// `decimal_point_settings` is not asked: it is one number for all of them.
+  static MarketMoney _moneyOfThePlatform(SplashController splashProvider) =>
+      _moneyOf(splashProvider, splashProvider.myCurrency?.code ?? '');
+
+  static MarketMoney _moneyOf(
+          SplashController splashProvider, String currencyCode) =>
+      MarketMoney.forCurrency(currencyCode,
+          decimals: splashProvider.configModel
+              ?.currencyDecimals[currencyCode.trim().toUpperCase()]);
+
+  /// [amount] at the rate of the currency chosen in the config, or as it is where
+  /// the platform keeps one currency only.
+  static double _inTheMoneyOfThePlatform(
+          SplashController splashProvider, double amount) =>
+      splashProvider.configModel?.currencyModel == 'single_currency'
+          ? amount
+          : amount *
+              splashProvider.myCurrency!.exchangeRate! *
+              (1 / splashProvider.usdCurrency!.exchangeRate!);
+
+  static bool _isTheMarkOnTheRight(SplashController splashProvider) =>
+      splashProvider.configModel!.currencySymbolPosition == 'right';
+
+  static String _withTheMarkOfThePlatform(
+      SplashController splashProvider, String digits) {
+    final String mark = splashProvider.myCurrency!.symbol ?? '';
+
+    return _isTheMarkOnTheRight(splashProvider)
+        ? '$digits$mark'
+        : '$mark$digits';
+  }
+
+  /// A count in short form: how many reviews a product has. An amount of money
+  /// is never shortened.
   static String longToShortPrice(double amount,
       {bool withDecimalPoint = true}) {
     int decimalPoint = withDecimalPoint ? 2 : 0;

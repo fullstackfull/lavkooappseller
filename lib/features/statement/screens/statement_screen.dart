@@ -201,7 +201,7 @@ class _StatementScreenState extends State<StatementScreen> {
       LavkooFigure(name: getTranslated('entries', context)!, value: '${summary.rangeEntries}'),
       if (summary.totalsRefused)
         for (final group in summary.rangeByCurrency)
-          LavkooFigure(name: group.currencyCode, value: _amount(group['net']))
+          LavkooFigure(name: group.currencyCode, value: _amount(context, group.currencyCode, group['net']))
       else ...[
         LavkooFigure(name: getTranslated('net', context)!, value: money(summary.rangeNet)),
         LavkooFigure(
@@ -224,13 +224,13 @@ class _StatementScreenState extends State<StatementScreen> {
       ...summary.bucketsByCurrency.map((group) => LavkooGroupWidget(
             title: group.currencyCode,
             child: Column(children: [
-              ReportRowWidget(label: 'available', value: _amount(group['available'])),
-              ReportRowWidget(label: 'pending', value: _amount(group['pending'])),
-              ReportRowWidget(label: 'reserved', value: _amount(group['reserved'])),
-              ReportRowWidget(label: 'paid', value: _amount(group['paid'])),
+              ReportRowWidget(label: 'available', value: _amount(context, group.currencyCode, group['available'])),
+              ReportRowWidget(label: 'pending', value: _amount(context, group.currencyCode, group['pending'])),
+              ReportRowWidget(label: 'reserved', value: _amount(context, group.currencyCode, group['reserved'])),
+              ReportRowWidget(label: 'paid', value: _amount(context, group.currencyCode, group['paid'])),
               const Divider(height: 20),
               LavkooFactWidget(
-                  name: getTranslated('balance', context)!, value: _amount(group['balance']), isStrong: true),
+                  name: getTranslated('balance', context)!, value: _amount(context, group.currencyCode, group['balance']), isStrong: true),
             ]),
           )),
     ];
@@ -238,7 +238,10 @@ class _StatementScreenState extends State<StatementScreen> {
 
   /// A figure in its own currency, never converted to the display currency: the
   /// point of the per-currency answer is that these are different kinds of money.
-  String _amount(double? figure) => figure == null ? '—' : figure.toStringAsFixed(2);
+  String _amount(BuildContext context, String currencyCode, double? figure) =>
+      figure == null
+          ? '—'
+          : PriceConverter.amountOfCurrency(context, figure, currencyCode);
 
   Widget _filters(BuildContext context, StatementController statements) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

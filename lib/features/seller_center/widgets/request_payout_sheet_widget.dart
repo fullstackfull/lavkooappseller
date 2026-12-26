@@ -105,7 +105,8 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
               style: robotoBold.copyWith(fontSize: 22, color: palette.text),
               inputFormatters: _account != null
                   ? [MoneyInputFormatter(decimals: _account!.money.decimals)]
-                  : MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: 2)]),
+                  : MarketMoney.inputFormatters(
+                      outsideMarket: [MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))]),
               decoration: InputDecoration(
                 suffixIcon: TextButton(
                   onPressed: () => _amountController.text = _withdrawableInLocalCurrency(context),

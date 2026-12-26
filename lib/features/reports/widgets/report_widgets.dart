@@ -116,7 +116,10 @@ class ReportChartWidget extends StatelessWidget {
   /// currency, because two series of different money need telling apart.
   final String? subtitle;
 
-  const ReportChartWidget({super.key, required this.chart, required this.title, this.subtitle});
+  /// How the amount under the finger is written, in the money of the series. Null for a chart of counts.
+  final String Function(double amount)? amountText;
+
+  const ReportChartWidget({super.key, required this.chart, required this.title, this.subtitle, this.amountText});
 
   @override
   Widget build(BuildContext context) {
@@ -143,6 +146,12 @@ class ReportChartWidget extends StatelessWidget {
               header: '',
               color: palette.primary,
               textStyle: robotoMedium.copyWith(color: palette.onPrimary)),
+          onTooltipRender: amountText == null
+              ? null
+              : (TooltipArgs point) {
+                  final int index = point.pointIndex!.toInt();
+                  point.text = '${chart.labels[index]} : ${amountText!(chart.values[index])}';
+                },
           primaryXAxis: CategoryAxis(
               labelStyle: axis,
               labelIntersectAction: AxisLabelIntersectAction.hide,

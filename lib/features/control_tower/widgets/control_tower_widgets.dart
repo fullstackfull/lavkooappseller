@@ -201,7 +201,9 @@ class TowerWaitingWidget extends StatelessWidget {
             for (final CurrencyFiguresModel group in briefing.balanceByCurrency)
               LavkooFactWidget(
                 name: group.currencyCode,
-                value: group['withdrawable'] == null ? '—' : group['withdrawable']!.toStringAsFixed(2),
+                value: group['withdrawable'] == null
+                    ? '—'
+                    : PriceConverter.amountOfCurrency(context, group['withdrawable']!, group.currencyCode),
               ),
           ]),
         ),

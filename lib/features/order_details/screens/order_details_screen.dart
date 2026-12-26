@@ -304,7 +304,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         ),
         if (isPos) ...<Widget>[
           line('paid_amount', money(order.paidAmount)),
-          line('change_amount', money(order.paidAmount! - double.parse(bill.total.toStringAsFixed(2)))),
+          line('change_amount', money(order.paidAmount! - bill.total)),
         ],
       ]),
     );

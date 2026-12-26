@@ -144,7 +144,7 @@ class _ProductDiscountTextFieldWidgetState
                     ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9]'))]
                     : null,
         keyboardType: widget.isAmount
-            ? TextInputType.number
+            ? const TextInputType.numberWithOptions(decimal: true)
             : widget.textInputType ?? TextInputType.text,
         textInputAction: widget.textInputAction ?? TextInputAction.next,
         onFieldSubmitted: widget.onFieldSubmit ??

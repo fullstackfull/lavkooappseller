@@ -138,7 +138,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
         enabled: widget.idDate ? false : true,
         inputFormatters: widget.inputFormatters ?? ((widget.textInputType == TextInputType.phone || widget.isPhoneNumber) ? <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp('[0-9+]'))]
             : widget.isAmount ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))] : widget.isFullNumber ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9]'))]  : null),
-        keyboardType: widget.isAmount ? TextInputType.number : widget.textInputType ?? TextInputType.text,
+        keyboardType: widget.isAmount ? const TextInputType.numberWithOptions(decimal: true) : widget.textInputType ?? TextInputType.text,
         textInputAction: widget.textInputAction ?? TextInputAction.next,
         onFieldSubmitted: widget.onFieldSubmit ?? (v) {
           FocusScope.of(context).requestFocus(widget.nextNode);

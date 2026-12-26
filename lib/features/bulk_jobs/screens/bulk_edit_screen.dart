@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/debounce_helper.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
@@ -249,7 +250,8 @@ class _BulkOperationSheetState extends State<_BulkOperationSheet> {
           controller: _valueController,
           keyboardType: TextInputType.numberWithOptions(decimal: _isPrice),
           inputFormatters: _isMoney
-              ? MarketMoney.inputFormatters(outsideMarket: [MoneyInputFormatter(decimals: 2)])
+              ? MarketMoney.inputFormatters(
+                  outsideMarket: [MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))])
               : [FilteringTextInputFormatter.allow(_isPrice ? RegExp(r'^\d*\.?\d{0,2}') : RegExp(r'^\d*'))],
           style: robotoBold.copyWith(fontSize: 20, color: palette.text),
           decoration: InputDecoration(
