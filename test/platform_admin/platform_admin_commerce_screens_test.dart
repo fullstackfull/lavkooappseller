@@ -107,6 +107,18 @@ void main() {
           });
     });
 
+    testWidgets('stays as it is when the question is turned down',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openFigures(tester);
+      await typePrice(tester, '4.25');
+      await ManagementShell.press(
+          tester, ManagementShell.button('Change the price'));
+      await ManagementShell.press(tester, inDialog('Cancel'));
+
+      expect(find.byType(Dialog), findsNothing);
+      expect(shell.writes, isEmpty);
+    });
+
     testWidgets('typed another way is no change', (WidgetTester tester) async {
       await openFigures(tester);
       await typePrice(tester, '05');

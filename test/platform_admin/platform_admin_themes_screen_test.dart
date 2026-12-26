@@ -349,6 +349,17 @@ void main() {
       expect(shell.sent('GET /theme-publication'), hasLength(2));
     });
 
+    testWidgets('sends nothing when the question is turned down',
+        (WidgetTester tester) async {
+      final ManagementShell shell = await openPublication(tester);
+      await ManagementShell.press(
+          tester, ManagementShell.button('Publish the theme'));
+      await ManagementShell.press(tester, inDialog('Cancel'));
+
+      expect(find.byType(Dialog), findsNothing);
+      expect(shell.writes, isEmpty);
+    });
+
     testWidgets('names every market that sees the theme',
         (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();
