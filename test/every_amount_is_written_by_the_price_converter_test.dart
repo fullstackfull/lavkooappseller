@@ -447,13 +447,11 @@ void main() {
     testWidgets('and stands at the head of the order as an amount',
         (WidgetTester tester) async {
       final List<String> texts = await read(
-          tester,
-          const OrderPaymentInfoWidget(total: 20),
-          <SingleChildWidget>[
-            ...await shopOf('SAR', typed: 2),
-            ChangeNotifierProvider<OrderDetailsController>(
-                create: (_) => _AnOrderThatAskedForChange()),
-          ]);
+          tester, const OrderPaymentInfoWidget(total: 20), <SingleChildWidget>[
+        ...await shopOf('SAR', typed: 2),
+        ChangeNotifierProvider<OrderDetailsController>(
+            create: (_) => _AnOrderThatAskedForChange()),
+      ]);
 
       expect(texts.join(), contains('12.500 KWD'));
     });
