@@ -39,6 +39,19 @@ void main() {
       expect(breakdown.fees?.currency, 'SYP');
     });
 
+    test('says what the platform and the shop paid of each discount, and of none for an order from before that was kept', () {
+      final Map<String, dynamic> answer = jsonDecode(liveNotRecorded) as Map<String, dynamic>;
+      expect(OrderBreakdownModel.fromJson(answer).fees?.discounts, isEmpty);
+
+      (answer['fees'] as Map<String, dynamic>)['discounts'] = jsonDecode('''
+        [{"source":"set","discount":5.25,"paid_by_the_platform":3.15,"paid_by_the_shop":2.1},
+         {"source":"coupon","discount":10,"paid_by_the_platform":10,"paid_by_the_shop":0}]''');
+      final List<OrderDiscountShareModel> discounts = OrderBreakdownModel.fromJson(answer).fees!.discounts;
+
+      expect(<Object>[for (final OrderDiscountShareModel share in discounts) (share.source, share.discount, share.paidByThePlatform, share.paidByTheShop)],
+          <Object>[('set', 5.25, 3.15, 2.1), ('coupon', 10.0, 10.0, 0.0)]);
+    });
+
     test('an order that no longer waits on the seller carries no countdown', () {
       final OrderBreakdownModel breakdown = OrderBreakdownModel.fromJson(jsonDecode(liveNotRecorded));
 

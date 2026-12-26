@@ -26,6 +26,8 @@ import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_
 import 'package:syriacosmeticsmanger/features/menu/widgets/sign_out_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_offers/screens/platform_offers_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/restock/screens/restock_list_screen.dart';
@@ -66,11 +68,15 @@ class MoreScreen extends StatefulWidget {
   /// none — a build whose role screens are off draws every entry, as this screen always did.
   final SellerPermissionController? permissionController;
 
+  /// The platform's offers to the shop; those of the app when none are given. Their entry is drawn only while the platform offers any.
+  final PlatformOffersController? platformOffers;
+
   const MoreScreen({
     super.key,
     this.onSelectTab,
     this.storefrontsEnabled = StorefrontConfig.enabled,
     this.permissionController,
+    this.platformOffers,
   });
 
   @override
@@ -79,6 +85,14 @@ class MoreScreen extends StatefulWidget {
 
 class _MoreScreenState extends State<MoreScreen> {
   final TextEditingController _find = TextEditingController();
+  late final PlatformOffersController? _platformOffers = widget.platformOffers ??
+      (GetIt.instance.isRegistered<PlatformOffersController>() ? GetIt.instance<PlatformOffersController>() : null);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _platformOffers?.load());
+  }
 
   @override
   void dispose() {
@@ -92,17 +106,14 @@ class _MoreScreenState extends State<MoreScreen> {
     final SellerPermissionController? permissions = widget.permissionController ??
         (locator.isRegistered<SellerPermissionController>() ? locator<SellerPermissionController>() : null);
 
-    if (permissions == null) {
-      return _screen(context, const SellerPermissionScope.unrestricted());
-    }
-
     return ListenableBuilder(
-      listenable: permissions,
-      builder: (BuildContext context, Widget? child) => _screen(context, permissions.scope),
+      listenable: Listenable.merge(<Listenable?>[permissions, _platformOffers]),
+      builder: (BuildContext context, Widget? child) =>
+          _screen(context, permissions?.scope ?? const SellerPermissionScope.unrestricted(), permissions),
     );
   }
 
-  Widget _screen(BuildContext context, SellerPermissionScope scope) {
+  Widget _screen(BuildContext context, SellerPermissionScope scope, SellerPermissionController? permissions) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('more', context), isBackButtonExist: false),
       body: Consumer2<SplashController, ProfileController>(
@@ -170,6 +181,11 @@ class _MoreScreenState extends State<MoreScreen> {
                     if(scope.allows(SellerScreen.coupons))
                       _Entry(icon: Icons.confirmation_number_outlined, title: getTranslated('coupons', context),
                         onTap: () => _push(context, const CouponListScreen()),
+                      ),
+                    if((_platformOffers?.isOffered ?? false) && scope.allows(SellerScreen.platformOffers))
+                      _Entry(icon: Icons.handshake_outlined, title: getTranslated('offers_of_the_platform', context),
+                        onTap: () => _push(context, PlatformOffersScreen(
+                          controller: _platformOffers, permissionController: permissions)),
                       ),
                     if(scope.allows(SellerScreen.clearanceSale))
                       _Entry(icon: Icons.local_offer_outlined, title: getTranslated('clearance_sale', context),

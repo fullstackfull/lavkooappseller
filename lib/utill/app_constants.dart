@@ -303,6 +303,15 @@ class AppConstants {
   /// unaccounted for; this is where the seller follows them.
   static const String returnsUri = '/api/v3/seller/seller-center/returns';
 
+  /// The platform's discounts that ask the shop to pay a part, and what the shop answered.
+  static const String platformOffersUri = '/api/v3/seller/platform-offers';
+  static const String platformOffersAnswerUri =
+      '/api/v3/seller/platform-offers/answer';
+  static const String platformOffersStandingUri =
+      '/api/v3/seller/platform-offers/standing-agreement';
+  static const String platformOffersHistoryUri =
+      '/api/v3/seller/platform-offers/history';
+
   /// The stock ledger the marketplace has kept all along: what changed, by how
   /// much, why, and who did it.
   static const String inventoryOverviewUri =

@@ -127,7 +127,8 @@ void main() {
           named,
           recorded
               .map((String name) => name.substring(0, name.length - 5))
-              .toList(),
+              .toList()
+            ..sort(),
           reason:
               'an answer was added or removed on the server: read it, then refresh '
               'test/fixtures/seller_v3_expected_keys.json in the same commit');
@@ -805,9 +806,19 @@ const List<_Binding> _bindings = <_Binding>[
         'lib/features/order_details/domain/models/order_breakdown_model.dart',
     endpoints: <String>['order-breakdown'],
     noRowOfThatKindReason:
-        'nothing: all 37 keys are answered, which took seeding the commission and the ledger row on the backend rather than excusing '
+        'nothing: all 41 keys are answered, which took seeding the commission and the ledger row on the backend rather than excusing '
         'them here',
     noRowOfThatKind: <String>[],
+  ),
+  // The platform's discounts that ask the shop to pay a part, and every answer the shop gave.
+  _Binding(
+    screen: 'the offers of the platform and the history of the answers',
+    model:
+        'lib/features/platform_offers/domain/models/platform_offer_models.dart',
+    endpoints: <String>['platform-offers', 'platform-offers-history'],
+    noRowOfThatKindReason:
+        'the recording world offers a coupon and no set, and only a set names the products of the shop',
+    noRowOfThatKind: <String>['name'],
   ),
   // Why a shipment has not left. Also with no excuse, and for the same reason: the holds answer was `{"holds": []}` until the
   // recording world ran the real provider-fulfillment migration and held one shipment of the order, so the four keys this model
