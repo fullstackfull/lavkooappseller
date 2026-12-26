@@ -62,7 +62,6 @@ Future<SharedPreferences> _preferences() async {
 const List<SellerScreen> _openToEveryone = <SellerScreen>[
   SellerScreen.profile,
   SellerScreen.settings,
-  SellerScreen.vatManagement,
 ];
 
 SellerPermissionScope _scopeOf(String principalType, List<String> permissions,

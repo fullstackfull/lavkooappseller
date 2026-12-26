@@ -76,14 +76,23 @@ enum SellerScreen {
   settings(<SellerPermission>[]),
 
   addProduct(<SellerPermission>[SellerPermission.productsManage]),
-  products(<SellerPermission>[SellerPermission.productsView, SellerPermission.productsManage]),
+  products(<SellerPermission>[
+    SellerPermission.productsView,
+    SellerPermission.productsManage
+  ]),
   bulkOperations(<SellerPermission>[
     SellerPermission.productsView,
     SellerPermission.productsManage,
     SellerPermission.inventoryManage,
   ]),
-  inventory(<SellerPermission>[SellerPermission.inventoryManage, SellerPermission.productsView]),
-  restock(<SellerPermission>[SellerPermission.productsView, SellerPermission.productsManage]),
+  inventory(<SellerPermission>[
+    SellerPermission.inventoryManage,
+    SellerPermission.productsView
+  ]),
+  restock(<SellerPermission>[
+    SellerPermission.productsView,
+    SellerPermission.productsManage
+  ]),
   clearanceSale(<SellerPermission>[SellerPermission.promotionsManage]),
   coupons(<SellerPermission>[SellerPermission.promotionsManage]),
 
@@ -94,8 +103,14 @@ enum SellerScreen {
 
   pointOfSale(<SellerPermission>[SellerPermission.ordersManage]),
   refund(<SellerPermission>[SellerPermission.ordersManage]),
-  returns(<SellerPermission>[SellerPermission.ordersView, SellerPermission.ordersManage]),
-  inbox(<SellerPermission>[SellerPermission.ordersView, SellerPermission.ordersManage]),
+  returns(<SellerPermission>[
+    SellerPermission.ordersView,
+    SellerPermission.ordersManage
+  ]),
+  inbox(<SellerPermission>[
+    SellerPermission.ordersView,
+    SellerPermission.ordersManage
+  ]),
   deliveryMan(<SellerPermission>[SellerPermission.ordersManage]),
 
   wallet(<SellerPermission>[SellerPermission.financeView]),
@@ -104,15 +119,24 @@ enum SellerScreen {
   bankInformation(<SellerPermission>[SellerPermission.financeView]),
   payouts(<SellerPermission>[SellerPermission.financeView]),
   statement(<SellerPermission>[SellerPermission.financeView]),
-  analytics(<SellerPermission>[SellerPermission.financeView, SellerPermission.ordersView]),
+  analytics(<SellerPermission>[
+    SellerPermission.financeView,
+    SellerPermission.ordersView
+  ]),
   controlTower(<SellerPermission>[SellerPermission.ordersView]),
-  automation(<SellerPermission>[SellerPermission.productsView, SellerPermission.productsManage]),
+  automation(<SellerPermission>[
+    SellerPermission.productsView,
+    SellerPermission.productsManage
+  ]),
   moneyAndPricing(<SellerPermission>[
     SellerPermission.financeView,
     SellerPermission.productsView,
     SellerPermission.productsManage,
   ]),
-  brands(<SellerPermission>[SellerPermission.productsView, SellerPermission.productsManage]),
+  brands(<SellerPermission>[
+    SellerPermission.productsView,
+    SellerPermission.productsManage
+  ]),
 
   /// The team list carries every employee's e-mail and last login and the trail carries the before and after of a bank-details
   /// change, so reading the desk is gated as deliberately as writing it.
@@ -134,9 +158,7 @@ enum SellerScreen {
     SellerPermission.inventoryManage,
   ]),
 
-  /// The seller app reads `get-vat-tax-report-list`, which the backend declares in no route file, so there is no `seller_can`
-  /// declaration to mirror here. It is left open rather than guessed at.
-  vatManagement(<SellerPermission>[]);
+  vatManagement(<SellerPermission>[SellerPermission.financeView]);
 
   const SellerScreen(this.permissions, {this.ownerOnly = false});
 
@@ -155,7 +177,8 @@ enum SellerScreen {
 /// that cannot be read leaves the app as it has always been, showing everything, rather than emptying a seller's app on a
 /// malformed answer: nothing is reachable that the server would not have served anyway.
 class SellerPermissionScope {
-  const SellerPermissionScope({this.principalType, this.role, this.permissions});
+  const SellerPermissionScope(
+      {this.principalType, this.role, this.permissions});
 
   /// Nothing was read: a build whose role screens are off, a server with no such route, a request that failed. The app shows
   /// what it always showed.
@@ -203,7 +226,8 @@ class SellerPermissionScope {
   bool get isStaff => principalType == SellerPrincipalType.staff;
 
   /// Whether the caller holds [permission]. Unknown while no permissions were read, and unknown is never read as lacking.
-  bool holds(SellerPermission permission) => permissions?.contains(permission) ?? true;
+  bool holds(SellerPermission permission) =>
+      permissions?.contains(permission) ?? true;
 
   /// Whether [screen] is worth drawing for this caller.
   ///

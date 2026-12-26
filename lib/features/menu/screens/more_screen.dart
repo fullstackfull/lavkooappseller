@@ -85,13 +85,17 @@ class MoreScreen extends StatefulWidget {
 
 class _MoreScreenState extends State<MoreScreen> {
   final TextEditingController _find = TextEditingController();
-  late final PlatformOffersController? _platformOffers = widget.platformOffers ??
-      (GetIt.instance.isRegistered<PlatformOffersController>() ? GetIt.instance<PlatformOffersController>() : null);
+  late final PlatformOffersController? _platformOffers =
+      widget.platformOffers ??
+          (GetIt.instance.isRegistered<PlatformOffersController>()
+              ? GetIt.instance<PlatformOffersController>()
+              : null);
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _platformOffers?.load());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _platformOffers?.load());
   }
 
   @override
@@ -103,241 +107,383 @@ class _MoreScreenState extends State<MoreScreen> {
   @override
   Widget build(BuildContext context) {
     final GetIt locator = GetIt.instance;
-    final SellerPermissionController? permissions = widget.permissionController ??
-        (locator.isRegistered<SellerPermissionController>() ? locator<SellerPermissionController>() : null);
+    final SellerPermissionController? permissions =
+        widget.permissionController ??
+            (locator.isRegistered<SellerPermissionController>()
+                ? locator<SellerPermissionController>()
+                : null);
 
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable?>[permissions, _platformOffers]),
-      builder: (BuildContext context, Widget? child) =>
-          _screen(context, permissions?.scope ?? const SellerPermissionScope.unrestricted(), permissions),
+      builder: (BuildContext context, Widget? child) => _screen(
+          context,
+          permissions?.scope ?? const SellerPermissionScope.unrestricted(),
+          permissions),
     );
   }
 
-  Widget _screen(BuildContext context, SellerPermissionScope scope, SellerPermissionController? permissions) {
+  Widget _screen(BuildContext context, SellerPermissionScope scope,
+      SellerPermissionController? permissions) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('more', context), isBackButtonExist: false),
+      appBar: CustomAppBarWidget(
+          title: getTranslated('more', context), isBackButtonExist: false),
       body: Consumer2<SplashController, ProfileController>(
         builder: (context, splashController, profileProvider, _) {
           final ConfigModel? configModel = splashController.configModel;
           final bool isFinding = _find.text.trim().isNotEmpty;
 
           return ListView(
-                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, Dimensions.floatingNavClearance),
-                children: [
-                  _ProfileCard(onTap: () => _push(context, const ProfileScreenView())),
-                  const SizedBox(height: 12),
-                  CustomSearchFieldWidget(
-                    controller: _find,
-                    hint: getTranslated('find_in_the_menu', context),
-                    prefix: Images.iconsSearch,
-                    iconPressed: () => FocusScope.of(context).unfocus(),
-                    onChanged: (String _) => setState(() {}),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(
+                16, 8, 16, Dimensions.floatingNavClearance),
+            children: [
+              _ProfileCard(
+                  onTap: () => _push(context, const ProfileScreenView())),
+              const SizedBox(height: 12),
+              CustomSearchFieldWidget(
+                controller: _find,
+                hint: getTranslated('find_in_the_menu', context),
+                prefix: Images.iconsSearch,
+                iconPressed: () => FocusScope.of(context).unfocus(),
+                onChanged: (String _) => setState(() {}),
+              ),
+              const SizedBox(height: 20),
+              if (widget.storefrontsEnabled && !isFinding)
+                const MarketSelectorTile(),
+              _MenuSection(title: 'shop_and_account', find: _find.text, items: [
+                if (scope.allows(SellerScreen.myShop))
+                  _Entry(
+                    icon: Icons.storefront_outlined,
+                    title: getTranslated('my_shop', context),
+                    onTap: () => _push(context, const ShopScreen()),
                   ),
-                  const SizedBox(height: 20),
-
-                  if(widget.storefrontsEnabled && !isFinding)
-                    const MarketSelectorTile(),
-
-                  _MenuSection(title: 'shop_and_account', find: _find.text, items: [
-                    if(scope.allows(SellerScreen.myShop))
-                      _Entry(icon: Icons.storefront_outlined, title: getTranslated('my_shop', context),
-                        onTap: () => _push(context, const ShopScreen()),
+                if (scope.allows(SellerScreen.sellerCentre))
+                  _Entry(
+                    icon: Icons.workspace_premium_outlined,
+                    title: getTranslated('seller_center', context),
+                    onTap: () => _push(context, const ScorecardScreen()),
+                  ),
+                if (scope.allows(SellerScreen.verification))
+                  _Entry(
+                    icon: Icons.verified_user_outlined,
+                    title: getTranslated('verification', context),
+                    onTap: () => _push(context, const VerificationScreen()),
+                  ),
+                if (scope.allows(SellerScreen.securityCentre))
+                  _Entry(
+                    icon: Icons.shield_outlined,
+                    title: getTranslated('security_centre', context),
+                    onTap: () => _push(context, const SecurityScreen()),
+                  ),
+                _Entry(
+                  icon: Icons.settings_outlined,
+                  title: getTranslated('settings', context),
+                  onTap: () => _push(context, const SettingsScreen()),
+                ),
+              ]),
+              _MenuSection(
+                  title: 'catalog_and_sales',
+                  find: _find.text,
+                  items: [
+                    if (scope.allows(SellerScreen.addProduct))
+                      _Entry(
+                        icon: Icons.add_box_outlined,
+                        title: getTranslated('add_product', context),
+                        onTap: () => _push(
+                            context, const AddProductTabView(fromHome: false)),
                       ),
-                    if(scope.allows(SellerScreen.sellerCentre))
-                      _Entry(icon: Icons.workspace_premium_outlined, title: getTranslated('seller_center', context),
-                        onTap: () => _push(context, const ScorecardScreen()),
-                      ),
-                    if(scope.allows(SellerScreen.verification))
-                      _Entry(icon: Icons.verified_user_outlined, title: getTranslated('verification', context),
-                        onTap: () => _push(context, const VerificationScreen()),
-                      ),
-                    if(scope.allows(SellerScreen.securityCentre))
-                      _Entry(icon: Icons.shield_outlined, title: getTranslated('security_centre', context),
-                        onTap: () => _push(context, const SecurityScreen()),
-                      ),
-                    _Entry(icon: Icons.settings_outlined, title: getTranslated('settings', context),
-                      onTap: () => _push(context, const SettingsScreen()),
-                    ),
-                  ]),
-
-                  _MenuSection(title: 'catalog_and_sales', find: _find.text, items: [
-                    if(scope.allows(SellerScreen.addProduct))
-                      _Entry(icon: Icons.add_box_outlined, title: getTranslated('add_product', context),
-                        onTap: () => _push(context, const AddProductTabView(fromHome: false)),
-                      ),
-                    if(scope.allows(SellerScreen.products))
-                      _Entry(icon: Icons.inventory_2_outlined, title: getTranslated('products', context),
+                    if (scope.allows(SellerScreen.products))
+                      _Entry(
+                        icon: Icons.inventory_2_outlined,
+                        title: getTranslated('products', context),
                         onTap: () => widget.onSelectTab?.call(3),
                       ),
-                    if(scope.allows(SellerScreen.inventory))
-                      _Entry(icon: Icons.warehouse_outlined, title: getTranslated('inventory', context),
+                    if (scope.allows(SellerScreen.inventory))
+                      _Entry(
+                        icon: Icons.warehouse_outlined,
+                        title: getTranslated('inventory', context),
                         onTap: () => _push(context, const InventoryScreen()),
                       ),
-                    if(scope.allows(SellerScreen.restock))
-                      _Entry(icon: Icons.notifications_active_outlined, title: getTranslated('restock', context),
+                    if (scope.allows(SellerScreen.restock))
+                      _Entry(
+                        icon: Icons.notifications_active_outlined,
+                        title: getTranslated('restock', context),
                         onTap: () => _push(context, const RestockListScreen()),
                       ),
-                    if(scope.allows(SellerScreen.coupons))
-                      _Entry(icon: Icons.confirmation_number_outlined, title: getTranslated('coupons', context),
+                    if (scope.allows(SellerScreen.coupons))
+                      _Entry(
+                        icon: Icons.confirmation_number_outlined,
+                        title: getTranslated('coupons', context),
                         onTap: () => _push(context, const CouponListScreen()),
                       ),
-                    if((_platformOffers?.isOffered ?? false) && scope.allows(SellerScreen.platformOffers))
-                      _Entry(icon: Icons.handshake_outlined, title: getTranslated('offers_of_the_platform', context),
-                        onTap: () => _push(context, PlatformOffersScreen(
-                          controller: _platformOffers, permissionController: permissions)),
+                    if ((_platformOffers?.isOffered ?? false) &&
+                        scope.allows(SellerScreen.platformOffers))
+                      _Entry(
+                        icon: Icons.handshake_outlined,
+                        title: getTranslated('offers_of_the_platform', context),
+                        onTap: () => _push(
+                            context,
+                            PlatformOffersScreen(
+                                controller: _platformOffers,
+                                permissionController: permissions)),
                       ),
-                    if(scope.allows(SellerScreen.clearanceSale))
-                      _Entry(icon: Icons.local_offer_outlined, title: getTranslated('clearance_sale', context),
-                        onTap: () => _push(context, const ClearanceSaleScreen()),
+                    if (scope.allows(SellerScreen.clearanceSale))
+                      _Entry(
+                        icon: Icons.local_offer_outlined,
+                        title: getTranslated('clearance_sale', context),
+                        onTap: () =>
+                            _push(context, const ClearanceSaleScreen()),
                       ),
-                    if(scope.allows(SellerScreen.reviews))
-                      _Entry(icon: Icons.star_outline_rounded, title: getTranslated('reviews', context),
-                        onTap: () => _push(context, const ProductReviewScreen()),
+                    if (scope.allows(SellerScreen.reviews))
+                      _Entry(
+                        icon: Icons.star_outline_rounded,
+                        title: getTranslated('reviews', context),
+                        onTap: () =>
+                            _push(context, const ProductReviewScreen()),
                       ),
-                    if(scope.allows(SellerScreen.brands))
-                      _Entry(icon: Icons.copyright_rounded, title: getTranslated('brands', context),
+                    if (scope.allows(SellerScreen.brands))
+                      _Entry(
+                        icon: Icons.copyright_rounded,
+                        title: getTranslated('brands', context),
                         onTap: () => _push(context, const BrandClaimsScreen()),
                       ),
-                    if(scope.allows(SellerScreen.bulkOperations))
-                      _Entry(icon: Icons.playlist_add_check_rounded, title: getTranslated('bulk_operations', context),
+                    if (scope.allows(SellerScreen.bulkOperations))
+                      _Entry(
+                        icon: Icons.playlist_add_check_rounded,
+                        title: getTranslated('bulk_operations', context),
                         onTap: () => _push(context, const BulkJobsScreen()),
                       ),
-                    if(scope.allows(SellerScreen.automation))
-                      _Entry(icon: Icons.bolt_outlined, title: getTranslated('automation', context),
+                    if (scope.allows(SellerScreen.automation))
+                      _Entry(
+                        icon: Icons.bolt_outlined,
+                        title: getTranslated('automation', context),
                         onTap: () => _push(context, const AutomationScreen()),
                       ),
                   ]),
-
-                  _MenuSection(title: 'orders_and_operations', find: _find.text, items: [
-                    if(configModel?.posActive == 1 && profileProvider.userInfoModel?.posActive == 1
-                        && scope.allows(SellerScreen.pointOfSale))
-                      _Entry(icon: Icons.point_of_sale_rounded, title: getTranslated('pos', context),
+              _MenuSection(
+                  title: 'orders_and_operations',
+                  find: _find.text,
+                  items: [
+                    if (configModel?.posActive == 1 &&
+                        profileProvider.userInfoModel?.posActive == 1 &&
+                        scope.allows(SellerScreen.pointOfSale))
+                      _Entry(
+                        icon: Icons.point_of_sale_rounded,
+                        title: getTranslated('pos', context),
                         onTap: () => widget.onSelectTab?.call(2),
                       ),
-                    if(scope.allows(SellerScreen.inbox))
-                      _Entry(icon: Icons.chat_bubble_outline_rounded, title: getTranslated('inbox', context),
+                    if (scope.allows(SellerScreen.inbox))
+                      _Entry(
+                        icon: Icons.chat_bubble_outline_rounded,
+                        title: getTranslated('inbox', context),
                         onTap: () => _push(context, const InboxScreen()),
                       ),
-                    if(scope.allows(SellerScreen.refund))
-                      _Entry(icon: Icons.currency_exchange_rounded, title: getTranslated('refund', context),
-                        onTap: () => _push(context, const RefundScreen(fromNotification: false, isBacButtonExist: true)),
+                    if (scope.allows(SellerScreen.refund))
+                      _Entry(
+                        icon: Icons.currency_exchange_rounded,
+                        title: getTranslated('refund', context),
+                        onTap: () => _push(
+                            context,
+                            const RefundScreen(
+                                fromNotification: false,
+                                isBacButtonExist: true)),
                       ),
-                    if(scope.allows(SellerScreen.returns))
-                      _Entry(icon: Icons.assignment_return_outlined, title: getTranslated('returns', context),
+                    if (scope.allows(SellerScreen.returns))
+                      _Entry(
+                        icon: Icons.assignment_return_outlined,
+                        title: getTranslated('returns', context),
                         onTap: () => _push(context, const ReturnsScreen()),
                       ),
-                    if(scope.allows(SellerScreen.deliveryMan))
-                      _Entry(icon: Icons.delivery_dining_outlined, title: getTranslated('deliveryman', context),
-                        onTap: () => _push(context, const DeliveryManSetupScreen()),
+                    if (scope.allows(SellerScreen.deliveryMan))
+                      _Entry(
+                        icon: Icons.delivery_dining_outlined,
+                        title: getTranslated('deliveryman', context),
+                        onTap: () =>
+                            _push(context, const DeliveryManSetupScreen()),
                       ),
                   ]),
-
-                  _MenuSection(title: 'finance_and_reports', find: _find.text, items: [
-                    if(scope.allows(SellerScreen.wallet))
-                      _Entry(icon: Icons.account_balance_wallet_outlined, title: getTranslated('wallet', context),
+              _MenuSection(
+                  title: 'finance_and_reports',
+                  find: _find.text,
+                  items: [
+                    if (scope.allows(SellerScreen.wallet))
+                      _Entry(
+                        icon: Icons.account_balance_wallet_outlined,
+                        title: getTranslated('wallet', context),
                         onTap: () => _push(context, const WalletScreen()),
                       ),
-                    if(scope.allows(SellerScreen.payouts))
-                      _Entry(icon: Icons.payments_outlined, title: getTranslated('payouts', context),
+                    if (scope.allows(SellerScreen.payouts))
+                      _Entry(
+                        icon: Icons.payments_outlined,
+                        title: getTranslated('payouts', context),
                         onTap: () => _push(context, const PayoutsScreen()),
                       ),
-                    if(scope.allows(SellerScreen.statement))
-                      _Entry(icon: Icons.receipt_long_outlined, title: getTranslated('statement', context),
+                    if (scope.allows(SellerScreen.statement))
+                      _Entry(
+                        icon: Icons.receipt_long_outlined,
+                        title: getTranslated('statement', context),
                         onTap: () => _push(context, const StatementScreen()),
                       ),
-                    if(scope.allows(SellerScreen.bankInformation))
-                      _Entry(icon: Icons.account_balance_outlined, title: getTranslated('bank_info', context),
+                    if (scope.allows(SellerScreen.bankInformation))
+                      _Entry(
+                        icon: Icons.account_balance_outlined,
+                        title: getTranslated('bank_info', context),
                         onTap: () => _push(context, const BankInfoScreen()),
                       ),
-                    if(scope.allows(SellerScreen.analytics))
-                      _Entry(icon: Icons.insights_rounded, title: getTranslated('analytics', context),
+                    if (scope.allows(SellerScreen.analytics))
+                      _Entry(
+                        icon: Icons.insights_rounded,
+                        title: getTranslated('analytics', context),
                         onTap: () => _push(context, const AnalyticsScreen()),
                       ),
-                    if(scope.allows(SellerScreen.controlTower))
-                      _Entry(icon: Icons.track_changes_rounded, title: getTranslated('control_tower', context),
+                    if (scope.allows(SellerScreen.controlTower))
+                      _Entry(
+                        icon: Icons.track_changes_rounded,
+                        title: getTranslated('control_tower', context),
                         onTap: () => _push(context, const ControlTowerScreen()),
                       ),
-                    if(scope.allows(SellerScreen.moneyAndPricing))
-                      _Entry(icon: Icons.price_change_outlined, title: getTranslated('money_and_pricing', context),
-                        onTap: () => _push(context, const FinanceControlScreen()),
+                    if (scope.allows(SellerScreen.moneyAndPricing))
+                      _Entry(
+                        icon: Icons.price_change_outlined,
+                        title: getTranslated('money_and_pricing', context),
+                        onTap: () =>
+                            _push(context, const FinanceControlScreen()),
                       ),
-                    _Entry(icon: Icons.percent_rounded, title: getTranslated('vat_management', context),
-                      onTap: () => _push(context, const VatManagementScreen()),
-                    ),
-                    if(scope.allows(SellerScreen.orderReport))
-                      _Entry(icon: Icons.list_alt_rounded, title: getTranslated('order_report', context),
+                    if (scope.allows(SellerScreen.vatManagement))
+                      _Entry(
+                        icon: Icons.percent_rounded,
+                        title: getTranslated('vat_management', context),
+                        onTap: () =>
+                            _push(context, const VatManagementScreen()),
+                      ),
+                    if (scope.allows(SellerScreen.orderReport))
+                      _Entry(
+                        icon: Icons.list_alt_rounded,
+                        title: getTranslated('order_report', context),
                         onTap: () => _push(context, const OrderReportScreen()),
                       ),
-                    if(scope.allows(SellerScreen.productReport))
-                      _Entry(icon: Icons.bar_chart_rounded, title: getTranslated('product_report', context),
-                        onTap: () => _push(context, const ProductReportScreen()),
+                    if (scope.allows(SellerScreen.productReport))
+                      _Entry(
+                        icon: Icons.bar_chart_rounded,
+                        title: getTranslated('product_report', context),
+                        onTap: () =>
+                            _push(context, const ProductReportScreen()),
                       ),
-                    if(scope.allows(SellerScreen.stockReport))
-                      _Entry(icon: Icons.stacked_bar_chart_rounded, title: getTranslated('stock_report', context),
+                    if (scope.allows(SellerScreen.stockReport))
+                      _Entry(
+                        icon: Icons.stacked_bar_chart_rounded,
+                        title: getTranslated('stock_report', context),
                         onTap: () => _push(context, const StockReportScreen()),
                       ),
                   ]),
-
-                  _MenuSection(title: 'app_and_policies', find: _find.text, holdsMore: true, items: [
-                    if(_pageBySlug('terms-and-conditions', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.gavel_rounded, title: getTranslated('terms_and_condition', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('terms-and-conditions', splashController.defaultBusinessPages),
-                        )),
+              _MenuSection(
+                  title: 'app_and_policies',
+                  find: _find.text,
+                  holdsMore: true,
+                  items: [
+                    if (_pageBySlug('terms-and-conditions',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.gavel_rounded,
+                        title: getTranslated('terms_and_condition', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('terms-and-conditions',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
-                    if(_pageBySlug('privacy-policy', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.privacy_tip_outlined, title: getTranslated('privacy_policy', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('privacy-policy', splashController.defaultBusinessPages),
-                        )),
+                    if (_pageBySlug('privacy-policy',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.privacy_tip_outlined,
+                        title: getTranslated('privacy_policy', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('privacy-policy',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
-                    if(_pageBySlug('refund-policy', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.policy_outlined, title: getTranslated('refund_policy', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('refund-policy', splashController.defaultBusinessPages),
-                        )),
+                    if (_pageBySlug('refund-policy',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.policy_outlined,
+                        title: getTranslated('refund_policy', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('refund-policy',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
-                    if(_pageBySlug('return-policy', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.assignment_returned_outlined, title: getTranslated('return_policy', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('return-policy', splashController.defaultBusinessPages),
-                        )),
+                    if (_pageBySlug('return-policy',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.assignment_returned_outlined,
+                        title: getTranslated('return_policy', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('return-policy',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
-                    if(_pageBySlug('cancellation-policy', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.event_busy_outlined, title: getTranslated('cancellation_policy', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('cancellation-policy', splashController.defaultBusinessPages),
-                        )),
+                    if (_pageBySlug('cancellation-policy',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.event_busy_outlined,
+                        title: getTranslated('cancellation_policy', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('cancellation-policy',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
-                    if(_pageBySlug('about-us', splashController.defaultBusinessPages) != null)
-                      _Entry(icon: Icons.info_outline_rounded, title: getTranslated('about_us', context),
-                        onTap: () => _push(context, HtmlViewScreen(
-                          page: _pageBySlug('about-us', splashController.defaultBusinessPages),
-                        )),
+                    if (_pageBySlug('about-us',
+                            splashController.defaultBusinessPages) !=
+                        null)
+                      _Entry(
+                        icon: Icons.info_outline_rounded,
+                        title: getTranslated('about_us', context),
+                        onTap: () => _push(
+                            context,
+                            HtmlViewScreen(
+                              page: _pageBySlug('about-us',
+                                  splashController.defaultBusinessPages),
+                            )),
                       ),
                   ]),
-
-                  if(!isFinding) ...[
-                    OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: LavkooPalette.of(context).error,
-                        side: BorderSide(color: LavkooPalette.of(context).border),
-                        minimumSize: const Size.fromHeight(LavkooShape.touch),
-                        shape: const StadiumBorder(),
-                        textStyle: robotoMedium.copyWith(fontSize: 14.5),
-                      ),
-                      onPressed: () => showModalBottomSheet(context: context, builder: (_) => const SignOutConfirmationDialogWidget()),
-                      icon: const Icon(Icons.logout_rounded, size: 20),
-                      label: Text(getTranslated('logout', context) ?? ''),
-                    ),
-                    const SizedBox(height: 16),
-                    Text('v - ${AppVersion.current}',
-                      textAlign: TextAlign.center,
-                      style: robotoRegular.copyWith(fontSize: 12, color: LavkooPalette.of(context).mutedText),
-                    ),
-                  ],
-                ],
+              if (!isFinding) ...[
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: LavkooPalette.of(context).error,
+                    side: BorderSide(color: LavkooPalette.of(context).border),
+                    minimumSize: const Size.fromHeight(LavkooShape.touch),
+                    shape: const StadiumBorder(),
+                    textStyle: robotoMedium.copyWith(fontSize: 14.5),
+                  ),
+                  onPressed: () => showModalBottomSheet(
+                      context: context,
+                      builder: (_) => const SignOutConfirmationDialogWidget()),
+                  icon: const Icon(Icons.logout_rounded, size: 20),
+                  label: Text(getTranslated('logout', context) ?? ''),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'v - ${AppVersion.current}',
+                  textAlign: TextAlign.center,
+                  style: robotoRegular.copyWith(
+                      fontSize: 12, color: LavkooPalette.of(context).mutedText),
+                ),
+              ],
+            ],
           );
         },
       ),
@@ -348,10 +494,11 @@ class _MoreScreenState extends State<MoreScreen> {
     Navigator.push(context, MaterialPageRoute(builder: (_) => screen));
   }
 
-  BusinessPageModel? _pageBySlug(String slug, List<BusinessPageModel>? pagesList) {
-    if(pagesList != null){
+  BusinessPageModel? _pageBySlug(
+      String slug, List<BusinessPageModel>? pagesList) {
+    if (pagesList != null) {
       for (BusinessPageModel page in pagesList) {
-        if(page.slug == slug) {
+        if (page.slug == slug) {
           return page;
         }
       }
@@ -375,15 +522,27 @@ class _ProfileCard extends StatelessWidget {
     return LavkooCardWidget(
       onTap: onTap,
       child: Row(children: [
-        ClipOval(child: CustomImageWidget(image: '${info?.imageFullUrl?.path}', width: 52, height: 52, fit: BoxFit.cover)),
+        ClipOval(
+            child: CustomImageWidget(
+                image: '${info?.imageFullUrl?.path}',
+                width: 52,
+                height: 52,
+                fit: BoxFit.cover)),
         const SizedBox(width: 14),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if(name.isNotEmpty)
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (name.isNotEmpty)
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: robotoBold.copyWith(fontSize: 17, color: palette.text),
             ),
-          Text(getTranslated('profile', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText),
+          Text(
+            getTranslated('profile', context) ?? '',
+            style: robotoRegular.copyWith(
+                fontSize: 13.5, color: palette.mutedText),
           ),
         ])),
         Icon(Icons.arrow_forward_rounded, size: 20, color: palette.primary),
@@ -401,7 +560,11 @@ class _Entry {
 }
 
 class _MenuSection extends StatelessWidget {
-  const _MenuSection({required this.title, required this.items, required this.find, this.holdsMore = false});
+  const _MenuSection(
+      {required this.title,
+      required this.items,
+      required this.find,
+      this.holdsMore = false});
 
   final String title;
   final List<_Entry> items;
@@ -417,8 +580,11 @@ class _MenuSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String wanted = find.trim().toLowerCase();
-    final List<_Entry> shown = items.where((_Entry entry) => (entry.title ?? '').toLowerCase().contains(wanted)).toList();
-    if(shown.isEmpty && !(holdsMore && wanted.isEmpty)) {
+    final List<_Entry> shown = items
+        .where((_Entry entry) =>
+            (entry.title ?? '').toLowerCase().contains(wanted))
+        .toList();
+    if (shown.isEmpty && !(holdsMore && wanted.isEmpty)) {
       return const SizedBox();
     }
 
@@ -427,8 +593,10 @@ class _MenuSection extends StatelessWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Semantics(
           header: true,
-          child: Text(getTranslated(title, context)!,
-            style: robotoBold.copyWith(fontSize: 16, color: LavkooPalette.of(context).text),
+          child: Text(
+            getTranslated(title, context)!,
+            style: robotoBold.copyWith(
+                fontSize: 16, color: LavkooPalette.of(context).text),
           ),
         ),
         const SizedBox(height: _gap),
@@ -437,7 +605,7 @@ class _MenuSection extends StatelessWidget {
           final double width = (room.maxWidth - _gap * (columns - 1)) / columns;
 
           return Wrap(spacing: _gap, runSpacing: _gap, children: [
-            for(final _Entry entry in shown)
+            for (final _Entry entry in shown)
               SizedBox(width: width, child: _EntryTile(entry: entry)),
           ]);
         }),
@@ -464,9 +632,13 @@ class _EntryTile extends StatelessWidget {
         child: Row(children: [
           Icon(entry.icon, size: 22, color: palette.primary),
           const SizedBox(width: 10),
-          Expanded(child: Text(entry.title ?? '',
-            maxLines: 2, overflow: TextOverflow.ellipsis,
-            style: robotoMedium.copyWith(fontSize: 13.5, height: 1.3, color: palette.text),
+          Expanded(
+              child: Text(
+            entry.title ?? '',
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: robotoMedium.copyWith(
+                fontSize: 13.5, height: 1.3, color: palette.text),
           )),
         ]),
       ),
