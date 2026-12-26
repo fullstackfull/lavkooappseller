@@ -1,4 +1,5 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
+import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 
 /// How the platform admin API names a market: the code the platform configured
 /// (SA, AE, KW, QA, BH, OM), or the one word that means all of the viewer's own.
@@ -48,6 +49,9 @@ class PlatformMarketModel {
   /// beside the registered name and never in place of it.
   final String? legalEntityTradeName;
 
+  /// How the platform calls the market, where its answer says it.
+  final ServedMarketName servedName;
+
   const PlatformMarketModel({
     required this.code,
     this.path,
@@ -57,6 +61,7 @@ class PlatformMarketModel {
     this.legalReady = false,
     this.legalEntity,
     this.legalEntityTradeName,
+    this.servedName = const ServedMarketName(),
   });
 
   factory PlatformMarketModel.fromJson(Map<String, dynamic> json) => PlatformMarketModel(
@@ -68,6 +73,7 @@ class PlatformMarketModel {
         legalReady: PlatformJson.flag(json['legal_ready']),
         legalEntity: PlatformJson.string(json['legal_entity']),
         legalEntityTradeName: PlatformJson.string(json['legal_entity_trade_name']),
+        servedName: ServedMarketName.fromJson(json),
       );
 }
 

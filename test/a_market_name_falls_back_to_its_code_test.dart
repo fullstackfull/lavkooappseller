@@ -1,6 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
+import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
+import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 
 /// A1-429, the naming half: a market the shop opens after this release has no translated name in this build, and the app says something
@@ -98,4 +104,62 @@ void main() {
               MarketNames.of(MarketScope.kuwait, context)),
     );
   });
+
+  for (final (String language, String egypt, String kuwait) in <(
+    String,
+    String,
+    String
+  )>[
+    ('en', 'Egypt', 'market_kuwait'),
+    ('ar', 'مصر', 'متجر الكويت'),
+  ]) {
+    testWidgets('a market the server names is called what it says ($language)',
+        (WidgetTester tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final SharedPreferences device = await SharedPreferences.getInstance();
+      final StoredServerMarkets stored = StoredServerMarkets(device);
+      await stored.remember(OfferedMarket.listFromJson(<Object>[
+        <String, Object>{
+          'country': 'EG',
+          'currency': 'EGP',
+          'name': 'Egypt',
+          'names': <String, String>{'ar': 'مصر'},
+        },
+        <String, Object>{
+          'country': 'KW',
+          'currency': 'KWD',
+          'names': <String, String>{'ar': 'متجر الكويت'},
+        },
+      ]));
+
+      final Map<String, String?> names = <String, String?>{};
+      await tester
+          .pumpWidget(ChangeNotifierProvider<SellerMarketController>.value(
+        value: SellerMarketController(
+          marketChoice: SellerMarketChoice(device, enabled: true),
+          onMarketSwitched: () async {},
+          storedMarkets: stored,
+        ),
+        child: Localizations(
+          locale: Locale(language),
+          delegates: const <LocalizationsDelegate<dynamic>>[
+            DefaultWidgetsLocalizations.delegate
+          ],
+          child: Builder(builder: (BuildContext context) {
+            for (final String code in <String>['EG', 'KW', 'SA']) {
+              names[code] = MarketNames.ofCode(code, context);
+            }
+
+            return const SizedBox.shrink();
+          }),
+        ),
+      ));
+
+      expect(names, <String, String?>{
+        'EG': egypt,
+        'KW': kuwait,
+        'SA': 'market_saudi_arabia'
+      });
+    });
+  }
 }

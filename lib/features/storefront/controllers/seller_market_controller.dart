@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/storefront/domain/seller_markets_s
 import 'package:syriacosmeticsmanger/features/storefront/domain/seller_principal_source.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
 import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
+import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 
 /// What happens once the seller works in another market: what belonged to the market left is dropped, and what belongs to the
 /// market entered is loaded.
@@ -57,6 +58,10 @@ class SellerMarketController extends ChangeNotifier {
   /// a market out of the answer's own country, currency and scale. The six stay the floor for a device that has never been online,
   /// and every market is offered as the answer describes it, one of the six included.
   List<MarketScope> get markets => _grant.narrow(_offered());
+
+  /// How the server calls the market of [code], or null when it has not listed it.
+  ServedMarketName? servedNameOf(String code) =>
+      _storedMarkets?.of(code)?.servedName;
 
   /// Every market the app may offer, before the grant narrows it.
   List<MarketScope> _offered() {
