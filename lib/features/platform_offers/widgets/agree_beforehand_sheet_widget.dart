@@ -15,7 +15,8 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// The bounds within which the shop agrees beforehand, and the word of its owner on them. It closes with what became of it once it is
 /// done; a refusal is said in the sheet, over what was typed.
 class AgreeBeforehandSheetWidget extends StatefulWidget {
-  const AgreeBeforehandSheetWidget({super.key, required this.controller, this.agreed});
+  const AgreeBeforehandSheetWidget(
+      {super.key, required this.controller, this.agreed});
 
   final PlatformOffersController controller;
 
@@ -23,10 +24,12 @@ class AgreeBeforehandSheetWidget extends StatefulWidget {
   final StandingAgreementModel? agreed;
 
   @override
-  State<AgreeBeforehandSheetWidget> createState() => _AgreeBeforehandSheetWidgetState();
+  State<AgreeBeforehandSheetWidget> createState() =>
+      _AgreeBeforehandSheetWidgetState();
 }
 
-class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget> {
+class _AgreeBeforehandSheetWidgetState
+    extends State<AgreeBeforehandSheetWidget> {
   late final TextEditingController _shopPercent =
       TextEditingController(text: _typed(widget.agreed?.shopPercentUpTo));
   late final TextEditingController _discountPercent =
@@ -36,7 +39,8 @@ class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget>
   bool _isAsked = false;
   String? _refusal;
 
-  static String _typed(double? percent) => percent == null ? '' : plainNumber(percent);
+  static String _typed(double? percent) =>
+      percent == null ? '' : plainNumber(percent);
 
   @override
   void dispose() {
@@ -59,10 +63,15 @@ class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget>
     final double? shopPercent = _percent(_shopPercent);
     final double? discountPercent = _percent(_discountPercent);
     final DateTime? until = _until;
-    if (shopPercent == null || discountPercent == null || until == null || !_isAgreed) return;
+    if (shopPercent == null ||
+        discountPercent == null ||
+        until == null ||
+        !_isAgreed) return;
 
-    final OfferOutcome outcome = await widget.controller
-        .agreeBeforehand(shopPercentUpTo: shopPercent, discountPercentUpTo: discountPercent, until: until);
+    final OfferOutcome outcome = await widget.controller.agreeBeforehand(
+        shopPercentUpTo: shopPercent,
+        discountPercentUpTo: discountPercent,
+        until: until);
     if (!mounted) return;
     if (outcome.isDone) {
       Navigator.pop(context, outcome);
@@ -77,7 +86,9 @@ class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget>
     final DateTime? until = _until;
     final DateTime? chosen = await showDatePicker(
       context: context,
-      initialDate: until == null || until.isBefore(today) || until.isAfter(last) ? today : until,
+      initialDate: until == null || until.isBefore(today) || until.isAfter(last)
+          ? today
+          : until,
       firstDate: today,
       lastDate: last,
     );
@@ -99,43 +110,56 @@ class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget>
               onPressed: _save),
         ),
       ],
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        _percentField('the_most_your_shop_pays_of_a_discount', _shopPercent),
-        _percentField('the_largest_discount', _discountPercent),
-        LavkooTapFieldWidget(
-          label: getTranslated('until', context) ?? '',
-          value: DayNames.day(context, _until),
-          isRequired: true,
-          icon: Icons.calendar_today_outlined,
-          onTap: _chooseTheDay,
-        ),
-        if (_isAsked && _until == null) _wrong(palette, 'choose_the_last_day'),
-        const SizedBox(height: 8),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: _isAgreed,
-          onChanged: (bool? isAgreed) => setState(() => _isAgreed = isAgreed ?? false),
-          title: Text(getTranslated('i_agree_within_these_bounds', context) ?? '',
-              style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: palette.text)),
-        ),
-        if (_isAsked && !_isAgreed) _wrong(palette, 'tick_the_box_to_agree'),
-        if (_refusal != null) _wrong(palette, _refusal!),
-      ]),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            _percentField(
+                'the_most_your_shop_pays_of_a_discount', _shopPercent),
+            _percentField('the_largest_discount', _discountPercent),
+            LavkooTapFieldWidget(
+              label: getTranslated('until', context) ?? '',
+              value: DayNames.day(context, _until),
+              isRequired: true,
+              icon: Icons.calendar_today_outlined,
+              onTap: _chooseTheDay,
+            ),
+            if (_isAsked && _until == null)
+              _wrong(palette, 'choose_the_last_day'),
+            const SizedBox(height: 8),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _isAgreed,
+              onChanged: (bool? isAgreed) =>
+                  setState(() => _isAgreed = isAgreed ?? false),
+              title: Text(
+                  getTranslated('i_agree_within_these_bounds', context) ?? '',
+                  style: robotoRegular.copyWith(
+                      fontSize: 14, height: 1.5, color: palette.text)),
+            ),
+            if (_isAsked && !_isAgreed)
+              _wrong(palette, 'tick_the_box_to_agree'),
+            if (_refusal != null) _wrong(palette, _refusal!),
+          ]),
     );
   }
 
-  Widget _percentField(String name, TextEditingController field) => LavkooFieldWidget(
+  Widget _percentField(String name, TextEditingController field) =>
+      LavkooFieldWidget(
         name: getTranslated(name, context) ?? '',
         isRequired: true,
         child: TextField(
           controller: field,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: <TextInputFormatter>[FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d{0,2})?'))],
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.allow(RegExp(r'^\d{0,3}(\.\d{0,2})?'))
+          ],
           onChanged: (_) => setState(() {}),
           decoration: InputDecoration(
             suffixText: '%',
-            errorText: _isAsked && _percent(field) == null ? getTranslated('from_1_to_100', context) : null,
+            errorText: _isAsked && _percent(field) == null
+                ? getTranslated('from_1_to_100', context)
+                : null,
           ),
         ),
       );
@@ -145,7 +169,8 @@ class _AgreeBeforehandSheetWidgetState extends State<AgreeBeforehandSheetWidget>
         child: Semantics(
           liveRegion: true,
           child: Text(getTranslated(words, context) ?? '',
-              style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.error)),
+              style: robotoRegular.copyWith(
+                  fontSize: 13, height: 1.5, color: palette.error)),
         ),
       );
 }

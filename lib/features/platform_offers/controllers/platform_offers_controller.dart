@@ -62,16 +62,22 @@ class PlatformOffersController extends ChangeNotifier {
 
   /// Agrees to pay the shop's part of [offer], or refuses to. An offer whose terms changed meanwhile is refused by the server, and then
   /// the offers are read again so the seller answers what stands now.
-  Future<OfferOutcome> answer(PlatformOfferModel offer, {required bool isAgreed}) =>
-      _act(offer.key, () => _service.answer(offerKey: offer.key, isAgreed: isAgreed),
+  Future<OfferOutcome> answer(PlatformOfferModel offer,
+          {required bool isAgreed}) =>
+      _act(offer.key,
+          () => _service.answer(offerKey: offer.key, isAgreed: isAgreed),
           isReadAgain: true);
 
   Future<OfferOutcome> agreeBeforehand(
-          {required double shopPercentUpTo, required double discountPercentUpTo, required DateTime until}) =>
+          {required double shopPercentUpTo,
+          required double discountPercentUpTo,
+          required DateTime until}) =>
       _act(
           theStandingAgreement,
           () => _service.agreeBeforehand(
-              shopPercentUpTo: shopPercentUpTo, discountPercentUpTo: discountPercentUpTo, until: until));
+              shopPercentUpTo: shopPercentUpTo,
+              discountPercentUpTo: discountPercentUpTo,
+              until: until));
 
   Future<OfferOutcome> endTheAgreement() =>
       _act(theStandingAgreement, _service.endTheAgreement);
@@ -80,8 +86,9 @@ class PlatformOffersController extends ChangeNotifier {
     if (_isHistoryLoading) return;
 
     final int reader = _reader;
-    final List<OfferDecisionModel> read =
-        isFromTheStart ? const <OfferDecisionModel>[] : _history ?? const <OfferDecisionModel>[];
+    final List<OfferDecisionModel> read = isFromTheStart
+        ? const <OfferDecisionModel>[]
+        : _history ?? const <OfferDecisionModel>[];
     _isHistoryLoading = true;
     notifyListeners();
 
@@ -141,12 +148,17 @@ class PlatformOffersController extends ChangeNotifier {
 
     final Object? refusal = answer.error;
 
-    return (isDone: false, words: refusal is String ? refusal : 'something_went_wrong');
+    return (
+      isDone: false,
+      words: refusal is String ? refusal : 'something_went_wrong'
+    );
   }
 
   Map<String, dynamic>? _bodyOf(ApiResponse answer) {
     final Object? body = answer.response?.data;
 
-    return answer.response?.statusCode == 200 && body is Map ? Map<String, dynamic>.from(body) : null;
+    return answer.response?.statusCode == 200 && body is Map
+        ? Map<String, dynamic>.from(body)
+        : null;
   }
 }

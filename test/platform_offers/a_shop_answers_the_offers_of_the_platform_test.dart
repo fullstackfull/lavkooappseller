@@ -13,7 +13,8 @@ import 'support/marketplace.dart';
 /// leaves the phone, the answer, and what the page says after it.
 void main() {
   Future<void> open(WidgetTester tester, Marketplace marketplace,
-      {SellerPermissionController? role, Locale locale = MarketHarness.english}) async {
+      {SellerPermissionController? role,
+      Locale locale = MarketHarness.english}) async {
     MarketHarness.useScreen(tester, const Size(500, 2600));
     await tester.pumpWidget(await MarketHarness.app(
       tester,
@@ -26,91 +27,147 @@ void main() {
     await letItAnswer(tester);
   }
 
-  Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(PlatformOfferCardWidget));
-  Finder on(String title, String words) => find.descendant(of: card(title), matching: find.text(words));
+  Finder card(String title) => find.ancestor(
+      of: find.text(title), matching: find.byType(PlatformOfferCardWidget));
+  Finder on(String title, String words) =>
+      find.descendant(of: card(title), matching: find.text(words));
 
-  testWidgets('an offer says in plain words what it is, what the shop is asked for, and who pays now', (WidgetTester tester) async {
-    final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[anOffer(), aSet()]).open();
+  testWidgets(
+      'an offer says in plain words what it is, what the shop is asked for, and who pays now',
+      (WidgetTester tester) async {
+    final Marketplace marketplace =
+        await Marketplace(offers: <Map<String, Object?>>[anOffer(), aSet()])
+            .open();
     await open(tester, marketplace);
 
     for (final String words in <String>[
-      'Coupon · WINTER10', 'Waiting', '10%', '3.500KD', '20.000KD', 'Kuwait', 'Your shop’s part: 40% of the discount',
-      'That is 4 of every 100 you sell', 'The platform pays all of it now', 'Agree to pay this part', 'Refuse',
+      'Coupon · WINTER10',
+      'Waiting',
+      '10%',
+      '3.500KD',
+      '20.000KD',
+      'Kuwait',
+      'Your shop’s part: 40% of the discount',
+      'That is 4 of every 100 you sell',
+      'The platform pays all of it now',
+      'Agree to pay this part',
+      'Refuse',
     ]) {
       expect(on('Winter ten', words), findsOneWidget, reason: words);
     }
 
     const String set = 'A complete routine for the morning and the evening';
     for (final String words in <String>[
-      'Set of products', 'Agreed', '12.5%', 'Your shop’s part: 100% of the discount', 'Your shop pays its part now', 'Stop paying for it',
+      'Set of products',
+      'Agreed',
+      '12.5%',
+      'Your shop’s part: 100% of the discount',
+      'Your shop pays its part now',
+      'Stop paying for it',
       'Gentle face wash 200 ml\nDay cream with sun protection 50 ml',
     ]) {
       expect(on(set, words), findsOneWidget, reason: words);
     }
-    expect(find.descendant(of: card(set), matching: find.textContaining('Hala (Staff member)')), findsOneWidget);
-    expect(find.descendant(of: card(set), matching: find.textContaining('in the vendor panel')), findsOneWidget);
+    expect(
+        find.descendant(
+            of: card(set),
+            matching: find.textContaining('Hala (Staff member)')),
+        findsOneWidget);
+    expect(
+        find.descendant(
+            of: card(set),
+            matching: find.textContaining('in the vendor panel')),
+        findsOneWidget);
     expect(on(set, 'Agree to pay this part'), findsNothing);
     FlowHarness.expectSignedIn(marketplace.wire.only);
   });
 
-  testWidgets('agreeing says once more what it comes to, and only the second tap sends it', (WidgetTester tester) async {
+  testWidgets(
+      'agreeing says once more what it comes to, and only the second tap sends it',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     await open(tester, marketplace);
 
     await tapOn(tester, find.text('Agree to pay this part'));
-    expect(find.textContaining('That is 4 of every 100 you sell\nIt holds for orders from now on'), findsOneWidget);
+    expect(
+        find.textContaining(
+            'That is 4 of every 100 you sell\nIt holds for orders from now on'),
+        findsOneWidget);
     await tapOn(tester, find.text('Cancel'));
-    expect(marketplace.asked, <String>['GET $offersPath'], reason: 'a shop that thought better of it agreed to nothing');
+    expect(marketplace.asked, <String>['GET $offersPath'],
+        reason: 'a shop that thought better of it agreed to nothing');
 
     await tapOn(tester, find.text('Agree to pay this part'));
     await tapOn(tester, find.text('I agree'));
 
-    expect(marketplace.sent('POST', '$offersPath/answer').fields, <String, Object?>{'offer': 'terms-of-ten', 'decision': 'accepted'});
+    expect(marketplace.sent('POST', '$offersPath/answer').fields,
+        <String, Object?>{'offer': 'terms-of-ten', 'decision': 'accepted'});
     expect(on('Winter ten', 'Your shop pays its part now'), findsOneWidget);
-    expect(find.descendant(of: card('Winter ten'), matching: find.textContaining('Sara (Owner)')), findsOneWidget);
+    expect(
+        find.descendant(
+            of: card('Winter ten'),
+            matching: find.textContaining('Sara (Owner)')),
+        findsOneWidget);
     expect(find.text('Your answer is saved'), findsOneWidget);
   });
 
-  testWidgets('a refusal is one tap, and the shop can still agree after it', (WidgetTester tester) async {
+  testWidgets('a refusal is one tap, and the shop can still agree after it',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     await open(tester, marketplace);
 
     await tapOn(tester, find.text('Refuse'));
 
-    expect(marketplace.sent('POST', '$offersPath/answer').fields, <String, Object?>{'offer': 'terms-of-ten', 'decision': 'refused'});
+    expect(marketplace.sent('POST', '$offersPath/answer').fields,
+        <String, Object?>{'offer': 'terms-of-ten', 'decision': 'refused'});
     expect(on('Winter ten', 'Refused'), findsOneWidget);
     expect(on('Winter ten', 'The platform pays all of it now'), findsOneWidget);
     expect(find.text('Refuse'), findsNothing);
     expect(find.text('Agree to pay this part'), findsOneWidget);
   });
 
-  testWidgets('a shop that pays can stop, and is told first what becomes of the orders it has', (WidgetTester tester) async {
-    final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[aSet()]).open();
+  testWidgets(
+      'a shop that pays can stop, and is told first what becomes of the orders it has',
+      (WidgetTester tester) async {
+    final Marketplace marketplace =
+        await Marketplace(offers: <Map<String, Object?>>[aSet()]).open();
     await open(tester, marketplace);
 
     await tapOn(tester, find.text('Stop paying for it'));
-    expect(find.textContaining('Orders already placed keep the parts they were sold with'), findsOneWidget);
+    expect(
+        find.textContaining(
+            'Orders already placed keep the parts they were sold with'),
+        findsOneWidget);
     expect(marketplace.asked, <String>['GET $offersPath']);
     await tapOn(tester, find.text('Stop paying for it').last);
 
-    expect(marketplace.sent('POST', '$offersPath/answer').fields, <String, Object?>{'offer': 'terms-of-the-set', 'decision': 'refused'});
+    expect(marketplace.sent('POST', '$offersPath/answer').fields,
+        <String, Object?>{'offer': 'terms-of-the-set', 'decision': 'refused'});
     expect(find.text('The platform pays all of it now'), findsOneWidget);
   });
 
-  testWidgets('an offer whose terms changed under the page is not agreed to, and the new terms are shown', (WidgetTester tester) async {
+  testWidgets(
+      'an offer whose terms changed under the page is not agreed to, and the new terms are shown',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     await open(tester, marketplace);
-    marketplace.offers = <Map<String, Object?>>[anOffer(key: 'terms-of-now', title: 'Winter ten, longer')];
+    marketplace.offers = <Map<String, Object?>>[
+      anOffer(key: 'terms-of-now', title: 'Winter ten, longer')
+    ];
 
     await tapOn(tester, find.text('Agree to pay this part'));
     await tapOn(tester, find.text('I agree'));
 
-    expect(find.text('This offer ended or its terms changed, read it again'), findsOneWidget);
+    expect(find.text('This offer ended or its terms changed, read it again'),
+        findsOneWidget);
     expect(find.text('Winter ten'), findsNothing);
-    expect(on('Winter ten, longer', 'The platform pays all of it now'), findsOneWidget);
+    expect(on('Winter ten, longer', 'The platform pays all of it now'),
+        findsOneWidget);
   });
 
-  testWidgets('without a signal nothing is agreed, and the page says so and stays', (WidgetTester tester) async {
+  testWidgets(
+      'without a signal nothing is agreed, and the page says so and stays',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     await open(tester, marketplace);
     marketplace.refusesWith = ScriptedAnswer.offline();
@@ -119,10 +176,17 @@ void main() {
 
     expect(FlowHarness.shown(tester), hasLength(1));
     expect(on('Winter ten', 'Waiting'), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Refuse')).onPressed, isNotNull, reason: 'it can be tried again');
+    expect(
+        tester
+            .widget<OutlinedButton>(
+                find.widgetWithText(OutlinedButton, 'Refuse'))
+            .onPressed,
+        isNotNull,
+        reason: 'it can be tried again');
   });
 
-  testWidgets('a page that could not be read offers to read it again', (WidgetTester tester) async {
+  testWidgets('a page that could not be read offers to read it again',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     marketplace.refusesWith = ScriptedAnswer.offline();
     await open(tester, marketplace);
@@ -135,8 +199,10 @@ void main() {
   });
 
   group('what is agreed beforehand', () {
-    testWidgets('needs both bounds, a last day and the word of the owner', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[]).open();
+    testWidgets('needs both bounds, a last day and the word of the owner',
+        (WidgetTester tester) async {
+      final Marketplace marketplace =
+          await Marketplace(offers: <Map<String, Object?>>[]).open();
       await open(tester, marketplace);
       await tapOn(tester, find.text('Set the bounds'));
 
@@ -149,8 +215,11 @@ void main() {
       expect(marketplace.asked, <String>['GET $offersPath']);
     });
 
-    testWidgets('is sent as it was typed, shown with who gave it, and can be ended', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[]).open();
+    testWidgets(
+        'is sent as it was typed, shown with who gave it, and can be ended',
+        (WidgetTester tester) async {
+      final Marketplace marketplace =
+          await Marketplace(offers: <Map<String, Object?>>[]).open();
       await open(tester, marketplace);
       await tapOn(tester, find.text('Set the bounds'));
 
@@ -160,16 +229,20 @@ void main() {
       await tapOn(tester, find.text('OK'));
       await tapOn(tester, find.text('Save'));
       expect(find.text('Tick the box to agree'), findsOneWidget);
-      expect(marketplace.asked, <String>['GET $offersPath'], reason: 'everything is filled in but the word itself');
+      expect(marketplace.asked, <String>['GET $offersPath'],
+          reason: 'everything is filled in but the word itself');
       await tapOn(tester, find.byType(Checkbox));
       await tapOn(tester, find.text('Save'));
 
       final DateTime today = DateTime.now();
-      expect(marketplace.sent('PUT', '$offersPath/standing-agreement').fields, <String, Object?>{
-        'shop_percent_up_to': 50.0,
-        'discount_percent_up_to': 15.5,
-        'until': '${today.year}-${'${today.month}'.padLeft(2, '0')}-${'${today.day}'.padLeft(2, '0')}',
-      });
+      expect(
+          marketplace.sent('PUT', '$offersPath/standing-agreement').fields,
+          <String, Object?>{
+            'shop_percent_up_to': 50.0,
+            'discount_percent_up_to': 15.5,
+            'until':
+                '${today.year}-${'${today.month}'.padLeft(2, '0')}-${'${today.day}'.padLeft(2, '0')}',
+          });
       expect(find.text('Save'), findsNothing);
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('15.5%'), findsOneWidget);
@@ -183,20 +256,31 @@ void main() {
       expect(find.text('Set the bounds'), findsOneWidget);
     });
 
-    testWidgets('sends the day in Latin digits from a phone in Arabic', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[], agreedBeforehand: theBounds()).open();
+    testWidgets('sends the day in Latin digits from a phone in Arabic',
+        (WidgetTester tester) async {
+      final Marketplace marketplace = await Marketplace(
+              offers: <Map<String, Object?>>[], agreedBeforehand: theBounds())
+          .open();
       await open(tester, marketplace, locale: MarketHarness.arabic);
 
       await tapOn(tester, find.text('تعديل الحدود'));
       await tapOn(tester, find.byType(Checkbox));
       await tapOn(tester, find.text('حفظ'));
 
-      expect(marketplace.sent('PUT', '$offersPath/standing-agreement').fields,
-          <String, Object?>{'shop_percent_up_to': 50.0, 'discount_percent_up_to': 15.5, 'until': '2027-06-30'});
+      expect(
+          marketplace.sent('PUT', '$offersPath/standing-agreement').fields,
+          <String, Object?>{
+            'shop_percent_up_to': 50.0,
+            'discount_percent_up_to': 15.5,
+            'until': '2027-06-30'
+          });
     });
 
-    testWidgets('keeps what was typed when the server refuses it, and says why', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[], agreedBeforehand: theBounds()).open();
+    testWidgets('keeps what was typed when the server refuses it, and says why',
+        (WidgetTester tester) async {
+      final Marketplace marketplace = await Marketplace(
+              offers: <Map<String, Object?>>[], agreedBeforehand: theBounds())
+          .open();
       await open(tester, marketplace);
       await tapOn(tester, find.text('Change the bounds'));
       await tapOn(tester, find.byType(Checkbox));
@@ -208,9 +292,13 @@ void main() {
       expect(tester.widget<TextField>(textField(1)).controller!.text, '15.5');
     });
 
-    testWidgets('is read by a person of the staff, who can answer an offer and not bind the shop', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(agreedBeforehand: theBounds()).open();
-      await open(tester, marketplace, role: staffWhoMay(<String>['promotions.manage']));
+    testWidgets(
+        'is read by a person of the staff, who can answer an offer and not bind the shop',
+        (WidgetTester tester) async {
+      final Marketplace marketplace =
+          await Marketplace(agreedBeforehand: theBounds()).open();
+      await open(tester, marketplace,
+          role: staffWhoMay(<String>['promotions.manage']));
 
       expect(find.text('50%'), findsOneWidget);
       expect(find.text('Only the account holder can do this'), findsOneWidget);
@@ -220,7 +308,9 @@ void main() {
     });
   });
 
-  testWidgets('the history holds every answer, and fetches the older ones when asked', (WidgetTester tester) async {
+  testWidgets(
+      'the history holds every answer, and fetches the older ones when asked',
+      (WidgetTester tester) async {
     final Marketplace marketplace = await Marketplace().open();
     marketplace.decisions = <Map<String, Object?>>[
       aDecision(1, source: 'standing'),
@@ -232,7 +322,8 @@ void main() {
     MarketHarness.useScreen(tester, const Size(500, 5000));
     await tapOn(tester, find.text('History of your answers'));
 
-    expect(marketplace.sent('GET', '$offersPath/history').query, <String, String>{'offset': '1', 'limit': '20'});
+    expect(marketplace.sent('GET', '$offersPath/history').query,
+        <String, String>{'offset': '1', 'limit': '20'});
     expect(find.text('Agree beforehand'), findsOneWidget);
     expect(find.textContaining('The largest discount: 15.5%'), findsOneWidget);
     expect(find.text('Refused'), findsOneWidget);
@@ -242,13 +333,15 @@ void main() {
 
     await tapOn(tester, find.text('Show older answers'));
 
-    expect(marketplace.sent('GET', '$offersPath/history').query, <String, String>{'offset': '2', 'limit': '20'});
+    expect(marketplace.sent('GET', '$offersPath/history').query,
+        <String, String>{'offset': '2', 'limit': '20'});
     expect(find.text('Offer number 20'), findsOneWidget);
     expect(find.text('Offer number 23'), findsOneWidget);
     expect(find.text('Show older answers'), findsNothing);
   });
 
-  test('what arrives for the shop that signed out is not shown to the next one', () async {
+  test('what arrives for the shop that signed out is not shown to the next one',
+      () async {
     final Marketplace marketplace = await Marketplace().open();
 
     final Future<void> onItsWay = marketplace.controller.load();

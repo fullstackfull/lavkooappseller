@@ -19,28 +19,43 @@ class PlatformOffersEntryWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final GetIt locator = GetIt.instance;
     final SellerPermissionController? permissions =
-        locator.isRegistered<SellerPermissionController>() ? locator<SellerPermissionController>() : null;
+        locator.isRegistered<SellerPermissionController>()
+            ? locator<SellerPermissionController>()
+            : null;
 
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable?>[controller, permissions]),
       builder: (BuildContext context, _) {
-        final bool mayAnswer = permissions?.scope.allows(SellerScreen.platformOffers) ?? true;
+        final bool mayAnswer =
+            permissions?.scope.allows(SellerScreen.platformOffers) ?? true;
         if (!controller.isOffered || !mayAnswer) return const SizedBox.shrink();
 
         final int waiting = controller.offers?.waiting ?? 0;
 
-        return LavkooRowsWidget(margin: const EdgeInsets.fromLTRB(16, 4, 16, 8), children: <Widget>[
-          LavkooRowWidget(
-            icon: Icons.handshake_outlined,
-            title: getTranslated('offers_of_the_platform', context) ?? '',
-            note: getTranslated(waiting == 0 ? 'no_offer_waits_for_your_answer' : 'waiting_for_your_answer', context),
-            trailing: waiting == 0
-                ? null
-                : Text('$waiting', style: robotoBold.copyWith(fontSize: 18, color: LavkooPalette.of(context).primary)),
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute<void>(builder: (_) => PlatformOffersScreen(controller: controller))),
-          ),
-        ]);
+        return LavkooRowsWidget(
+            margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            children: <Widget>[
+              LavkooRowWidget(
+                icon: Icons.handshake_outlined,
+                title: getTranslated('offers_of_the_platform', context) ?? '',
+                note: getTranslated(
+                    waiting == 0
+                        ? 'no_offer_waits_for_your_answer'
+                        : 'waiting_for_your_answer',
+                    context),
+                trailing: waiting == 0
+                    ? null
+                    : Text('$waiting',
+                        style: robotoBold.copyWith(
+                            fontSize: 18,
+                            color: LavkooPalette.of(context).primary)),
+                onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) =>
+                            PlatformOffersScreen(controller: controller))),
+              ),
+            ]);
       },
     );
   }

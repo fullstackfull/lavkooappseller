@@ -52,15 +52,19 @@ enum PlatformOfferState {
 
   /// A state this build has never heard of is read from the one thing that matters about it: whether the shop pays.
   static PlatformOfferState parse(Object? value, {required bool shopPaysNow}) =>
-      values.where((PlatformOfferState state) => state.key == value).firstOrNull ??
+      values
+          .where((PlatformOfferState state) => state.key == value)
+          .firstOrNull ??
       (shopPaysNow ? agreed : waiting);
 }
 
 /// When and where an offer holds.
 class OfferTermsModel {
-  const OfferTermsModel({this.isFreeDelivery = false, this.starts, this.ends, this.market});
+  const OfferTermsModel(
+      {this.isFreeDelivery = false, this.starts, this.ends, this.market});
 
-  factory OfferTermsModel.fromJson(Map<String, dynamic> json) => OfferTermsModel(
+  factory OfferTermsModel.fromJson(Map<String, dynamic> json) =>
+      OfferTermsModel(
         isFreeDelivery: json['coupon_type'] == 'free_delivery',
         starts: _text(json['starts']),
         ends: _text(json['ends']),
@@ -75,9 +79,11 @@ class OfferTermsModel {
 
 /// The amounts of a coupon as the server writes them, in the money of the market it is for: the app cannot tell which that is.
 class OfferAmountsModel {
-  const OfferAmountsModel({this.discount, this.maximumDiscount, this.minimumPurchase});
+  const OfferAmountsModel(
+      {this.discount, this.maximumDiscount, this.minimumPurchase});
 
-  factory OfferAmountsModel.fromJson(Map<String, dynamic> json) => OfferAmountsModel(
+  factory OfferAmountsModel.fromJson(Map<String, dynamic> json) =>
+      OfferAmountsModel(
         discount: _text(json['discount']),
         maximumDiscount: _text(json['maximum_discount']),
         minimumPurchase: _text(json['minimum_purchase']),
@@ -116,16 +122,17 @@ class PlatformOfferModel {
       code: _text(json['code']),
       shopPercent: _number(json['shop_percent']) ?? 0,
       discountPercent: _number(json['discount_percent']),
-      shopPaysOfEachHundredSold: _number(json['shop_pays_of_each_hundred_sold']),
+      shopPaysOfEachHundredSold:
+          _number(json['shop_pays_of_each_hundred_sold']),
       terms: OfferTermsModel.fromJson(_map(json['terms'])),
       amounts: OfferAmountsModel.fromJson(_map(json['amounts'])),
-      products: _each(json['products'], (Map<String, dynamic> item) => _text(item['name']))
-          .nonNulls
-          .toList(),
+      products: _each(json['products'],
+          (Map<String, dynamic> item) => _text(item['name'])).nonNulls.toList(),
       state: PlatformOfferState.parse(json['state'], shopPaysNow: shopPaysNow),
       shopPaysNow: shopPaysNow,
       answered: json['answered'] is Map
-          ? OfferAnswerModel.fromJson(Map<String, dynamic>.from(json['answered'] as Map))
+          ? OfferAnswerModel.fromJson(
+              Map<String, dynamic>.from(json['answered'] as Map))
           : null,
     );
   }
@@ -197,7 +204,8 @@ class PlatformOffersModel {
   final StandingAgreementModel? agreedBeforehand;
 
   int get waiting => offers
-      .where((PlatformOfferModel offer) => offer.state == PlatformOfferState.waiting)
+      .where((PlatformOfferModel offer) =>
+          offer.state == PlatformOfferState.waiting)
       .length;
 }
 

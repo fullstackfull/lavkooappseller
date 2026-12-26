@@ -23,7 +23,8 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The platform's discounts that ask this shop to pay a part. The platform pays for each of them until the shop agrees here.
 class PlatformOffersScreen extends StatefulWidget {
-  const PlatformOffersScreen({super.key, this.controller, this.permissionController});
+  const PlatformOffersScreen(
+      {super.key, this.controller, this.permissionController});
 
   /// The ones of the app when none is given.
   final PlatformOffersController? controller;
@@ -34,11 +35,13 @@ class PlatformOffersScreen extends StatefulWidget {
 }
 
 class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
-  late final PlatformOffersController _controller = widget.controller ?? GetIt.instance<PlatformOffersController>();
-  late final SellerPermissionController? _permissions = widget.permissionController ??
-      (GetIt.instance.isRegistered<SellerPermissionController>()
-          ? GetIt.instance<SellerPermissionController>()
-          : null);
+  late final PlatformOffersController _controller =
+      widget.controller ?? GetIt.instance<PlatformOffersController>();
+  late final SellerPermissionController? _permissions =
+      widget.permissionController ??
+          (GetIt.instance.isRegistered<SellerPermissionController>()
+              ? GetIt.instance<SellerPermissionController>()
+              : null);
 
   @override
   void initState() {
@@ -49,18 +52,24 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('offers_of_the_platform', context)),
+      appBar: CustomAppBarWidget(
+          title: getTranslated('offers_of_the_platform', context)),
       body: ListenableBuilder(
         listenable: Listenable.merge(<Listenable?>[_controller, _permissions]),
         builder: (BuildContext context, _) {
           final PlatformOffersModel? offers = _controller.offers;
           if (offers == null) {
             return _controller.isLoading
-                ? const LavkooBonesWidget(height: 260, count: 3, padding: EdgeInsets.fromLTRB(16, 8, 16, 16))
+                ? const LavkooBonesWidget(
+                    height: 260,
+                    count: 3,
+                    padding: EdgeInsets.fromLTRB(16, 8, 16, 16))
                 : LavkooEmptyWidget(
                     icon: Icons.cloud_off_outlined,
                     title: getTranslated('something_went_wrong', context) ?? '',
-                    action: OutlinedButton(onPressed: _controller.load, child: Text(getTranslated('retry', context) ?? '')),
+                    action: OutlinedButton(
+                        onPressed: _controller.load,
+                        child: Text(getTranslated('retry', context) ?? '')),
                   );
           }
 
@@ -74,7 +83,10 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
                   : <Widget>[
                       LavkooEmptyWidget(
                           icon: Icons.local_offer_outlined,
-                          title: getTranslated('no_offer_of_the_platform_asks_your_shop_to_pay', context) ?? ''),
+                          title: getTranslated(
+                                  'no_offer_of_the_platform_asks_your_shop_to_pay',
+                                  context) ??
+                              ''),
                     ],
             ),
           );
@@ -84,18 +96,27 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
   }
 
   List<Widget> _page(BuildContext context, PlatformOffersModel offers) {
-    final SellerPermissionScope scope = _permissions?.scope ?? const SellerPermissionScope.unrestricted();
+    final SellerPermissionScope scope =
+        _permissions?.scope ?? const SellerPermissionScope.unrestricted();
 
     return <Widget>[
       Padding(
         padding: const EdgeInsets.fromLTRB(4, 0, 4, 14),
-        child: Text(getTranslated('the_platform_pays_until_your_shop_agrees', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: 14, height: 1.6, color: LavkooPalette.of(context).mutedText)),
+        child: Text(
+            getTranslated(
+                    'the_platform_pays_until_your_shop_agrees', context) ??
+                '',
+            style: robotoRegular.copyWith(
+                fontSize: 14,
+                height: 1.6,
+                color: LavkooPalette.of(context).mutedText)),
       ),
       if (offers.offers.isEmpty)
         LavkooEmptyWidget(
           icon: Icons.local_offer_outlined,
-          title: getTranslated('no_offer_of_the_platform_asks_your_shop_to_pay', context) ?? '',
+          title: getTranslated(
+                  'no_offer_of_the_platform_asks_your_shop_to_pay', context) ??
+              '',
           padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
         ),
       for (final PlatformOfferModel offer in offers.offers)
@@ -104,7 +125,9 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
           offer: offer,
           isBusy: _controller.busyWith != null,
           onAgree: () => _agree(offer),
-          onRefuse: () => offer.shopPaysNow ? _stop(offer) : _answer(offer, isAgreed: false),
+          onRefuse: () => offer.shopPaysNow
+              ? _stop(offer)
+              : _answer(offer, isAgreed: false),
         ),
       AgreementBeforehandWidget(
           controller: _controller, mayChange: !scope.isStaff, onAnswered: _say),
@@ -112,9 +135,13 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
         LavkooRowWidget(
           icon: Icons.history_rounded,
           title: getTranslated('history_of_your_answers', context) ?? '',
-          note: getTranslated('every_answer_with_who_gave_it_and_when', context),
+          note:
+              getTranslated('every_answer_with_who_gave_it_and_when', context),
           onTap: () => Navigator.push(
-              context, MaterialPageRoute<void>(builder: (_) => PlatformOffersHistoryScreen(controller: _controller))),
+              context,
+              MaterialPageRoute<void>(
+                  builder: (_) =>
+                      PlatformOffersHistoryScreen(controller: _controller))),
         ),
       ]),
     ];
@@ -133,21 +160,33 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
             fontColor: LavkooPalette.of(context).text,
             onTap: () => Navigator.pop(context),
           ),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(getTranslated('i_agree', context) ?? '')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(getTranslated('i_agree', context) ?? '')),
         ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: <Widget>[
-          Text(PlatformOfferWords.nameOf(context, offer),
-              style: robotoBold.copyWith(fontSize: 16, color: LavkooPalette.of(context).text)),
-          Text(
-            <String>[
-              PlatformOfferWords.shareOf(context, offer.shopPercent),
-              if (offer.shopPaysOfEachHundredSold != null)
-                PlatformOfferWords.ofEachHundred(context, offer.shopPaysOfEachHundredSold!),
-              getTranslated('agreeing_holds_from_the_next_order', context) ?? '',
-            ].join('\n'),
-            style: robotoRegular.copyWith(fontSize: 14.5, height: 1.7, color: LavkooPalette.of(context).mutedText),
-          ),
-        ]),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: <Widget>[
+              Text(PlatformOfferWords.nameOf(context, offer),
+                  style: robotoBold.copyWith(
+                      fontSize: 16, color: LavkooPalette.of(context).text)),
+              Text(
+                <String>[
+                  PlatformOfferWords.shareOf(context, offer.shopPercent),
+                  if (offer.shopPaysOfEachHundredSold != null)
+                    PlatformOfferWords.ofEachHundred(
+                        context, offer.shopPaysOfEachHundredSold!),
+                  getTranslated(
+                          'agreeing_holds_from_the_next_order', context) ??
+                      '',
+                ].join('\n'),
+                style: robotoRegular.copyWith(
+                    fontSize: 14.5,
+                    height: 1.7,
+                    color: LavkooPalette.of(context).mutedText),
+              ),
+            ]),
       ),
     );
     if (isAgreed ?? false) await _answer(offer, isAgreed: true);
@@ -156,18 +195,22 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
   void _stop(PlatformOfferModel offer) => LavkooAskWidget.show(
         context,
         title: getTranslated('stop_paying_for_it', context) ?? '',
-        note: getTranslated('stopping_holds_from_the_next_order', context) ?? '',
+        note:
+            getTranslated('stopping_holds_from_the_next_order', context) ?? '',
         action: getTranslated('stop_paying_for_it', context) ?? '',
         onYes: () => _answer(offer, isAgreed: false),
       );
 
-  Future<void> _answer(PlatformOfferModel offer, {required bool isAgreed}) async =>
+  Future<void> _answer(PlatformOfferModel offer,
+          {required bool isAgreed}) async =>
       _say(await _controller.answer(offer, isAgreed: isAgreed));
 
   void _say(OfferOutcome outcome) {
     if (!mounted || (!outcome.isDone && outcome.words == null)) return;
     showCustomSnackBarWidget(
-      getTranslated(outcome.words ?? 'your_answer_is_saved_and_holds_from_the_next_order', context),
+      getTranslated(
+          outcome.words ?? 'your_answer_is_saved_and_holds_from_the_next_order',
+          context),
       context,
       isError: !outcome.isDone,
       sanckBarType: outcome.isDone ? SnackBarType.success : SnackBarType.error,

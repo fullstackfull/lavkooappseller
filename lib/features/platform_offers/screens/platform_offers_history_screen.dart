@@ -20,20 +20,24 @@ class PlatformOffersHistoryScreen extends StatefulWidget {
   final PlatformOffersController controller;
 
   @override
-  State<PlatformOffersHistoryScreen> createState() => _PlatformOffersHistoryScreenState();
+  State<PlatformOffersHistoryScreen> createState() =>
+      _PlatformOffersHistoryScreenState();
 }
 
-class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScreen> {
+class _PlatformOffersHistoryScreenState
+    extends State<PlatformOffersHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => widget.controller.loadHistory());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => widget.controller.loadHistory());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('history_of_your_answers', context)),
+      appBar: CustomAppBarWidget(
+          title: getTranslated('history_of_your_answers', context)),
       body: ListenableBuilder(
         listenable: widget.controller,
         builder: (BuildContext context, _) {
@@ -43,15 +47,21 @@ class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScree
               icon: Icons.cloud_off_outlined,
               title: getTranslated('something_went_wrong', context) ?? '',
               action: OutlinedButton(
-                  onPressed: widget.controller.loadHistory, child: Text(getTranslated('retry', context) ?? '')),
+                  onPressed: widget.controller.loadHistory,
+                  child: Text(getTranslated('retry', context) ?? '')),
             );
           }
           if (history == null) {
-            return const LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.fromLTRB(16, 8, 16, 16));
+            return const LavkooBonesWidget(
+                height: 120,
+                count: 5,
+                padding: EdgeInsets.fromLTRB(16, 8, 16, 16));
           }
           if (history.isEmpty) {
             return LavkooEmptyWidget(
-                icon: Icons.history_rounded, title: getTranslated('your_shop_gave_no_answer_yet', context) ?? '');
+                icon: Icons.history_rounded,
+                title: getTranslated('your_shop_gave_no_answer_yet', context) ??
+                    '');
           }
 
           return RefreshIndicator(
@@ -59,15 +69,19 @@ class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScree
             child: ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              itemCount: history.length + (widget.controller.hasOlderDecisions ? 1 : 0),
+              itemCount: history.length +
+                  (widget.controller.hasOlderDecisions ? 1 : 0),
               separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (BuildContext context, int index) => index < history.length
+              itemBuilder: (BuildContext context, int index) => index <
+                      history.length
                   ? _DecisionCard(decision: history[index])
                   : OutlinedButton(
                       onPressed: widget.controller.isHistoryLoading
                           ? null
-                          : () => widget.controller.loadHistory(isFromTheStart: false),
-                      child: Text(getTranslated('show_older_answers', context) ?? ''),
+                          : () => widget.controller
+                              .loadHistory(isFromTheStart: false),
+                      child: Text(
+                          getTranslated('show_older_answers', context) ?? ''),
                     ),
             ),
           );
@@ -85,45 +99,63 @@ class _DecisionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
+    final TextStyle quiet = robotoRegular.copyWith(
+        fontSize: 13, height: 1.5, color: palette.mutedText);
     final bool isStanding = decision.source == 'standing';
     final String kind = isStanding
         ? getTranslated('agree_beforehand', context) ?? ''
         : PlatformOfferWords.kindOf(context, isASet: decision.source == 'set');
 
     return LavkooCardWidget(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: <Widget>[
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Expanded(
-            child: Text(decision.title ?? decision.code ?? kind,
-                style: robotoBold.copyWith(fontSize: 15, height: 1.4, color: palette.text)),
-          ),
-          const SizedBox(width: 10),
-          LavkooPillWidget(
-            text: getTranslated(switch (decision.decision) {
-                  'accepted' => 'offer_agreed',
-                  'refused' => 'offer_refused',
-                  _ => 'offer_ended',
-                }, context) ??
-                '',
-            color: decision.decision == 'accepted' ? palette.success : palette.mutedText,
-          ),
-        ]),
-        if (decision.title != null) Text(<String>[kind, if (decision.code != null) decision.code!].join(' · '), style: quiet),
-        if (isStanding)
-          Text(
-            <String>[
-              '${getTranslated('the_most_your_shop_pays_of_a_discount', context)}: ${plainNumber(decision.shopPercent)}%',
-              if (decision.discountPercentUpTo != null)
-                '${getTranslated('the_largest_discount', context)}: ${plainNumber(decision.discountPercentUpTo)}%',
-              if (decision.until != null) '${getTranslated('until', context)}: ${DayNames.day(context, decision.until)}',
-            ].join('\n'),
-            style: quiet.copyWith(color: palette.text),
-          )
-        else
-          Text(PlatformOfferWords.shareOf(context, decision.shopPercent), style: quiet.copyWith(color: palette.text)),
-        Text(PlatformOfferWords.whoAnswered(context, decision.answered), style: quiet),
-      ]),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: <Widget>[
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(decision.title ?? decision.code ?? kind,
+                        style: robotoBold.copyWith(
+                            fontSize: 15, height: 1.4, color: palette.text)),
+                  ),
+                  const SizedBox(width: 10),
+                  LavkooPillWidget(
+                    text: getTranslated(
+                            switch (decision.decision) {
+                              'accepted' => 'offer_agreed',
+                              'refused' => 'offer_refused',
+                              _ => 'offer_ended',
+                            },
+                            context) ??
+                        '',
+                    color: decision.decision == 'accepted'
+                        ? palette.success
+                        : palette.mutedText,
+                  ),
+                ]),
+            if (decision.title != null)
+              Text(
+                  <String>[kind, if (decision.code != null) decision.code!]
+                      .join(' · '),
+                  style: quiet),
+            if (isStanding)
+              Text(
+                <String>[
+                  '${getTranslated('the_most_your_shop_pays_of_a_discount', context)}: ${plainNumber(decision.shopPercent)}%',
+                  if (decision.discountPercentUpTo != null)
+                    '${getTranslated('the_largest_discount', context)}: ${plainNumber(decision.discountPercentUpTo)}%',
+                  if (decision.until != null)
+                    '${getTranslated('until', context)}: ${DayNames.day(context, decision.until)}',
+                ].join('\n'),
+                style: quiet.copyWith(color: palette.text),
+              )
+            else
+              Text(PlatformOfferWords.shareOf(context, decision.shopPercent),
+                  style: quiet.copyWith(color: palette.text)),
+            Text(PlatformOfferWords.whoAnswered(context, decision.answered),
+                style: quiet),
+          ]),
     );
   }
 }

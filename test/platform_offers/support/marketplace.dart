@@ -17,7 +17,10 @@ const String offersPath = '/api/v3/seller/platform-offers';
 /// A platform that asks a shop to share its discounts, behind the app's own client: it keeps what the shop answers the way
 /// `PlatformOfferController` does, so a page shows what the server says after an answer and not what the app supposed.
 class Marketplace {
-  Marketplace({this.isOffered = true, List<Map<String, Object?>>? offers, this.agreedBeforehand})
+  Marketplace(
+      {this.isOffered = true,
+      List<Map<String, Object?>>? offers,
+      this.agreedBeforehand})
       : offers = offers ?? <Map<String, Object?>>[anOffer()];
 
   bool isOffered;
@@ -28,31 +31,39 @@ class Marketplace {
   /// What every request meets instead of an answer: no signal, a role that may not, a server from before these offers.
   ScriptedAnswer? refusesWith;
 
-  late final ScriptedAdapter wire = ScriptedAdapter((RecordedRequest request) => refusesWith ?? _answer(request));
+  late final ScriptedAdapter wire = ScriptedAdapter(
+      (RecordedRequest request) => refusesWith ?? _answer(request));
 
   late final PlatformOffersController controller;
 
   Future<Marketplace> open() async {
     final DioClient client = await FlowHarness.client(wire);
     controller = PlatformOffersController(
-        service: PlatformOffersService(repository: PlatformOffersRepository(dioClient: client)));
+        service: PlatformOffersService(
+            repository: PlatformOffersRepository(dioClient: client)));
 
     return this;
   }
 
-  List<String> get asked =>
-      <String>[for (final RecordedRequest request in wire.requests) '${request.method} ${request.path}'];
+  List<String> get asked => <String>[
+        for (final RecordedRequest request in wire.requests)
+          '${request.method} ${request.path}'
+      ];
 
   RecordedRequest sent(String method, String path) =>
-      wire.requests.lastWhere((RecordedRequest request) => request.method == method && request.path == path);
+      wire.requests.lastWhere((RecordedRequest request) =>
+          request.method == method && request.path == path);
 
-  ScriptedAnswer _answer(RecordedRequest request) => switch ('${request.method} ${request.path}') {
+  ScriptedAnswer _answer(RecordedRequest request) =>
+      switch ('${request.method} ${request.path}') {
         'GET $offersPath' => _offers(),
         'GET $offersPath/history' => _history(request),
         'POST $offersPath/answer' => _decide(request.fields),
-        'PUT $offersPath/standing-agreement' => _agreeBeforehand(request.fields),
+        'PUT $offersPath/standing-agreement' =>
+          _agreeBeforehand(request.fields),
         'DELETE $offersPath/standing-agreement' => _end(),
-        final String unknown => throw StateError('The platform has no $unknown'),
+        final String unknown =>
+          throw StateError('The platform has no $unknown'),
       };
 
   ScriptedAnswer _offers() => ScriptedAnswer.json(<String, Object?>{
@@ -62,9 +73,12 @@ class Marketplace {
       });
 
   ScriptedAnswer _decide(Map<String, Object?> fields) {
-    final Map<String, Object?>? offer =
-        offers.where((Map<String, Object?> offer) => offer['key'] == fields['offer']).firstOrNull;
-    if (offer == null) return refusal('This offer ended or its terms changed, read it again', status: 404);
+    final Map<String, Object?>? offer = offers
+        .where((Map<String, Object?> offer) => offer['key'] == fields['offer'])
+        .firstOrNull;
+    if (offer == null)
+      return refusal('This offer ended or its terms changed, read it again',
+          status: 404);
 
     final bool isAgreed = fields['decision'] == 'accepted';
     offer.addAll(<String, Object?>{
@@ -73,7 +87,8 @@ class Marketplace {
       'answered': aPerson(by: 'Sara'),
     });
 
-    return ScriptedAnswer.json(<String, Object?>{'message': 'Your answer is saved', 'offer': offer});
+    return ScriptedAnswer.json(
+        <String, Object?>{'message': 'Your answer is saved', 'offer': offer});
   }
 
   ScriptedAnswer _agreeBeforehand(Map<String, Object?> fields) {
@@ -102,14 +117,23 @@ class Marketplace {
   }
 }
 
-ScriptedAnswer refusal(String words, {int status = 403}) => ScriptedAnswer.json(<String, Object?>{
+ScriptedAnswer refusal(String words, {int status = 403}) =>
+    ScriptedAnswer.json(<String, Object?>{
       'errors': <Object>[
         <String, Object?>{'code': 'offer', 'message': words}
       ]
     }, status: status);
 
-Map<String, Object?> aPerson({required String by, String type = 'seller', String through = 'seller_app'}) =>
-    <String, Object?>{'by': by, 'by_type': type, 'through': through, 'at': '2026-12-03T15:40:00+03:00'};
+Map<String, Object?> aPerson(
+        {required String by,
+        String type = 'seller',
+        String through = 'seller_app'}) =>
+    <String, Object?>{
+      'by': by,
+      'by_type': type,
+      'through': through,
+      'at': '2026-12-03T15:40:00+03:00'
+    };
 
 /// A coupon of ten percent of which the shop is asked for forty.
 Map<String, Object?> anOffer({
@@ -135,7 +159,11 @@ Map<String, Object?> anOffer({
         'ends': '2026-12-31',
         'market': 'KW',
       },
-      'amounts': <String, Object?>{'discount': null, 'maximum_discount': '3.500KD', 'minimum_purchase': '20.000KD'},
+      'amounts': <String, Object?>{
+        'discount': null,
+        'maximum_discount': '3.500KD',
+        'minimum_purchase': '20.000KD'
+      },
       'products': <Object>[],
       'state': state,
       'shop_pays_now': shopPaysNow,
@@ -156,11 +184,15 @@ Map<String, Object?> aSet() => <String, Object?>{
       'amounts': null,
       'products': <Object>[
         <String, Object?>{'id': 1, 'name': 'Gentle face wash 200 ml'},
-        <String, Object?>{'id': 2, 'name': 'Day cream with sun protection 50 ml'},
+        <String, Object?>{
+          'id': 2,
+          'name': 'Day cream with sun protection 50 ml'
+        },
       ],
       'state': 'agreed',
       'shop_pays_now': true,
-      'answered': aPerson(by: 'Hala', type: 'seller_staff', through: 'vendor_panel'),
+      'answered':
+          aPerson(by: 'Hala', type: 'seller_staff', through: 'vendor_panel'),
     };
 
 Map<String, Object?> theBounds() => <String, Object?>{
@@ -170,7 +202,9 @@ Map<String, Object?> theBounds() => <String, Object?>{
       ...aPerson(by: 'Sara'),
     };
 
-Map<String, Object?> aDecision(int number, {String source = 'coupon', String decision = 'accepted'}) => <String, Object?>{
+Map<String, Object?> aDecision(int number,
+        {String source = 'coupon', String decision = 'accepted'}) =>
+    <String, Object?>{
       'source': source,
       'title': source == 'standing' ? null : 'Offer number $number',
       'code': source == 'coupon' ? 'CODE$number' : null,
@@ -181,9 +215,13 @@ Map<String, Object?> aDecision(int number, {String source = 'coupon', String dec
       ...aPerson(by: 'Sara'),
     };
 
-SellerPermissionController staffWhoMay(List<String> permissions) => SellerPermissionController(enabled: true)
-  ..apply(SellerPermissionScope.fromPrincipal(
-      <String, dynamic>{'principal_type': 'staff', 'role': 'A role', 'permissions': permissions}));
+SellerPermissionController staffWhoMay(List<String> permissions) =>
+    SellerPermissionController(enabled: true)
+      ..apply(SellerPermissionScope.fromPrincipal(<String, dynamic>{
+        'principal_type': 'staff',
+        'role': 'A role',
+        'permissions': permissions
+      }));
 
 /// Lets a request that a tap started come back, and the page draw it.
 Future<void> letItAnswer(WidgetTester tester) async {

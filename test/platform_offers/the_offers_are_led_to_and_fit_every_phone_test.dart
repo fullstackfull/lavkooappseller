@@ -35,7 +35,8 @@ class _UnusedProfileService extends Fake implements ProfileServiceInterface {}
 
 class _CouponsOfTheShop extends Fake implements CouponServiceInterface {
   @override
-  Future<dynamic> getCouponList(int offset) async => _answered(<String, Object?>{
+  Future<dynamic> getCouponList(int offset) async =>
+      _answered(<String, Object?>{
         'total_size': 0,
         'limit': '10',
         'offset': '1',
@@ -47,7 +48,8 @@ class _CouponsOfTheShop extends Fake implements CouponServiceInterface {
         ],
       });
 
-  static Map<String, Object?> _coupon(String code, {required String bearer}) => <String, Object?>{
+  static Map<String, Object?> _coupon(String code, {required String bearer}) =>
+      <String, Object?>{
         'id': code.hashCode,
         'added_by': 'admin',
         'coupon_type': 'free_delivery',
@@ -68,25 +70,48 @@ class _CouponsOfTheShop extends Fake implements CouponServiceInterface {
       };
 }
 
-class _AnOrderWithTwoDiscounts extends Fake implements OrderDetailsServiceInterface {
+class _AnOrderWithTwoDiscounts extends Fake
+    implements OrderDetailsServiceInterface {
   @override
-  Future<dynamic> getOrderBreakdown(String orderID) async => _answered(<String, Object?>{
+  Future<dynamic> getOrderBreakdown(String orderID) async =>
+      _answered(<String, Object?>{
         'order_id': 5001,
         'fees': <String, Object?>{
           'source': 'commission_ledger',
           'currency': 'SAR',
           'is_settled': true,
-          'items': <String, Object?>{'count': 1, 'quantity': 2, 'price': 200, 'discount': 20, 'tax': 0},
+          'items': <String, Object?>{
+            'count': 1,
+            'quantity': 2,
+            'price': 200,
+            'discount': 20,
+            'tax': 0
+          },
           'commission_amount': 18,
           'seller_receives': 176,
           'commission_rules': <Object>[],
           'discounts': <Object>[
-            <String, Object?>{'source': 'set', 'discount': 20, 'paid_by_the_platform': 12, 'paid_by_the_shop': 8},
-            <String, Object?>{'source': 'coupon', 'discount': 15, 'paid_by_the_platform': 15, 'paid_by_the_shop': 0},
+            <String, Object?>{
+              'source': 'set',
+              'discount': 20,
+              'paid_by_the_platform': 12,
+              'paid_by_the_shop': 8
+            },
+            <String, Object?>{
+              'source': 'coupon',
+              'discount': 15,
+              'paid_by_the_platform': 15,
+              'paid_by_the_shop': 0
+            },
           ],
           'shipping': <String, Object?>{'cost': 0, 'is_free': false},
           'ledger': <Object>[
-            <String, Object?>{'entry_type': 'discount_share', 'credit': 27, 'debit': 0, 'status': 'available'}
+            <String, Object?>{
+              'entry_type': 'discount_share',
+              'credit': 27,
+              'debit': 0,
+              'status': 'available'
+            }
           ],
         },
         'timeline': <Object>[],
@@ -94,8 +119,9 @@ class _AnOrderWithTwoDiscounts extends Fake implements OrderDetailsServiceInterf
       });
 }
 
-ApiResponse _answered(Map<String, Object?> body) => ApiResponse.withSuccess(
-    Response<dynamic>(requestOptions: RequestOptions(), statusCode: 200, data: body));
+ApiResponse _answered(Map<String, Object?> body) =>
+    ApiResponse.withSuccess(Response<dynamic>(
+        requestOptions: RequestOptions(), statusCode: 200, data: body));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -115,27 +141,39 @@ void main() {
         currencyModel: 'single_currency',
         symbolPosition: 'right',
         decimals: 2,
-        currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SAR', 'SAR', 1)],
+        currencies: <Map<String, dynamic>>[
+          moneyStoreCurrency(1, 'SAR', 'SAR', 1)
+        ],
       ),
       shownCurrencyCode: 'SAR',
     );
   });
 
   Future<void> show(WidgetTester tester, Widget page,
-      {Size size = const Size(900, 6000), Locale locale = MarketHarness.english, bool isDark = false}) async {
+      {Size size = const Size(900, 6000),
+      Locale locale = MarketHarness.english,
+      bool isDark = false}) async {
     MarketHarness.useScreen(tester, size);
-    final OrderDetailsController order = OrderDetailsController(orderDetailsServiceInterface: _AnOrderWithTwoDiscounts());
+    final OrderDetailsController order = OrderDetailsController(
+        orderDetailsServiceInterface: _AnOrderWithTwoDiscounts());
     await order.getOrderBreakdown('5001');
     await tester.pumpWidget(await MarketHarness.app(
       tester,
       locale: locale,
       darkTheme: isDark,
       providers: [
-        ChangeNotifierProvider<ThemeController>(create: (_) => ThemeController(sharedPreferences: preferences)),
-        ChangeNotifierProvider<LocalizationController>(create: (_) => LocalizationController(sharedPreferences: preferences)),
+        ChangeNotifierProvider<ThemeController>(
+            create: (_) => ThemeController(sharedPreferences: preferences)),
+        ChangeNotifierProvider<LocalizationController>(
+            create: (_) =>
+                LocalizationController(sharedPreferences: preferences)),
         ChangeNotifierProvider<SplashController>.value(value: money),
-        ChangeNotifierProvider<ProfileController>(create: (_) => ProfileController(profileServiceInterface: _UnusedProfileService())),
-        ChangeNotifierProvider<CouponController>(create: (_) => CouponController(couponServiceInterface: _CouponsOfTheShop())),
+        ChangeNotifierProvider<ProfileController>(
+            create: (_) => ProfileController(
+                profileServiceInterface: _UnusedProfileService())),
+        ChangeNotifierProvider<CouponController>(
+            create: (_) =>
+                CouponController(couponServiceInterface: _CouponsOfTheShop())),
         ChangeNotifierProvider<OrderDetailsController>.value(value: order),
       ],
       home: page,
@@ -146,10 +184,17 @@ void main() {
   const String theEntry = 'Offers of the platform';
 
   group('the menu leads to them', () {
-    Future<void> openTheMenu(WidgetTester tester, Marketplace marketplace, {SellerPermissionController? role}) => show(
-        tester, MoreScreen(storefrontsEnabled: false, permissionController: role, platformOffers: marketplace.controller));
+    Future<void> openTheMenu(WidgetTester tester, Marketplace marketplace,
+            {SellerPermissionController? role}) =>
+        show(
+            tester,
+            MoreScreen(
+                storefrontsEnabled: false,
+                permissionController: role,
+                platformOffers: marketplace.controller));
 
-    testWidgets('once the platform says it offers any', (WidgetTester tester) async {
+    testWidgets('once the platform says it offers any',
+        (WidgetTester tester) async {
       await openTheMenu(tester, await Marketplace().open());
 
       await tapOn(tester, find.text(theEntry));
@@ -158,28 +203,34 @@ void main() {
       expect(find.text('Winter ten'), findsOneWidget);
     });
 
-    testWidgets('and not where discounts are not shared', (WidgetTester tester) async {
+    testWidgets('and not where discounts are not shared',
+        (WidgetTester tester) async {
       await openTheMenu(tester, await Marketplace(isOffered: false).open());
 
       expect(find.text(theEntry), findsNothing);
       expect(find.text('Coupons'), findsOneWidget);
     });
 
-    testWidgets('nor on a server from before them, which is met without a word', (WidgetTester tester) async {
+    testWidgets('nor on a server from before them, which is met without a word',
+        (WidgetTester tester) async {
       final Marketplace marketplace = await Marketplace().open();
-      marketplace.refusesWith = const ScriptedAnswer.page('<h1>Not Found</h1>', status: 404);
+      marketplace.refusesWith =
+          const ScriptedAnswer.page('<h1>Not Found</h1>', status: 404);
       await openTheMenu(tester, marketplace);
 
       expect(find.text(theEntry), findsNothing);
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    testWidgets('and only a role that manages promotions', (WidgetTester tester) async {
-      await openTheMenu(tester, await Marketplace().open(), role: staffWhoMay(<String>['orders.view']));
+    testWidgets('and only a role that manages promotions',
+        (WidgetTester tester) async {
+      await openTheMenu(tester, await Marketplace().open(),
+          role: staffWhoMay(<String>['orders.view']));
       expect(find.text(theEntry), findsNothing);
 
       await tester.pumpWidget(const SizedBox());
-      await openTheMenu(tester, await Marketplace().open(), role: staffWhoMay(<String>['promotions.manage']));
+      await openTheMenu(tester, await Marketplace().open(),
+          role: staffWhoMay(<String>['promotions.manage']));
       expect(find.text(theEntry), findsOneWidget);
     });
   });
@@ -187,52 +238,88 @@ void main() {
   group('the coupons', () {
     tearDown(GetIt.instance.reset);
 
-    Map<String, Object?> agreed() => anOffer(key: 'agreed', title: 'Five', code: 'AGREED5', state: 'agreed', shopPaysNow: true);
+    Map<String, Object?> agreed() => anOffer(
+        key: 'agreed',
+        title: 'Five',
+        code: 'AGREED5',
+        state: 'agreed',
+        shopPaysNow: true);
 
-    testWidgets('lead to them with how many wait, and say who pays for each now', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(offers: <Map<String, Object?>>[anOffer(), agreed()]).open();
-      await show(tester, CouponListScreen(platformOffers: marketplace.controller));
+    testWidgets(
+        'lead to them with how many wait, and say who pays for each now',
+        (WidgetTester tester) async {
+      final Marketplace marketplace =
+          await Marketplace(offers: <Map<String, Object?>>[anOffer(), agreed()])
+              .open();
+      await show(
+          tester, CouponListScreen(platformOffers: marketplace.controller));
 
       expect(find.text(theEntry), findsOneWidget);
       expect(find.text('Waiting for your answer'), findsOneWidget);
       expect(find.text('1'), findsOneWidget);
-      expect(find.text('Your shop pays its part of the discount'), findsOneWidget);
-      expect(find.text('The discount is paid by the platform'), findsNWidgets(2));
+      expect(
+          find.text('Your shop pays its part of the discount'), findsOneWidget);
+      expect(
+          find.text('The discount is paid by the platform'), findsNWidgets(2));
     });
 
-    testWidgets('are as they were where discounts are not shared', (WidgetTester tester) async {
-      final Marketplace marketplace = await Marketplace(isOffered: false).open();
-      await show(tester, CouponListScreen(platformOffers: marketplace.controller));
+    testWidgets('are as they were where discounts are not shared',
+        (WidgetTester tester) async {
+      final Marketplace marketplace =
+          await Marketplace(isOffered: false).open();
+      await show(
+          tester, CouponListScreen(platformOffers: marketplace.controller));
 
       expect(find.text(theEntry), findsNothing);
       expect(find.text('The discount is paid by your shop'), findsOneWidget);
-      expect(find.text('The discount is paid by the platform'), findsNWidgets(2));
+      expect(
+          find.text('The discount is paid by the platform'), findsNWidgets(2));
     });
 
-    testWidgets('do not lead there for a role that may not answer', (WidgetTester tester) async {
-      GetIt.instance.registerSingleton<SellerPermissionController>(staffWhoMay(<String>['orders.view']));
+    testWidgets('do not lead there for a role that may not answer',
+        (WidgetTester tester) async {
+      GetIt.instance.registerSingleton<SellerPermissionController>(
+          staffWhoMay(<String>['orders.view']));
       final Marketplace marketplace = await Marketplace().open();
-      await show(tester, CouponListScreen(platformOffers: marketplace.controller));
+      await show(
+          tester, CouponListScreen(platformOffers: marketplace.controller));
 
       expect(find.text(theEntry), findsNothing);
     });
   });
 
-  testWidgets('the earning of an order says who paid for each of its discounts', (WidgetTester tester) async {
-    await show(tester, const Scaffold(body: SingleChildScrollView(child: OrderEarningWidget())));
+  testWidgets('the earning of an order says who paid for each of its discounts',
+      (WidgetTester tester) async {
+    await show(
+        tester,
+        const Scaffold(
+            body: SingleChildScrollView(child: OrderEarningWidget())));
 
     String valueOf(String name, {int at = 0}) {
-      final Finder row = find.ancestor(of: find.text(name).at(at), matching: find.byType(Row)).first;
+      final Finder row = find
+          .ancestor(of: find.text(name).at(at), matching: find.byType(Row))
+          .first;
 
-      return tester.widgetList<Text>(find.descendant(of: row, matching: find.byType(Text))).last.data!;
+      return tester
+          .widgetList<Text>(
+              find.descendant(of: row, matching: find.byType(Text)))
+          .last
+          .data!;
     }
 
-    expect(<String>[
-      valueOf('Discount of a set'), valueOf('Paid by the platform'), valueOf('Paid by your shop'),
-      valueOf('Coupon Discount'), valueOf('Paid by the platform', at: 1),
-    ].map((String amount) => amount.replaceAll(RegExp(r'[^0-9.]'), '')), <String>['20.00', '12.00', '8.00', '15.00', '15.00']);
-    expect(find.text('Paid by your shop'), findsOneWidget, reason: 'the shop paid nothing of the coupon');
-    expect(find.textContaining('The platform’s part of a discount'), findsOneWidget);
+    expect(
+        <String>[
+          valueOf('Discount of a set'),
+          valueOf('Paid by the platform'),
+          valueOf('Paid by your shop'),
+          valueOf('Coupon Discount'),
+          valueOf('Paid by the platform', at: 1),
+        ].map((String amount) => amount.replaceAll(RegExp(r'[^0-9.]'), '')),
+        <String>['20.00', '12.00', '8.00', '15.00', '15.00']);
+    expect(find.text('Paid by your shop'), findsOneWidget,
+        reason: 'the shop paid nothing of the coupon');
+    expect(find.textContaining('The platform’s part of a discount'),
+        findsOneWidget);
   });
 
   group('every page fits', () {
@@ -243,33 +330,59 @@ void main() {
     };
 
     for (final MapEntry<String, Size> phone in phones.entries) {
-      for (final Locale locale in <Locale>[MarketHarness.english, MarketHarness.arabic]) {
+      for (final Locale locale in <Locale>[
+        MarketHarness.english,
+        MarketHarness.arabic
+      ]) {
         for (final bool isDark in <bool>[false, true]) {
-          testWidgets('${phone.key}, ${locale.languageCode}, ${isDark ? 'dark' : 'light'}', (WidgetTester tester) async {
+          testWidgets(
+              '${phone.key}, ${locale.languageCode}, ${isDark ? 'dark' : 'light'}',
+              (WidgetTester tester) async {
             final Marketplace marketplace = await Marketplace(
-              offers: <Map<String, Object?>>[anOffer(), aSet(), anOffer(key: 'c', state: 'refused', answered: aPerson(by: 'Hala', type: 'seller_staff'))],
+              offers: <Map<String, Object?>>[
+                anOffer(),
+                aSet(),
+                anOffer(
+                    key: 'c',
+                    state: 'refused',
+                    answered: aPerson(by: 'Hala', type: 'seller_staff'))
+              ],
               agreedBeforehand: theBounds(),
             ).open();
             marketplace.decisions = <Map<String, Object?>>[
-              aDecision(1, source: 'standing'), aDecision(2, decision: 'refused'), aDecision(3, source: 'set', decision: 'ended'),
+              aDecision(1, source: 'standing'),
+              aDecision(2, decision: 'refused'),
+              aDecision(3, source: 'set', decision: 'ended'),
             ];
             unawaited(marketplace.controller.load());
             await letItAnswer(tester);
             final Map<String, Widget> pages = <String, Widget>{
-              'offers': PlatformOffersScreen(controller: marketplace.controller, permissionController: SellerPermissionController(enabled: true)),
-              'history': PlatformOffersHistoryScreen(controller: marketplace.controller),
+              'offers': PlatformOffersScreen(
+                  controller: marketplace.controller,
+                  permissionController:
+                      SellerPermissionController(enabled: true)),
+              'history': PlatformOffersHistoryScreen(
+                  controller: marketplace.controller),
               'bounds': Scaffold(
-                  body: AgreeBeforehandSheetWidget(controller: marketplace.controller, agreed: marketplace.controller.offers!.agreedBeforehand)),
-              'coupons': CouponListScreen(platformOffers: marketplace.controller),
-              'earning': const Scaffold(body: SingleChildScrollView(child: OrderEarningWidget())),
+                  body: AgreeBeforehandSheetWidget(
+                      controller: marketplace.controller,
+                      agreed: marketplace.controller.offers!.agreedBeforehand)),
+              'coupons':
+                  CouponListScreen(platformOffers: marketplace.controller),
+              'earning': const Scaffold(
+                  body: SingleChildScrollView(child: OrderEarningWidget())),
             };
 
             for (final MapEntry<String, Widget> page in pages.entries) {
               // Drawn whole first, then on the phone's own height: a part of a list that is never laid out cannot say it does not fit.
               for (final double height in <double>[4000, phone.value.height]) {
                 await tester.pumpWidget(const SizedBox());
-                await show(tester, page.value, size: Size(phone.value.width, height), locale: locale, isDark: isDark);
-                expect(tester.takeException(), isNull, reason: '${page.key} at $height');
+                await show(tester, page.value,
+                    size: Size(phone.value.width, height),
+                    locale: locale,
+                    isDark: isDark);
+                expect(tester.takeException(), isNull,
+                    reason: '${page.key} at $height');
               }
             }
           });

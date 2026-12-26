@@ -12,8 +12,8 @@ abstract final class PlatformOfferWords {
   static String kindOf(BuildContext context, {required bool isASet}) =>
       getTranslated(isASet ? 'a_set_of_products' : 'coupon', context) ?? '';
 
-  static String shareOf(BuildContext context, double percent) =>
-      _with(context, 'your_shop_is_asked_for_a_part_of_the_discount', plainNumber(percent));
+  static String shareOf(BuildContext context, double percent) => _with(context,
+      'your_shop_is_asked_for_a_part_of_the_discount', plainNumber(percent));
 
   static String ofEachHundred(BuildContext context, double amount) =>
       _with(context, 'that_is_out_of_every_100_sold', plainNumber(amount));
@@ -31,12 +31,15 @@ abstract final class PlatformOfferWords {
 
   /// "Sara (owner) · 3 Dec 2026 · 3:40 PM · in the seller app".
   static String whoAnswered(BuildContext context, OfferAnswerModel answer) {
-    final String role = getTranslated(answer.byType == 'seller' ? 'owner' : 'a_staff_member', context) ?? '';
+    final String role = getTranslated(
+            answer.byType == 'seller' ? 'owner' : 'a_staff_member', context) ??
+        '';
 
     return <String>[
       answer.by == null ? role : '${answer.by} ($role)',
       DayNames.dayAndHour(context, answer.at),
-      if (answer.through != null) getTranslated('through_${answer.through}', context) ?? '',
+      if (answer.through != null)
+        getTranslated('through_${answer.through}', context) ?? '',
     ].where((String part) => part.isNotEmpty).join(' · ');
   }
 

@@ -12,13 +12,16 @@ class PlatformOffersService implements PlatformOffersServiceInterface {
   Future<ApiResponse> getOffers() => repository.getOffers();
 
   @override
-  Future<ApiResponse> answer({required String offerKey, required bool isAgreed}) =>
+  Future<ApiResponse> answer(
+          {required String offerKey, required bool isAgreed}) =>
       repository.answer(offerKey: offerKey, isAgreed: isAgreed);
 
   /// The day goes to the server in Latin digits whatever language the app is read in.
   @override
   Future<ApiResponse> agreeBeforehand(
-          {required double shopPercentUpTo, required double discountPercentUpTo, required DateTime until}) =>
+          {required double shopPercentUpTo,
+          required double discountPercentUpTo,
+          required DateTime until}) =>
       repository.agreeBeforehand(
           shopPercentUpTo: shopPercentUpTo,
           discountPercentUpTo: discountPercentUpTo,

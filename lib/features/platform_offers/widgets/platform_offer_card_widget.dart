@@ -34,56 +34,76 @@ class PlatformOfferCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
+    final TextStyle quiet = robotoRegular.copyWith(
+        fontSize: 13, height: 1.5, color: palette.mutedText);
 
     return LavkooCardWidget(
       margin: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              Semantics(
-                header: true,
-                child: Text(PlatformOfferWords.nameOf(context, offer),
-                    style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                                PlatformOfferWords.nameOf(context, offer),
+                                style: robotoBold.copyWith(
+                                    fontSize: 16, color: palette.text)),
+                          ),
+                          Text(
+                            offer.code == null || offer.title == null
+                                ? PlatformOfferWords.kindOf(context,
+                                    isASet: offer.isASet)
+                                : '${PlatformOfferWords.kindOf(context, isASet: offer.isASet)} · ${offer.code}',
+                            style: quiet,
+                          ),
+                        ]),
+                  ),
+                  const SizedBox(width: 10),
+                  LavkooPillWidget(
+                    text: getTranslated('offer_${offer.state.key}', context) ??
+                        '',
+                    color: switch (offer.state) {
+                      PlatformOfferState.waiting => palette.warning,
+                      PlatformOfferState.agreed ||
+                      PlatformOfferState.agreedBeforehand =>
+                        palette.success,
+                      PlatformOfferState.refused => palette.mutedText,
+                    },
+                  ),
+                ]),
+            const SizedBox(height: 10),
+            ..._terms(context),
+            const SizedBox(height: 10),
+            _TheShopsPart(offer: offer),
+            if (offer.answered != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(
+                    PlatformOfferWords.whoAnswered(context, offer.answered!),
+                    style: quiet),
               ),
-              Text(
-                offer.code == null || offer.title == null
-                    ? PlatformOfferWords.kindOf(context, isASet: offer.isASet)
-                    : '${PlatformOfferWords.kindOf(context, isASet: offer.isASet)} · ${offer.code}',
-                style: quiet,
-              ),
-            ]),
-          ),
-          const SizedBox(width: 10),
-          LavkooPillWidget(
-            text: getTranslated('offer_${offer.state.key}', context) ?? '',
-            color: switch (offer.state) {
-              PlatformOfferState.waiting => palette.warning,
-              PlatformOfferState.agreed || PlatformOfferState.agreedBeforehand => palette.success,
-              PlatformOfferState.refused => palette.mutedText,
-            },
-          ),
-        ]),
-        const SizedBox(height: 10),
-        ..._terms(context),
-        const SizedBox(height: 10),
-        _TheShopsPart(offer: offer),
-        if (offer.answered != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: Text(PlatformOfferWords.whoAnswered(context, offer.answered!), style: quiet),
-          ),
-        const SizedBox(height: 14),
-        LayoutBuilder(builder: (BuildContext context, BoxConstraints room) {
-          final List<Widget> answers = _answers(context);
-          if (answers.length == 1 || room.maxWidth < _roomForTwoButtons) {
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: answers);
-          }
+            const SizedBox(height: 14),
+            LayoutBuilder(builder: (BuildContext context, BoxConstraints room) {
+              final List<Widget> answers = _answers(context);
+              if (answers.length == 1 || room.maxWidth < _roomForTwoButtons) {
+                return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 10,
+                    children: answers);
+              }
 
-          return Row(spacing: 10, children: <Widget>[for (final Widget answer in answers) Expanded(child: answer)]);
-        }),
-      ]),
+              return Row(spacing: 10, children: <Widget>[
+                for (final Widget answer in answers) Expanded(child: answer)
+              ]);
+            }),
+          ]),
     );
   }
 
@@ -100,15 +120,24 @@ class PlatformOfferCardWidget extends StatelessWidget {
                 : offer.amounts.discount,
       ),
       if (offer.amounts.maximumDiscount != null)
-        LavkooFactWidget(name: getTranslated('at_most', context) ?? '', value: offer.amounts.maximumDiscount),
+        LavkooFactWidget(
+            name: getTranslated('at_most', context) ?? '',
+            value: offer.amounts.maximumDiscount),
       if (offer.amounts.minimumPurchase != null)
-        LavkooFactWidget(name: getTranslated('min_purchase', context) ?? '', value: offer.amounts.minimumPurchase),
+        LavkooFactWidget(
+            name: getTranslated('min_purchase', context) ?? '',
+            value: offer.amounts.minimumPurchase),
       if (validity != null)
-        LavkooFactWidget(name: getTranslated('valid_on', context) ?? '', value: validity),
+        LavkooFactWidget(
+            name: getTranslated('valid_on', context) ?? '', value: validity),
       if (offer.terms.market != null)
-        LavkooFactWidget(name: getTranslated('market', context) ?? '', value: MarketNames.ofCode(offer.terms.market, context)),
+        LavkooFactWidget(
+            name: getTranslated('market', context) ?? '',
+            value: MarketNames.ofCode(offer.terms.market, context)),
       if (offer.products.isNotEmpty)
-        LavkooFactWidget(name: getTranslated('your_products_in_the_set', context) ?? '', value: offer.products.join('\n')),
+        LavkooFactWidget(
+            name: getTranslated('your_products_in_the_set', context) ?? '',
+            value: offer.products.join('\n')),
     ];
   }
 
@@ -116,12 +145,19 @@ class PlatformOfferCardWidget extends StatelessWidget {
         if (!offer.shopPaysNow)
           FilledButton(
             onPressed: isBusy ? null : onAgree,
-            child: Text(getTranslated('agree_to_pay_this_part', context) ?? '', textAlign: TextAlign.center),
+            child: Text(getTranslated('agree_to_pay_this_part', context) ?? '',
+                textAlign: TextAlign.center),
           ),
         if (offer.state != PlatformOfferState.refused)
           OutlinedButton(
             onPressed: isBusy ? null : onRefuse,
-            child: Text(getTranslated(offer.shopPaysNow ? 'stop_paying_for_it' : 'refuse_to_pay', context) ?? '',
+            child: Text(
+                getTranslated(
+                        offer.shopPaysNow
+                            ? 'stop_paying_for_it'
+                            : 'refuse_to_pay',
+                        context) ??
+                    '',
                 textAlign: TextAlign.center),
           ),
       ];
@@ -142,27 +178,51 @@ class _TheShopsPart extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: palette.surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.inner)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Text(PlatformOfferWords.shareOf(context, offer.shopPercent),
-            style: robotoBold.copyWith(fontSize: 15, height: 1.4, color: palette.text)),
-        if (offer.shopPaysOfEachHundredSold != null)
-          Text(PlatformOfferWords.ofEachHundred(context, offer.shopPaysOfEachHundredSold!),
-              style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText)),
-        const SizedBox(height: 10),
-        LavkooSplitBarWidget(parts: <(int, Color)>[(shop, palette.primary), (100 - shop, palette.accent)]),
-        const SizedBox(height: 10),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Icon(offer.shopPaysNow ? Icons.handshake_outlined : Icons.shield_outlined, size: 18, color: tone),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              getTranslated(offer.shopPaysNow ? 'your_shop_pays_its_part_now' : 'the_platform_pays_all_of_it_now', context) ?? '',
-              style: robotoMedium.copyWith(fontSize: 13.5, height: 1.45, color: tone),
-            ),
-          ),
-        ]),
-      ]),
+      decoration: BoxDecoration(
+          color: palette.surfaceAlt,
+          borderRadius: BorderRadius.circular(LavkooShape.inner)),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(PlatformOfferWords.shareOf(context, offer.shopPercent),
+                style: robotoBold.copyWith(
+                    fontSize: 15, height: 1.4, color: palette.text)),
+            if (offer.shopPaysOfEachHundredSold != null)
+              Text(
+                  PlatformOfferWords.ofEachHundred(
+                      context, offer.shopPaysOfEachHundredSold!),
+                  style: robotoRegular.copyWith(
+                      fontSize: 13, height: 1.5, color: palette.mutedText)),
+            const SizedBox(height: 10),
+            LavkooSplitBarWidget(parts: <(int, Color)>[
+              (shop, palette.primary),
+              (100 - shop, palette.accent)
+            ]),
+            const SizedBox(height: 10),
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(
+                      offer.shopPaysNow
+                          ? Icons.handshake_outlined
+                          : Icons.shield_outlined,
+                      size: 18,
+                      color: tone),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      getTranslated(
+                              offer.shopPaysNow
+                                  ? 'your_shop_pays_its_part_now'
+                                  : 'the_platform_pays_all_of_it_now',
+                              context) ??
+                          '',
+                      style: robotoMedium.copyWith(
+                          fontSize: 13.5, height: 1.45, color: tone),
+                    ),
+                  ),
+                ]),
+          ]),
     );
   }
 }
