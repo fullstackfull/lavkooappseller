@@ -107,8 +107,8 @@ void main() {
                 matching: find.byType(TextField)),
             '4.25');
         await ManagementShell.settle(tester);
-        final Finder change = ManagementShell.button(
-            word('platform_admin_change_price', locale));
+        final Finder change =
+            ManagementShell.button(word('platform_admin_change_price', locale));
         await ManagementShell.reach(tester, change);
         await ManagementShell.press(tester, change);
         expect(find.byType(PlatformChangesWidget), findsOneWidget);

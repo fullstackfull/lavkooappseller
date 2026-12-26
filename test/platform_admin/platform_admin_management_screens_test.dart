@@ -243,9 +243,7 @@ void main() {
       await openPart(tester, Icons.shopping_bag_outlined, shell: shell);
       await ManagementShell.press(tester, find.text('Rose serum'));
 
-      expect(
-          find.text(
-              'Set a price before this product can be shown.'),
+      expect(find.text('Set a price before this product can be shown.'),
           findsOneWidget);
       expect(ManagementShell.button('Show in the shop'), findsNothing);
     });
