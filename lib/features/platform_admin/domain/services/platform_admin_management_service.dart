@@ -73,6 +73,15 @@ class PlatformAdminManagementService
       );
 
   @override
+  Future<PlatformAdminResult<PlatformOwnProduct>> writeProductDetails({
+    required int productId,
+    required PlatformProductDetails seen,
+    required PlatformProductDetails details,
+  }) =>
+      repository.writeProductDetails(
+          productId: productId, changed: details.changedFrom(seen));
+
+  @override
   Future<PlatformAdminResult<PlatformOwnProduct>> addProductPicture({
     required int productId,
     required bool isMain,

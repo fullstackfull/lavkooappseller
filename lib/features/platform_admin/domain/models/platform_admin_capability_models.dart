@@ -75,15 +75,36 @@ enum PlatformCapability {
   couponDrafts('coupon_drafts'),
   campaignDrafts('campaign_drafts'),
 
-  /// The themes of the markets (F-037): reading them, starting the first one of a market, and the kinds of change to a DRAFT. There is no key for
-  /// publishing one, because publishing is not done from a phone.
+  /// The themes of the markets (F-037): reading them, starting the first one of a market, and the kinds of change to a DRAFT.
   themes('themes'),
   themeWords('theme_words'),
   themeArrangement('theme_arrangement'),
   themeLook('theme_look'),
   themeDrafts('theme_drafts'),
   themeStarts('theme_starts'),
-  themeAdditions('theme_additions');
+  themeAdditions('theme_additions'),
+
+  /// What the owner allowed on 2026-12-26 (F-048), a key for each act: the filing, the price and the stock of the platform's
+  /// own products, the offers, the coupons and the sets of products, and keeping, publishing and restoring a theme.
+  productDetails('product_details'),
+  productFigures('product_figures'),
+  productPrices('product_prices'),
+  productStock('product_stock'),
+  offers('offers'),
+  offerDrafts('offer_drafts'),
+  offerChanges('offer_changes'),
+  offerProducts('offer_products'),
+  offerSwitch('offer_switch'),
+  coupons('coupons'),
+  couponChanges('coupon_changes'),
+  couponSwitch('coupon_switch'),
+  productSets('product_sets'),
+  productSetDrafts('product_set_drafts'),
+  productSetChanges('product_set_changes'),
+  productSetSwitch('product_set_switch'),
+  themeVersions('theme_versions'),
+  themePublication('theme_publication'),
+  themeRestoration('theme_restoration');
 
   const PlatformCapability(this.wireName);
 

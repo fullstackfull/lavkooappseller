@@ -1,9 +1,14 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_coupons_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_figures_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_own_products_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_part_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_product_sets_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_promotions_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_themes_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_commerce_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service_interface.dart';
 
@@ -11,9 +16,10 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 class PlatformAdminPartServices {
   final PlatformAdminManagementServiceInterface management;
   final PlatformAdminThemeServiceInterface themes;
+  final PlatformAdminCommerceServiceInterface commerce;
 
   const PlatformAdminPartServices(
-      {required this.management, required this.themes});
+      {required this.management, required this.themes, required this.commerce});
 }
 
 /// The controllers of the daily management for one opening of the shell. Each is made when it is first asked for, so a
@@ -48,6 +54,19 @@ class PlatformAdminParts {
   late final PlatformAdminThemesController themes = _keep(
       PlatformAdminThemesController(
           session: session, service: services.themes));
+
+  late final PlatformAdminFiguresController figures = _keep(
+      PlatformAdminFiguresController(
+          session: session, service: services.commerce));
+  late final PlatformAdminOffersController offers = _keep(
+      PlatformAdminOffersController(
+          session: session, service: services.commerce));
+  late final PlatformAdminCouponsController coupons = _keep(
+      PlatformAdminCouponsController(
+          session: session, service: services.commerce));
+  late final PlatformAdminProductSetsController productSets = _keep(
+      PlatformAdminProductSetsController(
+          session: session, service: services.commerce));
 
   T _keep<T extends PlatformAdminPartController>(T part) {
     _made.add(part);

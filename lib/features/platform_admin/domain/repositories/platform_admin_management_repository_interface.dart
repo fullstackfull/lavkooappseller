@@ -37,6 +37,9 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
     required PlatformPickedPicture picture,
   });
 
+  Future<PlatformAdminResult<PlatformOwnProduct>> writeProductDetails(
+      {required int productId, required Map<String, Object?> changed});
+
   Future<PlatformAdminResult<PlatformOwnProduct>> showOrHideProduct(
       {required int productId, required String state});
 

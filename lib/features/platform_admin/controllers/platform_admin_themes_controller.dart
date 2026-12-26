@@ -37,6 +37,10 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
   final PlatformAdminHeld<List<PlatformThemePart>> parts =
       PlatformAdminHeld<List<PlatformThemePart>>();
 
+  /// What publishing the draft would change, read when it is about to be decided.
+  final PlatformAdminHeld<PlatformThemePublication> publication =
+      PlatformAdminHeld<PlatformThemePublication>();
+
   String? _market;
   bool _isStarting = false;
   PlatformThemeStarted? _started;
@@ -94,7 +98,7 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
 
   /// Leaves the form that is open, so that the next one opened is read as it stands then.
   void closeForm() {
-    <PlatformAdminHeld<Object?>>[section, look].forEach(drop);
+    <PlatformAdminHeld<Object?>>[section, look, publication].forEach(drop);
     forgetRefusal();
     tell();
   }
@@ -127,6 +131,58 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
           of: market,
           force: force,
           ask: () => service.versions(market: market)));
+
+  Future<void> loadPublication({bool force = false}) => _ofMarket(
+      (String market) => read<PlatformThemePublication>(publication,
+          of: market,
+          force: force,
+          ask: () => service.publication(market: market)));
+
+  /// Gives the draft as it stands a name of its own, and goes on in a copy of it.
+  Future<bool> keepVersion(PlatformThemePublication seen, String name) async {
+    final bool isKept = await _change((String market) =>
+        service.keepVersion(market: market, seen: seen, name: name));
+    if (isKept) await loadPublication(force: true);
+    return isKept;
+  }
+
+  /// Puts the draft in front of customers. The market has no draft after it, until another one is started.
+  Future<bool> publish(PlatformThemePublication seen,
+      {required String note, String? surface}) async {
+    final String? market = _market;
+    if (market == null) return false;
+
+    final PlatformThemePublication? published =
+        await write<PlatformThemePublication>(() =>
+            service.publish(
+                market: market, seen: seen, note: note, surface: surface));
+    if (published == null) return false;
+
+    keep<PlatformThemePublication>(publication, published);
+    await Future.wait(
+        <Future<void>>[load(force: true), loadDraft(force: true)]);
+    return true;
+  }
+
+  /// Makes an earlier version the draft of the market, instead of the one it has.
+  Future<bool> restore(int versionId) async {
+    final bool isRestored = await _change((String market) => service.restore(
+        market: market, versionId: versionId, draftId: draftSeen));
+    if (isRestored) {
+      await Future.wait(
+          <Future<void>>[load(force: true), loadVersions(force: true)]);
+    }
+    return isRestored;
+  }
+
+  /// The draft the market has, by what was read last of it.
+  int? get draftSeen => hasNoDraft ? null : draft.value?.stamp.draftId;
+
+  /// Reads again what customers see and what is about to be, after either changed meanwhile.
+  Future<void> readPublicationAgain() async {
+    await readDraftAgain();
+    await loadPublication(force: true);
+  }
 
   Future<void> loadPictures({bool force = false}) => _ofMarket((String market) {
         _picturesPage = 1;
@@ -299,6 +355,7 @@ class PlatformAdminThemesController extends PlatformAdminPartController {
       section,
       look,
       versions,
+      publication,
       pictures,
       starts,
       parts,

@@ -101,6 +101,15 @@ class PlatformAdminManagementRepository
       );
 
   @override
+  Future<PlatformAdminResult<PlatformOwnProduct>> writeProductDetails(
+          {required int productId, required Map<String, Object?> changed}) =>
+      session.asTheOperator<PlatformOwnProduct>(
+        (String token) => apiClient.post('/own-products/$productId/details',
+            bearerToken: token, body: changed),
+        _row(PlatformOwnProduct.fromJson),
+      );
+
+  @override
   Future<PlatformAdminResult<PlatformOwnProduct>> addProductPicture({
     required int productId,
     required String place,

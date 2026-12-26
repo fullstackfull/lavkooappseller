@@ -141,6 +141,45 @@ class PlatformAdminThemeService implements PlatformAdminThemeServiceInterface {
           market: market, label: label.trim(), picture: picture);
 
   @override
+  Future<PlatformAdminResult<PlatformThemePublication>> publication(
+          {required String market}) =>
+      repository.publication(market: market);
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> keepVersion(
+          {required String market,
+          required PlatformThemePublication seen,
+          required String name}) =>
+      repository.keepVersion(
+          market: market,
+          draftId: seen.draft!.id,
+          stamp: seen.stamp,
+          name: name.trim());
+
+  @override
+  Future<PlatformAdminResult<PlatformThemePublication>> publish(
+          {required String market,
+          required PlatformThemePublication seen,
+          required String note,
+          String? surface}) =>
+      repository.publish(market: market, body: <String, Object?>{
+        'draft_id': seen.draft!.id,
+        'stamp': seen.stamp,
+        'seen': <String, Object?>{
+          'web': seen.onWebsite?.id,
+          'app': seen.inApps?.id
+        },
+        if (note.trim().isNotEmpty) 'note': note.trim(),
+        if (surface != null) 'surface': surface,
+      });
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> restore(
+          {required String market, required int versionId, int? draftId}) =>
+      repository.restore(
+          market: market, versionId: versionId, draftId: draftId);
+
+  @override
   Future<PlatformPickedPicture?> pickPicture() => choosePicture();
 
   @override

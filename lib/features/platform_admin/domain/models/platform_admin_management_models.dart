@@ -94,6 +94,10 @@ class PlatformOwnProduct {
   final List<String> pictures;
   final int mostPictures;
   final bool hasPrice;
+  final PlatformProductDetails? details;
+
+  /// The units the platform sells in.
+  final List<String> units;
 
   const PlatformOwnProduct({
     required this.id,
@@ -107,6 +111,8 @@ class PlatformOwnProduct {
     this.pictures = const <String>[],
     this.mostPictures = 0,
     this.hasPrice = false,
+    this.details,
+    this.units = const <String>[],
   });
 
   bool get isVisible => state == visible;
@@ -132,7 +138,45 @@ class PlatformOwnProduct {
         pictures: PlatformJson.strings(json['pictures']),
         mostPictures: PlatformJson.count(json['most_pictures']),
         hasPrice: PlatformJson.flag(json['has_price']),
+        details: PlatformProductDetails.orNone(json['details']),
+        units: PlatformJson.strings(json['units']),
       );
+}
+
+/// How a product is filed: its code, its category, the unit it is sold in and the least a customer may order.
+class PlatformProductDetails {
+  final String? code;
+  final int? categoryId;
+  final String? unit;
+  final int leastQuantity;
+
+  const PlatformProductDetails(
+      {required this.code,
+      required this.categoryId,
+      required this.unit,
+      required this.leastQuantity});
+
+  static PlatformProductDetails? orNone(Object? value) {
+    if (value is! Map) return null;
+    final Map<String, dynamic> json = PlatformJson.map(value);
+
+    return PlatformProductDetails(
+      code: PlatformJson.string(json['code']),
+      categoryId: PlatformJson.integer(json['category_id']),
+      unit: PlatformJson.string(json['unit']),
+      leastQuantity: PlatformJson.integer(json['minimum_order_qty']) ?? 1,
+    );
+  }
+
+  /// Only what is not as it was in [before], so that nothing else is touched.
+  Map<String, Object?> changedFrom(PlatformProductDetails before) =>
+      <String, Object?>{
+        if (code != before.code) 'code': code,
+        if (categoryId != before.categoryId) 'category_id': categoryId,
+        if (unit != before.unit) 'unit': unit,
+        if (leastQuantity != before.leastQuantity)
+          'minimum_order_qty': leastQuantity,
+      };
 }
 
 /// Where one order stands, and the steps the server says are ahead of it. No step that settles money is ever in [next].

@@ -292,6 +292,59 @@ class PlatformAdminThemeRepository
         _row(PlatformThemePicture.fromJson),
       );
 
+  @override
+  Future<PlatformAdminResult<PlatformThemePublication>> publication(
+          {required String market}) =>
+      session.asTheOperator<PlatformThemePublication>(
+        (String token) => apiClient.get('/theme-publication',
+            bearerToken: token, query: <String, String>{'market': market}),
+        _row(PlatformThemePublication.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> keepVersion(
+          {required String market,
+          required int draftId,
+          required String stamp,
+          required String name}) =>
+      session.asTheOperator<PlatformThemeStamp>(
+        (String token) => apiClient.post(
+          '/theme-versions',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          body: <String, Object?>{
+            'draft_id': draftId,
+            'stamp': stamp,
+            'name': name
+          },
+        ),
+        _row(PlatformThemeStamp.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemePublication>> publish(
+          {required String market, required Map<String, Object?> body}) =>
+      session.asTheOperator<PlatformThemePublication>(
+        (String token) => apiClient.post('/theme-publication',
+            bearerToken: token,
+            query: <String, String>{'market': market},
+            body: body),
+        _row(PlatformThemePublication.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformThemeStamp>> restore(
+          {required String market, required int versionId, int? draftId}) =>
+      session.asTheOperator<PlatformThemeStamp>(
+        (String token) => apiClient.post(
+          '/theme-versions/$versionId/restoration',
+          bearerToken: token,
+          query: <String, String>{'market': market},
+          body: <String, Object?>{'draft_id': draftId},
+        ),
+        _row(PlatformThemeStamp.fromJson),
+      );
+
   static T? Function(PlatformAdminReply reply) _row<T>(
           T? Function(Map<String, dynamic> json) read) =>
       (PlatformAdminReply reply) =>

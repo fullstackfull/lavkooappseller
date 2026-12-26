@@ -84,4 +84,21 @@ abstract interface class PlatformAdminThemeRepositoryInterface {
     required String label,
     required PlatformPickedPicture picture,
   });
+
+  Future<PlatformAdminResult<PlatformThemePublication>> publication(
+      {required String market});
+
+  /// Gives the draft as it stands a name of its own; work goes on in a copy of it.
+  Future<PlatformAdminResult<PlatformThemeStamp>> keepVersion(
+      {required String market,
+      required int draftId,
+      required String stamp,
+      required String name});
+
+  Future<PlatformAdminResult<PlatformThemePublication>> publish(
+      {required String market, required Map<String, Object?> body});
+
+  /// Makes a draft out of an earlier version. [draftId] is the draft that was seen, or null where there was none.
+  Future<PlatformAdminResult<PlatformThemeStamp>> restore(
+      {required String market, required int versionId, int? draftId});
 }

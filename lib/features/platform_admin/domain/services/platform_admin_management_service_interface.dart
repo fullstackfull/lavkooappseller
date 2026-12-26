@@ -28,6 +28,13 @@ abstract interface class PlatformAdminManagementServiceInterface {
     required PlatformProductWords words,
   });
 
+  /// Sends only what is not as it was in [seen].
+  Future<PlatformAdminResult<PlatformOwnProduct>> writeProductDetails({
+    required int productId,
+    required PlatformProductDetails seen,
+    required PlatformProductDetails details,
+  });
+
   Future<PlatformAdminResult<PlatformOwnProduct>> addProductPicture({
     required int productId,
     required bool isMain,

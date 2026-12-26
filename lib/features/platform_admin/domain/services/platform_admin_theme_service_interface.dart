@@ -87,4 +87,22 @@ abstract interface class PlatformAdminThemeServiceInterface {
   /// Asks for a link that shows the draft, or [version], and opens it in the browser of the phone. True once it is open.
   Future<PlatformAdminResult<bool>> openPreview(
       {required String market, int? version});
+
+  Future<PlatformAdminResult<PlatformThemePublication>> publication(
+      {required String market});
+
+  Future<PlatformAdminResult<PlatformThemeStamp>> keepVersion(
+      {required String market,
+      required PlatformThemePublication seen,
+      required String name});
+
+  /// Puts the draft that was seen in front of customers: on the website and in the apps, or on one [surface] of the two.
+  Future<PlatformAdminResult<PlatformThemePublication>> publish(
+      {required String market,
+      required PlatformThemePublication seen,
+      required String note,
+      String? surface});
+
+  Future<PlatformAdminResult<PlatformThemeStamp>> restore(
+      {required String market, required int versionId, int? draftId});
 }

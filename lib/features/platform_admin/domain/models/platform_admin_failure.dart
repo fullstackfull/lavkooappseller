@@ -53,6 +53,10 @@ enum PlatformAdminFailureKind {
   /// 409: somebody else changed the draft of a theme after this phone read it. Nothing was written, and it has to be read again.
   themeDraftChanged,
 
+  /// 409: what this phone was looking at -- a price, a stock, an offer, a coupon, a set of products, a published version --
+  /// changed before the act arrived. Nothing was written, and it has to be read again and decided again.
+  changedMeanwhile,
+
   /// 422 from a form: [PlatformAdminFailure.fields] names the fields the server did not take.
   invalidFields,
 
@@ -179,6 +183,14 @@ class PlatformAdminFailure {
             'order_legal_entity_not_recorded' => PlatformAdminFailureKind.orderLegalEntityNotRecorded,
             'not_possible' => PlatformAdminFailureKind.notPossible,
             'theme_draft_changed' => PlatformAdminFailureKind.themeDraftChanged,
+            'product_price_changed' ||
+            'product_stock_changed' ||
+            'offer_changed' ||
+            'coupon_changed' ||
+            'product_set_changed' ||
+            'theme_version_changed' ||
+            'theme_draft_in_use_changed' =>
+              PlatformAdminFailureKind.changedMeanwhile,
             _ => PlatformAdminFailureKind.server,
           },
           statusCode: statusCode,

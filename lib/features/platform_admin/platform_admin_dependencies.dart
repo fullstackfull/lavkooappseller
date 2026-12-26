@@ -5,12 +5,14 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_commerce_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_management_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_theme_repository.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_token_store.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_commerce_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_service_interface.dart';
@@ -64,6 +66,10 @@ void registerPlatformAdminDependencies(
         repository: PlatformAdminThemeRepository(apiClient: locator(), session: locator()),
         choosePicture: choosePicture,
         openInBrowser: openInBrowser,
+      ),
+      commerce: PlatformAdminCommerceService(
+        repository: PlatformAdminCommerceRepository(apiClient: locator(), session: locator()),
+        choosePicture: choosePicture,
       ),
     ),
   );

@@ -81,6 +81,11 @@ class PlatformAdminOwnProductsController extends PlatformAdminPartController {
       _written(
           () => service.writeProductWords(productId: productId, words: words));
 
+  Future<bool> writeDetails(PlatformOwnProduct seen,
+          PlatformProductDetails details) =>
+      _written(() => service.writeProductDetails(
+          productId: seen.id, seen: seen.details!, details: details));
+
   Future<bool> addPicture(int productId,
           {required bool isMain, required PlatformPickedPicture picture}) =>
       _written(() => service.addProductPicture(

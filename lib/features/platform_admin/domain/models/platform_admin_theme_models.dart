@@ -100,6 +100,87 @@ class PlatformThemeStamp {
   }
 }
 
+/// Something of a draft that stands in the way of publishing it, or is worth knowing before.
+class PlatformThemeProblem {
+  final String page;
+  final String section;
+  final String reason;
+  final String remedy;
+
+  const PlatformThemeProblem(
+      {required this.page,
+      required this.section,
+      required this.reason,
+      required this.remedy});
+
+  static List<PlatformThemeProblem> listFrom(Object? value) =>
+      <PlatformThemeProblem>[
+        for (final Map<String, dynamic> row in PlatformJson.maps(value))
+          PlatformThemeProblem(
+            page: PlatformJson.string(row['page']) ?? '',
+            section: PlatformJson.string(row['section']) ?? '',
+            reason: PlatformJson.string(row['reason']) ?? '',
+            remedy: PlatformJson.string(row['remedy']) ?? '',
+          ),
+      ];
+}
+
+/// What publishing would change: the draft, the versions customers see on the website and in the apps, and what the
+/// server found in the draft. The versions seen here go back with the act, and another one by then is refused.
+class PlatformThemePublication {
+  final PlatformThemeVersion? draft;
+  final String stamp;
+  final PlatformThemeVersion? onWebsite;
+  final PlatformThemeVersion? inApps;
+
+  /// The open markets whose customers see this theme: its own, and those without a theme of their own.
+  final List<String> markets;
+
+  /// Whether the operator sees every one of [markets], which a publish needs.
+  final bool isTheirs;
+
+  /// The surfaces that can be published apart, and none where they are always published together.
+  final List<String> surfaces;
+  final List<PlatformThemeProblem> blocking;
+  final List<PlatformThemeProblem> warnings;
+
+  const PlatformThemePublication({
+    required this.stamp,
+    required this.surfaces,
+    required this.blocking,
+    required this.warnings,
+    this.markets = const <String>[],
+    this.isTheirs = true,
+    this.draft,
+    this.onWebsite,
+    this.inApps,
+  });
+
+  static const String website = 'web';
+  static const String apps = 'app';
+
+  bool get isReady => draft != null && blocking.isEmpty;
+
+  bool get canBePublished => isReady && isTheirs;
+
+  factory PlatformThemePublication.fromJson(Map<String, dynamic> json) {
+    final Map<String, dynamic> live = PlatformJson.map(json['live']);
+
+    return PlatformThemePublication(
+      draft: PlatformThemeVersion.orNone(json['draft']),
+      stamp:
+          PlatformJson.string(PlatformJson.map(json['draft'])['stamp']) ?? '',
+      onWebsite: PlatformThemeVersion.orNone(live['web']),
+      inApps: PlatformThemeVersion.orNone(live['app']),
+      markets: PlatformJson.strings(json['markets']),
+      isTheirs: json['may_publish'] != false,
+      surfaces: PlatformJson.strings(json['surfaces']),
+      blocking: PlatformThemeProblem.listFrom(json['blocking']),
+      warnings: PlatformThemeProblem.listFrom(json['warnings']),
+    );
+  }
+}
+
 /// A ready-made theme a market can start from.
 class PlatformReadyTheme {
   final String key;
