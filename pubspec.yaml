@@ -132,16 +132,20 @@ flutter_icons:
 
 
 flutter:
-  uses-material-design: true
+  # Material's icons are drawn anew as lines of one set, under the same family name (see the last of the
+  # fonts below), so its own font stays out. Packages that ask for it get ours.
+  uses-material-design: false
 
   assets:
     - assets/images/
     - assets/language/
     - assets/svg/
+    - assets/scenes/
 
   fonts:
-    # The two families of LAVKOO Signature Glass, each under the SIL Open Font License beside it:
-    # Tajawal for a page in Arabic, Montserrat for one in English.
+    # The two families of the look, each under the SIL Open Font License beside it: Tajawal for a page
+    # in Arabic, Montserrat for one in English. LavkooFigures is Montserrat again, as one variable file
+    # that keeps only digits, signs and Latin letters: the thin figures of both languages.
     - family: Tajawal
       fonts:
         - asset: assets/font/tajawal/Tajawal-Regular.ttf
@@ -150,6 +154,8 @@ flutter:
           weight: 500
         - asset: assets/font/tajawal/Tajawal-Bold.ttf
           weight: 700
+        - asset: assets/font/tajawal/Tajawal-ExtraBold.ttf
+          weight: 800
     - family: Montserrat
       fonts:
         - asset: assets/font/montserrat/Montserrat-Regular.ttf
@@ -158,3 +164,10 @@ flutter:
           weight: 500
         - asset: assets/font/montserrat/Montserrat-Bold.ttf
           weight: 700
+    - family: LavkooFigures
+      fonts:
+        - asset: assets/font/montserrat/Montserrat-Figures.ttf
+    # tool/icon_font/README.md says how it is made.
+    - family: MaterialIcons
+      fonts:
+        - asset: assets/font/icons/LavkooIcons.otf
