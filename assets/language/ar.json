@@ -2978,5 +2978,20 @@
   "paid_by_your_shop": "تحمّله متجرك",
   "a_staff_member": "من الموظفين",
   "ledger_discount_share": "حصة المنصة من الخصم",
-  "system": "النظام"
+  "system": "النظام",
+  "insight_delivered_without_earning": "طلبات سُلِّمت ولم تُسجَّل أرباحها",
+  "insight_duplicate_barcodes": "منتجان يتشاركان الباركود",
+  "insight_inventory_not_moving": "مخزون لم يتحرّك",
+  "insight_listing_hidden_with_stock": "منتجات مخفية ولديها مخزون",
+  "insight_listing_live_without_stock": "منتجات معروضة بلا مخزون",
+  "insight_missing_required_attributes": "منتجات تنقصها بيانات مطلوبة",
+  "insight_order_stuck": "طلب لم يتحرّك",
+  "insight_price_below_cost": "بيع تحت التكلفة",
+  "insight_price_dropped_sharply": "السعر انخفض بحدّة",
+  "insight_price_rose_sharply": "السعر ارتفع بحدّة",
+  "insight_refund_response_overdue": "طلب استرداد ينتظر ردّك",
+  "insight_returns_awaiting_processing": "مرتجعات تنتظر المعالجة",
+  "insight_shipments_not_moving": "شحنات توقّفت عن الحركة",
+  "insight_order_state_delivered_unpaid": "سُلِّم ولم يُدفع",
+  "insight_order_state_canceled_paid": "أُلغي والمبلغ ما زال مدفوعاً"
 }
