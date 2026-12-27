@@ -335,7 +335,7 @@ class ConfigModel {
     }
 
 
-    maintenanceModeData = json['maintenance_mode'] != null ? MaintenanceMode.fromJson(json['maintenance_mode']) : null;
+    maintenanceModeData = json['maintenance_mode'] is Map ? MaintenanceMode.fromJson(json['maintenance_mode']) : null;
     storefrontPause = StorefrontPause.mapFromJson(json['storefront_pause']);
     currencySymbolPosition = json['currency_symbol_position'];
     if(json['wallet_status'] != null) {
@@ -1040,15 +1040,16 @@ class MaintenanceMode {
 
   MaintenanceMode.fromJson(Map<String, dynamic> json) {
     maintenanceStatus = int.tryParse(json['maintenance_status'].toString());
-    selectedMaintenanceSystem = (json['selected_maintenance_system'] != null && json['selected_maintenance_system'] is !List)
+    // A shop that never set its maintenance answers each of these with an empty list.
+    selectedMaintenanceSystem = json['selected_maintenance_system'] is Map
         ? SelectedMaintenanceSystem.fromJson(
         json['selected_maintenance_system'])
         : null;
-    maintenanceMessages = json['maintenance_messages'] != null
+    maintenanceMessages = json['maintenance_messages'] is Map
         ? MaintenanceMessages.fromJson(json['maintenance_messages'])
         : null;
 
-    maintenanceTypeAndDuration = json['maintenance_type_and_duration'] != null
+    maintenanceTypeAndDuration = json['maintenance_type_and_duration'] is Map
         ? MaintenanceTypeAndDuration.fromJson(
         json['maintenance_type_and_duration'])
         : null;
