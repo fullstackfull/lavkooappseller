@@ -44,7 +44,7 @@ final RegExp _multiplies =
 
 /// Where a function of the formatter asks whether a market is working, itself or through `_moneyInForce`, which asks it first.
 final RegExp _asksTheMarket =
-    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)');
+    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)|_moneyAt\(context\)');
 
 /// A function a screen can call; a private one is reached only through them.
 bool _isOfAScreen(MapEntry<String, String> function) =>
@@ -212,6 +212,12 @@ void main() {
                 '${function.key} reads an exchange rate before it asks whether a market is working');
       }
     });
+  });
+
+  test('the two helpers that stand for the question ask it themselves', () {
+    for (final String helper in <String>['_moneyAt', '_moneyInForce']) {
+      expect(_formatterFunctions()[helper], contains('MarketMoney.current()'), reason: helper);
+    }
   });
 
   group('the market the app works in', () {
