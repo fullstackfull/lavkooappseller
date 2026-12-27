@@ -22,6 +22,12 @@ class EmergencyContactController extends ChangeNotifier {
   bool _isSearchActive = false;
   bool get isSearchActive => _isSearchActive;
 
+  /// The code of the number in the open form, which the form sets from its contact, or from the shop's country.
+  String? _countryDialCode;
+  String? get countryDialCode => _countryDialCode;
+
+  void setCountryDialCode(String? dialCode) => _countryDialCode = dialCode;
+
 
 
 

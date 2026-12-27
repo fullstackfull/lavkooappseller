@@ -55,7 +55,7 @@ void main() {
     coupon.openForm(Coupons(couponType: 'free_delivery', customerId: 62));
     expect(coupon.selectedCouponType, 'free_delivery');
 
-    coupon.openForm(null);
+    coupon.clearCouponData();
     expect(coupon.selectedCouponType, 'discount_on_purchase');
     expect(coupon.discountTypeName, 'amount');
     expect(coupon.selectedCustomerIdForCoupon, 0);
@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets('looking for a customer chooses nobody', (WidgetTester tester) async {
-    coupon.openForm(null);
+    coupon.clearCouponData();
     await loadCustomers(tester, 'Nour');
     expect(coupon.selectedCustomerIdForCoupon, 0);
   });

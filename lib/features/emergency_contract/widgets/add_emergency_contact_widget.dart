@@ -32,7 +32,6 @@ class AddEmergencyContactWidget extends StatefulWidget {
 }
 
 class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
-  late String? _countryDialCode = CountryCodeHelper.ofTheShop(context);
   TextEditingController contactNameController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   FocusNode nameFocus = FocusNode();
@@ -40,9 +39,12 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
 
   @override
   void initState() {
+    final EmergencyContactController contacts = Provider.of<EmergencyContactController>(context, listen: false);
+    contacts.setCountryDialCode(CountryCodeHelper.ofTheShop(context));
+
     if(widget.contactList != null){
-      String countryCode = CountryCodeHelper.getCountryCode(widget.contactList!.phone!)!;
-      _countryDialCode = countryCode;
+      final String countryCode = CountryCodeHelper.getCountryCode(widget.contactList!.phone!) ?? CountryCodeHelper.ofTheShop(context);
+      contacts.setCountryDialCode(countryCode);
       String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(countryCode, widget.contactList!.phone!);
       contactNameController.text = widget.contactList!.name!;
       phoneController.text = phoneNumberOnly;
@@ -85,9 +87,9 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
             child: Row(children: [
               CodePickerWidget(
                 onChanged: (CountryCode countryCode) {
-                  _countryDialCode = countryCode.dialCode;
+                  contacts.setCountryDialCode(countryCode.dialCode);
                 },
-                initialSelection: _countryDialCode,
+                initialSelection: contacts.countryDialCode,
                 favorite: [CountryCodeHelper.ofTheShop(context)],
                 showDropDownButton: true,
                 padding: EdgeInsets.zero,
@@ -120,8 +122,10 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
       showCustomSnackBarWidget(getTranslated('contact_name_is_required', context), context, isToaster: true);
     } else if (phone.isEmpty) {
       showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
+    } else if (phone.replaceAll(RegExp(r'\D'), '').length < 6) {
+      showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context);
     } else {
-      contacts.addNewEmergencyContact(context, name, _countryDialCode! + phone, widget.contactList?.id,
+      contacts.addNewEmergencyContact(context, name, contacts.countryDialCode! + phone, widget.contactList?.id,
           isUpdate: widget.contactList != null);
     }
   }

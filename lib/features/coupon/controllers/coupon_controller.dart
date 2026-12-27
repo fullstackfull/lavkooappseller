@@ -177,16 +177,25 @@ class CouponController with ChangeNotifier {
   }
 
 
-  /// Fills the form with what [coupon] holds, or with what a new one starts from: a coupon that is opened and saved stays what it was.
-  void openForm(Coupons? coupon) {
-    _selectedCouponType = coupon?.couponType ?? _couponTypeList.first;
-    _discountTypeName = coupon?.discountType ?? discountTypeList.first;
-    startDate = _dayOf(coupon?.startDate);
-    endDate = _dayOf(coupon?.expireDate);
+  /// The kind, the discount and the days a new coupon starts from.
+  void clearCouponData() {
+    _selectedCouponType = _couponTypeList.first;
+    _discountTypeName = discountTypeList.first;
+    startDate = null;
+    endDate = null;
     _couponCustomerIndex = 0;
-    _selectedCustomerIdForCoupon = coupon?.customerId ?? 0;
-    _customerId = _selectedCustomerIdForCoupon;
-    _customerSelectedName = _customerId == 0 ? everyCustomer : '#$_customerId';
+    _selectedCustomerIdForCoupon = 0;
+    _searchCustomerController.text = everyCustomer;
+  }
+
+  /// Fills the form with what [coupon] holds: a coupon that is opened and saved stays what it was.
+  void openForm(Coupons coupon) {
+    _selectedCouponType = coupon.couponType ?? _couponTypeList.first;
+    _discountTypeName = coupon.discountType ?? discountTypeList.first;
+    startDate = _dayOf(coupon.startDate);
+    endDate = _dayOf(coupon.expireDate);
+    _selectedCustomerIdForCoupon = coupon.customerId ?? 0;
+    setCustomerInfo(_selectedCustomerIdForCoupon, _selectedCustomerIdForCoupon == 0 ? everyCustomer : '#$_selectedCustomerIdForCoupon', false);
     _searchCustomerController.text = _customerSelectedName;
     _nameWhoMayUseIt();
   }

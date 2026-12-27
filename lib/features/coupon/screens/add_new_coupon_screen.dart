@@ -47,8 +47,13 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       limitController.text = widget.coupons!.limit.toString();
       maximumDiscountController.text =   PriceConverter.convertPriceWithoutSymbol(Get.context!, widget.coupons!.maxDiscount);
     }
-    Provider.of<CouponController>(context, listen: false).openForm(widget.coupons);
-    Provider.of<CouponController>(context, listen: false).getCouponCustomerList(context,'');
+    final CouponController couponController = Provider.of<CouponController>(context, listen: false);
+    couponController.clearCouponData();
+    couponController.setCustomerInfo(0, CouponController.everyCustomer, false);
+    if(update){
+      couponController.openForm(widget.coupons!);
+    }
+    couponController.getCouponCustomerList(context,'');
     super.initState();
   }
   void _generateCode() {
