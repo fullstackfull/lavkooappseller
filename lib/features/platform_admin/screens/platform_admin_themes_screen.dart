@@ -121,7 +121,7 @@ class _ThemeTile extends StatelessWidget {
         if (!theme.isOwn)
           getTranslated('platform_admin_theme_is_shared', context)!,
         if (theme.published != null)
-          '${getTranslated('platform_admin_theme_published', context)!}: ${theme.published!.label}',
+          '${getTranslated('platform_admin_theme_published', context)!}: ${PlatformAdminTexts.themeVersion(context, theme.published!.label)}',
         if (!theme.canBeEdited)
           getTranslated(
               onStart == null
@@ -1059,7 +1059,7 @@ class _VersionsPage extends StatelessWidget {
                   .firstOrNull
                   ?.label ??
               '',
-          after: version.label,
+          after: PlatformAdminTexts.themeVersion(context, version.label),
           isFigure: false,
         ),
       ],
@@ -1099,7 +1099,7 @@ class _VersionsPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: PlatformRowWidget(
                   icon: Icons.layers_outlined,
-                  title: version.label,
+                  title: PlatformAdminTexts.themeVersion(context, version.label),
                   tags: <Widget>[
                     PlatformAdminTag(
                       label: PlatformAdminTexts.versionState(

@@ -154,7 +154,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         PlatformChipRow<String>(
           options: scope.tasksInScope.keys
               .map((String task) =>
-                  PlatformChipOption<String>(value: task, label: task))
+                  PlatformChipOption<String>(value: task, label: PlatformAdminTexts.named(context, '', task)))
               .toList(),
           selected: _task,
           onSelected: (String task) => setState(() => _task = task),
@@ -162,7 +162,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         if (_task != null) ...<Widget>[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(
-            scope.tasksInScope[_task] ?? '',
+            PlatformAdminTexts.explained(context, 'platform_admin_task_means_', _task!, scope.tasksInScope[_task] ?? ''),
             style: robotoRegular.copyWith(
                 fontSize: 13.5,
                 color: Theme.of(context).hintColor),
@@ -236,7 +236,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   padding: const EdgeInsets.only(
                       bottom: Dimensions.paddingSizeExtraSmall),
                   child: Text(
-                    '${entry.key} — ${entry.value}',
+                    '${PlatformAdminTexts.named(context, '', entry.key)} — ${PlatformAdminTexts.explained(context, 'platform_admin_task_why_not_', entry.key, entry.value)}',
                     style: robotoRegular.copyWith(
                         fontSize: 13.5,
                         color: Theme.of(context).hintColor),
@@ -265,7 +265,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                   Expanded(
                     child: Text(
-                      '#${approval.sellerId} · ${approval.task}',
+                      '#${approval.sellerId} · ${PlatformAdminTexts.named(context, '', approval.task)}',
                       style: robotoMedium.copyWith(
                           fontSize: 15),
                     ),
@@ -288,7 +288,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                 if (approval.means.isNotEmpty) ...<Widget>[
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   Text(
-                    approval.means,
+                    PlatformAdminTexts.explained(context, 'platform_admin_task_means_', approval.task, approval.means),
                     style: robotoRegular.copyWith(
                         fontSize: 13.5,
                         color: Theme.of(context).hintColor),

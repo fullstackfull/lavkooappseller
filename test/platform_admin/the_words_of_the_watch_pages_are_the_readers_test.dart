@@ -48,4 +48,37 @@ void main() {
     expect(PlatformAdminTexts.meaning(context, 'a.new.figure', server), 'as the server says');
     expect(PlatformAdminTexts.meaning(context, 'unattributed', const <String, String>{}), isNull);
   });
+
+  testWidgets('settings, tasks, issues and versions are named in the language of the reader', (WidgetTester tester) async {
+    final BuildContext context = await page(tester);
+    for (final String word in <String>['open', 'close', 'pending']) {
+      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_status_', word), isNot(word));
+    }
+    for (final String word in <String>['Low', 'Medium', 'High', 'Urgent']) {
+      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_priority_', word), isNot(word));
+    }
+    for (final String word in <String>['Website problem', 'Partner request', 'Complaint', 'Info inquiry']) {
+      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_type_', word), isNot(word));
+    }
+    for (final String word in <String>['support_telephone', 'delivery_window', 'order_note_template']) {
+      expect(PlatformAdminTexts.named(context, 'platform_admin_setting_', word), isNot(word));
+      expect(PlatformAdminTexts.explained(context, 'platform_admin_setting_means_', word, 'English'), isNot('English'));
+    }
+    for (final String word in <String>['currency', 'active', 'lifecycle', 'legal_entity', 'tax', 'commission', 'payment_gateways', 'theme']) {
+      expect(PlatformAdminTexts.named(context, 'platform_admin_setting_not_here_', word), isNot(word));
+      expect(PlatformAdminTexts.explained(context, 'platform_admin_setting_why_not_', word, 'English'), isNot('English'));
+    }
+    for (final String task in <String>['payouts.request', 'promotions.manage', 'staff.manage']) {
+      expect(PlatformAdminTexts.named(context, '', task), isNot(task));
+      expect(PlatformAdminTexts.explained(context, 'platform_admin_task_means_', task, 'English'), isNot('English'));
+    }
+    for (final String task in <String>['products.view', 'orders.view', 'finance.view', 'reviews.view', 'products.manage',
+        'orders.manage', 'unsent_sales.write_off', 'inventory.manage', 'shop_settings.manage']) {
+      expect(PlatformAdminTexts.named(context, '', task), isNot(task));
+      expect(PlatformAdminTexts.explained(context, 'platform_admin_task_why_not_', task, 'English'), isNot('English'));
+    }
+    expect(PlatformAdminTexts.named(context, 'platform_admin_issue_type_', 'A new kind'), 'A new kind');
+    expect(PlatformAdminTexts.themeVersion(context, 'Imported'), isNot('Imported'));
+    expect(PlatformAdminTexts.themeVersion(context, 'My version'), 'My version');
+  });
 }

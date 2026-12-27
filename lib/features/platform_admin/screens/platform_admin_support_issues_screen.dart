@@ -328,16 +328,16 @@ class _SupportIssueTile extends StatelessWidget {
               // not invent an urgency out of a word it has never seen.
               if (issue.status != null)
                 PlatformAdminTag(
-                    label: issue.status!,
+                    label: PlatformAdminTexts.named(context, 'platform_admin_issue_status_', issue.status!),
                     color: Theme.of(context).primaryColor),
               if (issue.priority != null)
                 PlatformAdminTag(
-                  label: issue.priority!,
+                  label: PlatformAdminTexts.named(context, 'platform_admin_issue_priority_', issue.priority!),
                   color: PlatformSeverityStyle.color(context, issue.priority!),
                 ),
               if (issue.type != null)
                 PlatformAdminTag(
-                    label: issue.type!, color: Theme.of(context).hintColor),
+                    label: PlatformAdminTexts.named(context, 'platform_admin_issue_type_', issue.type!), color: Theme.of(context).hintColor),
             ]),
         if (raised != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),

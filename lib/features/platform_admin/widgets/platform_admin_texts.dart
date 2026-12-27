@@ -304,6 +304,21 @@ abstract final class PlatformAdminTexts {
       ? fromTheServer[path]
       : _known('platform_admin_means_${path.replaceAll('.', '_')}', context) ?? fromTheServer[path];
 
+  /// A word the server answers in its own spelling, in the reader's language, or as it came when this build does not know it.
+  static String named(BuildContext context, String group, String word) =>
+      _known('$group${word.trim().toLowerCase().replaceAll(' ', '_')}', context) ?? word;
+
+  /// A sentence the server explains in English, in the reader's language.
+  static String explained(BuildContext context, String group, String word, String fromTheServer) =>
+      Localizations.localeOf(context).languageCode == 'en' ? fromTheServer : _known('$group$word', context) ?? fromTheServer;
+
+  /// The name of a version of a design: a person's own words, or one of the two the server writes by itself.
+  static String themeVersion(BuildContext context, String label) => switch (label) {
+        'Imported' => getTranslated('platform_admin_theme_version_imported', context)!,
+        'Initial draft' => getTranslated('platform_admin_theme_version_initial_draft', context)!,
+        _ => label,
+      };
+
   static String? _known(String key, BuildContext context) {
     final String? words = getTranslated(key, context);
 

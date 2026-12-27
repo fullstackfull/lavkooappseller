@@ -95,7 +95,7 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
                   .map((MapEntry<String, String> entry) => Padding(
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(
-                          '${entry.key} — ${entry.value}',
+                          '${PlatformAdminTexts.named(context, 'platform_admin_setting_not_here_', entry.key)} — ${PlatformAdminTexts.explained(context, 'platform_admin_setting_why_not_', entry.key, entry.value)}',
                           style: robotoRegular.copyWith(
                               fontSize: 13.5,
                               color: Theme.of(context).hintColor),
@@ -149,11 +149,11 @@ class _SettingTileState extends State<_SettingTile> {
       child: PlatformAdminPanel(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(widget.setting.setting,
+            Text(PlatformAdminTexts.named(context, 'platform_admin_setting_', widget.setting.setting),
                 style: robotoMedium.copyWith(
                     fontSize: 15)),
             Text(
-              widget.setting.means,
+              PlatformAdminTexts.explained(context, 'platform_admin_setting_means_', widget.setting.setting, widget.setting.means),
               style: robotoRegular.copyWith(
                   fontSize: 13.5,
                   color: Theme.of(context).hintColor),
