@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/notification/models/notification_body.dart';
 import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 
@@ -116,6 +117,13 @@ class Hand {
           final Finder secret = _field(rest);
           await _bring(secret);
           await round.type(secret, told('PASSWORD'));
+        case 'proof':
+          await round.explorer.pump(600);
+          if (find.byType(PlatformAdminStepUpDialog).evaluate().isNotEmpty) {
+            await round.type(find.descendant(of: find.byType(PlatformAdminStepUpDialog), matching: find.byType(TextField)).first, rest);
+            await round.tester.tap(find.descendant(of: find.byType(PlatformAdminStepUpDialog), matching: find.byType(ElevatedButton)).last);
+            await round.explorer.settle();
+          }
         case 'enter':
           await round.tester.testTextInput.receiveAction(TextInputAction.values.byName(rest.isEmpty ? 'done' : rest));
           await round.explorer.settle();

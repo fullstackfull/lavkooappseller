@@ -82,4 +82,38 @@ void main() {
     expect(PlatformAdminTexts.themeVersion(context, 'Imported'), isNot('Imported'));
     expect(PlatformAdminTexts.themeVersion(context, 'My version'), 'My version');
   });
+
+  testWidgets('what the audit log keeps is told in the language of the reader', (WidgetTester tester) async {
+    final BuildContext context = await page(tester);
+    for (final String action in <String>[
+      'alerts.acknowledge',
+      'auth.mfa',
+      'auth.step_up',
+      'configuration.view',
+      'device.forget',
+      'devices.list',
+      'devices.register',
+      'exports.orders',
+      'health.view',
+      'inventory.view',
+      'logistics.view',
+      'market_notes.view',
+      'market_notes.write',
+      'market_settings.view',
+      'market_settings.write',
+      'orders.view',
+      'products.view',
+      'reports.view',
+      'returns.view',
+      'seller_task_approvals.decide',
+      'seller_task_approvals.view',
+      'sellers.view',
+      'stock_reviews.ask',
+      'stock_reviews.view',
+      'support_issues.assign',
+      'support_issues.view',
+    ]) {
+      expect(PlatformAdminTexts.auditAction(context, action), isNot(action));
+    }
+  });
 }
