@@ -100,10 +100,11 @@ class Hand {
           await round.explorer.settle();
         case 'see':
           await round.explorer.settle(most: 6000);
-          if (_text(rest).evaluate().isEmpty) {
-            await round.explorer.scrollTo(_text(rest));
+          final Finder written = find.byElementPredicate((Element element) => _text(rest).evaluate().contains(element) || (element.widget is EditableText && (element.widget as EditableText).controller.text == rest));
+          if (written.evaluate().isEmpty) {
+            await round.explorer.scrollTo(written);
           }
-          _note(_text(rest).evaluate().isNotEmpty, 'see $rest');
+          _note(written.evaluate().isNotEmpty, 'see $rest');
         case 'gone':
           _note(_text(rest).evaluate().isEmpty, 'gone $rest');
         case 'back':

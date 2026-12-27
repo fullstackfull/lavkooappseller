@@ -15,6 +15,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.d
 import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/utill/images.dart';
 
 /// A coupon as it is handed out: what it takes off, the code to type, and until when.
 class CouponCardWidget extends StatelessWidget {
@@ -91,9 +93,19 @@ class CouponCardWidget extends StatelessWidget {
         if (adminCoupon) {
           showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning);
         } else if (result == 'delete') {
-          showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
-          await Provider.of<CouponController>(context, listen: false).deleteCoupon(context, coupons!.id);
-          Navigator.of(Get.context!).pop();
+          showDialog<void>(
+            context: context,
+            builder: (BuildContext context) => ConfirmationDialogWidget(
+              icon: Images.delete,
+              description: getTranslated('are_you_sure_you_want', context),
+              onYesPressed: () async {
+                Navigator.pop(context);
+                showDialog(context: Get.context!, builder: (ctx) => const CustomLoaderWidget());
+                await Provider.of<CouponController>(Get.context!, listen: false).deleteCoupon(Get.context!, coupons!.id);
+                Navigator.of(Get.context!).pop();
+              },
+            ),
+          );
         } else {
           Navigator.push(context, MaterialPageRoute(builder: (_) => AddNewCouponScreen(coupons: coupons)));
         }
