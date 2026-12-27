@@ -26,7 +26,11 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<ReturnController>(context, listen: false).getReturns(clearStatus: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<ReturnController>(context, listen: false).getReturns(clearStatus: true);
+      }
+    });
   }
 
   @override
