@@ -141,6 +141,7 @@ import '../test/served_world/served_world.dart';
 ///       --dart-define=SHOP_ADDRESS=http://127.0.0.1:8811 --dart-define=GCC_STOREFRONTS_ENABLED=true tool/draw_the_app_test.dart
 ///
 /// `ONLY=home,orders` draws those pages alone.
+/// `SELLER_EMAIL` and `SELLER_PASSWORD` sign in as somebody else than the shop of a served world, to see the pages with the figures of a full test shop.
 /// `TALL=2400` draws a longer screen, to see a whole page at once.
 final Size _phone =
     Size(392, double.parse(Platform.environment['TALL'] ?? '850'));
@@ -393,10 +394,10 @@ void main() {
               'pairedbluetooths' => <String>['Till printer#00:11:22:33:44:55'],
               _ => false,
             });
-    await tester.enterText(
-        find.byType(TextField).at(0), 'seller-one@example.test');
-    await tester.enterText(
-        find.byType(TextField).at(1), 'password-of-the-test');
+    await tester.enterText(find.byType(TextField).at(0),
+        _asked['SELLER_EMAIL'] ?? 'seller-one@example.test');
+    await tester.enterText(find.byType(TextField).at(1),
+        _asked['SELLER_PASSWORD'] ?? 'password-of-the-test');
     await painter.open('forgotten', const ForgotPasswordScreen());
     await painter.open(
         'code', const VerificationScreen('+000 000 000', session: null));
@@ -442,9 +443,10 @@ void main() {
           bar.center.dy));
       await painter.wait(3500);
       if (tab.$2 == 'pos') {
-        for (final int product in <int>[0, 1]) {
-          await tester.tap(find.byIcon(Icons.add_circle).at(product),
-              warnIfMissed: false);
+        final Finder products = find.byIcon(Icons.add_circle);
+        final int offered = products.evaluate().length;
+        for (int product = 0; product < offered && product < 2; product++) {
+          await tester.tap(products.at(product), warnIfMissed: false);
           await painter.wait(600);
         }
         await painter.wait(3500);
