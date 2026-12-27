@@ -243,4 +243,25 @@ void main() {
     expect(inTitle('Overview'), findsOneWidget);
     expect(tester.widget<PopScope<Object?>>(find.byWidgetPredicate((Widget widget) => widget is PopScope).first).canPop, isTrue);
   });
+
+  testWidgets('a question that is closed while it is being answered leaves the page standing', (WidgetTester tester) async {
+    await signInAtLevel(2);
+    controller.selectMarket('SA');
+    await pumpHome(tester);
+
+    for (final (String page, String button) in <(String, String)>[
+      ('Stock reviews', 'Ask the seller to review stock'),
+      ('Support issues', 'Assign'),
+    ]) {
+      await openPart(tester, page);
+      await tester.tap(find.text(button).first);
+      await settle(tester);
+      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, '12');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(tester.takeException(), isNull, reason: page);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(inTitle(page), findsOneWidget);
+    }
+  });
 }

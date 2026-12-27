@@ -217,11 +217,12 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   /// stray character.
   Future<int?> _askWhichEmployee(
       BuildContext context, PlatformSupportIssueModel issue) {
-    final TextEditingController typed = TextEditingController();
+    String typed = '';
 
     return showDialog<int>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(getTranslated(
             'platform_admin_assign_support_issue', dialogContext)!),
         content: Column(
@@ -236,7 +237,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
               TextField(
-                controller: typed,
+                onChanged: (String value) => typed = value,
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: <TextInputFormatter>[
@@ -263,7 +264,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              final int? given = int.tryParse(typed.text.trim());
+              final int? given = int.tryParse(typed.trim());
               Navigator.of(dialogContext)
                   .pop(given != null && given > 0 ? given : null);
             },
@@ -271,7 +272,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(typed.dispose);
+    );
   }
 }
 
