@@ -1054,11 +1054,13 @@ class _VersionsPage extends StatelessWidget {
       changes: <PlatformChange>[
         PlatformChange(
           name: getTranslated('platform_admin_draft', context)!,
-          before: part.versions.value
-                  ?.where((PlatformThemeVersion each) => each.id == draftId)
-                  .firstOrNull
-                  ?.label ??
-              '',
+          before: PlatformAdminTexts.themeVersion(
+              context,
+              part.versions.value
+                      ?.where((PlatformThemeVersion each) => each.id == draftId)
+                      .firstOrNull
+                      ?.label ??
+                  ''),
           after: PlatformAdminTexts.themeVersion(context, version.label),
           isFigure: false,
         ),

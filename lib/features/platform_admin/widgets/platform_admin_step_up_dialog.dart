@@ -39,14 +39,16 @@ Future<PlatformAdminFailure?> withAFreshProof(
   PlatformAdminController controller,
   Future<PlatformAdminFailure?> Function() act,
 ) async {
+  // The row the act was asked from is drawn anew when a refusal appears above it, so what follows stands on the navigator.
+  final BuildContext standing = Navigator.of(context).context;
   final PlatformAdminFailure? failure = await act();
   if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-      !context.mounted) {
+      !standing.mounted) {
     return failure;
   }
 
   final bool isProved =
-      await showPlatformStepUpDialog(context, controller) ?? false;
+      await showPlatformStepUpDialog(standing, controller) ?? false;
 
   return isProved ? await act() : failure;
 }

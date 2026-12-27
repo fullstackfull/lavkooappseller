@@ -3107,5 +3107,7 @@
   "platform_admin_action_stock_reviews_ask": "طلب مراجعة مخزون من بائع",
   "platform_admin_action_stock_reviews_view": "عرض مراجعات المخزون",
   "platform_admin_action_support_issues_assign": "إسناد بلاغ دعم إلى موظف",
-  "platform_admin_action_support_issues_view": "عرض بلاغات الدعم"
+  "platform_admin_action_support_issues_view": "عرض بلاغات الدعم",
+  "platform_admin_theme_version_draft_of": "مسودة من النسخة",
+  "platform_admin_theme_version_restored_from": "مستعادة من النسخة"
 }

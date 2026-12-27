@@ -68,6 +68,40 @@ void main() {
     expect(left, isNull);
   });
 
+  testWidgets('the act is sent once more although its own button is drawn anew by the refusal', (WidgetTester tester) async {
+    answers = <PlatformAdminFailure?>[wantsProof, null];
+    PlatformAdminHarness.useScreen(tester, PlatformAdminHarness.phone);
+    final ValueNotifier<int> refusals = ValueNotifier<int>(0);
+    await tester.pumpWidget(await PlatformAdminHarness.app(
+      tester,
+      controller: controller,
+      locale: PlatformAdminHarness.english,
+      home: Scaffold(
+        body: ValueListenableBuilder<int>(
+          valueListenable: refusals,
+          builder: (_, int told, __) => Builder(
+            key: ValueKey<int>(told),
+            builder: (BuildContext context) => TextButton(
+              onPressed: () async => left = await withAFreshProof(context, controller, () async {
+                refusals.value++;
+                return answers[sent++];
+              }),
+              child: const Text('send'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.text('send'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.tap(find.byType(ElevatedButton));
+    await tester.pumpAndSettle();
+    expect(sent, 2);
+    expect(left, isNull);
+  });
+
   testWidgets('a dialog closed without a code sends nothing more', (WidgetTester tester) async {
     answers = <PlatformAdminFailure?>[wantsProof, null];
     await act(tester);

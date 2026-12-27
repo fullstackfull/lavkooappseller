@@ -81,6 +81,8 @@ void main() {
     expect(PlatformServerWords.issueType(context, 'A new kind'), 'A new kind');
     expect(PlatformAdminTexts.themeVersion(context, 'Imported'), isNot('Imported'));
     expect(PlatformAdminTexts.themeVersion(context, 'My version'), 'My version');
+    expect(PlatformAdminTexts.themeVersion(context, 'Draft of #1'), isNot(contains('Draft')));
+    expect(PlatformAdminTexts.themeVersion(context, 'Restored from #1'), endsWith('#1'));
   });
 
   testWidgets('what the audit log keeps is told in the language of the reader', (WidgetTester tester) async {

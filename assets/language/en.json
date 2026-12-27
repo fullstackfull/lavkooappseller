@@ -3107,5 +3107,7 @@
   "platform_admin_action_stock_reviews_ask": "Asked a seller to review stock",
   "platform_admin_action_stock_reviews_view": "Viewed the stock reviews",
   "platform_admin_action_support_issues_assign": "Assigned a support issue",
-  "platform_admin_action_support_issues_view": "Viewed the support issues"
+  "platform_admin_action_support_issues_view": "Viewed the support issues",
+  "platform_admin_theme_version_draft_of": "Draft of",
+  "platform_admin_theme_version_restored_from": "Restored from"
 }

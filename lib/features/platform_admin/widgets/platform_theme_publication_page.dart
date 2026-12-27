@@ -84,8 +84,8 @@ class _PlatformThemePublicationPageState
           if (_surface == null || _surface == surface)
             PlatformChange(
               name: name,
-              before: live?.label ?? nothing,
-              after: seen.draft!.label,
+              before: live == null ? nothing : PlatformAdminTexts.themeVersion(context, live.label),
+              after: PlatformAdminTexts.themeVersion(context, seen.draft!.label),
               isFigure: false,
             ),
       ],
@@ -179,14 +179,15 @@ class _PlatformThemePublicationPageState
             _line(
                 context,
                 name,
-                live?.label ??
-                    getTranslated(
-                        'platform_admin_nothing_published', context)!),
+                live == null
+                    ? getTranslated('platform_admin_nothing_published', context)!
+                    : PlatformAdminTexts.themeVersion(context, live.label)),
           _line(
               context,
               getTranslated('platform_admin_draft', context)!,
-              seen.draft?.label ??
-                  getTranslated('platform_admin_theme_no_draft', context)!),
+              seen.draft == null
+                  ? getTranslated('platform_admin_theme_no_draft', context)!
+                  : PlatformAdminTexts.themeVersion(context, seen.draft!.label)),
           for (final (
                 List<PlatformThemeProblem> found,
                 IconData icon,

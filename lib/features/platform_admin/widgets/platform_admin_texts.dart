@@ -305,11 +305,18 @@ abstract final class PlatformAdminTexts {
       fromTheServer[path] == null ? null : PlatformServerWords.figure(context, path, fromTheServer[path]!);
 
   /// The name of a version of a design: a person's own words, or one of the two the server writes by itself.
-  static String themeVersion(BuildContext context, String label) => switch (label) {
-        'Imported' => getTranslated('platform_admin_theme_version_imported', context)!,
-        'Initial draft' => getTranslated('platform_admin_theme_version_initial_draft', context)!,
-        _ => label,
-      };
+  static String themeVersion(BuildContext context, String label) {
+    final String? of = RegExp(r'^Draft of #(\d+)$').firstMatch(label)?.group(1);
+    if (of != null) return '${getTranslated('platform_admin_theme_version_draft_of', context)!} #$of';
+    final String? restored = RegExp(r'^Restored from #(\d+)$').firstMatch(label)?.group(1);
+    if (restored != null) return '${getTranslated('platform_admin_theme_version_restored_from', context)!} #$restored';
+
+    return switch (label) {
+      'Imported' => getTranslated('platform_admin_theme_version_imported', context)!,
+      'Initial draft' => getTranslated('platform_admin_theme_version_initial_draft', context)!,
+      _ => label,
+    };
+  }
 
   /// What an alert is about, by its code. The API's own sentence is English only, and
   /// carries the count, so it is shown under this as detail and never parsed.
