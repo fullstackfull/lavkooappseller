@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 
 import '../support/a_page_with_words.dart';
 
@@ -36,7 +37,7 @@ void main() {
       if (code != 'legal_not_ready') expect(told, contains('45'), reason: code);
     }
     expect(PlatformAdminTexts.alertMessage(context, 'a_new_signal', 3, 'as the server says'), 'as the server says');
-    expect(PlatformAdminTexts.alertMessage(context, 'stock_zero', null, 'as the server says'), 'as the server says');
+    expect(PlatformAdminTexts.alertMessage(context, 'stock_zero', null, 'as the server says'), isNot(contains('null')));
   });
 
   testWidgets('a figure is explained in the language of the reader', (WidgetTester tester) async {
@@ -52,32 +53,32 @@ void main() {
   testWidgets('settings, tasks, issues and versions are named in the language of the reader', (WidgetTester tester) async {
     final BuildContext context = await page(tester);
     for (final String word in <String>['open', 'close', 'pending']) {
-      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_status_', word), isNot(word));
+      expect(PlatformServerWords.issueStatus(context, word), isNot(word));
     }
     for (final String word in <String>['Low', 'Medium', 'High', 'Urgent']) {
-      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_priority_', word), isNot(word));
+      expect(PlatformServerWords.issuePriority(context, word), isNot(word));
     }
     for (final String word in <String>['Website problem', 'Partner request', 'Complaint', 'Info inquiry']) {
-      expect(PlatformAdminTexts.named(context, 'platform_admin_issue_type_', word), isNot(word));
+      expect(PlatformServerWords.issueType(context, word), isNot(word));
     }
     for (final String word in <String>['support_telephone', 'delivery_window', 'order_note_template']) {
-      expect(PlatformAdminTexts.named(context, 'platform_admin_setting_', word), isNot(word));
-      expect(PlatformAdminTexts.explained(context, 'platform_admin_setting_means_', word, 'English'), isNot('English'));
+      expect(PlatformServerWords.setting(context, word), isNot(word));
+      expect(PlatformServerWords.settingMeans(context, word, 'English'), isNot('English'));
     }
     for (final String word in <String>['currency', 'active', 'lifecycle', 'legal_entity', 'tax', 'commission', 'payment_gateways', 'theme']) {
-      expect(PlatformAdminTexts.named(context, 'platform_admin_setting_not_here_', word), isNot(word));
-      expect(PlatformAdminTexts.explained(context, 'platform_admin_setting_why_not_', word, 'English'), isNot('English'));
+      expect(PlatformServerWords.settingNotHere(context, word), isNot(word));
+      expect(PlatformServerWords.settingWhyNot(context, word, 'English'), isNot('English'));
     }
     for (final String task in <String>['payouts.request', 'promotions.manage', 'staff.manage']) {
-      expect(PlatformAdminTexts.named(context, '', task), isNot(task));
-      expect(PlatformAdminTexts.explained(context, 'platform_admin_task_means_', task, 'English'), isNot('English'));
+      expect(PlatformServerWords.task(context, task), isNot(task));
+      expect(PlatformServerWords.taskMeans(context, task, 'English'), isNot('English'));
     }
     for (final String task in <String>['products.view', 'orders.view', 'finance.view', 'reviews.view', 'products.manage',
         'orders.manage', 'unsent_sales.write_off', 'inventory.manage', 'shop_settings.manage']) {
-      expect(PlatformAdminTexts.named(context, '', task), isNot(task));
-      expect(PlatformAdminTexts.explained(context, 'platform_admin_task_why_not_', task, 'English'), isNot('English'));
+      expect(PlatformServerWords.task(context, task), isNot(task));
+      expect(PlatformServerWords.taskWhyNot(context, task, 'English'), isNot('English'));
     }
-    expect(PlatformAdminTexts.named(context, 'platform_admin_issue_type_', 'A new kind'), 'A new kind');
+    expect(PlatformServerWords.issueType(context, 'A new kind'), 'A new kind');
     expect(PlatformAdminTexts.themeVersion(context, 'Imported'), isNot('Imported'));
     expect(PlatformAdminTexts.themeVersion(context, 'My version'), 'My version');
   });

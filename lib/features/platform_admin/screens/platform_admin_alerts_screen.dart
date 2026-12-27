@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_alert_tile.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
@@ -113,7 +114,8 @@ class PlatformAdminAlertsScreen extends StatelessWidget {
   /// shell shows one.
   Future<void> _acknowledge(
       BuildContext context, PlatformAdminController controller, PlatformAlertModel alert) async {
-    final PlatformAdminFailure? failure = await controller.acknowledgeAlert(alertId: alert.id);
+    final PlatformAdminFailure? failure = await withAFreshProof(
+        context, controller, () => controller.acknowledgeAlert(alertId: alert.id));
 
     if (!context.mounted || failure != null) return;
 

@@ -147,19 +147,11 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
         await _askWhichProduct(context);
     if (asked == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure = await controller.askForAStockReview(
-        productId: asked.product, note: asked.note);
-
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-        !context.mounted) {
-      return;
-    }
-
-    final bool? proved = await showPlatformStepUpDialog(context, controller);
-    if (proved != true || !context.mounted) return;
-
-    await controller.askForAStockReview(
-        productId: asked.product, note: asked.note);
+    await withAFreshProof(
+        context,
+        controller,
+        () => controller.askForAStockReview(
+            productId: asked.product, note: asked.note));
   }
 
   /// The product to ask about and the note to attach, or null where the operator

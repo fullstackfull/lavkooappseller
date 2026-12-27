@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -200,19 +201,11 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
     final int? assignee = await _askWhichEmployee(context, issue);
     if (assignee == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure = await controller.assignSupportIssue(
-        issueId: issue.id, assigneeId: assignee);
-
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-        !context.mounted) {
-      return;
-    }
-
-    final bool? proved = await showPlatformStepUpDialog(context, controller);
-    if (proved != true || !context.mounted) return;
-
-    await controller.assignSupportIssue(
-        issueId: issue.id, assigneeId: assignee);
+    await withAFreshProof(
+        context,
+        controller,
+        () => controller.assignSupportIssue(
+            issueId: issue.id, assigneeId: assignee));
   }
 
   /// The employee an issue is to be given to, by the id the platform knows them
@@ -328,16 +321,16 @@ class _SupportIssueTile extends StatelessWidget {
               // not invent an urgency out of a word it has never seen.
               if (issue.status != null)
                 PlatformAdminTag(
-                    label: PlatformAdminTexts.named(context, 'platform_admin_issue_status_', issue.status!),
+                    label: PlatformServerWords.issueStatus(context, issue.status!),
                     color: Theme.of(context).primaryColor),
               if (issue.priority != null)
                 PlatformAdminTag(
-                  label: PlatformAdminTexts.named(context, 'platform_admin_issue_priority_', issue.priority!),
+                  label: PlatformServerWords.issuePriority(context, issue.priority!),
                   color: PlatformSeverityStyle.color(context, issue.priority!),
                 ),
               if (issue.type != null)
                 PlatformAdminTag(
-                    label: PlatformAdminTexts.named(context, 'platform_admin_issue_type_', issue.type!), color: Theme.of(context).hintColor),
+                    label: PlatformServerWords.issueType(context, issue.type!), color: Theme.of(context).hintColor),
             ]),
         if (raised != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),

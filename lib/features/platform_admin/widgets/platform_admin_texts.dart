@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
@@ -292,25 +293,16 @@ abstract final class PlatformAdminTexts {
         _ => severity.toTitleCase(),
       };
 
-  /// What an alert says. [fromTheServer] is English whatever the reader's language, and is written for a code this build does not know.
-  static String alertMessage(BuildContext context, String code, int? count, String fromTheServer) => count == null
-      ? fromTheServer
-      : _known('platform_admin_alert_says_$code', context)?.replaceAll('{count}', '$count') ?? fromTheServer;
+  /// What an alert says, with the number it counted. [fromTheServer] is what is left when this build does not know the alert.
+  static String alertMessage(BuildContext context, String code, int? count, String fromTheServer) {
+    final String words = PlatformServerWords.alert(context, code, fromTheServer);
 
-  /// What a figure of the health page means, for one the server explains. The server explains in English only, so a reader of
-  /// another language is told by the app.
+    return words == fromTheServer || count == null || code == 'legal_not_ready' ? words : '$words: $count';
+  }
+
+  /// What a figure of the health page means, for one the server explains.
   static String? meaning(BuildContext context, String path, Map<String, String> fromTheServer) =>
-      fromTheServer[path] == null || Localizations.localeOf(context).languageCode == 'en'
-      ? fromTheServer[path]
-      : _known('platform_admin_means_${path.replaceAll('.', '_')}', context) ?? fromTheServer[path];
-
-  /// A word the server answers in its own spelling, in the reader's language, or as it came when this build does not know it.
-  static String named(BuildContext context, String group, String word) =>
-      _known('$group${word.trim().toLowerCase().replaceAll(' ', '_')}', context) ?? word;
-
-  /// A sentence the server explains in English, in the reader's language.
-  static String explained(BuildContext context, String group, String word, String fromTheServer) =>
-      Localizations.localeOf(context).languageCode == 'en' ? fromTheServer : _known('$group$word', context) ?? fromTheServer;
+      fromTheServer[path] == null ? null : PlatformServerWords.figure(context, path, fromTheServer[path]!);
 
   /// The name of a version of a design: a person's own words, or one of the two the server writes by itself.
   static String themeVersion(BuildContext context, String label) => switch (label) {
@@ -318,12 +310,6 @@ abstract final class PlatformAdminTexts {
         'Initial draft' => getTranslated('platform_admin_theme_version_initial_draft', context)!,
         _ => label,
       };
-
-  static String? _known(String key, BuildContext context) {
-    final String? words = getTranslated(key, context);
-
-    return words == key ? null : words;
-  }
 
   /// What an alert is about, by its code. The API's own sentence is English only, and
   /// carries the count, so it is shown under this as detail and never parsed.

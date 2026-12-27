@@ -31,6 +31,26 @@ Future<bool?> showPlatformStepUpDialog(
           PlatformAdminStepUpDialog(controller: controller),
     );
 
+/// Carries out [act], and where the server wants the second factor proved again asks for it and carries [act] out once more.
+///
+/// Answers the refusal that is left, or null when the act was done. A dialog closed without a code leaves the server's refusal.
+Future<PlatformAdminFailure?> withAFreshProof(
+  BuildContext context,
+  PlatformAdminController controller,
+  Future<PlatformAdminFailure?> Function() act,
+) async {
+  final PlatformAdminFailure? failure = await act();
+  if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
+      !context.mounted) {
+    return failure;
+  }
+
+  final bool isProved =
+      await showPlatformStepUpDialog(context, controller) ?? false;
+
+  return isProved ? await act() : failure;
+}
+
 /// Proving the second factor again, on the session already in hand.
 ///
 /// This is not the second step of the sign-in: there is a session, a token and a
