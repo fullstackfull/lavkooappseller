@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:async';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -45,6 +46,14 @@ class EditAddressScreen extends StatefulWidget {
     this.lat,
     this.lng,
   });
+
+  /// The word that says what keeps an address from being written, or nothing. A postcode is not asked for: not every market has one.
+  static String? whatIsMissing({required String address, required String name, required String number}) {
+    if (address.trim().isEmpty) return 'address_is_required';
+    if (name.trim().isEmpty) return 'enter_contact_person_name';
+    if (number.trim().isEmpty) return 'phone_is_required';
+    return number.replaceAll(RegExp(r'\D'), '').length < 6 ? 'phone_number_is_not_valid' : null;
+  }
 
   @override
   State<EditAddressScreen> createState() => EditAddressScreenState();
@@ -540,6 +549,13 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                             String zip = _zipCodeController.text.trim();
                             String addressType = widget.isBilling! ? 'billing' : 'shipping';
                             String address = locationProvider.locationTextEditingController.text.trim();
+
+                            final String? refusal = EditAddressScreen.whatIsMissing(
+                              address: address, name: contactPersonName, number: _contactPersonNumberController.text);
+                            if (refusal != null) {
+                              showCustomSnackBarWidget(getTranslated(refusal, context), context, sanckBarType: SnackBarType.warning);
+                              return;
+                            }
 
                             String finalLat = _newLat ?? widget.lat ?? '0';
                             String finalLng = _newLng ?? widget.lng ?? '0';
