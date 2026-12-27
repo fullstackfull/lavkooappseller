@@ -43,8 +43,9 @@ class DeliveryService implements DeliveryServiceInterface {
         apiResponse.response!.statusCode == 200) {
       return ResponseModel(true, '');
     } else {
-      Map map = apiResponse.response!.data;
-      return ResponseModel(false, map['message']);
+      ApiChecker.checkApi(apiResponse);
+
+      return ResponseModel(false, '');
     }
   }
 
@@ -128,8 +129,9 @@ class DeliveryService implements DeliveryServiceInterface {
       showCustomSnackBarWidget(message, Get.context!, isToaster: true, isError: false);
       return ResponseModel(true, message);
     } else {
-      String? message = apiResponse.response!.data['message'];
-      showCustomSnackBarWidget(message, Get.context!, isToaster: true);
+      ApiChecker.checkApi(apiResponse);
+
+      return ResponseModel(false, '');
     }
   }
 

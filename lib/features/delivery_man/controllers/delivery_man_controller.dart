@@ -345,9 +345,6 @@ class DeliveryManController extends ChangeNotifier {
           Get.context!,
           isToaster: true,
           isError: false);
-    } else {
-      showCustomSnackBarWidget(responseModel.message, Get.context!,
-          isToaster: true);
     }
     _isLoading = false;
     notifyListeners();
