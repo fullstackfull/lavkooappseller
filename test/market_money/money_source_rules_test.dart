@@ -259,6 +259,8 @@ void main() {
         'longToShortPrice',
         // Writes an amount in the currency it is told, whichever market the app works in.
         'amountOfCurrency',
+        // Writes a balance in the currency or currencies it is told, and leaves one that names none to convertPrice.
+        'amountOfBalance',
       };
 
       final Set<String> withoutMarketBranch = <String>{

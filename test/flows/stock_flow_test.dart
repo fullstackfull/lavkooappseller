@@ -654,15 +654,8 @@ void main() {
       });
     });
 
-    // DEFECT K-16.4-D4, written down as the app behaves today rather than as it should. `getRestockProductList` empties
-    // `restockProductModel` before it asks, then closes its `if (statusCode == 200)` without an else: the only
-    // `_isLoading = false` and the only `notifyListeners` it has sit inside that branch. So a refusal or a transport
-    // failure is told to nobody, the flag is left raised, and no frame is drawn to replace the one the seller is on.
-    // What they are left watching is restock_list_screen.dart's placeholder, which that screen chooses from the model
-    // being null rather than from the flag, and which nothing will now replace. Every other read in this file reports
-    // its failure, so this test is the one that holds the exception in place.
     testWidgets(
-        'that fail to load are told to nobody and leave the screen on its placeholder, which is a defect',
+        'that fail to load are told on the page in the server\'s own words, and are not waited for',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
           tester, ScriptedAdapter.always(permissionRefusal()));
@@ -671,15 +664,8 @@ void main() {
       await FlowHarness.call(
           tester, () => flow.restock.getRestockProductList(1));
 
-      expect(FlowHarness.shown(tester), isEmpty,
-          reason:
-              'what the seller is told today. It should be ["$permissionRefusalText"], the server\'s own words');
-      expect(flow.restock.restockProductModel, isNull,
-          reason:
-              'the list was emptied before the request and nothing replaced it, which is what the screen reads to '
-              'choose its placeholder');
-      expect(flow.restock.isLoading, isTrue,
-          reason: 'the flag is left raised as well. It should be false');
+      expect(flow.restock.whyNotRead(), permissionRefusalText);
+      expect(flow.restock.isLoading, isFalse);
       expect(flow.adapter.requests, hasLength(1));
     });
   });

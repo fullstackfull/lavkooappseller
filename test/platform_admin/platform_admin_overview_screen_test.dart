@@ -167,8 +167,7 @@ void main() {
       await pumpOverview(tester);
 
       expect(find.textContaining('30 days'), findsWidgets);
-      expect(find.textContaining('19 Oct 2026'), findsOneWidget);
-      expect(find.textContaining('17 Nov 2026'), findsOneWidget);
+      expect(find.textContaining(RegExp('19 Oct 2026.*17 Nov 2026')), findsOneWidget);
       expect(find.text('Live · Updated ${PlatformAdminTexts.moment(DateTime.utc(2026, 11, 17, 6))}'), findsOneWidget);
       expect(find.text('Shortened to the longest window the server allows.'), findsNothing);
     });
