@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A question before something is done: what is asked, what it means, and the two answers.
 class LavkooQuestionWidget extends StatelessWidget {
@@ -34,10 +33,7 @@ class LavkooQuestionWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return Dialog(
-      backgroundColor: palette.surface,
-      insetPadding: const EdgeInsets.all(24),
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LavkooShape.card)),
+      insetPadding: const EdgeInsets.all(20),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
         child: SingleChildScrollView(
@@ -50,16 +46,16 @@ class LavkooQuestionWidget extends StatelessWidget {
                   Semantics(
                     header: true,
                     child: Text(title!,
-                        style: robotoBold.copyWith(
-                            fontSize: 18, height: 1.35, color: palette.text)),
+                        style:
+                            LavkooType.words(20, FontWeight.w800, palette.text)
+                                .copyWith(height: 1.35)),
                   ),
                   const SizedBox(height: 8),
                 ],
                 DefaultTextStyle.merge(
-                  style: robotoRegular.copyWith(
-                      fontSize: 14.5,
-                      height: 1.6,
-                      color: title == null ? palette.text : palette.mutedText),
+                  style: LavkooType.words(14.5, FontWeight.w500,
+                          title == null ? palette.text : palette.secondText)
+                      .copyWith(height: 1.6),
                   child: child,
                 ),
                 const SizedBox(height: 24),

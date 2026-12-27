@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// Things that belong together, one under the other on one slab with a hairline between them.
+/// Things that belong together, one under the other on one pane with a hairline between them.
 class LavkooRowsWidget extends StatelessWidget {
   const LavkooRowsWidget({
     super.key,
@@ -14,7 +13,7 @@ class LavkooRowsWidget extends StatelessWidget {
 
   final List<Widget> children;
 
-  /// Over the slab, already in the words of the reader.
+  /// Over the pane, already in the words of the reader.
   final String? title;
   final EdgeInsetsGeometry margin;
 
@@ -33,8 +32,7 @@ class LavkooRowsWidget extends StatelessWidget {
                 child: Semantics(
                   header: true,
                   child: Text(title!,
-                      style: robotoBold.copyWith(
-                          fontSize: 16, color: palette.text)),
+                      style: LavkooType.title.copyWith(color: palette.text)),
                 ),
               ),
             LavkooCardWidget(
@@ -84,6 +82,7 @@ class LavkooRowWidget extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      highlightColor: Colors.transparent,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 60),
         child: Padding(
@@ -104,18 +103,15 @@ class LavkooRowWidget extends StatelessWidget {
                     Text(title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: robotoMedium.copyWith(
-                            fontSize: 15,
-                            height: 1.35,
-                            color: color ?? palette.text)),
+                        style: LavkooType.words(
+                                15, FontWeight.w700, color ?? palette.text)
+                            .copyWith(height: 1.35)),
                     if (note?.isNotEmpty ?? false)
                       Text(note!,
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
-                          style: robotoRegular.copyWith(
-                              fontSize: 13,
-                              height: 1.45,
-                              color: palette.mutedText)),
+                          style: LavkooType.note.copyWith(
+                              height: 1.45, color: palette.mutedText)),
                   ]),
             ),
             if (trailing != null || onTap != null) const SizedBox(width: 12),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Something the reader has to know before going on, in the colour of how pressing it is.
 class LavkooNoticeWidget extends StatelessWidget {
@@ -26,15 +26,12 @@ class LavkooNoticeWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
     final Color tone = color ?? palette.warning;
 
-    return Container(
-      width: double.infinity,
+    return LavkooPaneWidget(
       margin: margin,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Color.alphaBlend(tone.withValues(alpha: .07), palette.surface),
-        borderRadius: BorderRadius.circular(LavkooShape.inner),
-        border: Border.all(color: tone.withValues(alpha: .32)),
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 13, 16, 14),
+      corner: 20,
+      colour: Color.alphaBlend(tone.withValues(alpha: .1), palette.surface),
+      edge: tone.withValues(alpha: .3),
       child:
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         Icon(icon, size: 20, color: tone),
@@ -45,10 +42,10 @@ class LavkooNoticeWidget extends StatelessWidget {
               children: <Widget>[
                 if (title != null)
                   Text(title!,
-                      style: robotoBold.copyWith(fontSize: 14.5, color: tone)),
+                      style: LavkooType.words(15, FontWeight.w800, tone)),
                 DefaultTextStyle.merge(
-                  style: robotoRegular.copyWith(
-                      fontSize: 13.5, height: 1.55, color: palette.text),
+                  style: LavkooType.words(13.5, FontWeight.w500, palette.text)
+                      .copyWith(height: 1.55),
                   child: child,
                 ),
                 if (action != null) ...<Widget>[

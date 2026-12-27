@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// One subject of a page on its own slab: its name, what can be done with it beside the name, and the
+/// One subject of a page on its own pane: its name, what can be done with it beside the name, and the
 /// facts under it.
 class LavkooGroupWidget extends StatelessWidget {
   const LavkooGroupWidget({
@@ -33,9 +33,8 @@ class LavkooGroupWidget extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: Text(title,
-                        style: robotoBold.copyWith(
-                            fontSize: 16,
-                            color: LavkooPalette.of(context).text)),
+                        style: LavkooType.title
+                            .copyWith(color: LavkooPalette.of(context).text)),
                   ),
                 ),
                 if (trailing != null) trailing!,
@@ -82,20 +81,19 @@ class LavkooFactWidget extends StatelessWidget {
             Flexible(
               child: Text(name,
                   style: isStrong
-                      ? robotoBold.copyWith(fontSize: 15, color: palette.text)
-                      : robotoRegular.copyWith(
-                          fontSize: 13.5, color: palette.mutedText)),
+                      ? LavkooType.words(15.5, FontWeight.w800, palette.text)
+                      : LavkooType.words(
+                          14, FontWeight.w500, palette.mutedText)),
             ),
             const SizedBox(width: 12),
             valueWidget ??
                 Flexible(
-                  child: Text(value ?? '',
-                      textAlign: TextAlign.end,
-                      style: isStrong
-                          ? robotoBold.copyWith(
-                              fontSize: 18, color: color ?? palette.primary)
-                          : robotoMedium.copyWith(
-                              fontSize: 13.5, color: color ?? palette.text)),
+                  child: LavkooFigureText(value ?? '',
+                      maxLines: null,
+                      align: TextAlign.end,
+                      size: isStrong ? 24 : 16.5,
+                      weight: isStrong ? 330 : 450,
+                      color: color ?? palette.text),
                 ),
           ]),
     );

@@ -325,7 +325,9 @@ void main() {
         (WidgetTester tester) async {
       await show(tester, <Map<String, dynamic>>[_riyals, _dinars]);
 
-      expect(find.text('40.00 SAR\n10.500 KWD'), findsOneWidget);
+      final Offset riyals = tester.getTopLeft(find.text('40.00 SAR'));
+      final Offset dinars = tester.getTopLeft(find.text('10.500 KWD'));
+      expect(riyals.dy, lessThan(dinars.dy));
       expect(tester.takeException(), isNull);
     });
 

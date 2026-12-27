@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One figure of a page and what it counts.
 @immutable
@@ -21,8 +21,8 @@ class LavkooFigure {
   final VoidCallback? onTap;
 }
 
-/// The figures of a page as one table on solid paper, two beside each other on a phone: read down and
-/// across like a sheet of accounts and not one card at a time.
+/// The figures of a page as one table on one pane, two beside each other on a phone: read down and across
+/// like a sheet of accounts and not one card at a time.
 class LavkooFiguresWidget extends StatelessWidget {
   const LavkooFiguresWidget(
       {super.key,
@@ -82,8 +82,9 @@ class _Figure extends StatelessWidget {
     return MergeSemantics(
       child: InkWell(
         onTap: figure.onTap,
+        highlightColor: Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 13, 16, 13),
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -96,25 +97,20 @@ class _Figure extends StatelessWidget {
                     child: Text(figure.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: robotoRegular.copyWith(
-                            fontSize: 12.5,
+                        style: LavkooType.small.copyWith(
+                            fontWeight: FontWeight.w500,
                             height: 1.35,
                             color: palette.mutedText)),
                   ),
                 ]),
-                const SizedBox(height: 5),
+                const SizedBox(height: 7),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
-                  child: Text(figure.value,
-                      maxLines: 1,
-                      style: robotoBold.copyWith(
-                          fontSize: 18,
-                          height: 1.25,
-                          fontFeatures: const <FontFeature>[
-                            FontFeature.tabularFigures()
-                          ],
-                          color: figure.color ?? palette.text)),
+                  child: LavkooFigureText(figure.value,
+                      size: 23,
+                      weight: 330,
+                      color: figure.color ?? palette.text),
                 ),
               ]),
         ),
