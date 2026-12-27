@@ -171,12 +171,9 @@ class DeliveryManController extends ChangeNotifier {
       }
     }
 
-    if (orderModel!.deliveryManId != null) {
-      setDeliverymanIndex(
-          deliveryManIds
-              .indexOf(int.parse(orderModel.deliveryManId.toString())),
-          false);
-    }
+    // The rider of an order can be one the shop has no more, or one of the platform: the list then stands at "choose".
+    final int riderAt = deliveryManIds.indexOf(int.tryParse('${orderModel?.deliveryManId}') ?? 0);
+    setDeliverymanIndex(riderAt < 0 ? 0 : riderAt, false);
 
     notifyListeners();
   }
