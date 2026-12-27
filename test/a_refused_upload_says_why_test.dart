@@ -32,7 +32,9 @@ class _Bank implements BankInfoRepositoryInterface {
   _Bank(this.answer);
 
   @override
-  Future<http.StreamedResponse> updateBank(ProfileInfoModel userInfoModel, ProfileBody seller, String token) async => answer;
+  Future<http.StreamedResponse> updateBank(ProfileInfoModel userInfoModel,
+          ProfileBody seller, String token) async =>
+      answer;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -40,26 +42,38 @@ class _Bank implements BankInfoRepositoryInterface {
 
 class _Profile implements ProfileServiceInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #updateProfile ? Future<http.StreamedResponse>.value(_refused()) : throw UnimplementedError();
+  dynamic noSuchMethod(Invocation invocation) =>
+      invocation.memberName == #updateProfile
+          ? Future<http.StreamedResponse>.value(_refused())
+          : throw UnimplementedError();
 }
 
 void main() {
-  testWidgets('the bank details that are refused are answered with the reason, not with a number', (WidgetTester tester) async {
+  testWidgets(
+      'the bank details that are refused are answered with the reason, not with a number',
+      (WidgetTester tester) async {
     await openWithWords(tester, const Scaffold());
 
-    final ResponseModel answer = await tester
-        .runAsync(() async => await BankInfoService(bankInfoRepoInterface: _Bank(_refused())).updateBank(ProfileInfoModel(), ProfileBody(), 't') as ResponseModel) as ResponseModel;
+    final ResponseModel answer = await tester.runAsync(() async =>
+        await BankInfoService(bankInfoRepoInterface: _Bank(_refused()))
+                .updateBank(ProfileInfoModel(), ProfileBody(), 't')
+            as ResponseModel) as ResponseModel;
 
     expect(answer.isSuccess, isFalse);
     expect(answer.message, _reason);
   });
 
-  testWidgets('the bank details that are kept leave the closing of the form to the form, so the page below it stays', (WidgetTester tester) async {
+  testWidgets(
+      'the bank details that are kept leave the closing of the form to the form, so the page below it stays',
+      (WidgetTester tester) async {
     await openWithWords(tester, const Scaffold(body: Text('details')));
-    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('form'))));
+    navigatorKey.currentState!.push(MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(body: Text('form'))));
     await tester.pumpAndSettle();
 
-    await tester.runAsync(() async => BankInfoService(bankInfoRepoInterface: _Bank(http.StreamedResponse(Stream<List<int>>.value(<int>[]), 200)))
+    await tester.runAsync(() async => BankInfoService(
+            bankInfoRepoInterface: _Bank(
+                http.StreamedResponse(Stream<List<int>>.value(<int>[]), 200)))
         .updateBank(ProfileInfoModel(), ProfileBody(), 't'));
     await tester.pump(const Duration(milliseconds: 500));
 
@@ -68,10 +82,13 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a profile that is refused says why', (WidgetTester tester) async {
+  testWidgets('a profile that is refused says why',
+      (WidgetTester tester) async {
     await openWithWords(tester, const Scaffold());
 
-    await tester.runAsync(() => ProfileController(profileServiceInterface: _Profile()).updateUserInfo(ProfileInfoModel(), ProfileBody(), null, 't', ''));
+    await tester.runAsync(() =>
+        ProfileController(profileServiceInterface: _Profile())
+            .updateUserInfo(ProfileInfoModel(), ProfileBody(), null, 't', ''));
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text(_reason), findsOneWidget);
@@ -79,10 +96,18 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a page of a proxy is not shown as a reason', (WidgetTester tester) async {
+  testWidgets('a page of a proxy is not shown as a reason',
+      (WidgetTester tester) async {
     await openWithWords(tester, const Scaffold());
 
-    expect(ApiChecker.wordsOf(ApiChecker.refusalOf(502, '<html>Bad gateway</html>'), tester.element(find.byType(Scaffold))), isNot(contains('<')));
-    expect(ApiChecker.wordsOf(ApiChecker.refusalOf(500, ''), tester.element(find.byType(Scaffold))), isNotEmpty);
+    expect(
+        ApiChecker.wordsOf(
+            ApiChecker.refusalOf(502, '<html>Bad gateway</html>'),
+            tester.element(find.byType(Scaffold))),
+        isNot(contains('<')));
+    expect(
+        ApiChecker.wordsOf(ApiChecker.refusalOf(500, ''),
+            tester.element(find.byType(Scaffold))),
+        isNotEmpty);
   });
 }

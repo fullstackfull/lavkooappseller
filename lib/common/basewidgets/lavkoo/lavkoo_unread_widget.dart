@@ -4,7 +4,11 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Stands where a page waits for its answer: [waiting] until it comes, and once it could not be read, why and a way to ask again.
 class LavkooUnreadWidget extends StatelessWidget {
-  const LavkooUnreadWidget({super.key, required this.why, required this.again, this.waiting = const SizedBox.shrink()});
+  const LavkooUnreadWidget(
+      {super.key,
+      required this.why,
+      required this.again,
+      this.waiting = const SizedBox.shrink()});
 
   final String? why;
   final VoidCallback again;
@@ -16,6 +20,7 @@ class LavkooUnreadWidget extends StatelessWidget {
       : LavkooEmptyWidget(
           icon: Icons.cloud_off_rounded,
           title: why!,
-          action: OutlinedButton(onPressed: again, child: Text(getTranslated('retry', context)!)),
+          action: OutlinedButton(
+              onPressed: again, child: Text(getTranslated('retry', context)!)),
         );
 }

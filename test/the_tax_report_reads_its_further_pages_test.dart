@@ -18,22 +18,33 @@ class _Report implements VatServiceInterface {
   final List<int?> pages = <int?>[];
 
   @override
-  Future<ApiResponse> getVatReport(int? limit, int? offset, String? startDate, String? endDate) async {
+  Future<ApiResponse> getVatReport(
+      int? limit, int? offset, String? startDate, String? endDate) async {
     pages.add(offset);
     if (isRefused) return ApiResponse.withError(_refusal);
 
-    return ApiResponse.withSuccess(Response<dynamic>(requestOptions: RequestOptions(), statusCode: 200, data: <String, dynamic>{
-      'total_tax': 3,
-      'total_orders': 12,
-      'total_order_amount': 30,
-      'total_size': 12,
-      'limit': '10',
-      'offset': '$offset',
-      'type_wise_taxes_list': <Object>[],
-      'order_transactions': <Object>[
-        for (int order = offset! * 10 - 9; order <= orders && order <= offset * 10; order++) <String, dynamic>{'order_id': order, 'order_amount': 2.5, 'tax': 0.25},
-      ],
-    }));
+    return ApiResponse.withSuccess(Response<dynamic>(
+        requestOptions: RequestOptions(),
+        statusCode: 200,
+        data: <String, dynamic>{
+          'total_tax': 3,
+          'total_orders': 12,
+          'total_order_amount': 30,
+          'total_size': 12,
+          'limit': '10',
+          'offset': '$offset',
+          'type_wise_taxes_list': <Object>[],
+          'order_transactions': <Object>[
+            for (int order = offset! * 10 - 9;
+                order <= orders && order <= offset * 10;
+                order++)
+              <String, dynamic>{
+                'order_id': order,
+                'order_amount': 2.5,
+                'tax': 0.25
+              },
+          ],
+        }));
   }
 
   @override
@@ -41,7 +52,8 @@ class _Report implements VatServiceInterface {
 }
 
 void main() {
-  test('the page asked for is the one read, and stands under the ones before', () async {
+  test('the page asked for is the one read, and stands under the ones before',
+      () async {
     final _Report report = _Report();
     final VatController controller = VatController(vatServiceInterface: report);
 
@@ -49,21 +61,28 @@ void main() {
     await controller.getVatReportList(2);
 
     expect(report.pages, <int>[1, 2]);
-    expect(controller.vatReportModel!.orderTransactions!.map((OrderTransactions one) => one.orderId), <int>[for (int order = 1; order <= 12; order++) order]);
+    expect(
+        controller.vatReportModel!.orderTransactions!
+            .map((OrderTransactions one) => one.orderId),
+        <int>[for (int order = 1; order <= 12; order++) order]);
 
     await controller.getVatReportList(1);
     expect(controller.vatReportModel!.orderTransactions, hasLength(10));
   });
 
-  testWidgets('a report that was refused says why, and is asked for again', (WidgetTester tester) async {
+  testWidgets('a report that was refused says why, and is asked for again',
+      (WidgetTester tester) async {
     final _Report report = _Report()
       ..isRefused = true
       ..orders = 0;
-    await openWithWords(tester, const VatReportScreen(), providers: <ChangeNotifierProvider<dynamic>>[
-      ChangeNotifierProvider<VatController>(create: (_) => VatController(vatServiceInterface: report)),
-    ]);
+    await openWithWords(tester, const VatReportScreen(),
+        providers: <ChangeNotifierProvider<dynamic>>[
+          ChangeNotifierProvider<VatController>(
+              create: (_) => VatController(vatServiceInterface: report)),
+        ]);
     await tester.pump(const Duration(seconds: 1));
-    expect(find.widgetWithText(OutlinedButton, 'إعادة المحاولة'), findsOneWidget);
+    expect(
+        find.widgetWithText(OutlinedButton, 'إعادة المحاولة'), findsOneWidget);
 
     report.isRefused = false;
     await tester.tap(find.text('إعادة المحاولة'));

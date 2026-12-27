@@ -11,7 +11,11 @@ class VatTotalsWidget extends StatelessWidget {
   final int orders;
   final double orderAmount;
 
-  const VatTotalsWidget({super.key, required this.tax, required this.orders, required this.orderAmount});
+  const VatTotalsWidget(
+      {super.key,
+      required this.tax,
+      required this.orders,
+      required this.orderAmount});
 
   @override
   Widget build(BuildContext context) {
@@ -24,14 +28,19 @@ class VatTotalsWidget extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 12),
-      LavkooFiguresWidget(margin: const EdgeInsets.only(bottom: 12), figures: <LavkooFigure>[
-        LavkooFigure(name: getTranslated('total_orders', context)!, value: '$orders', icon: Icons.receipt_long_outlined),
-        LavkooFigure(
-          name: getTranslated('total_order_amount', context)!,
-          value: PriceConverter.convertPrice(context, orderAmount),
-          icon: Icons.payments_outlined,
-        ),
-      ]),
+      LavkooFiguresWidget(
+          margin: const EdgeInsets.only(bottom: 12),
+          figures: <LavkooFigure>[
+            LavkooFigure(
+                name: getTranslated('total_orders', context)!,
+                value: '$orders',
+                icon: Icons.receipt_long_outlined),
+            LavkooFigure(
+              name: getTranslated('total_order_amount', context)!,
+              value: PriceConverter.convertPrice(context, orderAmount),
+              icon: Icons.payments_outlined,
+            ),
+          ]),
     ]);
   }
 }

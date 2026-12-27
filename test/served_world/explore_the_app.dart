@@ -4,7 +4,9 @@ import 'a_round_of_the_app.dart';
 ///
 /// `SERVED_WORLD_ADDRESS=… OUT=… ROUND=… EMAIL=… PASSWORD=… PICTURE=… ENTRIES=wallet,coupons flutter test --dart-define=SHOP_ADDRESS=…
 /// --dart-define=GCC_STOREFRONTS_ENABLED=true --dart-define=GCC_ROLE_SCREENS_ENABLED=true test/served_world/explore_the_app.dart`
-void main() => ARound.run('every page is opened and everything on it is touched', (ARound round) async {
+void main() =>
+    ARound.run('every page is opened and everything on it is touched',
+        (ARound round) async {
       for (final String entry in told('ENTRIES').split(',')) {
         Future<void> go() async {
           if (entry.startsWith('tab:')) {
@@ -17,9 +19,16 @@ void main() => ARound.run('every page is opened and everything on it is touched'
 
         try {
           await go();
-          await round.explorer.explore(again: go, leave: entry == 'tab:home' ? null : RegExp('nav_bar'), depth: int.parse(told('DEPTH', '4')));
+          await round.explorer.explore(
+              again: go,
+              leave: entry == 'tab:home' ? null : RegExp('nav_bar'),
+              depth: int.parse(told('DEPTH', '4')));
         } catch (error) {
-          round.explorer.write(<String, Object?>{'round': round.explorer.round, 'entry': entry, 'stopped': '$error'.split('\n').take(3).join(' ')});
+          round.explorer.write(<String, Object?>{
+            'round': round.explorer.round,
+            'entry': entry,
+            'stopped': '$error'.split('\n').take(3).join(' ')
+          });
         }
       }
     });

@@ -33,7 +33,8 @@ import 'served_world.dart';
 
 /// What a round is told from outside: `ROUND` (its name), `OUT` (the folder it writes to), `EMAIL` and `PASSWORD` of the shop, and, when wanted,
 /// `APP_LANGUAGE`, `DARK=1`, `PHONE=360x640`.
-String told(String name, [String otherwise = '']) => Platform.environment[name] ?? otherwise;
+String told(String name, [String otherwise = '']) =>
+    Platform.environment[name] ?? otherwise;
 
 /// The whole app of a shop, opened on this computer against a test world and signed in, in the hands of an explorer.
 class ARound {
@@ -42,14 +43,20 @@ class ARound {
   final WidgetTester tester;
   final AnExplorer explorer;
 
-  String word(String key) => getTranslated(key, app.navigatorKey.currentContext!) ?? key;
+  String word(String key) =>
+      getTranslated(key, app.navigatorKey.currentContext!) ?? key;
 
-  static void run(String name, Future<void> Function(ARound round) walk, {bool isSignedIn = true, int minutes = 100}) {
-    final LiveTestWidgetsFlutterBinding binding = LiveTestWidgetsFlutterBinding()..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
+  static void run(String name, Future<void> Function(ARound round) walk,
+      {bool isSignedIn = true, int minutes = 100}) {
+    final LiveTestWidgetsFlutterBinding binding =
+        LiveTestWidgetsFlutterBinding()
+          ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
 
     testWidgets(name, (WidgetTester tester) async {
-      expect(AppConstants.baseUrl, ServedWorld.address, reason: 'the app is built for the shop it is tried in');
-      final List<int> phone = told('PHONE', '415x900').split('x').map(int.parse).toList();
+      expect(AppConstants.baseUrl, ServedWorld.address,
+          reason: 'the app is built for the shop it is tried in');
+      final List<int> phone =
+          told('PHONE', '415x900').split('x').map(int.parse).toList();
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = Size(phone[0].toDouble(), phone[1].toDouble());
       addTearDown(tester.view.reset);
@@ -66,20 +73,37 @@ class ARound {
       FlutterSecureStorage.setMockInitialValues(<String, String>{});
       await Firebase.initializeApp();
 
-      final Map<String, dynamic> words = jsonDecode(File('assets/language/$language.json').readAsStringSync()) as Map<String, dynamic>;
-      final AnExplorer explorer = AnExplorer(tester, Directory(told('OUT'))..createSync(recursive: true), round: told('ROUND', 'round'), words: words.values.whereType<String>().where((String word) => word.length < 40).toSet());
-      binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('PonnamKarthik/fluttertoast'), (MethodCall call) async {
+      final Map<String, dynamic> words =
+          jsonDecode(File('assets/language/$language.json').readAsStringSync())
+              as Map<String, dynamic>;
+      final AnExplorer explorer = AnExplorer(
+          tester, Directory(told('OUT'))..createSync(recursive: true),
+          round: told('ROUND', 'round'),
+          words: words.values
+              .whereType<String>()
+              .where((String word) => word.length < 40)
+              .toSet());
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('PonnamKarthik/fluttertoast'),
+          (MethodCall call) async {
         if (call.method == 'showToast') {
-          explorer.toasts.add('${(call.arguments as Map<Object?, Object?>)['msg']}');
+          explorer.toasts
+              .add('${(call.arguments as Map<Object?, Object?>)['msg']}');
         }
         return true;
       });
       UrlLauncherPlatform.instance = _TheOtherApps(explorer);
       _fetchWhatIsDownloaded(binding, explorer);
       _holdACodeBeforeTheCamera(binding);
-      explorer.never.addAll(<String>['logout', 'sign_out', 'delete_account', 'delete_my_account'].map((String key) => '${words[key]}'));
+      explorer.never.addAll(<String>[
+        'logout',
+        'sign_out',
+        'delete_account',
+        'delete_my_account'
+      ].map((String key) => '${words[key]}'));
       final ARound round = ARound(tester, explorer);
-      final void Function(FlutterErrorDetails)? ofTheTest = FlutterError.onError;
+      final void Function(FlutterErrorDetails)? ofTheTest =
+          FlutterError.onError;
       final ErrorCallback? unseen = PlatformDispatcher.instance.onError;
       try {
         await http.runWithClient(() async {
@@ -89,7 +113,8 @@ class ARound {
           }
           await walk(round);
         }, explorer.listeningClient);
-        explorer.write(<String, Object?>{'round': explorer.round, 'done': true});
+        explorer
+            .write(<String, Object?>{'round': explorer.round, 'done': true});
       } finally {
         FlutterError.onError = ofTheTest;
         PlatformDispatcher.instance.onError = unseen;
@@ -98,15 +123,25 @@ class ARound {
   }
 
   /// The downloader of the phone: it fetches what it is given with the headers it is given, and keeps nothing.
-  static void _fetchWhatIsDownloaded(LiveTestWidgetsFlutterBinding binding, AnExplorer explorer) {
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('vn.hunghd/downloader'), (MethodCall call) async {
+  static void _fetchWhatIsDownloaded(
+      LiveTestWidgetsFlutterBinding binding, AnExplorer explorer) {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('vn.hunghd/downloader'), (MethodCall call) async {
       if (call.method != 'enqueue') return null;
-      final Map<Object?, Object?> wanted = call.arguments as Map<Object?, Object?>;
-      final HttpClientRequest request = await HttpClient().getUrl(Uri.parse('${wanted['url']}'));
-      (jsonDecode('${wanted['headers']}') as Map<String, dynamic>).forEach((String name, dynamic value) => request.headers.set(name, '$value'));
+      final Map<Object?, Object?> wanted =
+          call.arguments as Map<Object?, Object?>;
+      final HttpClientRequest request =
+          await HttpClient().getUrl(Uri.parse('${wanted['url']}'));
+      (jsonDecode('${wanted['headers']}') as Map<String, dynamic>).forEach(
+          (String name, dynamic value) => request.headers.set(name, '$value'));
       final HttpClientResponse answer = await request.close();
-      final int length = await answer.fold<int>(0, (int sum, List<int> part) => sum + part.length);
-      explorer.asked.add(<String, Object?>{'method': 'DOWNLOADS', 'path': '${request.uri.path} ($length bytes)', 'status': answer.statusCode});
+      final int length = await answer.fold<int>(
+          0, (int sum, List<int> part) => sum + part.length);
+      explorer.asked.add(<String, Object?>{
+        'method': 'DOWNLOADS',
+        'path': '${request.uri.path} ($length bytes)',
+        'status': answer.statusCode
+      });
 
       return answer.statusCode == 200 ? 'download' : null;
     });
@@ -116,7 +151,9 @@ class ARound {
   static String underTheCamera = '';
 
   static void _holdACodeBeforeTheCamera(LiveTestWidgetsFlutterBinding binding) {
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('de.mintware.barcode_scan'), (MethodCall call) async {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('de.mintware.barcode_scan'),
+        (MethodCall call) async {
       if (call.method != 'scan') return false;
       final List<int> code = utf8.encode(underTheCamera);
 
@@ -125,20 +162,32 @@ class ARound {
   }
 
   /// A picture and a file of the phone, for whoever is asked to choose one.
-  static void _handOverPictures(LiveTestWidgetsFlutterBinding binding, Directory files) {
-    final File picture = File('${files.path}/picture.png')..writeAsBytesSync(File(told('PICTURE')).readAsBytesSync());
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/image_picker'),
-        (MethodCall call) async => call.method.startsWith('pickMulti') ? <String>[picture.path] : picture.path);
+  static void _handOverPictures(
+      LiveTestWidgetsFlutterBinding binding, Directory files) {
+    final File picture = File('${files.path}/picture.png')
+      ..writeAsBytesSync(File(told('PICTURE')).readAsBytesSync());
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/image_picker'),
+        (MethodCall call) async => call.method.startsWith('pickMulti')
+            ? <String>[picture.path]
+            : picture.path);
     final File paper = File('${files.path}/paper.pdf')
-      ..writeAsStringSync('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+      ..writeAsStringSync(
+          '%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
           '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 72 72]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
     FilePicker.platform = _FilesOfThePhone(paper: paper, picture: picture);
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('open_file'), (MethodCall _) async => '{"type":0,"message":"done"}');
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('open_file'),
+        (MethodCall _) async => '{"type":0,"message":"done"}');
   }
 
   Future<void> open() async {
     await app.main();
-    for (int past = 0; past < 200 && !(GetIt.instance.isRegistered<DioClient>() && app.navigatorKey.currentContext != null); past++) {
+    for (int past = 0;
+        past < 200 &&
+            !(GetIt.instance.isRegistered<DioClient>() &&
+                app.navigatorKey.currentContext != null);
+        past++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     explorer.takeTheErrors();
@@ -146,7 +195,10 @@ class ARound {
       await explorer.pump(900);
       await explorer.photograph('splash');
     }
-    GetIt.instance<DioClient>().dio!.interceptors.removeWhere((Interceptor one) => one is LoggingInterceptor);
+    GetIt.instance<DioClient>()
+        .dio!
+        .interceptors
+        .removeWhere((Interceptor one) => one is LoggingInterceptor);
     explorer.listenTo(GetIt.instance<DioClient>().dio!);
     if (GetIt.instance.isRegistered<PlatformAdminApiClient>()) {
       explorer.listenTo(GetIt.instance<PlatformAdminApiClient>().dio);
@@ -163,13 +215,15 @@ class ARound {
     while (wanted.evaluate().isEmpty) {
       if (watch.elapsed.inSeconds >= seconds) {
         await explorer.photograph('missing');
-        fail('Not on screen: $wanted\nWhat is: ${explorer.written.take(60).join(' | ')}\nThrown: ${explorer.thrown.join(' | ')}\nAsked: ${explorer.asked}');
+        fail(
+            'Not on screen: $wanted\nWhat is: ${explorer.written.take(60).join(' | ')}\nThrown: ${explorer.thrown.join(' | ')}\nAsked: ${explorer.asked}');
       }
       await explorer.pump();
     }
   }
 
-  Future<void> tap(Finder wanted, {bool isLast = true, int seconds = 40}) async {
+  Future<void> tap(Finder wanted,
+      {bool isLast = true, int seconds = 40}) async {
     await see(wanted, seconds: seconds);
     await explorer.hearItOut();
     final Finder one = isLast ? wanted.last : wanted.first;
@@ -210,7 +264,8 @@ class ARound {
   }
 
   Future<void> closeTheNotice() async {
-    final Finder close = find.descendant(of: find.byType(CookiesWidget), matching: find.byType(InkWell));
+    final Finder close = find.descendant(
+        of: find.byType(CookiesWidget), matching: find.byType(InkWell));
     if (close.evaluate().isNotEmpty) {
       await tester.tap(close.first, warnIfMissed: false);
       await explorer.pump(1000);
@@ -222,7 +277,8 @@ class ARound {
     if (find.byType(LoginScreen).evaluate().isNotEmpty) {
       await signIn();
     }
-    app.navigatorKey.currentState!.popUntil((Route<dynamic> route) => route.isFirst);
+    app.navigatorKey.currentState!
+        .popUntil((Route<dynamic> route) => route.isFirst);
     await explorer.settle();
   }
 
@@ -252,7 +308,8 @@ class _TheOtherApps extends UrlLauncherPlatform {
 
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
-    _explorer.asked.add(<String, Object?>{'method': 'OPENS', 'path': url, 'status': 0});
+    _explorer.asked
+        .add(<String, Object?>{'method': 'OPENS', 'path': url, 'status': 0});
     return true;
   }
 }
@@ -279,12 +336,19 @@ class _FilesOfThePhone extends FilePicker {
     bool lockParentWindow = false,
     bool readSequential = false,
   }) async {
-    if (type == FileType.custom && (allowedExtensions ?? const <String>[]).isEmpty) throw StateError('a phone opens no chooser for this');
-    final bool isPaper = type == FileType.any || (type == FileType.custom && !allowedExtensions!.contains('png'));
+    if (type == FileType.custom &&
+        (allowedExtensions ?? const <String>[]).isEmpty)
+      throw StateError('a phone opens no chooser for this');
+    final bool isPaper = type == FileType.any ||
+        (type == FileType.custom && !allowedExtensions!.contains('png'));
     final File chosen = isPaper ? paper : picture;
 
     return FilePickerResult(<PlatformFile>[
-      PlatformFile(name: chosen.uri.pathSegments.last, path: chosen.path, size: chosen.lengthSync(), bytes: withData ? chosen.readAsBytesSync() : null,
+      PlatformFile(
+          name: chosen.uri.pathSegments.last,
+          path: chosen.path,
+          size: chosen.lengthSync(),
+          bytes: withData ? chosen.readAsBytesSync() : null,
           readStream: withReadStream ? chosen.openRead() : null),
     ]);
   }

@@ -15,43 +15,73 @@ import 'support/a_page_with_words.dart';
 
 class _Movements implements InventoryServiceInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(answered(<String, dynamic>{
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<ApiResponse>.value(answered(<String, dynamic>{
         'movements': <Map<String, dynamic>>[
-          <String, dynamic>{'id': 1, 'type': 'return', 'qty_change': 1, 'reason': 'Damaged on arrival', 'note': 'order_edited'},
-          <String, dynamic>{'id': 2, 'type': 'adjustment', 'qty_change': -1, 'reason': 'damaged'},
+          <String, dynamic>{
+            'id': 1,
+            'type': 'return',
+            'qty_change': 1,
+            'reason': 'Damaged on arrival',
+            'note': 'order_edited'
+          },
+          <String, dynamic>{
+            'id': 2,
+            'type': 'adjustment',
+            'qty_change': -1,
+            'reason': 'damaged'
+          },
         ],
       }));
 }
 
 void main() {
-  testWidgets('A movement of stock never shows the key of a word', (WidgetTester tester) async {
-    await openWithWords(tester, const InventoryScreen(), locale: const Locale('en', 'US'), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<InventoryController>(create: (_) => InventoryController(inventoryServiceInterface: _Movements())),
-    ]);
+  testWidgets('A movement of stock never shows the key of a word',
+      (WidgetTester tester) async {
+    await openWithWords(tester, const InventoryScreen(),
+        locale: const Locale('en', 'US'),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<InventoryController>(
+              create: (_) =>
+                  InventoryController(inventoryServiceInterface: _Movements())),
+        ]);
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.textContaining('Damaged on arrival', findRichText: true), findsOneWidget);
+    expect(find.textContaining('Damaged on arrival', findRichText: true),
+        findsOneWidget);
     expect(find.textContaining('reason_', findRichText: true), findsNothing);
-    expect(find.textContaining('order_edited', findRichText: true), findsNothing);
+    expect(
+        find.textContaining('order_edited', findRichText: true), findsNothing);
   });
 
-  testWidgets('A matter of the control tower is worth its own currency', (WidgetTester tester) async {
+  testWidgets('A matter of the control tower is worth its own currency',
+      (WidgetTester tester) async {
     final SplashController splash = await loadedSplashController(
-      config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, Object?>>[
-        moneyStoreCurrency(1, 'SR', 'SAR', 1),
-        moneyStoreCurrency(2, 'AED', 'AED', 1),
-      ]),
+      config: moneyStoreConfig(
+          currencyModel: 'single_currency',
+          symbolPosition: 'left',
+          currencies: <Map<String, Object?>>[
+            moneyStoreCurrency(1, 'SR', 'SAR', 1),
+            moneyStoreCurrency(2, 'AED', 'AED', 1),
+          ]),
       shownCurrencyCode: 'SAR',
     );
     await openWithWords(
       tester,
       Scaffold(
         body: IssueCardWidget(
-          issue: IssueModel.fromJson(const <String, dynamic>{'id': 1, 'title': 'x', 'impact': 757.2, 'impact_currency': 'AED'}),
+          issue: IssueModel.fromJson(const <String, dynamic>{
+            'id': 1,
+            'title': 'x',
+            'impact': 757.2,
+            'impact_currency': 'AED'
+          }),
         ),
       ),
       locale: const Locale('en', 'US'),
-      providers: <SingleChildWidget>[ChangeNotifierProvider<SplashController>.value(value: splash)],
+      providers: <SingleChildWidget>[
+        ChangeNotifierProvider<SplashController>.value(value: splash)
+      ],
     );
 
     expect(find.textContaining('AED'), findsOneWidget);

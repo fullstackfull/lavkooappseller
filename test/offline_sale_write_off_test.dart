@@ -356,7 +356,8 @@ void main() {
       expect(find.byType(ListTile), findsOneWidget);
     });
 
-    testWidgets('a sale to nobody in particular is named in the words of the app',
+    testWidgets(
+        'a sale to nobody in particular is named in the words of the app',
         (WidgetTester tester) async {
       await phone(<PendingPosOrder>[
         sale('walk-in', daysOld: 3, customer: PosCustomerId.walkInName)

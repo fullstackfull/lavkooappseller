@@ -16,7 +16,9 @@ class _Reviews implements ReviewServiceInterface {
   final List<List<Object?>> asked = <List<Object?>>[];
 
   @override
-  Future<dynamic> filterProductReviewList(int? productId, String? customerId, int status, String? from, String? to, {String? search}) async {
+  Future<dynamic> filterProductReviewList(
+      int? productId, String? customerId, int status, String? from, String? to,
+      {String? search}) async {
     asked.add(<Object?>[productId, customerId, status, from, to]);
     return answered(<String, dynamic>{'reviews': <Object>[], 'total_size': 0});
   }
@@ -47,14 +49,21 @@ void main() {
       Scaffold(
         body: Builder(
           builder: (BuildContext context) => TextButton(
-            onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const ReviewFilterBottomSheetWidget()),
+            onPressed: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => const ReviewFilterBottomSheetWidget()),
             child: const Text('open'),
           ),
         ),
       ),
       providers: <SingleChildWidget>[
-        ChangeNotifierProvider<ProductReviewController>(create: (_) => ProductReviewController(reviewServiceInterface: reviews)),
-        ChangeNotifierProvider<ProductController>(create: (_) => ProductController(productServiceInterface: _Products())),
+        ChangeNotifierProvider<ProductReviewController>(
+            create: (_) =>
+                ProductReviewController(reviewServiceInterface: reviews)),
+        ChangeNotifierProvider<ProductController>(
+            create: (_) =>
+                ProductController(productServiceInterface: _Products())),
         ChangeNotifierProvider<CouponController>.value(value: coupons),
       ],
     );
@@ -62,7 +71,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a state chosen alone is asked for every customer, not for one called "all"', (WidgetTester tester) async {
+  testWidgets(
+      'a state chosen alone is asked for every customer, not for one called "all"',
+      (WidgetTester tester) async {
     await open(tester);
 
     await tester.tap(find.text('غير مفعّل'));
@@ -75,7 +86,8 @@ void main() {
     ]);
   });
 
-  testWidgets('a customer chosen alone is enough to filter by', (WidgetTester tester) async {
+  testWidgets('a customer chosen alone is enough to filter by',
+      (WidgetTester tester) async {
     await open(tester);
     coupons.setCustomerInfo(41, 'Huda Mithali', true);
 

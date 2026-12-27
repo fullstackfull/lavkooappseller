@@ -9,13 +9,22 @@ class _NoCoupons implements CouponServiceInterface {
 }
 
 void main() {
-  testWidgets('leaving the calendar without a choice keeps the day that was chosen', (WidgetTester tester) async {
-    final CouponController coupon = CouponController(couponServiceInterface: _NoCoupons())..startDate = DateTime(2026, 12, 7);
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (BuildContext context) => TextButton(onPressed: () => coupon.selectDate('start', context), child: const Text('open')))));
+  testWidgets(
+      'leaving the calendar without a choice keeps the day that was chosen',
+      (WidgetTester tester) async {
+    final CouponController coupon =
+        CouponController(couponServiceInterface: _NoCoupons())
+          ..startDate = DateTime(2026, 12, 7);
+    await tester.pumpWidget(MaterialApp(
+        home: Builder(
+            builder: (BuildContext context) => TextButton(
+                onPressed: () => coupon.selectDate('start', context),
+                child: const Text('open')))));
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
-    expect(find.text('Mon, Dec 7'), findsOneWidget, reason: 'the calendar opens on the day that was chosen');
+    expect(find.text('Mon, Dec 7'), findsOneWidget,
+        reason: 'the calendar opens on the day that was chosen');
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(coupon.startDate, DateTime(2026, 12, 7));

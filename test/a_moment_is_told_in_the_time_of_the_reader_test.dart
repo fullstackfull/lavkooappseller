@@ -8,14 +8,24 @@ import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 ///
 ///   TZ=Asia/Riyadh flutter test test/a_moment_is_told_in_the_time_of_the_reader_test.dart
 void main() {
-  test('no page reads the moment something was made without turning it into the time of the reader', () {
-    final RegExp made = RegExp(r'DateTime\.(?:try)?[pP]arse\([^;]*?[cC]reatedAt[^;]*;');
+  test(
+      'no page reads the moment something was made without turning it into the time of the reader',
+      () {
+    final RegExp made =
+        RegExp(r'DateTime\.(?:try)?[pP]arse\([^;]*?[cC]reatedAt[^;]*;');
     final RegExp turnedByTheHelper = RegExp(r'DateConverter\.\w+\(\s*DateTime');
     final List<String> untouched = <String>[
-      for (final FileSystemEntity file in Directory('lib').listSync(recursive: true))
-        if (file is File && file.path.endsWith('.dart') && !file.path.contains('/domain/'))
-          for (final RegExpMatch one in made.allMatches(file.readAsStringSync()))
-            if (!one[0]!.contains('toLocal()') && !turnedByTheHelper.hasMatch(file.readAsStringSync().substring((one.start - 60).clamp(0, one.start), one.end)))
+      for (final FileSystemEntity file
+          in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            !file.path.contains('/domain/'))
+          for (final RegExpMatch one
+              in made.allMatches(file.readAsStringSync()))
+            if (!one[0]!.contains('toLocal()') &&
+                !turnedByTheHelper.hasMatch(file
+                    .readAsStringSync()
+                    .substring((one.start - 60).clamp(0, one.start), one.end)))
               '${file.path}: ${one[0]}',
     ];
 
@@ -24,7 +34,8 @@ void main() {
 
   test('every way of writing a moment gives the hour of the reader', () {
     final DateTime moment = DateTime.utc(2026, 12, 13, 22, 20);
-    final int hour = moment.toLocal().hour % 12 == 0 ? 12 : moment.toLocal().hour % 12;
+    final int hour =
+        moment.toLocal().hour % 12 == 0 ? 12 : moment.toLocal().hour % 12;
 
     for (final String written in <String>[
       DateConverter.formatTimeDateShort(moment),

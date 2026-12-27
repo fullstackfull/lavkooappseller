@@ -13,7 +13,10 @@ class _Shop implements ShopServiceInterface {
 
   dynamic get _answer => isRefused
       ? ApiResponse.withError('This account cannot be changed')
-      : ApiResponse.withSuccess(Response<Map<String, dynamic>>(requestOptions: RequestOptions(path: '/payment-information'), statusCode: 200, data: <String, dynamic>{}));
+      : ApiResponse.withSuccess(Response<Map<String, dynamic>>(
+          requestOptions: RequestOptions(path: '/payment-information'),
+          statusCode: 200,
+          data: <String, dynamic>{}));
 
   @override
   Future<dynamic> setDefaultPaymentMethod(int id) async => _answer;
@@ -25,8 +28,16 @@ class _Shop implements ShopServiceInterface {
   Future<dynamic> updateConfigStatus(bool status, int id) async => _answer;
 
   @override
-  Future<dynamic> getPaymentInfoList(int? offset) async => ApiResponse.withSuccess(Response<Map<String, dynamic>>(
-      requestOptions: RequestOptions(path: '/payment-information/list'), statusCode: 200, data: <String, dynamic>{'data': <dynamic>[], 'total_size': 0, 'limit': 10, 'offset': 1}));
+  Future<dynamic> getPaymentInfoList(int? offset) async =>
+      ApiResponse.withSuccess(Response<Map<String, dynamic>>(
+          requestOptions: RequestOptions(path: '/payment-information/list'),
+          statusCode: 200,
+          data: <String, dynamic>{
+            'data': <dynamic>[],
+            'total_size': 0,
+            'limit': 10,
+            'offset': 1
+          }));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -44,16 +55,24 @@ void main() {
       navigatorKey: navigatorKey,
       locale: const Locale('en', 'US'),
       supportedLocales: const <Locale>[Locale('en', 'US')],
-      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[AppLocalization.delegate, DefaultMaterialLocalizations.delegate, DefaultWidgetsLocalizations.delegate],
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AppLocalization.delegate,
+        DefaultMaterialLocalizations.delegate,
+        DefaultWidgetsLocalizations.delegate
+      ],
       home: const Scaffold(body: Text('page')),
     ));
-    for (int turn = 0; turn < 50 && find.text('page').evaluate().isEmpty; turn++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    for (int turn = 0;
+        turn < 50 && find.text('page').evaluate().isEmpty;
+        turn++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
     }
   }
 
-  testWidgets('an account made the default is not said to be deleted', (WidgetTester tester) async {
+  testWidgets('an account made the default is not said to be deleted',
+      (WidgetTester tester) async {
     await open(tester);
 
     await shop.setDefaultPaymentMethod(1);

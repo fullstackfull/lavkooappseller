@@ -12,9 +12,13 @@ import 'support/a_page_with_words.dart';
 
 void main() {
   test('a form that reaches nobody is answered and not thrown', () async {
-    for (final Object thrown in <Object>[http.ClientException('no route'), const SocketException('no route')]) {
+    for (final Object thrown in <Object>[
+      http.ClientException('no route'),
+      const SocketException('no route')
+    ]) {
       final http.StreamedResponse answer = await http.runWithClient(
-        () => Upload.send(http.MultipartRequest('POST', Uri.parse('http://127.0.0.1:1/'))),
+        () => Upload.send(
+            http.MultipartRequest('POST', Uri.parse('http://127.0.0.1:1/'))),
         () => MockClient((_) async => throw thrown),
       );
       expect(answer.statusCode, Upload.unreachable);
@@ -23,16 +27,25 @@ void main() {
 
   test('every form of the app is sent by the one that answers', () {
     final List<String> alone = <String>[
-      for (final FileSystemEntity file in Directory('lib').listSync(recursive: true))
-        if (file is File && file.path.endsWith('.dart') && !file.path.endsWith('remote/upload.dart') && file.readAsStringSync().contains('.send()')) file.path,
+      for (final FileSystemEntity file
+          in Directory('lib').listSync(recursive: true))
+        if (file is File &&
+            file.path.endsWith('.dart') &&
+            !file.path.endsWith('remote/upload.dart') &&
+            file.readAsStringSync().contains('.send()'))
+          file.path,
     ];
 
     expect(alone, isEmpty);
   });
 
-  testWidgets('it is told as the lack of a connection it is', (WidgetTester tester) async {
+  testWidgets('it is told as the lack of a connection it is',
+      (WidgetTester tester) async {
     await openWithWords(tester, const Scaffold());
 
-    expect(ApiChecker.wordsOf(ApiChecker.refusalOf(Upload.unreachable, ''), navigatorKey.currentContext!), contains('إنترنت'));
+    expect(
+        ApiChecker.wordsOf(ApiChecker.refusalOf(Upload.unreachable, ''),
+            navigatorKey.currentContext!),
+        contains('إنترنت'));
   });
 }

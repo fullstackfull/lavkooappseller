@@ -17,7 +17,9 @@ class _Restock implements RestockServiceInterface {
 }
 
 void main() {
-  testWidgets('a date holds no English word, no hyphen and no Latin comma in Arabic', (WidgetTester tester) async {
+  testWidgets(
+      'a date holds no English word, no hyphen and no Latin comma in Arabic',
+      (WidgetTester tester) async {
     late BuildContext page;
     await openWithWords(tester, Builder(builder: (BuildContext context) {
       page = context;
@@ -48,10 +50,18 @@ void main() {
     expect(DayNames.ofTheServer(page, '15:00'), '15:00');
   });
 
-  testWidgets('the plus of a dial code stands before its digits in Arabic', (WidgetTester tester) async {
-    await openWithWords(tester, const Scaffold(body: CodePickerWidget(initialSelection: 'SA', favorite: <String>['SA'], showFlag: false)));
+  testWidgets('the plus of a dial code stands before its digits in Arabic',
+      (WidgetTester tester) async {
+    await openWithWords(
+        tester,
+        const Scaffold(
+            body: CodePickerWidget(
+                initialSelection: 'SA',
+                favorite: <String>['SA'],
+                showFlag: false)));
 
-    expect(tester.widget<Text>(find.text('+966')).textDirection, TextDirection.ltr);
+    expect(tester.widget<Text>(find.text('+966')).textDirection,
+        TextDirection.ltr);
 
     await tester.tap(find.text('+966'));
     await tester.pumpAndSettle();
@@ -59,12 +69,20 @@ void main() {
     expect(find.textContaining('\u2066+966\u2069'), findsWidgets);
   });
 
-  testWidgets('the restock calendar opens with no days of its own choosing', (WidgetTester tester) async {
-    await openWithWords(tester, const Scaffold(body: RestockCalenderWidget()), providers: <ChangeNotifierProvider<dynamic>>[
-      ChangeNotifierProvider<RestockController>(create: (_) => RestockController(restockServiceInterface: _Restock())),
-    ]);
+  testWidgets('the restock calendar opens with no days of its own choosing',
+      (WidgetTester tester) async {
+    await openWithWords(tester, const Scaffold(body: RestockCalenderWidget()),
+        providers: <ChangeNotifierProvider<dynamic>>[
+          ChangeNotifierProvider<RestockController>(
+              create: (_) =>
+                  RestockController(restockServiceInterface: _Restock())),
+        ]);
 
-    expect(tester.widget<SfDateRangePicker>(find.byType(SfDateRangePicker)).initialSelectedRange, isNull);
+    expect(
+        tester
+            .widget<SfDateRangePicker>(find.byType(SfDateRangePicker))
+            .initialSelectedRange,
+        isNull);
 
     await tester.tap(find.text('حسنًا'));
     await tester.pump();

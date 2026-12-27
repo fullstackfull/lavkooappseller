@@ -12,37 +12,49 @@ const String _refusal = 'هذا الإجراء يشمل كل أسواق المت
 class _Desk implements SecurityServiceInterface {
   bool isRefused = true;
 
-  Future<dynamic> _answer(Map<String, dynamic> data) async => isRefused ? ApiResponse.withError(_refusal) : answered(data);
+  Future<dynamic> _answer(Map<String, dynamic> data) async =>
+      isRefused ? ApiResponse.withError(_refusal) : answered(data);
 
   @override
   Future<dynamic> getStaff() => _answer(<String, dynamic>{'staff': <Object>[]});
   @override
-  Future<dynamic> getAccess() => _answer(<String, dynamic>{'holders': <Object>[]});
+  Future<dynamic> getAccess() =>
+      _answer(<String, dynamic>{'holders': <Object>[]});
   @override
   Future<dynamic> getRoles() => _answer(<String, dynamic>{'roles': <Object>[]});
   @override
   Future<dynamic> getKeys() => _answer(<String, dynamic>{'keys': <Object>[]});
   @override
-  Future<dynamic> getWebhooks() => _answer(<String, dynamic>{'webhooks': <Object>[]});
+  Future<dynamic> getWebhooks() =>
+      _answer(<String, dynamic>{'webhooks': <Object>[]});
   @override
-  Future<dynamic> getAudit({String? action}) => _answer(<String, dynamic>{'entries': <Object>[]});
+  Future<dynamic> getAudit({String? action}) =>
+      _answer(<String, dynamic>{'entries': <Object>[]});
   @override
-  Future<dynamic> getPermissions() => _answer(<String, dynamic>{'groups': <String, dynamic>{}});
+  Future<dynamic> getPermissions() =>
+      _answer(<String, dynamic>{'groups': <String, dynamic>{}});
   @override
-  Future<dynamic> getEvents() async => answered(<String, dynamic>{'events': <Object>[]});
+  Future<dynamic> getEvents() async =>
+      answered(<String, dynamic>{'events': <Object>[]});
   @override
-  Future<dynamic> getDeliveries({int? webhookId}) async => answered(<String, dynamic>{'deliveries': <Object>[]});
+  Future<dynamic> getDeliveries({int? webhookId}) async =>
+      answered(<String, dynamic>{'deliveries': <Object>[]});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 void main() {
-  testWidgets('a refused part says why and offers nothing to add, and opens when asked again', (WidgetTester tester) async {
+  testWidgets(
+      'a refused part says why and offers nothing to add, and opens when asked again',
+      (WidgetTester tester) async {
     final _Desk desk = _Desk();
-    await openWithWords(tester, const SecurityScreen(), providers: <ChangeNotifierProvider<dynamic>>[
-      ChangeNotifierProvider<SecurityController>(create: (_) => SecurityController(securityServiceInterface: desk)),
-    ]);
+    await openWithWords(tester, const SecurityScreen(),
+        providers: <ChangeNotifierProvider<dynamic>>[
+          ChangeNotifierProvider<SecurityController>(
+              create: (_) =>
+                  SecurityController(securityServiceInterface: desk)),
+        ]);
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text(_refusal), findsOneWidget);

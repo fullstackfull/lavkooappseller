@@ -8,12 +8,14 @@ import 'package:syriacosmeticsmanger/features/coupon/domain/services/coupon_serv
 
 class _Customers implements CouponServiceInterface {
   @override
-  Future<dynamic> getCouponCustomerList(String search) async => ApiResponse.withSuccess(Response<dynamic>(
+  Future<dynamic> getCouponCustomerList(String search) async =>
+      ApiResponse.withSuccess(Response<dynamic>(
         requestOptions: RequestOptions(),
         statusCode: 200,
         data: <String, dynamic>{
           'customers': <Map<String, dynamic>>[
-            if (search.isEmpty) <String, dynamic>{'id': 0, 'f_name': 'All', 'l_name': 'Customer'},
+            if (search.isEmpty)
+              <String, dynamic>{'id': 0, 'f_name': 'All', 'l_name': 'Customer'},
             <String, dynamic>{'id': 62, 'f_name': 'Nour', 'l_name': 'Khayali'},
           ],
         },
@@ -29,10 +31,12 @@ void main() {
 
   Future<void> loadCustomers(WidgetTester tester, String search) async {
     await tester.pumpWidget(const SizedBox());
-    await coupon.getCouponCustomerList(tester.element(find.byType(SizedBox)), search);
+    await coupon.getCouponCustomerList(
+        tester.element(find.byType(SizedBox)), search);
   }
 
-  testWidgets('a coupon of ten in the hundred for one customer opens as that', (WidgetTester tester) async {
+  testWidgets('a coupon of ten in the hundred for one customer opens as that',
+      (WidgetTester tester) async {
     final DateTime start = DateTime(2026, 12, 27), end = DateTime(2026, 12, 31);
     coupon.openForm(Coupons(
       couponType: 'discount_on_purchase',
@@ -48,10 +52,13 @@ void main() {
     expect(coupon.searchCustomerController.text, 'Nour Khayali');
     expect(coupon.startDate, start);
     expect(coupon.endDate, end);
-    expect(coupon.startDate!.isUtc, isFalse, reason: 'the day is written in the hour of the phone');
+    expect(coupon.startDate!.isUtc, isFalse,
+        reason: 'the day is written in the hour of the phone');
   });
 
-  testWidgets('a coupon for free delivery opens as that, and a new one after it starts afresh', (WidgetTester tester) async {
+  testWidgets(
+      'a coupon for free delivery opens as that, and a new one after it starts afresh',
+      (WidgetTester tester) async {
     coupon.openForm(Coupons(couponType: 'free_delivery', customerId: 62));
     expect(coupon.selectedCouponType, 'free_delivery');
 
@@ -59,11 +66,13 @@ void main() {
     expect(coupon.selectedCouponType, 'discount_on_purchase');
     expect(coupon.discountTypeName, 'amount');
     expect(coupon.selectedCustomerIdForCoupon, 0);
-    expect(coupon.searchCustomerController.text, CouponController.everyCustomer);
+    expect(
+        coupon.searchCustomerController.text, CouponController.everyCustomer);
     expect(coupon.startDate, isNull);
   });
 
-  testWidgets('looking for a customer chooses nobody', (WidgetTester tester) async {
+  testWidgets('looking for a customer chooses nobody',
+      (WidgetTester tester) async {
     coupon.clearCouponData();
     await loadCustomers(tester, 'Nour');
     expect(coupon.selectedCustomerIdForCoupon, 0);

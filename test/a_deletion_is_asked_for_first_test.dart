@@ -15,13 +15,23 @@ import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 class _Shop implements ShopServiceInterface {
   final List<int> deleted = <int>[];
 
-  ApiResponse _answer(Map<String, dynamic> data) => ApiResponse.withSuccess(
-      Response<Map<String, dynamic>>(requestOptions: RequestOptions(path: '/payment-information'), statusCode: 200, data: data));
+  ApiResponse _answer(Map<String, dynamic> data) =>
+      ApiResponse.withSuccess(Response<Map<String, dynamic>>(
+          requestOptions: RequestOptions(path: '/payment-information'),
+          statusCode: 200,
+          data: data));
 
   @override
-  Future<dynamic> getPaymentInfoList(int? offset) async => _answer(<String, dynamic>{
+  Future<dynamic> getPaymentInfoList(int? offset) async =>
+      _answer(<String, dynamic>{
         'data': <Map<String, dynamic>>[
-          <String, dynamic>{'id': 7, 'method_name': 'Second account', 'method_info': <String, dynamic>{'account_name': 'Shop'}, 'is_active': true, 'is_default': false},
+          <String, dynamic>{
+            'id': 7,
+            'method_name': 'Second account',
+            'method_info': <String, dynamic>{'account_name': 'Shop'},
+            'is_active': true,
+            'is_default': false
+          },
         ],
         'total_size': 1,
         'limit': 10,
@@ -45,7 +55,8 @@ class _Shipping implements ShippingServiceInterface {
 }
 
 void main() {
-  testWidgets('a payout account is deleted after a yes, and stays after a no', (WidgetTester tester) async {
+  testWidgets('a payout account is deleted after a yes, and stays after a no',
+      (WidgetTester tester) async {
     rootBundle.clear();
     tester.view.physicalSize = const Size(1000, 2000);
     tester.view.devicePixelRatio = 1;
@@ -54,19 +65,28 @@ void main() {
 
     await tester.pumpWidget(MultiProvider(
       providers: <ChangeNotifierProvider<ChangeNotifier>>[
-        ChangeNotifierProvider<ShopController>.value(value: ShopController(shopServiceInterface: service)),
-        ChangeNotifierProvider<ShippingController>.value(value: ShippingController(shippingServiceInterface: _Shipping())),
+        ChangeNotifierProvider<ShopController>.value(
+            value: ShopController(shopServiceInterface: service)),
+        ChangeNotifierProvider<ShippingController>.value(
+            value: ShippingController(shippingServiceInterface: _Shipping())),
       ],
       child: MaterialApp(
         navigatorKey: navigatorKey,
         locale: const Locale('en', 'US'),
         supportedLocales: const <Locale>[Locale('en', 'US')],
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[AppLocalization.delegate, DefaultMaterialLocalizations.delegate, DefaultWidgetsLocalizations.delegate],
+        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+          AppLocalization.delegate,
+          DefaultMaterialLocalizations.delegate,
+          DefaultWidgetsLocalizations.delegate
+        ],
         home: const PaymentInfoScreen(),
       ),
     ));
-    for (int turn = 0; turn < 50 && find.text('Second account').evaluate().isEmpty; turn++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    for (int turn = 0;
+        turn < 50 && find.text('Second account').evaluate().isEmpty;
+        turn++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
     }
 
@@ -75,7 +95,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
-      expect(service.deleted, isEmpty, reason: 'nothing is deleted before the answer');
+      expect(service.deleted, isEmpty,
+          reason: 'nothing is deleted before the answer');
       await tester.tap(find.text(word));
       await tester.pumpAndSettle();
     }

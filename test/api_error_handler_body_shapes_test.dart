@@ -99,11 +99,16 @@ void main() {
     });
 
     for (final int status in <int>[403, 405, 500]) {
-      test('$status whose message is a list of what was wrong gives the first of it', () {
+      test(
+          '$status whose message is a list of what was wrong gives the first of it',
+          () {
         expect(
           ApiErrorHandler.getMessage(_refusal(status, <String, Object>{
             'message': <Object>[
-              <String, String>{'code': 'code', 'message': 'قيمة الكود مستخدمة من قبل.'},
+              <String, String>{
+                'code': 'code',
+                'message': 'قيمة الكود مستخدمة من قبل.'
+              },
             ],
           })),
           'قيمة الكود مستخدمة من قبل.',

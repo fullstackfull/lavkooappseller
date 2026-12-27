@@ -5,7 +5,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dial
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 
 void main() {
-  testWidgets('a question of the app is answered with نعم and لا in Arabic', (WidgetTester tester) async {
+  testWidgets('a question of the app is answered with نعم and لا in Arabic',
+      (WidgetTester tester) async {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('ar', 'SA'),
       supportedLocales: const <Locale>[Locale('ar', 'SA')],
@@ -15,10 +16,15 @@ void main() {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: CustomConfirmationDialogWidget(title: 'x', description: 'y', onYesPressed: () {}),
+      home: CustomConfirmationDialogWidget(
+          title: 'x', description: 'y', onYesPressed: () {}),
     ));
-    for (int turn = 0; turn < 100 && find.byType(CustomConfirmationDialogWidget).evaluate().isEmpty; turn++) {
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+    for (int turn = 0;
+        turn < 100 &&
+            find.byType(CustomConfirmationDialogWidget).evaluate().isEmpty;
+        turn++) {
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
     }
     await tester.pumpAndSettle();

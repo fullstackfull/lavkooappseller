@@ -506,11 +506,13 @@ void main() {
   });
 
   group('the drafts of what is offered to customers', () {
-    testWidgets('the back button of the phone closes the form and stays in the part it was opened from',
+    testWidgets(
+        'the back button of the phone closes the form and stays in the part it was opened from',
         (WidgetTester tester) async {
       final ManagementShell shell = await ManagementShell.signIn();
       await openPart(tester, Icons.local_offer_outlined, shell: shell);
-      await ManagementShell.press(tester, ManagementShell.button('New coupon draft'));
+      await ManagementShell.press(
+          tester, ManagementShell.button('New coupon draft'));
       expect(ManagementShell.button('Save as a draft'), findsOneWidget);
 
       await tester.binding.handlePopRoute();

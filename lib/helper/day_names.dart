@@ -66,13 +66,39 @@ abstract final class DayNames {
         .format(read);
   }
 
-  static const List<String> _weekdays = <String>['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-  static const List<String> _months = <String>['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const List<String> _weekdays = <String>[
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday'
+  ];
+  static const List<String> _months = <String>[
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
 
   /// A place on the calendar the server named in English ("Dec", "7 Dec", "Monday"), in the language of the page.
-  static String ofTheServer(BuildContext context, String name) => name.split(' ').map((String word) {
-        if (_months.contains(word)) return DateFormat('MMM', _language(context)).format(DateTime(2024, _months.indexOf(word) + 1));
-        if (_weekdays.contains(word)) return DateFormat('EEEE', _language(context)).format(DateTime(2024, 1, _weekdays.indexOf(word) + 1));
+  static String ofTheServer(BuildContext context, String name) =>
+      name.split(' ').map((String word) {
+        if (_months.contains(word))
+          return DateFormat('MMM', _language(context))
+              .format(DateTime(2024, _months.indexOf(word) + 1));
+        if (_weekdays.contains(word))
+          return DateFormat('EEEE', _language(context))
+              .format(DateTime(2024, 1, _weekdays.indexOf(word) + 1));
         return word;
       }).join(' ');
 

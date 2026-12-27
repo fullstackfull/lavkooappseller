@@ -678,7 +678,12 @@ void main() {
       expect(
         flow.adapter.requests
             .map((request) => '${request.method} ${request.path}'),
-        <String>['POST $_updatePath', 'GET $_detailsPath', 'GET $_breakdownPath', 'POST $_listPath'],
+        <String>[
+          'POST $_updatePath',
+          'GET $_detailsPath',
+          'GET $_breakdownPath',
+          'POST $_listPath'
+        ],
         reason:
             'the screens must show what the server now says, not what they showed before',
       );
@@ -702,8 +707,7 @@ void main() {
 
     // DEFECT K-16.4-D9 as the seller meets it. The tab stays on Pending and orderType stays 'pending', so the next
     // page of lazy pagination is page 2 of the pending query appended to a list of every status.
-    testWidgets(
-        'that was accepted keeps the seller on the tab they are on',
+    testWidgets('that was accepted keeps the seller on the tab they are on',
         (WidgetTester tester) async {
       final _OrdersFlow flow =
           await _OrdersFlow.pump(tester, _serverThatHonoursTheStatusAsked());
@@ -735,10 +739,15 @@ void main() {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
         ScriptedAdapter.routes(<String, ScriptedServer>{
-          'POST $_updatePath': (_) => ScriptedAnswer.json(<String, Object?>{'success': 0, 'message': deletedCustomerText}, status: 202),
-          'GET $_breakdownPath': (_) => ScriptedAnswer.json(<String, Object?>{}),
-          'GET $_detailsPath': (_) => ScriptedAnswer.json(<Object?>[orderLineJson()]),
-          'POST $_listPath': (_) => ScriptedAnswer.json(orderPageJson(<Map<String, Object?>>[orderJson()])),
+          'POST $_updatePath': (_) => ScriptedAnswer.json(
+              <String, Object?>{'success': 0, 'message': deletedCustomerText},
+              status: 202),
+          'GET $_breakdownPath': (_) =>
+              ScriptedAnswer.json(<String, Object?>{}),
+          'GET $_detailsPath': (_) =>
+              ScriptedAnswer.json(<Object?>[orderLineJson()]),
+          'POST $_listPath': (_) => ScriptedAnswer.json(
+              orderPageJson(<Map<String, Object?>>[orderJson()])),
         }),
       );
 
@@ -787,8 +796,9 @@ void main() {
                 'success': 0,
                 'message': 'Order is already delivered.'
               }),
-    'GET $_breakdownPath': (_) => ScriptedAnswer.json(<String, Object?>{}),
-    'GET $_detailsPath': (_) => ScriptedAnswer.json(
+          'GET $_breakdownPath': (_) =>
+              ScriptedAnswer.json(<String, Object?>{}),
+          'GET $_detailsPath': (_) => ScriptedAnswer.json(
               <Object?>[orderLineJson(orderStatus: 'delivered')]),
           'POST $_listPath': (_) => ScriptedAnswer.json(orderPageJson(
               <Map<String, Object?>>[orderJson(orderStatus: 'delivered')])),
@@ -797,11 +807,17 @@ void main() {
 
       await flow.changeStatus(tester, status: 'pending');
 
-      expect(FlowHarness.shown(tester), <String>['Order is already delivered.']);
+      expect(
+          FlowHarness.shown(tester), <String>['Order is already delivered.']);
       expect(
         flow.adapter.requests
             .map((request) => '${request.method} ${request.path}'),
-        <String>['POST $_updatePath', 'GET $_detailsPath', 'GET $_breakdownPath', 'POST $_listPath'],
+        <String>[
+          'POST $_updatePath',
+          'GET $_detailsPath',
+          'GET $_breakdownPath',
+          'POST $_listPath'
+        ],
       );
       expect(flow.details.orderDetails!.single.order!.orderStatus, 'delivered',
           reason:

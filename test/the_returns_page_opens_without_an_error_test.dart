@@ -9,21 +9,26 @@ import 'support/a_page_with_words.dart';
 
 class _Returns implements ReturnServiceInterface {
   @override
-  Future<dynamic> getReturns({String? status, int offset = 1}) async => answered(<String, dynamic>{'returns': <Object>[], 'total_size': 0});
+  Future<dynamic> getReturns({String? status, int offset = 1}) async =>
+      answered(<String, dynamic>{'returns': <Object>[], 'total_size': 0});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
 void main() {
-  testWidgets('the returns page asks for its list without disturbing the page being built', (WidgetTester tester) async {
-    final ReturnController returns = ReturnController(returnServiceInterface: _Returns());
+  testWidgets(
+      'the returns page asks for its list without disturbing the page being built',
+      (WidgetTester tester) async {
+    final ReturnController returns =
+        ReturnController(returnServiceInterface: _Returns());
     int told = 0;
     returns.addListener(() => told++);
 
-    await openWithWords(tester, const ReturnsScreen(), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<ReturnController>.value(value: returns),
-    ]);
+    await openWithWords(tester, const ReturnsScreen(),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<ReturnController>.value(value: returns),
+        ]);
 
     expect(tester.takeException(), isNull);
     expect(told, greaterThan(1));

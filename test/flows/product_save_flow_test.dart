@@ -311,7 +311,8 @@ void main() {
       await flow.save(tester, isAdd: true);
 
       expect(FlowHarness.shown(tester), <String>[_validationText],
-          reason: 'a general "the add failed" would hide what the seller has to correct');
+          reason:
+              'a general "the add failed" would hide what the seller has to correct');
       await FlowHarness.dismissToast(tester);
       expect(FlowHarness.shown(tester), isEmpty);
       expect(FlowHarness.screenIsOpen(tester), isTrue,

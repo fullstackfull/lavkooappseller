@@ -1101,7 +1101,8 @@ class _VersionsPage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: PlatformRowWidget(
                   icon: Icons.layers_outlined,
-                  title: PlatformAdminTexts.themeVersion(context, version.label),
+                  title:
+                      PlatformAdminTexts.themeVersion(context, version.label),
                   tags: <Widget>[
                     PlatformAdminTag(
                       label: PlatformAdminTexts.versionState(

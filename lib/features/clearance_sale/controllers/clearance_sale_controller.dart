@@ -338,7 +338,8 @@ class ClearanceSaleController extends ChangeNotifier {
     notifyListeners();
   }
 
-  static DateTime? _dayOf(String? written) => written == null ? null : DateTime.tryParse(written)?.toLocal();
+  static DateTime? _dayOf(String? written) =>
+      written == null ? null : DateTime.tryParse(written)?.toLocal();
 
   String formatTime(DateTime dateTime) {
     final DateFormat timeFormatter = DateFormat('hh:mm a');

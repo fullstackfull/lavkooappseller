@@ -9,7 +9,8 @@ abstract final class Upload {
   /// The status of a form that reached nobody. No server of ours answers with it.
   static const int unreachable = 599;
 
-  static Future<http.StreamedResponse> send(http.MultipartRequest request) async {
+  static Future<http.StreamedResponse> send(
+      http.MultipartRequest request) async {
     try {
       return await request.send();
     } on http.ClientException {
@@ -22,5 +23,6 @@ abstract final class Upload {
   }
 
   static http.StreamedResponse _nobody(http.MultipartRequest request) =>
-      http.StreamedResponse(const Stream<List<int>>.empty(), unreachable, request: request);
+      http.StreamedResponse(const Stream<List<int>>.empty(), unreachable,
+          request: request);
 }

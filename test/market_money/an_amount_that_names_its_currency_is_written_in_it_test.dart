@@ -23,7 +23,9 @@ void main() {
       config: moneyStoreConfig(
         currencyModel: 'single_currency',
         symbolPosition: 'left',
-        currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)],
+        currencies: <Map<String, dynamic>>[
+          moneyStoreCurrency(1, 'SR', 'SAR', 1)
+        ],
       ),
       shownCurrencyCode: 'SAR',
     );
@@ -34,7 +36,9 @@ void main() {
         textDirection: TextDirection.ltr,
         child: AmountsInWidget(
           currencyCode: currencyCode,
-          child: Builder(builder: (BuildContext context) => Text(PriceConverter.convertPrice(context, 96.49))),
+          child: Builder(
+              builder: (BuildContext context) =>
+                  Text(PriceConverter.convertPrice(context, 96.49))),
         ),
       ),
     ));
@@ -42,44 +46,81 @@ void main() {
     return tester.widget<Text>(find.byType(Text)).data!;
   }
 
-  testWidgets('an amount of an order in dirhams is written in dirhams', (WidgetTester tester) async {
+  testWidgets('an amount of an order in dirhams is written in dirhams',
+      (WidgetTester tester) async {
     expect(await written(tester, 'AED'), contains('AED'));
   });
 
-  testWidgets('an amount in dinars has three decimals', (WidgetTester tester) async {
-    expect(await written(tester, 'KWD'), allOf(contains('KWD'), contains('96.490')));
+  testWidgets('an amount in dinars has three decimals',
+      (WidgetTester tester) async {
+    expect(await written(tester, 'KWD'),
+        allOf(contains('KWD'), contains('96.490')));
   });
 
-  testWidgets('an amount that names no currency stays in the money of the shop', (WidgetTester tester) async {
+  testWidgets('an amount that names no currency stays in the money of the shop',
+      (WidgetTester tester) async {
     expect(await written(tester, null), contains('SR'));
   });
 
-  testWidgets('what a return did to the balance is written in the currency of its line', (WidgetTester tester) async {
+  testWidgets(
+      'what a return did to the balance is written in the currency of its line',
+      (WidgetTester tester) async {
     final SplashController splash = await loadedSplashController(
-      config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)]),
+      config: moneyStoreConfig(
+          currencyModel: 'single_currency',
+          symbolPosition: 'left',
+          currencies: <Map<String, dynamic>>[
+            moneyStoreCurrency(1, 'SR', 'SAR', 1)
+          ]),
       shownCurrencyCode: 'SAR',
     );
     ReturnLedgerLineWidget line(Object? currency) => ReturnLedgerLineWidget(
-        entry: ReturnLedgerEntryModel.fromJson(<String, dynamic>{'entry_type': 'refund', 'debit': 96.49, 'currency': currency}));
+            entry: ReturnLedgerEntryModel.fromJson(<String, dynamic>{
+          'entry_type': 'refund',
+          'debit': 96.49,
+          'currency': currency
+        }));
 
     await tester.pumpWidget(ChangeNotifierProvider<SplashController>.value(
       value: splash,
-      child: MaterialApp(home: Scaffold(body: Column(children: <Widget>[line('AED'), line(null)]))),
+      child: MaterialApp(
+          home: Scaffold(
+              body: Column(children: <Widget>[line('AED'), line(null)]))),
     ));
 
     expect(find.textContaining('AED'), findsOneWidget);
     expect(find.textContaining('SR'), findsOneWidget);
   });
 
-  testWidgets('a withdrawal asked from the balance of another country is written in its currency, in the list and in its details', (WidgetTester tester) async {
-    TransactionModel request(String? currency) => TransactionModel.fromJson(<String, dynamic>{'id': 29, 'seller_id': 2, 'amount': '8465.50', 'approved': 1, 'created_at': '2026-12-26T03:00:00.000000Z', 'currency_code': currency});
+  testWidgets(
+      'a withdrawal asked from the balance of another country is written in its currency, in the list and in its details',
+      (WidgetTester tester) async {
+    TransactionModel request(String? currency) =>
+        TransactionModel.fromJson(<String, dynamic>{
+          'id': 29,
+          'seller_id': 2,
+          'amount': '8465.50',
+          'approved': 1,
+          'created_at': '2026-12-26T03:00:00.000000Z',
+          'currency_code': currency
+        });
     await openWithWords(
       tester,
-      Scaffold(body: ListView(children: <Widget>[TransactionWidget(transactionModel: request('AED')), TransactionDetailsWidget(transactionModel: request('AED')), TransactionWidget(transactionModel: request(null))])),
+      Scaffold(
+          body: ListView(children: <Widget>[
+        TransactionWidget(transactionModel: request('AED')),
+        TransactionDetailsWidget(transactionModel: request('AED')),
+        TransactionWidget(transactionModel: request(null))
+      ])),
       providers: <SingleChildWidget>[
         ChangeNotifierProvider<SplashController>.value(
           value: await loadedSplashController(
-            config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)]),
+            config: moneyStoreConfig(
+                currencyModel: 'single_currency',
+                symbolPosition: 'left',
+                currencies: <Map<String, dynamic>>[
+                  moneyStoreCurrency(1, 'SR', 'SAR', 1)
+                ]),
             shownCurrencyCode: 'SAR',
           ),
         ),
@@ -91,6 +132,12 @@ void main() {
   });
 
   test('a line of the statement keeps the currency the server named', () {
-    expect(StatementEntryModel.fromJson(const <String, dynamic>{'id': 1, 'credit': 5, 'currency_code': 'AED'}).currencyCode, 'AED');
+    expect(
+        StatementEntryModel.fromJson(const <String, dynamic>{
+          'id': 1,
+          'credit': 5,
+          'currency_code': 'AED'
+        }).currencyCode,
+        'AED');
   });
 }

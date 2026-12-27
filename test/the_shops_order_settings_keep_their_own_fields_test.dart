@@ -14,7 +14,12 @@ import 'support/a_page_with_words.dart';
 
 class _Shop implements ShopServiceInterface {
   @override
-  Future<dynamic> getShop() async => answered(<String, dynamic>{'id': 3, 'name': 'Quillaia', 'rating': 0, 'stock_limit': 6});
+  Future<dynamic> getShop() async => answered(<String, dynamic>{
+        'id': 3,
+        'name': 'Quillaia',
+        'rating': 0,
+        'stock_limit': 6
+      });
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -38,33 +43,46 @@ class _Profile implements ProfileServiceInterface {
 }
 
 void main() {
-  testWidgets('the smallest order and the amount of the free delivery open each in its own field', (WidgetTester tester) async {
+  testWidgets(
+      'the smallest order and the amount of the free delivery open each in its own field',
+      (WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final ShopController shop = ShopController(shopServiceInterface: _Shop());
-    final ProfileController profile = ProfileController(profileServiceInterface: _Profile());
+    final ProfileController profile =
+        ProfileController(profileServiceInterface: _Profile());
     await shop.getShopInfo();
     await profile.getSellerInfo();
 
-    await openWithWords(tester, Scaffold(body: Builder(builder: (_) => const OtherSetupScreen())), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<ShopController>.value(value: shop),
-      ChangeNotifierProvider<ProfileController>.value(value: profile),
-      ChangeNotifierProvider<SplashController>.value(
-        value: await loadedSplashController(
-          config: <String, dynamic>{
-            ...moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)]),
-            'minimum_order_amount_status': 1,
-            'minimum_order_amount_by_seller': 1,
-            'free_delivery_status': 1,
-            'free_delivery_responsibility': 'seller',
-          },
-          shownCurrencyCode: 'SAR',
-        ),
-      ),
-    ]);
+    await openWithWords(tester,
+        Scaffold(body: Builder(builder: (_) => const OtherSetupScreen())),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<ShopController>.value(value: shop),
+          ChangeNotifierProvider<ProfileController>.value(value: profile),
+          ChangeNotifierProvider<SplashController>.value(
+            value: await loadedSplashController(
+              config: <String, dynamic>{
+                ...moneyStoreConfig(
+                    currencyModel: 'single_currency',
+                    symbolPosition: 'left',
+                    currencies: <Map<String, dynamic>>[
+                      moneyStoreCurrency(1, 'SR', 'SAR', 1)
+                    ]),
+                'minimum_order_amount_status': 1,
+                'minimum_order_amount_by_seller': 1,
+                'free_delivery_status': 1,
+                'free_delivery_responsibility': 'seller',
+              },
+              shownCurrencyCode: 'SAR',
+            ),
+          ),
+        ]);
 
-    final List<String> fields = tester.widgetList<EditableText>(find.byType(EditableText)).map((EditableText field) => field.controller.text).toList();
+    final List<String> fields = tester
+        .widgetList<EditableText>(find.byType(EditableText))
+        .map((EditableText field) => field.controller.text)
+        .toList();
     expect(fields.take(2), <String>['75.0', '300.0']);
   });
 }

@@ -14,10 +14,19 @@ class _Riders implements DeliveryServiceInterface {
 }
 
 void main() {
-  testWidgets('the best riders are drawn before anyone was read, and when reading them failed', (WidgetTester tester) async {
-    await openWithWords(tester, const Scaffold(body: SingleChildScrollView(child: TopDeliveryManViewWidget(isMain: true))), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<DeliveryManController>(create: (_) => DeliveryManController(deliveryServiceInterface: _Riders())),
-    ]);
+  testWidgets(
+      'the best riders are drawn before anyone was read, and when reading them failed',
+      (WidgetTester tester) async {
+    await openWithWords(
+        tester,
+        const Scaffold(
+            body: SingleChildScrollView(
+                child: TopDeliveryManViewWidget(isMain: true))),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<DeliveryManController>(
+              create: (_) =>
+                  DeliveryManController(deliveryServiceInterface: _Riders())),
+        ]);
 
     expect(tester.takeException(), isNull);
     expect(find.text('أفضل مندوبي التوصيل'), findsOneWidget);

@@ -11,29 +11,56 @@ class _Products implements AddProductServiceInterface {
 }
 
 void main() {
-  final List<Language> languages = <Language>[Language(code: 'en', name: 'english'), Language(code: 'sa', name: 'Arabic')];
+  final List<Language> languages = <Language>[
+    Language(code: 'en', name: 'english'),
+    Language(code: 'sa', name: 'Arabic')
+  ];
 
   List<String> openedWith(EditProductModel product) {
-    final AddProductController form = AddProductController(shopServiceInterface: _Products());
+    final AddProductController form =
+        AddProductController(shopServiceInterface: _Products());
     form.getTitleAndDescriptionList(languages, product);
 
-    return <String>[for (final TextEditingController box in <TextEditingController>[...form.titleControllerList, ...form.descriptionControllerList]) box.text];
+    return <String>[
+      for (final TextEditingController box in <TextEditingController>[
+        ...form.titleControllerList,
+        ...form.descriptionControllerList
+      ])
+        box.text
+    ];
   }
 
-  Translations written(String locale, String key, String value) => Translations(locale: locale, key: key, value: value);
+  Translations written(String locale, String key, String value) =>
+      Translations(locale: locale, key: key, value: value);
 
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('a product whose first language is the shop\'s own opens with both its languages', () {
+  test(
+      'a product whose first language is the shop\'s own opens with both its languages',
+      () {
     expect(
-      openedWith(EditProductModel(name: 'Rose balm', details: '<p>A balm</p>', translations: <Translations>[written('sa', 'name', 'بلسم'), written('sa', 'description', '<p>وصف</p>')])),
+      openedWith(EditProductModel(
+          name: 'Rose balm',
+          details: '<p>A balm</p>',
+          translations: <Translations>[
+            written('sa', 'name', 'بلسم'),
+            written('sa', 'description', '<p>وصف</p>')
+          ])),
       <String>['Rose balm', 'بلسم', 'A balm', 'وصف'],
     );
   });
 
-  test('a product of a shop whose own language is the second one keeps the words of the first', () {
+  test(
+      'a product of a shop whose own language is the second one keeps the words of the first',
+      () {
     expect(
-      openedWith(EditProductModel(name: 'بلسم', details: '<p>وصف</p>', translations: <Translations>[written('en', 'name', 'Rose balm'), written('en', 'description', '<p>A balm</p>')])),
+      openedWith(EditProductModel(
+          name: 'بلسم',
+          details: '<p>وصف</p>',
+          translations: <Translations>[
+            written('en', 'name', 'Rose balm'),
+            written('en', 'description', '<p>A balm</p>')
+          ])),
       <String>['Rose balm', 'بلسم', 'A balm', 'وصف'],
     );
   });

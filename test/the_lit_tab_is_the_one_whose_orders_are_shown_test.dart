@@ -18,7 +18,12 @@ class _Orders implements OrderServiceInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) {
     asked.add('${invocation.positionalArguments[1]}');
-    return Future<ApiResponse>.value(answered(<String, Object>{'total_size': 0, 'limit': 10, 'offset': 1, 'orders': <Object>[]}));
+    return Future<ApiResponse>.value(answered(<String, Object>{
+      'total_size': 0,
+      'limit': 10,
+      'offset': 1,
+      'orders': <Object>[]
+    }));
   }
 }
 
@@ -26,7 +31,8 @@ class _Details implements OrderDetailsServiceInterface {
   final List<String> asked = <String>[];
 
   @override
-  Future<ApiResponse> setUpOrder(OrderSetupModel orderSetupModel) async => answered(<String, Object>{});
+  Future<ApiResponse> setUpOrder(OrderSetupModel orderSetupModel) async =>
+      answered(<String, Object>{});
 
   @override
   Future<ApiResponse> getOrderDetails(String orderID) async {
@@ -41,13 +47,16 @@ class _Details implements OrderDetailsServiceInterface {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
-  testWidgets('every tab asks for the next page of what its first page showed', (WidgetTester tester) async {
+  testWidgets('every tab asks for the next page of what its first page showed',
+      (WidgetTester tester) async {
     final _Orders server = _Orders();
-    final OrderController orders = OrderController(orderServiceInterface: server);
+    final OrderController orders =
+        OrderController(orderServiceInterface: server);
     await openWithWords(tester, const SizedBox());
 
     for (int tab = 0; tab <= 8; tab++) {
@@ -62,20 +71,27 @@ void main() {
     expect(orders.orderType, 'returned');
 
     await orders.getOrderList(null, 1, 'all', null);
-    expect(orders.orderTypeIndex, 0, reason: 'another page asked for every order, and every order is what is listed now');
+    expect(orders.orderTypeIndex, 0,
+        reason:
+            'another page asked for every order, and every order is what is listed now');
   });
 
-  testWidgets('an order that was changed is read again whole, and the list keeps to its tab', (WidgetTester tester) async {
+  testWidgets(
+      'an order that was changed is read again whole, and the list keeps to its tab',
+      (WidgetTester tester) async {
     final _Orders server = _Orders();
     final _Details details = _Details();
-    final OrderController orders = OrderController(orderServiceInterface: server);
-    await openWithWords(tester, const Scaffold(), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<OrderController>.value(value: orders),
-    ]);
+    final OrderController orders =
+        OrderController(orderServiceInterface: server);
+    await openWithWords(tester, const Scaffold(),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<OrderController>.value(value: orders),
+        ]);
     orders.setIndex(navigatorKey.currentContext!, 7);
     server.asked.clear();
 
-    await OrderDetailsController(orderDetailsServiceInterface: details).setUpOrder(orderSetupModel: OrderSetupModel(orderId: 5));
+    await OrderDetailsController(orderDetailsServiceInterface: details)
+        .setUpOrder(orderSetupModel: OrderSetupModel(orderId: 5));
     await tester.pump(const Duration(seconds: 6));
 
     expect(details.asked, <String>['the order', 'its lateness']);

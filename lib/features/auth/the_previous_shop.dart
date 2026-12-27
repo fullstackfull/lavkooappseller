@@ -12,9 +12,12 @@ import 'package:syriacosmeticsmanger/features/statement/controllers/statement_co
 /// shop to another without the app being closed.
 void forgetThePreviousShop(BuildContext context) {
   Provider.of<OrderController?>(context, listen: false)?.forgetOrders();
-  Provider.of<NotificationController?>(context, listen: false)?.clearNotifications();
-  Provider.of<SellerAnalyticsController?>(context, listen: false)?.clearEarningStatistics();
-  Provider.of<SellerCenterController?>(context, listen: false)?.clearLoadedData();
+  Provider.of<NotificationController?>(context, listen: false)
+      ?.clearNotifications();
+  Provider.of<SellerAnalyticsController?>(context, listen: false)
+      ?.clearEarningStatistics();
+  Provider.of<SellerCenterController?>(context, listen: false)
+      ?.clearLoadedData();
   Provider.of<ActionCenterController?>(context, listen: false)?.clearInsights();
   Provider.of<StatementController?>(context, listen: false)?.clearStatement();
   Provider.of<ProductController?>(context, listen: false)

@@ -27,7 +27,8 @@ class _Profile extends ProfileController {
 
 class _ProfileService implements ProfileServiceInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ResponseModel>.value(ResponseModel(true, ''));
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<ResponseModel>.value(ResponseModel(true, ''));
 }
 
 class _Server implements UnsentSaleServer {
@@ -41,22 +42,39 @@ class _Server implements UnsentSaleServer {
       return null;
     }
 
-    return UnsentSaleAuthority.fromPrincipal(<String, Object?>{'principal_type': 'owner', 'unsent_sales_can_be_written_off': true});
+    return UnsentSaleAuthority.fromPrincipal(<String, Object?>{
+      'principal_type': 'owner',
+      'unsent_sales_can_be_written_off': true
+    });
   }
 
   @override
-  Future<WriteOffAnswer> writeOff(PendingPosOrder sale, {required String reason, required String amountAsShown}) async => WriteOffAnswer.writtenOff;
+  Future<WriteOffAnswer> writeOff(PendingPosOrder sale,
+          {required String reason, required String amountAsShown}) async =>
+      WriteOffAnswer.writtenOff;
 }
 
 void main() {
-  testWidgets('a till opened after the profile arrived still asks who may write a sale off', (WidgetTester tester) async {
+  testWidgets(
+      'a till opened after the profile arrived still asks who may write a sale off',
+      (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _Server server = _Server();
-    final OfflineSalesController outbox =
-        OfflineSalesController(cartServiceInterface: _Service(), sharedPreferences: await SharedPreferences.getInstance(), server: server, hasSession: () => true);
-    await tester.pumpWidget(ChangeNotifierProvider<ProfileController>(create: (_) => _Profile(), child: MaterialApp(navigatorKey: navigatorKey, home: const SizedBox.shrink())));
+    final OfflineSalesController outbox = OfflineSalesController(
+        cartServiceInterface: _Service(),
+        sharedPreferences: await SharedPreferences.getInstance(),
+        server: server,
+        hasSession: () => true);
+    await tester.pumpWidget(ChangeNotifierProvider<ProfileController>(
+        create: (_) => _Profile(),
+        child: MaterialApp(
+            navigatorKey: navigatorKey, home: const SizedBox.shrink())));
 
-    await outbox.enqueue(orderBody: <String, dynamic>{'cart': <Object>[]}, orderAmount: 60, customerName: 'Layla', idempotencyKey: 'key-1');
+    await outbox.enqueue(
+        orderBody: <String, dynamic>{'cart': <Object>[]},
+        orderAmount: 60,
+        customerName: 'Layla',
+        idempotencyKey: 'key-1');
     await tester.pump();
     await tester.pump();
 
@@ -67,18 +85,30 @@ void main() {
     expect(server.asked, 1, reason: 'once for a session');
   });
 
-  testWidgets('opening the unsent sales asks again after the first question met no network', (WidgetTester tester) async {
+  testWidgets(
+      'opening the unsent sales asks again after the first question met no network',
+      (WidgetTester tester) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final _Server server = _Server()..isReached = false;
-    final OfflineSalesController outbox =
-        OfflineSalesController(cartServiceInterface: _Service(), sharedPreferences: await SharedPreferences.getInstance(), server: server, hasSession: () => true, signedInSellerId: () => '3', sessionsEnded: () => 0);
+    final OfflineSalesController outbox = OfflineSalesController(
+        cartServiceInterface: _Service(),
+        sharedPreferences: await SharedPreferences.getInstance(),
+        server: server,
+        hasSession: () => true,
+        signedInSellerId: () => '3',
+        sessionsEnded: () => 0);
     await outbox.readAuthority();
     expect(outbox.authority.isOwner, isFalse);
 
     server.isReached = true;
-    await tester.pumpWidget(ChangeNotifierProvider<OfflineSalesController>.value(
+    await tester
+        .pumpWidget(ChangeNotifierProvider<OfflineSalesController>.value(
       value: outbox,
-      child: MaterialApp(home: Builder(builder: (BuildContext context) => TextButton(onPressed: () => FailedSalesSheet.show(context), child: const Text('open')))),
+      child: MaterialApp(
+          home: Builder(
+              builder: (BuildContext context) => TextButton(
+                  onPressed: () => FailedSalesSheet.show(context),
+                  child: const Text('open')))),
     ));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

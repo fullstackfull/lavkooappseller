@@ -7,5 +7,7 @@ import 'package:path_provider/path_provider.dart';
 Future<Directory> downloadFolder() async {
   final Directory downloads = Directory('/storage/emulated/0/Download');
 
-  return Platform.isAndroid && await downloads.exists() ? downloads : await getApplicationDocumentsDirectory();
+  return Platform.isAndroid && await downloads.exists()
+      ? downloads
+      : await getApplicationDocumentsDirectory();
 }

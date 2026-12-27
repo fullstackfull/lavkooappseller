@@ -28,7 +28,8 @@ class DeliveryService implements DeliveryServiceInterface {
 
     answer == null
         ? ApiChecker.checkApi(apiResponse)
-        : ApiChecker.checkUpload(answer.statusCode ?? 0, answer.data.toString());
+        : ApiChecker.checkUpload(
+            answer.statusCode ?? 0, answer.data.toString());
 
     return ResponseModel(false, '');
   }
@@ -126,7 +127,8 @@ class DeliveryService implements DeliveryServiceInterface {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       String? message = apiResponse.response!.data['message'];
-      showCustomSnackBarWidget(message, Get.context!, isToaster: true, isError: false);
+      showCustomSnackBarWidget(message, Get.context!,
+          isToaster: true, isError: false);
       return ResponseModel(true, message);
     } else {
       ApiChecker.checkApi(apiResponse);

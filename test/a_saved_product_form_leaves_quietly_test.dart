@@ -23,14 +23,21 @@ class _Assistant implements AiServiceInterface {
 }
 
 void main() {
-  testWidgets('the page that is leaving after a save does not ask for the names that were emptied', (WidgetTester tester) async {
+  testWidgets(
+      'the page that is leaving after a save does not ask for the names that were emptied',
+      (WidgetTester tester) async {
     final SplashController splash = await loadedSplashController(
-      config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', decimals: 2, currencies: <Map<String, dynamic>>[
-        moneyStoreCurrency(1, 'SAR', 'SAR', 1),
-      ]),
+      config: moneyStoreConfig(
+          currencyModel: 'single_currency',
+          symbolPosition: 'left',
+          decimals: 2,
+          currencies: <Map<String, dynamic>>[
+            moneyStoreCurrency(1, 'SAR', 'SAR', 1),
+          ]),
       shownCurrencyCode: 'SAR',
     );
-    final AddProductController form = AddProductController(shopServiceInterface: _Products());
+    final AddProductController form =
+        AddProductController(shopServiceInterface: _Products());
     form.titleControllerList.add(TextEditingController(text: 'Clay mask'));
     form.descriptionControllerList.add(TextEditingController(text: 'A mask'));
 
@@ -38,13 +45,16 @@ void main() {
       tester,
       Scaffold(
         body: Consumer<AddProductController>(
-          builder: (_, AddProductController it, __) => TitleAndDescriptionWidget(resProvider: it, index: 0, langCode: 'en'),
+          builder: (_, AddProductController it, __) =>
+              TitleAndDescriptionWidget(
+                  resProvider: it, index: 0, langCode: 'en'),
         ),
       ),
       providers: <SingleChildWidget>[
         ChangeNotifierProvider<AddProductController>.value(value: form),
         ChangeNotifierProvider<SplashController>.value(value: splash),
-        ChangeNotifierProvider<AiController>(create: (_) => AiController(aiServiceInterface: _Assistant())),
+        ChangeNotifierProvider<AiController>(
+            create: (_) => AiController(aiServiceInterface: _Assistant())),
       ],
     );
     expect(find.text('Clay mask'), findsOneWidget);

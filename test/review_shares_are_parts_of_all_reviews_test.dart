@@ -3,7 +3,10 @@ import 'package:syriacosmeticsmanger/features/review/domain/models/product_revie
 
 void main() {
   test('one review of four stars is all of the reviews', () {
-    expect(GroupWiseRating.sharesOf(<GroupWiseRating>[GroupWiseRating(rating: 4, total: 1)]), <int, double>{4: 1});
+    expect(
+        GroupWiseRating.sharesOf(
+            <GroupWiseRating>[GroupWiseRating(rating: 4, total: 1)]),
+        <int, double>{4: 1});
   });
 
   test('the shares of many reviews are parts of one whole', () {

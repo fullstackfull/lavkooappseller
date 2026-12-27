@@ -46,8 +46,10 @@ class OrderWidget extends StatelessWidget {
             currencyCode: orderModel.currencyCode,
             child: Builder(
                 builder: (BuildContext context) => Text(
-                    PriceConverter.convertPrice(context, orderModel.orderAmount ?? 0),
-                    style: robotoBold.copyWith(fontSize: 16, color: palette.primary))),
+                    PriceConverter.convertPrice(
+                        context, orderModel.orderAmount ?? 0),
+                    style: robotoBold.copyWith(
+                        fontSize: 16, color: palette.primary))),
           ),
         ]),
         const SizedBox(height: 7),
@@ -65,7 +67,8 @@ class OrderWidget extends StatelessWidget {
                     Text(
                         DateFormat.jm(
                                 Localizations.localeOf(context).languageCode)
-                            .format(DateTime.parse(orderModel.createdAt!).toLocal()),
+                            .format(DateTime.parse(orderModel.createdAt!)
+                                .toLocal()),
                         style: quiet),
                   if (orderModel.orderType == 'POS')
                     LavkooPillWidget(text: 'POS', color: palette.primary),

@@ -227,7 +227,8 @@ void main() {
     }
   });
 
-  testWidgets('the back button of the phone goes to the part that was in front before, and leaves only from the first',
+  testWidgets(
+      'the back button of the phone goes to the part that was in front before, and leaves only from the first',
       (WidgetTester tester) async {
     await signInAtLevel(2);
     await pumpHome(tester);
@@ -238,13 +239,22 @@ void main() {
     await settle(tester);
     expect(inTitle('Alerts'), findsOneWidget);
 
-    await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.arrow_back_ios)));
+    await tester.tap(find.descendant(
+        of: find.byType(AppBar), matching: find.byIcon(Icons.arrow_back_ios)));
     await settle(tester);
     expect(inTitle('Overview'), findsOneWidget);
-    expect(tester.widget<PopScope<Object?>>(find.byWidgetPredicate((Widget widget) => widget is PopScope).first).canPop, isTrue);
+    expect(
+        tester
+            .widget<PopScope<Object?>>(find
+                .byWidgetPredicate((Widget widget) => widget is PopScope)
+                .first)
+            .canPop,
+        isTrue);
   });
 
-  testWidgets('a question that is closed while it is being answered leaves the page standing', (WidgetTester tester) async {
+  testWidgets(
+      'a question that is closed while it is being answered leaves the page standing',
+      (WidgetTester tester) async {
     await signInAtLevel(2);
     controller.selectMarket('SA');
     await pumpHome(tester);
@@ -256,7 +266,13 @@ void main() {
       await openPart(tester, page);
       await tester.tap(find.text(button).first);
       await settle(tester);
-      await tester.enterText(find.descendant(of: find.byType(AlertDialog), matching: find.byType(TextField)).first, '12');
+      await tester.enterText(
+          find
+              .descendant(
+                  of: find.byType(AlertDialog),
+                  matching: find.byType(TextField))
+              .first,
+          '12');
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(tester.takeException(), isNull, reason: page);

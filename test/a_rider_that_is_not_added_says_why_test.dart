@@ -18,9 +18,13 @@ import 'support/a_page_with_words.dart';
 
 class _Riders implements DeliveryManRepositoryInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => invocation.memberName == #addNewDeliveryMan
-      ? Future<ApiResponse>.value(ApiResponse.withSuccess(
-          Response<String>(requestOptions: RequestOptions(), statusCode: 403, data: '{"errors":[{"code":"phone","message":"رقم الهاتف مستخدم من قبل"}]}')))
+  dynamic noSuchMethod(Invocation invocation) => invocation.memberName ==
+          #addNewDeliveryMan
+      ? Future<ApiResponse>.value(ApiResponse.withSuccess(Response<String>(
+          requestOptions: RequestOptions(),
+          statusCode: 403,
+          data:
+              '{"errors":[{"code":"phone","message":"رقم الهاتف مستخدم من قبل"}]}')))
       : throw UnimplementedError();
 }
 
@@ -29,7 +33,8 @@ class _Refusing implements DeliveryManRepositoryInterface {
   _Refusing(this.answer);
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(answer);
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<ApiResponse>.value(answer);
 }
 
 class _RefusingContacts implements EmergencyContractRepositoryInterface {
@@ -37,7 +42,8 @@ class _RefusingContacts implements EmergencyContractRepositoryInterface {
   _RefusingContacts(this.answer);
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(answer);
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<ApiResponse>.value(answer);
 }
 
 class _Auth implements AuthServiceInterface {
@@ -49,14 +55,26 @@ class _Auth implements AuthServiceInterface {
 }
 
 void main() {
-  testWidgets('a rider the server refuses keeps the form, stops the wheel and says why', (WidgetTester tester) async {
-    final DeliveryManController riders = DeliveryManController(deliveryServiceInterface: DeliveryService(deliveryManRepoInterface: _Riders()));
+  testWidgets(
+      'a rider the server refuses keeps the form, stops the wheel and says why',
+      (WidgetTester tester) async {
+    final DeliveryManController riders = DeliveryManController(
+        deliveryServiceInterface:
+            DeliveryService(deliveryManRepoInterface: _Riders()));
     late BuildContext page;
-    await openWithWords(tester, Scaffold(body: Builder(builder: (BuildContext context) => SizedBox(key: ValueKey<BuildContext>(page = context)))), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<AuthController>(create: (_) => AuthController(authServiceInterface: _Auth())),
-    ]);
+    await openWithWords(
+        tester,
+        Scaffold(
+            body: Builder(
+                builder: (BuildContext context) =>
+                    SizedBox(key: ValueKey<BuildContext>(page = context)))),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<AuthController>(
+              create: (_) => AuthController(authServiceInterface: _Auth())),
+        ]);
 
-    final ResponseModel answer = await riders.addNewDeliveryMan(page, DeliveryManBody());
+    final ResponseModel answer =
+        await riders.addNewDeliveryMan(page, DeliveryManBody());
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(answer.isSuccess, isFalse);
@@ -66,15 +84,28 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  final ApiResponse refused = ApiResponse.withError('المبلغ أكبر من النقد لدى المندوب');
-  final Map<String, Future<Object?> Function()> asked = <String, Future<Object?> Function()>{
-    'cash that is not collected': () async => DeliveryService(deliveryManRepoInterface: _Refusing(refused)).collectCashFromDeliveryMan(26, '900'),
-    'a withdrawal that is not answered': () async => DeliveryService(deliveryManRepoInterface: _Refusing(refused)).deliveryManWithdrawApprovedDenied(1, '', 1),
-    'an emergency contact that is not added': () async => EmergencyService(emergencyContractRepoInterface: _RefusingContacts(refused)).addNewEmergencyContact('a', '1', null),
-    'an emergency contact that is not deleted': () async => EmergencyService(emergencyContractRepoInterface: _RefusingContacts(refused)).deleteEmergencyContact(1),
-    'an emergency contact that is not switched': () async => EmergencyService(emergencyContractRepoInterface: _RefusingContacts(refused)).statusOnOffEmergencyContact(1, 0),
+  final ApiResponse refused =
+      ApiResponse.withError('المبلغ أكبر من النقد لدى المندوب');
+  final Map<String, Future<Object?> Function()> asked =
+      <String, Future<Object?> Function()>{
+    'cash that is not collected': () async =>
+        DeliveryService(deliveryManRepoInterface: _Refusing(refused))
+            .collectCashFromDeliveryMan(26, '900'),
+    'a withdrawal that is not answered': () async =>
+        DeliveryService(deliveryManRepoInterface: _Refusing(refused))
+            .deliveryManWithdrawApprovedDenied(1, '', 1),
+    'an emergency contact that is not added': () async => EmergencyService(
+            emergencyContractRepoInterface: _RefusingContacts(refused))
+        .addNewEmergencyContact('a', '1', null),
+    'an emergency contact that is not deleted': () async => EmergencyService(
+            emergencyContractRepoInterface: _RefusingContacts(refused))
+        .deleteEmergencyContact(1),
+    'an emergency contact that is not switched': () async => EmergencyService(
+            emergencyContractRepoInterface: _RefusingContacts(refused))
+        .statusOnOffEmergencyContact(1, 0),
   };
-  for (final MapEntry<String, Future<Object?> Function()> one in asked.entries) {
+  for (final MapEntry<String, Future<Object?> Function()> one
+      in asked.entries) {
     testWidgets('${one.key} says why', (WidgetTester tester) async {
       await openWithWords(tester, const Scaffold());
 

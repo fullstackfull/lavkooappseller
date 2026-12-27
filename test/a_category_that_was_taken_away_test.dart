@@ -9,7 +9,8 @@ import 'package:syriacosmeticsmanger/features/product/domain/services/category_s
 
 class _Categories implements CategoryServiceInterface {
   @override
-  Future<dynamic> getCategoryList(String languageCode) async => ApiResponse.withSuccess(Response<dynamic>(
+  Future<dynamic> getCategoryList(String languageCode) async =>
+      ApiResponse.withSuccess(Response<dynamic>(
         requestOptions: RequestOptions(),
         statusCode: 200,
         data: <dynamic>[
@@ -36,23 +37,57 @@ Product _in(List<String> ids) => Product.fromJson(<String, dynamic>{
       'unit_price': 10,
       'purchase_price': 5,
       'discount': 0,
-      'category_ids': <dynamic>[for (final (int place, String id) in ids.indexed) <String, dynamic>{'id': id, 'position': place + 1}],
+      'category_ids': <dynamic>[
+        for (final (int place, String id) in ids.indexed)
+          <String, dynamic>{'id': id, 'position': place + 1}
+      ],
     });
 
 void main() {
-  testWidgets('a product of a category that was taken away opens with none chosen, and choosing none is allowed', (WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()));
+  testWidgets(
+      'a product of a category that was taken away opens with none chosen, and choosing none is allowed',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+        MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()));
     final BuildContext context = tester.element(find.byType(SizedBox).first);
-    final CategoryController categories = CategoryController(categoryServiceInterface: _Categories());
+    final CategoryController categories =
+        CategoryController(categoryServiceInterface: _Categories());
 
-    await categories.getCategoryList(context, _in(<String>['99', '98', '97']), 'en');
-    expect((categories.categoryIndex, categories.subCategoryIndex, categories.subSubCategoryIndex), (0, 0, 0));
+    await categories.getCategoryList(
+        context, _in(<String>['99', '98', '97']), 'en');
+    expect((
+      categories.categoryIndex,
+      categories.subCategoryIndex,
+      categories.subSubCategoryIndex
+    ), (
+      0,
+      0,
+      0
+    ));
 
-    await categories.getCategoryList(context, _in(<String>['5', '98', '97']), 'en');
-    expect((categories.categoryIndex, categories.subCategoryIndex, categories.subSubCategoryIndex), (1, 0, 0));
+    await categories.getCategoryList(
+        context, _in(<String>['5', '98', '97']), 'en');
+    expect((
+      categories.categoryIndex,
+      categories.subCategoryIndex,
+      categories.subSubCategoryIndex
+    ), (
+      1,
+      0,
+      0
+    ));
 
-    await categories.getCategoryList(context, _in(<String>['5', '6', '7']), 'en');
-    expect((categories.categoryIndex, categories.subCategoryIndex, categories.subSubCategoryIndex), (1, 1, 1));
+    await categories.getCategoryList(
+        context, _in(<String>['5', '6', '7']), 'en');
+    expect((
+      categories.categoryIndex,
+      categories.subCategoryIndex,
+      categories.subSubCategoryIndex
+    ), (
+      1,
+      1,
+      1
+    ));
 
     categories.setCategoryIndex(0, true);
     await categories.getSubCategoryList(context, 0, true, null);

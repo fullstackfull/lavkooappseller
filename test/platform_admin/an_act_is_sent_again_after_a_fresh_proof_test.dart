@@ -22,12 +22,17 @@ void main() {
 
   setUp(() async {
     service = FakePlatformAdminService();
-    controller = PlatformAdminController(platformAdminServiceInterface: service);
-    final PlatformAdminProfile owner = PlatformAdminProfile.fromJson(fixtureData('me_with_capabilities'));
-    service.onRestore = () async => PlatformAdminResult<PlatformAdminProfile?>.success(owner);
-    service.onProfile = () async => PlatformAdminResult<PlatformAdminProfile>.success(owner);
-    service.onStepUp = (PlatformAdminMfaMethod method, String code) async => PlatformAdminResult<PlatformStepUp>.success(
-        PlatformStepUp.fromJson(fixtureData('step_up_not_required')));
+    controller =
+        PlatformAdminController(platformAdminServiceInterface: service);
+    final PlatformAdminProfile owner =
+        PlatformAdminProfile.fromJson(fixtureData('me_with_capabilities'));
+    service.onRestore =
+        () async => PlatformAdminResult<PlatformAdminProfile?>.success(owner);
+    service.onProfile =
+        () async => PlatformAdminResult<PlatformAdminProfile>.success(owner);
+    service.onStepUp = (PlatformAdminMfaMethod method, String code) async =>
+        PlatformAdminResult<PlatformStepUp>.success(
+            PlatformStepUp.fromJson(fixtureData('step_up_not_required')));
     await controller.restoreSession();
     sent = 0;
     left = null;
@@ -42,7 +47,8 @@ void main() {
       home: Scaffold(
         body: Builder(
           builder: (BuildContext context) => TextButton(
-            onPressed: () async => left = await withAFreshProof(context, controller, () async => answers[sent++]),
+            onPressed: () async => left = await withAFreshProof(
+                context, controller, () async => answers[sent++]),
             child: const Text('send'),
           ),
         ),
@@ -53,10 +59,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  final PlatformAdminFailure wantsProof = PlatformAdminFailure.fromResponse(statusCode: 403, body: fixture('error_step_up_required'));
+  final PlatformAdminFailure wantsProof = PlatformAdminFailure.fromResponse(
+      statusCode: 403, body: fixture('error_step_up_required'));
   const PlatformAdminFailure refused = PlatformAdminFailure.network();
 
-  testWidgets('the operator is asked for the code and the act is sent once more', (WidgetTester tester) async {
+  testWidgets(
+      'the operator is asked for the code and the act is sent once more',
+      (WidgetTester tester) async {
     answers = <PlatformAdminFailure?>[wantsProof, null];
     await act(tester);
     expect(find.byType(PlatformAdminStepUpDialog), findsOneWidget);
@@ -68,7 +77,9 @@ void main() {
     expect(left, isNull);
   });
 
-  testWidgets('the act is sent once more although its own button is drawn anew by the refusal', (WidgetTester tester) async {
+  testWidgets(
+      'the act is sent once more although its own button is drawn anew by the refusal',
+      (WidgetTester tester) async {
     answers = <PlatformAdminFailure?>[wantsProof, null];
     PlatformAdminHarness.useScreen(tester, PlatformAdminHarness.phone);
     final ValueNotifier<int> refusals = ValueNotifier<int>(0);
@@ -82,7 +93,8 @@ void main() {
           builder: (_, int told, __) => Builder(
             key: ValueKey<int>(told),
             builder: (BuildContext context) => TextButton(
-              onPressed: () async => left = await withAFreshProof(context, controller, () async {
+              onPressed: () async =>
+                  left = await withAFreshProof(context, controller, () async {
                 refusals.value++;
                 return answers[sent++];
               }),
@@ -102,10 +114,15 @@ void main() {
     expect(left, isNull);
   });
 
-  testWidgets('a dialog closed without a code sends nothing more', (WidgetTester tester) async {
+  testWidgets('a dialog closed without a code sends nothing more',
+      (WidgetTester tester) async {
     answers = <PlatformAdminFailure?>[wantsProof, null];
     await act(tester);
-    await tester.tap(find.descendant(of: find.byType(PlatformAdminStepUpDialog), matching: find.byType(TextButton)).last);
+    await tester.tap(find
+        .descendant(
+            of: find.byType(PlatformAdminStepUpDialog),
+            matching: find.byType(TextButton))
+        .last);
     await tester.pumpAndSettle();
     expect(sent, 1);
     expect(left?.kind, PlatformAdminFailureKind.stepUpRequired);
@@ -120,13 +137,17 @@ void main() {
   });
 
   test('every page that acts on the session itself can ask for the proof', () {
-    final RegExp acts = RegExp(r'controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
+    final RegExp acts = RegExp(
+        r'controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
     int found = 0;
-    for (final File file in Directory('lib/features/platform_admin/screens').listSync().whereType<File>()) {
+    for (final File file in Directory('lib/features/platform_admin/screens')
+        .listSync()
+        .whereType<File>()) {
       final String source = file.readAsStringSync();
       for (final RegExpMatch act in acts.allMatches(source)) {
         found++;
-        expect(source.substring(0, act.start).trimRight(), endsWith('() =>'), reason: file.path);
+        expect(source.substring(0, act.start).trimRight(), endsWith('() =>'),
+            reason: file.path);
       }
     }
     expect(found, 6);

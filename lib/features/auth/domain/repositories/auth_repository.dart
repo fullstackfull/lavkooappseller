@@ -345,7 +345,8 @@ class AuthRepository implements AuthRepositoryInterface {
     }
 
     http.StreamedResponse response = await Upload.send(request);
-    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
+    if (response.statusCode == Upload.unreachable)
+      return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
       print('=====Response body is here==>${res.body}');

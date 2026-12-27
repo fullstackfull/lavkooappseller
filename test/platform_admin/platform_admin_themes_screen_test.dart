@@ -204,8 +204,7 @@ void main() {
     testWidgets('sees what customers see of another market, in Arabic too',
         (WidgetTester tester) async {
       await openQatar(tester, locale: PlatformAdminHarness.arabic);
-      await ManagementShell.press(
-          tester, ManagementShell.button('بدء تصميم'));
+      await ManagementShell.press(tester, ManagementShell.button('بدء تصميم'));
 
       expect(find.textContaining('مستعادة من النسخة #1'), findsOneWidget);
       expect(find.textContaining('Restored from'), findsNothing);

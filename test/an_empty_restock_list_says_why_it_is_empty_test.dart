@@ -11,10 +11,16 @@ import 'support/a_page_with_words.dart';
 class _NothingAskedFor implements RestockServiceInterface {
   @override
   Future<dynamic> getRestockProductList(Map<dynamic, dynamic> data) async =>
-      answered(<String, dynamic>{'data': <Object>[], 'total_size': 0, 'limit': 10, 'offset': 1});
+      answered(<String, dynamic>{
+        'data': <Object>[],
+        'total_size': 0,
+        'limit': 10,
+        'offset': 1
+      });
 
   @override
-  Future<dynamic> getRestockBrandList() async => answered(<String, dynamic>{'brands': <Object>[]});
+  Future<dynamic> getRestockBrandList() async =>
+      answered(<String, dynamic>{'brands': <Object>[]});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -26,13 +32,18 @@ class _NoCategories extends ChangeNotifier implements CategoryController {
 }
 
 void main() {
-  testWidgets('without a request it says so, and only a search says the product was not found', (WidgetTester tester) async {
-    final RestockController restock = RestockController(restockServiceInterface: _NothingAskedFor());
+  testWidgets(
+      'without a request it says so, and only a search says the product was not found',
+      (WidgetTester tester) async {
+    final RestockController restock =
+        RestockController(restockServiceInterface: _NothingAskedFor());
 
-    await openWithWords(tester, const RestockListScreen(), providers: <ChangeNotifierProvider<dynamic>>[
-      ChangeNotifierProvider<RestockController>.value(value: restock),
-      ChangeNotifierProvider<CategoryController>.value(value: _NoCategories()),
-    ]);
+    await openWithWords(tester, const RestockListScreen(),
+        providers: <ChangeNotifierProvider<dynamic>>[
+          ChangeNotifierProvider<RestockController>.value(value: restock),
+          ChangeNotifierProvider<CategoryController>.value(
+              value: _NoCategories()),
+        ]);
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('لا توجد طلبات لإعادة التوفير'), findsOneWidget);

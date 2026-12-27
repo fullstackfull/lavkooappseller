@@ -21,9 +21,9 @@ class SellerMarketsSource {
 
   Future<List<OfferedMarket>> markets() async {
     try {
-      final Response<dynamic> response =
-          await _client.get(AppConstants.sellerMarketsUri,
-              options: StorefrontConfig.underNoMarket());
+      final Response<dynamic> response = await _client.get(
+          AppConstants.sellerMarketsUri,
+          options: StorefrontConfig.underNoMarket());
       final dynamic body = response.data;
 
       return body is Map<String, dynamic>

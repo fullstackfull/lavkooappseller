@@ -9,8 +9,10 @@ void main() {
     'ar': 'طلب فتح متجرك أُرسل بنجاح إلى الإدارة',
     'en': 'Your shop application request has been sent successfully to admin',
   }.entries) {
-    testWidgets('a new shop reads one whole sentence in ${sentence.key}', (WidgetTester tester) async {
-      await openWithWords(tester, const RegisterSuccessfulWidget(), locale: Locale(sentence.key, sentence.key == 'ar' ? 'SA' : 'US'));
+    testWidgets('a new shop reads one whole sentence in ${sentence.key}',
+        (WidgetTester tester) async {
+      await openWithWords(tester, const RegisterSuccessfulWidget(),
+          locale: Locale(sentence.key, sentence.key == 'ar' ? 'SA' : 'US'));
 
       expect(find.text(sentence.value), findsOneWidget);
     });

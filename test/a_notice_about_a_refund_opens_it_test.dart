@@ -17,7 +17,12 @@ class _Refunds implements RefundServiceInterface {
   @override
   Future<ApiResponse> getSingleRefundModel(int? refundId) async {
     asked.add('refund $refundId');
-    return answered(<String, Object>{'id': 2, 'order_details_id': 17, 'status': 'pending', 'amount': 5});
+    return answered(<String, Object>{
+      'id': 2,
+      'order_details_id': 17,
+      'status': 'pending',
+      'amount': 5
+    });
   }
 
   @override
@@ -27,18 +32,27 @@ class _Refunds implements RefundServiceInterface {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 void main() {
-  testWidgets('a notice that names the refund alone asks for its line too, and going back leaves what was open', (WidgetTester tester) async {
+  testWidgets(
+      'a notice that names the refund alone asks for its line too, and going back leaves what was open',
+      (WidgetTester tester) async {
     final _Refunds server = _Refunds();
-    await openWithWords(tester, const Scaffold(body: Text('what was open')), providers: <SingleChildWidget>[
-      ChangeNotifierProvider<RefundController>.value(value: RefundController(refundServiceInterface: server)),
-    ]);
+    await openWithWords(tester, const Scaffold(body: Text('what was open')),
+        providers: <SingleChildWidget>[
+          ChangeNotifierProvider<RefundController>.value(
+              value: RefundController(refundServiceInterface: server)),
+        ]);
 
-    final Widget page = NotificationScreens.of(NotificationBody.fromJson(<String, dynamic>{'type': 'refund', 'refund_id': '2'}), signedIn: true)!;
-    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => page));
+    final Widget page = NotificationScreens.of(
+        NotificationBody.fromJson(
+            <String, dynamic>{'type': 'refund', 'refund_id': '2'}),
+        signedIn: true)!;
+    navigatorKey.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => page));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(server.asked, <String>['refund 2', 'line 17']);

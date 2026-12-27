@@ -11,26 +11,40 @@ import 'support/a_page_with_words.dart';
 
 class _Talks implements ChatServiceInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError('${invocation.memberName}');
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError('${invocation.memberName}');
 }
 
 bool _canSend(WidgetTester tester) =>
-    tester.widget<IconButton>(find.ancestor(of: find.byIcon(Icons.send_rounded), matching: find.byType(IconButton))).onPressed != null;
+    tester
+        .widget<IconButton>(find.ancestor(
+            of: find.byIcon(Icons.send_rounded),
+            matching: find.byType(IconButton)))
+        .onPressed !=
+    null;
 
 void main() {
-  testWidgets('a face alone can be sent, and nothing written cannot', (WidgetTester tester) async {
+  testWidgets('a face alone can be sent, and nothing written cannot',
+      (WidgetTester tester) async {
     final ChatController talks = ChatController(chatServiceInterface: _Talks());
-    final List<SingleChildWidget> providers = <SingleChildWidget>[ChangeNotifierProvider<ChatController>.value(value: talks)];
+    final List<SingleChildWidget> providers = <SingleChildWidget>[
+      ChangeNotifierProvider<ChatController>.value(value: talks)
+    ];
     talks.toggleSendButtonActivity();
-    await openWithWords(tester, const Scaffold(body: SendMessageWidget(id: 3)), locale: const Locale('ar', 'SA'), providers: providers);
+    await openWithWords(tester, const Scaffold(body: SendMessageWidget(id: 3)),
+        locale: const Locale('ar', 'SA'), providers: providers);
     await tester.pump();
-    expect(_canSend(tester), isFalse, reason: 'nothing stands in the box of this talk');
+    expect(_canSend(tester), isFalse,
+        reason: 'nothing stands in the box of this talk');
 
     await tester.tap(find.byIcon(Icons.emoji_emotions_outlined));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('No Recents'), findsNothing);
 
-    tester.widget<EmojiPicker>(find.byType(EmojiPicker)).textEditingController!.text = '😀';
+    tester
+        .widget<EmojiPicker>(find.byType(EmojiPicker))
+        .textEditingController!
+        .text = '😀';
     await tester.pump();
     expect(_canSend(tester), isTrue);
 

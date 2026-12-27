@@ -13,7 +13,8 @@ void main() {
       tester,
       Scaffold(
         body: StatefulBuilder(
-          builder: (BuildContext context, StateSetter setState) => Column(children: <Widget>[
+          builder: (BuildContext context, StateSetter setState) =>
+              Column(children: <Widget>[
             ProductNamesFieldWidget(
               label: 'author',
               known: const <String>['Huda Writer'],
@@ -28,7 +29,8 @@ void main() {
     );
   }
 
-  testWidgets('a known name is added by choosing it', (WidgetTester tester) async {
+  testWidgets('a known name is added by choosing it',
+      (WidgetTester tester) async {
     await open(tester);
     await tester.enterText(find.byType(TextField).first, 'hu');
     await tester.pumpAndSettle();
@@ -37,10 +39,13 @@ void main() {
 
     expect(names, <String>['Huda Writer']);
     expect(find.widgetWithText(InputChip, 'Huda Writer'), findsOneWidget);
-    expect(tester.widget<TextField>(find.byType(TextField).first).controller!.text, isEmpty);
+    expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        isEmpty);
   });
 
-  testWidgets('a name that was typed is not lost by going on', (WidgetTester tester) async {
+  testWidgets('a name that was typed is not lost by going on',
+      (WidgetTester tester) async {
     await open(tester);
     await tester.enterText(find.byType(TextField).first, ' Sami ');
     await tester.pumpAndSettle();

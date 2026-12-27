@@ -15,9 +15,28 @@ class _CartService implements CartServiceInterface {
 
 Future<CartController> _bill(WidgetTester tester, {required int stock}) async {
   await openWithWords(tester, const Scaffold());
-  final CartController till = CartController(cartServiceInterface: _CartService())..resetUserCard();
+  final CartController till =
+      CartController(cartServiceInterface: _CartService())..resetUserCard();
   till.currentCartModel!
-    ..cart = <CartModel>[CartModel(100, 0, 1, 0, '', null, null, null, Product(id: 1, name: 'Cream', productType: 'physical', currentStock: stock, tax: 0, taxModel: 'exclude'), 'exclude')]
+    ..cart = <CartModel>[
+      CartModel(
+          100,
+          0,
+          1,
+          0,
+          '',
+          null,
+          null,
+          null,
+          Product(
+              id: 1,
+              name: 'Cream',
+              productType: 'physical',
+              currentStock: stock,
+              tax: 0,
+              taxModel: 'exclude'),
+          'exclude')
+    ]
     ..couponAmount = 15
     ..extraDiscount = 10;
 
@@ -25,11 +44,18 @@ Future<CartController> _bill(WidgetTester tester, {required int stock}) async {
 }
 
 void main() {
-  for (final (String name, bool isIncrement, int stock) in <(String, bool, int)>[('less than one', false, 5), ('more than there are', true, 1)]) {
-    testWidgets('a step to $name is refused and the coupon and the discount stay on the bill', (WidgetTester tester) async {
+  for (final (String name, bool isIncrement, int stock) in <(
+    String,
+    bool,
+    int
+  )>[('less than one', false, 5), ('more than there are', true, 1)]) {
+    testWidgets(
+        'a step to $name is refused and the coupon and the discount stay on the bill',
+        (WidgetTester tester) async {
       final CartController till = await _bill(tester, stock: stock);
 
-      till.setQuantity(navigatorKey.currentContext!, isIncrement, 0, showToaster: true);
+      till.setQuantity(navigatorKey.currentContext!, isIncrement, 0,
+          showToaster: true);
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(till.currentCartModel!.cart!.single.quantity, 1);
@@ -41,7 +67,9 @@ void main() {
     });
   }
 
-  testWidgets('a step that is taken asks for the coupon and the discount again, as they were counted from the old total', (WidgetTester tester) async {
+  testWidgets(
+      'a step that is taken asks for the coupon and the discount again, as they were counted from the old total',
+      (WidgetTester tester) async {
     final CartController till = await _bill(tester, stock: 5);
 
     till.setQuantity(navigatorKey.currentContext!, true, 0, showToaster: true);

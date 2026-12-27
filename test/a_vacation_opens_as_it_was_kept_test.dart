@@ -21,7 +21,8 @@ void main() {
       value: shop,
       child: MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()),
     ));
-    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => page));
+    navigatorKey.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => page));
     await tester.pumpAndSettle();
   }
 
@@ -38,18 +39,25 @@ void main() {
       ));
   });
 
-  testWidgets('the message to the customers is there when the page is opened again', (WidgetTester tester) async {
+  testWidgets(
+      'the message to the customers is there when the page is opened again',
+      (WidgetTester tester) async {
     await open(tester, const VacationModeScreen());
     expect(find.text('Back soon'), findsOneWidget);
   });
 
-  testWidgets('the calendar opens for a vacation that is over', (WidgetTester tester) async {
-    await open(tester, Builder(
-      builder: (BuildContext context) => TextButton(
-        onPressed: () => shop.selectDateTime('start', false, context, dateTime: DateTime.parse(shop.vacationModel!.vacationStartDate!)),
-        child: const Text('open'),
-      ),
-    ));
+  testWidgets('the calendar opens for a vacation that is over',
+      (WidgetTester tester) async {
+    await open(
+        tester,
+        Builder(
+          builder: (BuildContext context) => TextButton(
+            onPressed: () => shop.selectDateTime('start', false, context,
+                dateTime:
+                    DateTime.parse(shop.vacationModel!.vacationStartDate!)),
+            child: const Text('open'),
+          ),
+        ));
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);

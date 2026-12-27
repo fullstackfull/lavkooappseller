@@ -52,7 +52,8 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/platform_admin/widgets/platform_report_card.dart':
       <String, String>{'orders.total': _count},
   'lib/features/automation/widgets/automation_widgets.dart': <String, String>{
-    'discount == discount.roundToDouble() ? discount.toInt() : discount': 'a percentage, not money',
+    'discount == discount.roundToDouble() ? discount.toInt() : discount':
+        'a percentage, not money',
   },
   'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
     'job.total': _count,

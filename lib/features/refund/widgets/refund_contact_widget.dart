@@ -66,7 +66,8 @@ class RefundContactWidget extends StatelessWidget {
             label: getTranslated('email', context) ?? '',
             isDimmed: !hasEmail,
             onTap: hasEmail
-                ? () => openOutside(context, '${Uri(scheme: 'mailto', path: email)}')
+                ? () => openOutside(
+                    context, '${Uri(scheme: 'mailto', path: email)}')
                 : null,
           ),
           const SizedBox(width: 8),
@@ -74,8 +75,7 @@ class RefundContactWidget extends StatelessWidget {
             icon: Icons.call_outlined,
             label: getTranslated('call', context) ?? '',
             isDimmed: !hasPhone,
-            onTap:
-                hasPhone ? () => openOutside(context, 'tel:$phone') : null,
+            onTap: hasPhone ? () => openOutside(context, 'tel:$phone') : null,
           ),
         ],
       ]),

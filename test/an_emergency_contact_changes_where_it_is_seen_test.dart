@@ -14,17 +14,25 @@ class _Contacts implements EmergencyServiceInterface {
 
   List<ContactList> _named(String part) => <ContactList>[
         for (final ContactList one in kept)
-          if (one.name!.contains(part)) ContactList(id: one.id, name: one.name, phone: one.phone, status: one.status),
+          if (one.name!.contains(part))
+            ContactList(
+                id: one.id,
+                name: one.name,
+                phone: one.phone,
+                status: one.status),
       ];
 
   @override
-  Future<dynamic> getEmergencyContactList(String? key) async => EmergencyContactModel(contactList: _named(''));
+  Future<dynamic> getEmergencyContactList(String? key) async =>
+      EmergencyContactModel(contactList: _named(''));
 
   @override
-  Future<dynamic> getEmergencyContactListSearch(String? key) async => EmergencyContactModel(contactList: _named(key!));
+  Future<dynamic> getEmergencyContactListSearch(String? key) async =>
+      EmergencyContactModel(contactList: _named(key!));
 
   @override
-  Future<dynamic> addNewEmergencyContact(String name, String phone, int? id, {bool isUpdate = false}) async {
+  Future<dynamic> addNewEmergencyContact(String name, String phone, int? id,
+      {bool isUpdate = false}) async {
     kept.firstWhere((ContactList one) => one.id == id).name = name;
     return ResponseModel(true, '');
   }
@@ -36,24 +44,33 @@ class _Contacts implements EmergencyServiceInterface {
   }
 
   @override
-  Future<dynamic> statusOnOffEmergencyContact(int? id, int status) async => ResponseModel(true, '');
+  Future<dynamic> statusOnOffEmergencyContact(int? id, int status) async =>
+      ResponseModel(true, '');
 }
 
 void main() {
-  testWidgets('what is done to a contact that was searched for is done to that contact, and is seen at once', (WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()));
+  testWidgets(
+      'what is done to a contact that was searched for is done to that contact, and is seen at once',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+        MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()));
     final BuildContext context = tester.element(find.byType(SizedBox).first);
-    final EmergencyContactController contacts = EmergencyContactController(emergencyServiceInterface: _Contacts());
+    final EmergencyContactController contacts =
+        EmergencyContactController(emergencyServiceInterface: _Contacts());
     await contacts.getEmergencyContactList();
     contacts.toggleIsSearchActive(true);
     await contacts.getEmergencyContactListSearch('Night');
 
-    await contacts.statusOnOffEmergencyContact(context, contacts.contactSearchList.single, 0);
+    await contacts.statusOnOffEmergencyContact(
+        context, contacts.contactSearchList.single, 0);
     expect(contacts.contactSearchList.single.status, 0);
-    expect(contacts.contactList.map((ContactList one) => one.status), <int>[1, 0]);
+    expect(
+        contacts.contactList.map((ContactList one) => one.status), <int>[1, 0]);
 
-    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
-    await contacts.addNewEmergencyContact(context, 'Night desk 2', '+9662', 2, isUpdate: true);
+    navigatorKey.currentState!
+        .push(MaterialPageRoute<void>(builder: (_) => const SizedBox()));
+    await contacts.addNewEmergencyContact(context, 'Night desk 2', '+9662', 2,
+        isUpdate: true);
     await tester.pumpAndSettle();
     expect(contacts.contactSearchList.single.name, 'Night desk 2');
 

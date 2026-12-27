@@ -8,7 +8,10 @@ import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.da
 class _NoRiders implements DeliveryServiceInterface {
   @override
   Future<dynamic> getDeliveryManList() async =>
-      ApiResponse.withSuccess(Response<List<dynamic>>(requestOptions: RequestOptions(path: '/riders'), statusCode: 200, data: <dynamic>[]));
+      ApiResponse.withSuccess(Response<List<dynamic>>(
+          requestOptions: RequestOptions(path: '/riders'),
+          statusCode: 200,
+          data: <dynamic>[]));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -17,7 +20,8 @@ class _NoRiders implements DeliveryServiceInterface {
 /// The setup of such an order could not be saved at all: its rider had no place in the list, and the place was read.
 void main() {
   test('the list of riders stands at none chosen', () async {
-    final DeliveryManController riders = DeliveryManController(deliveryServiceInterface: _NoRiders());
+    final DeliveryManController riders =
+        DeliveryManController(deliveryServiceInterface: _NoRiders());
 
     await riders.getDeliveryManList(Order(deliveryManId: 7));
 

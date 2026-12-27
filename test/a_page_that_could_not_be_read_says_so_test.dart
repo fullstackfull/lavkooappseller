@@ -46,51 +46,108 @@ import 'support/a_page_with_words.dart';
 
 mixin _NoAnswer {
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(ApiResponse.withError('no_internet_connection'));
+  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(
+      ApiResponse.withError('no_internet_connection'));
 }
 
 class _StatementDown with _NoAnswer implements StatementServiceInterface {}
+
 class _ReturnDown with _NoAnswer implements ReturnServiceInterface {}
+
 class _BrandClaimDown with _NoAnswer implements BrandClaimServiceInterface {}
+
 class _BulkJobDown with _NoAnswer implements BulkJobServiceInterface {}
+
 class _AutomationDown with _NoAnswer implements AutomationServiceInterface {}
-class _ControlTowerDown with _NoAnswer implements ControlTowerServiceInterface {}
+
+class _ControlTowerDown
+    with _NoAnswer
+    implements ControlTowerServiceInterface {}
+
 class _InventoryDown with _NoAnswer implements InventoryServiceInterface {}
-class _FinanceControlDown with _NoAnswer implements FinanceControlServiceInterface {}
+
+class _FinanceControlDown
+    with _NoAnswer
+    implements FinanceControlServiceInterface {}
+
 class _RefundDown with _NoAnswer implements RefundServiceInterface {}
+
 class _VatDown with _NoAnswer implements VatServiceInterface {}
+
 class _OrderDown with _NoAnswer implements OrderServiceInterface {}
-class _SellerCenterDown with _NoAnswer implements SellerCenterServiceInterface {}
+
+class _SellerCenterDown
+    with _NoAnswer
+    implements SellerCenterServiceInterface {}
 
 void main() {
   // A build with the markets lit names the market of the seller above the lists that show money.
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
-    GetIt.instance.registerSingleton<SellerMarketController>(controllerOn(await SharedPreferences.getInstance()));
+    GetIt.instance.registerSingleton<SellerMarketController>(
+        controllerOn(await SharedPreferences.getInstance()));
   });
   tearDown(() => GetIt.instance.unregister<SellerMarketController>());
 
-  final Map<Widget, SingleChildWidget Function()> pages = <Widget, SingleChildWidget Function()>{
-    const StatementScreen(): () => ChangeNotifierProvider<StatementController>(create: (_) => StatementController(statementServiceInterface: _StatementDown())),
-    const ReturnsScreen(): () => ChangeNotifierProvider<ReturnController>(create: (_) => ReturnController(returnServiceInterface: _ReturnDown())),
-    const BrandClaimsScreen(): () => ChangeNotifierProvider<BrandClaimController>(create: (_) => BrandClaimController(brandClaimServiceInterface: _BrandClaimDown())),
-    const BulkJobsScreen(): () => ChangeNotifierProvider<BulkJobController>(create: (_) => BulkJobController(bulkJobServiceInterface: _BulkJobDown())),
-    const AutomationScreen(): () => ChangeNotifierProvider<AutomationController>(create: (_) => AutomationController(automationServiceInterface: _AutomationDown())),
-    const ControlTowerScreen(): () => ChangeNotifierProvider<ControlTowerController>(create: (_) => ControlTowerController(controlTowerServiceInterface: _ControlTowerDown())),
-    const InventoryScreen(): () => ChangeNotifierProvider<InventoryController>(create: (_) => InventoryController(inventoryServiceInterface: _InventoryDown())),
-    const FinanceControlScreen(): () => ChangeNotifierProvider<FinanceControlController>(create: (_) => FinanceControlController(financeControlServiceInterface: _FinanceControlDown())),
-    const RefundScreen(fromNotification: false): () => MultiProvider(providers: <SingleChildWidget>[ChangeNotifierProvider<VatController>(create: (_) => VatController(vatServiceInterface: _VatDown())), ChangeNotifierProvider<RefundController>(create: (_) => RefundController(refundServiceInterface: _RefundDown()))]),
-    const OrderScreen(): () => ChangeNotifierProvider<OrderController>(create: (_) => OrderController(orderServiceInterface: _OrderDown())),
-    const PayoutsScreen(): () => ChangeNotifierProvider<SellerCenterController>(create: (_) => SellerCenterController(sellerCenterServiceInterface: _SellerCenterDown())),
+  final Map<Widget, SingleChildWidget Function()> pages =
+      <Widget, SingleChildWidget Function()>{
+    const StatementScreen(): () => ChangeNotifierProvider<StatementController>(
+        create: (_) =>
+            StatementController(statementServiceInterface: _StatementDown())),
+    const ReturnsScreen(): () => ChangeNotifierProvider<ReturnController>(
+        create: (_) => ReturnController(returnServiceInterface: _ReturnDown())),
+    const BrandClaimsScreen(): () =>
+        ChangeNotifierProvider<BrandClaimController>(
+            create: (_) => BrandClaimController(
+                brandClaimServiceInterface: _BrandClaimDown())),
+    const BulkJobsScreen(): () => ChangeNotifierProvider<BulkJobController>(
+        create: (_) =>
+            BulkJobController(bulkJobServiceInterface: _BulkJobDown())),
+    const AutomationScreen(): () =>
+        ChangeNotifierProvider<AutomationController>(
+            create: (_) => AutomationController(
+                automationServiceInterface: _AutomationDown())),
+    const ControlTowerScreen(): () =>
+        ChangeNotifierProvider<ControlTowerController>(
+            create: (_) => ControlTowerController(
+                controlTowerServiceInterface: _ControlTowerDown())),
+    const InventoryScreen(): () => ChangeNotifierProvider<InventoryController>(
+        create: (_) =>
+            InventoryController(inventoryServiceInterface: _InventoryDown())),
+    const FinanceControlScreen(): () =>
+        ChangeNotifierProvider<FinanceControlController>(
+            create: (_) => FinanceControlController(
+                financeControlServiceInterface: _FinanceControlDown())),
+    const RefundScreen(fromNotification: false): () =>
+        MultiProvider(providers: <SingleChildWidget>[
+          ChangeNotifierProvider<VatController>(
+              create: (_) => VatController(vatServiceInterface: _VatDown())),
+          ChangeNotifierProvider<RefundController>(
+              create: (_) =>
+                  RefundController(refundServiceInterface: _RefundDown()))
+        ]),
+    const OrderScreen(): () => ChangeNotifierProvider<OrderController>(
+        create: (_) => OrderController(orderServiceInterface: _OrderDown())),
+    const PayoutsScreen(): () => ChangeNotifierProvider<SellerCenterController>(
+        create: (_) => SellerCenterController(
+            sellerCenterServiceInterface: _SellerCenterDown())),
   };
 
   pages.forEach((Widget page, SingleChildWidget Function() provider) {
-    testWidgets('${page.runtimeType} says why it could not be read, and asks again', (WidgetTester tester) async {
-      await openWithWords(tester, page, locale: const Locale('en', 'US'), providers: <SingleChildWidget>[provider()]);
+    testWidgets(
+        '${page.runtimeType} says why it could not be read, and asks again',
+        (WidgetTester tester) async {
+      await openWithWords(tester, page,
+          locale: const Locale('en', 'US'),
+          providers: <SingleChildWidget>[provider()]);
       // The lists of the orders and of the refunds are asked for by the home page.
       final BuildContext context = tester.element(find.byWidget(page));
-      if (page is OrderScreen) await context.read<OrderController>().getOrderList(context, 1, 'all', null);
-      if (page is RefundScreen && context.mounted) await context.read<RefundController>().getRefundList(context);
+      if (page is OrderScreen)
+        await context
+            .read<OrderController>()
+            .getOrderList(context, 1, 'all', null);
+      if (page is RefundScreen && context.mounted)
+        await context.read<RefundController>().getRefundList(context);
       await tester.pump(const Duration(seconds: 5));
 
       expect(find.text('No internet connection'), findsWidgets);

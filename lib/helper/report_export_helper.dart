@@ -27,7 +27,9 @@ class ReportExportHelper {
   }
 
   /// A moment of the server, in the time of the reader and as a table reads it.
-  static String? moment(String? serverTime) => serverTime == null ? null : DateConverter.isoStringToLocalString(serverTime);
+  static String? moment(String? serverTime) => serverTime == null
+      ? null
+      : DateConverter.isoStringToLocalString(serverTime);
 
   static String buildCsv({
     required List<String> headers,

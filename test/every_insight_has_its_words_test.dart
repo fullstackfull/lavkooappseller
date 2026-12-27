@@ -33,9 +33,14 @@ const List<String> _titles = <String>[
 void main() {
   for (final String language in <String>['ar', 'en']) {
     test('every insight of the action centre has a title in $language', () {
-      final Map<String, dynamic> words = jsonDecode(File('assets/language/$language.json').readAsStringSync()) as Map<String, dynamic>;
+      final Map<String, dynamic> words =
+          jsonDecode(File('assets/language/$language.json').readAsStringSync())
+              as Map<String, dynamic>;
 
-      expect(_titles.where((String title) => (words[title] as String? ?? '').isEmpty), isEmpty);
+      expect(
+          _titles
+              .where((String title) => (words[title] as String? ?? '').isEmpty),
+          isEmpty);
     });
   }
 }

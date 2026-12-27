@@ -10,7 +10,8 @@ import 'support/a_page_with_words.dart';
 
 class _Service implements ActionCenterServiceInterface {
   @override
-  dynamic noSuchMethod(Invocation invocation) => Future<ApiResponse>.value(ApiResponse.withSuccess(Response<dynamic>(
+  dynamic noSuchMethod(Invocation invocation) =>
+      Future<ApiResponse>.value(ApiResponse.withSuccess(Response<dynamic>(
         requestOptions: RequestOptions(path: '/'),
         statusCode: 200,
         data: <String, dynamic>{
@@ -22,12 +23,19 @@ class _Service implements ActionCenterServiceInterface {
 }
 
 void main() {
-  testWidgets('the action centre opened while another page listens to it asks for its insights without an error', (WidgetTester tester) async {
-    final ActionCenterController centre = ActionCenterController(actionCenterServiceInterface: _Service());
+  testWidgets(
+      'the action centre opened while another page listens to it asks for its insights without an error',
+      (WidgetTester tester) async {
+    final ActionCenterController centre =
+        ActionCenterController(actionCenterServiceInterface: _Service());
     await openWithWords(
       tester,
-      Consumer<ActionCenterController>(builder: (_, ActionCenterController one, __) => const ActionCenterScreen()),
-      providers: <ChangeNotifierProvider<ActionCenterController>>[ChangeNotifierProvider<ActionCenterController>.value(value: centre)],
+      Consumer<ActionCenterController>(
+          builder: (_, ActionCenterController one, __) =>
+              const ActionCenterScreen()),
+      providers: <ChangeNotifierProvider<ActionCenterController>>[
+        ChangeNotifierProvider<ActionCenterController>.value(value: centre)
+      ],
     );
     await tester.pumpAndSettle();
 

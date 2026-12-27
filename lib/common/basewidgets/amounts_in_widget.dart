@@ -5,14 +5,19 @@ import 'package:flutter/widgets.dart';
 class AmountsInWidget extends InheritedWidget {
   final String? currencyCode;
 
-  const AmountsInWidget({super.key, required this.currencyCode, required super.child});
+  const AmountsInWidget(
+      {super.key, required this.currencyCode, required super.child});
 
   static String? of(BuildContext context) {
-    final String? code = context.getInheritedWidgetOfExactType<AmountsInWidget>()?.currencyCode?.trim();
+    final String? code = context
+        .getInheritedWidgetOfExactType<AmountsInWidget>()
+        ?.currencyCode
+        ?.trim();
 
     return code == null || code.isEmpty ? null : code;
   }
 
   @override
-  bool updateShouldNotify(AmountsInWidget oldWidget) => oldWidget.currencyCode != currencyCode;
+  bool updateShouldNotify(AmountsInWidget oldWidget) =>
+      oldWidget.currencyCode != currencyCode;
 }

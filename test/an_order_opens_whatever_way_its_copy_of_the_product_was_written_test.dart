@@ -23,8 +23,10 @@ void main() {
   }
 
   for (final bool asText in <bool>[false, true]) {
-    test('the copy is read with its numbers as ${asText ? 'text' : 'numbers'}', () {
-      final ProductDetails product = ProductDetails.fromJson(copy(asText: asText));
+    test('the copy is read with its numbers as ${asText ? 'text' : 'numbers'}',
+        () {
+      final ProductDetails product =
+          ProductDetails.fromJson(copy(asText: asText));
 
       expect(product.id, 3991);
       expect(product.brandId, 14);
