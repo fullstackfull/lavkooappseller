@@ -1,5 +1,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 
 class CountryCodeHelper{
 
@@ -26,6 +28,10 @@ class CountryCodeHelper{
     debugPrint('=======>>$countryCode');
     return countryCode;
   }
+
+  /// The dial code of the country the platform works in, with its plus.
+  static String ofTheShop(BuildContext context) =>
+      CountryCode.fromCountryCode(Provider.of<SplashController>(context, listen: false).configModel?.countryCode ?? '').dialCode ?? '+966';
 
   static String extractPhoneNumber(String countryCode, String phoneNumber) {
     return phoneNumber.replaceAll(countryCode, '');

@@ -2,12 +2,12 @@ import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -17,7 +17,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_fe
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
@@ -37,11 +36,15 @@ class DeliveryManInfoWidget extends StatefulWidget {
 }
 
 class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
-  String? _countryDialCode = Provider.of<SplashController>(Get.context!, listen: false).configModel?.countryCode ?? '';
 
   @override
   void initState() {
     super.initState();
+    if (!widget.isPassword) {
+      final String kept = (widget.deliveryMan?.countryCode ?? '').replaceAll('+', '').trim();
+      Provider.of<DeliveryManController>(context, listen: false)
+          .setCountryDialCode(kept.isEmpty ? CountryCodeHelper.ofTheShop(context) : '+$kept');
+    }
     if(widget.deliveryMan != null && !widget.isPassword) {
       Provider.of<DeliveryManController>(context, listen: false).firstNameController.text = widget.deliveryMan!.fName!;
       Provider.of<DeliveryManController>(context, listen: false).lastNameController.text = widget.deliveryMan!.lName!;
@@ -124,8 +127,7 @@ class _DeliveryManInfoWidgetState extends State<DeliveryManInfoWidget> {
             child: Row(children: [
               CodePickerWidget(
                 onChanged: (CountryCode countryCode) {
-                  _countryDialCode = countryCode.dialCode;
-                  deliveryManController.setCountryDialCode(_countryDialCode);
+                  deliveryManController.setCountryDialCode(countryCode.dialCode);
                 },
                 initialSelection: deliveryManController.countryDialCode,
                 favorite: [deliveryManController.countryDialCode!],

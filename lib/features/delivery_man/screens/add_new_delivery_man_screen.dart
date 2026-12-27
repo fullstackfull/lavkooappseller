@@ -149,7 +149,7 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
           address: deliveryManProvider.addressController.text.trim(),
           phone: deliveryManProvider.phoneController.text.trim(),
           email: deliveryManProvider.emailController.text.trim(),
-          countryCode: deliveryManProvider.countryDialCode?.substring(1),
+          countryCode: deliveryManProvider.countryDialCode,
           identityNumber: deliveryManProvider.identityNumber.text.trim(),
           identityType: deliveryManProvider.identityType,
           password: deliveryManProvider.passwordController.text.trim(),
