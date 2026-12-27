@@ -23,11 +23,16 @@ class FailedSalesSheet extends StatelessWidget {
 
   static String amountText(BuildContext context, double amount) => PriceConverter.convertPrice(context, amount);
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (BuildContext sheetContext) => const FailedSalesSheet(),
-      );
+  /// Who may write a sale off is asked again here: the question that went out with the sale met the same broken network.
+  static Future<void> show(BuildContext context) {
+    Provider.of<OfflineSalesController>(context, listen: false).readAuthority();
+
+    return showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (BuildContext sheetContext) => const FailedSalesSheet(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
