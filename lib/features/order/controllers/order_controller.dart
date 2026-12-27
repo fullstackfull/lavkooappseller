@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/services/order_service_interface.dart';
@@ -14,7 +15,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class OrderController extends ChangeNotifier {
+class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   final OrderServiceInterface orderServiceInterface;
   OrderController({required this.orderServiceInterface});
 
@@ -70,6 +71,7 @@ class OrderController extends ChangeNotifier {
   OrderListFilterModel filterModel = OrderListFilterModel();
 
   Future<void> getOrderList(BuildContext? context, int offset, String status, OrderListFilterModel? filter, {bool reload = true}) async {
+    readsAgain();
     if(reload) {
       _orderModel = null;
     }
@@ -97,7 +99,7 @@ class OrderController extends ChangeNotifier {
         _isFilterActive = true;
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     notifyListeners();
   }

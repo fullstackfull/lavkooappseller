@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_model.dart';
@@ -9,7 +10,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class CouponController with ChangeNotifier {
+class CouponController with ChangeNotifier, TellsWhatWasNotRead {
   final CouponServiceInterface couponServiceInterface;
 
   CouponController({required this.couponServiceInterface});
@@ -61,6 +62,7 @@ class CouponController with ChangeNotifier {
   }
 
   Future<void> getCouponList(BuildContext context, int offset,{bool reload = true}) async {
+    readsAgain();
     ApiResponse apiResponse = await couponServiceInterface.getCouponList(offset);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       if(offset == 1) {
@@ -72,7 +74,7 @@ class CouponController with ChangeNotifier {
         _couponModel!.coupons!.addAll(CouponModel.fromJson(apiResponse.response!.data).coupons!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     _isLoading = false;
     notifyListeners();

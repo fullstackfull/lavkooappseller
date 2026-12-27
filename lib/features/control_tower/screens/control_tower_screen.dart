@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -57,7 +58,9 @@ class _ControlTowerScreenState extends State<ControlTowerScreen> {
                 ? const [LavkooBonesWidget(height: 112, count: 5, padding: EdgeInsets.zero)]
                 : [
                     if (briefing != null) TowerDayWidget(briefing: briefing).animateSectionEntrance(index: 0),
-                    if (sections.isEmpty && !tower.isLoading)
+                    if (sections.isEmpty && tower.whyNotRead() != null)
+                      LavkooUnreadWidget(why: tower.whyNotRead(), again: tower.load)
+                    else if (sections.isEmpty && !tower.isLoading)
                       // Nothing wrong is a real answer and the best one.
                       LavkooNoticeWidget(
                         icon: Icons.check_circle_outline_rounded,

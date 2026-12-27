@@ -1,4 +1,5 @@
  import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -87,7 +88,11 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
           Expanded(
             child: orders == null
-                ? const OrderShimmer()
+                ? LavkooUnreadWidget(
+                    why: order.whyNotRead(),
+                    again: () => order.getOrderList(context, 1, order.orderType, order.filterModel),
+                    waiting: const OrderShimmer(),
+                  )
                 : orders.isEmpty
                     ? const NoDataScreen(title: 'no_order_found')
                     : _list(context, order, orders),

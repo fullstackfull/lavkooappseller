@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
@@ -82,7 +83,11 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: payouts == null
-                ? const [LavkooBonesWidget(height: 112, count: 5, padding: EdgeInsets.zero)]
+                ? [LavkooUnreadWidget(
+                    why: sellerCenter.whyNotRead('payouts'),
+                    again: sellerCenter.getPayouts,
+                    waiting: const LavkooBonesWidget(height: 112, count: 5, padding: EdgeInsets.zero),
+                  )]
                 : _parts(context, payouts),
           ),
         ),

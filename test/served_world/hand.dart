@@ -135,6 +135,8 @@ class Hand {
           await round.entry(line.substring(6).trim());
         case 'scroll':
           await round.explorer.scrollBy(double.parse(rest));
+        case 'pull':
+          await round.explorer.pullDown();
         case 'shot':
           return await round.explorer.photograph(rest);
         case 'net':

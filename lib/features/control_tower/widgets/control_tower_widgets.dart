@@ -65,7 +65,11 @@ class IssueCardWidget extends StatelessWidget {
                 LavkooPillWidget(
                     text: '${getTranslated('affected', context)}: ${issue.affectedCount}', color: color),
               if (issue.impact != null && issue.impact! > 0)
-                LavkooPillWidget(text: PriceConverter.convertPrice(context, issue.impact), color: color),
+                LavkooPillWidget(
+                    text: issue.impactCurrency == null
+                        ? PriceConverter.convertPrice(context, issue.impact)
+                        : '${issue.impactCurrency} ${PriceConverter.amountOfCurrency(context, issue.impact!, issue.impactCurrency!)}',
+                    color: color),
               if (issue.dueAt != null)
                 LavkooPillWidget(
                   text: issue.isOverdue

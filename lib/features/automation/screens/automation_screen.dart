@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -90,7 +91,9 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
 
   Widget _rules(BuildContext context, AutomationController automation) => RefreshIndicator(
     onRefresh: automation.load,
-    child: automation.rules.isEmpty
+    child: automation.rules.isEmpty && automation.whyNotRead('rules') != null
+        ? LavkooUnreadWidget(why: automation.whyNotRead('rules'), again: automation.load)
+        : automation.rules.isEmpty
         ? _empty(Icons.auto_mode_outlined, 'no_rules_yet', 'rules_explained')
         : ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),
@@ -113,7 +116,9 @@ class _AutomationScreenState extends State<AutomationScreen> with SingleTickerPr
 
   Widget _activity(BuildContext context, AutomationController automation) => RefreshIndicator(
     onRefresh: () => automation.loadActivity(),
-    child: automation.activity.isEmpty
+    child: automation.activity.isEmpty && automation.whyNotRead('activity') != null
+        ? LavkooUnreadWidget(why: automation.whyNotRead('activity'), again: automation.load)
+        : automation.activity.isEmpty
         ? _empty(Icons.history_rounded, 'automation_has_done_nothing_yet', 'automation_trail_explained')
         : ListView.builder(
             physics: const AlwaysScrollableScrollPhysics(),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/services/inventory_service_interface.dart';
@@ -11,7 +12,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// number moved. `adjust` therefore returns the refusal message rather than a
 /// bare false, because "it did not work" is not something a seller can act on
 /// and "that would take you below zero" is.
-class InventoryController with ChangeNotifier {
+class InventoryController with ChangeNotifier, TellsWhatWasNotRead {
   final InventoryServiceInterface inventoryServiceInterface;
   InventoryController({required this.inventoryServiceInterface});
 
@@ -61,6 +62,7 @@ class InventoryController with ChangeNotifier {
   }
 
   Future<void> getMovements({int? productId, String? type, bool clearType = false, bool clearProduct = false}) async {
+    readsAgain();
     if (clearProduct) {
       _productId = null;
     } else if (productId != null) {
@@ -79,7 +81,7 @@ class InventoryController with ChangeNotifier {
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _movements = StockMovementListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
 
     _isLoading = false;

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
@@ -62,7 +63,11 @@ class _VerificationScreenState extends State<VerificationScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             children: verification == null
-                ? const [LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.zero)]
+                ? [LavkooUnreadWidget(
+                    why: sellerCenter.whyNotRead('verification'),
+                    again: sellerCenter.getVerification,
+                    waiting: const LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.zero),
+                  )]
                 : _parts(context, verification),
           );
         }),

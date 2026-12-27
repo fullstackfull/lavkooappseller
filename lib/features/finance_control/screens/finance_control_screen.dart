@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -120,7 +121,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     final PricingPolicyModel? policy = finance.pricingPolicy;
 
     if (policy == null) {
-      return _message(context, 'nothing_to_reconcile_yet');
+      return _unread(finance, 'policy') ?? _message(context, 'nothing_to_reconcile_yet');
     }
 
     if (!_floorFieldsSeeded) {
@@ -217,7 +218,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
 
     final ReconciliationModel? report = finance.reconciliation;
     if (report == null) {
-      return _message(context, 'nothing_to_reconcile_yet');
+      return _unread(finance, 'reconciliation') ?? _message(context, 'nothing_to_reconcile_yet');
     }
 
     return RefreshIndicator(
@@ -465,7 +466,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     }
 
     if (finance.priceChanges.isEmpty) {
-      return _message(context, 'no_price_changes_recorded_yet');
+      return _unread(finance, 'changes') ?? _message(context, 'no_price_changes_recorded_yet');
     }
 
     return ListView.builder(
@@ -550,6 +551,10 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
   Widget _spinner(BuildContext context) => const Align(
       alignment: Alignment.topCenter,
       child: LavkooBonesWidget(height: 150, count: 3, padding: EdgeInsets.all(16)));
+
+  Widget? _unread(FinanceControlController finance, String part) => finance.whyNotRead(part) == null
+      ? null
+      : LavkooUnreadWidget(why: finance.whyNotRead(part), again: finance.load);
 
   Widget _message(BuildContext context, String key) =>
       Center(child: LavkooEmptyWidget(icon: Icons.fact_check_outlined, title: getTranslated(key, context) ?? ''));

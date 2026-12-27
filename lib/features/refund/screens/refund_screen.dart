@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
@@ -93,7 +94,13 @@ class _RefundScreenState extends State<RefundScreen> {
             _ => [],
           };
 
-          if (refund.pendingList == null) return const LavkooBonesWidget(height: 150, count: 5, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
+          if (refund.pendingList == null) {
+            return LavkooUnreadWidget(
+              why: refund.whyNotRead(),
+              again: () => refund.getRefundList(context, isReload: true),
+              waiting: const LavkooBonesWidget(height: 150, count: 5, padding: EdgeInsets.fromLTRB(16, 8, 16, 0)),
+            );
+          }
 
           return Column(children: [
             LavkooChoicesWidget<int>(

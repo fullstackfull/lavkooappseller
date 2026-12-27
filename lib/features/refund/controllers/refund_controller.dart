@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
@@ -10,7 +11,7 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
 
-class RefundController extends ChangeNotifier {
+class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
   final RefundServiceInterface refundServiceInterface;
   RefundController({required this.refundServiceInterface});
 
@@ -100,6 +101,7 @@ class RefundController extends ChangeNotifier {
   }
 
   Future<void> getRefundList(BuildContext context, {bool isReload = false, String? type = 'all', String? startDate, String? endDate}) async {
+    readsAgain();
     if(isReload) {
       _refundList = null;
       _pendingList = null;
@@ -131,7 +133,7 @@ class RefundController extends ChangeNotifier {
         }
       });
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     notifyListeners();
   }

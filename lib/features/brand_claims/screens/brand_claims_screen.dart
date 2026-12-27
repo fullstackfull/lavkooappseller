@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -49,6 +50,10 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
         builder: (context, brands, _) {
           if (brands.isLoading && brands.exposure.isEmpty && brands.claims.isEmpty) {
             return const LavkooBonesWidget(height: 130, count: 4, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
+          }
+
+          if (brands.exposure.isEmpty && brands.whyNotRead() != null) {
+            return LavkooUnreadWidget(why: brands.whyNotRead(), again: brands.load);
           }
 
           if (brands.exposure.isEmpty) {

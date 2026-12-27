@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -123,6 +124,8 @@ class _InventoryViewState extends State<InventoryView> {
                     )
                   else if (inventory.isLoading)
                     SizedBox(height: 420, child: LavkooBonesWidget(height: 72, count: 5, padding: EdgeInsets.zero))
+                  else if (inventory.whyNotRead() != null)
+                    LavkooUnreadWidget(why: inventory.whyNotRead(), again: _load)
                   else
                     Padding(
                       padding: const EdgeInsets.only(top: 24),
@@ -247,13 +250,21 @@ class _InventoryViewState extends State<InventoryView> {
     );
   }
 
+  /// The reasons the shop picks from have words of their own; the reason of a return comes as it was written.
+  String _reasonInWords(String reason) {
+    final String key = 'reason_$reason';
+    final String told = getTranslated(key, context)!;
+
+    return told == key ? reason : told;
+  }
+
   Widget _movement(BuildContext context, StockMovementModel movement) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final Color color = movement.isIncrease ? palette.success : palette.error;
     final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
     final String about = [
-      if (movement.reason != null) getTranslated('reason_${movement.reason}', context) ?? movement.reason!,
-      if (movement.note != null && movement.note!.isNotEmpty) movement.note!,
+      if (movement.reason != null) _reasonInWords(movement.reason!),
+      if (movement.note != null && movement.note!.isNotEmpty) getTranslated(movement.note, context)!,
       if (movement.createdByType != null) getTranslated(movement.createdByType!, context) ?? movement.createdByType!,
     ].join(' · ');
 

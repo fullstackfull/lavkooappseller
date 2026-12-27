@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -57,7 +58,11 @@ class _InboxScreenState extends State<InboxScreen> {
             const ChatHeaderWidget(),
             Expanded(
               child: chatProvider.chatModel == null
-                  ? const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: LavkooBonesWidget(height: 74, count: 8, padding: EdgeInsets.fromLTRB(16, 4, 16, 16)))
+                  ? LavkooUnreadWidget(
+                      why: chatProvider.whyNotRead(),
+                      again: () => chatProvider.getChatList(context, 1),
+                      waiting: const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: LavkooBonesWidget(height: 74, count: 8, padding: EdgeInsets.fromLTRB(16, 4, 16, 16))),
+                    )
                   : (chats?.isEmpty ?? true)
                       ? LavkooEmptyWidget(
                           icon: Icons.forum_outlined,

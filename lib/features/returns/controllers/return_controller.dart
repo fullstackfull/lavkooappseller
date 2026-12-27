@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/services/return_service_interface.dart';
@@ -9,7 +10,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// Every action returns the reason it was refused rather than a bare false. A
 /// return that cannot be received because it is already closed is a fact worth
 /// telling the seller — "it didn't work" is not something anyone can act on.
-class ReturnController with ChangeNotifier {
+class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
   final ReturnServiceInterface returnServiceInterface;
   ReturnController({required this.returnServiceInterface});
 
@@ -35,6 +36,7 @@ class ReturnController with ChangeNotifier {
   List<String> get statuses => _list?.statuses ?? const <String>[];
 
   Future<void> getReturns({String? status, bool clearStatus = false}) async {
+    readsAgain();
     if (clearStatus) {
       _status = null;
     } else if (status != null) {
@@ -49,7 +51,7 @@ class ReturnController with ChangeNotifier {
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _list = ReturnListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
 
     _isLoading = false;
