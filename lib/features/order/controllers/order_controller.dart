@@ -73,6 +73,11 @@ class OrderController extends ChangeNotifier {
     if(reload) {
       _orderModel = null;
     }
+    if(offset == 1 && _typeOfTheTab.contains(status)) {
+      // Other pages ask for the same list, so the tab that is lit is always the one whose orders are shown.
+      _orderType = status;
+      _orderTypeIndex = _typeOfTheTab.indexOf(status);
+    }
     _isLoading = true;
     _isFilterActive = false;
     ApiResponse apiResponse = await orderServiceInterface.getOrderList(offset, status, filter);
@@ -103,6 +108,7 @@ class OrderController extends ChangeNotifier {
   void forgetOrders() {
     _orderModel = null;
     _orderTypeIndex = 0;
+    _orderType = 'all';
     _isFilterActive = false;
     filterModel = OrderListFilterModel();
     _startDateFilter = null;
@@ -110,42 +116,17 @@ class OrderController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// What each tab of the list asks for, by the number of the tab.
+  static const List<String> _typeOfTheTab = <String>[
+    'all', 'pending', 'processing', 'delivered', 'returned', 'failed', 'canceled', 'confirmed', 'out_for_delivery',
+  ];
+
   void setIndex(BuildContext context, int index, {bool notify = true}) {
-    _orderTypeIndex = index;
-    filterModel = OrderListFilterModel();
     resetFilters(refreshOrderList: false, notify: false);
-    if(_orderTypeIndex == 0){
-      _orderType = 'all';
-      getOrderList(context, 1, 'all', null);
-    }else if(_orderTypeIndex == 1){
-      _orderType = 'pending';
-      getOrderList(context, 1, 'pending', null);
-    }else if(_orderTypeIndex == 2){
-      _orderType = 'processing';
-      getOrderList(context, 1, 'processing', null);
-    }else if(_orderTypeIndex == 3){
-      _orderType = 'delivered';
-      getOrderList(context, 1, 'delivered', null);
-    }else if(_orderTypeIndex == 4){
-      _orderType = 'return';
-      getOrderList(context, 1, 'returned', null);
-    }else if(_orderTypeIndex == 5){
-      _orderType = 'failed';
-      getOrderList(context, 1, 'failed', null);
-    }else if(_orderTypeIndex == 6){
-      _orderType = 'cancelled';
-      getOrderList(context, 1, 'canceled', null);
-    }else if(_orderTypeIndex == 7){
-      _orderType = 'confirmed';
-      getOrderList(context, 1, 'confirmed', null);
-    }else if(_orderTypeIndex == 8){
-      _orderType = 'out_for_delivery';
-      getOrderList(context, 1, 'out_for_delivery', null);
-    }
-    if(notify){
+    getOrderList(context, 1, _typeOfTheTab[index], null);
+    if(notify) {
       notifyListeners();
     }
-
   }
 
 
@@ -173,7 +154,9 @@ class OrderController extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       Navigator.of(Get.context!).pop();
       showCustomSnackBarWidget(getTranslated('address_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
-      Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderDetails(orderID.toString());
+      Provider.of<OrderDetailsController>(Get.context!, listen: false)
+        ..getOrderDetails(orderID.toString())
+        ..getOrderBreakdown(orderID.toString());
     } else {
       assigning = false;
       ApiChecker.checkApi(apiResponse);
@@ -233,7 +216,7 @@ class OrderController extends ChangeNotifier {
       ..resetCustomerId()
       ..emptyCustomerTextField();
     if(refreshOrderList) {
-      getOrderList(Get.context!, 1, _orderStatus ?? '', null);
+      getOrderList(Get.context!, 1, _orderType, null);
     }
     if(notify) {
       notifyListeners();

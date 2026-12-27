@@ -236,7 +236,7 @@ class _ButtonWidget extends StatelessWidget {
                 backgroundColor: Theme.of(context).hintColor.withValues(alpha: .1),
                 fontColor: Theme.of(context).textTheme.bodyLarge?.color,
                 onTap: () async {
-                  orderController.resetFilters(notify: true);
+                  orderController.resetFilters(refreshOrderList: false);
                   await orderController.getOrderList(context, 1, orderController.orderType, orderController.filterModel);
                 },
               )),

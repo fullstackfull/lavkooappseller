@@ -135,7 +135,7 @@ class DateConverter {
   }
 
   static String formatTimeDateShort(DateTime dateTime) {
-    return DateFormat('d MMM yyyy · h:mm a').format(dateTime);
+    return DateFormat('d MMM yyyy · h:mm a').format(dateTime.toLocal());
   }
 
   static String formatDateWithCommaAnd24Hour(DateTime dateTime) {

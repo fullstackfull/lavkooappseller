@@ -306,9 +306,12 @@ class PriceConverter {
       SplashController splashProvider, String digits) {
     final String mark = splashProvider.myCurrency!.symbol ?? '';
 
+    // A mark of letters stands apart from the digits, as it does in the money of a market.
+    final String space = RegExp(r'^[A-Za-z]{3}$').hasMatch(mark) ? ' ' : '';
+
     return _isTheMarkOnTheRight(splashProvider)
-        ? '$digits$mark'
-        : '$mark$digits';
+        ? '$digits$space$mark'
+        : '$mark$space$digits';
   }
 
   /// A count in short form: how many reviews a product has. An amount of money

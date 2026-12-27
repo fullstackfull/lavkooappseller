@@ -602,13 +602,26 @@ class AnExplorer {
   }
 
   /// Down the page until [wanted] is on it.
-  Future<void> scrollTo(Finder wanted) async {
-    for (int step = 0; step < 30 && wanted.evaluate().isEmpty; step++) {
+  Future<void> scrollTo(Finder wanted) => scrollUntil(() => wanted.evaluate().isNotEmpty);
+
+  /// Goes down the page until [isThere], and from its top once more to where it began.
+  Future<void> scrollUntil(bool Function() isThere) async {
+    double? began;
+    bool isAgain = false;
+    for (int step = 0; step < 30 && !isThere(); step++) {
       final ScrollableState? page = _tallest;
       if (page == null) {
         return;
       }
+      began ??= page.position.pixels;
+      if (isAgain && page.position.pixels >= began) {
+        return;
+      }
       if (page.position.pixels >= page.position.maxScrollExtent) {
+        if (isAgain || began <= 0) {
+          return;
+        }
+        isAgain = true;
         page.position.jumpTo(0);
         await pump(200);
         continue;

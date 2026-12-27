@@ -121,7 +121,10 @@ class _ClearanceApi implements ClearanceSaleServiceInterface {
   @override
   Future<dynamic> getSellerProductList(String sellerId, int offset,
           String languageCode, String search) async =>
-      _answer(_page(shelf));
+      _answer(_page(<Map<String, dynamic>>[
+        for (final Map<String, dynamic> product in shelf)
+          if ('${product['name']}'.contains(search)) product,
+      ]));
 
   @override
   Future<dynamic> getConfigData() async => _answer(<String, dynamic>{

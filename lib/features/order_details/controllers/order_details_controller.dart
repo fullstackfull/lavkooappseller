@@ -302,18 +302,27 @@ class OrderDetailsController extends ChangeNotifier{
   }
 
 
+  /// The server refuses some changes with a 202, and some with a 200 and `success: 0`, each beside its reason.
+  String? _refusalOf(ApiResponse answer) {
+    final dynamic told = answer.response!.data;
+    if (answer.response!.statusCode == 200 && !(told is Map && told['success'] == 0)) return null;
+
+    return told is Map && told['message'] is String ? told['message'] as String : getTranslated('something_went_wrong', Get.context!);
+  }
+
   Future<void> setUpOrder({required OrderSetupModel orderSetupModel}) async {
     _isLoading = true;
     notifyListeners();
     ApiResponse apiResponse = await orderDetailsServiceInterface.setUpOrder(orderSetupModel);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      String? message = getTranslated('updated_successfully', Get.context!);
-      showCustomSnackBarWidget(message, Get.context!, isToaster: true, isError: false,  sanckBarType: SnackBarType.success);
+    if (apiResponse.response != null) {
+      final String? refusal = _refusalOf(apiResponse);
+      showCustomSnackBarWidget(refusal ?? getTranslated('updated_successfully', Get.context!), Get.context!,
+        isToaster: refusal == null, isError: refusal != null, sanckBarType: refusal == null ? SnackBarType.success : SnackBarType.error);
 
-      await getOrderDetails(orderSetupModel.orderId.toString());
-      Provider.of<OrderController>(Get.context!, listen: false).getOrderList(Get.context!, 1, 'all', Provider.of<OrderController>(Get.context!, listen: false).filterModel);
-      _isLoading = false;
-      notifyListeners();
+      final String orderID = orderSetupModel.orderId.toString();
+      await Future.wait(<Future<void>>[getOrderDetails(orderID), getOrderBreakdown(orderID)]);
+      final OrderController orders = Provider.of<OrderController>(Get.context!, listen: false);
+      orders.getOrderList(Get.context!, 1, orders.orderType, orders.filterModel);
     } else {
       ApiChecker.checkApi(apiResponse);
     }

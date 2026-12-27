@@ -78,7 +78,7 @@ class Hand {
   Future<Iterable<({Element element, String line, String label, String kind})>> _touchables(String text) async {
     Iterable<({Element element, String line, String label, String kind})> found() => round.explorer.touchable.where((one) => one.line.contains(text) || one.label.contains(text));
     if (found().isEmpty) {
-      await round.explorer.scrollTo(find.byElementPredicate((Element element) => found().any((one) => one.element == element)));
+      await round.explorer.scrollUntil(() => found().isNotEmpty);
     }
     return found();
   }

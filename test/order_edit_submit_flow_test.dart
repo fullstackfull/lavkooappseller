@@ -45,6 +45,9 @@ class _RecordingOrderDetailsController extends OrderDetailsController {
   Future<void> getOrderDetails(String orderID) async {
     reloadedOrders.add(orderID);
   }
+
+  @override
+  Future<void> getOrderBreakdown(String orderID) async {}
 }
 
 class _PreloadedLocalizationDelegate extends LocalizationsDelegate<AppLocalization> {

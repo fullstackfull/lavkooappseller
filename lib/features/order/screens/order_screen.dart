@@ -127,7 +127,7 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   DateTime? _dayOf(Order order) {
-    final DateTime? made = DateTime.tryParse(order.createdAt ?? '');
+    final DateTime? made = DateTime.tryParse(order.createdAt ?? '')?.toLocal();
     return made == null ? null : DateUtils.dateOnly(made);
   }
 

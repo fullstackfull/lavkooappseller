@@ -65,7 +65,7 @@ class OrderWidget extends StatelessWidget {
                     Text(
                         DateFormat.jm(
                                 Localizations.localeOf(context).languageCode)
-                            .format(DateTime.parse(orderModel.createdAt!)),
+                            .format(DateTime.parse(orderModel.createdAt!).toLocal()),
                         style: quiet),
                   if (orderModel.orderType == 'POS')
                     LavkooPillWidget(text: 'POS', color: palette.primary),
