@@ -18,9 +18,9 @@ class ApiErrorHandler {
   /// guaranteed (Laravel returns JSON maps, proxies and 500s often return HTML).
   static String? _messageFromBody(DioException error) {
     final dynamic data = error.response?.data;
-    if (data is Map && data['message'] != null) {
-      final String message = data['message'].toString();
-      if (message.isNotEmpty) return message;
+    final dynamic message = data is Map ? _sentenceOf(data['message']) : null;
+    if (message != null && message.toString().isNotEmpty) {
+      return message.toString();
     }
     return null;
   }
@@ -74,7 +74,19 @@ class ApiErrorHandler {
       return errors == null || errors.isEmpty ? null : errors[0].message;
     }
 
-    return body['message'];
+    return _sentenceOf(body['message']);
+  }
+
+  /// `message` is a sentence, or the list of what was wrong when the server
+  /// validated by hand (`{"message":[{"code":"code","message":"..."}]}`).
+  static dynamic _sentenceOf(dynamic message) {
+    if (message is! List) {
+      return message;
+    }
+
+    final dynamic first = message.isEmpty ? null : message.first;
+
+    return first is Map ? first['message'] : first;
   }
 
   static dynamic getMessage(dynamic error) {
