@@ -24,6 +24,27 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
   final TextEditingController _controller = TextEditingController();
   bool emojiPicker = false;
 
+  @override
+  void initState() {
+    super.initState();
+    // The board of faces writes into the box by itself, so the box is listened to and not only the keyboard.
+    _controller.addListener(_onWritten);
+    // What was written to someone else and left unsent does not light the button of this talk.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _onWritten();
+    });
+  }
+
+  void _onWritten() {
+    _toggleSendingButtonActive(context.read<ChatController>(), _controller.text.trim());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   bool _isSendingButtonActive(ChatController chatController){
     bool mediaCheck =  !chatController.pickedImageCrossMaxLength && !chatController.pickedFIleCrossMaxLength;
     bool textExist = (_controller.text.trim().isNotEmpty || chatController.isSendButtonActive);
@@ -98,7 +119,6 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                               color: palette.mutedText),
                         ),
                       ),
-                      onChanged: (String newText) => _toggleSendingButtonActive(chatController, newText),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -109,7 +129,7 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                       chatController.sendMessage(messageBody).then((value){
                         if(value.statusCode == 200){
                           _controller.clear();
-                          chatController.toggleSendButtonActivity();
+                          if (chatController.isSendButtonActive) chatController.toggleSendButtonActivity();
                         }
                       });
                     },
@@ -139,6 +159,8 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                       checkPlatformCompatibility: true,
                       emojiViewConfig: EmojiViewConfig(
                         backgroundColor: palette.surface,
+                        noRecents: Text(getTranslated('no_faces_used_yet', context)!,
+                            textAlign: TextAlign.center, style: robotoRegular.copyWith(fontSize: 15, color: palette.mutedText)),
                         // Issue: https://github.com/flutter/flutter/issues/28894
                         emojiSizeMax: 28 *
                             (foundation.defaultTargetPlatform ==
@@ -162,6 +184,7 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                       searchViewConfig: SearchViewConfig(
                         backgroundColor: palette.surface,
                         buttonIconColor: palette.primary,
+                        hintText: getTranslated('search', context),
                       ),
                     ),
                   ),

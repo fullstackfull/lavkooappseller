@@ -9,7 +9,6 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-import '../../../data/model/image_full_url.dart';
 
 class RefundController extends ChangeNotifier {
   final RefundServiceInterface refundServiceInterface;
@@ -58,74 +57,6 @@ class RefundController extends ChangeNotifier {
   bool?_isFilterActive = false;
   bool? get isFilterActive => _isFilterActive;
 
- // ==========================================
-
-  void setDummyRefundData() {
-
-    _refundList = [
-      RefundModel(
-        id: 1001,
-        status: 'pending',
-        amount: 250,
-        refundReason: 'The product arrived damaged',
-        createdAt: DateTime.now().toIso8601String(),
-
-        product: Product(
-          id: 1,
-          name: 'Luxury Face Cream',
-          thumbnailFullUrl: ImageFullUrl(
-            path: 'https://picsum.photos/200/200?random=1',
-          ),
-        ),
-
-        order: Order(
-          id: 5001,
-          paymentMethod: 'cash_on_delivery',
-        ),
-      ),
-
-      RefundModel(
-        id: 1002,
-        status: 'approved',
-        amount: 250,
-        refundReason: 'The product arrived damaged',
-        createdAt: DateTime.now().toIso8601String(),
-
-        product: Product(
-          id: 1,
-          name: 'Luxury Face Cream',
-          thumbnailFullUrl: ImageFullUrl(
-            path: 'https://picsum.photos/200/200?random=1',
-          ),
-        ),
-
-        order: Order(
-          id: 5001,
-          paymentMethod: 'cash_on_delivery',
-        ),
-      ),
-
-    ];
-
-
-    _pendingList = _refundList!
-        .where((e) => e.status == 'pending')
-        .toList();
-
-    _approvedList = _refundList!
-        .where((e) => e.status == 'approved')
-        .toList();
-
-    _doneList = _refundList!
-        .where((e) => e.status == 'refunded')
-        .toList();
-
-
-    notifyListeners();
-  }
-
-  // ===================================
-
   Future<ApiResponse> updateRefundStatus(BuildContext context,int? id, String status, String note) async {
     _isLoading = true;
     notifyListeners();
@@ -135,9 +66,9 @@ class RefundController extends ChangeNotifier {
       showCustomSnackBarWidget(getTranslated('successfully_updated_refund_status', Get.context!), Get.context!,isError: false);
       _isLoading = false;
       if(status == 'approved'){
-        _refundTypeIndex = 1;
-      } else if(status == 'rejected') {
         _refundTypeIndex = 2;
+      } else if(status == 'rejected') {
+        _refundTypeIndex = 3;
       }
     } else {
       Navigator.of(Get.context!).pop();
