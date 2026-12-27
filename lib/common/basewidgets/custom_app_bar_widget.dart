@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_switch/flutter_switch.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
@@ -10,7 +11,6 @@ import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
@@ -57,16 +57,23 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return PreferredSize(
       preferredSize: preferredSize,
       child: AppBar(
           titleSpacing: 0,
-          title: Text(title!, style: titleTextStyle ?? robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge,
-            color: Theme.of(context).textTheme.bodyLarge!.color)),
+          title: Text(title!, style: titleTextStyle ?? LavkooType.words(19, FontWeight.w800, palette.text)),
           centerTitle: centerTitle,
-          leading: isBackButtonExist ? IconButton(icon: const Icon(Icons.arrow_back_ios, size: Dimensions.iconSizeDefault),
-            color: Theme.of(context).textTheme.bodyLarge!.color,
-            onPressed: () => onBackPressed != null ? onBackPressed!() : Navigator.pop(context)) :
+          leadingWidth: 68,
+          leading: isBackButtonExist ? Center(
+            child: LavkooRoundButtonWidget(
+              icon: Icons.arrow_back_ios_new_rounded,
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              size: 44,
+              onTap: () => onBackPressed != null ? onBackPressed!() : Navigator.pop(context),
+            ),
+          ) :
           const Padding(
             padding: EdgeInsetsDirectional.only(start: Dimensions.paddingSizeSmall),
             child: Center(child: LavkooLogoWidget(height: 16)),
@@ -82,7 +89,8 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
                         return Padding(
                           padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
                           child: FlutterSwitch(
-                            activeColor: Theme.of(context).primaryColor,
+                            activeColor: palette.successMark,
+                            inactiveColor: palette.strongFill,
                             width: 40,height: 22,toggleSize: 18,
                             padding: 2,
                             value: productSwitch? details.productDetails?.status == 1 :
@@ -103,16 +111,19 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
                   final int count = cartController.currentCartModel?.cart?.length ?? 0;
 
                   return Padding(
-                    padding: const EdgeInsetsDirectional.only(end: 8),
-                    child: IconButton(
-                      tooltip: getTranslated('pos', context),
-                      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())),
-                      icon: Badge.count(
+                    padding: const EdgeInsetsDirectional.only(end: 12),
+                    child: Center(
+                      child: Badge.count(
                         count: count,
                         isLabelVisible: count > 0,
-                        backgroundColor: LavkooPalette.of(context).primary,
-                        textColor: LavkooPalette.of(context).onPrimary,
-                        child: Icon(Icons.shopping_bag_outlined, color: LavkooPalette.of(context).primary),
+                        backgroundColor: palette.badge,
+                        textColor: palette.onBadge,
+                        child: LavkooRoundButtonWidget(
+                          icon: Icons.shopping_bag_outlined,
+                          label: getTranslated('pos', context)!,
+                          size: 44,
+                          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())),
+                        ),
                       ),
                     ),
                   );
