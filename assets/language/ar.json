@@ -2993,5 +2993,7 @@
   "insight_returns_awaiting_processing": "مرتجعات تنتظر المعالجة",
   "insight_shipments_not_moving": "شحنات توقّفت عن الحركة",
   "insight_order_state_delivered_unpaid": "سُلِّم ولم يُدفع",
-  "insight_order_state_canceled_paid": "أُلغي والمبلغ ما زال مدفوعاً"
+  "insight_order_state_canceled_paid": "أُلغي والمبلغ ما زال مدفوعاً",
+  "hidden_from_the_shop": "مخفي من المتجر",
+  "without_a_discount": "دون خصم"
 }

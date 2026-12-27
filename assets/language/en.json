@@ -2993,5 +2993,7 @@
   "insight_returns_awaiting_processing": "Returns waiting to be processed",
   "insight_shipments_not_moving": "Shipments have stopped moving",
   "insight_order_state_delivered_unpaid": "Delivered but never paid for",
-  "insight_order_state_canceled_paid": "Cancelled while still paid"
+  "insight_order_state_canceled_paid": "Cancelled while still paid",
+  "hidden_from_the_shop": "Hidden from the shop",
+  "without_a_discount": "No discount"
 }
