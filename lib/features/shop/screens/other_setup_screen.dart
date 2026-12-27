@@ -58,7 +58,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
 
     if(splashController.configModel?.freeDeliveryStatus == 1 && splashController.configModel?.freeDeliveryResponsibility == 'seller') {
       freeDeliveryOn =  profileController.userInfoModel?.freeOverDeliveryAmountStatus  == 1 ? true : false;
-      _minimumOrderAmountController.text = profileController.userInfoModel?.freeOverDeliveryAmount?.toString() ?? '';
+      _freeDeliveryOverAmountController.text = profileController.userInfoModel?.freeOverDeliveryAmount?.toString() ?? '';
     }
 
     if(shopController.shopModel?.taxIdentificationNumber != null) {
