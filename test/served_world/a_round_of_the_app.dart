@@ -1,0 +1,227 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:ui';
+
+import 'package:dio/dio.dart' show Interceptor;
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/dio/logging_interceptor.dart';
+import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/main.dart' as app;
+import 'package:syriacosmeticsmanger/utill/app_constants.dart';
+
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/link.dart';
+// ignore: depend_on_referenced_packages
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
+
+import 'a_phone_of_the_tests.dart';
+import 'an_explorer.dart';
+import 'served_world.dart';
+
+/// What a round is told from outside: `ROUND` (its name), `OUT` (the folder it writes to), `EMAIL` and `PASSWORD` of the shop, and, when wanted,
+/// `APP_LANGUAGE`, `DARK=1`, `PHONE=360x640`.
+String told(String name, [String otherwise = '']) => Platform.environment[name] ?? otherwise;
+
+/// The whole app of a shop, opened on this computer against a test world and signed in, in the hands of an explorer.
+class ARound {
+  ARound(this.tester, this.explorer);
+
+  final WidgetTester tester;
+  final AnExplorer explorer;
+
+  String word(String key) => getTranslated(key, app.navigatorKey.currentContext!) ?? key;
+
+  static void run(String name, Future<void> Function(ARound round) walk, {bool isSignedIn = true, int minutes = 100}) {
+    final LiveTestWidgetsFlutterBinding binding = LiveTestWidgetsFlutterBinding()..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.onlyPumps;
+
+    testWidgets(name, (WidgetTester tester) async {
+      expect(AppConstants.baseUrl, ServedWorld.address, reason: 'the app is built for the shop it is tried in');
+      final List<int> phone = told('PHONE', '415x900').split('x').map(int.parse).toList();
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(phone[0].toDouble(), phone[1].toDouble());
+      addTearDown(tester.view.reset);
+      await binding.setSurfaceSize(tester.view.physicalSize);
+      HttpOverrides.global = OnlyThisMachine();
+      final Directory files = await beAPhone(binding);
+      _handOverPictures(binding, files);
+      final String language = told('APP_LANGUAGE', 'ar');
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        AppConstants.languageCode: language,
+        AppConstants.countryCode: language == 'ar' ? 'SY' : 'US',
+        if (told('DARK') == '1') AppConstants.theme: true,
+      });
+      FlutterSecureStorage.setMockInitialValues(<String, String>{});
+      await Firebase.initializeApp();
+
+      final Map<String, dynamic> words = jsonDecode(File('assets/language/$language.json').readAsStringSync()) as Map<String, dynamic>;
+      final AnExplorer explorer = AnExplorer(tester, Directory(told('OUT'))..createSync(recursive: true), round: told('ROUND', 'round'), words: words.values.whereType<String>().where((String word) => word.length < 40).toSet());
+      binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('PonnamKarthik/fluttertoast'), (MethodCall call) async {
+        if (call.method == 'showToast') {
+          explorer.toasts.add('${(call.arguments as Map<Object?, Object?>)['msg']}');
+        }
+        return true;
+      });
+      UrlLauncherPlatform.instance = _TheOtherApps(explorer);
+      explorer.never.addAll(<String>['logout', 'sign_out', 'delete_account', 'delete_my_account'].map((String key) => '${words[key]}'));
+      final ARound round = ARound(tester, explorer);
+      final void Function(FlutterErrorDetails)? ofTheTest = FlutterError.onError;
+      final ErrorCallback? unseen = PlatformDispatcher.instance.onError;
+      try {
+        await http.runWithClient(() async {
+          await round.open();
+          if (isSignedIn) {
+            await round.signIn();
+          }
+          await walk(round);
+        }, explorer.listeningClient);
+        explorer.write(<String, Object?>{'round': explorer.round, 'done': true});
+      } finally {
+        FlutterError.onError = ofTheTest;
+        PlatformDispatcher.instance.onError = unseen;
+      }
+    }, timeout: Timeout(Duration(minutes: minutes)));
+  }
+
+  /// A picture and a file of the phone, for whoever is asked to choose one.
+  static void _handOverPictures(LiveTestWidgetsFlutterBinding binding, Directory files) {
+    final File picture = File('${files.path}/picture.png')..writeAsBytesSync(File(told('PICTURE')).readAsBytesSync());
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/image_picker'),
+        (MethodCall call) async => call.method.startsWith('pickMulti') ? <String>[picture.path] : picture.path);
+    FilePicker.platform = FilePickerIO();
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('open_file'), (MethodCall _) async => '{"type":0,"message":"done"}');
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('miguelruivo.flutter.plugins.filepicker'),
+        (MethodCall _) async => <Map<String, Object?>>[
+              <String, Object?>{'name': 'picture.png', 'path': picture.path, 'bytes': null, 'size': picture.lengthSync(), 'identifier': null}
+            ]);
+  }
+
+  Future<void> open() async {
+    await app.main();
+    for (int past = 0; past < 200 && !(GetIt.instance.isRegistered<DioClient>() && app.navigatorKey.currentContext != null); past++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    explorer.takeTheErrors();
+    GetIt.instance<DioClient>().dio!.interceptors.removeWhere((Interceptor one) => one is LoggingInterceptor);
+    explorer.listenTo(GetIt.instance<DioClient>().dio!);
+    if (GetIt.instance.isRegistered<PlatformAdminApiClient>()) {
+      explorer.listenTo(GetIt.instance<PlatformAdminApiClient>().dio);
+    }
+    PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+      explorer.thrown.add('$error'.split('\n').first);
+      return true;
+    };
+    await explorer.settle();
+  }
+
+  Future<void> see(Finder wanted, {int seconds = 40}) async {
+    final Stopwatch watch = Stopwatch()..start();
+    while (wanted.evaluate().isEmpty) {
+      if (watch.elapsed.inSeconds >= seconds) {
+        await explorer.photograph('missing');
+        fail('Not on screen: $wanted\nWhat is: ${explorer.written.take(60).join(' | ')}\nThrown: ${explorer.thrown.join(' | ')}\nAsked: ${explorer.asked}');
+      }
+      await explorer.pump();
+    }
+  }
+
+  Future<void> tap(Finder wanted, {bool isLast = true, int seconds = 40}) async {
+    await see(wanted, seconds: seconds);
+    await explorer.hearItOut();
+    final Finder one = isLast ? wanted.last : wanted.first;
+    await Scrollable.ensureVisible(one.evaluate().first, alignment: 0.4);
+    await explorer.pump(300);
+    await tester.tap(isLast ? wanted.last : wanted.first, warnIfMissed: false);
+    await explorer.pump(200);
+    await explorer.settle();
+  }
+
+  Future<void> tapOn(Finder one) async {
+    try {
+      await Scrollable.ensureVisible(one.evaluate().first, alignment: 0.4);
+    } catch (_) {/* it stands in nothing that scrolls */}
+    await explorer.pump(300);
+    await tester.tap(one, warnIfMissed: false);
+    await explorer.pump(300);
+    await explorer.settle();
+  }
+
+  Future<void> type(Finder field, String text) async {
+    await see(field);
+    await Scrollable.ensureVisible(field.evaluate().first, alignment: 0.4);
+    await explorer.pump(200);
+    await tester.enterText(field.first, text);
+    await explorer.pump(300);
+  }
+
+  Future<void> signIn({String? email, String? password}) async {
+    await see(find.byType(TextField));
+    await explorer.pump(1500);
+    await type(find.byType(TextField).at(0), email ?? told('EMAIL'));
+    await type(find.byType(TextField).at(1), password ?? told('PASSWORD'));
+    await tap(find.text(word('login')));
+    await see(find.byType(DashboardScreen));
+    await explorer.settle(most: 20000);
+    await closeTheNotice();
+  }
+
+  Future<void> closeTheNotice() async {
+    final Finder close = find.descendant(of: find.byType(CookiesWidget), matching: find.byType(InkWell));
+    if (close.evaluate().isNotEmpty) {
+      await tester.tap(close.first, warnIfMissed: false);
+      await explorer.pump(1000);
+    }
+  }
+
+  /// Back to the first page of the app, whatever is open.
+  Future<void> home() async {
+    if (find.byType(LoginScreen).evaluate().isNotEmpty) {
+      await signIn();
+    }
+    app.navigatorKey.currentState!.popUntil((Route<dynamic> route) => route.isFirst);
+    await explorer.settle();
+  }
+
+  Future<void> tab(String key) => tap(find.text(word(key)));
+
+  /// Opens an entry of «More» by its word.
+  Future<void> entry(String key) async {
+    await home();
+    await tab('more');
+    final Finder wanted = find.text(word(key));
+    await explorer.scrollTo(wanted);
+    await tap(wanted, seconds: 3);
+  }
+}
+
+/// The browser, the telephone and the mailbox of the phone: they open nothing, and say what they were handed.
+class _TheOtherApps extends UrlLauncherPlatform {
+  _TheOtherApps(this._explorer);
+
+  final AnExplorer _explorer;
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> canLaunch(String url) async => true;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    _explorer.asked.add(<String, Object?>{'method': 'OPENS', 'path': url, 'status': 0});
+    return true;
+  }
+}
