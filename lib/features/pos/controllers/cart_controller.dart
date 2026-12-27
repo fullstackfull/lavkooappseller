@@ -436,7 +436,7 @@ class CartController extends ChangeNotifier{
       final OfflineSalesController offlineSales = Provider.of<OfflineSalesController>(context, listen: false);
       await offlineSales.enqueue(
         orderBody: placeOrderBody.toJson(),
-        orderAmount: placeOrderBody.orderAmount ?? 0,
+        orderAmount: placeOrderBody.amountDue ?? placeOrderBody.orderAmount ?? 0,
         customerName: searchCustomerController.text,
         idempotencyKey: idempotencyKey,
       );

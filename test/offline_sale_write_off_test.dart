@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart'
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/outbox_policy.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_order.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/unsent_sale_authority.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
@@ -28,6 +29,7 @@ void main() {
           {int daysOld = 0,
           String? takenBy,
           String? storefront,
+          String customer = 'Layla',
           String? key = 'key'}) =>
       PendingPosOrder(
         id: id,
@@ -36,7 +38,7 @@ void main() {
         },
         createdAt: now.subtract(Duration(days: daysOld, hours: 1)),
         orderAmount: 25,
-        customerName: 'Layla',
+        customerName: customer,
         idempotencyKey: key == null ? null : '$key-$id',
         sellerId: 'shop',
         storefront: storefront,
@@ -352,6 +354,16 @@ void main() {
 
       expect(find.text('sale_was_not_written_off'), findsOneWidget);
       expect(find.byType(ListTile), findsOneWidget);
+    });
+
+    testWidgets('a sale to nobody in particular is named in the words of the app',
+        (WidgetTester tester) async {
+      await phone(<PendingPosOrder>[
+        sale('walk-in', daysOld: 3, customer: PosCustomerId.walkInName)
+      ]);
+      await tester.pumpWidget(app(sheet));
+
+      expect(find.text('walk_in_customer · KD 25.0'), findsOneWidget);
     });
 
     testWidgets("another person's sale says whose it is to remove",

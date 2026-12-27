@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widg
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/outbox_policy.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pending_pos_order.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/write_off_sale_dialog.dart';
@@ -89,7 +90,7 @@ class _FailedSaleTile extends StatelessWidget {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      title: Text('${order.customerName} · ${formatAmount(context, order.orderAmount)}', style: robotoMedium),
+      title: Text('${order.customerName == PosCustomerId.walkInName ? getTranslated('walk_in_customer', context) : order.customerName} · ${formatAmount(context, order.orderAmount)}', style: robotoMedium),
       subtitle: Text(
         lines.join('\n'),
         style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall),
