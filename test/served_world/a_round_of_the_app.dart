@@ -142,6 +142,10 @@ class ARound {
       await tester.pump(const Duration(milliseconds: 100));
     }
     explorer.takeTheErrors();
+    if (told('SPLASH') == '1') {
+      await explorer.pump(900);
+      await explorer.photograph('splash');
+    }
     GetIt.instance<DioClient>().dio!.interceptors.removeWhere((Interceptor one) => one is LoggingInterceptor);
     explorer.listenTo(GetIt.instance<DioClient>().dio!);
     if (GetIt.instance.isRegistered<PlatformAdminApiClient>()) {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -82,6 +83,8 @@ class AnExplorer {
             handler.reject(DioException.connectionError(requestOptions: request, reason: 'the network was taken away'), true);
           case '500':
             handler.reject(DioException.badResponse(statusCode: 500, requestOptions: request, response: Response<dynamic>(requestOptions: request, statusCode: 500, data: <String, Object?>{'message': 'Server Error'})), true);
+          case 'slow':
+            Timer(const Duration(seconds: 14), () => handler.next(request));
           default:
             handler.next(request);
         }

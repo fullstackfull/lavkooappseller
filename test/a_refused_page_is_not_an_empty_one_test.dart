@@ -27,7 +27,7 @@ class _Desk implements SecurityServiceInterface {
   @override
   Future<dynamic> getAudit({String? action}) => _answer(<String, dynamic>{'entries': <Object>[]});
   @override
-  Future<dynamic> getPermissions() async => answered(<String, dynamic>{'groups': <String, dynamic>{}});
+  Future<dynamic> getPermissions() => _answer(<String, dynamic>{'groups': <String, dynamic>{}});
   @override
   Future<dynamic> getEvents() async => answered(<String, dynamic>{'events': <Object>[]});
   @override

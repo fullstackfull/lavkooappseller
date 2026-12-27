@@ -221,7 +221,7 @@ class SecurityController with ChangeNotifier {
   }
 
   Future<void> _loadPermissions() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getPermissions());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getPermissions(), of: 'roles');
     final dynamic groups = data?['groups'];
 
     if (groups is Map) {

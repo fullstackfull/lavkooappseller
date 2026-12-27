@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 
+import 'support/harness.dart';
 import 'support/management_shell.dart';
 import 'support/scripted_adapter.dart';
 
@@ -16,9 +17,10 @@ void main() {
       request.data! as Map<Object?, Object?>;
 
   Future<ManagementShell> openThemes(WidgetTester tester,
-      {ManagementShell? shell}) async {
+      {ManagementShell? shell,
+      Locale locale = PlatformAdminHarness.english}) async {
     final ManagementShell opened = shell ?? await ManagementShell.signIn();
-    await opened.pump(tester);
+    await opened.pump(tester, locale: locale);
     await ManagementShell.open(tester, Icons.palette_outlined);
     return opened;
   }
@@ -92,8 +94,8 @@ void main() {
 
   group('a market without a design of its own', () {
     Future<ManagementShell> openQatar(WidgetTester tester,
-        {Set<PlatformCapability> without =
-            const <PlatformCapability>{}}) async {
+        {Set<PlatformCapability> without = const <PlatformCapability>{},
+        Locale locale = PlatformAdminHarness.english}) async {
       final ManagementShell shell =
           await ManagementShell.signIn(without: without);
       final Object? kuwait =
@@ -125,7 +127,7 @@ void main() {
             <String, Object?>{
               'market': 'KW',
               'name': 'Kuwait look',
-              'version': 'First',
+              'version': 'Restored from #1',
               'sections': 2
             }
           ];
@@ -149,7 +151,7 @@ void main() {
           }
         )
       ]);
-      await openThemes(tester, shell: shell);
+      await openThemes(tester, shell: shell, locale: locale);
       return shell;
     }
 
@@ -197,6 +199,16 @@ void main() {
 
       expect(bodyOf(shell.sent('POST /theme-starts').single),
           <String, Object?>{'from_market': 'KW'});
+    });
+
+    testWidgets('sees what customers see of another market, in Arabic too',
+        (WidgetTester tester) async {
+      await openQatar(tester, locale: PlatformAdminHarness.arabic);
+      await ManagementShell.press(
+          tester, ManagementShell.button('بدء تصميم'));
+
+      expect(find.textContaining('مستعادة من النسخة #1'), findsOneWidget);
+      expect(find.textContaining('Restored from'), findsNothing);
     });
 
     testWidgets('is only told of to a grant that cannot start one',
