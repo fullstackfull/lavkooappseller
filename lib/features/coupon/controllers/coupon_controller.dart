@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_model.dart';
@@ -9,7 +10,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class CouponController with ChangeNotifier {
+class CouponController with ChangeNotifier, TellsWhatWasNotRead {
   final CouponServiceInterface couponServiceInterface;
 
   CouponController({required this.couponServiceInterface});
@@ -24,6 +25,7 @@ class CouponController with ChangeNotifier {
   int? get couponCustomerIndex => _couponCustomerIndex;
   int? _selectedCustomerIdForCoupon = 0;
   int? get selectedCustomerIdForCoupon => _selectedCustomerIdForCoupon;
+  static const String everyCustomer = 'All Customer';
   final TextEditingController _searchCustomerController = TextEditingController();
   TextEditingController get searchCustomerController => _searchCustomerController;
   String _customerSelectedName = '';
@@ -45,7 +47,7 @@ class CouponController with ChangeNotifier {
   List<String> discountTypeList = ['amount','percentage'];
   DateTime? startDate;
   DateTime? endDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-d');
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
   DateFormat get dateFormat => _dateFormat;
 
   void setSelectedCouponType(String? type){
@@ -60,6 +62,7 @@ class CouponController with ChangeNotifier {
   }
 
   Future<void> getCouponList(BuildContext context, int offset,{bool reload = true}) async {
+    readsAgain();
     ApiResponse apiResponse = await couponServiceInterface.getCouponList(offset);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       if(offset == 1) {
@@ -71,7 +74,7 @@ class CouponController with ChangeNotifier {
         _couponModel!.coupons!.addAll(CouponModel.fromJson(apiResponse.response!.data).coupons!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     _isLoading = false;
     notifyListeners();
@@ -127,16 +130,15 @@ class CouponController with ChangeNotifier {
   void selectDate(String type, BuildContext context){
     showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: (type == 'start' ? startDate : endDate) ?? DateTime.now(),
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
+      if (date == null) return;
       if (type == 'start'){
         startDate = date;
       }else{
         endDate = date;
-      }
-      if(date == null){
       }
       notifyListeners();
     });
@@ -158,6 +160,10 @@ class CouponController with ChangeNotifier {
     }
   }
 
+  void resetCustomerId() => setCustomerInfo(0, '', false);
+
+  void emptyCustomerTextField() => searchCustomerController.clear();
+
   Future<void> getCouponCustomerList(BuildContext context,String search ) async {
     _isLoading = true;
     ApiResponse response = await couponServiceInterface.getCouponCustomerList(search);
@@ -165,13 +171,10 @@ class CouponController with ChangeNotifier {
       _isLoading = false;
       _couponCustomerList = [];
       _couponCustomerList!.addAll(CustomerModel.fromJson(response.response!.data).customers!);
-      if(_couponCustomerList!.isNotEmpty){
-        for(int index = 0; index < _couponCustomerList!.length; index++) {
-          _couponCustomerIds.add(_couponCustomerList![index].id);
-        }
-        _couponCustomerIndex = _couponCustomerIds[0];
-        _selectedCustomerIdForCoupon = _couponCustomerIds[0];
-      }
+      _couponCustomerIds
+        ..clear()
+        ..addAll(_couponCustomerList!.map((Customers customer) => customer.id));
+      _nameWhoMayUseIt();
     }else {
       ApiChecker.checkApi( response);
     }
@@ -180,10 +183,39 @@ class CouponController with ChangeNotifier {
   }
 
 
+  /// The kind, the discount and the days a new coupon starts from.
   void clearCouponData() {
+    _selectedCouponType = _couponTypeList.first;
+    _discountTypeName = discountTypeList.first;
     startDate = null;
     endDate = null;
     _couponCustomerIndex = 0;
+    _selectedCustomerIdForCoupon = 0;
+    _searchCustomerController.text = everyCustomer;
+  }
+
+  /// Fills the form with what [coupon] holds: a coupon that is opened and saved stays what it was.
+  void openForm(Coupons coupon) {
+    _selectedCouponType = coupon.couponType ?? _couponTypeList.first;
+    _discountTypeName = coupon.discountType ?? discountTypeList.first;
+    startDate = _dayOf(coupon.startDate);
+    endDate = _dayOf(coupon.expireDate);
+    _selectedCustomerIdForCoupon = coupon.customerId ?? 0;
+    setCustomerInfo(_selectedCustomerIdForCoupon, _selectedCustomerIdForCoupon == 0 ? everyCustomer : '#$_selectedCustomerIdForCoupon', false);
+    _searchCustomerController.text = _customerSelectedName;
+    _nameWhoMayUseIt();
+  }
+
+  /// The server writes the start of a day in its own hour; the day is the one of the phone.
+  static DateTime? _dayOf(String? written) => written == null ? null : DateTime.tryParse(written)?.toLocal();
+
+  /// A coupon names its customer by number, the name comes with the list of customers.
+  void _nameWhoMayUseIt() {
+    final Customers? customer = _couponCustomerList?.where((Customers one) => one.id == _selectedCustomerIdForCoupon).firstOrNull;
+    if (customer == null || _selectedCustomerIdForCoupon == 0 || !_customerSelectedName.startsWith('#')) return;
+
+    _customerSelectedName = '${customer.fName ?? ''} ${customer.lName ?? ''}'.trim();
+    _searchCustomerController.text = _customerSelectedName;
   }
 
 

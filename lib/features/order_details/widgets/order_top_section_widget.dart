@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dar
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/helper/leave_page.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -18,9 +19,8 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// The head of an order's page: the way back, the number of the order, changing it and its invoice.
 class OrderTopSectionWidget extends StatelessWidget {
   final Order? orderModel;
-  final bool? fromNotification;
   const OrderTopSectionWidget(
-      {super.key, this.orderModel, this.fromNotification});
+      {super.key, this.orderModel});
 
   @override
   Widget build(BuildContext context) {
@@ -52,14 +52,7 @@ class OrderTopSectionWidget extends StatelessWidget {
   }
 
   void _leave(BuildContext context) {
-    if (fromNotification == true) {
-      Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(
-              builder: (BuildContext context) => const DashboardScreen()),
-          (Route<dynamic> route) => false);
-    } else {
-      Navigator.of(context).pop();
-    }
+    leavePage(context, home: const DashboardScreen());
     Provider.of<OrderDetailsController>(context, listen: false)
         .emptyOrderDetails();
   }

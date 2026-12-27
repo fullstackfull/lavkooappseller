@@ -424,6 +424,7 @@ const List<_Binding> _bindings = <_Binding>[
         'a return whose refund has a ledger line of its own; the world has the return and not the line',
     noRowOfThatKind: <String>[
       'credit',
+      'currency',
       'debit',
       'description',
       'entry_type',
@@ -495,12 +496,14 @@ const List<_Binding> _bindings = <_Binding>[
       'seller-center-finance-pricing-policy'
     ],
     noRowOfThatKindReason:
-        'a price change and a commission rule; the world has the policy and neither of those rows',
+        'a price change and a commission rule; the world has the policy and neither of those rows; the totals by currency are answered for a shop paid in two',
     noRowOfThatKind: <String>[
       'actor_name',
       'commission_amount',
       'commissionable_amount',
       'created_at',
+      'credited_by_currency',
+      'delivered_by_currency',
       'delta',
       'discount_per_unit',
       'effective_rate_percent',
@@ -513,8 +516,10 @@ const List<_Binding> _bindings = <_Binding>[
       'product_id',
       'quantity',
       'reason',
+      'recorded_by_currency',
       'rule',
       'seller_receives',
+      'totals_refused_because',
       'unit_price',
     ],
   ),
@@ -629,6 +634,7 @@ const List<_Binding> _bindings = <_Binding>[
       'health',
       'id',
       'impact',
+      'impact_currency',
       'impact_score',
       'is_overdue',
       'open',

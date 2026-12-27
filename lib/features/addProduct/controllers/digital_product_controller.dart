@@ -355,11 +355,7 @@ class DigitalProductController extends ChangeNotifier {
       disallowedExtensions.addAll(['zip']);
     }
 
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      withReadStream: true,
-      withData: true,
-    );
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
 
     bool hasInvalidFile = false;
 
@@ -375,10 +371,7 @@ class DigitalProductController extends ChangeNotifier {
     }
 
     if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile =  XFile(result.files.first.path!);
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 
@@ -421,11 +414,7 @@ class DigitalProductController extends ChangeNotifier {
       disallowedExtensions.addAll(['zip']);
     }
 
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      withReadStream: true,
-      withData: true,
-    );
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
 
     bool hasInvalidFile = false;
 
@@ -442,10 +431,7 @@ class DigitalProductController extends ChangeNotifier {
 
 
     if(result != null) {
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile =  XFile(result.files.first.path!);
       double value =  await ImageValidationHelper.getImageSizeFromXFile(xFile);
       ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
 

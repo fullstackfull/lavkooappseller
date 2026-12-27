@@ -23,7 +23,9 @@ class InfoItemWidget extends StatelessWidget {
           _figure(context, 'orders', '${seller.ordersCount ?? 0}'),
           const VerticalDivider(width: 1, indent: 14, endIndent: 14),
           _figure(context, 'earned',
-              PriceConverter.convertPrice(context, double.tryParse('${seller.wallet?.totalEarning}') ?? 0)),
+              seller.wallet == null
+                  ? '—'
+                  : PriceConverter.amountOfBalance(context, seller.wallet!.totalEarning ?? 0, seller.wallet!.currencies)),
         ]),
       ),
     );

@@ -5,7 +5,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -95,7 +97,7 @@ class PlatformAdminMarketSettingsScreen extends StatelessWidget {
                   .map((MapEntry<String, String> entry) => Padding(
                         padding: const EdgeInsets.only(bottom: 2),
                         child: Text(
-                          '${entry.key} — ${entry.value}',
+                          '${PlatformServerWords.settingNotHere(context, entry.key)} — ${PlatformServerWords.settingWhyNot(context, entry.key, entry.value)}',
                           style: robotoRegular.copyWith(
                               fontSize: 13.5,
                               color: Theme.of(context).hintColor),
@@ -149,11 +151,11 @@ class _SettingTileState extends State<_SettingTile> {
       child: PlatformAdminPanel(child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(widget.setting.setting,
+            Text(PlatformServerWords.setting(context, widget.setting.setting),
                 style: robotoMedium.copyWith(
                     fontSize: 15)),
             Text(
-              widget.setting.means,
+              PlatformServerWords.settingMeans(context, widget.setting.setting, widget.setting.means),
               style: robotoRegular.copyWith(
                   fontSize: 13.5,
                   color: Theme.of(context).hintColor),
@@ -184,16 +186,15 @@ class _SettingTileState extends State<_SettingTile> {
                   )
                 else ...<Widget>[
                   TextButton(
-                    onPressed: () => controller.changeMarketSetting(
-                        setting: widget.setting.setting, value: null),
+                    onPressed: () => _change(controller, null),
                     child: Text(getTranslated(
                         'platform_admin_clear_setting', context)!),
                   ),
                   TextButton(
                     style: platformActionStyle(context),
-                    onPressed: () => controller.changeMarketSetting(
-                        setting: widget.setting.setting,
-                        value: _value.text.trim().isEmpty
+                    onPressed: () => _change(
+                        controller,
+                        _value.text.trim().isEmpty
                             ? null
                             : _value.text.trim()),
                     child: Text(
@@ -205,6 +206,13 @@ class _SettingTileState extends State<_SettingTile> {
           ])),
     );
   }
+
+  Future<void> _change(PlatformAdminController controller, String? value) =>
+      withAFreshProof(
+          context,
+          controller,
+          () => controller.changeMarketSetting(
+              setting: widget.setting.setting, value: value));
 
   /// "Nobody has set this", "Cleared by #4 · …" or "Set by #4 · …" -- three states and
   /// not two, because a setting nobody has touched and one an operator CLEARED are

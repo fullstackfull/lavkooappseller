@@ -107,6 +107,9 @@ class ReturnLedgerEntryModel {
   final String? description;
   final String? createdAt;
 
+  /// The currency the line is written in, where the server names one.
+  final String? currencyCode;
+
   const ReturnLedgerEntryModel({
     required this.entryType,
     this.credit = 0,
@@ -114,6 +117,7 @@ class ReturnLedgerEntryModel {
     this.status,
     this.description,
     this.createdAt,
+    this.currencyCode,
   });
 
   factory ReturnLedgerEntryModel.fromJson(Map<String, dynamic> json) => ReturnLedgerEntryModel(
@@ -123,6 +127,7 @@ class ReturnLedgerEntryModel {
         status: json['status']?.toString(),
         description: json['description']?.toString(),
         createdAt: json['created_at']?.toString(),
+        currencyCode: json['currency']?.toString(),
       );
 
   bool get isCredit => credit > 0;

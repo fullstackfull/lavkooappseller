@@ -3,6 +3,7 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/shop_state_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/shop_model.dart';
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
@@ -33,8 +34,6 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
   final FocusNode _sNameFocus = FocusNode();
   final FocusNode _cNumberFocus = FocusNode();
   final FocusNode _addressFocus = FocusNode();
-  String countryDialCode = '+880';
-
   final TextEditingController _shopNameController = TextEditingController();
   final TextEditingController _contactNumberController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
@@ -65,7 +64,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
     String address = _addressController.text.trim();
 
     if(Provider.of<ShopController>(context, listen: false).shopModel?.name == _shopNameController.text
-        && Provider.of<ShopController>(context, listen: false).shopModel?.contact == _contactNumberController.text
+        && Provider.of<ShopController>(context, listen: false).shopModel?.contact == _wholeNumber()
         && Provider.of<ShopController>(context, listen: false).shopModel?.address == _addressController.text && file == null &&
     Provider.of<AuthController>(context, listen: false).shopBanner == null &&
         Provider.of<AuthController>(context, listen: false).secondaryBanner == null &&
@@ -75,6 +74,8 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning );
     }else if (contactNumber.isEmpty) {
       showCustomSnackBarWidget(getTranslated('enter_contact_number', context), context, sanckBarType: SnackBarType.warning);
+    }else if (contactNumber.replaceAll(RegExp(r'\D'), '').length < 6) {
+      showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context, sanckBarType: SnackBarType.warning);
     }else if (address.isEmpty) {
       showCustomSnackBarWidget(getTranslated('enter_address', context), context, sanckBarType: SnackBarType.warning);
     }else {
@@ -84,24 +85,60 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       }
       ShopModel updateShopModel = Provider.of<ShopController>(context, listen: false).shopModel!;
       updateShopModel.name = _shopNameController.text;
-      updateShopModel.contact = _contactNumberController.text;
+      updateShopModel.contact = _wholeNumber();
       updateShopModel.address = _addressController.text;
       await Provider.of<ShopController>(context, listen: false).updateShopInfo(updateShopModel : updateShopModel, file : file);
     }
   }
 
-  Future<void> _resetShop() async {
-    _shopNameController.text = '';
-    _contactNumberController.text = '';
-    _addressController.text = '';
-    Provider.of<AuthController>(context, listen: false).pickImage(false,false, true);
+  /// The number with the dial code chosen beside it. A number the seller wrote with its own code keeps it.
+  String _wholeNumber() {
+    final String number = _contactNumberController.text.trim();
+
+    return number.startsWith('+') || number == _numberAsKept
+        ? number
+        : '${Provider.of<ShopController>(context, listen: false).countryDialCode}$number';
   }
 
+  /// A number kept without a dial code is shown, and stays, as it is until it is changed.
+  String? _numberAsKept;
+
+  /// Puts back what the shop has.
+  void _fillAsKept() {
+    final ShopController shop = Provider.of<ShopController>(context, listen: false);
+    final String contact = shop.shopModel?.contact ?? '';
+    final String dialCode = contact.startsWith('+') ? CountryCodeHelper.getCountryCode(contact) ?? '' : '';
+
+    shop.setCountryCode(dialCode.isEmpty ? CountryCodeHelper.ofTheShop(context) : dialCode, notify: false);
+    _numberAsKept = dialCode.isEmpty ? contact : null;
+    _contactNumberController.text = dialCode.isEmpty ? contact : contact.substring(dialCode.length);
+    _shopNameController.text = shop.shopModel?.name ?? '';
+    _addressController.text = shop.shopModel?.address ?? '';
+  }
+
+  void _resetShop() {
+    setState(() {
+      file = null;
+      _fillAsKept();
+    });
+    Provider.of<AuthController>(context, listen: false).pickImage(false,false, true);
+  }
 
   @override
   void initState() {
     super.initState();
+    _fillAsKept();
+  }
 
+  @override
+  void dispose() {
+    _shopNameController.dispose();
+    _contactNumberController.dispose();
+    _addressController.dispose();
+    _sNameFocus.dispose();
+    _cNumberFocus.dispose();
+    _addressFocus.dispose();
+    super.dispose();
   }
 
   @override
@@ -114,10 +151,6 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       key: _scaffoldKey,
       body: Consumer<ShopController>(
         builder: (context, shop, child) {
-          _shopNameController.text = shop.shopModel?.name ?? '';
-          _contactNumberController.text = shop.shopModel?.contact ?? '';
-          _addressController.text = shop.shopModel?.address ?? '';
-
           return Consumer<AuthController>(
             builder: (context, authProvider, _) => ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -149,7 +182,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
                         countryDialCode: shop.countryDialCode,
                         showCodePicker: true,
                         onCountryChanged: (CountryCode countryCode) {
-                          shop.countryDialCode = countryCode.dialCode!;
+                          _numberAsKept = null;
                           shop.setCountryCode(countryCode.dialCode!);
                         },
                         isAmount: true,

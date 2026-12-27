@@ -10,8 +10,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_date_picker_widge
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
@@ -181,8 +179,8 @@ class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet>
                   ]),
 
                   LavkooFilterPartWidget(title: getTranslated('customer', context)!, children: const []),
-                  Consumer<CartController>(builder: (context, cartController, _) {
-                    final String customer = cartController.searchCustomerController.text.trim();
+                  Consumer<OrderController>(builder: (context, orderController, _) {
+                    final String customer = orderController.customerOfTheFilter ?? '';
 
                     return LavkooCardWidget(
                       corner: LavkooShape.input,
@@ -238,7 +236,7 @@ class _ButtonWidget extends StatelessWidget {
                 backgroundColor: Theme.of(context).hintColor.withValues(alpha: .1),
                 fontColor: Theme.of(context).textTheme.bodyLarge?.color,
                 onTap: () async {
-                  orderController.resetFilters(notify: true);
+                  orderController.resetFilters(refreshOrderList: false);
                   await orderController.getOrderList(context, 1, orderController.orderType, orderController.filterModel);
                 },
               )),
@@ -247,14 +245,14 @@ class _ButtonWidget extends StatelessWidget {
               Expanded(child: CustomButtonWidget(
                 isLoading: false,
                 btnTxt: '${getTranslated('filter', context)}',
-                backgroundColor: (ValidationHelper.canOrderFilter(orderController.filterModel) || Provider.of<CustomerController>(context, listen: false).customerId != 0) ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: .5),
+                backgroundColor: ValidationHelper.canOrderFilter(orderController.filterModel) ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: .5),
                 onTap: !ValidationHelper.canOrderFilter(orderController.filterModel) ? null : () async {
-                  int selectedCustomerId = Provider.of<CustomerController>(context, listen: false).customerId ?? -1;
-                  orderController.filterModel.selectedCustomerId = selectedCustomerId == -1 ? 'all' : selectedCustomerId.toString();
                   if (orderController.filterModel.filterDateType == 'custom_date' && (orderController.startDateFilter == null || orderController.endDateFilter == null)) {
                     showCustomSnackBarWidget(getTranslated("please_select_start_and_end_date", context), context, isError: true);
+                    return;
                   } else if (orderController.filterModel.filterDateType == 'custom_date' &&  orderController.endDateFilter!.isBefore(orderController.startDateFilter!)) {
                     showCustomSnackBarWidget(getTranslated("end_date_should_not_before_start_date", context), context, isError: true);
+                    return;
                   } else {
                     await orderController.getOrderList(context, 1, orderController.orderType, orderController.filterModel);
                   }

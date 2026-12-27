@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -41,9 +42,15 @@ class OrderWidget extends StatelessWidget {
                 style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
           ),
           const SizedBox(width: 12),
-          Text(
-              PriceConverter.convertPrice(context, orderModel.orderAmount ?? 0),
-              style: robotoBold.copyWith(fontSize: 16, color: palette.primary)),
+          AmountsInWidget(
+            currencyCode: orderModel.currencyCode,
+            child: Builder(
+                builder: (BuildContext context) => Text(
+                    PriceConverter.convertPrice(
+                        context, orderModel.orderAmount ?? 0),
+                    style: robotoBold.copyWith(
+                        fontSize: 16, color: palette.primary))),
+          ),
         ]),
         const SizedBox(height: 7),
         Row(children: <Widget>[
@@ -60,7 +67,8 @@ class OrderWidget extends StatelessWidget {
                     Text(
                         DateFormat.jm(
                                 Localizations.localeOf(context).languageCode)
-                            .format(DateTime.parse(orderModel.createdAt!)),
+                            .format(DateTime.parse(orderModel.createdAt!)
+                                .toLocal()),
                         style: quiet),
                   if (orderModel.orderType == 'POS')
                     LavkooPillWidget(text: 'POS', color: palette.primary),

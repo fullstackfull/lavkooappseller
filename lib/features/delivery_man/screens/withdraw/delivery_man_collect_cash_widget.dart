@@ -150,13 +150,11 @@ class CollectedCashFromDeliveryManDialogState
     final String amount = _balanceController.text.trim();
 
     if (amount.isEmpty) {
-      Navigator.pop(context);
       showCustomSnackBarWidget(getTranslated('amount_is_required', context), context,
           isToaster: true, sanckBarType: SnackBarType.warning);
     } else if ((_cashInHand != null && _cashInHand! < double.parse(amount)) ||
         _cashInHand == null ||
         _cashInHand! == 0) {
-      Navigator.pop(context);
       showCustomSnackBarWidget(
           getTranslated('receive_amount_cantbe_more_then_cash_in_hand', context), context,
           isToaster: true, sanckBarType: SnackBarType.warning);

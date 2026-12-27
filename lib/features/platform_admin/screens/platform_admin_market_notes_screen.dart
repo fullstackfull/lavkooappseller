@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_note_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -168,7 +169,8 @@ class _PlatformAdminMarketNotesScreenState
   Future<void> _write(
       BuildContext context, PlatformAdminController controller) async {
     final PlatformAdminFailure? failure =
-        await controller.writeMarketNote(note: _note.text.trim());
+        await withAFreshProof(context, controller,
+            () => controller.writeMarketNote(note: _note.text.trim()));
 
     if (!context.mounted || failure != null) return;
 

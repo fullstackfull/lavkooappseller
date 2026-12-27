@@ -14,6 +14,9 @@ class PlaceOrderBody {
   double? _totalTaxAmount;
   List<ModifiedCart>? _modifiedCart;
 
+  /// What the customer owes, after every discount and with its tax, in the money the prices are kept in. It is kept with a sale that could not be sent, and never sent: the server counts for itself.
+  double? amountDue;
+
   PlaceOrderBody(
       {required List<Cart> cart,
         double? couponDiscountAmount,
@@ -26,6 +29,7 @@ class PlaceOrderBody {
         String? paymentMethod,
         double? paidAmount,
         double? totalTaxAmount,
+        this.amountDue,
         List<ModifiedCart>? modifiedCart
        }) {
     _cart = cart;

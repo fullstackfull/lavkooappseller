@@ -142,16 +142,13 @@ class RefundDetailWidgetState extends State<RefundDetailWidget> {
             Row(children: [
               Expanded(
                 child: Text(
-                  PriceConverter.convertPrice(context,
-                    refundReq.refundDetailsModel!.productPrice!,
-                    discount: refundReq.refundDetailsModel!.productTotalDiscount,
-                    discountType: product.discountType),
+                  PriceConverter.convertPrice(context, refundReq.refundDetailsModel!.priceOfAPiece),
                   style: robotoBold.copyWith(fontSize: 15, color: palette.primary),
                 ),
               ),
-              if ((product.discount ?? 0) > 0) ...[
+              if (refundReq.refundDetailsModel!.discountOfAPiece > 0) ...[
                 LavkooPillWidget(
-                  text: PriceConverter.percentageCalculation(context, product.unitPrice, product.discount, product.discountType),
+                  text: '-${PriceConverter.convertPrice(context, refundReq.refundDetailsModel!.discountOfAPiece)}',
                   color: palette.success,
                 ),
                 const SizedBox(width: 8),

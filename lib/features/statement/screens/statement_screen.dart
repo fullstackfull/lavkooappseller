@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
@@ -98,6 +100,14 @@ class _StatementScreenState extends State<StatementScreen> {
           final StatementSummaryModel summary = statements.summary;
           final List<StatementEntryModel> entries = statements.entries;
 
+          if (statements.statement == null) {
+            return LavkooUnreadWidget(
+              why: statements.whyNotRead(),
+              again: statements.getStatement,
+              waiting: const LavkooBonesWidget(height: 180, count: 3, padding: EdgeInsets.fromLTRB(16, 6, 16, 0)),
+            );
+          }
+
           return RefreshIndicator(
             onRefresh: () => statements.getStatement(),
             child: CustomScrollView(
@@ -113,9 +123,7 @@ class _StatementScreenState extends State<StatementScreen> {
                     // reason is shown where the figure would have been and each
                     // currency is listed under it. The screen must never print the
                     // refusal as 0.00: a zero is a figure a seller acts on.
-                    if (statements.statement == null && statements.isLoading)
-                      const LavkooBonesWidget(height: 180, count: 2, padding: EdgeInsets.zero)
-                    else if (summary.totalsRefused)
+                    if (summary.totalsRefused)
                       ..._perCurrency(context, summary)
                     else
                       ..._account(context, summary),
@@ -153,7 +161,10 @@ class _StatementScreenState extends State<StatementScreen> {
                     sliver: SliverList.builder(
                       itemCount: entries.length,
                       itemBuilder: (BuildContext context, int index) =>
-                          _entry(context, entries[index], index == 0 ? null : entries[index - 1]),
+                          AmountsInWidget(
+                            currencyCode: entries[index].currencyCode,
+                            child: Builder(builder: (BuildContext context) => _entry(context, entries[index], index == 0 ? null : entries[index - 1])),
+                          ),
                     ),
                   ),
               ],

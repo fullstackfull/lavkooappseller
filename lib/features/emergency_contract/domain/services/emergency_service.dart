@@ -20,6 +20,8 @@ class EmergencyService implements EmergencyServiceInterface{
       showCustomSnackBarWidget(getTranslated("contact_added_successfully", Get.context!), Get.context!, isError: false);
       return ResponseModel(true, '');
     }else {
+      ApiChecker.checkApi(response);
+
       return ResponseModel(false, '');
     }
   }
@@ -32,9 +34,9 @@ class EmergencyService implements EmergencyServiceInterface{
       showCustomSnackBarWidget(message, Get.context!, isError: false,  sanckBarType: SnackBarType.success);
       return ResponseModel(true, message);
     }else{
-      String? message = apiResponse.response!.data['message'];
-      showCustomSnackBarWidget(message, Get.context!,  sanckBarType: SnackBarType.error);
-      return ResponseModel(false, message);
+      ApiChecker.checkApi(apiResponse);
+
+      return ResponseModel(false, '');
     }
   }
 
@@ -75,9 +77,9 @@ class EmergencyService implements EmergencyServiceInterface{
       showCustomSnackBarWidget(map['message'], Get.context!, isToaster: true, isError: false);
       return ResponseModel(true, map['message']);
     }else{
-      Map map = apiResponse.response!.data;
-      showCustomSnackBarWidget(map['message'], Get.context!, isToaster: true);
-      return ResponseModel(false, map['message']);
+      ApiChecker.checkApi(apiResponse);
+
+      return ResponseModel(false, '');
     }
   }
 

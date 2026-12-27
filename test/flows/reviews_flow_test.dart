@@ -327,12 +327,8 @@ void main() {
       expect(flow.reviews.isSearching, isFalse);
     });
 
-    // DEFECT K-16.4-D8, written down as the app behaves today rather than as it should. The search field and the filter
-    // sheet are the same widget on the review screen, so a seller who has narrowed the list and then types into the
-    // search box is asking for both. searchProductReviewList builds its address as '?search=$search' alone, while the
-    // filter is only carried by buildProductReviewUrl, which the search never calls: one query path filtered, the other
-    // left open. The filter the seller set is still shown as set, so what is on screen and what was asked for disagree.
-    testWidgets('by a search drops the filter the seller already set, which is a defect', (WidgetTester tester) async {
+    // K-16.4-D8: the search used to ask with its words alone while the filter was still shown as set.
+    testWidgets('by a search keeps the filter the seller already set', (WidgetTester tester) async {
       final _ReviewsFlow flow =
           await _ReviewsFlow.pump(tester, ScriptedAdapter.always(_listOf(<Map<String, Object?>>[reviewJson()])));
       flow.reviews.setReviewStatusIndex(2);
@@ -346,9 +342,8 @@ void main() {
 
       await FlowHarness.call(tester, () => flow.reviews.searchReviewList(Get.context!, 'serum'));
 
-      expect(flow.adapter.only.query, <String, String>{'search': 'serum'},
-          reason: 'what the search asks for today. It should also carry status 0, product_id 7 and customer_id 55, '
-              'which are still the filter the screen is showing');
+      expect(flow.adapter.only.query, <String, String>{'product_id': '7', 'customer_id': '55', 'status': '0', 'search': 'serum'},
+          reason: 'the words and everything the seller chose before them');
       expect(flow.reviews.reviewStatusIndex, 2,
           reason: 'the screen still reads as filtered to the reviews switched off');
       expect(flow.reviews.selectedProductId, 7, reason: 'and still to the one product');

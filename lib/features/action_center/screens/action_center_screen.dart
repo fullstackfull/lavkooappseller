@@ -30,7 +30,11 @@ class _ActionCenterScreenState extends State<ActionCenterScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<ActionCenterController>(context, listen: false).getInsights(clearSeverity: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<ActionCenterController>(context, listen: false).getInsights(clearSeverity: true);
+      }
+    });
   }
 
   @override

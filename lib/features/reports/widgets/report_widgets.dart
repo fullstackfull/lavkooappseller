@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -150,7 +151,7 @@ class ReportChartWidget extends StatelessWidget {
               ? null
               : (TooltipArgs point) {
                   final int index = point.pointIndex!.toInt();
-                  point.text = '${chart.labels[index]} : ${amountText!(chart.values[index])}';
+                  point.text = '${DayNames.ofTheServer(context, chart.labels[index])} : ${amountText!(chart.values[index])}';
                 },
           primaryXAxis: CategoryAxis(
               labelStyle: axis,
@@ -173,7 +174,7 @@ class ReportChartWidget extends StatelessWidget {
               borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
               width: .62,
               dataSource: <int>[for (int index = 0; index < chart.length; index++) index],
-              xValueMapper: (int index, _) => chart.labels[index],
+              xValueMapper: (int index, _) => DayNames.ofTheServer(context, chart.labels[index]),
               yValueMapper: (int index, _) => chart.values[index],
             ),
           ],

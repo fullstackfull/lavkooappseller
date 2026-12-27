@@ -1,6 +1,7 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -257,22 +258,19 @@ class AutomationActivityTileWidget extends StatelessWidget {
             // who disagrees with an automated change has to be able to see exactly
             // what it was.
             if (applied && activity.before.isNotEmpty)
-              Directionality(
-                textDirection: TextDirection.ltr,
-                child: Text.rich(
-                  TextSpan(children: [
-                    TextSpan(text: _describe(activity.before)),
-                    WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Icon(Icons.arrow_forward_rounded, size: 15, color: palette.mutedText),
-                      ),
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: _describe(context, activity.before)),
+                  WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Icon(Icons.arrow_forward_rounded, size: 15, color: palette.mutedText),
                     ),
-                    TextSpan(text: _describe(activity.after)),
-                  ]),
-                  style: quiet.copyWith(color: palette.text),
-                ),
+                  ),
+                  TextSpan(text: _describe(context, activity.after)),
+                ]),
+                style: quiet.copyWith(color: palette.text),
               ),
 
             if (activity.createdAt != null)
@@ -292,12 +290,23 @@ class AutomationActivityTileWidget extends StatelessWidget {
     );
   }
 
-  String _describe(Map<String, dynamic> values) {
+  /// What the rule changed, in the words of the shop: whether the product is shown, or the discount it carries.
+  String _describe(BuildContext context, Map<String, dynamic> values) {
     if (values.isEmpty) return '—';
 
-    return values.entries
-        .where((entry) => entry.key != 'price_after_discount')
-        .map((entry) => '${entry.key}: ${entry.value}')
-        .join(', ');
+    if (values.containsKey('discount')) {
+      final double discount = double.tryParse('${values['discount']}') ?? 0;
+      if (discount == 0) return getTranslated('without_a_discount', context) ?? '';
+
+      return values['discount_type'] == 'percent'
+          ? '${discount == discount.roundToDouble() ? discount.toInt() : discount} %'
+          : PriceConverter.convertPrice(context, discount);
+    }
+
+    if (values.containsKey('status')) {
+      return getTranslated('${values['status']}' == '1' ? 'shown_in_the_shop' : 'hidden_from_the_shop', context) ?? '';
+    }
+
+    return values.values.join(', ');
   }
 }

@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info
 import 'package:syriacosmeticsmanger/features/profile/domain/repositories/profile_repository_interface.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:http/http.dart' as http;
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 
 class ProfileRepository implements ProfileRepositoryInterface{
   final DioClient? dioClient;
@@ -43,7 +44,7 @@ class ProfileRepository implements ProfileRepositoryInterface{
       print(fields.toString());
     }
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
     return response;
   }
 

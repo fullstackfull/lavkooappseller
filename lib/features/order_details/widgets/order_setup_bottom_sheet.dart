@@ -284,7 +284,7 @@ class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
         || order?.orderStatus != orderSetUpModel.orderStatus
         || order?.thirdPartyServiceName != orderSetUpModel.thirdPartyDeliveryServiceName
         || order?.thirdPartyTrackingId != orderSetUpModel.thirdPartyDeliveryServiceTrackingId
-        || order?.deliveryManId != orderSetUpModel.deliveryManId
+        || (orderSetUpModel.deliveryManId != null && order?.deliveryManId != orderSetUpModel.deliveryManId)
         || order?.deliverymanCharge?.toString() != orderSetUpModel.deliveryManCharge
         || order?.expectedDeliveryDate != orderSetUpModel.expectedDeliveryDate;
   }

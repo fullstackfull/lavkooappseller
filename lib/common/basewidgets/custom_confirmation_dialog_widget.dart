@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_question_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 class CustomConfirmationDialogWidget extends StatelessWidget {
@@ -8,8 +9,8 @@ class CustomConfirmationDialogWidget extends StatelessWidget {
   final String title;
   final String description;
   final List<String>? highlightTexts;
-  final String yesButtonText;
-  final String noButtonText;
+  final String? yesButtonText;
+  final String? noButtonText;
   final VoidCallback onYesPressed;
   final VoidCallback? onNoPressed;
   final bool isLoading;
@@ -20,8 +21,8 @@ class CustomConfirmationDialogWidget extends StatelessWidget {
     required this.title,
     required this.description,
     this.highlightTexts,
-    this.yesButtonText = 'Yes',
-    this.noButtonText = 'No',
+    this.yesButtonText,
+    this.noButtonText,
     required this.onYesPressed,
     this.onNoPressed,
     this.isLoading = false,
@@ -31,8 +32,8 @@ class CustomConfirmationDialogWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return LavkooQuestionWidget(
       title: title,
-      yes: yesButtonText,
-      no: noButtonText,
+      yes: yesButtonText ?? getTranslated('yes', context)!,
+      no: noButtonText ?? getTranslated('no', context)!,
       isBusy: isLoading,
       onYes: onYesPressed,
       onNo: onNoPressed,

@@ -22,6 +22,7 @@ import 'package:syriacosmeticsmanger/features/product/screens/product_list_scree
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart' as edited show Translations;
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/image_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
@@ -138,61 +139,21 @@ class AddProductController extends ChangeNotifier {
   void getTitleAndDescriptionList(List<Language> languageList, EditProductModel? edtProduct){
     _titleControllerList = [];
     _descriptionControllerList = [];
-    for(int i= 0; i<languageList.length; i++){
-      if(edtProduct != null){
-        if(i==0){
-          String plainProductDetails = ProductHelper.htmlToPlainText(edtProduct.details ?? '');
-          _titleControllerList.insert(i,TextEditingController(text: edtProduct.name)) ;
-          _descriptionControllerList.add(TextEditingController(text: plainProductDetails)) ;
-        } else{
-          for (var lan in edtProduct.translations!) {
-            if(lan.locale == languageList[i].code && lan.key == 'name'){
-              _titleControllerList.add(TextEditingController(text: lan.value)) ;
-            }
-            if(lan.locale == languageList[i].code && lan.key == 'description'){
-              String plainText = ProductHelper.htmlToPlainText(lan.value ?? '');
-              _descriptionControllerList.add(TextEditingController(text: plainText));
-
-              debugPrint('--------description---------${lan.value}');
-
-            }
-          }
-        }
-      }
-      else{
-        _titleControllerList.add(TextEditingController());
-        _descriptionControllerList.add(TextEditingController());
-      }
+    for (final Language language in languageList) {
+      _titleControllerList.add(TextEditingController(text: _writtenIn(language.code, 'name', edtProduct) ?? edtProduct?.name));
+      _descriptionControllerList.add(TextEditingController(
+        text: edtProduct == null ? null : ProductHelper.htmlToPlainText(_writtenIn(language.code, 'description', edtProduct) ?? edtProduct.details ?? ''),
+      ));
     }
-    if(edtProduct != null){
-      if(_titleControllerList.length < languageList.length) {
-        int l1 = languageList.length-_titleControllerList.length;
-        for(int i=0; i<l1; i++) {
-          _titleControllerList.add(TextEditingController(text: editProduct!.name));
-          debugPrint('--------name---------${editProduct!.name}');
-        }
-      }
-      if(_descriptionControllerList.length < languageList.length) {
-        int l0 = languageList.length-_descriptionControllerList.length;
-        for(int i=0; i<l0; i++) {
-          _descriptionControllerList.add(TextEditingController(text: editProduct!.details));
-          debugPrint('--------description---------${editProduct!.details}');
-        }
-      }
-    }else {
-      if(_titleControllerList.length < languageList.length) {
-        int l = languageList.length-_titleControllerList.length;
-        for(int i=0; i<l; i++) {
-          _titleControllerList.add(TextEditingController());
-        }
-      }
-      if(_descriptionControllerList.length < languageList.length) {
-        int l2 = languageList.length-_descriptionControllerList.length;
-        for(int i=0; i<l2; i++) {
-          _descriptionControllerList.add(TextEditingController());
-        }
-      }
+  }
+
+  /// What the shop wrote in one language. The shop's default language has none of its own: its words are the product's name and details.
+  String? _writtenIn(String? code, String part, EditProductModel? product) {
+    for (final edited.Translations written in product?.translations ?? const <edited.Translations>[]) {
+      if (written.locale == code && written.key == part && (written.value ?? '').isNotEmpty) return written.value;
     }
+
+    return null;
   }
 
 
@@ -338,10 +299,8 @@ class AddProductController extends ChangeNotifier {
       _isLoading = false;
       _metaSeoInfo = MetaSeoInfo();
     }else {
-      Provider.of<AddProductImageController>(Get.context!,listen: false).emptyWithColorImage();
       _isLoading = false;
-      ApiChecker.checkApi( response);
-      showCustomSnackBarWidget(getTranslated('product_add_failed', Get.context!), Get.context!, sanckBarType: SnackBarType.error);
+      ApiChecker.checkApi(response, otherwise: getTranslated('product_add_failed', Get.context!));
     }
     _isLoading = false;
     notifyListeners();

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:async';
 import 'package:country_code_picker/country_code_picker.dart';
@@ -45,6 +46,14 @@ class EditAddressScreen extends StatefulWidget {
     this.lat,
     this.lng,
   });
+
+  /// The word that says what keeps an address from being written, or nothing. A postcode is not asked for: not every market has one.
+  static String? whatIsMissing({required String address, required String name, required String number}) {
+    if (address.trim().isEmpty) return 'address_is_required';
+    if (name.trim().isEmpty) return 'enter_contact_person_name';
+    if (number.trim().isEmpty) return 'phone_is_required';
+    return number.replaceAll(RegExp(r'\D'), '').length < 6 ? 'phone_number_is_not_valid' : null;
+  }
 
   @override
   State<EditAddressScreen> createState() => EditAddressScreenState();
@@ -103,11 +112,14 @@ class EditAddressScreenState extends State<EditAddressScreen> {
 
     Provider.of<LocationController>(context, listen: false).updateInitialPosition(
       latlng2.LatLng(
-        double.parse(widget.lat.toString()),
-        double.parse(widget.lng.toString()),
+        _coordinate(widget.lat),
+        _coordinate(widget.lng),
       ),
     );
   }
+
+  /// An address written without the map has no place on it.
+  double _coordinate(String? written) => double.tryParse(written ?? '') ?? 0;
 
   @override
   void dispose() {
@@ -195,8 +207,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                 mapController: _mapController,
                                 options: fm.MapOptions(
                                   initialCenter: latlng2.LatLng(
-                                    double.parse(widget.lat.toString()),
-                                    double.parse(widget.lng.toString()),
+                                    _coordinate(widget.lat),
+                                    _coordinate(widget.lng),
                                   ),
                                   initialZoom: 16.0,
                                   minZoom: 3.0,
@@ -206,8 +218,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                       MaterialPageRoute(
                                         builder: (BuildContext context) => SelectLocationScreen(
                                           initialPosition: latlng2.LatLng(
-                                            double.parse(_newLat ?? widget.lat ?? '0'),
-                                            double.parse(_newLng ?? widget.lng ?? '0'),
+                                            _coordinate(_newLat ?? widget.lat),
+                                            _coordinate(_newLng ?? widget.lng),
                                           ),
                                         ),
                                       ),
@@ -295,8 +307,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                       MaterialPageRoute(
                                         builder: (BuildContext context) => SelectLocationScreen(
                                           initialPosition: latlng2.LatLng(
-                                            double.parse(_newLat ?? widget.lat ?? '0'),
-                                            double.parse(_newLng ?? widget.lng ?? '0'),
+                                            _coordinate(_newLat ?? widget.lat),
+                                            _coordinate(_newLng ?? widget.lng),
                                           ),
                                         ),
                                       ),
@@ -538,6 +550,13 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                             String addressType = widget.isBilling! ? 'billing' : 'shipping';
                             String address = locationProvider.locationTextEditingController.text.trim();
 
+                            final String? refusal = EditAddressScreen.whatIsMissing(
+                              address: address, name: contactPersonName, number: _contactPersonNumberController.text);
+                            if (refusal != null) {
+                              showCustomSnackBarWidget(getTranslated(refusal, context), context, sanckBarType: SnackBarType.warning);
+                              return;
+                            }
+
                             String finalLat = _newLat ?? widget.lat ?? '0';
                             String finalLng = _newLng ?? widget.lng ?? '0';
 
@@ -642,7 +661,7 @@ enum Address { shipping, billing }
 //     _contactPersonNameController.text = widget.name??'';
 //     _contactPersonNumberController.text = _phoneNumberOnly??'';
 //     _contactPersonEmailController.text = widget.email??'';
-//     Provider.of<LocationController>(context, listen: false).updateInitialPosition(LatLng(double.parse(widget.lat.toString()), double.parse(widget.lng.toString())));
+//     Provider.of<LocationController>(context, listen: false).updateInitialPosition(LatLng(_coordinate(widget.lat), _coordinate(widget.lng)));
 //   }
 //
 //   @override
@@ -663,7 +682,7 @@ enum Address { shipping, billing }
 //                       child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
 //                         child: Stack(clipBehavior: Clip.none, children: [
 //                           GoogleMap(mapType: MapType.normal,
-//                             initialCameraPosition:  CameraPosition(target: LatLng(double.parse(widget.lat.toString()), double.parse(widget.lng.toString())), zoom: 16),
+//                             initialCameraPosition:  CameraPosition(target: LatLng(_coordinate(widget.lat), _coordinate(widget.lng)), zoom: 16),
 //                             onTap: (latLng) {
 //                              Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
 //                             },

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +17,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import '../domain/models/restock_product_model.dart';
 
 
-class RestockController with ChangeNotifier {
+class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   final RestockServiceInterface restockServiceInterface;
   RestockController({required this.restockServiceInterface});
 
@@ -113,7 +114,14 @@ class RestockController with ChangeNotifier {
 
 
 
+  bool get isNarrowed =>
+      _categoryId != null ||
+      (_searchText ?? '').trim().isNotEmpty ||
+      _startDate != null ||
+      (brands ?? <Brands>[]).any((Brands brand) => brand.checked ?? false);
+
   Future<void> getRestockProductList(int offset) async {
+    readsAgain();
     if(offset ==1 && (categoryId != null || (searchText != null || searchText != ''))){
       restockProductModel = null;
      // notifyListeners();
@@ -152,7 +160,12 @@ class RestockController with ChangeNotifier {
       }
       _isLoading = false;
       notifyListeners();
-    }}
+    } else {
+      _isLoading = false;
+      wasNotRead(apiResponse);
+      notifyListeners();
+    }
+  }
 
 
 

@@ -47,16 +47,20 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
 
   @override
   void initState() {
+    _fillAsKept();
+    super.initState();
+  }
+
+  /// The form as the account is kept, or empty for a new one.
+  void _fillAsKept() {
     shopController.resetPaymentInfoData();
-    // shopController.setMethodCountryCode(index, countryCode.code ?? '');
     _market = widget.formUpdate ? _markets?.choiceOf(widget.paymentInfoData?.country) : _markets?.firstChoice;
+    _methodNameController.text = widget.paymentInfoData?.methodName ?? '';
+    shopController.setPaymentStatus(widget.paymentInfoData?.isActive ?? false, isUpdate: false);
     if(widget.formUpdate && widget.paymentInfoData != null) {
-      _methodNameController.text = widget.paymentInfoData?.methodName ?? '';
-      shopController.setPaymentStatus(widget.paymentInfoData?.isActive ?? false, isUpdate: false);
       shopController.setSelectedPaymentMethod(widget.paymentInfoData?.withdrawMethod?.methodName ?? '', isUpdate: false);
       setDynamicFieldValues();
     }
-    super.initState();
   }
 
   MarketsOnOffer? get _markets => shopController.paymentInformationModel?.markets;
@@ -148,7 +152,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
           CustomButtonWidget(
             backgroundColor: LavkooPalette.of(context).mutedText,
             btnTxt: getTranslated('reset', context),
-            onTap: () {},
+            onTap: () => setState(_fillAsKept),
           ),
           CustomButtonWidget(
             isLoading: shopProvider.isLoading,
@@ -212,10 +216,10 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
               border: true,
               controller: field.textEditingController,
               isPhoneNumber: field.inputType == 'phone',
-              countryDialCode: CountryCode.fromCountryCode(countryCode!).dialCode ?? '+880',
+              countryDialCode: field.countryCode ?? CountryCode.fromCountryCode(countryCode!).dialCode ?? '+880',
               showCodePicker: field.inputType == 'phone',
               onCountryChanged: (CountryCode countryCode) {
-                shopInfo.setMethodCountryCode(index, countryCode.code ?? '');
+                shopInfo.setMethodCountryCode(index, countryCode.dialCode ?? '');
               },
               textInputType: field.inputType == 'email' ? TextInputType.emailAddress : null,
               isPassword: field.inputType == 'password',

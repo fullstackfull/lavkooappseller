@@ -1,14 +1,19 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 
 class ApiChecker {
-  static void checkApi(ApiResponse apiResponse, {bool firebaseResponse = false}) {
+  static void checkApi(ApiResponse apiResponse, {bool firebaseResponse = false, String? otherwise}) {
     // The navigator may not be mounted yet (errors during startup) or may be
     // gone already (errors resolving after teardown). Either way there is no
     // context to show anything with, so bail out instead of crashing on `!`.
@@ -42,6 +47,37 @@ class ApiChecker {
       return;
     }
 
+    showCustomSnackBarWidget(wordsOf(apiResponse, context, firebaseResponse: firebaseResponse, otherwise: otherwise), context, sanckBarType: SnackBarType.error);
+  }
+
+  /// Tells why an upload made outside the client was refused.
+  static void checkUpload(int statusCode, String body) => checkApi(refusalOf(statusCode, body));
+
+  /// The refusal of an upload, read as the refusals of every other request are.
+  static ApiResponse refusalOf(int statusCode, String body) {
+    if (statusCode == Upload.unreachable) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(DioException.connectionError(requestOptions: RequestOptions(), reason: '')));
+    }
+
+    Object? data = body;
+    try {
+      data = jsonDecode(body);
+    } on FormatException {
+      // A page of a proxy, or nothing: ApiErrorHandler has words for both.
+    }
+
+    final RequestOptions request = RequestOptions();
+
+    return ApiResponse.withError(ApiErrorHandler.getMessage(DioException.badResponse(
+      statusCode: statusCode,
+      requestOptions: request,
+      response: Response<Object?>(requestOptions: request, statusCode: statusCode, data: data),
+    )));
+  }
+
+  /// What went wrong, in the reader's language: for a message that passes and for a page that says it in the place of its content.
+  /// [otherwise] is the word for an answer that gives no reason.
+  static String? wordsOf(ApiResponse apiResponse, BuildContext context, {bool firebaseResponse = false, String? otherwise}) {
     String? errorMessage;
     if (apiResponse.error is String) {
       errorMessage = apiResponse.error.toString();
@@ -61,13 +97,11 @@ class ApiChecker {
     // every connectivity failure. Fall back to a generic translated message so
     // a failed request is never invisible.
     if (errorMessage == null || errorMessage.trim().isEmpty) {
-      errorMessage = 'something_went_wrong';
+      errorMessage = otherwise ?? 'something_went_wrong';
     }
 
     // Known keys resolve to the active language; anything else (a message the
     // server produced) passes through getTranslated unchanged.
-    final String? displayMessage = getTranslated(errorMessage, context);
-
-    showCustomSnackBarWidget(displayMessage, context, sanckBarType: SnackBarType.error);
+    return getTranslated(errorMessage, context);
   }
 }

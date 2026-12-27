@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -25,7 +26,7 @@ class OrderListCardWidget extends StatelessWidget {
       onTap: () => showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (_) => TaxDetailBottomSheetWidget(orderModel: orderModel),
+        builder: (_) => AmountsInWidget(currencyCode: orderModel?.currencyCode, child: TaxDetailBottomSheetWidget(orderModel: orderModel)),
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),

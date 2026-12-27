@@ -26,12 +26,12 @@ import 'support/unused_services.dart';
 
 const String _listPath = '/api/v3/seller/orders/list';
 const String _detailsPath = '/api/v3/seller/orders/1001';
+const String _breakdownPath = '/api/v3/seller/orders/1001/breakdown';
 const String _updatePath = '/api/v3/seller/orders/order-detail-info-update';
 
 const String _enNoInternet = 'No internet connection';
 const String _enTimeout = 'Connection timed out. Please try again';
 const String _enServerError = 'Server error. Please try again later';
-const String _enSomethingWentWrong = 'Something went wrong. Please try again';
 const String _enUpdated = 'Updated Successfully';
 
 /// The same two messages as ar.json writes them: what a seller in any of the six markets actually reads.
@@ -152,6 +152,7 @@ ScriptedAdapter _serverThatRemembersTheStatus({String initial = 'pending'}) {
         'message': 'Order updated successfully'
       });
     },
+    'GET $_breakdownPath': (_) => ScriptedAnswer.json(<String, Object?>{}),
     'GET $_detailsPath': (_) =>
         ScriptedAnswer.json(<Object?>[orderLineJson(orderStatus: status)]),
     'POST $_listPath': (_) => ScriptedAnswer.json(
@@ -165,6 +166,7 @@ ScriptedAdapter _serverThatHonoursTheStatusAsked() {
   return ScriptedAdapter.routes(<String, ScriptedServer>{
     'POST $_updatePath': (_) => ScriptedAnswer.json(
         <String, Object?>{'success': 1, 'message': 'Order updated'}),
+    'GET $_breakdownPath': (_) => ScriptedAnswer.json(<String, Object?>{}),
     'GET $_detailsPath': (_) => ScriptedAnswer.json(<Object?>[orderLineJson()]),
     'POST $_listPath': (RecordedRequest request) {
       final String asked = request.fields['status']! as String;
@@ -676,7 +678,12 @@ void main() {
       expect(
         flow.adapter.requests
             .map((request) => '${request.method} ${request.path}'),
-        <String>['POST $_updatePath', 'GET $_detailsPath', 'POST $_listPath'],
+        <String>[
+          'POST $_updatePath',
+          'GET $_detailsPath',
+          'GET $_breakdownPath',
+          'POST $_listPath'
+        ],
         reason:
             'the screens must show what the server now says, not what they showed before',
       );
@@ -700,8 +707,7 @@ void main() {
 
     // DEFECT K-16.4-D9 as the seller meets it. The tab stays on Pending and orderType stays 'pending', so the next
     // page of lazy pagination is page 2 of the pending query appended to a list of every status.
-    testWidgets(
-        'that was accepted replaces the seller\'s tab with the list of every status, which is a defect',
+    testWidgets('that was accepted keeps the seller on the tab they are on',
         (WidgetTester tester) async {
       final _OrdersFlow flow =
           await _OrdersFlow.pump(tester, _serverThatHonoursTheStatusAsked());
@@ -721,36 +727,33 @@ void main() {
       expect(flow.orders.orderType, 'pending',
           reason: 'the next page will still be asked for as pending');
       expect(flow.orders.orderModel!.orders!.map((order) => order.orderStatus),
-          <String?>['confirmed', 'delivered', 'canceled'],
-          reason:
-              'what the seller is left looking at today. It should be ["pending"], the tab they are on');
+          <String?>['pending']);
     });
 
-    // DEFECT K-16.4-D10, the second shape of D1's refusal and the worse of the two. The backend answers 202 for the
-    // rules it checks before touching the order (lavkoo OrderController, the deleted customer among them), and
-    // setUpOrder tests for 200 alone. A 202 is a 2xx, so Dio builds a success and `error` is null; ApiChecker then has
-    // no message to show and falls back to its own. D1 mislabels the server's reason; this destroys it.
+    // The backend answers 202 for the rules it checks before touching the order, the deleted customer among them.
     testWidgets(
-        'that the server refuses in a 202 loses the reason the server gave, which is a defect',
+        'that the server refuses in a 202 is told in the words the server gave',
         (WidgetTester tester) async {
       const String deletedCustomerText =
           'Customer account has been deleted you can\'t update status';
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
-        ScriptedAdapter.always(
-          ScriptedAnswer.json(
+        ScriptedAdapter.routes(<String, ScriptedServer>{
+          'POST $_updatePath': (_) => ScriptedAnswer.json(
               <String, Object?>{'success': 0, 'message': deletedCustomerText},
               status: 202),
-        ),
+          'GET $_breakdownPath': (_) =>
+              ScriptedAnswer.json(<String, Object?>{}),
+          'GET $_detailsPath': (_) =>
+              ScriptedAnswer.json(<Object?>[orderLineJson()]),
+          'POST $_listPath': (_) => ScriptedAnswer.json(
+              orderPageJson(<Map<String, Object?>>[orderJson()])),
+        }),
       );
 
       await flow.changeStatus(tester, status: 'confirmed');
 
-      expect(FlowHarness.shown(tester), <String>[_enSomethingWentWrong],
-          reason:
-              'what the seller reads today. It should be "$deletedCustomerText", the reason the server gave');
-      expect(flow.adapter.requests, hasLength(1),
-          reason: 'nothing is read again, so nothing on screen moves');
+      expect(FlowHarness.shown(tester), <String>[deletedCustomerText]);
       expect(flow.details.isLoading, isFalse);
     });
 
@@ -781,14 +784,10 @@ void main() {
           reason: 'the button the seller pressed is usable again');
     });
 
-    // DEFECT K-16.4-D1, written down as the app behaves today rather than as it should. The API answers some refusals of a
-    // status change with a 200 and "success": 0 beside its reason (an order already delivered, a status the fulfilment rules
-    // block), and `setUpOrder` reads every 200 as an update, so the seller is told "Updated Successfully" over an order that
-    // did not move. That is what this test asserts, so the defect is held in place instead of being hidden behind a skip:
-    // whoever teaches the controller to read the answer's own verdict will see this fail, and the line below says what to
-    // put in its place.
+    // The API answers some refusals of a status change with a 200 and "success": 0 beside its reason: an order already delivered, a status the
+    // fulfilment rules block.
     testWidgets(
-        'that the server refuses in a 200 with success 0 is told to the seller as an update, which is a defect',
+        'that the server refuses in a 200 with success 0 is told in its words, and the order is read again',
         (WidgetTester tester) async {
       final _OrdersFlow flow = await _OrdersFlow.pump(
         tester,
@@ -797,6 +796,8 @@ void main() {
                 'success': 0,
                 'message': 'Order is already delivered.'
               }),
+          'GET $_breakdownPath': (_) =>
+              ScriptedAnswer.json(<String, Object?>{}),
           'GET $_detailsPath': (_) => ScriptedAnswer.json(
               <Object?>[orderLineJson(orderStatus: 'delivered')]),
           'POST $_listPath': (_) => ScriptedAnswer.json(orderPageJson(
@@ -806,16 +807,17 @@ void main() {
 
       await flow.changeStatus(tester, status: 'pending');
 
-      expect(FlowHarness.shown(tester), <String>[_enUpdated],
-          reason:
-              'what the seller reads today. It should be ["Order is already delivered."], the answer\'s own message');
-
-      // What keeps the seller from acting on the wrong message: the handler reads the order and the list again, and both
-      // come back with the status the server still holds, so neither screen pretends the order moved.
+      expect(
+          FlowHarness.shown(tester), <String>['Order is already delivered.']);
       expect(
         flow.adapter.requests
             .map((request) => '${request.method} ${request.path}'),
-        <String>['POST $_updatePath', 'GET $_detailsPath', 'POST $_listPath'],
+        <String>[
+          'POST $_updatePath',
+          'GET $_detailsPath',
+          'GET $_breakdownPath',
+          'POST $_listPath'
+        ],
       );
       expect(flow.details.orderDetails!.single.order!.orderStatus, 'delivered',
           reason:
@@ -851,6 +853,7 @@ void main() {
           }),
           ScriptedAnswer.json(
               <Object?>[orderLineJson(orderStatus: 'confirmed')]),
+          ScriptedAnswer.json(<String, Object?>{}),
           ScriptedAnswer.json(orderPageJson(
               <Map<String, Object?>>[orderJson(orderStatus: 'confirmed')])),
         ]),

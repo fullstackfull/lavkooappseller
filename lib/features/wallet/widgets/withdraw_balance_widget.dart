@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widge
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -32,12 +33,15 @@ class _WithdrawBalanceWidgetState extends State<WithdrawBalanceWidget> {
     return LavkooNightPanelWidget(
       child: Consumer<ProfileController>(
         builder: (BuildContext context, ProfileController seller, _) {
-          final double balance = seller.userInfoModel?.wallet?.totalEarning ?? 0;
+          final Wallet? wallet = seller.userInfoModel?.wallet;
+          final double balance = wallet?.totalEarning ?? 0;
 
           return Column(children: <Widget>[
             LavkooMainFigureWidget(
               name: getTranslated('balance_withdraw', context)!,
-              value: PriceConverter.convertPriceForWithdraw(context, balance),
+              value: wallet == null
+                  ? '—'
+                  : PriceConverter.amountOfBalance(context, balance, wallet.currencies, truncate: true),
             ),
             const SizedBox(height: 18),
             SizedBox(

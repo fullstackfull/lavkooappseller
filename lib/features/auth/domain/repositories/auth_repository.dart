@@ -15,6 +15,8 @@ import 'package:syriacosmeticsmanger/notification/seller_push_topics.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:path/path.dart';
 import 'package:http/http.dart' as http;
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
+import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 
 class AuthRepository implements AuthRepositoryInterface {
   final DioClient? dioClient;
@@ -342,7 +344,9 @@ class AuthRepository implements AuthRepositoryInterface {
       print('=====> ${request.url.path}\n${request.fields}');
     }
 
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
+    if (response.statusCode == Upload.unreachable)
+      return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
       print('=====Response body is here==>${res.body}');

@@ -38,28 +38,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
       },
       child: Consumer<ProductReviewController>(
           builder: (context, review,_) {
-            double fiveStar = 0.0, fourStar = 0.0, threeStar = 0.0, twoStar = 0.0, oneStar = 0.0;
-
-            if(review.productReviewModel != null && review.productReviewModel!.groupWiseRating!.isNotEmpty){
-              List<GroupWiseRating> rating = review.productReviewModel!.groupWiseRating!;
-              for(int i =0 ; i< rating.length; i++){
-                if(rating[i].rating == 1){
-                  oneStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 2){
-                  twoStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 3){
-                  threeStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 4){
-                  fourStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-                if(rating[i].rating == 5){
-                  fiveStar = (rating[i].rating! * rating[i].total!) / (rating.length * 5);
-                }
-              }
-            }
+            final Map<int, double> shares = GroupWiseRating.sharesOf(review.productReviewModel?.groupWiseRating);
 
             if (review.productReviewModel == null) return const LavkooBonesWidget(height: 150, count: 4);
 
@@ -71,11 +50,11 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: hasReviews ? [
                 _summary(review, {
-                  'excellent': fiveStar,
-                  'good': fourStar,
-                  'average': threeStar,
-                  'below_average': twoStar,
-                  'poor': oneStar,
+                  'excellent': shares[5] ?? 0,
+                  'good': shares[4] ?? 0,
+                  'average': shares[3] ?? 0,
+                  'below_average': shares[2] ?? 0,
+                  'poor': shares[1] ?? 0,
                 }),
                 LavkooSectionTitleWidget(title: getTranslated('review_list', context)!, padding: const EdgeInsets.only(top: 6, bottom: 10)),
                 PaginatedListViewWidget(

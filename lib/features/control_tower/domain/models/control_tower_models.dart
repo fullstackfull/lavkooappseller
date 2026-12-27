@@ -20,6 +20,9 @@ class IssueModel {
   final String? entityId;
   final int affectedCount;
   final double? impact;
+
+  /// The currency [impact] is in, where the server names it.
+  final String? impactCurrency;
   final int impactScore;
   final String? dueAt;
   final bool isOverdue;
@@ -47,6 +50,7 @@ class IssueModel {
     this.entityId,
     this.affectedCount = 1,
     this.impact,
+    this.impactCurrency,
     this.impactScore = 0,
     this.dueAt,
     this.isOverdue = false,
@@ -71,6 +75,7 @@ class IssueModel {
         entityId: json['entity_id']?.toString(),
         affectedCount: _int(json['affected_count']) ?? 1,
         impact: _double(json['impact']),
+        impactCurrency: json['impact_currency']?.toString(),
         impactScore: _int(json['impact_score']) ?? 0,
         dueAt: json['due_at']?.toString(),
         isOverdue: json['is_overdue'] == true,

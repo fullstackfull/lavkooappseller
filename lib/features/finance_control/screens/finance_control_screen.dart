@@ -1,8 +1,10 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/controllers/finance_control_controller.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
@@ -119,7 +121,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     final PricingPolicyModel? policy = finance.pricingPolicy;
 
     if (policy == null) {
-      return _message(context, 'nothing_to_reconcile_yet');
+      return _unread(finance, 'policy') ?? _message(context, 'nothing_to_reconcile_yet');
     }
 
     if (!_floorFieldsSeeded) {
@@ -216,7 +218,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
 
     final ReconciliationModel? report = finance.reconciliation;
     if (report == null) {
-      return _message(context, 'nothing_to_reconcile_yet');
+      return _unread(finance, 'reconciliation') ?? _message(context, 'nothing_to_reconcile_yet');
     }
 
     return RefreshIndicator(
@@ -232,13 +234,32 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
             child: Builder(builder: (BuildContext context) {
               final LavkooPalette night = LavkooPalette.of(context);
 
+              final String period = DayNames.dateOnly(report.from) == null || DayNames.dateOnly(report.to) == null
+                  ? '${report.from} — ${report.to}'
+                  : DayNames.range(context, DayNames.dateOnly(report.from)!, DayNames.dateOnly(report.to)!);
+
+              // Two currencies have no total, and a refusal is never written as 0.00.
+              if (report.totalsRefused) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (final (int place, CurrencyFiguresModel group) in report.creditedByCurrency.indexed) ...[
+                    if (place > 0) const SizedBox(height: 12),
+                    LavkooMainFigureWidget(
+                      name: place == 0 ? getTranslated('paid_into_your_balance', context) ?? '' : group.currencyCode,
+                      value: _figureOf(context, group, 'amount'),
+                      note: place == report.creditedByCurrency.length - 1 ? period : null,
+                    ),
+                  ],
+                  const SizedBox(height: 14),
+                  Text(getTranslated(report.totalsRefusedBecause!, context) ?? report.totalsRefusedBecause!,
+                      style: robotoMedium.copyWith(fontSize: 14, color: night.text)),
+                ]);
+              }
+
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 LavkooMainFigureWidget(
                   name: getTranslated('paid_into_your_balance', context) ?? '',
                   value: PriceConverter.convertPrice(context, report.credited.amount),
-                  note: DayNames.dateOnly(report.from) == null || DayNames.dateOnly(report.to) == null
-                      ? '${report.from} — ${report.to}'
-                      : DayNames.range(context, DayNames.dateOnly(report.from)!, DayNames.dateOnly(report.to)!),
+                  note: period,
                 ),
                 const SizedBox(height: 14),
                 Row(children: [
@@ -261,7 +282,9 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
           const SizedBox(height: 12),
           // The chain, in the order it happens. Reading it top to bottom is how
           // a seller sees which hand-off dropped their money.
-          LavkooGroupWidget(
+          if (report.totalsRefused)
+            for (final String code in report.currencies) _wayOf(context, report, code)
+          else LavkooGroupWidget(
             title: getTranslated('the_way_of_your_money', context)!,
             child: Column(children: [
               _stage(context, 'you_delivered', report.delivered.lines,
@@ -280,13 +303,35 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
           ),
 
           if (report.linesWithoutEarning.count > 0)
-            _gap(context, 'delivered_but_not_recorded', report.linesWithoutEarning, 'order'),
+            _gap(context, 'delivered_but_not_recorded', report.linesWithoutEarning, 'order', hasAmount: !report.totalsRefused),
           if (report.earningsWithoutCredit.count > 0)
-            _gap(context, 'recorded_but_not_paid_in', report.earningsWithoutCredit, 'order_id'),
+            _gap(context, 'recorded_but_not_paid_in', report.earningsWithoutCredit, 'order_id', hasAmount: !report.totalsRefused),
         ],
       ),
     );
   }
+
+  /// The three hand-offs of one currency, where the period holds more than one.
+  Widget _wayOf(BuildContext context, ReconciliationModel report, String code) {
+    CurrencyFiguresModel of(List<CurrencyFiguresModel> side) =>
+        side.where((CurrencyFiguresModel group) => group.currencyCode == code).firstOrNull ?? CurrencyFiguresModel(currencyCode: code);
+    final CurrencyFiguresModel delivered = of(report.deliveredByCurrency);
+    final CurrencyFiguresModel recorded = of(report.recordedByCurrency);
+    final CurrencyFiguresModel credited = of(report.creditedByCurrency);
+
+    return LavkooGroupWidget(
+      title: '${getTranslated('the_way_of_your_money', context)!} · $code',
+      child: Column(children: [
+        _stage(context, 'you_delivered', (delivered['lines'] ?? 0).toInt(), _figureOf(context, delivered, 'gross')),
+        _stage(context, 'marketplace_recorded', (recorded['lines'] ?? 0).toInt(),
+            report.recorded.isRecorded ? _figureOf(context, recorded, 'net') : getTranslated('not_recorded_yet', context) ?? ''),
+        _stage(context, 'paid_into_your_balance', (credited['entries'] ?? 0).toInt(), _figureOf(context, credited, 'amount'), isLast: true),
+      ]),
+    );
+  }
+
+  String _figureOf(BuildContext context, CurrencyFiguresModel group, String name) =>
+      group[name] == null ? '—' : PriceConverter.amountOfCurrency(context, group[name]!, group.currencyCode);
 
   /// One hand-off of the money: a dot on the line that joins it to the next, how many lines of an order
   /// went through it and what they came to.
@@ -317,22 +362,24 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     );
   }
 
-  Widget _gap(BuildContext context, String label, ReconciliationGap gap, String idKey) {
+  Widget _gap(BuildContext context, String label, ReconciliationGap gap, String idKey, {required bool hasAmount}) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooGroupWidget(
       title: getTranslated(label, context) ?? label,
       trailing: LavkooPillWidget(text: '${gap.count}', color: palette.warning),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(PriceConverter.convertPrice(context, gap.amount),
-            style: robotoBold.copyWith(fontSize: 19, color: palette.warning)),
-        const SizedBox(height: 6),
+        if (hasAmount) ...[
+          Text(PriceConverter.convertPrice(context, gap.amount),
+              style: robotoBold.copyWith(fontSize: 19, color: palette.warning)),
+          const SizedBox(height: 6),
+        ],
         // The sample is what makes the number checkable rather than
         // believable: every row names an order the seller can go and look at.
         ...gap.sample.map((row) => LavkooFactWidget(
               name: '#${row['order_id'] ?? row[idKey] ?? ''}',
               value: row['amount'] == null
-                  ? ''
+                  ? DayNames.day(context, row['created_at'])
                   : PriceConverter.convertPrice(context, double.tryParse('${row['amount']}') ?? 0),
             )),
       ]),
@@ -419,7 +466,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
     }
 
     if (finance.priceChanges.isEmpty) {
-      return _message(context, 'no_price_changes_recorded_yet');
+      return _unread(finance, 'changes') ?? _message(context, 'no_price_changes_recorded_yet');
     }
 
     return ListView.builder(
@@ -504,6 +551,10 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
   Widget _spinner(BuildContext context) => const Align(
       alignment: Alignment.topCenter,
       child: LavkooBonesWidget(height: 150, count: 3, padding: EdgeInsets.all(16)));
+
+  Widget? _unread(FinanceControlController finance, String part) => finance.whyNotRead(part) == null
+      ? null
+      : LavkooUnreadWidget(why: finance.whyNotRead(part), again: finance.load);
 
   Widget _message(BuildContext context, String key) =>
       Center(child: LavkooEmptyWidget(icon: Icons.fact_check_outlined, title: getTranslated(key, context) ?? ''));

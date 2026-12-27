@@ -22,6 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
+import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 
 class AddProductRepository implements AddProductRepositoryInterface {
   final DioClient? dioClient;
@@ -125,12 +127,12 @@ class AddProductRepository implements AddProductRepositoryInterface {
           '${dioClient!.baseUrl}${AppConstants.uploadProductImageUri}',
         ));
     if (kDebugMode) {
-      print('==image is exist or not=${imageForUpload.image!.path}');
+      print('==image is exist or not=${imageForUpload.image?.path}');
     }
     request.headers.addAll(dioClient!.multipartHeaders(
         token: Provider.of<AuthController>(context, listen: false)
             .getUserToken()));
-    if (Platform.isAndroid || Platform.isIOS && imageForUpload.image != null) {
+    if (imageForUpload.image != null) {
       File file = File(imageForUpload.image!.path);
       request.files.add(http.MultipartFile(
           'image', file.readAsBytes().asStream(), file.lengthSync(),
@@ -147,7 +149,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
       print('=====> ${request.url.path}\n${request.fields}');
     }
 
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
+    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
       print('=====Response body is here==>${res.body}');
@@ -490,7 +493,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
       print('=====> ${request.url.path}\n${request.fields}');
     }
 
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
+    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
       print('=====Response body is here==>${res.body}');

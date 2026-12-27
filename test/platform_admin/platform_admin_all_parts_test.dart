@@ -226,4 +226,58 @@ void main() {
       expect(tester.takeException(), isNull, reason: page.key);
     }
   });
+
+  testWidgets(
+      'the back button of the phone goes to the part that was in front before, and leaves only from the first',
+      (WidgetTester tester) async {
+    await signInAtLevel(2);
+    await pumpHome(tester);
+    await openPart(tester, 'Alerts');
+    await openPart(tester, 'Market log');
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await settle(tester);
+    expect(inTitle('Alerts'), findsOneWidget);
+
+    await tester.tap(find.descendant(
+        of: find.byType(AppBar), matching: find.byIcon(Icons.arrow_back_ios)));
+    await settle(tester);
+    expect(inTitle('Overview'), findsOneWidget);
+    expect(
+        tester
+            .widget<PopScope<Object?>>(find
+                .byWidgetPredicate((Widget widget) => widget is PopScope)
+                .first)
+            .canPop,
+        isTrue);
+  });
+
+  testWidgets(
+      'a question that is closed while it is being answered leaves the page standing',
+      (WidgetTester tester) async {
+    await signInAtLevel(2);
+    controller.selectMarket('SA');
+    await pumpHome(tester);
+
+    for (final (String page, String button) in <(String, String)>[
+      ('Stock reviews', 'Ask the seller to review stock'),
+      ('Support issues', 'Assign'),
+    ]) {
+      await openPart(tester, page);
+      await tester.tap(find.text(button).first);
+      await settle(tester);
+      await tester.enterText(
+          find
+              .descendant(
+                  of: find.byType(AlertDialog),
+                  matching: find.byType(TextField))
+              .first,
+          '12');
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(tester.takeException(), isNull, reason: page);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(inTitle(page), findsOneWidget);
+    }
+  });
 }

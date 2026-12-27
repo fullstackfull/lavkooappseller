@@ -30,7 +30,6 @@ const String _updatePath = '/api/v3/seller/products/update/7';
 const String _attributesPath = '/api/v1/attributes';
 
 const String _enNoInternet = 'No internet connection';
-const String _enAddFailed = 'Product add failed';
 const String _validationText = 'The unit price field is required.';
 
 class _TokenOnlyAuthService implements AuthServiceInterface {
@@ -301,7 +300,7 @@ void main() {
     });
 
     testWidgets(
-        'that the server refuses is shown in its words, then as a failed add, and keeps the form',
+        'that the server refuses is shown in its words, which nothing covers, and keeps the form',
         (WidgetTester tester) async {
       final _SaveFlow flow = await _SaveFlow.pump(
           tester,
@@ -312,9 +311,10 @@ void main() {
       await flow.save(tester, isAdd: true);
 
       expect(FlowHarness.shown(tester), <String>[_validationText],
-          reason: 'the server\'s reason is first');
+          reason:
+              'a general "the add failed" would hide what the seller has to correct');
       await FlowHarness.dismissToast(tester);
-      expect(FlowHarness.shown(tester), <String>[_enAddFailed]);
+      expect(FlowHarness.shown(tester), isEmpty);
       expect(FlowHarness.screenIsOpen(tester), isTrue,
           reason: 'the seller keeps the form to correct it');
       expect(flow.routes.pushed.length, openedBefore,

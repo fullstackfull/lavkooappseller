@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -200,19 +201,11 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
     final int? assignee = await _askWhichEmployee(context, issue);
     if (assignee == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure = await controller.assignSupportIssue(
-        issueId: issue.id, assigneeId: assignee);
-
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-        !context.mounted) {
-      return;
-    }
-
-    final bool? proved = await showPlatformStepUpDialog(context, controller);
-    if (proved != true || !context.mounted) return;
-
-    await controller.assignSupportIssue(
-        issueId: issue.id, assigneeId: assignee);
+    await withAFreshProof(
+        context,
+        controller,
+        () => controller.assignSupportIssue(
+            issueId: issue.id, assigneeId: assignee));
   }
 
   /// The employee an issue is to be given to, by the id the platform knows them
@@ -224,11 +217,12 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   /// stray character.
   Future<int?> _askWhichEmployee(
       BuildContext context, PlatformSupportIssueModel issue) {
-    final TextEditingController typed = TextEditingController();
+    String typed = '';
 
     return showDialog<int>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(getTranslated(
             'platform_admin_assign_support_issue', dialogContext)!),
         content: Column(
@@ -243,7 +237,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
               TextField(
-                controller: typed,
+                onChanged: (String value) => typed = value,
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: <TextInputFormatter>[
@@ -270,7 +264,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              final int? given = int.tryParse(typed.text.trim());
+              final int? given = int.tryParse(typed.trim());
               Navigator.of(dialogContext)
                   .pop(given != null && given > 0 ? given : null);
             },
@@ -278,7 +272,7 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(typed.dispose);
+    );
   }
 }
 
@@ -328,16 +322,16 @@ class _SupportIssueTile extends StatelessWidget {
               // not invent an urgency out of a word it has never seen.
               if (issue.status != null)
                 PlatformAdminTag(
-                    label: issue.status!,
+                    label: PlatformServerWords.issueStatus(context, issue.status!),
                     color: Theme.of(context).primaryColor),
               if (issue.priority != null)
                 PlatformAdminTag(
-                  label: issue.priority!,
+                  label: PlatformServerWords.issuePriority(context, issue.priority!),
                   color: PlatformSeverityStyle.color(context, issue.priority!),
                 ),
               if (issue.type != null)
                 PlatformAdminTag(
-                    label: issue.type!, color: Theme.of(context).hintColor),
+                    label: PlatformServerWords.issueType(context, issue.type!), color: Theme.of(context).hintColor),
             ]),
         if (raised != null) ...[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),

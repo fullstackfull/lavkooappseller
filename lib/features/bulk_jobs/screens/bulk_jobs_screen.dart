@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +60,10 @@ class _BulkJobsScreenState extends State<BulkJobsScreen> {
 
               if (jobs.isEmpty && bulk.isLoadingJobs) {
                 return const LavkooBonesWidget(height: 130, count: 4, padding: EdgeInsets.fromLTRB(16, 8, 16, 0));
+              }
+
+              if (jobs.isEmpty && bulk.whyNotRead() != null) {
+                return LavkooUnreadWidget(why: bulk.whyNotRead(), again: bulk.getBulkJobs);
               }
 
               return RefreshIndicator(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -27,12 +27,6 @@ class RefundContactWidget extends StatelessWidget {
 
   /// A buyer without an account has no number of their own to show.
   final bool isReachable;
-
-  Future<void> _open(Uri url) async {
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw Exception('Could not launch $url');
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +66,8 @@ class RefundContactWidget extends StatelessWidget {
             label: getTranslated('email', context) ?? '',
             isDimmed: !hasEmail,
             onTap: hasEmail
-                ? () => _open(Uri(scheme: 'mailto', path: email))
+                ? () => openOutside(
+                    context, '${Uri(scheme: 'mailto', path: email)}')
                 : null,
           ),
           const SizedBox(width: 8),
@@ -80,8 +75,7 @@ class RefundContactWidget extends StatelessWidget {
             icon: Icons.call_outlined,
             label: getTranslated('call', context) ?? '',
             isDimmed: !hasPhone,
-            onTap:
-                hasPhone ? () => _open(Uri(scheme: 'tel', path: phone)) : null,
+            onTap: hasPhone ? () => openOutside(context, 'tel:$phone') : null,
           ),
         ],
       ]),

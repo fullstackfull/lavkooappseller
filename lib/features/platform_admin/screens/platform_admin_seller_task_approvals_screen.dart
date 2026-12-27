@@ -6,7 +6,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -154,7 +156,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         PlatformChipRow<String>(
           options: scope.tasksInScope.keys
               .map((String task) =>
-                  PlatformChipOption<String>(value: task, label: task))
+                  PlatformChipOption<String>(value: task, label: PlatformServerWords.task(context, task)))
               .toList(),
           selected: _task,
           onSelected: (String task) => setState(() => _task = task),
@@ -162,7 +164,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
         if (_task != null) ...<Widget>[
           const SizedBox(height: Dimensions.paddingSizeExtraSmall),
           Text(
-            scope.tasksInScope[_task] ?? '',
+            PlatformServerWords.taskMeans(context, _task!, scope.tasksInScope[_task] ?? ''),
             style: robotoRegular.copyWith(
                 fontSize: 13.5,
                 color: Theme.of(context).hintColor),
@@ -236,7 +238,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   padding: const EdgeInsets.only(
                       bottom: Dimensions.paddingSizeExtraSmall),
                   child: Text(
-                    '${entry.key} — ${entry.value}',
+                    '${PlatformServerWords.task(context, entry.key)} — ${PlatformServerWords.taskWhyNot(context, entry.key, entry.value)}',
                     style: robotoRegular.copyWith(
                         fontSize: 13.5,
                         color: Theme.of(context).hintColor),
@@ -265,7 +267,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                   const SizedBox(width: Dimensions.paddingSizeExtraSmall),
                   Expanded(
                     child: Text(
-                      '#${approval.sellerId} · ${approval.task}',
+                      '#${approval.sellerId} · ${PlatformServerWords.task(context, approval.task)}',
                       style: robotoMedium.copyWith(
                           fontSize: 15),
                     ),
@@ -288,7 +290,7 @@ class _PlatformAdminSellerTaskApprovalsScreenState
                 if (approval.means.isNotEmpty) ...<Widget>[
                   const SizedBox(height: Dimensions.paddingSizeExtraSmall),
                   Text(
-                    approval.means,
+                    PlatformServerWords.taskMeans(context, approval.task, approval.means),
                     style: robotoRegular.copyWith(
                         fontSize: 13.5,
                         color: Theme.of(context).hintColor),
@@ -323,11 +325,15 @@ class _PlatformAdminSellerTaskApprovalsScreenState
     final String? task = _task;
     if (sellerId == null || task == null) return;
 
-    final PlatformAdminFailure? failure = await controller.decideSellerTask(
-      sellerId: sellerId,
-      task: task,
-      decision: decision,
-      note: _note.text.trim(),
+    final PlatformAdminFailure? failure = await withAFreshProof(
+      context,
+      controller,
+      () => controller.decideSellerTask(
+        sellerId: sellerId,
+        task: task,
+        decision: decision,
+        note: _note.text.trim(),
+      ),
     );
 
     if (!context.mounted || failure != null) return;

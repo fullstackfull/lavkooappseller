@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/media_file_model.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_body.dart';
@@ -34,7 +35,7 @@ enum SenderType {
   unknown
 }
 
-class ChatController extends ChangeNotifier {
+class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
   final ChatServiceInterface chatServiceInterface;
   ChatController({required this.chatServiceInterface});
 
@@ -125,6 +126,7 @@ class ChatController extends ChangeNotifier {
 
 
   Future<void> getChatList(BuildContext context, int offset, {bool reload = false}) async {
+    readsAgain();
     if(reload){
       _chatModel = null;
     }
@@ -141,7 +143,7 @@ class ChatController extends ChangeNotifier {
         _chatModel!.chat!.addAll(ChatModel.fromJson(apiResponse.response!.data).chat!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
 
     _isLoading = false;
@@ -171,6 +173,8 @@ class ChatController extends ChangeNotifier {
     if (response.statusCode == 200) {
       getMessageList(messageBody.userId, 1, reload: false);
       _emptyAllPickedData();
+    } else {
+      ApiChecker.checkUpload(response.statusCode, await response.stream.bytesToString());
     }
 
     getChatList(Get.context!, 1, reload: false);

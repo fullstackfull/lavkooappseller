@@ -7,10 +7,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The folder where the app of this test keeps its files.
+late Directory filesOfThePhone;
+
 /// What the whole app asks of a phone before it can start, answered on a computer: a folder of its own for its files, and nothing for the
 /// rest. A device answers these itself, so `integration_test` never comes here.
 Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
   final Directory files = await Directory.systemTemp.createTemp('a-phone-');
+  filesOfThePhone = files;
   final TestDefaultBinaryMessenger phone = binding.defaultBinaryMessenger;
 
   TestFirebaseCoreHostApi.setUp(_AFirebaseWithACrashReporter());
@@ -25,7 +29,13 @@ Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
       (MethodCall _) async => _reportsNothing);
   phone.setMockMethodCallHandler(
       const MethodChannel('flutter.baseflow.com/permissions/methods'),
-      (MethodCall _) async => _granted);
+      (MethodCall call) async => switch (call.method) {
+            'requestPermissions' => <int, int>{
+                for (final Object? one in call.arguments as List<Object?>)
+                  one! as int: _granted
+              },
+            _ => _granted,
+          });
   phone.allMessagesHandler =
       (String channel, MessageHandler? handler, ByteData? message) async {
     if (handler != null) {

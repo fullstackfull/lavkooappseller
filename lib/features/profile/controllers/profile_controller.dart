@@ -102,6 +102,8 @@ class ProfileController with ChangeNotifier {
           getTranslated('updated_successfully', Get.context!) ?? "",
           Get.context!,
           isError: false);
+    } else {
+      ApiChecker.checkUpload(response.statusCode, body);
     }
     notifyListeners();
   }

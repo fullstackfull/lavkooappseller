@@ -10,6 +10,8 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/features/order_details/domain/repositories/order_details_repository_interface.dart';
 import 'package:syriacosmeticsmanger/helper/digital_file_address.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
+import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 
 class OrderDetailsRepository implements OrderDetailsRepositoryInterface{
   final DioClient? dioClient;
@@ -100,7 +102,8 @@ class OrderDetailsRepository implements OrderDetailsRepositoryInterface{
       print('=====> ${request.url.path}\n${request.fields}');
     }
 
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
+    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
     if (kDebugMode) {
       print('=====Response body is here==>${res.body}');

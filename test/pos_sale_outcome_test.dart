@@ -125,6 +125,17 @@ void main() {
   });
 
   group('a sale whose request got no answer', () {
+    testWidgets('is kept with what the customer owed, not with the total before the discounts and the tax', (WidgetTester tester) async {
+      final _Counter counter = await _counter(tester);
+      counter.service.answer = ApiResponse.withError('Connection timed out');
+
+      await counter.cart.placeOrder(Get.context!, _sale()..amountDue = 1725);
+      await tester.pump();
+
+      expect(counter.outbox.pending.single.orderAmount, 1725);
+      expect(_sale().toJson().toString(), (_sale()..amountDue = 1725).toJson().toString(), reason: 'the server counts for itself');
+    });
+
     testWidgets('is parked in the outbox under the key it was sent with, and the cart is cleared because the outbox holds the sale now', (WidgetTester tester) async {
       final _Counter counter = await _counter(tester);
       counter.service.answer = ApiResponse.withError('Connection timed out');

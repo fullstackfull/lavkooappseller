@@ -1,4 +1,5 @@
 
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
@@ -274,9 +275,9 @@ class ProductDetails {
 
 
   ProductDetails.fromJson(Map<String, dynamic> json) {
-    _id = json['id'];
+    _id = intOf(json['id']);
     _addedBy = json['added_by'];
-    _userId = json['user_id'];
+    _userId = intOf(json['user_id']);
     _name = json['name'];
     _productType = json['product_type'];
     if (json['category_ids'] != null) {
@@ -285,9 +286,9 @@ class ProductDetails {
         _categoryIds!.add(CategoryIds.fromJson(v));
       });
     }
-    _brandId = json['brand_id'];
+    _brandId = intOf(json['brand_id']);
     _unit = json['unit'];
-    _minQty = json['min_qty'];
+    _minQty = intOf(json['min_qty']);
     if(json['images'] is List){
       _images = json['images'].cast<String>();
     }
@@ -310,8 +311,8 @@ class ProductDetails {
         _variation!.add(Variation.fromJson(v));
       });
     }
-    _unitPrice = json['unit_price'].toDouble();
-    _purchasePrice = json['purchase_price'].toDouble();
+    _unitPrice = doubleOf(json['unit_price']);
+    _purchasePrice = doubleOf(json['purchase_price']);
     // _tax = json['tax'].toDouble();
     if(json['tax_model'] == null){
       _taxModel = 'exclude';
@@ -319,11 +320,11 @@ class ProductDetails {
       _taxModel = json['tax_model'];
     }
     _taxType = json['tax_type'];
-    _discount = json['discount'].toDouble();
+    _discount = doubleOf(json['discount']);
     _discountType = json['discount_type'];
-    _currentStock = json['current_stock'];
+    _currentStock = intOf(json['current_stock']);
     _details = json['details'];
-    _freeShipping = json['free_shipping'];
+    _freeShipping = intOf(json['free_shipping']);
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
     if(json['digital_product_type']!=null){
@@ -348,7 +349,7 @@ class ProductDetails {
         ? ClearanceSale.fromJson(json['clearance_sale'])
         : null;
 
-    _minimumOrderQty = json['minimum_order_qty'];
+    _minimumOrderQty = intOf(json['minimum_order_qty']);
   }
 
   Map<String, dynamic> toJson() {
@@ -452,7 +453,7 @@ class Shipping {
   int? _creatorId;
   String? _creatorType;
   String? _title;
-  int? _cost;
+  double? _cost;
   String? _duration;
   int? _status;
   String? _createdAt;
@@ -463,7 +464,7 @@ class Shipping {
         int? creatorId,
         String? creatorType,
         String? title,
-        int? cost,
+        double? cost,
         String? duration,
         int? status,
         String? createdAt,
@@ -483,7 +484,7 @@ class Shipping {
   int? get creatorId => _creatorId;
   String? get creatorType => _creatorType;
   String? get title => _title;
-  int? get cost => _cost;
+  double? get cost => _cost;
   String? get duration => _duration;
   int? get status => _status;
   String? get createdAt => _createdAt;
@@ -494,7 +495,7 @@ class Shipping {
     _creatorId = json['creator_id'];
     _creatorType = json['creator_type'];
     _title = json['title'];
-    _cost = json['cost'];
+    _cost = doubleOf(json['cost']);
     _duration = json['duration'];
     _status = json['status'];
     _createdAt = json['created_at'];

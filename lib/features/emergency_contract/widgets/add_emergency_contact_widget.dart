@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
@@ -11,7 +10,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dar
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -34,7 +32,6 @@ class AddEmergencyContactWidget extends StatefulWidget {
 }
 
 class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
-  String? _countryDialCode = CountryCodeHelper.getCountryCodebyCode(Provider.of<SplashController>(Get.context!, listen: false).configModel!.countryCode)!;
   TextEditingController contactNameController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   FocusNode nameFocus = FocusNode();
@@ -42,9 +39,12 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
 
   @override
   void initState() {
+    final EmergencyContactController contacts = Provider.of<EmergencyContactController>(context, listen: false);
+    contacts.setCountryDialCode(CountryCodeHelper.ofTheShop(context));
+
     if(widget.contactList != null){
-      String countryCode = CountryCodeHelper.getCountryCode(widget.contactList!.phone!)!;
-      _countryDialCode = countryCode;
+      final String countryCode = CountryCodeHelper.getCountryCode(widget.contactList!.phone!) ?? CountryCodeHelper.ofTheShop(context);
+      contacts.setCountryDialCode(countryCode);
       String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(countryCode, widget.contactList!.phone!);
       contactNameController.text = widget.contactList!.name!;
       phoneController.text = phoneNumberOnly;
@@ -87,11 +87,10 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
             child: Row(children: [
               CodePickerWidget(
                 onChanged: (CountryCode countryCode) {
-                  _countryDialCode = countryCode.dialCode;
-                  contacts.setCountryDialCode(_countryDialCode);
+                  contacts.setCountryDialCode(countryCode.dialCode);
                 },
-                initialSelection: _countryDialCode ?? contacts.countryDialCode,
-                favorite: [contacts.countryDialCode!],
+                initialSelection: contacts.countryDialCode,
+                favorite: [CountryCodeHelper.ofTheShop(context)],
                 showDropDownButton: true,
                 padding: EdgeInsets.zero,
                 showFlagMain: true,
@@ -123,8 +122,10 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
       showCustomSnackBarWidget(getTranslated('contact_name_is_required', context), context, isToaster: true);
     } else if (phone.isEmpty) {
       showCustomSnackBarWidget(getTranslated('phone_is_required', context), context);
+    } else if (phone.replaceAll(RegExp(r'\D'), '').length < 6) {
+      showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context);
     } else {
-      contacts.addNewEmergencyContact(context, name, _countryDialCode! + phone, widget.contactList?.id,
+      contacts.addNewEmergencyContact(context, name, contacts.countryDialCode! + phone, widget.contactList?.id,
           isUpdate: widget.contactList != null);
     }
   }

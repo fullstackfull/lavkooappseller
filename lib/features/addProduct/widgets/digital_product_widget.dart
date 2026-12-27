@@ -48,8 +48,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
       if (_hasFile != AppConstants.demo) 'zip',
     ];
 
-    FilePickerResult? result =
-        await FilePicker.platform.pickFiles(type: FileType.custom);
+    FilePickerResult? result = await FilePicker.platform.pickFiles();
     if (result == null) return;
 
     if (disallowedExtensions

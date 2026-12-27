@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/messages_above_all_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_guide_button_widget.dart';
 import 'dart:async';
 import 'dart:io';
@@ -293,7 +294,7 @@ class MyApp extends StatelessWidget {
                     data: MediaQuery.of(context).copyWith(
                       textScaler: TextScaler.linear(systemScale.clamp(1.0, 1.3)),
                     ),
-                    child: AmbientBackground(
+                    child: MessagesAboveAllWidget(child: AmbientBackground(
                       child: Stack(children: [
                       SafeArea(top: false, child: child!),
 
@@ -348,7 +349,7 @@ class MyApp extends StatelessWidget {
 
 
                     ]),
-                    ),
+                    )),
                   );
                 }
             );

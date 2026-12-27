@@ -1,6 +1,4 @@
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_body.dart';
@@ -42,14 +40,12 @@ class BankInfoService implements BankInfoServiceInterface{
   Future updateBank(ProfileInfoModel userInfoModel, ProfileBody seller, String token) async{
     http.StreamedResponse response = await bankInfoRepoInterface.updateBank(userInfoModel, seller, token);
     if (response.statusCode == 200) {
-      Navigator.pop(Get.context!);
       showCustomSnackBarWidget(getTranslated('bank_info_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       return ResponseModel(true, '');
     } else {
-      if (kDebugMode) {
-        print('${response.statusCode} ${response.reasonPhrase}');
-      }
-      return ResponseModel(false, '${response.statusCode} ${response.reasonPhrase}');
+      final String body = await response.stream.bytesToString();
+
+      return ResponseModel(false, ApiChecker.wordsOf(ApiChecker.refusalOf(response.statusCode, body), Get.context!) ?? '');
     }
   }
 

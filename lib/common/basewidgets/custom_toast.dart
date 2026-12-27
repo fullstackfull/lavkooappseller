@@ -22,11 +22,10 @@ class CustomToast extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 40.0),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Container(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        child: Container(
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(LavkooShape.card),
@@ -34,13 +33,11 @@ class CustomToast extends StatelessWidget {
               boxShadow: AppGlass.of(context).shadowMedium,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            margin: const EdgeInsets.symmetric(horizontal: 20.0),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: 20, color: tone),
               const SizedBox(width: Dimensions.paddingSizeSmall),
               Flexible(child: Text(text, style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeDefault, color: palette.text), maxLines: 3)),
             ]),
-          ),
         ),
       ),
     );

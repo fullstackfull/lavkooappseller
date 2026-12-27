@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
+
 class VatReportModel {
   double? totalTax;
   int? totalOrders;
@@ -7,6 +9,9 @@ class VatReportModel {
   int? offset;
   List<OrderTransactions>? orderTransactions;
   List<TypeWiseTaxesList>? typeWiseTaxesList;
+
+  /// The totals of the period in each currency it was sold in. The figures above are of one currency alone where there are several.
+  List<VatTotals> totalsByCurrency = <VatTotals>[];
 
   VatReportModel(
       {this.totalTax,
@@ -35,6 +40,9 @@ class VatReportModel {
     typeWiseTaxesList = (json['type_wise_taxes_list'] as List)
       .map((item) => TypeWiseTaxesList.fromJson(item))
       .toList();
+    totalsByCurrency = <VatTotals>[
+      for (final dynamic row in json['totals_by_currency'] as List<dynamic>? ?? <dynamic>[]) VatTotals.fromJson(row as Map<String, dynamic>),
+    ];
   }
 
   Map<String, dynamic> toJson() {
@@ -53,7 +61,23 @@ class VatReportModel {
   }
 }
 
+class VatTotals {
+  final String currencyCode;
+  final int totalOrders;
+  final double totalOrderAmount;
+  final double totalTax;
+
+  VatTotals.fromJson(Map<String, dynamic> json)
+      : currencyCode = '${json['currency_code'] ?? ''}',
+        totalOrders = intOf(json['total_orders']) ?? 0,
+        totalOrderAmount = doubleOf(json['total_order_amount']) ?? 0,
+        totalTax = doubleOf(json['total_tax']) ?? 0;
+}
+
 class OrderTransactions {
+  /// The currency the amounts of the order are in, where the server names it.
+  String? get currencyCode => vatAmountFormats?.currencyCode;
+
   int? sellerId;
   int? orderId;
   double? orderAmount;
@@ -509,20 +533,20 @@ class Order {
   double? totalTaxAmount;
   String? taxType;
   String? taxModel;
-  int? paidAmount;
-  int? bringChangeAmount;
+  double? paidAmount;
+  double? bringChangeAmount;
   String? bringChangeAmountCurrency;
-  int? adminCommission;
+  double? adminCommission;
   bool? isPause;
   String? shippingAddress;
   String? createdAt;
   String? updatedAt;
-  int? discountAmount;
+  double? discountAmount;
   String? couponCode;
   String? couponDiscountBearer;
   String? shippingResponsibility;
   int? shippingMethodId;
-  int? shippingCost;
+  double? shippingCost;
   bool? isShippingFree;
   String? orderGroupId;
   String? verificationCode;
@@ -530,12 +554,12 @@ class Order {
   int? sellerId;
   String? sellerIs;
   ShippingAddressData? shippingAddressData;
-  int? deliverymanCharge;
+  double? deliverymanCharge;
   int? billingAddress;
   ShippingAddressData? billingAddressData;
   String? orderType;
-  int? extraDiscount;
-  int? referAndEarnDiscount;
+  double? extraDiscount;
+  double? referAndEarnDiscount;
   bool? checked;
   String? shippingType;
 
@@ -586,7 +610,7 @@ class Order {
   Order.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     customerId = json['customer_id'];
-    isGuest = json['is_guest'];
+    isGuest = flagOf(json['is_guest']);
     customerType = json['customer_type'];
     paymentStatus = json['payment_status'];
     orderStatus = json['order_status'];
@@ -595,38 +619,38 @@ class Order {
     orderAmount = double.tryParse(json['order_amount'].toString());
     totalTaxAmount = double.tryParse(json['total_tax_amount'].toString());
     taxType = json['tax_type'];
-    paidAmount = json['paid_amount'];
-    bringChangeAmount = json['bring_change_amount'];
+    paidAmount = doubleOf(json['paid_amount']);
+    bringChangeAmount = doubleOf(json['bring_change_amount']);
     bringChangeAmountCurrency = json['bring_change_amount_currency'];
-    adminCommission = int.tryParse(json['admin_commission'].toString());
-    isPause = json['is_pause'];
+    adminCommission = doubleOf(json['admin_commission']);
+    isPause = flagOf(json['is_pause']);
     shippingAddress = json['shipping_address'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    discountAmount = json['discount_amount'];
+    discountAmount = doubleOf(json['discount_amount']);
     couponCode = json['coupon_code'];
     couponDiscountBearer = json['coupon_discount_bearer'];
     shippingResponsibility = json['shipping_responsibility'];
     shippingMethodId = json['shipping_method_id'];
-    shippingCost = json['shipping_cost'];
-    isShippingFree = json['is_shipping_free'];
+    shippingCost = doubleOf(json['shipping_cost']);
+    isShippingFree = flagOf(json['is_shipping_free']);
     orderGroupId = json['order_group_id'];
     verificationCode = json['verification_code'];
-    verificationStatus = json['verification_status'];
+    verificationStatus = flagOf(json['verification_status']);
     sellerId = json['seller_id'];
     sellerIs = json['seller_is'];
     shippingAddressData = json['shipping_address_data'] != null
       ? ShippingAddressData.fromJson(json['shipping_address_data'])
       : null;
-    deliverymanCharge = json['deliveryman_charge'];
+    deliverymanCharge = doubleOf(json['deliveryman_charge']);
     billingAddress = json['billing_address'];
     billingAddressData = json['billing_address_data'] != null
       ? ShippingAddressData.fromJson(json['billing_address_data'])
       : null;
     orderType = json['order_type'];
-    extraDiscount = json['extra_discount'];
-    referAndEarnDiscount = json['refer_and_earn_discount'];
-    checked = json['checked'];
+    extraDiscount = doubleOf(json['extra_discount']);
+    referAndEarnDiscount = doubleOf(json['refer_and_earn_discount']);
+    checked = flagOf(json['checked']);
     shippingType = json['shipping_type'];
     taxModel = json['tax_model'];
   }
@@ -714,7 +738,7 @@ class ShippingAddressData {
   ShippingAddressData.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     customerId = json['customer_id'].toString();
-    isGuest = json['is_guest'];
+    isGuest = flagOf(json['is_guest']);
     contactPersonName = json['contact_person_name'];
     addressType = json['address_type'];
     address = json['address'];
@@ -752,11 +776,15 @@ class TaxItem {
   final double? totalAmount;
   final double? taxAmount;
 
+  /// What it brought in each currency, where the server keeps them apart.
+  final List<({String currencyCode, double amount})> amounts;
+
   TaxItem({
     required this.name,
     required this.taxRate,
     required this.totalAmount,
     required this.taxAmount,
+    this.amounts = const <({String currencyCode, double amount})>[],
   });
 
   factory TaxItem.fromJson(Map<String, dynamic> json) {
@@ -765,6 +793,10 @@ class TaxItem {
       taxRate: double.tryParse(json['tax_rate'].toString()),
       totalAmount: double.tryParse(json['total_amount'].toString()),
       taxAmount: double.tryParse(json['tax_amount'].toString()),
+      amounts: <({String currencyCode, double amount})>[
+        for (final dynamic row in json['total_amount_by_currency'] as List<dynamic>? ?? <dynamic>[])
+          (currencyCode: '${row['currency_code'] ?? ''}', amount: doubleOf(row['total_amount']) ?? 0),
+      ],
     );
   }
 
@@ -809,11 +841,13 @@ class TypeWiseTaxesList {
 class VatAmountFormats {
   String? totalVatAmount;
   List<AllVatGroups>? allVatGroups;
+  String? currencyCode;
 
   VatAmountFormats({this.totalVatAmount, this.allVatGroups});
 
   VatAmountFormats.fromJson(Map<String, dynamic> json) {
-    totalVatAmount = json['total_vat_amount'];
+    totalVatAmount = json['total_vat_amount']?.toString();
+    currencyCode = json['currency_code'];
     if (json['all_vat_groups'] != null) {
       allVatGroups = <AllVatGroups>[];
       json['all_vat_groups'].forEach((v) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
@@ -292,6 +293,31 @@ abstract final class PlatformAdminTexts {
         _ => severity.toTitleCase(),
       };
 
+  /// What an alert says, with the number it counted. [fromTheServer] is what is left when this build does not know the alert.
+  static String alertMessage(BuildContext context, String code, int? count, String fromTheServer) {
+    final String words = PlatformServerWords.alert(context, code, fromTheServer);
+
+    return words == fromTheServer || count == null || code == 'legal_not_ready' ? words : '$words: $count';
+  }
+
+  /// What a figure of the health page means, for one the server explains.
+  static String? meaning(BuildContext context, String path, Map<String, String> fromTheServer) =>
+      fromTheServer[path] == null ? null : PlatformServerWords.figure(context, path, fromTheServer[path]!);
+
+  /// The name of a version of a design: a person's own words, or one of the two the server writes by itself.
+  static String themeVersion(BuildContext context, String label) {
+    final String? of = RegExp(r'^Draft of #(\d+)$').firstMatch(label)?.group(1);
+    if (of != null) return '${getTranslated('platform_admin_theme_version_draft_of', context)!} #$of';
+    final String? restored = RegExp(r'^Restored from #(\d+)$').firstMatch(label)?.group(1);
+    if (restored != null) return '${getTranslated('platform_admin_theme_version_restored_from', context)!} #$restored';
+
+    return switch (label) {
+      'Imported' => getTranslated('platform_admin_theme_version_imported', context)!,
+      'Initial draft' => getTranslated('platform_admin_theme_version_initial_draft', context)!,
+      _ => label,
+    };
+  }
+
   /// What an alert is about, by its code. The API's own sentence is English only, and
   /// carries the count, so it is shown under this as detail and never parsed.
   static String alertTitle(BuildContext context, String code) => switch (code) {
@@ -347,6 +373,32 @@ abstract final class PlatformAdminTexts {
   /// is shown as its own name, as the server wrote it: the log is evidence, and a name the app made up
   /// from it would be a different line.
   static String auditAction(BuildContext context, String action) => switch (action) {
+        'alerts.acknowledge' => getTranslated('platform_admin_action_alerts_acknowledge', context)!,
+        'auth.mfa' => getTranslated('platform_admin_action_auth_mfa', context)!,
+        'auth.step_up' => getTranslated('platform_admin_action_auth_step_up', context)!,
+        'configuration.view' => getTranslated('platform_admin_action_configuration_view', context)!,
+        'device.forget' => getTranslated('platform_admin_action_device_forget', context)!,
+        'devices.list' => getTranslated('platform_admin_action_devices_list', context)!,
+        'devices.register' => getTranslated('platform_admin_action_devices_register', context)!,
+        'exports.orders' => getTranslated('platform_admin_action_exports_orders', context)!,
+        'health.view' => getTranslated('platform_admin_action_health_view', context)!,
+        'inventory.view' => getTranslated('platform_admin_action_inventory_view', context)!,
+        'logistics.view' => getTranslated('platform_admin_action_logistics_view', context)!,
+        'market_notes.view' => getTranslated('platform_admin_action_market_notes_view', context)!,
+        'market_notes.write' => getTranslated('platform_admin_action_market_notes_write', context)!,
+        'market_settings.view' => getTranslated('platform_admin_action_market_settings_view', context)!,
+        'market_settings.write' => getTranslated('platform_admin_action_market_settings_write', context)!,
+        'orders.view' => getTranslated('platform_admin_action_orders_view', context)!,
+        'products.view' => getTranslated('platform_admin_action_products_view', context)!,
+        'reports.view' => getTranslated('platform_admin_action_reports_view', context)!,
+        'returns.view' => getTranslated('platform_admin_action_returns_view', context)!,
+        'seller_task_approvals.decide' => getTranslated('platform_admin_action_seller_task_approvals_decide', context)!,
+        'seller_task_approvals.view' => getTranslated('platform_admin_action_seller_task_approvals_view', context)!,
+        'sellers.view' => getTranslated('platform_admin_action_sellers_view', context)!,
+        'stock_reviews.ask' => getTranslated('platform_admin_action_stock_reviews_ask', context)!,
+        'stock_reviews.view' => getTranslated('platform_admin_action_stock_reviews_view', context)!,
+        'support_issues.assign' => getTranslated('platform_admin_action_support_issues_assign', context)!,
+        'support_issues.view' => getTranslated('platform_admin_action_support_issues_view', context)!,
         'auth.login' => getTranslated('platform_admin_action_auth_login', context)!,
         'auth.login_failed' => getTranslated('platform_admin_action_auth_login_failed', context)!,
         'auth.logout' => getTranslated('platform_admin_action_auth_logout', context)!,

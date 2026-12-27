@@ -53,7 +53,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
 
       return Scaffold(
         appBar: CustomAppBarWidget(title: getTranslated('security_centre', context)),
-        bottomNavigationBar: isWaiting ? null : _foot(context, security),
+        bottomNavigationBar: isWaiting || security.refusalOf(_part) != null ? null : _foot(context, security),
         body: Column(children: [
           if (credential != null)
             FreshCredentialBanner(
@@ -86,6 +86,14 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                 children: isWaiting
                     ? const [LavkooBonesWidget(height: 84, count: 6, padding: EdgeInsets.zero)]
+                    : security.refusalOf(_part) != null
+                    ? <Widget>[
+                        LavkooEmptyWidget(
+                          icon: Icons.lock_outline_rounded,
+                          title: security.refusalOf(_part)!,
+                          action: OutlinedButton(onPressed: security.load, child: Text(getTranslated('retry', context)!)),
+                        ),
+                      ]
                     : switch (_part) {
                         'people' => _people(context, security),
                         'roles' => _roles(context, security),

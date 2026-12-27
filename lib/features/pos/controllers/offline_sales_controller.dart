@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -338,6 +339,8 @@ class OfflineSalesController extends ChangeNotifier {
       }
 
       _profile = Provider.of<ProfileController>(context, listen: false)..addListener(_sellerMayHaveChanged);
+      // The profile may have arrived before it was followed, and then nothing would tell of it again.
+      scheduleMicrotask(_readAuthorityOnce);
     }
 
     return _profile;

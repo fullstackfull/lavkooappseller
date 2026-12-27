@@ -26,10 +26,12 @@ class _AnsweringAdapter implements HttpClientAdapter {
   final String body;
   final int statusCode;
   final List<Uri> asked = <Uri>[];
+  final List<Object?> markets = <Object?>[];
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     asked.add(options.uri);
+    markets.add(options.headers[AppConstants.storefrontHeader]);
 
     return ResponseBody.fromString(body, statusCode, headers: <String, List<String>>{
       Headers.contentTypeHeader: <String>[Headers.jsonContentType],
@@ -128,6 +130,7 @@ void main() {
       await controller.refreshGrant();
 
       expect(adapter.asked.single.path, AppConstants.sellerPrincipalUri);
+      expect(adapter.markets.single, isNull, reason: 'asked in a market outside the grant, the question itself is refused');
       expect(controller.markets, <MarketScope>[MarketScope.unitedArabEmirates, MarketScope.bahrain]);
     });
 

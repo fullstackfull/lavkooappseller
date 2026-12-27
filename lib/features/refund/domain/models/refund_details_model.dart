@@ -4,6 +4,12 @@ class RefundDetailsModel {
   double? productPrice;
   int? quntity;
   double? productTotalDiscount;
+
+  /// What the order took off one piece.
+  double get discountOfAPiece => (productTotalDiscount ?? 0) / ((quntity ?? 1) < 1 ? 1 : quntity ?? 1);
+
+  /// What one piece cost in the order, whatever the product costs today.
+  double get priceOfAPiece => (productPrice ?? 0) - discountOfAPiece;
   double? productTotalTax;
   double? subtotal;
   double? couponDiscount;

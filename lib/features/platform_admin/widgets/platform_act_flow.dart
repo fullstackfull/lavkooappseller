@@ -106,25 +106,27 @@ Future<bool> carryOutPlatformAct(
   required String done,
   List<PlatformChange> changes = const <PlatformChange>[],
 }) async {
+  // The row the act was asked from is drawn anew when a refusal appears above it, so what follows stands on the navigator.
+  final BuildContext standing = Navigator.of(context).context;
   final bool isAgreed = changes.isEmpty
       ? await askThePlatformOperator(context, title: title, question: question)
       : await _askAboutChanges(context,
           title: title, question: question, changes: changes);
-  if (!isAgreed || !context.mounted) return false;
+  if (!isAgreed || !standing.mounted) return false;
 
   bool isDone = await act();
-  if (!context.mounted) return isDone;
+  if (!standing.mounted) return isDone;
 
   if (!isDone &&
       part.refusal?.kind == PlatformAdminFailureKind.stepUpRequired) {
     final bool isProved =
-        await showPlatformStepUpDialog(context, part.session) ?? false;
-    if (!isProved || !context.mounted) return false;
+        await showPlatformStepUpDialog(standing, part.session) ?? false;
+    if (!isProved || !standing.mounted) return false;
 
     isDone = await act();
-    if (!context.mounted) return isDone;
+    if (!standing.mounted) return isDone;
   }
-  if (isDone) showCustomSnackBarWidget(done, context, isError: false);
+  if (isDone) showCustomSnackBarWidget(done, standing, isError: false);
 
   return isDone;
 }

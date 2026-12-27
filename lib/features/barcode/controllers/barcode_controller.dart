@@ -17,8 +17,6 @@ class BarcodeController extends ChangeNotifier{
   int get barCodeQuantity => _barCodeQuantity;
   bool _isGetting = false;
   bool get isGetting => _isGetting;
-  String? _printBarCode = '';
-  String? get printBarCode =>_printBarCode;
 
 
   void setBarCodeQuantity(int quantity){
@@ -29,19 +27,20 @@ class BarcodeController extends ChangeNotifier{
     notifyListeners();
   }
 
-  Future<void> barCodeDownload(BuildContext context,int? id, int quantity) async {
+  /// Where the sheet of labels is to be fetched, or nothing when the server made none.
+  Future<String?> barCodeDownload(BuildContext context,int? id, int quantity) async {
+    String? labels;
     _isGetting = true;
     ApiResponse apiResponse = await barcodeServiceInterface.barCodeDownLoad(id, quantity);
     if(apiResponse.response?.statusCode == 200) {
-      _printBarCode = apiResponse.response!.data;
+      labels = '${apiResponse.response!.data}';
       showCustomSnackBarWidget(getTranslated('barcode_downloaded_successfully', Get.context!),Get.context!,isError: false);
-
-      _isGetting = false;
     }else {
       ApiChecker.checkApi(apiResponse);
     }
     _isGetting = false;
     notifyListeners();
+    return labels;
   }
-  
+
 }

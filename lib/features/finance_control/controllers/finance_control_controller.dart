@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/domain/services/finance_control_service_interface.dart';
@@ -10,7 +11,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// shows them together. The simulation does not: it answers a question the
 /// seller has to ask first, and running it on open would put a number on screen
 /// that nobody asked for and that means nothing until they type a price.
-class FinanceControlController with ChangeNotifier {
+class FinanceControlController with ChangeNotifier, TellsWhatWasNotRead {
   final FinanceControlServiceInterface financeControlServiceInterface;
   FinanceControlController({required this.financeControlServiceInterface});
 
@@ -54,12 +55,13 @@ class FinanceControlController with ChangeNotifier {
   }
 
   Future<void> _loadPricingPolicy() async {
+    readsAgain('policy');
     final dynamic response = await financeControlServiceInterface.getPricingPolicy();
 
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _pricingPolicy = PricingPolicyModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'policy');
     }
   }
 
@@ -92,6 +94,7 @@ class FinanceControlController with ChangeNotifier {
   }
 
   Future<void> _loadReconciliation() async {
+    readsAgain('reconciliation');
     final dynamic response =
         await financeControlServiceInterface.getReconciliation(from: _from, to: _to);
 
@@ -99,11 +102,12 @@ class FinanceControlController with ChangeNotifier {
       _reconciliation =
           ReconciliationModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'reconciliation');
     }
   }
 
   Future<void> _loadPriceChanges({int? productId}) async {
+    readsAgain('changes');
     final dynamic response = await financeControlServiceInterface.getPriceChanges(productId: productId);
 
     if (_ok(response) && response.response?.data is Map) {
@@ -113,7 +117,7 @@ class FinanceControlController with ChangeNotifier {
           .map((e) => PriceChangeModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'changes');
     }
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:async';
 import 'package:barcode_widget/barcode_widget.dart';
@@ -8,12 +9,10 @@ import 'package:syriacosmeticsmanger/features/barcode/controllers/barcode_contro
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
@@ -58,8 +57,10 @@ class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
   }
 
   Future<void> _download(BarcodeController barCodeController, int quantity) async {
-    await barCodeController.barCodeDownload(Get.context!, widget.product!.id, quantity);
-    _launchUrl(Uri.parse(barCodeController.printBarCode!));
+    final String? labels = await barCodeController.barCodeDownload(context, widget.product!.id, quantity);
+    if (labels != null && mounted) {
+      await openOutside(context, labels);
+    }
   }
 
   @override
@@ -151,12 +152,6 @@ class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
         ]),
       ]),
     );
-  }
-
-  Future<void> _launchUrl(Uri url) async {
-    if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
-      throw 'Could not launch $url';
-    }
   }
 }
 

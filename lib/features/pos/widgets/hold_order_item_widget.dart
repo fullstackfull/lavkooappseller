@@ -31,7 +31,7 @@ class HoldOrderItemWidget extends StatelessWidget {
             Text(PosCustomerId.isWalkIn(customerCard.userId) ? getTranslated('walk_in_customer', context)! : customerCard.customerName ?? '',
               style: robotoBold.copyWith(fontSize: 16, color: palette.text),
             ),
-            Text('${getTranslated('hold_Id', context)}${customerCard.userIndex}${hasPhone ? '  ·  $phone' : ''}',
+            Text('${getTranslated('hold_Id', context)}${customerCard.userIndex}${hasPhone ? '  ·  \u2066$phone\u2069' : ''}',
               style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText),
             ),
           ])),
@@ -48,7 +48,7 @@ class HoldOrderItemWidget extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               icon: const Icon(Icons.receipt_long_outlined, size: 20),
-              label: Text('${customerCard.cart?.length} ${getTranslated('items', context)}'),
+              label: Text('${getTranslated('items', context)}: ${customerCard.cart?.length ?? 0}'),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,

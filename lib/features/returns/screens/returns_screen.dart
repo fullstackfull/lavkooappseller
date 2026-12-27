@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/controllers/return_controller.dart';
@@ -26,7 +27,11 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
   @override
   void initState() {
     super.initState();
-    Provider.of<ReturnController>(context, listen: false).getReturns(clearStatus: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Provider.of<ReturnController>(context, listen: false).getReturns(clearStatus: true);
+      }
+    });
   }
 
   @override
@@ -59,6 +64,8 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                     ? ListView(physics: const AlwaysScrollableScrollPhysics(), children: [
                         if (returns.isLoading)
                           const LavkooBonesWidget(height: 104, count: 6, padding: EdgeInsets.symmetric(horizontal: 16))
+                        else if (returns.whyNotRead() != null)
+                          LavkooUnreadWidget(why: returns.whyNotRead(), again: returns.getReturns)
                         else
                           const Padding(
                             padding: EdgeInsets.only(top: 60),

@@ -238,6 +238,8 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
     final categoryController = Provider.of<CategoryController>(Get.context!,listen: false);
 
     resProvider.initUpload();
+    counter = 0;
+    addProductImageController.forgetTheUploadsOfTheLastTry();
     String seoDescription = _seoDescriptionController.text.trim();
     String seoTitle = _seoTitleController.text.trim();
     String? unit = widget.unit;
@@ -309,14 +311,18 @@ class AddProductSeoScreenState extends State<AddProductSeoScreen>  with Automati
 
     if(!isValidateProduct) {
       widget.onTabChanged(0);
+      return;
     } else if (!(isValidVariation ?? false)) {
       widget.onTabChanged(1);
+      return;
     } else if(!_update && !variationController.attributeList![0].active && imageController.withoutColor.isEmpty) {
       showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
       widget.onTabChanged(0);
+      return;
     } else if(_update && !variationController.attributeList![0].active && (widget.product?.imagesFullUrl ?? []).isEmpty && imageController.withoutColor.isEmpty) {
       showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
       widget.onTabChanged(0);
+      return;
     } else {
       if(Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp != null && Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?['add_new_product'] != 1) {
         Provider.of<ShopController>(context, listen: false).updateTutorialFlow('add_new_product');

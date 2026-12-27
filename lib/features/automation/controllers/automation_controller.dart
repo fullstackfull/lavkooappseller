@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/services/automation_service_interface.dart';
@@ -10,7 +11,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// form changes, because a preview of the last rule shown under a different one
 /// is worse than no preview at all — it is a confident answer to the wrong
 /// question.
-class AutomationController with ChangeNotifier {
+class AutomationController with ChangeNotifier, TellsWhatWasNotRead {
   final AutomationServiceInterface automationServiceInterface;
   AutomationController({required this.automationServiceInterface});
 
@@ -62,6 +63,7 @@ class AutomationController with ChangeNotifier {
   }
 
   Future<void> _loadRules() async {
+    readsAgain('rules');
     final dynamic response = await automationServiceInterface.getRules();
     if (_ok(response) && response.response?.data is Map) {
       final List rows = response.response!.data['rules'] as List? ?? const [];
@@ -70,11 +72,12 @@ class AutomationController with ChangeNotifier {
           .map((e) => AutomationRuleModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'rules');
     }
   }
 
   Future<void> loadActivity({int? ruleId, bool notify = true}) async {
+    readsAgain('activity');
     final dynamic response = await automationServiceInterface.getActivity(ruleId: ruleId);
     if (_ok(response) && response.response?.data is Map) {
       final List rows = response.response!.data['actions'] as List? ?? const [];
@@ -83,7 +86,7 @@ class AutomationController with ChangeNotifier {
           .map((e) => AutomationActivityModel.fromJson(Map<String, dynamic>.from(e)))
           .toList();
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'activity');
     }
 
     if (notify) notifyListeners();

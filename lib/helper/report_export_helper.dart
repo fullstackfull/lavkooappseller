@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Turns an on-screen report into a CSV file the owner can hand to an
@@ -24,6 +25,11 @@ class ReportExportHelper {
     }
     return text;
   }
+
+  /// A moment of the server, in the time of the reader and as a table reads it.
+  static String? moment(String? serverTime) => serverTime == null
+      ? null
+      : DateConverter.isoStringToLocalString(serverTime);
 
   static String buildCsv({
     required List<String> headers,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 
@@ -19,7 +20,7 @@ class PriceConverter {
       }
     }
 
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.amountWithCurrency(price!, markOnRight: _isTheMarkOnTheRight(splashProvider));
     }
@@ -77,7 +78,7 @@ class PriceConverter {
       }
     }
 
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.amountText(price!);
     }
@@ -166,7 +167,7 @@ class PriceConverter {
       {ProductMoney? money}) {
     final splashProvider =
         Provider.of<SplashController>(context, listen: false);
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return double.parse(market.amountText(amount));
     }
@@ -221,7 +222,7 @@ class PriceConverter {
   }
 
   static String currencyMark(BuildContext context, {ProductMoney? money}) {
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.currencyCode;
     }
@@ -253,6 +254,21 @@ class PriceConverter {
               currencyCode)
           .amountGrouped(amount);
 
+  /// [amount] of a running balance that holds the sales of [currencies], whichever market the app works in. One currency is
+  /// written with its own mark; several added together are no amount of money and are written without one, saying so.
+  static String amountOfBalance(BuildContext context, double amount, List<String> currencies,
+      {bool truncate = false}) {
+    final SplashController splashProvider = Provider.of<SplashController>(context, listen: false);
+    if (currencies.isEmpty) return truncate ? convertPriceForWithdraw(context, amount) : convertPrice(context, amount);
+    final List<MarketMoney> moneys = <MarketMoney>[for (final String code in currencies) _moneyOf(splashProvider, code)];
+    if (moneys.length == 1) {
+      return moneys.single.amountWithCurrency(amount, markOnRight: _isTheMarkOnTheRight(splashProvider), truncate: truncate);
+    }
+    final MarketMoney finest = moneys.reduce((MarketMoney one, MarketMoney other) => other.decimals > one.decimals ? other : one);
+
+    return '${finest.amountGrouped(amount, truncate: truncate)} (${currencies.join(' + ')})';
+  }
+
   /// [amount], already in the money the app writes, as the digits of a field:
   /// no mark, no grouping and no rate.
   static String amountToType(BuildContext context, double amount) =>
@@ -261,6 +277,15 @@ class PriceConverter {
   /// How many decimals an amount typed in the money the app writes may have.
   static int decimalsToType(BuildContext context) =>
       _moneyInForce(context).decimals;
+
+  /// The money named for this part of the page, or that of the market the app works in.
+  static MarketMoney? _moneyAt(BuildContext context) {
+    final String? named = AmountsInWidget.of(context);
+
+    return named == null
+        ? MarketMoney.current()
+        : _moneyOf(Provider.of<SplashController>(context, listen: false), named);
+  }
 
   static MarketMoney _moneyInForce(BuildContext context) =>
       MarketMoney.current() ??
@@ -296,9 +321,12 @@ class PriceConverter {
       SplashController splashProvider, String digits) {
     final String mark = splashProvider.myCurrency!.symbol ?? '';
 
+    // A mark of letters stands apart from the digits, as it does in the money of a market.
+    final String space = RegExp(r'^[A-Za-z]{3}$').hasMatch(mark) ? ' ' : '';
+
     return _isTheMarkOnTheRight(splashProvider)
-        ? '$digits$mark'
-        : '$mark$digits';
+        ? '$digits$space$mark'
+        : '$mark$space$digits';
   }
 
   /// A count in short form: how many reviews a product has. An amount of money

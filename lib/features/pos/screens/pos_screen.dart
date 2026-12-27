@@ -249,8 +249,7 @@ class PosScreenState extends State<PosScreen> {
             );
           }
         ),
-        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
-            subTotal, extraDiscountAmount, 'amount')),
+        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.getUnitCurrency(context, extraDiscountAmount)),
         PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
       ]),
     );
@@ -407,7 +406,7 @@ class PosScreenState extends State<PosScreen> {
             }
 
 
-            PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text);
+            PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text, amountDue: payable);
 
             cartController.placeOrder(Get.context!, placeOrderBody).then((value) {
               // A refusal comes with a 200 too, and the cart a refused sale keeps must keep its priced lines: the retry is sent with them.
@@ -524,7 +523,7 @@ class PosScreenState extends State<PosScreen> {
   }
 }
 
-PlaceOrderBody onPlaceOrder({String? paidAmount}) {
+PlaceOrderBody onPlaceOrder({String? paidAmount, double? amountDue}) {
   CartController cartController = Provider.of<CartController>(Get.context!,listen: false);
   CustomerController customerController = Provider.of<CustomerController>(Get.context!,listen: false);
   CouponDiscountController couponDiscountController = Provider.of<CouponDiscountController>(Get.context!,listen: false);
@@ -574,6 +573,7 @@ PlaceOrderBody onPlaceOrder({String? paidAmount}) {
     extraDiscountAmount,
     totalTaxAmount: cartController.modifiedCart?.totalTaxAmount ?? 0,
     paidAmount: paidAmount != null ? double.tryParse(paidAmount) : null,
+    amountDue: amountDue,
     modifiedCart: cartController.modifiedCart?.modifiedCart,
   );
 

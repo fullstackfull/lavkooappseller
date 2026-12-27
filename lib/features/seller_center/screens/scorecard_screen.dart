@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
@@ -56,7 +57,11 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
           if (scorecard == null) {
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              children: const [LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.all(16))],
+              children: [LavkooUnreadWidget(
+                why: sellerCenter.whyNotRead('overview'),
+                again: sellerCenter.getSellerCenterOverview,
+                waiting: const LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.all(16)),
+              )],
             );
           }
 

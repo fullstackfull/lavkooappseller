@@ -44,7 +44,7 @@ final RegExp _multiplies =
 
 /// Where a function of the formatter asks whether a market is working, itself or through `_moneyInForce`, which asks it first.
 final RegExp _asksTheMarket =
-    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)');
+    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)|_moneyAt\(context\)');
 
 /// A function a screen can call; a private one is reached only through them.
 bool _isOfAScreen(MapEntry<String, String> function) =>
@@ -214,6 +214,12 @@ void main() {
     });
   });
 
+  test('the two helpers that stand for the question ask it themselves', () {
+    for (final String helper in <String>['_moneyAt', '_moneyInForce']) {
+      expect(_formatterFunctions()[helper], contains('MarketMoney.current()'), reason: helper);
+    }
+  });
+
   group('the market the app works in', () {
     test(
         'is looked up in the preferences, and only while storefronts are on: the flag of the build is the default of the look-up',
@@ -253,6 +259,8 @@ void main() {
         'longToShortPrice',
         // Writes an amount in the currency it is told, whichever market the app works in.
         'amountOfCurrency',
+        // Writes a balance in the currency or currencies it is told, and leaves one that names none to convertPrice.
+        'amountOfBalance',
       };
 
       final Set<String> withoutMarketBranch = <String>{

@@ -23,6 +23,9 @@ class StatementEntryModel {
 
   final String? createdAt;
 
+  /// Named by the server for an account of more than one currency.
+  final String? currencyCode;
+
   const StatementEntryModel({
     required this.id,
     this.entryType = '',
@@ -36,6 +39,7 @@ class StatementEntryModel {
     this.payoutReference,
     this.settlementReference,
     this.createdAt,
+    this.currencyCode,
   });
 
   factory StatementEntryModel.fromJson(Map<String, dynamic> json) => StatementEntryModel(
@@ -51,6 +55,7 @@ class StatementEntryModel {
         payoutReference: json['payout_reference']?.toString(),
         settlementReference: json['settlement_reference']?.toString(),
         createdAt: json['created_at']?.toString(),
+        currencyCode: json['currency_code']?.toString(),
       );
 
   bool get isCredit => credit > 0;

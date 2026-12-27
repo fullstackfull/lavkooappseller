@@ -20,9 +20,9 @@ class VacationCalenderWidgetState extends State<VacationCalenderWidget> {
   void _onSelectionChanged(DateRangePickerSelectionChangedArgs args) {
     setState(() {
       if (args.value is PickerDateRange) {
-        _range = '${DateFormat('yyyy-MM-d').format(args.value.startDate)}/'
+        _range = '${DateFormat('yyyy-MM-dd').format(args.value.startDate)}/'
 
-            '${DateFormat('yyyy-MM-d').format(args.value.endDate ?? args.value.startDate)}';
+            '${DateFormat('yyyy-MM-dd').format(args.value.endDate ?? args.value.startDate)}';
       } else if (args.value is DateTime) {
       } else if (args.value is List<DateTime>) {
       } else {

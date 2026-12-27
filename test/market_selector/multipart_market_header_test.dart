@@ -33,6 +33,8 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'support/market_support.dart';
 import 'support/recording_adapter.dart';
 
+const Map<String, String> _language = <String, String>{AppConstants.langKey: 'en', 'X-localization': 'en', 'Accept-Language': 'en'};
+
 const String _token = 'dummy-session-token-for-the-tests';
 
 class _NoAuthService extends Fake implements AuthServiceInterface {}
@@ -63,7 +65,10 @@ class _Site {
   Set<String> get namesBefore => <String>{'content-type', if (signedIn) 'authorization'};
 }
 
-Set<String> _namesOf(http.BaseRequest request) => request.headers.keys.map((String name) => name.toLowerCase()).toSet();
+Set<String> _namesOf(http.BaseRequest request) => request.headers.keys.map((String name) => name.toLowerCase()).toSet()
+  ..removeAll(_language.keys.map((String name) => name.toLowerCase()));
+
+final File _picture = File('${Directory.systemTemp.createTempSync('a_picture').path}/product.png')..writeAsBytesSync(<int>[1, 2, 3]);
 
 final List<_Site> _sites = <_Site>[
   _Site(
@@ -154,7 +159,7 @@ final List<_Site> _sites = <_Site>[
     'the product image',
     (DioClient client, SharedPreferences preferences) => AddProductRepository(dioClient: client).addImage(
       Get.context!,
-      ImageModel(type: 'main', color: '', image: XFile('product.png')),
+      ImageModel(type: 'main', color: '', image: XFile(_picture.path)),
       false,
     ),
   ),
@@ -203,6 +208,7 @@ void main() {
 
       expect(client.multipartHeaders(token: _token), <String, String>{
         'Authorization': 'Bearer $_token',
+        ..._language,
         AppConstants.storefrontHeader: 'KW',
       });
     });
@@ -210,7 +216,7 @@ void main() {
     test('are the storefront alone for an upload made before anyone has signed in', () async {
       final DioClient client = clientOn(await preferencesWith(), RecordingAdapter());
 
-      expect(client.multipartHeaders(), <String, String>{AppConstants.storefrontHeader: 'SA'});
+      expect(client.multipartHeaders(), <String, String>{..._language, AppConstants.storefrontHeader: 'SA'});
     });
 
     test('name for each of the six markets the market a request of the same client names, from the moment it is chosen', () async {
@@ -232,8 +238,8 @@ void main() {
       final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
       final DioClient client = clientOn(preferences, RecordingAdapter(), storefrontsEnabled: false);
 
-      expect(client.multipartHeaders(token: _token), <String, String>{'Authorization': 'Bearer $_token'});
-      expect(client.multipartHeaders(), isEmpty);
+      expect(client.multipartHeaders(token: _token), <String, String>{'Authorization': 'Bearer $_token', ..._language});
+      expect(client.multipartHeaders(), _language);
     });
   });
 

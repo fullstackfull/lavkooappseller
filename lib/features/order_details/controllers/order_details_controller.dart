@@ -9,6 +9,7 @@ import 'package:path/path.dart' as path show join;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/download_folder.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -146,11 +147,12 @@ class OrderDetailsController extends ChangeNotifier{
     notifyListeners();
     ApiResponse  response = await orderDetailsServiceInterface.uploadAfterSellDigitalProduct(digitalProductAfterSellFile, token, orderId);
     if(response.response?.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _isUploadLoading = false;
+      _selectedFileForImport = null;
       showCustomSnackBarWidget(getTranslated("digital_product_uploaded_successfully", Get.context!), Get.context!, isError: false);
-    }else {
-      _isUploadLoading = false;
+    } else if (response.response == null) {
+      ApiChecker.checkApi(response);
+    } else {
+      ApiChecker.checkUpload(response.response!.statusCode ?? 0, '${response.response!.data}');
     }
     _isUploadLoading = false;
     notifyListeners();
@@ -301,18 +303,27 @@ class OrderDetailsController extends ChangeNotifier{
   }
 
 
+  /// The server refuses some changes with a 202, and some with a 200 and `success: 0`, each beside its reason.
+  String? _refusalOf(ApiResponse answer) {
+    final dynamic told = answer.response!.data;
+    if (answer.response!.statusCode == 200 && !(told is Map && told['success'] == 0)) return null;
+
+    return told is Map && told['message'] is String ? told['message'] as String : getTranslated('something_went_wrong', Get.context!);
+  }
+
   Future<void> setUpOrder({required OrderSetupModel orderSetupModel}) async {
     _isLoading = true;
     notifyListeners();
     ApiResponse apiResponse = await orderDetailsServiceInterface.setUpOrder(orderSetupModel);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      String? message = getTranslated('updated_successfully', Get.context!);
-      showCustomSnackBarWidget(message, Get.context!, isToaster: true, isError: false,  sanckBarType: SnackBarType.success);
+    if (apiResponse.response != null) {
+      final String? refusal = _refusalOf(apiResponse);
+      showCustomSnackBarWidget(refusal ?? getTranslated('updated_successfully', Get.context!), Get.context!,
+        isToaster: refusal == null, isError: refusal != null, sanckBarType: refusal == null ? SnackBarType.success : SnackBarType.error);
 
-      await getOrderDetails(orderSetupModel.orderId.toString());
-      Provider.of<OrderController>(Get.context!, listen: false).getOrderList(Get.context!, 1, 'all', Provider.of<OrderController>(Get.context!, listen: false).filterModel);
-      _isLoading = false;
-      notifyListeners();
+      final String orderID = orderSetupModel.orderId.toString();
+      await Future.wait(<Future<void>>[getOrderDetails(orderID), getOrderBreakdown(orderID)]);
+      final OrderController orders = Provider.of<OrderController>(Get.context!, listen: false);
+      orders.getOrderList(Get.context!, 1, orders.orderType, orders.filterModel);
     } else {
       ApiChecker.checkApi(apiResponse);
     }
@@ -333,7 +344,7 @@ class OrderDetailsController extends ChangeNotifier{
     ApiResponse apiResponse = await orderDetailsServiceInterface.getOrderInvoice(orderID);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       await requestPermissions();
-      final downloadsDirectory = Directory('/storage/emulated/0/Download');
+      final Directory downloadsDirectory = await downloadFolder();
       List<int> intList = List<int>.from(apiResponse.response!.data);
 
       String fileName = '$orderID.pdf';
@@ -352,7 +363,7 @@ class OrderDetailsController extends ChangeNotifier{
       await OpenFile.open(filePath);
       showCustomSnackBarWidget(getTranslated('invoice_downloaded_successfully', context), Get.context!, sanckBarType : SnackBarType.success);
     } else {
-      showCustomSnackBarWidget(getTranslated('invoice_download_failed', context), Get.context!, sanckBarType: SnackBarType.success);
+      showCustomSnackBarWidget(getTranslated('invoice_download_failed', context), Get.context!, sanckBarType: SnackBarType.error);
     }
     _isInvoiceLoading = false;
     notifyListeners();

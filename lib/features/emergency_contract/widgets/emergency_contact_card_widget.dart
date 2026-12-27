@@ -1,6 +1,5 @@
-import 'dart:io';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
@@ -43,7 +42,7 @@ class EmergencyContactCardWidget extends StatelessWidget {
           LavkooIconButtonWidget(
             icon: Icons.call_rounded,
             label: '${getTranslated('call', context)} ${contact.name ?? ''}',
-            onTap: () => _launchUrl(Platform.isIOS ? 'tel://${contact.phone!}' : 'tel:${contact.phone!}'),
+            onTap: () => openOutside(context, 'tel:${contact.phone ?? ''}'),
           ),
           LavkooMoreWidget(actions: [
             LavkooAction(
@@ -75,17 +74,11 @@ class EmergencyContactCardWidget extends StatelessWidget {
           Switch(
             value: isShown,
             onChanged: (bool value) =>
-                contacts.statusOnOffEmergencyContact(context, contact.id, value ? 1 : 0, index),
+                contacts.statusOnOffEmergencyContact(context, contact, value ? 1 : 0),
           ),
           const SizedBox(width: 8),
         ]),
       ]),
     );
-  }
-}
-
-Future<void> _launchUrl(String url) async {
-  if (!await launchUrl(Uri.parse(url))) {
-    throw Exception('Could not launch $url');
   }
 }

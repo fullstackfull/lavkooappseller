@@ -65,9 +65,7 @@ class DioClient {
         // Without a localization header every server-rendered string (category
         // names, order statuses, validation messages, push notifications)
         // came back in the panel's default language.
-        AppConstants.langKey: _language,
-        'X-localization': _language,
-        'Accept-Language': _language,
+        ..._languageHeaders,
       };
     _instances.add(this);
     if (_marketChoice.enabled) {
@@ -106,7 +104,14 @@ class DioClient {
   /// one, and the storefront every other request of this client names.
   Map<String, String> multipartHeaders({String? token}) => <String, String>{
         if (token != null) 'Authorization': 'Bearer $token',
+        ..._languageHeaders,
         ..._marketChoice.requestHeaders(),
+      };
+
+  Map<String, String> get _languageHeaders => <String, String>{
+        AppConstants.langKey: _language,
+        'X-localization': _language,
+        'Accept-Language': _language,
       };
 
   /// Drop the credential on sign-out, so the next request cannot be made with

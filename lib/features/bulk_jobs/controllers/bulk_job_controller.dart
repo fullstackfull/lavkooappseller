@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/models/bulk_job_models.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/services/bulk_job_service_interface.dart';
@@ -14,7 +15,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// and searching: a seller who picks four products, searches for something else
 /// and picks two more has chosen six, not two. The chosen products are kept
 /// alongside only so the confirmation screen can name them.
-class BulkJobController with ChangeNotifier {
+class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
   final BulkJobServiceInterface bulkJobServiceInterface;
   BulkJobController({required this.bulkJobServiceInterface});
 
@@ -151,6 +152,7 @@ class BulkJobController with ChangeNotifier {
           ));
 
   Future<void> getBulkJobs({int offset = 1}) async {
+    readsAgain();
     _isLoadingJobs = true;
     notifyListeners();
 
@@ -158,7 +160,7 @@ class BulkJobController with ChangeNotifier {
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _jobList = BulkJobListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
 
     _isLoadingJobs = false;

@@ -147,19 +147,11 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
         await _askWhichProduct(context);
     if (asked == null || !context.mounted) return;
 
-    final PlatformAdminFailure? failure = await controller.askForAStockReview(
-        productId: asked.product, note: asked.note);
-
-    if (failure?.kind != PlatformAdminFailureKind.stepUpRequired ||
-        !context.mounted) {
-      return;
-    }
-
-    final bool? proved = await showPlatformStepUpDialog(context, controller);
-    if (proved != true || !context.mounted) return;
-
-    await controller.askForAStockReview(
-        productId: asked.product, note: asked.note);
+    await withAFreshProof(
+        context,
+        controller,
+        () => controller.askForAStockReview(
+            productId: asked.product, note: asked.note));
   }
 
   /// The product to ask about and the note to attach, or null where the operator
@@ -167,12 +159,13 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
   /// anything that is not the id of a row.
   Future<({int product, String? note})?> _askWhichProduct(
       BuildContext context) {
-    final TextEditingController product = TextEditingController();
-    final TextEditingController note = TextEditingController();
+    String product = '';
+    String note = '';
 
     return showDialog<({int product, String? note})>(
       context: context,
       builder: (BuildContext dialogContext) => AlertDialog(
+        scrollable: true,
         title: Text(getTranslated(
             'platform_admin_ask_for_a_stock_review', dialogContext)!),
         content: Column(
@@ -180,7 +173,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               TextField(
-                controller: product,
+                onChanged: (String value) => product = value,
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: <TextInputFormatter>[
@@ -193,7 +186,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
               ),
               const SizedBox(height: Dimensions.paddingSizeSmall),
               TextField(
-                controller: note,
+                onChanged: (String value) => note = value,
                 maxLines: 3,
                 maxLength: 2000,
                 decoration: InputDecoration(
@@ -216,8 +209,8 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
           ),
           TextButton(
             onPressed: () {
-              final int? given = int.tryParse(product.text.trim());
-              final String trimmed = note.text.trim();
+              final int? given = int.tryParse(product.trim());
+              final String trimmed = note.trim();
               Navigator.of(dialogContext).pop(
                 given != null && given > 0
                     ? (product: given, note: trimmed.isEmpty ? null : trimmed)
@@ -228,10 +221,7 @@ class PlatformAdminStockReviewsScreen extends StatelessWidget {
           ),
         ],
       ),
-    ).whenComplete(() {
-      product.dispose();
-      note.dispose();
-    });
+    );
   }
 }
 

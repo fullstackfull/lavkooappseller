@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
@@ -103,9 +104,13 @@ class _RestockListScreenState extends State<RestockListScreen> {
 
                 Expanded(
                   child: restockProducts == null
-                      ? const LavkooBonesWidget(height: 132, count: 5, padding: EdgeInsets.symmetric(horizontal: 16))
+                      ? LavkooUnreadWidget(
+                          why: restockController.whyNotRead(),
+                          again: () => restockController.getRestockProductList(1),
+                          waiting: const LavkooBonesWidget(height: 132, count: 5, padding: EdgeInsets.symmetric(horizontal: 16)),
+                        )
                       : (restockProducts.data?.isEmpty ?? true)
-                      ? const NoDataScreen(title: 'product_not_found')
+                      ? NoDataScreen(title: restockController.isNarrowed ? 'product_not_found' : 'no_restock_requests')
                       : SingleChildScrollView(
                           controller: scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),

@@ -74,4 +74,12 @@ class GroupWiseRating {
     data['total'] = total;
     return data;
   }
+
+  /// The part of all reviews each number of stars has, 0 to 1.
+  static Map<int, double> sharesOf(List<GroupWiseRating>? groups) {
+    final int reviews = (groups ?? const <GroupWiseRating>[]).fold(0, (int sum, GroupWiseRating one) => sum + (one.total ?? 0));
+    if (reviews == 0) return const <int, double>{};
+
+    return <int, double>{for (final GroupWiseRating one in groups!) one.rating ?? 0: (one.total ?? 0) / reviews};
+  }
 }

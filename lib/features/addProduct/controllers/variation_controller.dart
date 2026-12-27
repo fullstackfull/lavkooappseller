@@ -209,18 +209,26 @@ class VariationController extends ChangeNotifier {
     return hasData;
   }
 
+  /// The server writes an option without its spaces ("75 ml" is the variant 75ml) and a colour with the name it has.
+  String _asTheServerNames(String option, {required bool isColour}) =>
+      isColour ? option.trim() : _withoutSpaces(option);
+
+  String _withoutSpaces(String words) => words.replaceAll(' ', '');
+
   void generateVariantTypes(BuildContext context, Product? product,
       {List<GenereateVariation>? genereateVariation}) {
     List<List<String?>> mainList = [];
     int length = 1;
     bool hasData = false;
     List<int> indexList = [];
+    List<bool> isColour = [];
     _variantTypeList = [];
 
     for (var attribute in _attributeList!) {
       if (attribute.active) {
         hasData = true;
         mainList.add(attribute.variants);
+        isColour.add(attribute.attribute.id == 0);
         length = length * attribute.variants.length;
         indexList.add(0);
       }
@@ -234,15 +242,18 @@ class VariationController extends ChangeNotifier {
       for (int j = 0; j < mainList.length; j++) {
         value = value +
             (value.isEmpty ? '' : '-') +
-            mainList[j][indexList[j]]!.trim();
+            _asTheServerNames(mainList[j][indexList[j]]!,
+                isColour: isColour[j]);
       }
       if (product != null && genereateVariation == null) {
         double? price = 0;
         int? quantity = 0;
+        String? sku;
         for (Variation variation in product.variation!) {
           if (variation.type == value) {
             price = variation.price;
             quantity = variation.qty;
+            sku = variation.sku;
             break;
           }
         }
@@ -256,11 +267,13 @@ class VariationController extends ChangeNotifier {
           node: FocusNode(),
           qtyController: TextEditingController(text: quantity.toString()),
           qtyNode: FocusNode(),
+          sku: sku,
         ));
       } else {
         if (genereateVariation != null) {
           for (GenereateVariation gVariation in genereateVariation) {
-            if (value == gVariation.option) {
+            if (_withoutSpaces(value) ==
+                _withoutSpaces(gVariation.option ?? '')) {
               _variantTypeList.add(VariantTypeModel(
                   variantType: value,
                   controller:
@@ -369,19 +382,18 @@ class VariationController extends ChangeNotifier {
 
       // Process variant type list
       for (int index = 0; index < _variantTypeList.length; index++) {
+        final String field =
+            _variantTypeList[index].variantType.replaceAll('.', '_');
         fields.addAll(<String, dynamic>{
-          'price_${_variantTypeList[index].variantType}':
-              PriceConverter.systemCurrencyToDefaultCurrency(
-                  double.parse(_variantTypeList[index].controller.text),
-                  context),
+          'price_$field': PriceConverter.systemCurrencyToDefaultCurrency(
+              double.parse(_variantTypeList[index].controller.text), context),
         });
         fields.addAll(<String, dynamic>{
-          'qty_${_variantTypeList[index].variantType}':
-              int.parse(_variantTypeList[index].qtyController.text),
+          'qty_$field': int.parse(_variantTypeList[index].qtyController.text),
         });
         fields.addAll(<String, dynamic>{
-          'sku_${_variantTypeList[index].variantType}':
-              "sku_${_variantTypeList[index].variantType}",
+          'sku_$field': _variantTypeList[index].sku ??
+              'sku_${_variantTypeList[index].variantType}',
         });
 
         // Update total quantity

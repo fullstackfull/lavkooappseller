@@ -3,20 +3,19 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/services/order_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_list_filter_model.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/validation_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class OrderController extends ChangeNotifier {
+class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   final OrderServiceInterface orderServiceInterface;
   OrderController({required this.orderServiceInterface});
 
@@ -42,7 +41,7 @@ class OrderController extends ChangeNotifier {
   final int _offset = 1;
   int get offset => _offset;
   DateTime? _startDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-d');
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
   DateTime? get startDate => _startDate;
   DateFormat get dateFormat => _dateFormat;
 
@@ -72,8 +71,14 @@ class OrderController extends ChangeNotifier {
   OrderListFilterModel filterModel = OrderListFilterModel();
 
   Future<void> getOrderList(BuildContext? context, int offset, String status, OrderListFilterModel? filter, {bool reload = true}) async {
+    readsAgain();
     if(reload) {
       _orderModel = null;
+    }
+    if(offset == 1 && _typeOfTheTab.contains(status)) {
+      // Other pages ask for the same list, so the tab that is lit is always the one whose orders are shown.
+      _orderType = status;
+      _orderTypeIndex = _typeOfTheTab.indexOf(status);
     }
     _isLoading = true;
     _isFilterActive = false;
@@ -94,49 +99,36 @@ class OrderController extends ChangeNotifier {
         _isFilterActive = true;
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     notifyListeners();
   }
 
 
 
-  void setIndex(BuildContext context, int index, {bool notify = true}) {
-    _orderTypeIndex = index;
+  /// Forgets the list of the shop that was signed in, so that the next one to sign in on this phone is asked for its own.
+  void forgetOrders() {
+    _orderModel = null;
+    _orderTypeIndex = 0;
+    _orderType = 'all';
+    _isFilterActive = false;
     filterModel = OrderListFilterModel();
+    _startDateFilter = null;
+    _endDateFilter = null;
+    notifyListeners();
+  }
+
+  /// What each tab of the list asks for, by the number of the tab.
+  static const List<String> _typeOfTheTab = <String>[
+    'all', 'pending', 'processing', 'delivered', 'returned', 'failed', 'canceled', 'confirmed', 'out_for_delivery',
+  ];
+
+  void setIndex(BuildContext context, int index, {bool notify = true}) {
     resetFilters(refreshOrderList: false, notify: false);
-    if(_orderTypeIndex == 0){
-      _orderType = 'all';
-      getOrderList(context, 1, 'all', null);
-    }else if(_orderTypeIndex == 1){
-      _orderType = 'pending';
-      getOrderList(context, 1, 'pending', null);
-    }else if(_orderTypeIndex == 2){
-      _orderType = 'processing';
-      getOrderList(context, 1, 'processing', null);
-    }else if(_orderTypeIndex == 3){
-      _orderType = 'delivered';
-      getOrderList(context, 1, 'delivered', null);
-    }else if(_orderTypeIndex == 4){
-      _orderType = 'return';
-      getOrderList(context, 1, 'returned', null);
-    }else if(_orderTypeIndex == 5){
-      _orderType = 'failed';
-      getOrderList(context, 1, 'failed', null);
-    }else if(_orderTypeIndex == 6){
-      _orderType = 'cancelled';
-      getOrderList(context, 1, 'canceled', null);
-    }else if(_orderTypeIndex == 7){
-      _orderType = 'confirmed';
-      getOrderList(context, 1, 'confirmed', null);
-    }else if(_orderTypeIndex == 8){
-      _orderType = 'out_for_delivery';
-      getOrderList(context, 1, 'out_for_delivery', null);
-    }
-    if(notify){
+    getOrderList(context, 1, _typeOfTheTab[index], null);
+    if(notify) {
       notifyListeners();
     }
-
   }
 
 
@@ -147,7 +139,8 @@ class OrderController extends ChangeNotifier {
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
-        _startDate = date;
+      if (date == null) return;
+      _startDate = date;
       notifyListeners();
     });
   }
@@ -163,7 +156,9 @@ class OrderController extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       Navigator.of(Get.context!).pop();
       showCustomSnackBarWidget(getTranslated('address_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
-      Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderDetails(orderID.toString());
+      Provider.of<OrderDetailsController>(Get.context!, listen: false)
+        ..getOrderDetails(orderID.toString())
+        ..getOrderBreakdown(orderID.toString());
     } else {
       assigning = false;
       ApiChecker.checkApi(apiResponse);
@@ -188,6 +183,7 @@ class OrderController extends ChangeNotifier {
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
+      if (date == null) return;
       if (type == 'start') {
         _startDateFilter = date;
         filterModel.startDate = date.toString();
@@ -199,14 +195,30 @@ class OrderController extends ChangeNotifier {
     });
   }
 
+  String? _customerOfTheFilter;
+
+  /// Whose orders the filter asks for. It is not the customer the till sells to.
+  String? get customerOfTheFilter => _customerOfTheFilter;
+
+  void askForOrdersOf(int customerId, String name) {
+    filterModel.selectedCustomerId = customerId == -1 ? 'all' : '$customerId';
+    _customerOfTheFilter = name;
+    notifyListeners();
+  }
+
+  void resetCustomerId() => filterModel.selectedCustomerId = null;
+
+  void emptyCustomerTextField() => _customerOfTheFilter = null;
+
   void resetFilters({bool notify = true, bool refreshOrderList = true}) {
     filterModel = OrderListFilterModel();
     _startDateFilter = null;
     _endDateFilter = null;
-    Provider.of<CustomerController>(Get.context!, listen: false).resetCustomerId(isUpdate: true, customerId: -1);
-    Provider.of<CartController>(Get.context!, listen: false).emptyCustomerTextField();
+    this
+      ..resetCustomerId()
+      ..emptyCustomerTextField();
     if(refreshOrderList) {
-      getOrderList(Get.context!, 1, _orderStatus ?? '', null);
+      getOrderList(Get.context!, 1, _orderType, null);
     }
     if(notify) {
       notifyListeners();

@@ -259,4 +259,12 @@ void main() {
             .where((String text) => text.contains('Invoice number')),
         isEmpty);
   });
+
+  testWidgets('change of less than one is written as it was given back',
+      (WidgetTester tester) async {
+    final List<String> read = await onTheScreen(
+        tester, _sale(<String, dynamic>{'paid_amount': 60.75}));
+
+    expect(read[read.indexOf('Change Amount') + 1], contains('0.75'));
+  });
 }

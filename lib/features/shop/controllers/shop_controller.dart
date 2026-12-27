@@ -211,6 +211,8 @@ class ShopController extends ChangeNotifier {
       }
       getShopInfo();
       Provider.of<ProfileController>(Get.context!, listen: false).getSellerInfo();
+    } else {
+      ApiChecker.checkUpload(response.statusCode, await response.stream.bytesToString());
     }
 
     _isLoading = false;
@@ -286,46 +288,35 @@ class ShopController extends ChangeNotifier {
   void selectDateTime(String type, bool is24Hour,BuildContext context, {DateTime? dateTime}) async {
     TimeOfDay? time;
 
+    // A vacation that has begun, or is over, holds a day the calendar no longer offers.
+    final DateTime now = DateTime.now();
     showDatePicker(
       context: context,
-      initialDate: dateTime ?? DateTime.now(),
-      firstDate: DateTime.now(),
+      initialDate: dateTime == null || dateTime.isBefore(now) ? now : dateTime,
+      firstDate: now,
       lastDate: DateTime(2030),
     ).then((date) async {
-      date = date;
-      if(date == null){
-      }
+      if (date == null) return;
+      time = await showCustomTimePicker(dateTime: dateTime);
+      if (time == null) return;
 
-      if(date != null) {
-        time = await showCustomTimePicker(
-          dateTime: dateTime,
-        );
-      }
-
-      DateTime?  combinedDateTime;
-      if(date != null) {
-        combinedDateTime = DateTime(
-          date.year,
-          date.month,
-          date.day,
-          time!.hour,
-          time!.minute,
-        );
-      }
+      final DateTime combinedDateTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time!.hour,
+        time!.minute,
+      );
 
       if(is24Hour) {
         setVacationDurationType('custom');
       }
       if (type == 'start') {
         _startDateTime = combinedDateTime;
-        if(_startDateTime != null) {
-          _vacationModel?.vacationStartDate = _startDateTime.toString();
-        }
+        _vacationModel?.vacationStartDate = _startDateTime.toString();
       } else {
         _endDateTime = combinedDateTime;
-        if(_endDateTime != null) {
-          _vacationModel?.vacationEndDate = _endDateTime.toString();
-        }
+        _vacationModel?.vacationEndDate = _endDateTime.toString();
       }
       notifyListeners();
     });
@@ -402,6 +393,8 @@ class ShopController extends ChangeNotifier {
 
         for(MethodFields methodField in (method.methodFields ?? []) ) {
           methodField.textEditingController = TextEditingController();
+          methodField.dateTime = null;
+          methodField.countryCode = null;
           paymentMethodFields.add(methodField);
         }
         break;
@@ -442,6 +435,7 @@ class ShopController extends ChangeNotifier {
       lastDate: DateTime(2101),
     );
 
+    if (picked == null) return null;
     paymentMethodFields[index].dateTime = picked;
     notifyListeners();
     return picked;
@@ -458,7 +452,7 @@ class ShopController extends ChangeNotifier {
       if(!isUpdate) {
         showCustomSnackBarWidget(getTranslated('payment_method_added_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       } else {
-        showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
+        showCustomSnackBarWidget(getTranslated('payment_method_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       }
       getPaymentInfoList(1);
     } else {
@@ -495,6 +489,8 @@ class ShopController extends ChangeNotifier {
     if (apiResponse.response?.statusCode == 200) {
       showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       _paymentInformationModel?.data?[index].isActive = status;
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -504,6 +500,8 @@ class ShopController extends ChangeNotifier {
     if (apiResponse.response?.statusCode == 200) {
       showCustomSnackBarWidget(getTranslated('payment_method_deleted_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       _paymentInformationModel?.data?.removeAt(index);
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -512,8 +510,10 @@ class ShopController extends ChangeNotifier {
   Future<void> setDefaultPaymentMethod(int id) async {
     ApiResponse apiResponse  = await shopServiceInterface.setDefaultPaymentMethod(id);
     if (apiResponse.response?.statusCode == 200) {
-      showCustomSnackBarWidget(getTranslated('payment_method_deleted_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
+      showCustomSnackBarWidget(getTranslated('payment_method_is_the_default_now', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       getPaymentInfoList(1);
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -536,8 +536,6 @@ class ShopController extends ChangeNotifier {
   void pickTinCertificateFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      withReadStream: true,
-      withData: true,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', "doc", 'docx'],
     );
 
@@ -555,10 +553,7 @@ class ShopController extends ChangeNotifier {
     }
 
     if(result != null){
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile =  XFile(result.files.first.path!);
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 

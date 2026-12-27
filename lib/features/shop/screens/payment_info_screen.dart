@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/payment_information_model.dart';
@@ -9,7 +10,6 @@ import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsh
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-
 import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -20,6 +20,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/utill/images.dart';
 
 class PaymentInfoScreen extends StatefulWidget {
   const PaymentInfoScreen({super.key});
@@ -224,7 +226,17 @@ class PaymentInfoWidget extends StatelessWidget {
           Navigator.push(context, MaterialPageRoute<void>(
               builder: (_) => AddPaymentInfoScreen(formUpdate: true, paymentInfoData: method)));
         } else if (value == 4 && method?.isDefault == false) {
-          shopController.deletePaymentMethodStatus(method?.id ?? 0, index);
+          showDialog<void>(
+            context: context,
+            builder: (BuildContext context) => ConfirmationDialogWidget(
+              icon: Images.delete,
+              description: getTranslated('are_you_sure_you_want', context),
+              onYesPressed: () {
+                Navigator.pop(context);
+                shopController.deletePaymentMethodStatus(method?.id ?? 0, index);
+              },
+            ),
+          );
         }
       },
       itemBuilder: (_) => [

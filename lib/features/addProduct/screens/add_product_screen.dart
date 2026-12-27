@@ -30,6 +30,7 @@ import 'package:syriacosmeticsmanger/features/ai/widgets/ai_generator_bottom_she
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
@@ -308,7 +309,7 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                     alignment: AlignmentDirectional.centerStart,
                     child: LavkooChoicesWidget<int>(
                       padding: EdgeInsets.zero,
-                      choices: {for (final (int place, Language language) in languages.indexed) place: language.name!.capitalize()},
+                      choices: {for (final (int place, Language language) in languages.indexed) place: ServedWords.ofLanguage(language.name!, context)},
                       chosen: _tabController!.index,
                       onChosen: (int place) => _tabController!.index = place,
                     ),
@@ -431,8 +432,8 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
                 isRequired: true,
                 placeholder: getTranslated('select_unit', context)!,
                 options: {
-                  for (final String value in splash.configModel!.unit!) value: value,
-                  if (!<String?>[null, 'select_unit', 'null'].contains(resProvider.unitValue)) resProvider.unitValue!: resProvider.unitValue!,
+                  for (final String value in splash.configModel!.unit!) value: ServedWords.ofUnit(value, context),
+                  if (!<String?>[null, 'select_unit', 'null'].contains(resProvider.unitValue)) resProvider.unitValue!: ServedWords.ofUnit(resProvider.unitValue!, context),
                 },
                 chosen: resProvider.unitValue,
                 onChosen: (String value) {

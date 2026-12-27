@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/models/statement_models.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/services/statement_service_interface.dart';
@@ -11,7 +12,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 ///
 /// The filter narrows the list and the range totals; it never touches the
 /// account balances, which the server keeps whole for exactly that reason.
-class StatementController with ChangeNotifier {
+class StatementController with ChangeNotifier, TellsWhatWasNotRead {
   final StatementServiceInterface statementServiceInterface;
   StatementController({required this.statementServiceInterface});
 
@@ -48,6 +49,7 @@ class StatementController with ChangeNotifier {
     bool clearStatus = false,
     bool clearDates = false,
   }) async {
+    readsAgain();
     if (clearEntryType) {
       _entryType = null;
     } else if (entryType != null) {
@@ -79,7 +81,7 @@ class StatementController with ChangeNotifier {
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _statement = StatementModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
 
     _isLoading = false;

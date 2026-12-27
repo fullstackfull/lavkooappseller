@@ -39,6 +39,8 @@ class _AddProductTabViewState extends State<AddProductTabView>  with SingleTicke
     _tabController = TabController(length: 3, vsync: this);
 
     _tabController.addListener(() {
+      // A field that is left takes what was typed in it; the pages stay alive, so their fields are not left by themselves.
+      FocusManager.instance.primaryFocus?.unfocus();
       if (!_tabController.indexIsChanging && _tabController.index > 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _fetchDataFromFirstTab();

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
@@ -69,7 +70,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               child: analytics == null
                   ? ListView(
                                     physics: const AlwaysScrollableScrollPhysics(),
-                                    children: const [LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.all(16))],
+                                    children: [LavkooUnreadWidget(
+                                      why: sellerCenter.whyNotRead('analytics'),
+                                      again: () => sellerCenter.getAnalytics(range: _range),
+                                      waiting: const LavkooBonesWidget(height: 96, count: 5, padding: EdgeInsets.all(16)),
+                                    )],
                                   )
                   : ListView(
                       physics: const AlwaysScrollableScrollPhysics(),

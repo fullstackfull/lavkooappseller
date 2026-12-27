@@ -3,6 +3,9 @@ import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 class ShopModel {
   int? id;
   String? name;
+
+  /// The name the shop has in the address of its page on the website.
+  String? slug;
   String? address;
   String? contact;
   String? image;
@@ -68,6 +71,7 @@ class ShopModel {
   ShopModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     name = json['name'];
+    slug = json['slug'];
     address = json['address'];
     contact = json['contact'];
     image = json['image'];

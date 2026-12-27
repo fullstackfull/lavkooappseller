@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_details_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
@@ -58,7 +59,13 @@ class _CouponListScreenState extends State<CouponListScreen> {
         Expanded(
           child: Consumer<CouponController>(
             builder: (context, couponProvider, _) {
-              if (couponProvider.couponModel == null) return const LavkooBonesWidget(height: 150, count: 5);
+              if (couponProvider.couponModel == null) {
+                return LavkooUnreadWidget(
+                  why: couponProvider.whyNotRead(),
+                  again: () => couponProvider.getCouponList(context, 1),
+                  waiting: const LavkooBonesWidget(height: 150, count: 5),
+                );
+              }
 
               final List<Coupons> own = couponProvider.couponModel!.coupons ?? [];
               final List<Coupons> platformCoupons = couponProvider.couponModel!.platformCoupons ?? [];

@@ -91,13 +91,11 @@ class _SearchSuggestionState extends State<SearchSuggestion> {
                     clearanceController.sellerProductModel?.products == null) {
                   return const Iterable<Product>.empty();
                 } else {
+                  // The server searched: a product it found by its other name is a match too.
                   Iterable<Product> matchingProducts = clearanceController
                       .sellerProductModel!.products!
-                      .where((product) => (product.name!
-                              .toLowerCase()
-                              .contains(textEditingValue.text.toLowerCase()) &&
-                          (!clearanceController.selectedProductIds!
-                              .contains(product.id))));
+                      .where((product) => !clearanceController.selectedProductIds!
+                          .contains(product.id));
 
                   return matchingProducts;
                 }

@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
+
 /// Does what the seller sold add up to what the seller was paid.
 ///
 /// `reconciles` is the server's answer and is not recomputed here. It is true
@@ -15,6 +17,12 @@ class ReconciliationModel {
   final ReconciliationGap earningsWithoutCredit;
   final bool reconciles;
 
+  /// Why there is no total and no verdict: the period holds more than one currency, and each has its own figures below.
+  final String? totalsRefusedBecause;
+  final List<CurrencyFiguresModel> deliveredByCurrency;
+  final List<CurrencyFiguresModel> recordedByCurrency;
+  final List<CurrencyFiguresModel> creditedByCurrency;
+
   const ReconciliationModel({
     required this.from,
     required this.to,
@@ -24,7 +32,19 @@ class ReconciliationModel {
     required this.linesWithoutEarning,
     required this.earningsWithoutCredit,
     required this.reconciles,
+    this.totalsRefusedBecause,
+    this.deliveredByCurrency = const <CurrencyFiguresModel>[],
+    this.recordedByCurrency = const <CurrencyFiguresModel>[],
+    this.creditedByCurrency = const <CurrencyFiguresModel>[],
   });
+
+  bool get totalsRefused => totalsRefusedBecause != null;
+
+  /// Every currency the period holds, on whichever of the three sides it stands.
+  List<String> get currencies => <String>{
+        for (final CurrencyFiguresModel group in <CurrencyFiguresModel>[...deliveredByCurrency, ...recordedByCurrency, ...creditedByCurrency])
+          group.currencyCode,
+      }.toList();
 
   bool get hasGaps => linesWithoutEarning.count > 0 || earningsWithoutCredit.count > 0;
 
@@ -40,6 +60,10 @@ class ReconciliationModel {
       linesWithoutEarning: ReconciliationGap.fromJson(_map(gaps['lines_without_earning'])),
       earningsWithoutCredit: ReconciliationGap.fromJson(_map(gaps['earnings_without_credit'])),
       reconciles: json['reconciles'] == true,
+      totalsRefusedBecause: json['totals_refused_because']?.toString(),
+      deliveredByCurrency: CurrencyFiguresModel.listFrom(json['delivered_by_currency']),
+      recordedByCurrency: CurrencyFiguresModel.listFrom(json['recorded_by_currency']),
+      creditedByCurrency: CurrencyFiguresModel.listFrom(json['credited_by_currency']),
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:isolate';
 import 'dart:ui';
@@ -31,12 +32,12 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -175,7 +176,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
           value: '${getTranslated('${product.productType}', context)}${product.productType == 'digital' ? ' (${getTranslated('${product.digitalProductType}', context)})' : ''}',
         ),
         if (isPhysical) ...[
-          LavkooFactWidget(name: getTranslated('product_unit', context)!, value: product.unit ?? ''),
+          LavkooFactWidget(name: getTranslated('product_unit', context)!, value: product.unit == null ? '' : ServedWords.ofUnit(product.unit!, context)),
           LavkooFactWidget(name: getTranslated('current_stock', context)!, value: '${product.currentStock ?? 0}'),
         ],
         LavkooFactWidget(name: getTranslated('product_sku', context)!, value: product.code ?? ''),
@@ -209,7 +210,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooCardWidget(
-      onTap: () => launchUrl(Uri.parse(product.videoUrl ?? ''), mode: LaunchMode.externalApplication),
+      onTap: () => openOutside(context, product.videoUrl ?? ''),
       child: Row(children: [
         Icon(Icons.play_circle_outline_rounded, size: 28, color: palette.primary),
         const SizedBox(width: 12),
@@ -577,7 +578,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
         if (languages.length > 1) ...[
           LavkooChoicesWidget<int>(
             padding: EdgeInsets.zero,
-            choices: {for (final (int index, Language language) in languages.indexed) index: '${language.name}'},
+            choices: {for (final (int index, Language language) in languages.indexed) index: ServedWords.ofLanguage(language.name ?? '', context)},
             chosen: _selectedIndex,
             onChosen: (int index) => setState(() => _selectedIndex = index),
           ),

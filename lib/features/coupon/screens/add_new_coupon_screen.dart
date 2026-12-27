@@ -46,16 +46,14 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       minimumPurchaseController.text =  PriceConverter.convertPriceWithoutSymbol(Get.context!, widget.coupons!.minPurchase);
       limitController.text = widget.coupons!.limit.toString();
       maximumDiscountController.text =   PriceConverter.convertPriceWithoutSymbol(Get.context!, widget.coupons!.maxDiscount);
-      Provider.of<CouponController>(context, listen: false).startDate = DateTime.parse(widget.coupons!.startDate!);
-      Provider.of<CouponController>(context, listen: false).endDate = DateTime.parse(widget.coupons!.expireDate!);
-    } else {
-      Provider.of<CouponController>(context, listen: false).clearCouponData();
     }
-    Provider.of<CouponController>(context, listen: false).getCouponCustomerList(context,'');
-    if(Provider.of<CouponController>(context, listen: false).customerSelectedName == ''){
-      Provider.of<CouponController>(context, listen: false).searchCustomerController.text = 'All Customer';
-      Provider.of<CouponController>(context, listen: false).setCustomerInfo( 0,  'All Customer', false);
+    final CouponController couponController = Provider.of<CouponController>(context, listen: false);
+    couponController.clearCouponData();
+    couponController.setCustomerInfo(0, CouponController.everyCustomer, false);
+    if(update){
+      couponController.openForm(widget.coupons!);
     }
+    couponController.getCouponCustomerList(context,'');
     super.initState();
   }
   void _generateCode() {
@@ -96,6 +94,8 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       showCustomSnackBarWidget(getTranslated('start_date_is_required', context), context, sanckBarType: SnackBarType.warning);
     }else if(coupon.endDate == null && !update){
       showCustomSnackBarWidget(getTranslated('end_date_is_required', context), context, sanckBarType: SnackBarType.warning);
+    }else if(coupon.startDate != null && coupon.endDate != null && coupon.endDate!.isBefore(coupon.startDate!)){
+      showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), context, sanckBarType: SnackBarType.warning);
     }else if( couponType != 'free_delivery' && coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100){
       showCustomSnackBarWidget(getTranslated('discount_amount_should_be_less_then', context), context, sanckBarType: SnackBarType.warning);
     }else if (couponType != 'free_delivery' && coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {
@@ -188,7 +188,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                       textInputType: TextInputType.text,
                       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
                       labelText: getTranslated('coupon_code', context),
-                      hintText: 'Ex: ze5uzkyu0s',
+                      hintText: getTranslated('coupon_code_example', context),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -206,7 +206,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                   child: Column(children: [
                     LavkooTapFieldWidget(
                       label: getTranslated('select_customer', context)!,
-                      value: coupon.searchCustomerController.text == 'All Customer' ? getTranslated('all_customer', context) : coupon.searchCustomerController.text,
+                      value: coupon.searchCustomerController.text == CouponController.everyCustomer ? getTranslated('all_customer', context) : coupon.searchCustomerController.text,
                       icon: Icons.search_rounded,
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen(isCoupon: true))),
                     ),

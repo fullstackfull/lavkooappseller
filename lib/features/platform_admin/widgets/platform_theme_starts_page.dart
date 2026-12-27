@@ -69,7 +69,7 @@ class PlatformThemeStartsPage extends StatelessWidget {
                           PlatformAdminTexts.marketName(context, theme.market),
                       facts: <String>[
                         theme.name,
-                        '${getTranslated('platform_admin_theme_published', context)!}: ${theme.version}',
+                        '${getTranslated('platform_admin_theme_published', context)!}: ${PlatformAdminTexts.themeVersion(context, theme.version)}',
                         '${getTranslated('platform_admin_sections', context)!}: ${theme.sections}',
                       ],
                       below: <Widget>[

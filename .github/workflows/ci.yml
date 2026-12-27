@@ -409,6 +409,9 @@ jobs:
         run: |
           status=0
           flutter test --reporter failures-only --dart-define=GCC_STOREFRONTS_ENABLED=true > suite.txt 2>&1 || status=$?
+          echo "---- what failed"
+          grep -F '[E]' suite.txt || true
+          grep -A 24 'EXCEPTION CAUGHT BY' suite.txt | grep -v '^error --- ' | tail -n 200 || true
           echo "---- the end of the report"
           tail -n 160 suite.txt
           exit "$status"

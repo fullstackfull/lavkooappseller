@@ -1,4 +1,5 @@
 // import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 import '../../../product/domain/models/product_model.dart';
 
@@ -229,8 +230,7 @@ class ProductDetails {
 
     name = json['name'];
     taxModel = json['tax_model'];
-    discount = json['discount'] != null?
-    json['discount'].toDouble() : 0;
+    discount = doubleOf(json['discount']) ?? 0;
     discountType = json['discount_type'];
     productType = json['product_type'];
     unitPrice = double.parse(json['unit_price'].toString());

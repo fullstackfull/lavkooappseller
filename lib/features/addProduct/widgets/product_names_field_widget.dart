@@ -27,6 +27,12 @@ class ProductNamesFieldWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    TextEditingController? typed;
+
+    void add(String name) {
+      if (name.trim().isNotEmpty) onAdded(name.trim());
+      typed?.clear();
+    }
 
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,38 +45,38 @@ class ProductNamesFieldWidget extends StatelessWidget {
                   ? const Iterable<String>.empty()
                   : known.where((String name) =>
                       name.toLowerCase().contains(value.text.toLowerCase())),
+              onSelected: add,
               fieldViewBuilder: (BuildContext context,
-                      TextEditingController controller,
-                      FocusNode node,
-                      VoidCallback onComplete) =>
-                  Focus(
-                canRequestFocus: false,
-                onFocusChange: onFocus,
-                child: TextField(
-                  controller: controller,
-                  focusNode: node,
-                  onEditingComplete: onComplete,
-                  onSubmitted: (String name) {
-                    onAdded(name);
-                    controller.clear();
+                  TextEditingController controller,
+                  FocusNode node,
+                  VoidCallback onComplete) {
+                typed = controller;
+
+                return Focus(
+                  canRequestFocus: false,
+                  onFocusChange: (bool isEntered) {
+                    // A name that is still in the field belongs to the product as well.
+                    if (!isEntered) add(controller.text);
+                    onFocus?.call(isEntered);
                   },
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.all(14),
-                    labelText: label,
-                    suffixIcon: IconButton(
-                      tooltip: getTranslated('add', context),
-                      onPressed: () {
-                        if (controller.text.trim().isNotEmpty) {
-                          onAdded(controller.text);
-                          controller.clear();
-                        }
-                      },
-                      icon: Icon(Icons.add_rounded, color: palette.primary),
+                  child: TextField(
+                    controller: controller,
+                    focusNode: node,
+                    onEditingComplete: onComplete,
+                    onSubmitted: add,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.all(14),
+                      labelText: label,
+                      suffixIcon: IconButton(
+                        tooltip: getTranslated('add', context),
+                        onPressed: () => add(controller.text),
+                        icon: Icon(Icons.add_rounded, color: palette.primary),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
               optionsViewBuilder: (BuildContext context,
                       AutocompleteOnSelected<String> onSelected,
                       Iterable<String> options) =>

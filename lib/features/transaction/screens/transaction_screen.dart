@@ -59,14 +59,16 @@ class _TransactionScreenState extends State<TransactionScreen> {
         getTranslated('id', context) ?? 'ID',
         getTranslated('date', context) ?? 'Date',
         getTranslated('amount', context) ?? 'Amount',
+        getTranslated('currency', context) ?? 'Currency',
         getTranslated('status', context) ?? 'Status',
         getTranslated('note', context) ?? 'Note',
       ],
       rows: list.map((TransactionModel t) => <Object?>[
         t.id,
-        t.createdAt,
+        ReportExportHelper.moment(t.createdAt),
         t.amount,
-        t.approved == 1 ? 'approved' : t.approved == 2 ? 'denied' : 'pending',
+        t.currencyCode,
+        getTranslated(t.approved == 1 ? 'approved' : t.approved == 2 ? 'denied' : 'pending', context),
         t.transactionNote,
       ]).toList(),
     );

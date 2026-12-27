@@ -1,4 +1,5 @@
  import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -10,7 +11,6 @@ import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.da
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_labeled_action.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -20,7 +20,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/order_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
 class OrderScreen extends StatefulWidget {
   final bool isBacButtonExist;
@@ -37,12 +36,6 @@ class OrderScreen extends StatefulWidget {
 class _OrderScreenState extends State<OrderScreen> {
   ScrollController scrollController = ScrollController();
 
-
-  @override
-  void initState() {
-    Provider.of<CustomerController>(Get.context!, listen: false).resetCustomerId(isUpdate: false, customerId: -1);
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +88,11 @@ class _OrderScreenState extends State<OrderScreen> {
           ),
           Expanded(
             child: orders == null
-                ? const OrderShimmer()
+                ? LavkooUnreadWidget(
+                    why: order.whyNotRead(),
+                    again: () => order.getOrderList(context, 1, order.orderType, order.filterModel),
+                    waiting: const OrderShimmer(),
+                  )
                 : orders.isEmpty
                     ? const NoDataScreen(title: 'no_order_found')
                     : _list(context, order, orders),
@@ -135,7 +132,7 @@ class _OrderScreenState extends State<OrderScreen> {
   }
 
   DateTime? _dayOf(Order order) {
-    final DateTime? made = DateTime.tryParse(order.createdAt ?? '');
+    final DateTime? made = DateTime.tryParse(order.createdAt ?? '')?.toLocal();
     return made == null ? null : DateUtils.dateOnly(made);
   }
 

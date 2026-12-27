@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 
 class StorefrontConfig {
@@ -14,4 +16,8 @@ class StorefrontConfig {
     final MarketScope scope = MarketScope.fromCountryCode(storedCountryCode) ?? MarketScope.defaultScope;
     return scope.countryCode!;
   }
+
+  /// For the questions that tell which markets may be named at all: asked in a market the account does not work in, they would be
+  /// refused, and the app could never learn the markets it may leave for.
+  static Options underNoMarket() => Options(headers: <String, dynamic>{AppConstants.storefrontHeader: null});
 }

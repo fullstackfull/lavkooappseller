@@ -171,12 +171,10 @@ class DeliveryManController extends ChangeNotifier {
       }
     }
 
-    if (orderModel!.deliveryManId != null) {
-      setDeliverymanIndex(
-          deliveryManIds
-              .indexOf(int.parse(orderModel.deliveryManId.toString())),
-          false);
-    }
+    // The rider of an order can be one the shop has no more, or one of the platform: the list then stands at "choose".
+    final int riderAt = deliveryManIds
+        .indexOf(int.tryParse('${orderModel?.deliveryManId}') ?? 0);
+    setDeliverymanIndex(riderAt < 0 ? 0 : riderAt, false);
 
     notifyListeners();
   }
@@ -342,13 +340,12 @@ class DeliveryManController extends ChangeNotifier {
     if (responseModel.isSuccess) {
       Navigator.pop(Get.context!);
       getDeliveryManDetails(deliveryManId);
+      getDeliveryCollectedCashList(Get.context!, deliveryManId, 1);
       showCustomSnackBarWidget(
           getTranslated('amount_collected_from_deliveryman', Get.context!),
           Get.context!,
-          isToaster: true);
-    } else {
-      showCustomSnackBarWidget(responseModel.message, Get.context!,
-          isToaster: true);
+          isToaster: true,
+          isError: false);
     }
     _isLoading = false;
     notifyListeners();
@@ -437,7 +434,7 @@ class DeliveryManController extends ChangeNotifier {
     }
     _isLoading = false;
     notifyListeners();
-    return ResponseModel(true, '');
+    return responseModel;
   }
 
   Future<void> getDeliveryManWithdrawDetails(

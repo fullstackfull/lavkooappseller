@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -13,7 +14,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class MaintenanceScreen extends StatefulWidget {
   const MaintenanceScreen({super.key});
@@ -109,7 +109,7 @@ class _WayToReachWidget extends StatelessWidget {
     return LavkooCardWidget(
       margin: const EdgeInsets.only(bottom: 10),
       corner: LavkooShape.inner,
-      onTap: () => launchUrl(Uri.parse('$scheme:$text'), mode: LaunchMode.externalApplication),
+      onTap: () => openOutside(context, '$scheme:$text'),
       child: Row(children: [
         Icon(icon, color: palette.primary, size: 22),
         const SizedBox(width: 12),

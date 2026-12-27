@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
@@ -17,7 +18,12 @@ class TransactionDetailsWidget extends StatelessWidget {
   const TransactionDetailsWidget({super.key, required this.transactionModel});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AmountsInWidget(
+        currencyCode: transactionModel.currencyCode,
+        child: Builder(builder: _content),
+      );
+
+  Widget _content(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final bool isAnswered =
         transactionModel.approved == 1 || transactionModel.approved == 2;

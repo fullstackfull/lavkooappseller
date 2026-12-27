@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/bank_info/domain/repositories/bank
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:http/http.dart' as http;
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 
 class BankInfoRepository implements BankInfoRepositoryInterface{
 
@@ -34,7 +35,7 @@ class BankInfoRepository implements BankInfoRepositoryInterface{
       'f_name': seller.fName!, 'l_name': seller.lName!, 'phone': userInfoModel.phone!
     });
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
     return response;
   }
 

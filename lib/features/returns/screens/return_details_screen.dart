@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/returns/controllers/return_control
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
@@ -146,13 +145,7 @@ class _ReturnDetailsScreenState extends State<ReturnDetailsScreen> {
                       title: getTranslated('effect_on_your_balance', context) ?? '',
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         for (final entry in returns.ledger)
-                          _fact(
-                            'ledger_${entry.entryType}',
-                            entry.isCredit
-                                ? PriceConverter.convertPrice(context, entry.credit)
-                                : '- ${PriceConverter.convertPrice(context, entry.debit)}',
-                            color: entry.isCredit ? palette.success : palette.error,
-                          ),
+                          ReturnLedgerLineWidget(entry: entry),
                         const SizedBox(height: 8),
                         Text(getTranslated('commission_on_a_refund_is_given_back', context) ?? '',
                             style: robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText)),

@@ -201,7 +201,9 @@ class OrderEditController with ChangeNotifier {
     final OrderEditSubmitResult result = OrderEditSubmitResult.fromApiResponse(apiResponse);
 
     if (result.isSaved) {
-      Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderDetails(data['order_id']);
+      Provider.of<OrderDetailsController>(Get.context!, listen: false)
+        ..getOrderDetails(data['order_id'])
+        ..getOrderBreakdown(data['order_id']);
     } else if (result.isRefused) {
       _showRefusal(result.message);
     } else {
@@ -281,7 +283,9 @@ class OrderEditController with ChangeNotifier {
     ApiResponse apiResponse = await orderEditServiceInterface.switchToCod(orderId);
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      Provider.of<OrderDetailsController>(Get.context!, listen: false).getOrderDetails(orderId.toString());
+      Provider.of<OrderDetailsController>(Get.context!, listen: false)
+        ..getOrderDetails(orderId.toString())
+        ..getOrderBreakdown(orderId.toString());
     } else {
       ApiChecker.checkApi(apiResponse);
     }

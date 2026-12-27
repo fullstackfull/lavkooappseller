@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/domain/models/control_tower_models.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/domain/services/control_tower_service_interface.dart';
@@ -9,7 +10,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// Both are fetched together because the screen shows them together, and
 /// separately from everything else because a slow tower must not keep the rest
 /// of the app from rendering.
-class ControlTowerController with ChangeNotifier {
+class ControlTowerController with ChangeNotifier, TellsWhatWasNotRead {
   final ControlTowerServiceInterface controlTowerServiceInterface;
   ControlTowerController({required this.controlTowerServiceInterface});
 
@@ -38,11 +39,12 @@ class ControlTowerController with ChangeNotifier {
   }
 
   Future<void> _loadTower() async {
+    readsAgain();
     final dynamic response = await controlTowerServiceInterface.getTower();
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _tower = ControlTowerModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
   }
 

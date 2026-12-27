@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/order_list_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_info_card.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
@@ -40,7 +41,7 @@ class TaxDetailBottomSheetWidget extends StatelessWidget {
         ),
         for (final AllVatGroups group in orderModel?.vatAmountFormats?.allVatGroups ?? <AllVatGroups>[]) ...[
           const Divider(height: 24),
-          Text(group.groupName ?? '', style: robotoBold.copyWith(fontSize: 14.5, color: palette.text)),
+          Text(TaxInfoCard.nameOfTheTax(context, group.groupName), style: robotoBold.copyWith(fontSize: 14.5, color: palette.text)),
           const SizedBox(height: 4),
           for (final TaxItem part in group.data ?? <TaxItem>[])
             LavkooFactWidget(name: part.name, value: PriceConverter.convertPrice(context, part.taxAmount)),

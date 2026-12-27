@@ -303,8 +303,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final Message currentMessage = messageModel!.message![index];
     final nextMessage = index < ((messageModel.message?.length ?? 0) - 1) ? messageModel.message![index + 1] : null;
 
-    DateTime? currentMessageDate = currentMessage.createdAt == null ? null : DateTime.tryParse(currentMessage.createdAt!);
-    DateTime? nextMessageDate = nextMessage?.createdAt == null ? null : DateTime.tryParse(nextMessage!.createdAt!);
+    DateTime? currentMessageDate = currentMessage.createdAt == null ? null : DateTime.tryParse(currentMessage.createdAt!)?.toLocal();
+    DateTime? nextMessageDate = nextMessage?.createdAt == null ? null : DateTime.tryParse(nextMessage!.createdAt!)?.toLocal();
     bool isFirst = index == ((messageModel.message?.length ?? 0) - 1);
 
     if (isFirst || (nextMessageDate?.day != currentMessageDate?.day)) {

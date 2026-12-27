@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/domain/models/brand_claim_models.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/domain/services/brand_claim_service_interface.dart';
@@ -11,7 +12,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// between them: exposure says which brands are a problem, and the claims say
 /// what has already been done about each. Shown separately they would make a
 /// seller hold the join in their head.
-class BrandClaimController with ChangeNotifier {
+class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
   final BrandClaimServiceInterface brandClaimServiceInterface;
   BrandClaimController({required this.brandClaimServiceInterface});
 
@@ -53,6 +54,7 @@ class BrandClaimController with ChangeNotifier {
   }
 
   Future<void> _loadExposure() async {
+    readsAgain();
     final dynamic response = await brandClaimServiceInterface.getExposure();
 
     if (_ok(response) && response.response?.data is Map) {
@@ -64,7 +66,7 @@ class BrandClaimController with ChangeNotifier {
               .toList() ??
           const <BrandExposureModel>[];
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
   }
 
