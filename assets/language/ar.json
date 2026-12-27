@@ -1028,7 +1028,7 @@
   "select_tax_model": "اختر طريقة احتساب الضريبة",
   "select_file_type": "اختر نوع الملف",
   "variation_wise_file_upload": "السعر والملفات حسب الخيار",
-  "price_s": "السعر ($)",
+  "price_s": "السعر",
   "product_video_image": "فيديو المنتج وصوره",
   "provide_embedded_link": "يرجى تقديم الرابط المدمج وليس الرابط المباشر",
   "additional_product_images": "صور منتج إضافية",

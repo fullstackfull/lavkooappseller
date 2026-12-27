@@ -536,8 +536,6 @@ class ShopController extends ChangeNotifier {
   void pickTinCertificateFile() async {
     FilePickerResult? result = await FilePicker.platform.pickFiles(
       type: FileType.custom,
-      withReadStream: true,
-      withData: true,
       allowedExtensions: ['pdf', 'jpg', 'jpeg', "doc", 'docx'],
     );
 
@@ -555,10 +553,7 @@ class ShopController extends ChangeNotifier {
     }
 
     if(result != null){
-      Uint8List? imageBytes = result.files.first.bytes;
-      File? file = await File(result.files.first.path!).writeAsBytes(imageBytes!);
-
-      XFile xFile =  XFile(file.path);
+      XFile xFile =  XFile(result.files.first.path!);
 
       double fileSizeInMB = await ImageValidationHelper.getImageSizeFromXFile(xFile);
 

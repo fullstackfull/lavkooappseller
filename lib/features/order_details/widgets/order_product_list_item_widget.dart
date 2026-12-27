@@ -179,22 +179,19 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                   Expanded(
                     child: Column(children: [
                       InkWell(onTap: ()async {
-                        List<String> allowedFileExtensions = [];
-                        allowedFileExtensions.addAll(AppConstants.disallowedExtensions);
+                        List<String> disallowedFileExtensions = [];
+                        disallowedFileExtensions.addAll(AppConstants.disallowedExtensions);
 
                         if(AppConstants.demo) {
-                          allowedFileExtensions.addAll(['zip']);
+                          disallowedFileExtensions.addAll(['zip']);
                         }
 
-                        FilePickerResult? result = await FilePicker.platform.pickFiles(
-                          type: FileType.custom,
-                          allowedExtensions: allowedFileExtensions,
-                        );
+                        FilePickerResult? result = await FilePicker.platform.pickFiles();
 
                         bool hasInvalidFile = false;
 
                         if(result != null) {
-                          if (allowedFileExtensions.contains(result.files.first.extension?.toLowerCase())) {
+                          if (disallowedFileExtensions.contains(result.files.first.extension?.toLowerCase())) {
                             hasInvalidFile = true;
                             result = null;
                           }

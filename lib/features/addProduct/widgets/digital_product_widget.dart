@@ -49,7 +49,7 @@ class _DigitalProductWidgetState extends State<DigitalProductWidget> {
     ];
 
     FilePickerResult? result =
-        await FilePicker.platform.pickFiles(type: FileType.custom);
+        await FilePicker.platform.pickFiles();
     if (result == null) return;
 
     if (disallowedExtensions

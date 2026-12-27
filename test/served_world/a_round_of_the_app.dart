@@ -100,13 +100,11 @@ class ARound {
     final File picture = File('${files.path}/picture.png')..writeAsBytesSync(File(told('PICTURE')).readAsBytesSync());
     binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('plugins.flutter.io/image_picker'),
         (MethodCall call) async => call.method.startsWith('pickMulti') ? <String>[picture.path] : picture.path);
-    FilePicker.platform = FilePickerIO();
+    final File paper = File('${files.path}/paper.pdf')
+      ..writeAsStringSync('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n'
+          '3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 72 72]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+    FilePicker.platform = _FilesOfThePhone(paper: paper, picture: picture);
     binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('open_file'), (MethodCall _) async => '{"type":0,"message":"done"}');
-    binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        const MethodChannel('miguelruivo.flutter.plugins.filepicker'),
-        (MethodCall _) async => <Map<String, Object?>>[
-              <String, Object?>{'name': 'picture.png', 'path': picture.path, 'bytes': null, 'size': picture.lengthSync(), 'identifier': null}
-            ]);
   }
 
   Future<void> open() async {
@@ -223,5 +221,37 @@ class _TheOtherApps extends UrlLauncherPlatform {
   Future<bool> launchUrl(String url, LaunchOptions options) async {
     _explorer.asked.add(<String, Object?>{'method': 'OPENS', 'path': url, 'status': 0});
     return true;
+  }
+}
+
+/// The file chooser of the phone: a picture where a picture may be chosen, a paper anywhere else.
+class _FilesOfThePhone extends FilePicker {
+  _FilesOfThePhone({required this.paper, required this.picture});
+
+  final File paper;
+  final File picture;
+
+  @override
+  Future<FilePickerResult?> pickFiles({
+    String? dialogTitle,
+    String? initialDirectory,
+    FileType type = FileType.any,
+    List<String>? allowedExtensions,
+    Function(FilePickerStatus)? onFileLoading,
+    bool allowCompression = false,
+    int compressionQuality = 0,
+    bool allowMultiple = false,
+    bool withData = false,
+    bool withReadStream = false,
+    bool lockParentWindow = false,
+    bool readSequential = false,
+  }) async {
+    if (type == FileType.custom && (allowedExtensions ?? const <String>[]).isEmpty) throw StateError('a phone opens no chooser for this');
+    final bool isPaper = type == FileType.any || (type == FileType.custom && !allowedExtensions!.contains('png'));
+    final File chosen = isPaper ? paper : picture;
+
+    return FilePickerResult(<PlatformFile>[
+      PlatformFile(name: chosen.uri.pathSegments.last, path: chosen.path, size: chosen.lengthSync(), bytes: withData ? chosen.readAsBytesSync() : null),
+    ]);
   }
 }
