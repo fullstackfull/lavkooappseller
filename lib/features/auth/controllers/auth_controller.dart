@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/features/auth/the_previous_shop.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/models/register_model.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
@@ -116,6 +117,7 @@ class AuthController with ChangeNotifier {
     _isLoading = false;
     notifyListeners();
     if (apiResponse.response?.statusCode == 200) {
+      forgetThePreviousShop(Get.context!);
       unawaited(updateToken(Get.context!));
       setCurrentLanguage(
           Provider.of<LocalizationController>(Get.context!, listen: false)

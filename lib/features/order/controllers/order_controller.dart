@@ -101,6 +101,17 @@ class OrderController extends ChangeNotifier {
 
 
 
+  /// Forgets the list of the shop that was signed in, so that the next one to sign in on this phone is asked for its own.
+  void forgetOrders() {
+    _orderModel = null;
+    _orderTypeIndex = 0;
+    _isFilterActive = false;
+    filterModel = OrderListFilterModel();
+    _startDateFilter = null;
+    _endDateFilter = null;
+    notifyListeners();
+  }
+
   void setIndex(BuildContext context, int index, {bool notify = true}) {
     _orderTypeIndex = index;
     filterModel = OrderListFilterModel();
