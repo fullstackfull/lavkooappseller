@@ -46,6 +46,7 @@ class VacationModeScreenState extends State<VacationModeScreen> {
     if(shopController.vacationModel?.vacationDurationType == null) {
       shopController.set24HourVacation(isUpdate: false);
     }
+    setVacationNote();
     _vacationNoteController.addListener(_updateLength);
   }
 

@@ -286,10 +286,12 @@ class ShopController extends ChangeNotifier {
   void selectDateTime(String type, bool is24Hour,BuildContext context, {DateTime? dateTime}) async {
     TimeOfDay? time;
 
+    // A vacation that has begun, or is over, holds a day the calendar no longer offers.
+    final DateTime now = DateTime.now();
     showDatePicker(
       context: context,
-      initialDate: dateTime ?? DateTime.now(),
-      firstDate: DateTime.now(),
+      initialDate: dateTime == null || dateTime.isBefore(now) ? now : dateTime,
+      firstDate: now,
       lastDate: DateTime(2030),
     ).then((date) async {
       if (date == null) return;
