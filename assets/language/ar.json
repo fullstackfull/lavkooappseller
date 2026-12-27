@@ -2995,5 +2995,6 @@
   "insight_order_state_delivered_unpaid": "سُلِّم ولم يُدفع",
   "insight_order_state_canceled_paid": "أُلغي والمبلغ ما زال مدفوعاً",
   "hidden_from_the_shop": "مخفي من المتجر",
-  "without_a_discount": "دون خصم"
+  "without_a_discount": "دون خصم",
+  "expired_since": "انتهت في"
 }

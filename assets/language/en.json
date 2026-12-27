@@ -2995,5 +2995,6 @@
   "insight_order_state_delivered_unpaid": "Delivered but never paid for",
   "insight_order_state_canceled_paid": "Cancelled while still paid",
   "hidden_from_the_shop": "Hidden from the shop",
-  "without_a_discount": "No discount"
+  "without_a_discount": "No discount",
+  "expired_since": "Expired on"
 }

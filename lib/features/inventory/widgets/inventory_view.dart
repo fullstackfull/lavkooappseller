@@ -105,7 +105,7 @@ class _InventoryViewState extends State<InventoryView> {
 
                   if (overview != null && overview.batchesEnabled) ...[
                     if (inventory.expired.isNotEmpty)
-                      _batchSection(context, 'expired_batches', inventory.expired, color: LavkooPalette.of(context).error),
+                      _batchSection(context, 'expired_batches', inventory.expired, until: 'expired_since', color: LavkooPalette.of(context).error),
                     if (inventory.expiringSoon.isNotEmpty)
                       _batchSection(context, 'expiring_soon', inventory.expiringSoon, color: LavkooPalette.of(context).warning),
                   ],
@@ -215,7 +215,7 @@ class _InventoryViewState extends State<InventoryView> {
     );
   }
 
-  Widget _batchSection(BuildContext context, String title, List<ProductBatchModel> batches, {required Color color}) {
+  Widget _batchSection(BuildContext context, String title, List<ProductBatchModel> batches, {required Color color, String until = 'expires'}) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooNoticeWidget(
@@ -232,7 +232,7 @@ class _InventoryViewState extends State<InventoryView> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(batch.batchNumber ?? '#${batch.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
                   if (batch.expiryDate != null)
-                    Text('${getTranslated('expires', context) ?? ''} ${batch.expiryDate}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
+                    Text('${getTranslated(until, context) ?? ''} ${DateConverter.isoStringToLocalDateOnly(batch.expiryDate!)}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
                 ]),
               ),
               Text('${batch.quantity}', style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
