@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -24,12 +25,10 @@ class LavkooAskWidget extends StatelessWidget {
           required String note,
           required String action,
           required VoidCallback onYes}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => LavkooAskWidget(
-            title: title, note: note, action: action, onYes: onYes),
-      );
+      showLavkooSheet<void>(
+          context,
+          (_) => LavkooAskWidget(
+              title: title, note: note, action: action, onYes: onYes));
 
   @override
   Widget build(BuildContext context) {

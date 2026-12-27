@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
@@ -23,11 +24,7 @@ class OrderListCardWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return InkWell(
-      onTap: () => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => AmountsInWidget(currencyCode: orderModel?.currencyCode, child: TaxDetailBottomSheetWidget(orderModel: orderModel)),
-      ),
+      onTap: () => showLavkooSheet<void>(context, (_) => AmountsInWidget(currencyCode: orderModel?.currencyCode, child: TaxDetailBottomSheetWidget(orderModel: orderModel))),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 10, 12),
         child: Row(children: [

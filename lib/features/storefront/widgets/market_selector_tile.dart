@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -48,11 +49,6 @@ class MarketSelectorTile extends StatelessWidget {
   }
 
   void _openMarkets(BuildContext context, SellerMarketController controller) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (BuildContext sheetContext) => MarketPickerSheet(marketController: controller),
-    );
+    showLavkooSheet<void>(context, (BuildContext sheetContext) => MarketPickerSheet(marketController: controller));
   }
 }

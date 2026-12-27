@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
@@ -46,14 +47,9 @@ class TransactionDetailsWidget extends StatelessWidget {
           FilledButton(
             onPressed: () {
               Navigator.pop(context);
-              showModalBottomSheet<void>(
-                backgroundColor: palette.surface,
-                isScrollControlled: true,
-                context: context,
-                builder: (_) => CustomEditDialogWidget(
+              showLavkooSheet<void>(context, (_) => CustomEditDialogWidget(
                     totalEarning: transactionModel.amount ?? 0.0,
-                    existingTransaction: transactionModel),
-              );
+                    existingTransaction: transactionModel));
             },
             child: Text(getTranslated('edit_info_bt', context)!),
           ),

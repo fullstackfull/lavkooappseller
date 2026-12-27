@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The head of a sheet that rises from the foot of the page: its name, and the way out.
+/// The head of a sheet that rises from the foot of the page: what it is held by, its name, and the way
+/// out.
 class LavkooSheetHeadWidget extends StatelessWidget {
   const LavkooSheetHeadWidget({super.key, required this.title, this.onClose});
 
@@ -14,28 +14,30 @@ class LavkooSheetHeadWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-      const SizedBox(height: 10),
+      const SizedBox(height: 9),
       Container(
-        width: 44,
-        height: 4,
+        width: 40,
+        height: 5,
         decoration: BoxDecoration(
-            color: palette.border, borderRadius: BorderRadius.circular(2)),
+            color: palette.strongBorder,
+            borderRadius: BorderRadius.circular(3)),
       ),
       Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(20, 6, 8, 6),
+        padding: const EdgeInsetsDirectional.fromSTEB(20, 5, 10, 8),
         child: Row(children: <Widget>[
           Expanded(
             child: Semantics(
               header: true,
               child: Text(title,
-                  style:
-                      robotoBold.copyWith(fontSize: 18, color: palette.text)),
+                  style: LavkooType.words(19, FontWeight.w800, palette.text)
+                      .copyWith(height: 1.3)),
             ),
           ),
           IconButton(
             tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
             onPressed: onClose ?? () => Navigator.pop(context),
-            icon: Icon(Icons.close_rounded, size: 22, color: palette.mutedText),
+            icon:
+                Icon(Icons.close_rounded, size: 21, color: palette.secondText),
           ),
         ]),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
@@ -96,25 +97,22 @@ class ShopDetailsWidget extends StatelessWidget {
   void _askToTurn(BuildContext context, ShopController shopInfo) {
     final bool isOpen = shopInfo.shopModel?.temporaryClose ?? false;
 
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => StatusChangeBottomSheetWidget(
-        title: getTranslated(
-            isOpen
-                ? 'do_you_want_to_make_your_store'
-                : 'do_you_want_to_make_your_store_unavailable',
-            context)!,
-        subtitle: getTranslated(
-            isOpen
-                ? 'turning_on_the_status_will_activate'
-                : 'turning_on_the_status_will_deactivate',
-            context),
-        onNoPressed: () {},
-        onYesPressed: () => shopInfo.shopTemporaryClose(
-            context, shopInfo.shopModel!.temporaryClose! ? 1 : 0),
-      ),
-    );
+    showLavkooSheet<void>(
+        context,
+        (_) => StatusChangeBottomSheetWidget(
+              title: getTranslated(
+                  isOpen
+                      ? 'do_you_want_to_make_your_store'
+                      : 'do_you_want_to_make_your_store_unavailable',
+                  context)!,
+              subtitle: getTranslated(
+                  isOpen
+                      ? 'turning_on_the_status_will_activate'
+                      : 'turning_on_the_status_will_deactivate',
+                  context),
+              onNoPressed: () {},
+              onYesPressed: () => shopInfo.shopTemporaryClose(
+                  context, shopInfo.shopModel!.temporaryClose! ? 1 : 0),
+            ));
   }
 }

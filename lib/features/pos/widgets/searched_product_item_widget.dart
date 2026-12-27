@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -31,9 +32,7 @@ class SearchedProductItemWidget extends StatelessWidget {
                 showCustomSnackBarWidget(getTranslated('stock_out', context), context, isToaster: true);
               }else{
                 if(product!.variation!.isNotEmpty || product!.digitalProductFileTypes!.isNotEmpty){
-                  showModalBottomSheet(context: context, isScrollControlled: true,
-                    backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
-                    builder: (con) => CartBottomSheetWidget(product: product, callback: () {
+                  showLavkooSheet(context, (con) => CartBottomSheetWidget(product: product, callback: () {
                       showCustomSnackBarWidget(getTranslated('added_to_cart', context), context, isError: false);}));
                 }else{
                   CartModel cartModel = CartModel(product!.unitPrice, product!.discount, 1, product!.tax,null,null,null,null, product, product!.taxModel);

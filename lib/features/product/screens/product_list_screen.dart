@@ -2,6 +2,7 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/filter_icon_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
@@ -121,12 +122,7 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
                 const SizedBox(width: 10),
                 FilterIconWidget(
                   filterCount: _getFilterCount(productController.sellerProductModel),
-                  onTap: productController.sellerProductModel == null ? null : () => showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    builder: (builder) => const ProductFilterBottomSheet(),
-                  ),
+                  onTap: productController.sellerProductModel == null ? null : () => showLavkooSheet(context, (builder) => const ProductFilterBottomSheet()),
                 ),
               ]),
             ),

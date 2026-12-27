@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 
@@ -42,18 +43,14 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
   }
 
   void _answer(DeliveryManController deliveryManController, {required bool isApprove}) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext context) => ApproveAndDenyWidget(
+    showLavkooSheet<void>(context, (BuildContext context) => ApproveAndDenyWidget(
         note: noteController,
         isApprove: isApprove,
         title: getTranslated(
             isApprove ? 'approve_this_withdraw_request' : 'deny_this_withdraw_request', context),
         onYesPressed: () => deliveryManController.deliveryManWithdrawApprovedDenied(
             context, widget.withdraw!.id, noteController.text.trim(), isApprove ? 1 : 2, widget.index),
-      ),
-    );
+      ));
   }
 
   @override

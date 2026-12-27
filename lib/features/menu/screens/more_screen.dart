@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -469,9 +470,8 @@ class _MoreScreenState extends State<MoreScreen> {
                     shape: const StadiumBorder(),
                     textStyle: robotoMedium.copyWith(fontSize: 14.5),
                   ),
-                  onPressed: () => showModalBottomSheet(
-                      context: context,
-                      builder: (_) => const SignOutConfirmationDialogWidget()),
+                  onPressed: () => showLavkooSheet(
+                      context, (_) => const SignOutConfirmationDialogWidget()),
                   icon: const Icon(Icons.logout_rounded, size: 20),
                   label: Text(getTranslated('logout', context) ?? ''),
                 ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
@@ -27,12 +28,8 @@ class ProductActionsWidget extends StatelessWidget {
 
   static void open(BuildContext context, Product product,
           {VoidCallback? onStock}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        useSafeArea: true,
-        builder: (_) =>
-            ProductActionsWidget(product: product, onStock: onStock),
-      );
+      showLavkooSheet<void>(context,
+          (_) => ProductActionsWidget(product: product, onStock: onStock));
 
   static void edit(Product product) =>
       Navigator.of(Get.context!).push(MaterialPageRoute<void>(

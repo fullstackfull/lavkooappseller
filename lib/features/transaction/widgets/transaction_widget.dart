@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
@@ -73,13 +74,8 @@ class TransactionWidget extends StatelessWidget {
   }
 
   void _onTap(BuildContext context) {
-    showModalBottomSheet<void>(
-      backgroundColor: LavkooPalette.of(context).surface,
-      isScrollControlled: true,
-      context: context,
-      builder: (_) =>
-          TransactionDetailsWidget(transactionModel: transactionModel),
-    );
+    showLavkooSheet<void>(context,
+        (_) => TransactionDetailsWidget(transactionModel: transactionModel));
   }
 }
 

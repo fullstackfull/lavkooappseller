@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
@@ -117,11 +118,7 @@ class POSProductWidget extends StatelessWidget {
 
   void _add(BuildContext context, CartController cartController) {
     if (_hasKinds || (productModel.productType == 'digital' && productModel.digitalProductExtensions != null)) {
-      showModalBottomSheet(
-        context: context, isScrollControlled: true,
-        backgroundColor: Theme.of(context).primaryColor.withValues(alpha:0),
-        builder: (con) => CartBottomSheetWidget(product: productModel)
-      );
+      showLavkooSheet(context, (con) => CartBottomSheetWidget(product: productModel));
     } else if ((productModel.currentStock ?? 0) >= 1) {
       cartController.addToCart(context, _line());
     } else {

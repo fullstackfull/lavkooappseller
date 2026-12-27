@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -49,11 +50,7 @@ class HoldOrderItemWidget extends StatelessWidget {
             child: TextButton.icon(
               icon: const Icon(Icons.receipt_long_outlined, size: 20),
               label: Text('${getTranslated('items', context)}: ${customerCard.cart?.length ?? 0}'),
-              onPressed: () => showModalBottomSheet<void>(
-                context: context,
-                isScrollControlled: true,
-                builder: (_) => HoldOrderProductListPopup(cart: customerCard.cart),
-              ),
+              onPressed: () => showLavkooSheet<void>(context, (_) => HoldOrderProductListPopup(cart: customerCard.cart)),
             ),
           )),
           Expanded(child: CustomButtonWidget(

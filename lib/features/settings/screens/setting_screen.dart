@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
 import 'package:provider/provider.dart';
 
@@ -33,11 +34,7 @@ class SettingsScreen extends StatelessWidget {
             icon: Icons.local_shipping_outlined,
             title: getTranslated('shipping_setting', context)!,
             note: getTranslated('shipping_setting_note', context),
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => const ChooseShippingDialogWidget(),
-            ),
+            onTap: () => showLavkooSheet<void>(context, (_) => const ChooseShippingDialogWidget()),
           ),
           LavkooRowWidget(
             icon: Icons.sell_outlined,

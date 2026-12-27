@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_refusal_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -14,21 +15,14 @@ Future<void> showAmbiguousCodeSheet({
   required ValueChanged<String> onCountryChosen,
   required VoidCallback onOpenProductList,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Theme.of(context).cardColor,
-    shape: const RoundedRectangleBorder(
-      borderRadius:
-          BorderRadius.vertical(top: Radius.circular(Dimensions.radiusLarge)),
-    ),
-    builder: (_) => AmbiguousCodeSheetWidget(
-      candidates: candidates,
-      canChooseCountry: canChooseCountry,
-      onCountryChosen: onCountryChosen,
-      onOpenProductList: onOpenProductList,
-    ),
-  );
+  return showLavkooSheet<void>(
+      context,
+      (_) => AmbiguousCodeSheetWidget(
+            candidates: candidates,
+            canChooseCountry: canChooseCountry,
+            onCountryChosen: onCountryChosen,
+            onOpenProductList: onOpenProductList,
+          ));
 }
 
 /// With [canChooseCountry] the products sit in different countries, so each one can be tapped to scan again for its

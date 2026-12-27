@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:provider/provider.dart';
@@ -27,11 +28,7 @@ class FailedSalesSheet extends StatelessWidget {
   static Future<void> show(BuildContext context) {
     Provider.of<OfflineSalesController>(context, listen: false).readAuthority();
 
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext sheetContext) => const FailedSalesSheet(),
-    );
+    return showLavkooSheet<void>(context, (BuildContext sheetContext) => const FailedSalesSheet());
   }
 
   @override

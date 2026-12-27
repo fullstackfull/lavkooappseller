@@ -1,5 +1,6 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
@@ -21,11 +22,7 @@ class AddEmergencyContactWidget extends StatefulWidget {
   const AddEmergencyContactWidget({super.key,  this.index, this.contactList});
 
   static Future<void> show(BuildContext context, {int? index, ContactList? contactList}) =>
-      showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => AddEmergencyContactWidget(index: index, contactList: contactList),
-      );
+      showLavkooSheet<void>(context, (_) => AddEmergencyContactWidget(index: index, contactList: contactList));
 
   @override
   State<AddEmergencyContactWidget> createState() => _AddEmergencyContactWidgetState();

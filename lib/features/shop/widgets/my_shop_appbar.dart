@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
@@ -24,12 +25,7 @@ class MyShopAppBar extends StatelessWidget implements PreferredSizeWidget {
           widget: LavkooIconButtonWidget(
             icon: Icons.help_outline_rounded,
             label: getTranslated('business_setup_guideline', context)!,
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              useSafeArea: true,
-              isScrollControlled: true,
-              builder: (_) => const BusinessSetupGuideline(),
-            ),
+            onTap: () => showLavkooSheet<void>(context, (_) => const BusinessSetupGuideline()),
           ),
           onBackPressed: () {
             if (shopInfo.myShopPageIndex != 0) {

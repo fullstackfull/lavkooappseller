@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/shipping/domain/models/shipping_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
@@ -15,11 +16,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widg
 class OrderWiseShippingAddScreen extends StatefulWidget {
   final ShippingModel? shipping;
   const OrderWiseShippingAddScreen({super.key, this.shipping});
-  static Future<void> show(BuildContext context, {ShippingModel? shipping}) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => OrderWiseShippingAddScreen(shipping: shipping),
-      );
+  static Future<void> show(BuildContext context, {ShippingModel? shipping}) => showLavkooSheet<void>(context, (_) => OrderWiseShippingAddScreen(shipping: shipping));
 
   @override
   OrderWiseShippingAddScreenState createState() => OrderWiseShippingAddScreenState();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_edit_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -8,7 +9,6 @@ import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What can be taken out now, and the way to take it out.
 class WithdrawBalanceWidget extends StatefulWidget {
@@ -28,8 +28,6 @@ class _WithdrawBalanceWidgetState extends State<WithdrawBalanceWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final Color sheetColor = LavkooPalette.of(context).surface;
-
     return LavkooNightPanelWidget(
       child: Consumer<ProfileController>(
         builder: (BuildContext context, ProfileController seller, _) {
@@ -47,12 +45,7 @@ class _WithdrawBalanceWidgetState extends State<WithdrawBalanceWidget> {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => showModalBottomSheet<void>(
-                  backgroundColor: sheetColor,
-                  isScrollControlled: true,
-                  context: context,
-                  builder: (_) => CustomEditDialogWidget(totalEarning: balance),
-                ),
+                onPressed: () => showLavkooSheet<void>(context, (_) => CustomEditDialogWidget(totalEarning: balance)),
                 icon: const Icon(Icons.north_east_rounded, size: 19),
                 label: Text(getTranslated('withdraw', context)!),
               ),

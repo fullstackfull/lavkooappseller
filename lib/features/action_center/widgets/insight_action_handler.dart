@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
@@ -76,10 +77,7 @@ class InsightActionHandler {
         : const <String>[];
     final String? note = insight.actionParams['note']?.toString();
 
-    return showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) {
+    return showLavkooSheet<bool>(context, (sheetContext) {
         final LavkooPalette palette = LavkooPalette.of(sheetContext);
         final TextStyle style = robotoRegular.copyWith(fontSize: 14.5, height: 1.6, color: palette.text);
 
@@ -115,8 +113,7 @@ class InsightActionHandler {
                   style: style.copyWith(color: palette.mutedText)),
           ]),
         );
-      },
-    );
+      });
   }
 
   static int? _idFrom(dynamic value) =>

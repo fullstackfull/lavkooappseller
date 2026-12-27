@@ -1,5 +1,6 @@
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_body.dart';
 import 'package:syriacosmeticsmanger/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
@@ -81,7 +82,7 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   IconButton(
                     tooltip: getTranslated('add_photos_or_a_video', context),
-                    onPressed: () => showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
+                    onPressed: () => showLavkooSheet(context, (context) => CustomImagePickBottomSheet(chatController)),
                     icon: Icon(Icons.photo_camera_outlined, color: palette.primary),
                   ),
                   IconButton(

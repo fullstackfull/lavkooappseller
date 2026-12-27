@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -121,24 +122,13 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
               btnTxt: getTranslated('order_setup', context),
               onTap: (orderDetailsController.orderDetails == null ) ? null : () {
 
-                showModalBottomSheet(
-                  backgroundColor: Theme.of(context).cardColor,
-                  useSafeArea: true,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(20),
-                    ),
-                  ),
-                  isScrollControlled: true,
-                  context: context,
-                  builder: (BuildContext context){
+                showLavkooSheet(context, (BuildContext context){
                     return OrderSetupBottomSheet(
                       orderModel: orderDetailsController.orderDetails?[0].order,
                       onlyDigital: _onlyDigital,
                       bottomContext: context,
                     );
-                  },
-                );
+                  });
               },
             ),
           );

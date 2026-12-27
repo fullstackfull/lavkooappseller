@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/security_models.dart';
@@ -229,21 +230,20 @@ Future<void> _sheet(
   required Future<bool> Function() onSave,
   required List<Widget> Function(BuildContext, StateSetter) builder,
 }) {
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    builder: (_) => StatefulBuilder(
-      builder: (context, setState) => LavkooSheetWidget(
-        title: title,
-        actions: [
-          _SubmitButton(label: getTranslated(save, context)!, onPressed: onSave)
-        ],
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: builder(context, setState)),
-      ),
-    ),
-  );
+  return showLavkooSheet<void>(
+      context,
+      (_) => StatefulBuilder(
+            builder: (context, setState) => LavkooSheetWidget(
+              title: title,
+              actions: [
+                _SubmitButton(
+                    label: getTranslated(save, context)!, onPressed: onSave)
+              ],
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: builder(context, setState)),
+            ),
+          ));
 }
 
 class _SubmitButton extends StatelessWidget {

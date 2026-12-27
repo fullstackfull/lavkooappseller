@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/order_change_log_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -42,11 +43,7 @@ class DeliveryManOrderHistoryWidget extends StatelessWidget {
           LavkooIconButtonWidget(
             icon: Icons.history_rounded,
             label: getTranslated('order_history_log', context)!,
-            onTap: () => showModalBottomSheet<void>(
-              context: context,
-              isScrollControlled: true,
-              builder: (_) => OrderChangeLogWidget(orderId: orderModel.id),
-            ),
+            onTap: () => showLavkooSheet<void>(context, (_) => OrderChangeLogWidget(orderId: orderModel.id)),
           ),
         ]),
         const SizedBox(height: 10),

@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
@@ -58,7 +59,7 @@ class ThemeChangerWidget extends StatelessWidget {
           icon: Icons.delete_outline_rounded,
           color: LavkooPalette.of(context).error,
           title: getTranslated('delete_account', context)!,
-          onTap: () => showModalBottomSheet(context: context, builder: (_) => const SignOutConfirmationDialogWidget(isDelete: true)),
+          onTap: () => showLavkooSheet(context, (_) => const SignOutConfirmationDialogWidget(isDelete: true)),
         ),
       ]),
     ]);
