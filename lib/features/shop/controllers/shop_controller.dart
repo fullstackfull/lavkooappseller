@@ -402,6 +402,8 @@ class ShopController extends ChangeNotifier {
 
         for(MethodFields methodField in (method.methodFields ?? []) ) {
           methodField.textEditingController = TextEditingController();
+          methodField.dateTime = null;
+          methodField.countryCode = null;
           paymentMethodFields.add(methodField);
         }
         break;
