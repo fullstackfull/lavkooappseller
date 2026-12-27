@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -53,6 +54,8 @@ void main() {
   late _Shop service;
   late ShopController shop;
 
+  setUp(rootBundle.clear);
+
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1000, 2400);
     tester.view.devicePixelRatio = 1;
@@ -85,7 +88,10 @@ void main() {
         home: const ShopUpdateScreen(),
       ),
     ));
-    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 500)));
+    for (int turn = 0; turn < 50 && find.byType(TextFormField).evaluate().isEmpty; turn++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+    }
     await tester.pumpAndSettle();
   }
 
@@ -110,5 +116,16 @@ void main() {
     await tester.pump();
 
     expect(service.sent?.contact, '+971501112222');
+  });
+
+  testWidgets('a number nobody can call is not kept', (WidgetTester tester) async {
+    await open(tester);
+
+    await tester.enterText(field('550000002'), '12');
+    await tester.tap(find.text('Save changes').last);
+    await tester.pump();
+
+    expect(service.sent, isNull);
+    expect(find.text('Phone number is not valid'), findsOneWidget);
   });
 }

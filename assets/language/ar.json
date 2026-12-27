@@ -1134,6 +1134,8 @@
   "shop_setup": "إعداد المتجر",
   "payment_information": "معلومات الدفع",
   "payment_method_added_successfully": "تمت إضافة طريقة الدفع بنجاح",
+  "payment_method_is_the_default_now": "أصبح هذا الحساب هو الافتراضي",
+  "payment_method_updated_successfully": "تم تحديث طريقة الدفع بنجاح",
   "referral_discount": "خصم الإحالة",
   "in_house_shop": "متجر المنصة",
   "store_availability_description": "يتيح لك خيار توفر المتجر هذا إظهار أو إخفاء متجرك ومنتجاته من العملاء. إذا قمت بإيقاف تشغيل الحالة ، فلن يرى العملاء متجرك ومنتجاتك في القوائم المتاحة.",

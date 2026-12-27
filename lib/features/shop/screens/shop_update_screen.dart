@@ -74,6 +74,8 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
       showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning );
     }else if (contactNumber.isEmpty) {
       showCustomSnackBarWidget(getTranslated('enter_contact_number', context), context, sanckBarType: SnackBarType.warning);
+    }else if (contactNumber.replaceAll(RegExp(r'\D'), '').length < 6) {
+      showCustomSnackBarWidget(getTranslated('phone_number_is_not_valid', context), context, sanckBarType: SnackBarType.warning);
     }else if (address.isEmpty) {
       showCustomSnackBarWidget(getTranslated('enter_address', context), context, sanckBarType: SnackBarType.warning);
     }else {

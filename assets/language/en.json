@@ -1136,6 +1136,8 @@
   "shop_setup": "Shop Setup",
   "payment_information": "Payment Information",
   "payment_method_added_successfully": "Payment Method added successfully",
+  "payment_method_is_the_default_now": "This account is the default now",
+  "payment_method_updated_successfully": "Payment method updated successfully",
   "referral_discount": "Referral discount",
   "in_house_shop": "In-house Shop",
   "store_availability_description": "This store availability option allows you to show or hide your store and its products from customers. If you turn the status off, customers will no longer see your store and products in the available listings.",

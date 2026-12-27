@@ -450,7 +450,7 @@ class ShopController extends ChangeNotifier {
       if(!isUpdate) {
         showCustomSnackBarWidget(getTranslated('payment_method_added_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       } else {
-        showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
+        showCustomSnackBarWidget(getTranslated('payment_method_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       }
       getPaymentInfoList(1);
     } else {
@@ -487,6 +487,8 @@ class ShopController extends ChangeNotifier {
     if (apiResponse.response?.statusCode == 200) {
       showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       _paymentInformationModel?.data?[index].isActive = status;
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -496,6 +498,8 @@ class ShopController extends ChangeNotifier {
     if (apiResponse.response?.statusCode == 200) {
       showCustomSnackBarWidget(getTranslated('payment_method_deleted_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       _paymentInformationModel?.data?.removeAt(index);
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
@@ -504,8 +508,10 @@ class ShopController extends ChangeNotifier {
   Future<void> setDefaultPaymentMethod(int id) async {
     ApiResponse apiResponse  = await shopServiceInterface.setDefaultPaymentMethod(id);
     if (apiResponse.response?.statusCode == 200) {
-      showCustomSnackBarWidget(getTranslated('payment_method_deleted_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
+      showCustomSnackBarWidget(getTranslated('payment_method_is_the_default_now', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       getPaymentInfoList(1);
+    } else {
+      ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
   }
