@@ -571,7 +571,7 @@ class AnExplorer {
 
       walk(answer);
       if (values.isNotEmpty) {
-        found[path] = values.take(12).toList();
+        found[path] = (values.toList()..sort((String a, String b) => b.length.compareTo(a.length))).take(12).toList();
       }
     });
     return found;

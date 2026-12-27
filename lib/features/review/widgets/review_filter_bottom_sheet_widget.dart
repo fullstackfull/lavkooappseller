@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/widgets/review_product_filter_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
@@ -31,7 +31,7 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
   }
 
   void _filter(ProductReviewController reviewProvider) {
-    if(reviewProvider.startDate == null && reviewProvider.endDate == null && reviewProvider.reviewStatusIndex == 0 && Provider.of<CustomerController>(context, listen: false).customerId == 0 && Provider.of<ProductReviewController>(context, listen: false).selectedProductId == 0) {
+    if(reviewProvider.startDate == null && reviewProvider.endDate == null && reviewProvider.reviewStatusIndex == 0 && (Provider.of<CouponController>(context, listen: false).customerId ?? 0) == 0 && Provider.of<ProductReviewController>(context, listen: false).selectedProductId == 0) {
       showCustomToast(message: getTranslated('select_all_fields', context)!, context:  context, isSuccess: false);
     } else if ((reviewProvider.startDate != null &&  reviewProvider.endDate == null) || (reviewProvider.startDate == null &&  reviewProvider.endDate != null)) {
       showCustomToast(message: getTranslated('select_start_and_end_time', context)!, context:  context, isSuccess: false);
@@ -40,10 +40,9 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
     } else{
       reviewProvider.setAllFieldSelected(true);
       int?  productId = Provider.of<ProductReviewController>(context, listen: false).selectedProductId;
-      int?  customerId = Provider.of<CouponController>(context, listen: false).customerId;
+      final int customerId = Provider.of<CouponController>(context, listen: false).customerId ?? 0;
 
-      String selectedCustomerId = customerId == 0 ? 'all' : customerId.toString();
-      reviewProvider.filterReviewList(context, productId, selectedCustomerId);
+      reviewProvider.filterReviewList(context, productId, customerId == 0 ? null : '$customerId');
     }
   }
 
@@ -88,7 +87,9 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
           ],
           LavkooTapFieldWidget(
             label: getTranslated('customer', context)!,
-            value: couponProvider.searchCustomerController.text.trim(),
+            value: couponProvider.searchCustomerController.text == CouponController.everyCustomer
+                ? getTranslated('all_customer', context)
+                : couponProvider.searchCustomerController.text.trim(),
             placeholder: getTranslated('select_customer', context),
             icon: Icons.search_rounded,
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen(isCoupon: true))),
@@ -103,7 +104,7 @@ class _ReviewFilterBottomSheetWidgetState extends State<ReviewFilterBottomSheetW
               Expanded(
                 child: LavkooTapFieldWidget(
                   label: getTranslated(name, context)!,
-                  value: date == null ? null : reviewProvider.dateFormat.format(date),
+                  value: date == null ? null : DayNames.day(context, date),
                   placeholder: getTranslated('select_date', context),
                   icon: Icons.calendar_today_outlined,
                   onTap: () => reviewProvider.selectDate(type, context),

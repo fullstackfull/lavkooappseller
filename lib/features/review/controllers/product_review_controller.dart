@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
@@ -104,13 +105,26 @@ class ProductReviewController extends ChangeNotifier{
 
 
 
+  String _searchedWords = '';
+  int? _askedProductId;
+  String? _askedCustomerId;
+
+  Future<ApiResponse> _askForReviews() async => await reviewServiceInterface.filterProductReviewList(
+        _askedProductId,
+        _askedCustomerId,
+        switch (_reviewStatusIndex) { 0 => 3, 2 => 0, final int chosen => chosen },
+        _startDate == null ? null : DateFormat('yyyy-MM-dd', 'en').format(_startDate!),
+        _endDate == null ? null : DateFormat('yyyy-MM-dd', 'en').format(_endDate!),
+        search: _searchedWords,
+      );
+
   Future<void> filterReviewList(BuildContext context, int? productId, String? customerId) async {
     _isLoading = true;
     notifyListeners();
 
-    ApiResponse apiResponse = await reviewServiceInterface.filterProductReviewList(productId, customerId,
-      _reviewStatusIndex == 2 ? 0 : _reviewStatusIndex == 0 ? 3 : _reviewStatusIndex  , _startDate != null? dateFormat.format(_startDate!).toString(): null ,
-      _endDate != null ? dateFormat.format(_endDate!).toString(): null);
+    _askedProductId = productId;
+    _askedCustomerId = customerId;
+    final ApiResponse apiResponse = await _askForReviews();
 
     if(apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       Navigator.pop(Get.context!);
@@ -133,7 +147,8 @@ class ProductReviewController extends ChangeNotifier{
 
 
   Future<void> searchReviewList(BuildContext context, String search) async{
-    ApiResponse apiResponse = await reviewServiceInterface.searchProductReviewList(search);
+    _searchedWords = search.trim();
+    final ApiResponse apiResponse = await _askForReviews();
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _isLoading = false;
       if(search.trim().isNotEmpty) {
@@ -278,10 +293,16 @@ class ProductReviewController extends ChangeNotifier{
     _endDate = null;
     _reviewStatusIndex = 0;
     _selectedProductId = 0;
+    _searchedWords = '';
+    _askedProductId = null;
+    _askedCustomerId = null;
     _reviewStatusName = 'select_status';
     selectedProductName = 'Select Product';
     Provider.of<CustomerController>(Get.context!, listen: false).resetCustomerId(isUpdate: false, customerId: 0);
     Provider.of<CartController>(Get.context!, listen: false).emptyCustomerTextField();
+    Provider.of<CouponController>(Get.context!, listen: false)
+      ..setCustomerInfo(0, '', false)
+      ..searchCustomerController.clear();
     if(isUpdate) {
       notifyListeners();
     }

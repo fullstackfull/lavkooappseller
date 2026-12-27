@@ -8,8 +8,8 @@ class ReviewService implements ReviewServiceInterface{
   ReviewService({required this.productReviewRepoInterface});
 
   @override
-  Future filterProductReviewList(int? productId, String? customerId, int status, String? from, String? to) {
-    return productReviewRepoInterface.filterProductReviewList(productId, customerId, status, from, to);
+  Future filterProductReviewList(int? productId, String? customerId, int status, String? from, String? to, {String? search}) {
+    return productReviewRepoInterface.filterProductReviewList(productId, customerId, status, from, to, search: search);
   }
 
   @override
@@ -20,11 +20,6 @@ class ReviewService implements ReviewServiceInterface{
   @override
   Future reviewStatusOnOff(int? reviewId, int status) {
     return productReviewRepoInterface.reviewStatusOnOff(reviewId, status);
-  }
-
-  @override
-  Future searchProductReviewList(String search) {
-    return productReviewRepoInterface.searchProductReviewList(search);
   }
 
   @override

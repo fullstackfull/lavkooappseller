@@ -20,7 +20,7 @@ class ProductReviewRepository implements ProductReviewRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> filterProductReviewList(int? productId, String? customerId, int status, String? from, String? to) async {
+  Future<ApiResponse> filterProductReviewList(int? productId, String? customerId, int status, String? from, String? to, {String? search}) async {
 
     final url = buildProductReviewUrl(
       baseUri: AppConstants.productReviewUri,
@@ -29,6 +29,7 @@ class ProductReviewRepository implements ProductReviewRepositoryInterface{
       status: status,
       from: from,
       to: to,
+      search: search,
     );
 
     try {
@@ -46,6 +47,7 @@ class ProductReviewRepository implements ProductReviewRepositoryInterface{
     int? status,
     String? from,
     String? to,
+    String? search,
   }) {
     final queryParams = {
       if (productId != null && productId != 0) 'product_id': productId.toString(),
@@ -53,23 +55,11 @@ class ProductReviewRepository implements ProductReviewRepositoryInterface{
       if (status != null && status != 3) 'status': status.toString(),
       if (from != null) 'from': from,
       if (to != null) 'to': to,
+      if (search != null && search.isNotEmpty) 'search': search,
     };
 
     final uri = Uri.parse(baseUri).replace(queryParameters: queryParams);
     return uri.toString();
-  }
-
-
-
-  @override 
-  Future<ApiResponse> searchProductReviewList(String search) async {
-    try {
-      final response = await dioClient!.get('${AppConstants.productReviewUri}?search=$search',
-      );
-      return ApiResponse.withSuccess(response);
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
   }
 
   @override
