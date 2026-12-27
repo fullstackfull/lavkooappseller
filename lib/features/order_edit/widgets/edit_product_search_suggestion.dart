@@ -105,9 +105,9 @@ class _EditProductSearchSuggestionState extends State<EditProductSearchSuggestio
                   if (textEditingValue.text.isEmpty || clearanceController.sellerProductModel?.products == null) {
                     return const Iterable<Product>.empty();
                   } else {
+                    // The server searched: a product it found by its other name is a match too.
                     Iterable<Product> matchingProducts = clearanceController.sellerProductModel!.products!.where(
-                      (product) => (product.name!.toLowerCase().contains(textEditingValue.text.toLowerCase()) &&
-                        (!(clearanceController.cartList.any((item) => item.product!.id! == product.id  && !(product.variation != null && product.variation!.isNotEmpty)))) &&
+                      (product) => ((!(clearanceController.cartList.any((item) => item.product!.id! == product.id  && !(product.variation != null && product.variation!.isNotEmpty)))) &&
                         (product.requestStatus == 1)
                     ));
 
