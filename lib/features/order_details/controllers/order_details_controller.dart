@@ -147,8 +147,7 @@ class OrderDetailsController extends ChangeNotifier{
     notifyListeners();
     ApiResponse  response = await orderDetailsServiceInterface.uploadAfterSellDigitalProduct(digitalProductAfterSellFile, token, orderId);
     if(response.response?.statusCode == 200) {
-      Navigator.of(Get.context!).pop();
-      _isUploadLoading = false;
+      _selectedFileForImport = null;
       showCustomSnackBarWidget(getTranslated("digital_product_uploaded_successfully", Get.context!), Get.context!, isError: false);
     } else if (response.response == null) {
       ApiChecker.checkApi(response);

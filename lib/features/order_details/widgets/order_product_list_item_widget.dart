@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
 import 'dart:isolate';
@@ -240,9 +241,14 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
 
                       if(fileNamed != null)
                       FilledButton.icon(
-                        onPressed: (){
-                          Provider.of<OrderDetailsController>(context, listen: false).uploadReadyAfterSellDigitalProduct(context, orderDetailsController.selectedFileForImport,
+                        onPressed: () async {
+                          final ApiResponse answer = await orderDetailsController.uploadReadyAfterSellDigitalProduct(context, orderDetailsController.selectedFileForImport,
                               Provider.of<AuthController>(context, listen: false).getUserToken(), widget.orderDetailsModel!.id.toString());
+                          if (answer.response?.statusCode != 200) return;
+
+                          if (mounted) setState(() => fileNamed = null);
+                          final int? orderId = widget.orderDetailsModel!.orderId;
+                          if (orderId != null) await orderDetailsController.getOrderDetails('$orderId');
                         },
                         icon: orderDetailsController.isUploadLoading ?
                           SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onPrimary)) :
