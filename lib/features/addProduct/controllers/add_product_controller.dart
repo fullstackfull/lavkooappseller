@@ -340,8 +340,7 @@ class AddProductController extends ChangeNotifier {
     }else {
       Provider.of<AddProductImageController>(Get.context!,listen: false).emptyWithColorImage();
       _isLoading = false;
-      ApiChecker.checkApi( response);
-      showCustomSnackBarWidget(getTranslated('product_add_failed', Get.context!), Get.context!, sanckBarType: SnackBarType.error);
+      ApiChecker.checkApi(response, otherwise: getTranslated('product_add_failed', Get.context!));
     }
     _isLoading = false;
     notifyListeners();

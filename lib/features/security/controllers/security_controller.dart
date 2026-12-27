@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/security_models.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/services/security_service_interface.dart';
@@ -64,8 +65,13 @@ class SecurityController with ChangeNotifier {
   String? _freshSecret;
   String? get freshSecret => _freshSecret;
 
+  /// Why a part of the page could not be read, by its name: a refusal is not an empty list, and says so in its place.
+  final Map<String, String> _refusals = <String, String>{};
+  String? refusalOf(String part) => _refusals[part];
+
   Future<void> load() async {
     _isLoading = true;
+    _refusals.clear();
     notifyListeners();
 
     await Future.wait([
@@ -92,6 +98,7 @@ class SecurityController with ChangeNotifier {
 
   Future<void> filterAudit(String? action) async {
     _auditFilter = action;
+    _refusals.remove('log');
     await _loadAudit();
     notifyListeners();
   }
@@ -225,27 +232,27 @@ class SecurityController with ChangeNotifier {
   }
 
   Future<void> _loadRoles() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getRoles());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getRoles(), of: 'roles');
     _roles = _list(data?['roles'], SellerRoleModel.fromJson);
   }
 
   Future<void> _loadStaff() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getStaff());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getStaff(), of: 'people');
     _staff = _list(data?['staff'], SellerStaffModel.fromJson);
   }
 
   Future<void> _loadAccess() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getAccess());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getAccess(), of: 'people');
     _access = _list(data?['holders'], AccessHolderModel.fromJson);
   }
 
   Future<void> _loadAudit() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getAudit(action: _auditFilter));
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getAudit(action: _auditFilter), of: 'log');
     _audit = _list(data?['entries'], AuditEntryModel.fromJson);
   }
 
   Future<void> _loadKeys() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getKeys());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getKeys(), of: 'keys');
     _keys = _list(data?['keys'], ApiKeyModel.fromJson);
     _grantableScopes = data?['grantable_scopes'] is List
         ? (data!['grantable_scopes'] as List).map((e) => e.toString()).toList()
@@ -258,7 +265,7 @@ class SecurityController with ChangeNotifier {
   }
 
   Future<void> _loadWebhooks() async {
-    final Map<String, dynamic>? data = await _read(securityServiceInterface.getWebhooks());
+    final Map<String, dynamic>? data = await _read(securityServiceInterface.getWebhooks(), of: 'keys');
     _webhooks = _list(data?['webhooks'], WebhookModel.fromJson);
   }
 
@@ -267,7 +274,7 @@ class SecurityController with ChangeNotifier {
     _deliveries = _list(data?['deliveries'], WebhookDeliveryModel.fromJson);
   }
 
-  Future<Map<String, dynamic>?> _read(Future response) async {
+  Future<Map<String, dynamic>?> _read(Future response, {String? of}) async {
     final dynamic result = await response;
 
     if (result is ApiResponse && result.response?.statusCode == 200 && result.response?.data is Map) {
@@ -275,7 +282,12 @@ class SecurityController with ChangeNotifier {
     }
 
     if (result is ApiResponse) {
-      ApiChecker.checkApi(result);
+      final BuildContext? context = Get.context;
+      if (of == null || context == null || !context.mounted || result.error == 'unauthorized') {
+        ApiChecker.checkApi(result);
+      } else {
+        _refusals[of] = ApiChecker.wordsOf(result, context) ?? '';
+      }
     }
 
     return null;
