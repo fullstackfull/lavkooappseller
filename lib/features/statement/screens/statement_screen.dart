@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
@@ -153,7 +154,10 @@ class _StatementScreenState extends State<StatementScreen> {
                     sliver: SliverList.builder(
                       itemCount: entries.length,
                       itemBuilder: (BuildContext context, int index) =>
-                          _entry(context, entries[index], index == 0 ? null : entries[index - 1]),
+                          AmountsInWidget(
+                            currencyCode: entries[index].currencyCode,
+                            child: Builder(builder: (BuildContext context) => _entry(context, entries[index], index == 0 ? null : entries[index - 1])),
+                          ),
                     ),
                   ),
               ],

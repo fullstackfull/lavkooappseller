@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
@@ -105,7 +106,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             builder: (context, orderController, orderDetailsController, _) {
               if (orderDetailsController.orderDetails == null) return const OrderDetailsShimmer();
               if (orderDetailsController.orderDetails!.isEmpty) return const NoDataScreen();
-              return _page(context, orderDetailsController, orderController);
+              return AmountsInWidget(
+                currencyCode: orderDetailsController.orderDetails!.first.order?.currencyCode,
+                child: Builder(builder: (BuildContext context) => _page(context, orderDetailsController, orderController)),
+              );
             },
           ),
         ),

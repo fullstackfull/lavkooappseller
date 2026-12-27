@@ -1,0 +1,53 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/statement/domain/models/statement_models.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+
+import 'support/money_store.dart';
+
+/// A shop that sells in two markets reads its account and its orders in one app: a line of dirhams or of dinars never wears the riyal of the market
+/// the app stands in.
+void main() {
+  Future<String> written(WidgetTester tester, String? currencyCode) async {
+    final SplashController splash = await loadedSplashController(
+      config: moneyStoreConfig(
+        currencyModel: 'single_currency',
+        symbolPosition: 'left',
+        currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)],
+      ),
+      shownCurrencyCode: 'SAR',
+    );
+
+    await tester.pumpWidget(ChangeNotifierProvider<SplashController>.value(
+      value: splash,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: AmountsInWidget(
+          currencyCode: currencyCode,
+          child: Builder(builder: (BuildContext context) => Text(PriceConverter.convertPrice(context, 96.49))),
+        ),
+      ),
+    ));
+
+    return tester.widget<Text>(find.byType(Text)).data!;
+  }
+
+  testWidgets('an amount of an order in dirhams is written in dirhams', (WidgetTester tester) async {
+    expect(await written(tester, 'AED'), contains('AED'));
+  });
+
+  testWidgets('an amount in dinars has three decimals', (WidgetTester tester) async {
+    expect(await written(tester, 'KWD'), allOf(contains('KWD'), contains('96.490')));
+  });
+
+  testWidgets('an amount that names no currency stays in the money of the shop', (WidgetTester tester) async {
+    expect(await written(tester, null), contains('SR'));
+  });
+
+  test('a line of the statement keeps the currency the server named', () {
+    expect(StatementEntryModel.fromJson(const <String, dynamic>{'id': 1, 'credit': 5, 'currency_code': 'AED'}).currencyCode, 'AED');
+  });
+}

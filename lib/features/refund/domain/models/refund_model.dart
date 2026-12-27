@@ -239,14 +239,17 @@ class Order {
   String? orderType;
   String? paymentStatus;
 
+  /// The currency the order was placed in, where the server names it.
+  String? currencyCode;
 
-  Order({this.id, this.paymentMethod, this.orderType, this.paymentStatus});
+  Order({this.id, this.paymentMethod, this.orderType, this.paymentStatus, this.currencyCode});
 
   Order.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     paymentMethod = json['payment_method'];
     orderType = json['order_type'];
     paymentStatus = json['payment_status'];
+    currencyCode = double.tryParse('${json['currency_rate'] ?? 1}') == 1 ? json['currency_code'] : null;
   }
 
   Map<String, dynamic> toJson() {

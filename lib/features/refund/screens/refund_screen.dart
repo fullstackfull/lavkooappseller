@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
@@ -137,7 +138,7 @@ class _RefundScreenState extends State<RefundScreen> {
                       child: ListView.builder(
                         itemCount: refundList.length,
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                        itemBuilder: (context, index) => RefundWidget(refundModel: refundList[index]).animateListEntrance(index),
+                        itemBuilder: (context, index) => AmountsInWidget(currencyCode: refundList[index].order?.currencyCode, child: RefundWidget(refundModel: refundList[index]).animateListEntrance(index)),
                       ),
                     )
                   : const NoDataScreen(title: 'no_refund_request_found'),

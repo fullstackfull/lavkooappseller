@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 
@@ -19,7 +20,7 @@ class PriceConverter {
       }
     }
 
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.amountWithCurrency(price!, markOnRight: _isTheMarkOnTheRight(splashProvider));
     }
@@ -77,7 +78,7 @@ class PriceConverter {
       }
     }
 
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.amountText(price!);
     }
@@ -166,7 +167,7 @@ class PriceConverter {
       {ProductMoney? money}) {
     final splashProvider =
         Provider.of<SplashController>(context, listen: false);
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return double.parse(market.amountText(amount));
     }
@@ -221,7 +222,7 @@ class PriceConverter {
   }
 
   static String currencyMark(BuildContext context, {ProductMoney? money}) {
-    final market = money == null ? MarketMoney.current() : money.market;
+    final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
       return market.currencyCode;
     }
@@ -261,6 +262,15 @@ class PriceConverter {
   /// How many decimals an amount typed in the money the app writes may have.
   static int decimalsToType(BuildContext context) =>
       _moneyInForce(context).decimals;
+
+  /// The money named for this part of the page, or that of the market the app works in.
+  static MarketMoney? _moneyAt(BuildContext context) {
+    final String? named = AmountsInWidget.of(context);
+
+    return named == null
+        ? MarketMoney.current()
+        : _moneyOf(Provider.of<SplashController>(context, listen: false), named);
+  }
 
   static MarketMoney _moneyInForce(BuildContext context) =>
       MarketMoney.current() ??

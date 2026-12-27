@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_detail_shimmer.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -91,7 +92,10 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
             }
             return ((widget.fromNotification! &&  refundController.refundModel == null) || refundController.refundDetailsModel == null) ?
             const RefundDetailShimmer() :
-            RefundDetailWidget(refundModel: refundModel, orderDetailsId: widget.orderDetailsId, variation: widget.variation);
+            AmountsInWidget(
+              currencyCode: refundModel?.order?.currencyCode,
+              child: RefundDetailWidget(refundModel: refundModel, orderDetailsId: widget.orderDetailsId, variation: widget.variation),
+            );
           }
         )
       ),
