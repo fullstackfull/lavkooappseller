@@ -33,7 +33,7 @@ class TopDeliveryManViewWidget extends StatelessWidget {
                   : null,
             ),
 
-          !deliveryProvider.isLoading ? deliveryManList!.isNotEmpty ?
+          !deliveryProvider.isLoading && deliveryManList != null ? deliveryManList.isNotEmpty ?
           Padding(
             padding: EdgeInsets.fromLTRB(16, isMain ? 0 : 16, 16, 0),
             child: ListView.builder(
