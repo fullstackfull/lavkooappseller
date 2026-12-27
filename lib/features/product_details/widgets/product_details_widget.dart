@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:isolate';
 import 'dart:ui';
@@ -36,7 +37,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -209,7 +209,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooCardWidget(
-      onTap: () => launchUrl(Uri.parse(product.videoUrl ?? ''), mode: LaunchMode.externalApplication),
+      onTap: () => openOutside(context, product.videoUrl ?? ''),
       child: Row(children: [
         Icon(Icons.play_circle_outline_rounded, size: 28, color: palette.primary),
         const SizedBox(width: 12),

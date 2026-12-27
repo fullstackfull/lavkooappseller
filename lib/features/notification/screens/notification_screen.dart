@@ -1,17 +1,16 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/notification/domain/models/notification_model.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -153,6 +152,16 @@ class NotificationDialog extends StatelessWidget {
   final String? description;
   const NotificationDialog({super.key, required this.title, required this.subTitle, this.description});
 
+  Future<void> _visitTheShop(BuildContext context) async {
+    final ShopController shops = Provider.of<ShopController>(context, listen: false);
+    if (shops.shopModel == null) {
+      await shops.getShopInfo();
+    }
+    if (context.mounted) {
+      await openOutside(context, '${AppConstants.baseUrl}/vendor-shop/${shops.shopModel?.slug ?? ''}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
@@ -161,9 +170,7 @@ class NotificationDialog extends StatelessWidget {
     return LavkooSheetWidget(
       title: '${AppConstants.companyName} $title',
       actions: [
-        CustomButtonWidget(btnTxt: '${getTranslated('visit', context)}', onTap: (){
-          _launchUrl('${AppConstants.baseUrl}/shopView/${Provider.of<ProfileController>(context, listen: false).userId}');
-        }),
+        CustomButtonWidget(btnTxt: '${getTranslated('visit', context)}', onTap: () => _visitTheShop(context)),
       ],
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(DayNames.dayAndHour(context, subTitle),
@@ -184,14 +191,5 @@ class NotificationDialog extends StatelessWidget {
         ),
       ]),
     );
-  }
-}
-
-Future<void> _launchUrl(String url) async {
-  if(kDebugMode){
-    print("=====>Url is $url");
-  }
-  if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) {
-    throw Exception('Could not launch $url');
   }
 }

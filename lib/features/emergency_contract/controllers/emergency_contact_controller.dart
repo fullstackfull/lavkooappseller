@@ -18,14 +18,10 @@ class EmergencyContactController extends ChangeNotifier {
   late EmergencyContactModel _emergencyContactModel;
   late EmergencyContactModel _emergencyContactSearchModel;
 
+  String _searched = '';
   bool _isSearchActive = false;
   bool get isSearchActive => _isSearchActive;
 
-
-
-
-  String? _countryDialCode = '+880';
-  String? get countryDialCode => _countryDialCode;
 
 
 
@@ -39,9 +35,18 @@ class EmergencyContactController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Both lists again after a contact changed: the page shows the one that was searched for while a search is on.
+  Future<void> _getWhatIsShown() async {
+    await getEmergencyContactList();
+    if (_isSearchActive) {
+      await getEmergencyContactListSearch(_searched);
+    }
+  }
+
 
 
   Future<void> getEmergencyContactListSearch(String key) async {
+    _searched = key;
     _isLoading = true;
     notifyListeners();
     _emergencyContactSearchModel = await emergencyServiceInterface.getEmergencyContactListSearch(key);
@@ -53,11 +58,15 @@ class EmergencyContactController extends ChangeNotifier {
 
 
 
-  Future<void> statusOnOffEmergencyContact(BuildContext context, int? id, int status, int? index) async {
+  Future<void> statusOnOffEmergencyContact(BuildContext context, ContactList contact, int status) async {
 
-     ResponseModel responseModel = await emergencyServiceInterface.statusOnOffEmergencyContact(id, status);
+     ResponseModel responseModel = await emergencyServiceInterface.statusOnOffEmergencyContact(contact.id, status);
      if(responseModel.isSuccess){
-       _contactList[index!].status = status;
+       for (final ContactList one in <ContactList>[..._contactList, ..._contactSearchList]) {
+         if (one.id == contact.id) {
+           one.status = status;
+         }
+       }
      }
     _isLoading = false;
     notifyListeners();
@@ -68,7 +77,7 @@ class EmergencyContactController extends ChangeNotifier {
 
     ResponseModel responseModel = await emergencyServiceInterface.deleteEmergencyContact(id);
     if(responseModel.isSuccess){
-      getEmergencyContactList();
+      _getWhatIsShown();
     }
     notifyListeners();
   }
@@ -78,16 +87,11 @@ class EmergencyContactController extends ChangeNotifier {
     notifyListeners();
     ResponseModel responseModel = await emergencyServiceInterface.addNewEmergencyContact(name, phone,id, isUpdate: isUpdate);
     if(responseModel.isSuccess){
-      getEmergencyContactList();
+      _getWhatIsShown();
       Navigator.pop(Get.context!);
     }
     _isLoading = false;
     notifyListeners();
-  }
-
-
-  void setCountryDialCode (String? setValue){
-    _countryDialCode = setValue;
   }
 
   void toggleIsSearchActive(bool isActive, {bool isUpdate = true}) {

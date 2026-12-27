@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -8,7 +8,6 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Who ordered, and the two ways to reach them.
 class CustomerContactWidget extends StatelessWidget {
@@ -70,7 +69,7 @@ class CustomerContactWidget extends StatelessWidget {
             icon: Icons.mail_outline_rounded,
             label: getTranslated('email', context) ?? '',
             isDimmed: email.isEmpty,
-            onTap: email.isEmpty ? null : () => _open(context, _mail(email)),
+            onTap: email.isEmpty ? null : () => openOutside(context, '${_mail(email)}'),
           ),
           const SizedBox(width: 8),
           LavkooIconButtonWidget(
@@ -79,7 +78,7 @@ class CustomerContactWidget extends StatelessWidget {
             isDimmed: phone.isEmpty,
             onTap: phone.isEmpty
                 ? null
-                : () => _open(context, Uri(scheme: 'tel', path: phone)),
+                : () => openOutside(context, 'tel:$phone'),
           ),
         ],
       ]),
@@ -90,10 +89,4 @@ class CustomerContactWidget extends StatelessWidget {
       scheme: 'mailto',
       path: email,
       query: Uri.encodeFull('subject=Support&body='));
-
-  Future<void> _open(BuildContext context, Uri url) async {
-    if (await launchUrl(url).catchError((Object _) => false) || !context.mounted) return;
-
-    showCustomSnackBarWidget(getTranslated('can_not_launch', context), context);
-  }
 }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/controllers/emergency_contact_controller.dart';
@@ -11,7 +10,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dar
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -34,7 +32,7 @@ class AddEmergencyContactWidget extends StatefulWidget {
 }
 
 class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
-  String? _countryDialCode = CountryCodeHelper.getCountryCodebyCode(Provider.of<SplashController>(Get.context!, listen: false).configModel!.countryCode)!;
+  late String? _countryDialCode = CountryCodeHelper.ofTheShop(context);
   TextEditingController contactNameController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   FocusNode nameFocus = FocusNode();
@@ -88,10 +86,9 @@ class _AddEmergencyContactWidgetState extends State<AddEmergencyContactWidget> {
               CodePickerWidget(
                 onChanged: (CountryCode countryCode) {
                   _countryDialCode = countryCode.dialCode;
-                  contacts.setCountryDialCode(_countryDialCode);
                 },
-                initialSelection: _countryDialCode ?? contacts.countryDialCode,
-                favorite: [contacts.countryDialCode!],
+                initialSelection: _countryDialCode,
+                favorite: [CountryCodeHelper.ofTheShop(context)],
                 showDropDownButton: true,
                 padding: EdgeInsets.zero,
                 showFlagMain: true,
