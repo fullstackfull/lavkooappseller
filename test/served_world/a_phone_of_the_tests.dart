@@ -25,7 +25,10 @@ Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
       (MethodCall _) async => _reportsNothing);
   phone.setMockMethodCallHandler(
       const MethodChannel('flutter.baseflow.com/permissions/methods'),
-      (MethodCall _) async => _granted);
+      (MethodCall call) async => switch (call.method) {
+            'requestPermissions' => <int, int>{for (final Object? one in call.arguments as List<Object?>) one! as int: _granted},
+            _ => _granted,
+          });
   phone.allMessagesHandler =
       (String channel, MessageHandler? handler, ByteData? message) async {
     if (handler != null) {

@@ -38,6 +38,9 @@ class AnExplorer {
   /// What the server answered to each question asked with GET, for [standing].
   final Map<String, Object?> answers = <String, Object?>{};
   int _underWay = 0;
+
+  /// `on`, `off`, or `500`: what the app meets when it asks its server.
+  String network = 'on';
   int photographs = 0;
 
   void write(Map<String, Object?> fact) => File('${out.path}/$round.jsonl').writeAsStringSync('${jsonEncode(fact)}\n', mode: FileMode.append, flush: true);
@@ -70,7 +73,14 @@ class AnExplorer {
       onRequest: (RequestOptions request, RequestInterceptorHandler handler) {
         _underWay++;
         began[request] = Stopwatch()..start();
-        handler.next(request);
+        switch (network) {
+          case 'off':
+            handler.reject(DioException.connectionError(requestOptions: request, reason: 'the network was taken away'), true);
+          case '500':
+            handler.reject(DioException.badResponse(statusCode: 500, requestOptions: request, response: Response<dynamic>(requestOptions: request, statusCode: 500, data: <String, Object?>{'message': 'Server Error'})), true);
+          default:
+            handler.next(request);
+        }
       },
       onResponse: (Response<dynamic> answer, ResponseInterceptorHandler handler) {
         note(answer.requestOptions, answer.statusCode, answer.data);
@@ -185,7 +195,7 @@ class AnExplorer {
     final ui.Image picture = await layer.toImage(Offset.zero & view.size, pixelRatio: 0.8);
     final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
     picture.dispose();
-    final String file = '$round-${'${++photographs}'.padLeft(3, '0')}-${name.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_')}.png';
+    final String file = '$round-${'${++photographs}'.padLeft(3, '0')}-${_fileName(name)}.png';
     File('${out.path}/$file').writeAsBytesSync(bytes!.buffer.asUint8List());
     return file;
   }
@@ -537,6 +547,12 @@ class AnExplorer {
           for (final ({Element element, String line, String label, String kind}) one in touchable) 'touch ${one.line} ${one.kind} ${one.label}',
       ].join('\n');
 
+  static String _fileName(String name) {
+    final String plain = name.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_');
+
+    return plain.length > 80 ? plain.substring(0, 80) : plain;
+  }
+
   static String _bare(String text) => text.replaceAll(RegExp('[\u200e\u200f\u2066-\u2069]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
 
   /// Of the values of each answer, those that stand on the page, which is read from its top to its end.
@@ -587,18 +603,18 @@ class AnExplorer {
 
   /// Down the page until [wanted] is on it.
   Future<void> scrollTo(Finder wanted) async {
-    for (int step = 0; step < 60 && wanted.evaluate().isEmpty; step++) {
+    for (int step = 0; step < 30 && wanted.evaluate().isEmpty; step++) {
       final ScrollableState? page = _tallest;
       if (page == null) {
         return;
       }
       if (page.position.pixels >= page.position.maxScrollExtent) {
         page.position.jumpTo(0);
-        await pump(300);
+        await pump(200);
         continue;
       }
-      page.position.jumpTo((page.position.pixels + 300).clamp(0, page.position.maxScrollExtent));
-      await pump(300);
+      page.position.jumpTo((page.position.pixels + 500).clamp(0, page.position.maxScrollExtent));
+      await pump(200);
     }
   }
 }

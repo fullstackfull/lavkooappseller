@@ -3,6 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 
 import 'a_round_of_the_app.dart';
 
@@ -10,6 +15,7 @@ import 'a_round_of_the_app.dart';
 ///
 /// `tap TEXT`, `tap ~PART`, `tap TEXT @2` (the second one), `touch LINE` (of the source, with `@2`), `type LABEL = VALUE` (or `type #0 = VALUE`),
 /// `see TEXT`, `gone TEXT`, `back`, `home`, `tab KEY`, `entry KEY`, `scroll 300`, `shot NAME`, `page`, `asked`, `wait 1000`,
+/// `net off`, `net 500`, `net on` (what the app meets when it asks), `older 3` (unsent sales of the till were taken three days before),
 /// `sql QUESTION => ANSWER`, `prove WORDS` (writes down what was asked and seen since the last proof), `explore DEPTH`,
 /// `shown WORDS` (writes down which values of the server's answers stand on the page, from its top to its end).
 class Hand {
@@ -33,6 +39,13 @@ class Hand {
   }
 
   Finder _text(String text) => text.startsWith('~') ? find.textContaining(text.substring(1), findRichText: true) : find.byWidgetPredicate((Widget widget) => widget is RichText && widget.text.toPlainText(includePlaceholders: false).trim() == text);
+
+  /// Whether [text] stands on the page or in one of its fields; one pass over the page.
+  Finder _written(String text) => find.byWidgetPredicate((Widget widget) => switch (widget) {
+        RichText() => text.startsWith('~') ? widget.text.toPlainText(includePlaceholders: false).contains(text.substring(1)) : widget.text.toPlainText(includePlaceholders: false).trim() == text,
+        EditableText() => widget.controller.text == text,
+        _ => false,
+      });
 
   static String _nameOf(TextField field) => <String?>[
         field.decoration?.labelText,
@@ -101,7 +114,7 @@ class Hand {
           await round.explorer.settle();
         case 'see':
           await round.explorer.settle(most: 6000);
-          final Finder written = find.byElementPredicate((Element element) => _text(rest).evaluate().contains(element) || (element.widget is EditableText && (element.widget as EditableText).controller.text == rest));
+          final Finder written = _written(rest);
           if (written.evaluate().isEmpty) {
             await round.explorer.scrollTo(written);
           }
@@ -121,6 +134,20 @@ class Hand {
           await round.explorer.scrollBy(double.parse(rest));
         case 'shot':
           return await round.explorer.photograph(rest);
+        case 'net':
+          round.explorer.network = rest;
+        case 'older':
+          final SharedPreferences kept = GetIt.instance<SharedPreferences>();
+          for (final String key in kept.getKeys().where((String key) => key.startsWith('offline_pos_orders'))) {
+            final Object? sales = kept.get(key);
+            if (sales is List) {
+              await kept.setStringList(key, <String>[
+                for (final Object? sale in sales)
+                  jsonEncode(<String, dynamic>{...jsonDecode('$sale') as Map<String, dynamic>, 'created_at': DateTime.now().subtract(Duration(days: int.parse(rest))).toIso8601String()}),
+              ]);
+            }
+          }
+          Provider.of<OfflineSalesController>(navigatorKey.currentContext!, listen: false).loadFromStorage();
         case 'wait':
           await round.explorer.pump(int.parse(rest));
         case 'sql':
