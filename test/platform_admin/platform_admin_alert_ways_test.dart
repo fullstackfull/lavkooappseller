@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -571,7 +572,7 @@ void main() {
 
   group('on the screen', () {
     Finder tab(String label) => find.descendant(
-        of: find.byType(BottomNavigationBar), matching: find.text(label));
+        of: find.byType(LavkooNavBarWidget), matching: find.text(label));
 
     void raise(List<Map<String, dynamic>> rows) {
       service.onAlerts = (String market, int page, String? severity) async =>

@@ -4,8 +4,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_shel
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
-/// Has a sheet rise over the page on a soft spring, clear of the keyboard and the top of the screen.
-/// Returns what the sheet was closed with.
+/// Has a sheet rise over the page on a soft spring, clear of the keyboard and the top of the screen,
+/// and go away on a quicker one. Returns what the sheet was closed with.
 ///
 /// It wears the light of the app and not of the pane it was opened from: the stage is dark by day as
 /// well, and what is asked from there is not.
@@ -47,8 +47,8 @@ class _LavkooSheetRoute<T> extends ModalBottomSheetRoute<T> {
   @override
   Simulation? createSimulation({required bool forward}) => isReduced
       ? null
-      : SpringSimulation(
-          LavkooMotion.soft, controller!.value, forward ? 1 : 0, 0,
+      : SpringSimulation(forward ? LavkooMotion.soft : LavkooMotion.tight,
+          controller!.value, forward ? 1 : 0, 0,
           tolerance: const Tolerance(distance: .001, velocity: .01),
           snapToEnd: true);
 }

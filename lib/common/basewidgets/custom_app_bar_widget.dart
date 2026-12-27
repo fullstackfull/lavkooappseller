@@ -68,7 +68,7 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
           leadingWidth: 68,
           leading: isBackButtonExist ? Center(
             child: LavkooRoundButtonWidget(
-              icon: Icons.arrow_back_ios_new_rounded,
+              icon: Icons.arrow_back_ios,
               label: MaterialLocalizations.of(context).backButtonTooltip,
               size: 44,
               onTap: () => onBackPressed != null ? onBackPressed!() : Navigator.pop(context),

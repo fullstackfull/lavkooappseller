@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
@@ -261,7 +262,7 @@ void main() {
       service.onRestore = () async => PlatformAdminResult<PlatformAdminProfile?>.success(ownerProfile());
       await pumpShellOverLogin(tester);
       await tester.pumpAndSettle();
-      await tester.tap(find.descendant(of: find.byType(BottomNavigationBar), matching: find.text('Sessions')));
+      await tester.tap(find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.text('Sessions')));
       await tester.pump();
       await tester.pump();
       await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);

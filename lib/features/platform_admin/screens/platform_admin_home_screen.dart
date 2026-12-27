@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -524,10 +527,9 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   }
 
   Future<void> _chooseAPart(List<_Tab> tabs) async {
-    final _Tab? chosen = await showModalBottomSheet<_Tab>(
-      context: context,
-      isScrollControlled: true,
-      builder: (BuildContext sheetContext) => LavkooSheetWidget(
+    final _Tab? chosen = await showLavkooSheet<_Tab>(
+      context,
+      (BuildContext sheetContext) => LavkooSheetWidget(
         title: getTranslated('platform_admin_all_parts', sheetContext)!,
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           for (final _Family family in _Family.values)
@@ -592,11 +594,11 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
             isTooltip: true,
             widget: tabs.contains(_Tab.sessions)
                 ? null
-                : IconButton(
-                    tooltip: getTranslated('logout', context),
-                    onPressed: _confirmSignOut,
-                    icon: Icon(Icons.logout_rounded,
-                        size: Dimensions.iconSizeMedium, color: Theme.of(context).colorScheme.error),
+                : LavkooRoundButtonWidget(
+                    icon: Icons.logout_rounded,
+                    label: getTranslated('logout', context)!,
+                    size: 44,
+                    onTap: _confirmSignOut,
                   ),
           ),
           body: LayoutBuilder(
@@ -635,30 +637,17 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
           // A bar with fewer than two places to go has nothing to choose between.
           bottomNavigationBar: tabs.length < 2
               ? null
-              : DecoratedBox(
-                  decoration: LavkooShape.bar(context),
-                  child: BottomNavigationBar(
-                    type: BottomNavigationBarType.fixed,
-                    elevation: 0,
-                    backgroundColor: Colors.transparent,
-                    currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
-                    onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
-                    selectedItemColor: LavkooPalette.of(context).primary,
-                    unselectedItemColor: LavkooPalette.of(context).mutedText,
-                    selectedFontSize: 12.5,
-                    unselectedFontSize: 12.5,
-                    selectedLabelStyle: robotoBold,
-                    unselectedLabelStyle: robotoMedium,
-                    items: [
-                      for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
-                      if (hasMore)
-                        BottomNavigationBarItem(
-                          icon: const Icon(Icons.apps_rounded),
-                          label: getTranslated('more', context)!,
-                          tooltip: getTranslated('platform_admin_all_parts', context),
-                        ),
-                    ],
-                  ),
+              : LavkooNavBarWidget(
+                  currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
+                  onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
+                  places: <LavkooNavPlace>[
+                    for (final _Tab tab in bar)
+                      LavkooNavPlace(
+                          icon: tab.icon,
+                          label: tab.title(context),
+                          count: tab == _Tab.alerts ? controller.overview?.alertsWaiting : null),
+                    if (hasMore) LavkooNavPlace(icon: Icons.apps_rounded, label: getTranslated('more', context)!),
+                  ],
                 ),
         ),
       ),

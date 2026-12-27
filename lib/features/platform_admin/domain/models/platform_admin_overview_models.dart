@@ -283,6 +283,9 @@ class PlatformOverviewModel {
             : null,
       );
 
+  /// Every alert of the markets in view, so that the number of the bar is the length of the list behind it.
+  int get alertsWaiting => markets.fold(0, (int sum, PlatformMarketOverview market) => sum + market.alerts.total);
+
   PlatformMarketOverview? marketOf(String code) {
     for (final PlatformMarketOverview overview in markets) {
       if (overview.market == code) return overview;
