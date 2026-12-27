@@ -117,6 +117,7 @@ class ARound {
 
   static void _holdACodeBeforeTheCamera(LiveTestWidgetsFlutterBinding binding) {
     binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('de.mintware.barcode_scan'), (MethodCall call) async {
+      if (call.method != 'scan') return false;
       final List<int> code = utf8.encode(underTheCamera);
 
       return Uint8List.fromList(<int>[0x12, code.length, ...code]);

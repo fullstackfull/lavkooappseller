@@ -5,8 +5,6 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/ratting_model.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart';
@@ -298,11 +296,9 @@ class ProductReviewController extends ChangeNotifier{
     _askedCustomerId = null;
     _reviewStatusName = 'select_status';
     selectedProductName = 'Select Product';
-    Provider.of<CustomerController>(Get.context!, listen: false).resetCustomerId(isUpdate: false, customerId: 0);
-    Provider.of<CartController>(Get.context!, listen: false).emptyCustomerTextField();
     Provider.of<CouponController>(Get.context!, listen: false)
-      ..setCustomerInfo(0, '', false)
-      ..searchCustomerController.clear();
+      ..resetCustomerId()
+      ..emptyCustomerTextField();
     if(isUpdate) {
       notifyListeners();
     }

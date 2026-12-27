@@ -184,7 +184,7 @@ class _InVoiceScreenState extends State<InVoiceScreen> {
                           LavkooFactWidget(name: getTranslated('paid_amount', context)!, value: PriceConverter.convertPrice(context, invoice.paidAmount)),
                           if(invoice.paidAmount != null) LavkooFactWidget(
                             name: getTranslated('change_amount', context)!,
-                            value: PriceConverter.getUnitCurrency(context, changeAmount < 1  && changeAmount > -1  ? 0 : changeAmount),
+                            value: PriceConverter.getUnitCurrency(context, changeAmount.abs() < 0.0005 ? 0 : changeAmount),
                           ),
                           const SizedBox(height: 24),
                           Text(getTranslated('thank_you', context)!,

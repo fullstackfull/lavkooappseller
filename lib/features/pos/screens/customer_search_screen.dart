@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controlle
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -111,9 +112,11 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                                     '${customerList[index].fName} ${customerList[index].lName}', true);
                                 couponProvider.searchCustomerController.text = '${customerList[index].fName??''} ${customerList[index].lName??''}';
                                 Provider.of<CouponController>(context, listen: false).setCouponCustomerIndex(index, customerList[index].id ?? 0, true);
+                              } else if (widget.fromOrderFilter) {
+                                Provider.of<OrderController>(context, listen: false).askForOrdersOf(customer.id!, '${customer.fName ?? ''} ${customer.lName ?? ''}'.trim());
                               } else {
                                 customerProvider.setCustomerInfo(customerList[index].id, '${customerList[index].fName} ${customerList[index].lName}',
-                                  customerProvider.searchedCustomerList![index].phone, true, customerProvider.searchedCustomerList![index].walletBalance,
+                                  customer.phone, true, customer.walletBalance,
                                 );
                                 Provider.of<CartController>(context, listen: false).searchCustomerController.text = '${customerList[index].fName} ${customerList[index].lName}';
                               }

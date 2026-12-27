@@ -8,8 +8,6 @@ import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.da
 import 'package:syriacosmeticsmanger/features/order/domain/services/order_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_list_filter_model.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/validation_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -212,12 +210,28 @@ class OrderController extends ChangeNotifier {
     });
   }
 
+  String? _customerOfTheFilter;
+
+  /// Whose orders the filter asks for. It is not the customer the till sells to.
+  String? get customerOfTheFilter => _customerOfTheFilter;
+
+  void askForOrdersOf(int customerId, String name) {
+    filterModel.selectedCustomerId = customerId == -1 ? 'all' : '$customerId';
+    _customerOfTheFilter = name;
+    notifyListeners();
+  }
+
+  void resetCustomerId() => filterModel.selectedCustomerId = null;
+
+  void emptyCustomerTextField() => _customerOfTheFilter = null;
+
   void resetFilters({bool notify = true, bool refreshOrderList = true}) {
     filterModel = OrderListFilterModel();
     _startDateFilter = null;
     _endDateFilter = null;
-    Provider.of<CustomerController>(Get.context!, listen: false).resetCustomerId(isUpdate: true, customerId: -1);
-    Provider.of<CartController>(Get.context!, listen: false).emptyCustomerTextField();
+    this
+      ..resetCustomerId()
+      ..emptyCustomerTextField();
     if(refreshOrderList) {
       getOrderList(Get.context!, 1, _orderStatus ?? '', null);
     }

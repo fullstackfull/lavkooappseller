@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:provider/provider.dart';
@@ -38,7 +39,7 @@ class HoldOrderProductListPopup extends StatelessWidget {
                   style: robotoMedium.copyWith(fontSize: 14, color: palette.text),
                 ),
                 if (_kindOf(line).isNotEmpty) Text(_kindOf(line), style: quiet),
-                Text('${line.quantity} × ${line.product!.unit ?? ''}', style: quiet),
+                Text('${line.quantity} × ${ServedWords.ofUnit(line.product!.unit ?? '', context)}', style: quiet),
               ])),
               const SizedBox(width: 8),
               Text(PriceConverter.convertPrice(context, cartController.calculateProductPrice(line)),

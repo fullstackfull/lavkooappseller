@@ -249,8 +249,7 @@ class PosScreenState extends State<PosScreen> {
             );
           }
         ),
-        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.discountCalculation(context,
-            subTotal, extraDiscountAmount, 'amount')),
+        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.getUnitCurrency(context, extraDiscountAmount)),
         PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
       ]),
     );

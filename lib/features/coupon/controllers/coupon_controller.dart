@@ -158,6 +158,10 @@ class CouponController with ChangeNotifier {
     }
   }
 
+  void resetCustomerId() => setCustomerInfo(0, '', false);
+
+  void emptyCustomerTextField() => searchCustomerController.clear();
+
   Future<void> getCouponCustomerList(BuildContext context,String search ) async {
     _isLoading = true;
     ApiResponse response = await couponServiceInterface.getCouponCustomerList(search);
