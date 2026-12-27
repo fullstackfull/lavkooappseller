@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
+import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
+import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/models/statement_models.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
@@ -45,6 +47,23 @@ void main() {
 
   testWidgets('an amount that names no currency stays in the money of the shop', (WidgetTester tester) async {
     expect(await written(tester, null), contains('SR'));
+  });
+
+  testWidgets('what a return did to the balance is written in the currency of its line', (WidgetTester tester) async {
+    final SplashController splash = await loadedSplashController(
+      config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)]),
+      shownCurrencyCode: 'SAR',
+    );
+    ReturnLedgerLineWidget line(Object? currency) => ReturnLedgerLineWidget(
+        entry: ReturnLedgerEntryModel.fromJson(<String, dynamic>{'entry_type': 'refund', 'debit': 96.49, 'currency': currency}));
+
+    await tester.pumpWidget(ChangeNotifierProvider<SplashController>.value(
+      value: splash,
+      child: MaterialApp(home: Scaffold(body: Column(children: <Widget>[line('AED'), line(null)]))),
+    ));
+
+    expect(find.textContaining('AED'), findsOneWidget);
+    expect(find.textContaining('SR'), findsOneWidget);
   });
 
   test('a line of the statement keeps the currency the server named', () {

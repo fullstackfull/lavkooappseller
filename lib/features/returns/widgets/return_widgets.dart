@@ -1,7 +1,10 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
@@ -67,6 +70,31 @@ class ReturnCardWidget extends StatelessWidget {
         if (shipment.reason != null && shipment.reason!.isNotEmpty)
           Text(shipment.reason!, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet.copyWith(color: palette.text)),
       ]),
+    );
+  }
+}
+
+/// What a refund did to the balance, in the currency the line names.
+class ReturnLedgerLineWidget extends StatelessWidget {
+  final ReturnLedgerEntryModel entry;
+  const ReturnLedgerLineWidget({super.key, required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String name = 'ledger_${entry.entryType}';
+
+    return AmountsInWidget(
+      currencyCode: entry.currencyCode,
+      child: Builder(
+        builder: (BuildContext context) => LavkooFactWidget(
+          name: getTranslated(name, context) ?? name,
+          value: entry.isCredit
+              ? PriceConverter.convertPrice(context, entry.credit)
+              : '- ${PriceConverter.convertPrice(context, entry.debit)}',
+          color: entry.isCredit ? palette.success : palette.error,
+        ),
+      ),
     );
   }
 }
