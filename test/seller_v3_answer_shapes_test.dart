@@ -424,6 +424,7 @@ const List<_Binding> _bindings = <_Binding>[
         'a return whose refund has a ledger line of its own; the world has the return and not the line',
     noRowOfThatKind: <String>[
       'credit',
+      'currency',
       'debit',
       'description',
       'entry_type',
