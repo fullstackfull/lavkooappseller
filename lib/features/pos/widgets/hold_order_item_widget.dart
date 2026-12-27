@@ -48,7 +48,7 @@ class HoldOrderItemWidget extends StatelessWidget {
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
               icon: const Icon(Icons.receipt_long_outlined, size: 20),
-              label: Text('${customerCard.cart?.length} ${getTranslated('items', context)}'),
+              label: Text('${getTranslated('items', context)}: ${customerCard.cart?.length ?? 0}'),
               onPressed: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,

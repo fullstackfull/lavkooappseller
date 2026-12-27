@@ -381,6 +381,7 @@
   "order_wise": "Order wise",
   "product_wise": "Product wise",
   "category_wise": "Category wise",
+  "no_tax": "No tax",
   "on_going_orders": "Ongoing Orders",
   "completed_orders": "Completed Orders",
   "qty": "Qty",

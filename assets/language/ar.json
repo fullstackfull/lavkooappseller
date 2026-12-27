@@ -381,6 +381,7 @@
   "order_wise": "حسب الطلب",
   "product_wise": "حسب المنتج",
   "category_wise": "حسب الفئة",
+  "no_tax": "بلا ضريبة",
   "on_going_orders": "الطلبات الجارية",
   "completed_orders": "الطلبات المكتملة",
   "qty": "الكمية",
