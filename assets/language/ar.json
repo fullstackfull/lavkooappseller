@@ -2996,5 +2996,12 @@
   "insight_order_state_canceled_paid": "أُلغي والمبلغ ما زال مدفوعاً",
   "hidden_from_the_shop": "مخفي من المتجر",
   "without_a_discount": "دون خصم",
-  "expired_since": "انتهت في"
+  "expired_since": "انتهت في",
+  "unit_of_sale_kg": "كيلوغرام",
+  "unit_of_sale_pc": "قطعة",
+  "unit_of_sale_gms": "غرام",
+  "unit_of_sale_ltrs": "لتر",
+  "unit_of_sale_pair": "زوج",
+  "unit_of_sale_oz": "أونصة",
+  "unit_of_sale_lb": "رطل"
 }

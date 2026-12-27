@@ -125,12 +125,12 @@ class AddProductRepository implements AddProductRepositoryInterface {
           '${dioClient!.baseUrl}${AppConstants.uploadProductImageUri}',
         ));
     if (kDebugMode) {
-      print('==image is exist or not=${imageForUpload.image!.path}');
+      print('==image is exist or not=${imageForUpload.image?.path}');
     }
     request.headers.addAll(dioClient!.multipartHeaders(
         token: Provider.of<AuthController>(context, listen: false)
             .getUserToken()));
-    if (Platform.isAndroid || Platform.isIOS && imageForUpload.image != null) {
+    if (imageForUpload.image != null) {
       File file = File(imageForUpload.image!.path);
       request.files.add(http.MultipartFile(
           'image', file.readAsBytes().asStream(), file.lengthSync(),

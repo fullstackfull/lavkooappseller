@@ -32,6 +32,7 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -175,7 +176,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
           value: '${getTranslated('${product.productType}', context)}${product.productType == 'digital' ? ' (${getTranslated('${product.digitalProductType}', context)})' : ''}',
         ),
         if (isPhysical) ...[
-          LavkooFactWidget(name: getTranslated('product_unit', context)!, value: product.unit ?? ''),
+          LavkooFactWidget(name: getTranslated('product_unit', context)!, value: product.unit == null ? '' : ServedWords.ofUnit(product.unit!, context)),
           LavkooFactWidget(name: getTranslated('current_stock', context)!, value: '${product.currentStock ?? 0}'),
         ],
         LavkooFactWidget(name: getTranslated('product_sku', context)!, value: product.code ?? ''),

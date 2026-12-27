@@ -2996,5 +2996,12 @@
   "insight_order_state_canceled_paid": "Cancelled while still paid",
   "hidden_from_the_shop": "Hidden from the shop",
   "without_a_discount": "No discount",
-  "expired_since": "Expired on"
+  "expired_since": "Expired on",
+  "unit_of_sale_kg": "Kilogram",
+  "unit_of_sale_pc": "Piece",
+  "unit_of_sale_gms": "Gram",
+  "unit_of_sale_ltrs": "Litre",
+  "unit_of_sale_pair": "Pair",
+  "unit_of_sale_oz": "Ounce",
+  "unit_of_sale_lb": "Pound"
 }
