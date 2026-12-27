@@ -19,8 +19,11 @@ void main() {
         bottomNavigationBar: SizedBox(height: 76, child: TextButton(onPressed: () => pressed++, child: const Text('send'))),
       ),
     ));
+    showCustomSnackBarWidget('a reason of before', page);
+    await tester.pump(const Duration(milliseconds: 300));
     showCustomSnackBarWidget('refused', page);
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text('a reason of before'), findsNothing, reason: 'the last message is the one that is read');
     expect(find.text('refused'), findsOneWidget);
 
     await tester.tap(find.text('send'));

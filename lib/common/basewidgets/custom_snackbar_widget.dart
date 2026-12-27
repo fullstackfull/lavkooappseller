@@ -21,6 +21,9 @@ double _keyboardOf(BuildContext context) {
 
 void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isError = true, bool isToaster = false, SnackBarType? sanckBarType}) {
     final scaffold = ScaffoldMessenger.of(context ?? Get.context!);
+    // The last word counts: it does not wait behind one that is no longer so.
+    scaffold.removeCurrentSnackBar();
+    scaffold.clearSnackBars();
     scaffold.showSnackBar(
       SnackBar(
         elevation: 0.0,
