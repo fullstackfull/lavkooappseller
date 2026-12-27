@@ -32,7 +32,6 @@ const String _updatePath = '/api/v3/seller/orders/order-detail-info-update';
 const String _enNoInternet = 'No internet connection';
 const String _enTimeout = 'Connection timed out. Please try again';
 const String _enServerError = 'Server error. Please try again later';
-const String _enSomethingWentWrong = 'Something went wrong. Please try again';
 const String _enUpdated = 'Updated Successfully';
 
 /// The same two messages as ar.json writes them: what a seller in any of the six markets actually reads.
