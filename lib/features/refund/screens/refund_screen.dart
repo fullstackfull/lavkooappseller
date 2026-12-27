@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
@@ -11,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controll
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -45,14 +47,7 @@ class _RefundScreenState extends State<RefundScreen> {
     } else {
       refundController.setFilterActive(true);
       if (selected == 'custom_date') {
-        showModalBottomSheet(
-          backgroundColor: Theme.of(context).cardColor,
-          useSafeArea: true,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(LavkooShape.card))),
-          isScrollControlled: true,
-          context: context,
-          builder: (BuildContext context) => const VatFilterBottomSheet(formRefund: true),
-        );
+        showLavkooSheet(context, (BuildContext context) => const VatFilterBottomSheet(formRefund: true));
       } else {
         refundController.getRefundList(context, type: selected, isReload: true);
       }
@@ -148,7 +143,7 @@ class _RefundScreenState extends State<RefundScreen> {
                         itemBuilder: (context, index) => AmountsInWidget(currencyCode: refundList[index].order?.currencyCode, child: RefundWidget(refundModel: refundList[index]).animateListEntrance(index)),
                       ),
                     )
-                  : const NoDataScreen(title: 'no_refund_request_found'),
+                  : const NoDataScreen(title: 'no_refund_request_found', scene: LavkooScene.parcel),
             ),
           ]);
         }),

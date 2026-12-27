@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -105,7 +106,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
                       ? const LavkooBonesWidget(
                           height: 150, count: 4, padding: EdgeInsets.zero)
                       : LavkooEmptyWidget(
-                          icon: Icons.bar_chart_rounded,
+                          scene: LavkooScene.lipstickChart,
                           title: getTranslated('no_report_yet', context)!,
                           note: getTranslated('no_report_yet_note', context),
                         )

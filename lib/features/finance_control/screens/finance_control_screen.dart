@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -557,7 +558,7 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
       : LavkooUnreadWidget(why: finance.whyNotRead(part), again: finance.load);
 
   Widget _message(BuildContext context, String key) =>
-      Center(child: LavkooEmptyWidget(icon: Icons.fact_check_outlined, title: getTranslated(key, context) ?? ''));
+      Center(child: LavkooEmptyWidget(scene: LavkooScene.receipt, title: getTranslated(key, context) ?? ''));
 
   void _runSimulation(FinanceControlController finance) {
     finance.simulate({

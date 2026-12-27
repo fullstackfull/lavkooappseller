@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/action_center/widgets/insight_acti
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 
 /// Everything waiting for the seller, in one list, worst first.
 ///
@@ -65,7 +66,7 @@ class _ActionCenterScreenState extends State<ActionCenterScreen> {
                         ? const LavkooBonesWidget(height: 84, count: 6, padding: EdgeInsets.zero)
                         // An empty Action Center is a good day, not a broken screen.
                         : LavkooEmptyWidget(
-                            icon: Icons.task_alt_rounded,
+                            scene: LavkooScene.rings,
                             title: getTranslated('all_done', context)!,
                             note: getTranslated('nothing_needs_attention', context),
                             padding: const EdgeInsets.fromLTRB(32, 96, 32, 40),

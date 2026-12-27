@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/platform_offer_models.dart';
@@ -44,7 +45,7 @@ class _PlatformOffersHistoryScreenState
           final List<OfferDecisionModel>? history = widget.controller.history;
           if (history == null && !widget.controller.isHistoryLoading) {
             return LavkooEmptyWidget(
-              icon: Icons.cloud_off_outlined,
+              scene: LavkooScene.candleOut,
               title: getTranslated('something_went_wrong', context) ?? '',
               action: OutlinedButton(
                   onPressed: widget.controller.loadHistory,
@@ -59,7 +60,7 @@ class _PlatformOffersHistoryScreenState
           }
           if (history.isEmpty) {
             return LavkooEmptyWidget(
-                icon: Icons.history_rounded,
+                scene: LavkooScene.hourglass,
                 title: getTranslated('your_shop_gave_no_answer_yet', context) ??
                     '');
           }

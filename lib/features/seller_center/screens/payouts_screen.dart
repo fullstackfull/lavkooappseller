@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
@@ -17,6 +18,7 @@ import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -69,11 +71,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
                 ElevatedButton(
                   onPressed: !_canRequest(payouts)
                       ? null
-                      : () => showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (_) => RequestPayoutSheetWidget(payouts: payouts),
-                          ),
+                      : () => showLavkooSheet<void>(context, (_) => RequestPayoutSheetWidget(payouts: payouts)),
                   child: Text(getTranslated('request_payout', context)!),
                 ),
               ]),
@@ -132,7 +130,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         }).animateSectionEntrance(index: 1),
       if (payouts.requests.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.outbox_outlined,
+          scene: LavkooScene.card,
           title: getTranslated('no_payout_request_yet', context)!,
           note: getTranslated('no_payout_request_yet_note', context),
         )

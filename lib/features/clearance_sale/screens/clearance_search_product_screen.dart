@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/profile/controllers/profile_contro
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
@@ -64,7 +65,7 @@ class _ClearanceSearchProductScreenState extends State<ClearanceSearchProductScr
 
             Expanded(
               child: isEmpty
-                  ? const NoDataScreen(title: 'clearance_choose_products')
+                  ? const NoDataScreen(title: 'clearance_choose_products', scene: LavkooScene.ticket)
                   : SingleChildScrollView(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         LavkooSectionTitleWidget(

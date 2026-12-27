@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/controllers/bulk_job_controller.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/domain/models/bulk_job_models.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_edit_screen.dart';
@@ -72,7 +73,7 @@ class _BulkJobsScreenState extends State<BulkJobsScreen> {
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.symmetric(vertical: 96),
-                        children: const [NoDataScreen(title: 'bulk_no_changes_yet', padding: EdgeInsets.zero)],
+                        children: const [NoDataScreen(title: 'bulk_no_changes_yet', scene: LavkooScene.hourglass, padding: EdgeInsets.zero)],
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),

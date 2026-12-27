@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controll
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -39,7 +40,7 @@ class ChangeLogWidget extends StatelessWidget {
               ]),
             ),
             if (steps.isEmpty)
-              const Padding(padding: EdgeInsets.only(top: 40), child: NoDataScreen(title: 'refund_no_change_yet', padding: EdgeInsets.zero))
+              const Padding(padding: EdgeInsets.only(top: 40), child: NoDataScreen(title: 'refund_no_change_yet', scene: LavkooScene.hourglass, padding: EdgeInsets.zero))
             else
               LavkooCardWidget(
                 child: Column(children: [

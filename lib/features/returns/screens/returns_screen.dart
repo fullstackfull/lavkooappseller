@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/returns/controllers/return_controller.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/screens/return_details_screen.dart';
@@ -69,7 +70,7 @@ class _ReturnsScreenState extends State<ReturnsScreen> {
                         else
                           const Padding(
                             padding: EdgeInsets.only(top: 60),
-                            child: NoDataScreen(title: 'no_returns_yet', padding: EdgeInsets.zero),
+                            child: NoDataScreen(title: 'no_returns_yet', scene: LavkooScene.parcel, padding: EdgeInsets.zero),
                           ),
                       ])
                     : ListView.separated(

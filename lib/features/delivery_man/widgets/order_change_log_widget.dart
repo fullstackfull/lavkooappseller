@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -39,7 +40,7 @@ class _OrderChangeLogWidgetState extends State<OrderChangeLogWidget> {
         if (steps == null) return const LavkooBonesWidget(height: 56, count: 4, padding: EdgeInsets.zero);
         if (steps.isEmpty) {
           return LavkooEmptyWidget(
-              icon: Icons.history_rounded, title: getTranslated('no_data_found', context) ?? '');
+              scene: LavkooScene.hourglass, title: getTranslated('no_data_found', context) ?? '');
         }
 
         return Column(children: [

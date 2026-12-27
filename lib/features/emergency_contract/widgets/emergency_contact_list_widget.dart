@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/emergency_contact_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class EmergencyContactListViewWidget extends StatelessWidget {
@@ -24,7 +25,7 @@ class EmergencyContactListViewWidget extends StatelessWidget {
       }
       if (shown.isEmpty) {
         return LavkooEmptyWidget(
-          icon: contacts.isSearchActive ? Icons.search_off_rounded : Icons.emergency_outlined,
+          scene: contacts.isSearchActive ? LavkooScene.searchNone : LavkooScene.bell,
           title: getTranslated(contacts.isSearchActive ? 'no_contact_matches' : 'no_contact_yet', context)!,
           note: contacts.isSearchActive ? null : getTranslated('no_contact_yet_note', context),
         );

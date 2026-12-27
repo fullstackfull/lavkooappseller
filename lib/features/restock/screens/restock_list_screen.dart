@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
@@ -110,7 +111,8 @@ class _RestockListScreenState extends State<RestockListScreen> {
                           waiting: const LavkooBonesWidget(height: 132, count: 5, padding: EdgeInsets.symmetric(horizontal: 16)),
                         )
                       : (restockProducts.data?.isEmpty ?? true)
-                      ? NoDataScreen(title: restockController.isNarrowed ? 'product_not_found' : 'no_restock_requests')
+                      ? NoDataScreen(title: restockController.isNarrowed ? 'product_not_found' : 'no_restock_requests',
+                            scene: restockController.isNarrowed ? LavkooScene.searchNone : LavkooScene.bell)
                       : SingleChildScrollView(
                           controller: scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),

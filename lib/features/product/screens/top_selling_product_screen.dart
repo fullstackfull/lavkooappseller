@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/top_selling_
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/top_most_product_card_widget.dart';
@@ -61,7 +62,7 @@ class TopSellingProductScreen extends StatelessWidget {
                 ),
               ),
             ) : Padding(padding: EdgeInsets.only(top: isMain ? 0.0 :MediaQuery.of(context).size.height/3),
-                child: const NoDataScreen()) : const SizedBox.shrink(),
+                child: const NoDataScreen(scene: LavkooScene.shelf)) : const SizedBox.shrink(),
 
           ]);
         },

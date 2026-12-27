@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/profile/controllers/profile_contro
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
@@ -138,7 +139,7 @@ class _ProductViewWidgetState extends State<ProductViewWidget> {
                           return ProductRowWidget(product: prodProvider.sellerProductModel!.products![index]).animateListEntrance(index);
                         },
                     ),
-                  ) : const NoDataScreen() : const OrderShimmer(),
+                  ) : const NoDataScreen(scene: LavkooScene.shelf) : const OrderShimmer(),
 
 
                 if (widget.keyboardHeight == 0)

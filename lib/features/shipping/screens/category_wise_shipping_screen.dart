@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/shipping/widgets/category_wise_shi
 import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shipping_type_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -62,7 +63,7 @@ class _CategoryWiseShippingScreenState extends State<CategoryWiseShippingScreen>
                   )
                 : categories.isEmpty
                     ? LavkooEmptyWidget(
-                        icon: Icons.category_outlined,
+                        scene: LavkooScene.shelf,
                         title: getTranslated('no_category_to_ship_yet', context)!,
                         note: getTranslated('no_category_to_ship_yet_note', context),
                       )

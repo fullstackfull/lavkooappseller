@@ -1,22 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A page or a part of it that has nothing to show yet: what will stand here and what brings it.
 class LavkooEmptyWidget extends StatelessWidget {
   const LavkooEmptyWidget({
     super.key,
-    required this.icon,
+    required this.scene,
     required this.title,
     this.note,
     this.action,
-    this.padding = const EdgeInsets.fromLTRB(32, 40, 32, 40),
+    this.sceneSize = 156,
+    this.padding = const EdgeInsets.fromLTRB(32, 24, 32, 40),
   });
 
-  final IconData icon;
+  final LavkooScene scene;
   final String title;
   final String? note;
   final Widget? action;
+
+  /// Smaller where only a part of a page is empty.
+  final double sceneSize;
   final EdgeInsetsGeometry padding;
 
   @override
@@ -27,28 +31,26 @@ class LavkooEmptyWidget extends StatelessWidget {
       child: SingleChildScrollView(
         padding: padding,
         child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          Container(
-            width: 84,
-            height: 84,
-            decoration: BoxDecoration(
-                color: palette.surfaceAlt.withValues(alpha: .6),
-                shape: BoxShape.circle,
-                border:
-                    Border.all(color: palette.accent.withValues(alpha: .4))),
-            child: Icon(icon, size: 34, color: palette.primary),
-          ),
-          const SizedBox(height: 16),
+          LavkooSceneWidget(scene, size: sceneSize),
+          const SizedBox(height: 10),
           Text(title,
               textAlign: TextAlign.center,
-              style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
-          if (note?.isNotEmpty ?? false) ...<Widget>[
-            const SizedBox(height: 6),
-            Text(note!,
-                textAlign: TextAlign.center,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5, height: 1.6, color: palette.mutedText)),
-          ],
-          if (action != null) ...<Widget>[const SizedBox(height: 18), action!],
+              style: LavkooType.words(18, FontWeight.w800, palette.text)
+                  .copyWith(height: 1.35)),
+          if (note?.isNotEmpty ?? false)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Text(note!,
+                    textAlign: TextAlign.center,
+                    style:
+                        LavkooType.words(14, FontWeight.w500, palette.mutedText)
+                            .copyWith(height: 1.6)),
+              ),
+            ),
+          if (action != null)
+            Padding(padding: const EdgeInsets.only(top: 18), child: action),
         ]),
       ),
     );

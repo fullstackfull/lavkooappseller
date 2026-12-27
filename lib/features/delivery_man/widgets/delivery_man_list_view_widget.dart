@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class DeliveryManListViewWidget extends StatelessWidget {
@@ -24,7 +25,7 @@ class DeliveryManListViewWidget extends StatelessWidget {
       }
       if (riders.isEmpty) {
         return LavkooEmptyWidget(
-          icon: Icons.delivery_dining_outlined,
+          scene: LavkooScene.van,
           title: getTranslated('no_deliveryman_found', context)!,
           note: getTranslated('no_deliveryman_found_note', context),
         );

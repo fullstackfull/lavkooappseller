@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_card.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class WithdrawListView extends StatelessWidget {
@@ -24,7 +25,7 @@ class WithdrawListView extends StatelessWidget {
       }
       if (requests.isEmpty) {
         return LavkooEmptyWidget(
-          icon: Icons.payments_outlined,
+          scene: LavkooScene.card,
           title: getTranslated('no_withdraw_request_yet', context)!,
           note: getTranslated('no_withdraw_request_yet_note', context),
         );

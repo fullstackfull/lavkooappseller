@@ -21,6 +21,7 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -99,7 +100,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ? const ChatShimmerWidget()
                 : (messages?.isEmpty ?? true)
                     ? LavkooEmptyWidget(
-                        icon: Icons.waving_hand_outlined,
+                        scene: LavkooScene.chat,
                         title: getTranslated('no_messages_here_yet', context)!,
                         note: getTranslated('no_messages_here_yet_note', context),
                       )

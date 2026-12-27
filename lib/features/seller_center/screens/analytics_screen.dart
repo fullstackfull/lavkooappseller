@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -90,7 +91,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   /// The backend says why the window is empty; passing the reason through beats an empty screen.
   Widget _nothing(BuildContext context, SellerAnalyticsModel analytics) => LavkooEmptyWidget(
-        icon: Icons.query_stats_rounded,
+        scene: LavkooScene.lipstickChart,
         title: getTranslated('no_analytics_data_yet', context)!,
         note: getTranslated('analytics_state_${analytics.state}', context) ??
             getTranslated('no_traffic_in_this_period', context),
@@ -159,7 +160,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       ).animateSectionEntrance(index: 2),
       if (analytics.products.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.inventory_2_outlined,
+          scene: LavkooScene.shelf,
           title: getTranslated('no_product_was_viewed', context)!,
         )
       else

@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/hold_order_item_widget.dart';
@@ -38,7 +39,7 @@ class _HoldOrderScreenState extends State<HoldOrderScreen> {
         return Scaffold(
           appBar: CustomAppBarWidget(title: '${getTranslated('hold_orders', context)}${held.isEmpty ? '' : ' (${held.length})'}'),
           body: held.isEmpty
-              ? const NoDataScreen(title: 'no_hold_order')
+              ? const NoDataScreen(title: 'no_hold_order', scene: LavkooScene.bagEmpty)
               : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
                   if(held.length > 1) ...[
                     CustomSearchFieldWidget(

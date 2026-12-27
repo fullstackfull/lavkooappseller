@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/helper/open_outside.dart';
@@ -15,6 +16,7 @@ import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
@@ -58,7 +60,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           }
           if (notices?.isEmpty ?? true) {
             return LavkooEmptyWidget(
-              icon: Icons.notifications_none_rounded,
+              scene: LavkooScene.bell,
               title: getTranslated('no_notifications_yet', context)!,
               note: getTranslated('no_notifications_yet_note', context),
             );
@@ -122,15 +124,11 @@ class NotificationCard extends StatelessWidget {
       borderColor: isNew ? palette.primary.withValues(alpha: .35) : null,
       onTap: () {
         Provider.of<NotificationController>(context, listen: false).seenNotification(notificationItem.id!);
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => NotificationDialog(
+        showLavkooSheet(context, (_) => NotificationDialog(
             title: notificationItem.title ?? '',
             subTitle: notificationItem.createdAt ?? '',
             description: notificationItem.description,
-          ),
-        );
+          ));
       },
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Icon(isNew ? Icons.notifications_active_outlined : Icons.notifications_none_rounded,

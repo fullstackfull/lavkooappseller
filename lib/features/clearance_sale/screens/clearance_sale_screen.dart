@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 
 
@@ -104,7 +105,7 @@ class _ClearanceSaleScreenState extends State<ClearanceSaleScreen> {
                   else if (products.isEmpty)
                     const Padding(
                       padding: EdgeInsets.fromLTRB(16, 24, 16, 24),
-                      child: NoDataScreen(title: 'add_product_show_in_the_clearance', padding: EdgeInsets.zero),
+                      child: NoDataScreen(title: 'add_product_show_in_the_clearance', scene: LavkooScene.ticket, padding: EdgeInsets.zero),
                     )
                   else
                     PaginatedListViewWidget(

@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_cont
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shipping_type_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class ProductWiseShippingWidget extends StatefulWidget {
@@ -29,7 +30,7 @@ class _ProductWiseShippingWidgetState extends State<ProductWiseShippingWidget> {
         const DropDownForShippingTypeWidget(),
         Expanded(
           child: LavkooEmptyWidget(
-            icon: Icons.inventory_2_outlined,
+            scene: LavkooScene.shelf,
             title: getTranslated('product_wise_means', context)!,
             note: getTranslated('product_wise_delivery_note', context),
           ),

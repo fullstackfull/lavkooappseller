@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
@@ -144,7 +145,7 @@ class _StatementScreenState extends State<StatementScreen> {
                     child: statements.isLoading
                         ? const LavkooBonesWidget(count: 4, padding: EdgeInsets.symmetric(horizontal: 16))
                         : LavkooEmptyWidget(
-                            icon: Icons.receipt_long_outlined,
+                            scene: LavkooScene.receipt,
                             title: getTranslated('no_entries_yet', context)!,
                             note: getTranslated('no_entries_yet_note', context),
                             action: statements.from == null && statements.to == null && statements.entryType == null

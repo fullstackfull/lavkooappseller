@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_card_widget.dart';
@@ -70,7 +71,7 @@ class _CouponListScreenState extends State<CouponListScreen> {
               final List<Coupons> own = couponProvider.couponModel!.coupons ?? [];
               final List<Coupons> platformCoupons = couponProvider.couponModel!.platformCoupons ?? [];
 
-              if (own.isEmpty && platformCoupons.isEmpty) return const NoDataScreen(title: 'no_coupons_yet');
+              if (own.isEmpty && platformCoupons.isEmpty) return const NoDataScreen(title: 'no_coupons_yet', scene: LavkooScene.ticket);
 
               return SingleChildScrollView(
                 controller: scrollController,

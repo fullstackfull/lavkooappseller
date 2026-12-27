@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_theme.dart';
 
 import 'kit/kit_specimen.dart';
+import 'kit/kit_specimen_more.dart';
 
 /// Draws every part of the kit on one long page, by day and by night, in Arabic and in English, without
 /// a server. The figures on it are specimens and are nowhere in the app.
@@ -33,9 +34,17 @@ void main() {
     }
   });
 
+  const Map<String, Widget> pages = <String, Widget>{
+    'kit': KitSpecimen(),
+    'more': KitSpecimenMore(),
+  };
+
   for (final Brightness light in Brightness.values) {
-    for (final String language in <String>['ar', 'en']) {
-      testWidgets('${light.name} $language', (WidgetTester tester) async {
+    for (final (String language, String page) in <(String, String)>[
+      for (final String language in <String>['ar', 'en'])
+        for (final String page in pages.keys) (language, page),
+    ]) {
+      testWidgets('$page ${light.name} $language', (WidgetTester tester) async {
         tester.view
           ..physicalSize = phone * 2
           ..devicePixelRatio = 2;
@@ -49,11 +58,11 @@ void main() {
           locale: Locale(language),
           supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          home: const LavkooGroundWidget(child: KitSpecimen()),
+          home: LavkooGroundWidget(child: pages[page]!),
         ));
         await tester.runAsync(
             () => Future<void>.delayed(const Duration(milliseconds: 600)));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 3));
 
         final OffsetLayer layer =
             tester.binding.renderViews.first.debugLayer! as OffsetLayer;
@@ -62,7 +71,7 @@ void main() {
           final ByteData? bytes =
               await picture.toByteData(format: ui.ImageByteFormat.png);
           File(
-              '${asked['PICTURES'] ?? 'build/pictures'}/kit-${light.name}-$language.png')
+              '${asked['PICTURES'] ?? 'build/pictures'}/$page-${light.name}-$language.png')
             ..createSync(recursive: true)
             ..writeAsBytesSync(bytes!.buffer.asUint8List());
         });

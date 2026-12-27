@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_deli
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_order_history_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class DeliveryManOrderListScreen extends StatefulWidget {
@@ -41,7 +42,7 @@ class _DeliveryManOrderListScreenState extends State<DeliveryManOrderListScreen>
       }
       if (orders?.isEmpty ?? true) {
         return LavkooEmptyWidget(
-          icon: Icons.receipt_long_outlined,
+          scene: LavkooScene.receipt,
           title: getTranslated('no_order_found', context)!,
           note: getTranslated('no_rider_order_note', context),
         );

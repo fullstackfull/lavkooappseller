@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/chat/widgets/chat_card_widget.dart
 import 'package:syriacosmeticsmanger/features/chat/widgets/chat_header_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/helper/leave_page.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
@@ -65,7 +66,7 @@ class _InboxScreenState extends State<InboxScreen> {
                     )
                   : (chats?.isEmpty ?? true)
                       ? LavkooEmptyWidget(
-                          icon: Icons.forum_outlined,
+                          scene: LavkooScene.chat,
                           title: getTranslated(chatProvider.userTypeIndex == 0 ? 'no_customer_found' : 'no_deliveryman_talks', context)!,
                           note: getTranslated('no_conversations_note', context),
                         )

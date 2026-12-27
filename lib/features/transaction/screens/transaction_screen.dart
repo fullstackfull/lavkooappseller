@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_days_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -135,7 +136,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
                       child: TransactionShimmerWidget())
                   : list.isEmpty
                       ? LavkooEmptyWidget(
-                          icon: Icons.receipt_long_outlined,
+                          scene: LavkooScene.receipt,
                           title: getTranslated('no_withdrawals_yet', context)!,
                           note: getTranslated(
                               isFiltered

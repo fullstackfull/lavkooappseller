@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
@@ -57,7 +58,7 @@ class _BrandClaimsScreenState extends State<BrandClaimsScreen> {
           }
 
           if (brands.exposure.isEmpty) {
-            return const NoDataScreen(title: 'you_do_not_sell_under_any_brand');
+            return const NoDataScreen(title: 'you_do_not_sell_under_any_brand', scene: LavkooScene.shelf);
           }
 
           final List<BrandExposureModel> ordered = [

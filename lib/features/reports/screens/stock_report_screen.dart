@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
@@ -76,7 +77,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
                   reports.isLoading
                       ? const LavkooBonesWidget(height: 110, count: 5, padding: EdgeInsets.zero)
                       : LavkooEmptyWidget(
-                          icon: Icons.stacked_bar_chart_rounded,
+                          scene: LavkooScene.lipstickChart,
                           title: getTranslated('no_report_yet', context)!,
                           note: getTranslated('no_report_yet_note', context),
                         )
@@ -115,7 +116,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
 
                   if (report.products.isEmpty)
                     LavkooEmptyWidget(
-                      icon: Icons.inventory_2_outlined,
+                      scene: LavkooScene.shelf,
                       title: getTranslated('no_products_in_this_choice', context)!,
                     )
                   else

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
@@ -22,7 +23,7 @@ class SelectCategoryWidget extends StatelessWidget {
               height: 48, padding: EdgeInsets.only(bottom: 14));
         }
         if (categories.categoryList!.isEmpty) {
-          return const NoDataScreen(title: 'no_category_found', padding: EdgeInsets.zero);
+          return const NoDataScreen(title: 'no_category_found', scene: LavkooScene.shelf, padding: EdgeInsets.zero);
         }
 
         return Column(children: <Widget>[

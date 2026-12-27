@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
@@ -72,7 +73,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
                 ),
               ] : [
                 const SizedBox(height: 40),
-                NoDataScreen(title: getTranslated('no_reviews_found', context), padding: EdgeInsets.zero),
+                NoDataScreen(title: 'no_reviews_found', scene: LavkooScene.star, padding: EdgeInsets.zero),
               ],
             );
           }

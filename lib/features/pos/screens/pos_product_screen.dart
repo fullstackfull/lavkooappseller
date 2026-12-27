@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/pos_cart_bar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -15,6 +16,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_delegate_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/category_filter_botto_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/pos_product_list_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/pos_product_shimmer_widget.dart';
@@ -85,7 +87,7 @@ class _POSProductScreenState extends State<POSProductScreen> {
                       productList != null ? productList.isNotEmpty ?
                       PosProductListWidget(productList : productList, scrollController: _scrollController,productProvider: prodProvider) : Padding(
                         padding: EdgeInsets.symmetric(vertical: MediaQuery.of(context).size.height/8),
-                        child: const NoDataScreen(),
+                        child: const NoDataScreen(scene: LavkooScene.shelf),
                       ) : const PosProductShimmerWidget(),
 
                       if(prodProvider.isLoading && productList != null) const Padding(
@@ -121,11 +123,7 @@ class _POSProductScreenState extends State<POSProductScreen> {
           }
         },
         isFilter: true,
-        filterAction: () => showModalBottomSheet(
-          isScrollControlled: true,
-          context: context,
-          builder: (_) => const CategoryFilterBottomSheetWidget(),
-        ),
+        filterAction: () => showLavkooSheet(context, (_) => const CategoryFilterBottomSheetWidget()),
       ),
     );
   }

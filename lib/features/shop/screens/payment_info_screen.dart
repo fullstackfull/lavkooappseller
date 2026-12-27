@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/payment_information_model.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
@@ -14,6 +15,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
@@ -110,7 +112,7 @@ class PaymentMethodEmptyWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LavkooEmptyWidget(
-      icon: Icons.account_balance_outlined,
+      scene: LavkooScene.card,
       title: getTranslated('no_payment_info', context)!,
       note: getTranslated('no_payment_info_note', context),
       action: CustomButtonWidget(btnTxt: getTranslated('add_payment_info', context), onTap: () => _add(context)),
@@ -183,11 +185,7 @@ class PaymentInfoWidget extends StatelessWidget {
 
   void _askToTurn(
       BuildContext context, ShopController shopController, PaymentInfoData? method, bool isActive) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => StatusChangeBottomSheetWidget(
+    showLavkooSheet<void>(context, (_) => StatusChangeBottomSheetWidget(
         title: '${getTranslated(method?.isActive ?? false ? 'do_you_want_to_to_disable_the' : 'do_you_want_to_to_enable_the', context) ?? ''} '
             '${method?.methodName ?? ''}',
         subtitle: getTranslated('turning_on_this_status_will_make', context),
@@ -196,8 +194,7 @@ class PaymentInfoWidget extends StatelessWidget {
           shopController.updatePaymentMethodStatus(isActive, index, method?.id ?? 0);
           Navigator.pop(Get.context!);
         },
-      ),
-    );
+      ));
   }
 
   Widget _actions(

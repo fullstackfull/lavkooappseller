@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -11,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/storefront/widgets/market_of_a_row
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
@@ -37,11 +39,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
     super.initState();
   }
 
-  void _submit([String? documentType]) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => SubmitDocumentSheetWidget(documentType: documentType),
-      );
+  void _submit([String? documentType]) => showLavkooSheet<void>(context, (_) => SubmitDocumentSheetWidget(documentType: documentType));
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +108,7 @@ class _VerificationScreenState extends State<VerificationScreen> {
         ]).animateSectionEntrance(index: 1),
       if (verification.documents.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.folder_open_rounded,
+          scene: LavkooScene.receipt,
           title: getTranslated('no_document_submitted_yet', context)!,
           note: getTranslated('no_document_submitted_yet_note', context),
         )

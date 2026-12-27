@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -89,7 +90,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     : security.refusalOf(_part) != null
                     ? <Widget>[
                         LavkooEmptyWidget(
-                          icon: Icons.lock_outline_rounded,
+                          scene: LavkooScene.lock,
                           title: security.refusalOf(_part)!,
                           action: OutlinedButton(onPressed: security.load, child: Text(getTranslated('retry', context)!)),
                         ),
@@ -143,7 +144,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         if (holder.isOwner || !managed.contains(holder.id)) AccessHolderTile(holder: holder),
       if (security.staff.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.group_add_outlined,
+          scene: LavkooScene.heart,
           title: getTranslated('nobody_else_yet', context)!,
           note: getTranslated('nobody_else_yet_note', context),
         ),
@@ -166,7 +167,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
         _Lead(text: getTranslated('a_change_here_takes_effect_on_the_next_request', context)!),
         if (security.roles.isEmpty)
           LavkooEmptyWidget(
-            icon: Icons.badge_outlined,
+            scene: LavkooScene.pin,
             title: getTranslated('no_roles_yet', context)!,
             note: getTranslated('no_roles_yet_note', context),
           ),
@@ -238,7 +239,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
   List<Widget> _log(BuildContext context, SecurityController security) => [
         if (security.audit.isEmpty)
           LavkooEmptyWidget(
-            icon: Icons.history_rounded,
+            scene: LavkooScene.hourglass,
             title: getTranslated('nothing_recorded_yet', context)!,
             note: getTranslated('nothing_recorded_yet_note', context),
           )

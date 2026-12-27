@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/localization/controllers/localization_contr
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/product_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
@@ -90,7 +91,7 @@ class StockOutProductView extends StatelessWidget {
                 itemBuilder: (ctx,index){
                   return StockOutProductWidget(productModel: productList[index]).animateListEntrance(index);
                 })),
-          ): const Expanded(child: NoDataScreen()) : const Expanded(child: OrderShimmer()),
+          ): const Expanded(child: NoDataScreen(scene: LavkooScene.bottleFull)) : const Expanded(child: OrderShimmer()),
 
           prodProvider.isPaginationLoading ? Center(child: Padding(
             padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),

@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.d
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
@@ -65,7 +66,7 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
                     count: 3,
                     padding: EdgeInsets.fromLTRB(16, 8, 16, 16))
                 : LavkooEmptyWidget(
-                    icon: Icons.cloud_off_outlined,
+                    scene: LavkooScene.candleOut,
                     title: getTranslated('something_went_wrong', context) ?? '',
                     action: OutlinedButton(
                         onPressed: _controller.load,
@@ -82,7 +83,7 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
                   ? _page(context, offers)
                   : <Widget>[
                       LavkooEmptyWidget(
-                          icon: Icons.local_offer_outlined,
+                          scene: LavkooScene.ticket,
                           title: getTranslated(
                                   'no_offer_of_the_platform_asks_your_shop_to_pay',
                                   context) ??
@@ -113,7 +114,7 @@ class _PlatformOffersScreenState extends State<PlatformOffersScreen> {
       ),
       if (offers.offers.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.local_offer_outlined,
+          scene: LavkooScene.ticket,
           title: getTranslated(
                   'no_offer_of_the_platform_asks_your_shop_to_pay', context) ??
               '',

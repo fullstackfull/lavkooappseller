@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_deli
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_collected_cash_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -43,7 +44,7 @@ class _CollectedCashFromDeliveryManScreenState extends State<CollectedCashFromDe
       }
       if (rows?.isEmpty ?? true) {
         return LavkooEmptyWidget(
-          icon: Icons.payments_outlined,
+          scene: LavkooScene.card,
           title: getTranslated('no_cash_collected_yet', context)!,
           note: getTranslated('no_cash_collected_yet_note', context),
         );

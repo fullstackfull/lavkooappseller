@@ -1,5 +1,6 @@
  import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -17,6 +18,7 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/order_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
@@ -52,12 +54,7 @@ class _OrderScreenState extends State<OrderScreen> {
             child: LavkooIconButtonWidget(
               icon: Icons.tune_rounded,
               label: getTranslated('filter_data', context) ?? '',
-              onTap: () => showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                useSafeArea: true,
-                builder: (builder) => const OrderListFilterBottomSheet(),
-              ),
+              onTap: () => showLavkooSheet(context, (builder) => const OrderListFilterBottomSheet()),
             ),
           ),
         )),
@@ -94,7 +91,7 @@ class _OrderScreenState extends State<OrderScreen> {
                     waiting: const OrderShimmer(),
                   )
                 : orders.isEmpty
-                    ? const NoDataScreen(title: 'no_order_found')
+                    ? const NoDataScreen(title: 'no_order_found', scene: LavkooScene.bagEmpty)
                     : _list(context, order, orders),
           ),
         ]);

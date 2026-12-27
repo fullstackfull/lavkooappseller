@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/settings/widgets/order_wise_shippi
 import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shipping_type_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -51,7 +52,7 @@ class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
             }
             if (ways.isEmpty) {
               return LavkooEmptyWidget(
-                icon: Icons.local_shipping_outlined,
+                scene: LavkooScene.van,
                 title: getTranslated('no_shipping_way_yet', context)!,
                 note: getTranslated('no_shipping_way_yet_note', context),
               );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_totals_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
@@ -15,6 +16,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
@@ -99,11 +101,7 @@ class _VatReportScreenState extends State<VatReportScreen> {
             if (kinds.isNotEmpty || isFiltered)
               IconButton(
                 tooltip: getTranslated('filter_date', context),
-                onPressed: () => showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  builder: (_) => const VatFilterBottomSheet(),
-                ),
+                onPressed: () => showLavkooSheet<void>(context, (_) => const VatFilterBottomSheet()),
                 icon: Badge(
                   isLabelVisible: isFiltered,
                   smallSize: 8,
@@ -123,7 +121,7 @@ class _VatReportScreenState extends State<VatReportScreen> {
               )
             : kinds.isEmpty && orders.isEmpty
                 ? LavkooEmptyWidget(
-                    icon: Icons.percent_rounded,
+                    scene: LavkooScene.receipt,
                     title: getTranslated('no_tax_report_found', context)!,
                     note: getTranslated(isFiltered ? 'choose_another_period' : 'no_tax_report_note', context),
                   )

@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/review/widgets/review_filter_bottom_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/review/widgets/review_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
@@ -95,7 +96,7 @@ class _ProductReviewScreenState extends State<ProductReviewScreen> {
                             ))),
                           ).animateListEntrance(index),
                         )
-                      : reviewProvider.isLoading ? const LavkooBonesWidget(height: 150, count: 5) : const NoDataScreen(title: 'no_reviews_found')
+                      : reviewProvider.isLoading ? const LavkooBonesWidget(height: 150, count: 5) : const NoDataScreen(title: 'no_reviews_found', scene: LavkooScene.star)
                   : const LavkooBonesWidget(height: 150, count: 5),
             ),
           ]);

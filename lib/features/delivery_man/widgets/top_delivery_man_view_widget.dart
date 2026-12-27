@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/top_delivery_man_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/top_delivery_man_widget.dart';
 
@@ -46,7 +47,7 @@ class TopDeliveryManViewWidget extends StatelessWidget {
               },
             ),
           ): Padding(padding: EdgeInsets.only(top: isMain ? 0.0 :MediaQuery.of(context).size.height/3),
-            child: const NoDataScreen(title: 'no_deliveryman_found'),
+            child: const NoDataScreen(title: 'no_deliveryman_found', scene: LavkooScene.van),
           ) :const SizedBox.shrink(),
 
           deliveryProvider.isLoading ? Center(child: Padding(padding: const EdgeInsets.all(Dimensions.iconSizeExtraSmall),

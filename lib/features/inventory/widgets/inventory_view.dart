@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_adjust_sheet.dart';
@@ -130,7 +131,8 @@ class _InventoryViewState extends State<InventoryView> {
                     Padding(
                       padding: const EdgeInsets.only(top: 24),
                       child: NoDataScreen(
-                        title: widget.productId == null ? getTranslated('no_stock_movements_yet', context) : getTranslated('no_stock_movements_of_the_product', context),
+                        title: widget.productId == null ? 'no_stock_movements_yet' : 'no_stock_movements_of_the_product',
+                        scene: LavkooScene.bottleLow,
                         padding: EdgeInsets.zero,
                       ),
                     ),
