@@ -338,7 +338,6 @@ class AddProductController extends ChangeNotifier {
       _isLoading = false;
       _metaSeoInfo = MetaSeoInfo();
     }else {
-      Provider.of<AddProductImageController>(Get.context!,listen: false).emptyWithColorImage();
       _isLoading = false;
       ApiChecker.checkApi(response, otherwise: getTranslated('product_add_failed', Get.context!));
     }

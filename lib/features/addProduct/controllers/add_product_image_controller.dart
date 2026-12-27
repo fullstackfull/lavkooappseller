@@ -130,6 +130,7 @@ class AddProductImageController extends ChangeNotifier {
 
       String? name = map["image_name"];
       String? type = map["type"];
+      if (name != null) _uploadedInThisTry.add(name);
       if(type == 'product'){
         if(map["image_name"] != null && map["image_name"] != "null"){
           productReturnImageList?.add({
@@ -183,6 +184,15 @@ class AddProductImageController extends ChangeNotifier {
   }
 
 
+
+  final Set<String> _uploadedInThisTry = <String>{};
+
+  /// A product the server refused is sent again with all its pictures: those that were taken in with the refused one are not its own.
+  void forgetTheUploadsOfTheLastTry() {
+    productReturnImageList?.removeWhere((Map<String, dynamic> image) => _uploadedInThisTry.contains(image['image_name']));
+    colorImageObject.removeWhere((ColorImage image) => _uploadedInThisTry.contains(image.imageName?.key));
+    _uploadedInThisTry.clear();
+  }
 
   int totalUploaded = 0;
   void initUpload(){
@@ -363,11 +373,11 @@ class AddProductImageController extends ChangeNotifier {
   }
 
 
+
+
   void emptyWithColorImage() {
     imagesWithColor = [];
   }
-
-
 
   final List<ColorImage> _deletedColorImageList = [];
 
