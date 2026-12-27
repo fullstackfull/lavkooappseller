@@ -110,7 +110,7 @@ class _RestockListScreenState extends State<RestockListScreen> {
                           waiting: const LavkooBonesWidget(height: 132, count: 5, padding: EdgeInsets.symmetric(horizontal: 16)),
                         )
                       : (restockProducts.data?.isEmpty ?? true)
-                      ? const NoDataScreen(title: 'product_not_found')
+                      ? NoDataScreen(title: restockController.isNarrowed ? 'product_not_found' : 'no_restock_requests')
                       : SingleChildScrollView(
                           controller: scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),

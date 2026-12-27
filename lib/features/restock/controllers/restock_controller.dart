@@ -114,6 +114,12 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
 
 
 
+  bool get isNarrowed =>
+      _categoryId != null ||
+      (_searchText ?? '').trim().isNotEmpty ||
+      _startDate != null ||
+      (brands ?? <Brands>[]).any((Brands brand) => brand.checked ?? false);
+
   Future<void> getRestockProductList(int offset) async {
     readsAgain();
     if(offset ==1 && (categoryId != null || (searchText != null || searchText != ''))){

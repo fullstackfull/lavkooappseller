@@ -960,6 +960,7 @@
   "paid_amount_cannot_less_then_order_amount": "يجب ألا يقل المبلغ المدفوع عن مبلغ الطلب",
   "restock": "إعادة التوفير",
   "request_restock_request": "طلبات إعادة التوفير",
+  "no_restock_requests": "لا توجد طلبات لإعادة التوفير",
   "product_not_found": "لم يتم العثور على المنتج",
   "total_request": "عدد الطلبات",
   "last_request": "آخر طلب",

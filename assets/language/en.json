@@ -961,6 +961,7 @@
   "paid_amount_cannot_less_then_order_amount": "The paid amount cannot be less than the order amount",
   "restock": "Restock",
   "request_restock_request": "Restock requests",
+  "no_restock_requests": "No restock requests",
   "product_not_found": "Product not found",
   "total_request": "Requests",
   "last_request": "Last request",
