@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
@@ -21,7 +22,8 @@ class SellerMarketsSource {
   Future<List<OfferedMarket>> markets() async {
     try {
       final Response<dynamic> response =
-          await _client.get(AppConstants.sellerMarketsUri);
+          await _client.get(AppConstants.sellerMarketsUri,
+              options: StorefrontConfig.underNoMarket());
       final dynamic body = response.data;
 
       return body is Map<String, dynamic>

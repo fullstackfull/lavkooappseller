@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:dio/dio.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/seller_market_grant.dart';
@@ -16,7 +17,8 @@ class SellerPrincipalSource {
 
   Future<SellerMarketGrant> grant() async {
     try {
-      final Response<dynamic> response = await _client.get(AppConstants.sellerPrincipalUri);
+      final Response<dynamic> response = await _client.get(AppConstants.sellerPrincipalUri,
+              options: StorefrontConfig.underNoMarket());
       final dynamic body = response.data;
 
       return body is Map<String, dynamic>

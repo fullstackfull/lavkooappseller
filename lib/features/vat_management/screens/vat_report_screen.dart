@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -112,9 +113,13 @@ class _VatReportScreenState extends State<VatReportScreen> {
           ]),
         ),
         body: report == null
-            ? const SingleChildScrollView(
-                physics: NeverScrollableScrollPhysics(),
-                child: LavkooBonesWidget(height: 104, count: 6, padding: EdgeInsets.all(16)),
+            ? LavkooUnreadWidget(
+                why: vatController.whyNotRead(),
+                again: () => vatController.getVatReportList(1),
+                waiting: const SingleChildScrollView(
+                  physics: NeverScrollableScrollPhysics(),
+                  child: LavkooBonesWidget(height: 104, count: 6, padding: EdgeInsets.all(16)),
+                ),
               )
             : kinds.isEmpty && orders.isEmpty
                 ? LavkooEmptyWidget(
