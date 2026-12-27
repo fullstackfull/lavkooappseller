@@ -97,7 +97,9 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemBuilder: (ctx,index){
                           final Customers customer = customerList[index];
-                          final String name = '${customer.fName} ${customer.lName}';
+                          final String name = widget.isCoupon && customer.id == 0
+                              ? getTranslated('all_customer', context)!
+                              : '${customer.fName} ${customer.lName}';
 
                           return LavkooCardWidget(
                             margin: const EdgeInsets.only(bottom: 8),

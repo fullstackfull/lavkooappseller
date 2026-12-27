@@ -2977,5 +2977,6 @@
   "paid_by_the_platform": "Paid by the platform",
   "paid_by_your_shop": "Paid by your shop",
   "a_staff_member": "Staff member",
-  "ledger_discount_share": "The platform’s part of a discount"
+  "ledger_discount_share": "The platform’s part of a discount",
+  "system": "The system"
 }

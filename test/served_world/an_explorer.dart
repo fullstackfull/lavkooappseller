@@ -34,6 +34,9 @@ class AnExplorer {
   final List<Map<String, Object?>> asked = <Map<String, Object?>>[];
   final List<String> thrown = <String>[];
   final Set<String> _answered = <String>{};
+
+  /// What the server answered to each question asked with GET, for [standing].
+  final Map<String, Object?> answers = <String, Object?>{};
   int _underWay = 0;
   int photographs = 0;
 
@@ -57,6 +60,9 @@ class AnExplorer {
         'ms': began.remove(request)?.elapsedMilliseconds,
         if (status == null || status >= 400) 'said': _short(said, 300),
       });
+      if (request.method == 'GET' && status == 200) {
+        answers[uri.path] = said;
+      }
       _keep(said);
     }
 
@@ -522,6 +528,54 @@ class AnExplorer {
         if (part.isEmpty || part.contains('t'))
           for (final ({Element element, String line, String label, String kind}) one in touchable) 'touch ${one.line} ${one.kind} ${one.label}',
       ].join('\n');
+
+  static String _bare(String text) => text.replaceAll(RegExp('[\u200e\u200f\u2066-\u2069]'), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  /// Of the values of each answer, those that stand on the page, which is read from its top to its end.
+  Future<Map<String, List<String>>> standing() async {
+    final Set<String> texts = <String>{};
+    final ScrollPosition? page = _longest?.position;
+    void read() => texts.addAll(written.map(_bare));
+    page?.jumpTo(0);
+    await settle(most: 6000);
+    read();
+    for (int step = 0; page != null && step < 40 && page.hasPixels && page.pixels < page.maxScrollExtent - 1; step++) {
+      page.jumpTo((page.pixels + 450).clamp(0, page.maxScrollExtent));
+      await settle(most: 4000);
+      read();
+    }
+    if (page?.hasPixels ?? false) {
+      page!.jumpTo(0);
+      await settle(most: 3000);
+    }
+    final String all = texts.join('\n');
+    final Set<double> numbers = <double>{
+      for (final RegExpMatch one in RegExp(r'\d[\d,]*(\.\d+)?').allMatches(all)) double.tryParse(one[0]!.replaceAll(',', '')) ?? -1,
+    };
+    final Map<String, List<String>> found = <String, List<String>>{};
+    answers.forEach((String path, Object? answer) {
+      final Set<String> values = <String>{};
+      void walk(Object? part) {
+        if (part is Map) {
+          part.values.forEach(walk);
+        } else if (part is List) {
+          part.forEach(walk);
+        } else {
+          final String text = _bare('${part ?? ''}');
+          final double? number = double.tryParse(text);
+          if (number != null ? number.abs() > 9 && (numbers.contains(number.abs()) || numbers.contains(double.parse(number.abs().toStringAsFixed(2)))) : text.length > 3 && all.contains(text)) {
+            values.add(text);
+          }
+        }
+      }
+
+      walk(answer);
+      if (values.isNotEmpty) {
+        found[path] = values.take(12).toList();
+      }
+    });
+    return found;
+  }
 
   /// Down the page until [wanted] is on it.
   Future<void> scrollTo(Finder wanted) async {

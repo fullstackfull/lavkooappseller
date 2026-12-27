@@ -189,6 +189,7 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
                     widget.showOnlyCountryWhenClosed
                         ? selectedItem!.toCountryStringOnly()
                         : selectedItem.toString(),
+                    textDirection: widget.showOnlyCountryWhenClosed ? null : TextDirection.ltr,
                     style: widget.textStyle ??
                         Theme.of(context).textTheme.labelLarge,
                     overflow: widget.textOverflow,
@@ -279,8 +280,8 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
       builder: (context) => Center(
         child: Dialog(
           child: SelectionDialog(
-            elements,
-            favoriteElements,
+            elements.map(_WrittenCountry.of).toList(),
+            favoriteElements.map(_WrittenCountry.of).toList(),
             showCountryOnly: widget.showCountryOnly,
             emptySearchBuilder: widget.emptySearchBuilder,
             searchDecoration: widget.searchDecoration,
@@ -325,4 +326,13 @@ class CodePickerWidgetState extends State<CodePickerWidget> {
       widget.onInit!(countryCode);
     }
   }
+}
+
+/// A country of the list with its dial code written from the left, the plus before the digits, in either direction of the page.
+class _WrittenCountry extends CountryCode {
+  _WrittenCountry.of(CountryCode country)
+      : super(name: country.name, code: country.code, dialCode: country.dialCode, flagUri: country.flagUri);
+
+  @override
+  String toLongString() => '\u2066$dialCode\u2069 ${toCountryStringOnly()}';
 }

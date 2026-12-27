@@ -75,7 +75,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
                 icon: Icons.person_outline_rounded,
                 title: '${rider.fName ?? ''} ${rider.lName ?? ''}'.trim(),
               ),
-              LavkooRowWidget(icon: Icons.call_outlined, title: _given(context, rider.phone)),
+              LavkooRowWidget(icon: Icons.call_outlined, title: (rider.phone?.isNotEmpty ?? false) ? '\u2066${rider.phone}\u2069' : _given(context, null)),
               LavkooRowWidget(icon: Icons.mail_outline_rounded, title: _given(context, rider.email)),
             ]).animateSectionEntrance(index: 1),
             LavkooSectionTitleWidget(

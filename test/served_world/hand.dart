@@ -10,7 +10,8 @@ import 'a_round_of_the_app.dart';
 ///
 /// `tap TEXT`, `tap ~PART`, `tap TEXT @2` (the second one), `touch LINE` (of the source, with `@2`), `type LABEL = VALUE` (or `type #0 = VALUE`),
 /// `see TEXT`, `gone TEXT`, `back`, `home`, `tab KEY`, `entry KEY`, `scroll 300`, `shot NAME`, `page`, `asked`, `wait 1000`,
-/// `sql QUESTION => ANSWER`, `prove WORDS` (writes down what was asked and seen since the last proof), `explore DEPTH`.
+/// `sql QUESTION => ANSWER`, `prove WORDS` (writes down what was asked and seen since the last proof), `explore DEPTH`,
+/// `shown WORDS` (writes down which values of the server's answers stand on the page, from its top to its end).
 class Hand {
   Hand(this.round);
 
@@ -140,6 +141,7 @@ class Hand {
           _read.clear();
           _failed.clear();
           round.explorer.asked.clear();
+          round.explorer.answers.clear();
           round.explorer.thrown.clear();
         case 'prove':
           final bool hasChanged = round.explorer.asked.any((Map<String, Object?> one) => one['method'] == 'OPENS' || (one['method'] != 'GET' && '${one['status']}'.startsWith('2') && !_asksOnly.hasMatch('${one['path']}')));
@@ -166,6 +168,22 @@ class Hand {
           round.explorer.asked.clear();
           round.explorer.thrown.clear();
           return isGood ? 'PROVED $rest' : 'NOT PROVED $rest: ${fact['failed']}';
+        case 'shown':
+          final Map<String, List<String>> shown = await round.explorer.standing();
+          round.explorer.write(<String, Object?>{
+            'round': round.explorer.round,
+            'proof': rest,
+            'ok': shown.isNotEmpty,
+            'page': round.explorer.here,
+            'shown': shown,
+            'asked': round.explorer.asked.toList(),
+            if (round.explorer.thrown.isNotEmpty) 'thrown': round.explorer.thrown.toSet().toList(),
+            'picture': await round.explorer.photograph(rest),
+          });
+          round.explorer.asked.clear();
+          round.explorer.answers.clear();
+          round.explorer.thrown.clear();
+          return 'SHOWN ${shown.map((String path, List<String> values) => MapEntry<String, String>(path.replaceFirst('/api/', ''), '${values.length}: ${values.take(4).join(' / ')}'))}';
         case 'page':
           return round.explorer.describe(rest);
         default:
