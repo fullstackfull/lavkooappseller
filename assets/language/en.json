@@ -388,6 +388,7 @@
   "requested_on": "Requested on",
   "product_discount": "Product Discount",
   "product_tax": "Product Tax",
+  "order_tax": "Order tax",
   "version": "version",
   "days_since_joined": "Days Since\nJoined",
   "light_theme": "Light mode is on",

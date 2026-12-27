@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_totals_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
 import 'package:provider/provider.dart';
@@ -8,14 +10,10 @@ import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_con
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/order_list_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_info_card.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_filter_bottomsheet.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -126,26 +124,15 @@ class _VatReportScreenState extends State<VatReportScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       if (kinds.isNotEmpty) ...[
-                        LavkooNightPanelWidget(
-                          margin: EdgeInsets.zero,
-                          child: LavkooMainFigureWidget(
-                            name: getTranslated('total_vat_amount', context)!,
-                            value: PriceConverter.convertPrice(context, number(report.totalTax)),
-                          ),
-                        ).animateSectionEntrance(index: 0),
-                        const SizedBox(height: 12),
-                        LavkooFiguresWidget(margin: const EdgeInsets.only(bottom: 12), figures: [
-                          LavkooFigure(
-                            name: getTranslated('total_orders', context)!,
-                            value: '${report.totalOrders}',
-                            icon: Icons.receipt_long_outlined,
-                          ),
-                          LavkooFigure(
-                            name: getTranslated('total_order_amount', context)!,
-                            value: PriceConverter.convertPrice(context, number(report.totalOrderAmount)),
-                            icon: Icons.payments_outlined,
-                          ),
-                        ]).animateSectionEntrance(index: 1),
+                        if (report.totalsByCurrency.isEmpty)
+                          VatTotalsWidget(
+                              tax: number(report.totalTax), orders: report.totalOrders ?? 0, orderAmount: number(report.totalOrderAmount))
+                        else
+                          for (final VatTotals totals in report.totalsByCurrency)
+                            AmountsInWidget(
+                              currencyCode: totals.currencyCode,
+                              child: VatTotalsWidget(tax: totals.totalTax, orders: totals.totalOrders, orderAmount: totals.totalOrderAmount),
+                            ),
                         for (final TypeWiseTaxesList kind in kinds)
                           TaxInfoCard(taxModel: kind).animateSectionEntrance(index: 2),
                       ],
@@ -164,7 +151,8 @@ class _VatReportScreenState extends State<VatReportScreen> {
                                 endDate: isFiltered ? vatController.endDate.toString() : null);
                           },
                           itemView: LavkooRowsWidget(margin: EdgeInsets.zero, children: [
-                            for (final OrderTransactions order in orders) OrderListCardWidget(orderModel: order),
+                            for (final OrderTransactions order in orders)
+                              AmountsInWidget(currencyCode: order.currencyCode, child: OrderListCardWidget(orderModel: order)),
                           ]).animateSectionEntrance(index: 3),
                         ),
                       ],

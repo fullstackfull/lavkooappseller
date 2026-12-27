@@ -388,6 +388,7 @@
   "requested_on": "تاريخ الطلب",
   "product_discount": "خصم المنتج",
   "product_tax": "ضريبة المنتج",
+  "order_tax": "ضريبة الطلب",
   "version": "الإصدار",
   "days_since_joined": "الأيام منذ\nالانضمام",
   "light_theme": "الوضع الفاتح مفعّل الآن",
