@@ -238,7 +238,8 @@ void main() {
       expect(form.sizes, <String>['2.505']);
       expect(form.pieces, <String>['3']);
       expect(form.sent['qty_$field'], 3);
-      expect(form.sent.keys, containsAll(<String>['price_$field', 'sku_$field']));
+      expect(form.sent.keys, contains('price_$field'));
+      expect(form.sent['sku_$field'], 's', reason: 'the code the shop gave this size stays');
       expect(form.sent['choice_options_1'], <String>[option]);
     });
   }

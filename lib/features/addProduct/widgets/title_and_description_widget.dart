@@ -56,6 +56,9 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
 
   @override
   Widget build(BuildContext context) {
+    // A saved form empties its languages while its page is still leaving.
+    if (widget.index >= widget.resProvider.titleControllerList.length) return const SizedBox.shrink();
+
     final String name = getTranslated('product_name', context)!;
     final String description = getTranslated('product_description', context)!;
 

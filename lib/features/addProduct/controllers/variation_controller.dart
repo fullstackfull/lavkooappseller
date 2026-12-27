@@ -246,10 +246,12 @@ class VariationController extends ChangeNotifier {
       if (product != null && genereateVariation == null) {
         double? price = 0;
         int? quantity = 0;
+        String? sku;
         for (Variation variation in product.variation!) {
           if (variation.type == value) {
             price = variation.price;
             quantity = variation.qty;
+            sku = variation.sku;
             break;
           }
         }
@@ -263,6 +265,7 @@ class VariationController extends ChangeNotifier {
           node: FocusNode(),
           qtyController: TextEditingController(text: quantity.toString()),
           qtyNode: FocusNode(),
+          sku: sku,
         ));
       } else {
         if (genereateVariation != null) {
@@ -389,7 +392,7 @@ class VariationController extends ChangeNotifier {
         });
         fields.addAll(<String, dynamic>{
           'sku_$field':
-              "sku_${_variantTypeList[index].variantType}",
+              _variantTypeList[index].sku ?? 'sku_${_variantTypeList[index].variantType}',
         });
 
         // Update total quantity
