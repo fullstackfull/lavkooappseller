@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 
 /// The colours of the garden at night, and of the same garden by day.
 ///
@@ -238,15 +239,12 @@ abstract final class LavkooShape {
   /// The least height of anything that is touched.
   static const double touch = 48;
 
-  /// A slab of paper: what every group of facts or fields of a page lies on. Solid, with a hairline for
-  /// its edge and no shadow, so a page full of them stays quiet and quick to draw.
-  static BoxDecoration paper(BuildContext context, {double corner = card}) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    return BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(corner),
-        border: Border.all(color: palette.border));
-  }
+  /// A pane through which nothing shines, for a decoration that cannot be a `LavkooPaneWidget`.
+  static BoxDecoration paper(BuildContext context, {double corner = card}) =>
+      BoxDecoration(
+          gradient: LavkooLight.of(context).paperGradient,
+          borderRadius: BorderRadius.circular(corner),
+          border: Border.all(color: LavkooPalette.of(context).border));
 
   /// A bar at the foot or the head of a page: paper from edge to edge, with one hairline to the page.
   static BoxDecoration bar(BuildContext context, {bool isAtFoot = true}) {

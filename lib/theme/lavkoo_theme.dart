@@ -170,7 +170,7 @@ ThemeData _make(Brightness brightness, String languageCode) {
         elevation: 0,
         backgroundColor: lampFlat,
         foregroundColor: light.onLamp,
-        disabledBackgroundColor: palette.strongFill,
+        disabledBackgroundColor: palette.fill,
         disabledForegroundColor: palette.mutedText,
         minimumSize: buttonSize,
         shape: buttonShape,
@@ -183,7 +183,7 @@ ThemeData _make(Brightness brightness, String languageCode) {
       style: FilledButton.styleFrom(
         backgroundColor: lampFlat,
         foregroundColor: light.onLamp,
-        disabledBackgroundColor: palette.strongFill,
+        disabledBackgroundColor: palette.fill,
         disabledForegroundColor: palette.mutedText,
         minimumSize: buttonSize,
         shape: buttonShape,
@@ -254,8 +254,10 @@ ThemeData _make(Brightness brightness, String languageCode) {
           _whenSelected(palette.successMark, palette.strongBorder),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: palette.primary,
+      color: palette.accent,
       linearTrackColor: palette.surfaceAlt,
+      strokeCap: StrokeCap.round,
+      borderRadius: BorderRadius.circular(LavkooShape.button),
     ),
     dividerTheme:
         DividerThemeData(color: palette.border, thickness: 1, space: 1),

@@ -13,6 +13,7 @@ class LavkooLight {
     required this.fieldAbove,
     required this.fieldBelow,
     required this.pane,
+    required this.paper,
     required this.paneShadow,
     required this.paneLamp,
     required this.edgeLamp,
@@ -41,6 +42,7 @@ class LavkooLight {
     fieldAbove: Color(0x1CE9BD80),
     fieldBelow: Color(0x38269670),
     pane: <Color>[Color(0x5C225842), Color(0x750E3123), Color(0x8F092419)],
+    paper: <Color>[Color(0xFF0F2C20), Color(0xFF092117), Color(0xFF071D14)],
     paneShadow: <BoxShadow>[],
     paneLamp: Color(0x0DF0CD96),
     edgeLamp: Color(0xB3FAE2BA),
@@ -75,6 +77,7 @@ class LavkooLight {
     fieldAbove: Color(0xB3FCE4BA),
     fieldBelow: Color(0xB8AACFB9),
     pane: <Color>[Color(0xF0FFFFFF), Color(0xD1F9FCF7), Color(0xC7F2F8F1)],
+    paper: <Color>[Color(0xFFFEFEFE), Color(0xFFF6F9F4), Color(0xFFEFF6EE)],
     paneShadow: <BoxShadow>[
       BoxShadow(
           color: Color(0x5212462F),
@@ -130,6 +133,9 @@ class LavkooLight {
   final Color fieldBelow;
 
   final List<Color> pane;
+
+  /// [pane] where nothing may shine through: under a row that is pushed aside, behind a bar.
+  final List<Color> paper;
   final List<BoxShadow> paneShadow;
 
   /// The light of the lamp in the ceiling on the face of a pane and on its upper edge.
@@ -166,11 +172,15 @@ class LavkooLight {
 
   LinearGradient get lampGradient => lampOf(lamp);
 
-  LinearGradient get paneGradient => LinearGradient(
+  LinearGradient get paneGradient => _downwards(pane);
+
+  LinearGradient get paperGradient => _downwards(paper);
+
+  static LinearGradient _downwards(List<Color> colors) => LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
       stops: const <double>[0, .44, 1],
-      colors: pane);
+      colors: colors);
 
   LinearGradient get sheetGradient => LinearGradient(
       begin: Alignment.topCenter,

@@ -38,6 +38,7 @@ class LavkooPaneWidget extends StatefulWidget {
     this.edge,
     this.litBy,
     this.sweptBy,
+    this.isClipped = false,
   });
 
   final Widget child;
@@ -57,6 +58,9 @@ class LavkooPaneWidget extends StatefulWidget {
 
   /// What was asked for, such as a period. When it changes, a band of light crosses the pane.
   final Object? sweptBy;
+
+  /// Whether the child ends where the pane ends. Only one that reaches to the edge needs it.
+  final bool isClipped;
 
   @override
   State<LavkooPaneWidget> createState() => _LavkooPaneWidgetState();
@@ -110,6 +114,7 @@ class _LavkooPaneWidgetState extends State<LavkooPaneWidget>
         child: Material(
           type: MaterialType.transparency,
           shape: shape,
+          clipBehavior: widget.isClipped ? Clip.antiAlias : Clip.none,
           child: onTap == null
               ? Padding(padding: widget.padding, child: widget.child)
               : Builder(
