@@ -127,16 +127,15 @@ class CouponController with ChangeNotifier {
   void selectDate(String type, BuildContext context){
     showDatePicker(
       context: context,
-      initialDate: DateTime.now(),
+      initialDate: (type == 'start' ? startDate : endDate) ?? DateTime.now(),
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
+      if (date == null) return;
       if (type == 'start'){
         startDate = date;
       }else{
         endDate = date;
-      }
-      if(date == null){
       }
       notifyListeners();
     });

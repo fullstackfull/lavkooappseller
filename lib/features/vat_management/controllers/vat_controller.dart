@@ -62,13 +62,10 @@ class VatController extends ChangeNotifier {
       firstDate: DateTime(1900),
       lastDate: DateTime(2030),
     ).then((date) async {
-      date = date;
-      if(date == null){
-      }
-
+      if (date == null) return;
 
       DateTime combinedDateTime = DateTime(
-        date!.year,
+        date.year,
         date.month,
         date.day,
       );

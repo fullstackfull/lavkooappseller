@@ -506,15 +506,12 @@ class ClearanceSaleController extends ChangeNotifier {
       firstDate: DateTime.now(),
       lastDate: DateTime(2030),
     ).then((date) async {
-      date = date;
-      if (date == null) {}
-
-      if (date != null) {
-        time = await showCustomTimePicker();
-      }
+      if (date == null) return;
+      time = await showCustomTimePicker();
+      if (time == null) return;
 
       DateTime combinedDateTime = DateTime(
-        date!.year,
+        date.year,
         date.month,
         date.day,
         time!.hour,

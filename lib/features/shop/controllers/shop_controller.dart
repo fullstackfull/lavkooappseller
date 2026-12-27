@@ -292,40 +292,27 @@ class ShopController extends ChangeNotifier {
       firstDate: DateTime.now(),
       lastDate: DateTime(2030),
     ).then((date) async {
-      date = date;
-      if(date == null){
-      }
+      if (date == null) return;
+      time = await showCustomTimePicker(dateTime: dateTime);
+      if (time == null) return;
 
-      if(date != null) {
-        time = await showCustomTimePicker(
-          dateTime: dateTime,
-        );
-      }
-
-      DateTime?  combinedDateTime;
-      if(date != null) {
-        combinedDateTime = DateTime(
-          date.year,
-          date.month,
-          date.day,
-          time!.hour,
-          time!.minute,
-        );
-      }
+      final DateTime combinedDateTime = DateTime(
+        date.year,
+        date.month,
+        date.day,
+        time!.hour,
+        time!.minute,
+      );
 
       if(is24Hour) {
         setVacationDurationType('custom');
       }
       if (type == 'start') {
         _startDateTime = combinedDateTime;
-        if(_startDateTime != null) {
-          _vacationModel?.vacationStartDate = _startDateTime.toString();
-        }
+        _vacationModel?.vacationStartDate = _startDateTime.toString();
       } else {
         _endDateTime = combinedDateTime;
-        if(_endDateTime != null) {
-          _vacationModel?.vacationEndDate = _endDateTime.toString();
-        }
+        _vacationModel?.vacationEndDate = _endDateTime.toString();
       }
       notifyListeners();
     });
@@ -444,6 +431,7 @@ class ShopController extends ChangeNotifier {
       lastDate: DateTime(2101),
     );
 
+    if (picked == null) return null;
     paymentMethodFields[index].dateTime = picked;
     notifyListeners();
     return picked;

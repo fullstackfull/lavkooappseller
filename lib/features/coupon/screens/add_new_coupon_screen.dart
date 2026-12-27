@@ -96,6 +96,8 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       showCustomSnackBarWidget(getTranslated('start_date_is_required', context), context, sanckBarType: SnackBarType.warning);
     }else if(coupon.endDate == null && !update){
       showCustomSnackBarWidget(getTranslated('end_date_is_required', context), context, sanckBarType: SnackBarType.warning);
+    }else if(coupon.startDate != null && coupon.endDate != null && coupon.endDate!.isBefore(coupon.startDate!)){
+      showCustomSnackBarWidget(getTranslated('end_date_should_not_before_start_date', context), context, sanckBarType: SnackBarType.warning);
     }else if( couponType != 'free_delivery' && coupon.discountTypeName == 'percentage' && double.parse(discountAmount) > 100){
       showCustomSnackBarWidget(getTranslated('discount_amount_should_be_less_then', context), context, sanckBarType: SnackBarType.warning);
     }else if (couponType != 'free_delivery' && coupon.discountTypeName == 'amount' && double.parse(discountAmountController.text) > double.parse(minimumPurchaseController.text)) {

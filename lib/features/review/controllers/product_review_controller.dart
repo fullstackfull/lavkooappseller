@@ -202,13 +202,11 @@ class ProductReviewController extends ChangeNotifier{
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
+      if (date == null) return;
       if (type == 'start'){
         _startDate = date;
       }else{
         _endDate = date;
-      }
-      if(date == null){
-
       }
       notifyListeners();
     });

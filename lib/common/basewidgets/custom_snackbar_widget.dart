@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show FlutterView;
+
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -10,6 +13,12 @@ enum SnackBarType {
   success,
 }
 
+double _keyboardOf(BuildContext context) {
+  final FlutterView phone = View.of(context);
+
+  return phone.viewInsets.bottom / phone.devicePixelRatio;
+}
+
 void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isError = true, bool isToaster = false, SnackBarType? sanckBarType}) {
     final scaffold = ScaffoldMessenger.of(context ?? Get.context!);
     scaffold.showSnackBar(
@@ -20,6 +29,9 @@ void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isEr
         content: CustomToast(text: message ?? '', sanckBarType: sanckBarType ?? (isError ? SnackBarType.error : SnackBarType.success)),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
+        // Above the bar at the foot of a page and above the keyboard. The room under the message is no part of it, so the button there can
+        // be pressed while the message is read.
+        margin: EdgeInsets.fromLTRB(20, 0, 20, math.max(90, _keyboardOf(context ?? Get.context!))),
       ),
     );
 }

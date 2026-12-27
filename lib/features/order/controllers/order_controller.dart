@@ -147,7 +147,8 @@ class OrderController extends ChangeNotifier {
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
-        _startDate = date;
+      if (date == null) return;
+      _startDate = date;
       notifyListeners();
     });
   }
@@ -188,6 +189,7 @@ class OrderController extends ChangeNotifier {
       firstDate: DateTime(2022),
       lastDate: DateTime(2030),
     ).then((date) {
+      if (date == null) return;
       if (type == 'start') {
         _startDateFilter = date;
         filterModel.startDate = date.toString();
