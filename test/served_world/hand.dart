@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
+import 'package:syriacosmeticsmanger/notification/models/notification_body.dart';
+import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 
 import 'a_round_of_the_app.dart';
 
@@ -148,6 +150,9 @@ class Hand {
             }
           }
           Provider.of<OfflineSalesController>(navigatorKey.currentContext!, listen: false).loadFromStorage();
+        case 'pushed':
+          await MyNotification.open(NotificationBody.fromJson((jsonDecode(rest) as Map<String, dynamic>)));
+          await round.explorer.settle();
         case 'camera':
           ARound.underTheCamera = rest;
         case 'wait':

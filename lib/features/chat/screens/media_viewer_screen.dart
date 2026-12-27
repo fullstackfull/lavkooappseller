@@ -57,7 +57,8 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
     super.initState();
   }
 
-  void downloadCallback(String id, int status, int progress) async {
+  @pragma('vm:entry-point')
+  static void downloadCallback(String id, int status, int progress) {
     final SendPort? send = IsolateNameServer.lookupPortByName('downloader_send_port');
     send?.send([id, status, progress]);
   }

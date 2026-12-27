@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 
 class ApiChecker {
   static void checkApi(ApiResponse apiResponse, {bool firebaseResponse = false, String? otherwise}) {
@@ -54,6 +55,10 @@ class ApiChecker {
 
   /// The refusal of an upload, read as the refusals of every other request are.
   static ApiResponse refusalOf(int statusCode, String body) {
+    if (statusCode == Upload.unreachable) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(DioException.connectionError(requestOptions: RequestOptions(), reason: '')));
+    }
+
     Object? data = body;
     try {
       data = jsonDecode(body);

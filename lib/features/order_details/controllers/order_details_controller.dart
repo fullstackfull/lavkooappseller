@@ -150,8 +150,10 @@ class OrderDetailsController extends ChangeNotifier{
       Navigator.of(Get.context!).pop();
       _isUploadLoading = false;
       showCustomSnackBarWidget(getTranslated("digital_product_uploaded_successfully", Get.context!), Get.context!, isError: false);
-    }else {
-      _isUploadLoading = false;
+    } else if (response.response == null) {
+      ApiChecker.checkApi(response);
+    } else {
+      ApiChecker.checkUpload(response.response!.statusCode ?? 0, '${response.response!.data}');
     }
     _isUploadLoading = false;
     notifyListeners();

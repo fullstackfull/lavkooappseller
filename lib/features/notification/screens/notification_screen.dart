@@ -32,6 +32,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
   ScrollController scrollController = ScrollController();
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationController>().getNotificationList(1);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('notification', context),),
@@ -40,7 +48,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
           final List<NotificationItem>? notices = notificationController.notificationModel?.notification;
 
           if (notificationController.notificationModel == null) {
-            return const SingleChildScrollView(physics: NeverScrollableScrollPhysics(), child: LavkooBonesWidget(height: 78, count: 7, padding: EdgeInsets.all(16)));
+            return RefreshIndicator(
+              onRefresh: () => notificationController.getNotificationList(1),
+              child: const SingleChildScrollView(
+                physics: AlwaysScrollableScrollPhysics(),
+                child: LavkooBonesWidget(height: 78, count: 7, padding: EdgeInsets.all(16)),
+              ),
+            );
           }
           if (notices?.isEmpty ?? true) {
             return LavkooEmptyWidget(

@@ -68,6 +68,8 @@ class _Site {
 Set<String> _namesOf(http.BaseRequest request) => request.headers.keys.map((String name) => name.toLowerCase()).toSet()
   ..removeAll(_language.keys.map((String name) => name.toLowerCase()));
 
+final File _picture = File('${Directory.systemTemp.createTempSync('a_picture').path}/product.png')..writeAsBytesSync(<int>[1, 2, 3]);
+
 final List<_Site> _sites = <_Site>[
   _Site(
     'the bank details',
@@ -157,7 +159,7 @@ final List<_Site> _sites = <_Site>[
     'the product image',
     (DioClient client, SharedPreferences preferences) => AddProductRepository(dioClient: client).addImage(
       Get.context!,
-      ImageModel(type: 'main', color: '', image: XFile('product.png')),
+      ImageModel(type: 'main', color: '', image: XFile(_picture.path)),
       false,
     ),
   ),

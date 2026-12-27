@@ -280,7 +280,8 @@ class _FilesOfThePhone extends FilePicker {
     final File chosen = isPaper ? paper : picture;
 
     return FilePickerResult(<PlatformFile>[
-      PlatformFile(name: chosen.uri.pathSegments.last, path: chosen.path, size: chosen.lengthSync(), bytes: withData ? chosen.readAsBytesSync() : null),
+      PlatformFile(name: chosen.uri.pathSegments.last, path: chosen.path, size: chosen.lengthSync(), bytes: withData ? chosen.readAsBytesSync() : null,
+          readStream: withReadStream ? chosen.openRead() : null),
     ]);
   }
 }

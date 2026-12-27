@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 
 class ShopRepository implements ShopRepositoryInterface{
   final DioClient? dioClient;
@@ -67,7 +68,7 @@ class ShopRepository implements ShopRepositoryInterface{
       'tax_identification_number': taxIdentificationNumber ??'0', 'tin_expire_date': tinExpireDate ?? '' , 'stock_limit': stockLimit ?? '0'
     });
     request.fields.addAll(fields);
-    http.StreamedResponse response = await request.send();
+    http.StreamedResponse response = await Upload.send(request);
     if(kDebugMode){
       print("======>response body==> ${fields.toString()}");
       print("======>response body==> ${response.stream}");
