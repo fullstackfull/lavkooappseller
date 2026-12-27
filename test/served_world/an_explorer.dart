@@ -542,7 +542,7 @@ class AnExplorer {
 
   /// The finger pulls the page down to have it read again.
   Future<void> pullDown() async {
-    await tester.fling(find.byType(RefreshIndicator).last, const Offset(0, 420), 1200, warnIfMissed: false);
+    await tester.fling(find.byType(RefreshIndicator).hitTestable().last, const Offset(0, 420), 1200, warnIfMissed: false);
     await settle(most: 6000);
   }
 

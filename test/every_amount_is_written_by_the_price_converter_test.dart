@@ -51,6 +51,9 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
       <String, String>{'orders.total': _count},
   'lib/features/platform_admin/widgets/platform_report_card.dart':
       <String, String>{'orders.total': _count},
+  'lib/features/automation/widgets/automation_widgets.dart': <String, String>{
+    'discount == discount.roundToDouble() ? discount.toInt() : discount': 'a percentage, not money',
+  },
   'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
     'job.total': _count,
   },
@@ -371,10 +374,10 @@ void main() {
   group('on the screen', () {
     for (final (String code, String earned, String price)
         in <(String, String, String)>[
-      ('SAR', 'SAR13.99', '13.99'),
-      ('EGP', 'EGP13.99', '13.99'),
-      ('SYP', 'SYP13.99', '13.99'),
-      ('KWD', 'KWD13.990', '13.990'),
+      ('SAR', 'SAR 13.99', '13.99'),
+      ('EGP', 'EGP 13.99', '13.99'),
+      ('SYP', 'SYP 13.99', '13.99'),
+      ('KWD', 'KWD 13.990', '13.990'),
     ]) {
       for (final int? typed in <int?>[null, 0, 2]) {
         testWidgets(
@@ -466,7 +469,7 @@ void main() {
             'currency_decimals': <String, dynamic>{'SYP': 0},
           }));
 
-      expect(texts, contains('SYP1,250'));
+      expect(texts, contains('SYP 1,250'));
     });
   });
 

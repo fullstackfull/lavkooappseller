@@ -254,6 +254,21 @@ class PriceConverter {
               currencyCode)
           .amountGrouped(amount);
 
+  /// [amount] of a running balance that holds the sales of [currencies], whichever market the app works in. One currency is
+  /// written with its own mark; several added together are no amount of money and are written without one, saying so.
+  static String amountOfBalance(BuildContext context, double amount, List<String> currencies,
+      {bool truncate = false}) {
+    final SplashController splashProvider = Provider.of<SplashController>(context, listen: false);
+    if (currencies.isEmpty) return truncate ? convertPriceForWithdraw(context, amount) : convertPrice(context, amount);
+    final List<MarketMoney> moneys = <MarketMoney>[for (final String code in currencies) _moneyOf(splashProvider, code)];
+    if (moneys.length == 1) {
+      return moneys.single.amountWithCurrency(amount, markOnRight: _isTheMarkOnTheRight(splashProvider), truncate: truncate);
+    }
+    final MarketMoney finest = moneys.reduce((MarketMoney one, MarketMoney other) => other.decimals > one.decimals ? other : one);
+
+    return '${finest.amountGrouped(amount, truncate: truncate)} (${currencies.join(' + ')})';
+  }
+
   /// [amount], already in the money the app writes, as the digits of a field:
   /// no mark, no grouping and no rate.
   static String amountToType(BuildContext context, double amount) =>

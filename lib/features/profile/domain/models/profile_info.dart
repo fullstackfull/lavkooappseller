@@ -140,6 +140,9 @@ class Wallet {
   double? collectedCash;
   double? totalTaxCollected;
 
+  /// The currencies whose sales are in these figures. A platform that does not say which leaves it empty.
+  List<String> currencies = const <String>[];
+
   Wallet(
       {this.id,
         this.totalEarning,
@@ -150,7 +153,8 @@ class Wallet {
         this.pendingWithdraw,
         this.deliveryChargeEarned,
         this.collectedCash,
-        this.totalTaxCollected});
+        this.totalTaxCollected,
+        this.currencies = const <String>[]});
 
   Wallet.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -163,6 +167,11 @@ class Wallet {
     deliveryChargeEarned = json['delivery_charge_earned'].toDouble();
     collectedCash = json['collected_cash'].toDouble();
     totalTaxCollected = json['total_tax_collected'].toDouble();
+    currencies = <String>[
+      if (json['currencies'] case final List<dynamic> codes)
+        for (final dynamic code in codes)
+          if ('$code'.trim().isNotEmpty) '$code'.trim().toUpperCase(),
+    ];
   }
 
   Map<String, dynamic> toJson() {
@@ -177,6 +186,7 @@ class Wallet {
     data['delivery_charge_earned'] = deliveryChargeEarned;
     data['collected_cash'] = collectedCash;
     data['total_tax_collected'] = totalTaxCollected;
+    data['currencies'] = currencies;
     return data;
   }
 }

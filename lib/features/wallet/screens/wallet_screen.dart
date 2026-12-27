@@ -100,9 +100,9 @@ class _WalletScreenState extends State<WalletScreen> {
   /// Where the rest of the money went or waits.
   Widget _figures(BuildContext context, ProfileController seller) {
     final wallet = seller.userInfoModel!.wallet;
-    LavkooFigure figure(String name, Object? amount, IconData icon) => LavkooFigure(
+    LavkooFigure figure(String name, double? amount, IconData icon) => LavkooFigure(
       name: '${getTranslated(name, context)}',
-      value: PriceConverter.convertPrice(context, wallet == null ? 0.0 : double.parse(amount.toString())),
+      value: wallet == null ? '—' : PriceConverter.amountOfBalance(context, amount ?? 0, wallet.currencies),
       icon: icon,
     );
 
