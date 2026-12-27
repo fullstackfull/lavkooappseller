@@ -171,6 +171,8 @@ class ChatController extends ChangeNotifier {
     if (response.statusCode == 200) {
       getMessageList(messageBody.userId, 1, reload: false);
       _emptyAllPickedData();
+    } else {
+      ApiChecker.checkUpload(response.statusCode, await response.stream.bytesToString());
     }
 
     getChatList(Get.context!, 1, reload: false);

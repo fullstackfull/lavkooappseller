@@ -1,6 +1,10 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
@@ -43,6 +47,27 @@ class ApiChecker {
     }
 
     showCustomSnackBarWidget(wordsOf(apiResponse, context, firebaseResponse: firebaseResponse, otherwise: otherwise), context, sanckBarType: SnackBarType.error);
+  }
+
+  /// Tells why an upload made outside the client was refused.
+  static void checkUpload(int statusCode, String body) => checkApi(refusalOf(statusCode, body));
+
+  /// The refusal of an upload, read as the refusals of every other request are.
+  static ApiResponse refusalOf(int statusCode, String body) {
+    Object? data = body;
+    try {
+      data = jsonDecode(body);
+    } on FormatException {
+      // A page of a proxy, or nothing: ApiErrorHandler has words for both.
+    }
+
+    final RequestOptions request = RequestOptions();
+
+    return ApiResponse.withError(ApiErrorHandler.getMessage(DioException.badResponse(
+      statusCode: statusCode,
+      requestOptions: request,
+      response: Response<Object?>(requestOptions: request, statusCode: statusCode, data: data),
+    )));
   }
 
   /// What went wrong, in the reader's language: for a message that passes and for a page that says it in the place of its content.

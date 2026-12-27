@@ -187,11 +187,12 @@ void main() {
       final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
       final DioClient client = containerClient(preferences, RecordingAdapter());
 
+      const Map<String, String> language = <String, String>{AppConstants.langKey: 'en', 'X-localization': 'en', 'Accept-Language': 'en'};
       expect(
         client.multipartHeaders(token: 'dummy-session-token-for-the-tests'),
         StorefrontConfig.enabled
-            ? <String, String>{'Authorization': 'Bearer dummy-session-token-for-the-tests', AppConstants.storefrontHeader: 'AE'}
-            : <String, String>{'Authorization': 'Bearer dummy-session-token-for-the-tests'},
+            ? <String, String>{'Authorization': 'Bearer dummy-session-token-for-the-tests', ...language, AppConstants.storefrontHeader: 'AE'}
+            : <String, String>{'Authorization': 'Bearer dummy-session-token-for-the-tests', ...language},
       );
     });
 

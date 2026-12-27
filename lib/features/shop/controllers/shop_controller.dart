@@ -211,6 +211,8 @@ class ShopController extends ChangeNotifier {
       }
       getShopInfo();
       Provider.of<ProfileController>(Get.context!, listen: false).getSellerInfo();
+    } else {
+      ApiChecker.checkUpload(response.statusCode, await response.stream.bytesToString());
     }
 
     _isLoading = false;
