@@ -453,7 +453,7 @@ class Shipping {
   int? _creatorId;
   String? _creatorType;
   String? _title;
-  int? _cost;
+  double? _cost;
   String? _duration;
   int? _status;
   String? _createdAt;
@@ -464,7 +464,7 @@ class Shipping {
         int? creatorId,
         String? creatorType,
         String? title,
-        int? cost,
+        double? cost,
         String? duration,
         int? status,
         String? createdAt,
@@ -484,7 +484,7 @@ class Shipping {
   int? get creatorId => _creatorId;
   String? get creatorType => _creatorType;
   String? get title => _title;
-  int? get cost => _cost;
+  double? get cost => _cost;
   String? get duration => _duration;
   int? get status => _status;
   String? get createdAt => _createdAt;
@@ -495,7 +495,7 @@ class Shipping {
     _creatorId = json['creator_id'];
     _creatorType = json['creator_type'];
     _title = json['title'];
-    _cost = json['cost'];
+    _cost = doubleOf(json['cost']);
     _duration = json['duration'];
     _status = json['status'];
     _createdAt = json['created_at'];

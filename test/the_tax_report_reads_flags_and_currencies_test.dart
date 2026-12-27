@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart' show Shipping;
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 
 /// The page of the tax report never opened for a shop with an order of an address book kept with 1 and 0, and a shop that sells in two
@@ -38,6 +39,11 @@ void main() {
           'is_guest': 0,
           'is_pause': '0',
           'checked': 1,
+          'admin_commission': '37.49',
+          'discount_amount': 7.41,
+          'paid_amount': 444.94,
+          'shipping_cost': 18.5,
+          'extra_discount': 0,
           'shipping_address_data': <String, dynamic>{'id': 3, 'customer_id': 5, 'is_guest': 1},
         },
       },
@@ -51,6 +57,13 @@ void main() {
   test('a flag kept as 1 or 0 is read', () {
     expect(report.orderTransactions!.single.order!.isGuest, isFalse);
     expect(report.orderTransactions!.single.order!.checked, isTrue);
+  });
+
+  test('the amounts of an order are read with their decimals', () {
+    final Order order = report.orderTransactions!.single.order!;
+    expect((order.adminCommission, order.discountAmount, order.paidAmount, order.shippingCost, order.extraDiscount), (37.49, 7.41, 444.94, 18.5, 0.0));
+    expect(Shipping.fromJson(<String, dynamic>{'id': 5, 'cost': '1.47500000000000000000'}).cost, 1.475);
+    expect(Shipping.fromJson(<String, dynamic>{'id': 5, 'cost': 1.475}).cost, 1.475);
   });
 
   test('an order and each total name their currency', () {

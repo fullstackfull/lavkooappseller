@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 
@@ -116,7 +117,7 @@ class DigitalVariation {
   int? productId;
   String? variantKey;
   String? sku;
-  int? price;
+  double? price;
   String? file;
   String? createdAt;
   String? updatedAt;
@@ -136,7 +137,7 @@ class DigitalVariation {
     productId = json['product_id'];
     variantKey = json['variant_key'];
     sku = json['sku'];
-    price = json['price'];
+    price = doubleOf(json['price']);
     file = json['file'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];

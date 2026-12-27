@@ -533,20 +533,20 @@ class Order {
   double? totalTaxAmount;
   String? taxType;
   String? taxModel;
-  int? paidAmount;
-  int? bringChangeAmount;
+  double? paidAmount;
+  double? bringChangeAmount;
   String? bringChangeAmountCurrency;
-  int? adminCommission;
+  double? adminCommission;
   bool? isPause;
   String? shippingAddress;
   String? createdAt;
   String? updatedAt;
-  int? discountAmount;
+  double? discountAmount;
   String? couponCode;
   String? couponDiscountBearer;
   String? shippingResponsibility;
   int? shippingMethodId;
-  int? shippingCost;
+  double? shippingCost;
   bool? isShippingFree;
   String? orderGroupId;
   String? verificationCode;
@@ -554,12 +554,12 @@ class Order {
   int? sellerId;
   String? sellerIs;
   ShippingAddressData? shippingAddressData;
-  int? deliverymanCharge;
+  double? deliverymanCharge;
   int? billingAddress;
   ShippingAddressData? billingAddressData;
   String? orderType;
-  int? extraDiscount;
-  int? referAndEarnDiscount;
+  double? extraDiscount;
+  double? referAndEarnDiscount;
   bool? checked;
   String? shippingType;
 
@@ -619,20 +619,20 @@ class Order {
     orderAmount = double.tryParse(json['order_amount'].toString());
     totalTaxAmount = double.tryParse(json['total_tax_amount'].toString());
     taxType = json['tax_type'];
-    paidAmount = json['paid_amount'];
-    bringChangeAmount = json['bring_change_amount'];
+    paidAmount = doubleOf(json['paid_amount']);
+    bringChangeAmount = doubleOf(json['bring_change_amount']);
     bringChangeAmountCurrency = json['bring_change_amount_currency'];
-    adminCommission = int.tryParse(json['admin_commission'].toString());
+    adminCommission = doubleOf(json['admin_commission']);
     isPause = flagOf(json['is_pause']);
     shippingAddress = json['shipping_address'];
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    discountAmount = json['discount_amount'];
+    discountAmount = doubleOf(json['discount_amount']);
     couponCode = json['coupon_code'];
     couponDiscountBearer = json['coupon_discount_bearer'];
     shippingResponsibility = json['shipping_responsibility'];
     shippingMethodId = json['shipping_method_id'];
-    shippingCost = json['shipping_cost'];
+    shippingCost = doubleOf(json['shipping_cost']);
     isShippingFree = flagOf(json['is_shipping_free']);
     orderGroupId = json['order_group_id'];
     verificationCode = json['verification_code'];
@@ -642,14 +642,14 @@ class Order {
     shippingAddressData = json['shipping_address_data'] != null
       ? ShippingAddressData.fromJson(json['shipping_address_data'])
       : null;
-    deliverymanCharge = json['deliveryman_charge'];
+    deliverymanCharge = doubleOf(json['deliveryman_charge']);
     billingAddress = json['billing_address'];
     billingAddressData = json['billing_address_data'] != null
       ? ShippingAddressData.fromJson(json['billing_address_data'])
       : null;
     orderType = json['order_type'];
-    extraDiscount = json['extra_discount'];
-    referAndEarnDiscount = json['refer_and_earn_discount'];
+    extraDiscount = doubleOf(json['extra_discount']);
+    referAndEarnDiscount = doubleOf(json['refer_and_earn_discount']);
     checked = flagOf(json['checked']);
     shippingType = json['shipping_type'];
     taxModel = json['tax_model'];
