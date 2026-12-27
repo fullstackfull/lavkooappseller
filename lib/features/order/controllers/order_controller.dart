@@ -42,7 +42,7 @@ class OrderController extends ChangeNotifier {
   final int _offset = 1;
   int get offset => _offset;
   DateTime? _startDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-d');
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
   DateTime? get startDate => _startDate;
   DateFormat get dateFormat => _dateFormat;
 

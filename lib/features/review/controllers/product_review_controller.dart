@@ -190,7 +190,7 @@ class ProductReviewController extends ChangeNotifier{
 
   DateTime? _startDate;
   DateTime? _endDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-d');
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
   DateTime? get startDate => _startDate;
   DateTime? get endDate => _endDate;
   DateFormat get dateFormat => _dateFormat;

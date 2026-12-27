@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/app_glass.dart';
@@ -23,7 +25,8 @@ class CustomToast extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 40.0),
+        // Above the bar at the foot of a page, and above the keyboard.
+        padding: EdgeInsets.only(bottom: math.max(90, MediaQuery.viewInsetsOf(context).bottom)),
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Container(

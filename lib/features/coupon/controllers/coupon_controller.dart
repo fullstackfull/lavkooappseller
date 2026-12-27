@@ -45,7 +45,7 @@ class CouponController with ChangeNotifier {
   List<String> discountTypeList = ['amount','percentage'];
   DateTime? startDate;
   DateTime? endDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-d');
+  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
   DateFormat get dateFormat => _dateFormat;
 
   void setSelectedCouponType(String? type){

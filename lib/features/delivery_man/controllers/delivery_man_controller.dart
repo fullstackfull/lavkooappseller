@@ -339,6 +339,7 @@ class DeliveryManController extends ChangeNotifier {
     if (responseModel.isSuccess) {
       Navigator.pop(Get.context!);
       getDeliveryManDetails(deliveryManId);
+      getDeliveryCollectedCashList(Get.context!, deliveryManId, 1);
       showCustomSnackBarWidget(
           getTranslated('amount_collected_from_deliveryman', Get.context!),
           Get.context!,

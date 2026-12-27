@@ -188,7 +188,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                       textInputType: TextInputType.text,
                       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9]'))],
                       labelText: getTranslated('coupon_code', context),
-                      hintText: 'Ex: ze5uzkyu0s',
+                      hintText: getTranslated('coupon_code_example', context),
                     ),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
