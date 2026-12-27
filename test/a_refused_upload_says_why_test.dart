@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/domain/repositories/bank_info_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/domain/services/bank_info_service.dart';
@@ -27,8 +28,11 @@ http.StreamedResponse _refused() => http.StreamedResponse(
     );
 
 class _Bank implements BankInfoRepositoryInterface {
+  final http.StreamedResponse answer;
+  _Bank(this.answer);
+
   @override
-  Future<http.StreamedResponse> updateBank(ProfileInfoModel userInfoModel, ProfileBody seller, String token) async => _refused();
+  Future<http.StreamedResponse> updateBank(ProfileInfoModel userInfoModel, ProfileBody seller, String token) async => answer;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
@@ -44,10 +48,24 @@ void main() {
     await openWithWords(tester, const Scaffold());
 
     final ResponseModel answer = await tester
-        .runAsync(() async => await BankInfoService(bankInfoRepoInterface: _Bank()).updateBank(ProfileInfoModel(), ProfileBody(), 't') as ResponseModel) as ResponseModel;
+        .runAsync(() async => await BankInfoService(bankInfoRepoInterface: _Bank(_refused())).updateBank(ProfileInfoModel(), ProfileBody(), 't') as ResponseModel) as ResponseModel;
 
     expect(answer.isSuccess, isFalse);
     expect(answer.message, _reason);
+  });
+
+  testWidgets('the bank details that are kept leave the closing of the form to the form, so the page below it stays', (WidgetTester tester) async {
+    await openWithWords(tester, const Scaffold(body: Text('details')));
+    navigatorKey.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('form'))));
+    await tester.pumpAndSettle();
+
+    await tester.runAsync(() async => BankInfoService(bankInfoRepoInterface: _Bank(http.StreamedResponse(Stream<List<int>>.value(<int>[]), 200)))
+        .updateBank(ProfileInfoModel(), ProfileBody(), 't'));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('form'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a profile that is refused says why', (WidgetTester tester) async {
