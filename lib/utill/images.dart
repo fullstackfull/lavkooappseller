@@ -9,7 +9,6 @@ class Images {
   static const String logoWithAppName = 'assets/images/logo.png';
   static const String logosmall = 'assets/images/logosmall.png';
 
-  static const String home = 'assets/images/home.png';
   static const String addBtn = 'assets/images/add.png';
   static const String wallet = 'assets/images/wallet.png';
   static const String bank = 'assets/images/bank.png';
@@ -63,9 +62,7 @@ class Images {
   static const String language = 'assets/images/language.png';
   static const String ship = 'assets/images/shipping.png';
   static const String transactions = 'assets/images/transactions.png';
-  static const String order = 'assets/images/orders.png';
   static const String refund = 'assets/images/refunds.png';
-  static const String menu = 'assets/images/menu.png';
   static const String deleteProduct = 'assets/images/delete_product.png';
 
   static const String barCode = 'assets/images/bar_code.png';
@@ -92,8 +89,6 @@ class Images {
   static const String confirmPurchase = 'assets/images/confirm_purchase.png';
   static const String billingSection = 'assets/images/billing_section.png';
   static const String scanner = 'assets/images/scanner.png';
-  static const String productIcon = 'assets/images/product_icon.png';
-  static const String pos = 'assets/images/pos_icon.png';
   static const String popularProductIcon = 'assets/images/popular_product_icon.png';
   static const String topDeliveryMan = 'assets/images/top_delivery_man.png';
   static const String addIcon = 'assets/images/add_icon.png';

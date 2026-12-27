@@ -6,8 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -49,7 +49,7 @@ Future<Widget> _app(WidgetTester tester,
     required Locale locale,
     required bool darkTheme}) {
   return PlatformAdminHarness.app(tester,
-      home: AmbientBackground(child: home),
+      home: LavkooGroundWidget(child: home),
       controller: controller,
       locale: locale,
       darkTheme: darkTheme);

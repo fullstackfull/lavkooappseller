@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
@@ -21,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/pla
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 import '../test/platform_admin/support/harness.dart';
@@ -149,7 +149,7 @@ void main() {
 
     PlatformAdminHarness.useScreen(tester, phone);
     await tester.pumpWidget(await PlatformAdminHarness.app(tester,
-        home: const AmbientBackground(child: PlatformAdminHomeScreen()),
+        home: const LavkooGroundWidget(child: PlatformAdminHomeScreen()),
         controller: controller,
         locale: locale,
         textScale: double.parse(_asked['TEXT'] ?? '1'),

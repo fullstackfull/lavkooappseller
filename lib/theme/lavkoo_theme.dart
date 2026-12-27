@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:syriacosmeticsmanger/theme/app_glass.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_press_light.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
-/// LAVKOO Signature Glass, by day or by night, in the letters of the language being read.
+/// The look of the app, by day or by night, in the letters of the language being read.
 ///
 /// The names the pages of this app read their colours by (`cardColor`, `hintColor`, `highlightColor`,
 /// the scheme's `outline` and containers) are given the role they are used for here, which is not
@@ -18,12 +19,14 @@ final Map<(Brightness, String), ThemeData> _made =
 
 ThemeData _make(Brightness brightness, String languageCode) {
   final LavkooPalette palette = LavkooPalette.inBrightness(brightness);
+  final LavkooLight light = LavkooLight.inBrightness(brightness);
   final bool isDark = brightness == Brightness.dark;
   final String family =
       languageCode == 'ar' ? LavkooType.arabic : LavkooType.latin;
   final RoundedRectangleBorder buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(LavkooShape.button));
   const Size buttonSize = Size(64, LavkooShape.touch);
+  final Color lampFlat = light.lamp[1];
   final TextStyle buttonText = TextStyle(
       fontFamily: family,
       fontFamilyFallback: LavkooType.fallback,
@@ -46,15 +49,15 @@ ThemeData _make(Brightness brightness, String languageCode) {
     cardColor: palette.surface,
     dividerColor: palette.border,
     secondaryHeaderColor: palette.surfaceAlt,
-    splashColor: Colors.transparent,
-    splashFactory: NoSplash.splashFactory,
-    // The page's own colour is painted once, behind the whole app, by AmbientBackground.
+    splashColor: light.flash,
+    splashFactory: const LavkooPressLight(),
+    // The page's own colour is painted once, behind the whole app, by LavkooGroundWidget.
     scaffoldBackgroundColor: Colors.transparent,
     iconTheme: IconThemeData(color: palette.text),
     textTheme: TextTheme(
-      headlineLarge: words(24, FontWeight.w700, palette.mutedText),
-      headlineMedium: words(20, FontWeight.w700, palette.mutedText),
-      titleLarge: words(20, FontWeight.w700, palette.text),
+      headlineLarge: words(24, FontWeight.w800, palette.mutedText),
+      headlineMedium: words(20, FontWeight.w800, palette.mutedText),
+      titleLarge: words(20, FontWeight.w800, palette.text),
       titleMedium: words(16, FontWeight.w500, palette.text),
       titleSmall: words(14, FontWeight.w500, palette.text),
       bodyLarge: words(16, FontWeight.w400, palette.text),
@@ -102,8 +105,8 @@ ThemeData _make(Brightness brightness, String languageCode) {
       titleTextStyle: TextStyle(
           fontFamily: family,
           fontFamilyFallback: LavkooType.fallback,
-          fontWeight: FontWeight.w700,
-          fontSize: Dimensions.fontSizeLarge,
+          fontWeight: FontWeight.w800,
+          fontSize: 19,
           color: palette.text),
       systemOverlayStyle:
           isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
@@ -119,26 +122,28 @@ ThemeData _make(Brightness brightness, String languageCode) {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: palette.surface,
+      backgroundColor: palette.surfaceOver,
       surfaceTintColor: Colors.transparent,
+      barrierColor: light.veil,
       elevation: 0,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(LavkooShape.card)),
+          borderRadius: BorderRadius.circular(LavkooShape.stage)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: palette.background,
+      backgroundColor: light.sheet.last,
+      modalBarrierColor: light.veil,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       modalElevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: const RoundedRectangleBorder(
         borderRadius:
-            BorderRadius.vertical(top: Radius.circular(LavkooShape.glass)),
+            BorderRadius.vertical(top: Radius.circular(LavkooShape.stage)),
       ),
-      dragHandleColor: palette.border,
+      dragHandleColor: palette.strongBorder,
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: palette.surface,
+      color: palette.surfaceOver,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(LavkooShape.input),
@@ -147,42 +152,50 @@ ThemeData _make(Brightness brightness, String languageCode) {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: palette.surface,
+      fillColor: palette.surfaceOver,
       contentPadding: const EdgeInsets.all(Dimensions.paddingSize),
       hintStyle: TextStyle(
           color: palette.mutedText,
           fontFamily: family,
           fontFamilyFallback: LavkooType.fallback),
       labelStyle: TextStyle(color: palette.mutedText),
-      border: LavkooShape.field(palette.border),
-      enabledBorder: LavkooShape.field(palette.border),
-      focusedBorder: LavkooShape.field(palette.primary, 1.6),
+      border: LavkooShape.field(palette.strongBorder),
+      enabledBorder: LavkooShape.field(palette.strongBorder),
+      focusedBorder: LavkooShape.field(palette.accent, 1.6),
       errorBorder: LavkooShape.field(palette.error),
       focusedErrorBorder: LavkooShape.field(palette.error, 1.6),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         elevation: 0,
-        backgroundColor: palette.primary,
-        foregroundColor: palette.onPrimary,
+        backgroundColor: lampFlat,
+        foregroundColor: light.onLamp,
+        disabledBackgroundColor: palette.strongFill,
+        disabledForegroundColor: palette.mutedText,
         minimumSize: buttonSize,
         shape: buttonShape,
         textStyle: buttonText,
+        backgroundBuilder: (_, __, Widget? child) => _LampFace(
+            light: light, colour: lampFlat, child: child ?? const SizedBox()),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: palette.primary,
-        foregroundColor: palette.onPrimary,
+        backgroundColor: lampFlat,
+        foregroundColor: light.onLamp,
+        disabledBackgroundColor: palette.strongFill,
+        disabledForegroundColor: palette.mutedText,
         minimumSize: buttonSize,
         shape: buttonShape,
         textStyle: buttonText,
+        backgroundBuilder: (_, __, Widget? child) => _LampFace(
+            light: light, colour: lampFlat, child: child ?? const SizedBox()),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: palette.primary,
-        side: BorderSide(color: palette.primary),
+        foregroundColor: palette.text,
+        side: BorderSide(color: palette.strongBorder),
         minimumSize: buttonSize,
         shape: buttonShape,
         textStyle: buttonText,
@@ -196,8 +209,8 @@ ThemeData _make(Brightness brightness, String languageCode) {
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: palette.primary,
-      foregroundColor: palette.onPrimary,
+      backgroundColor: lampFlat,
+      foregroundColor: light.onLamp,
       elevation: 3,
       focusElevation: 3,
       extendedTextStyle: buttonText,
@@ -220,10 +233,12 @@ ThemeData _make(Brightness brightness, String languageCode) {
       shape: const StadiumBorder(),
     ),
     tabBarTheme: TabBarThemeData(
-      labelColor: palette.primary,
+      labelColor: palette.text,
       unselectedLabelColor: palette.mutedText,
       indicatorColor: palette.accent,
       dividerColor: palette.border,
+      labelStyle: buttonText,
+      unselectedLabelStyle: buttonText,
     ),
     checkboxTheme: CheckboxThemeData(
       fillColor: _whenSelected(palette.primary, Colors.transparent),
@@ -234,8 +249,9 @@ ThemeData _make(Brightness brightness, String languageCode) {
         fillColor: _whenSelected(palette.primary, palette.mutedText)),
     switchTheme: SwitchThemeData(
       thumbColor: _whenSelected(palette.onPrimary, palette.mutedText),
-      trackColor: _whenSelected(palette.primary, palette.surfaceAlt),
-      trackOutlineColor: _whenSelected(palette.primary, palette.border),
+      trackColor: _whenSelected(palette.successMark, palette.surfaceAlt),
+      trackOutlineColor:
+          _whenSelected(palette.successMark, palette.strongBorder),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
       color: palette.primary,
@@ -249,9 +265,9 @@ ThemeData _make(Brightness brightness, String languageCode) {
       elevation: 0,
     ),
     textSelectionTheme: TextSelectionThemeData(
-      cursorColor: palette.primary,
+      cursorColor: palette.accent,
       selectionColor: palette.accent.withValues(alpha: .35),
-      selectionHandleColor: palette.primary,
+      selectionHandleColor: palette.accent,
     ),
     pageTransitionsTheme: PageTransitionsTheme(
       builders: <TargetPlatform, PageTransitionsBuilder>{
@@ -259,12 +275,36 @@ ThemeData _make(Brightness brightness, String languageCode) {
           platform: const LavkooPageTransitionsBuilder(),
       },
     ),
-    extensions: <ThemeExtension<dynamic>>[
-      isDark ? AppGlass.darkTokens : AppGlass.lightTokens,
-    ],
   );
 }
 
 WidgetStateProperty<Color> _whenSelected(Color selected, Color otherwise) =>
     WidgetStateProperty.resolveWith((Set<WidgetState> states) =>
         states.contains(WidgetState.selected) ? selected : otherwise);
+
+/// The lamplight on the face of a main button. A button given a colour of its own keeps it: only one
+/// that wears the lamp's is lit.
+class _LampFace extends StatelessWidget {
+  const _LampFace(
+      {required this.light, required this.colour, required this.child});
+
+  final LavkooLight light;
+  final Color colour;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final Material? button = context.findAncestorWidgetOfExactType<Material>();
+    if (button?.color != colour) return child;
+    final ShapeBorder? shape = button?.shape;
+
+    return Ink(
+      decoration: ShapeDecoration(
+        gradient: light.lampGradient,
+        shape: (shape is OutlinedBorder ? shape : const StadiumBorder())
+            .copyWith(side: BorderSide(color: light.lampEdge)),
+      ),
+      child: child,
+    );
+  }
+}

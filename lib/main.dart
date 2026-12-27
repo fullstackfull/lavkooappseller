@@ -16,7 +16,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
@@ -78,7 +80,6 @@ import 'package:syriacosmeticsmanger/features/control_tower/controllers/control_
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/controllers/bulk_job_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/theme/dark_theme.dart';
 import 'package:syriacosmeticsmanger/theme/light_theme.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
@@ -294,7 +295,9 @@ class MyApp extends StatelessWidget {
                     data: MediaQuery.of(context).copyWith(
                       textScaler: TextScaler.linear(systemScale.clamp(1.0, 1.3)),
                     ),
-                    child: MessagesAboveAllWidget(child: AmbientBackground(
+                    child: MessagesAboveAllWidget(child: LavkooGroundWidget(
+                      child: Listener(
+                      onPointerDown: (PointerDownEvent finger) => LavkooOpening.touchedAt(finger.position),
                       child: Stack(children: [
                       SafeArea(top: false, child: child!),
 
@@ -349,7 +352,7 @@ class MyApp extends StatelessWidget {
 
 
                     ]),
-                    )),
+                    ))),
                   );
                 }
             );
