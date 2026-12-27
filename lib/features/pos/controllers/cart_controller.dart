@@ -229,50 +229,27 @@ class CartController extends ChangeNotifier{
 
 
   void setQuantity(BuildContext context, bool isIncrement, int? index, {bool showToaster = false}) {
-    if(_currentCartModel != null) {
-      _currentCartModel?.couponAmount = 0;
-      _currentCartModel?.extraDiscount = 0;
-      _extraDiscountController.text = '';
-      _extraDiscountAmount = 0;
+    final CartModel line = _currentCartModel!.cart![index!];
+    final bool isRunOut = isIncrement && line.product!.productType != 'digital' && !(line.product!.productType == 'physical' && line.product!.currentStock! > line.quantity!);
+
+    // A step that is refused leaves the bill as it stands, its coupon and its discount too.
+    if (isRunOut || (!isIncrement && line.quantity! <= 1)) {
+      showCustomSnackBarWidget(getTranslated(isRunOut ? 'stock_out' : 'minimum_quantity_1', context), context, isToaster: true);
+
+      return;
     }
 
-    if (isIncrement) {
-      if(_currentCartModel!.cart![index!].product!.currentStock! > _currentCartModel!.cart![index].quantity! && _currentCartModel!.cart![index].product!.productType == 'physical')
-      {
-        _amount = 0;
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! + 1;
+    _currentCartModel?.couponAmount = 0;
+    _currentCartModel?.extraDiscount = 0;
+    _extraDiscountController.text = '';
+    _extraDiscountAmount = 0;
+    _amount = 0;
+    line.quantity = line.quantity! + (isIncrement ? 1 : -1);
 
-        calculateTotalAmount();
-        if(showToaster){
-          showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        }
-
-      }else if(_currentCartModel!.cart![index].product!.productType == 'digital')
-      {
-        _amount = 0;
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! + 1;
-
-        if(showToaster){
-          showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        }
-
-        calculateTotalAmount();
-      }else{
-        showCustomSnackBarWidget(getTranslated('stock_out', context), context, isToaster: true);
-      }
-    } else {
-      _amount = 0;
-      if(_currentCartModel!.cart![index!].quantity! > 1){
-        showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
-        _currentCartModel!.cart![index].quantity = _currentCartModel!.cart![index].quantity! - 1;
-
-        calculateTotalAmount();
-      }else{
-        showCustomSnackBarWidget(getTranslated('minimum_quantity_1', context), context, isToaster: true);
-
-        calculateTotalAmount();
-      }
+    if (showToaster || !isIncrement) {
+      showCustomSnackBarWidget(getTranslated('quantity_updated', context), context, isToaster: true, isError: false);
     }
+    calculateTotalAmount();
     notifyListeners();
   }
 
