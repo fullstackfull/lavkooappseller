@@ -475,6 +475,14 @@ class AnExplorer {
           if (element is StatefulElement && element.state is ScrollableState && !_isInside<EditableText>(element) && (ModalRoute.of(element)?.isCurrent ?? true)) element.state as ScrollableState,
       ].where((ScrollableState one) => one.position.axis == axis && one.position.hasContentDimensions);
 
+  /// The tallest page that scrolls, wherever it stands.
+  ScrollableState? get _tallest {
+    double tall(ScrollableState one) => (one.context.findRenderObject()! as RenderBox).size.height;
+    final List<ScrollableState> all = _scrollables(Axis.vertical).where((ScrollableState one) => one.position.maxScrollExtent > 4 && tall(one) > 200).toList()
+      ..sort((ScrollableState a, ScrollableState b) => tall(b).compareTo(tall(a)));
+    return all.firstOrNull;
+  }
+
   ScrollableState? get _longest {
     ScrollableState? largest;
     double height = 200;
@@ -534,7 +542,7 @@ class AnExplorer {
   /// Of the values of each answer, those that stand on the page, which is read from its top to its end.
   Future<Map<String, List<String>>> standing() async {
     final Set<String> texts = <String>{};
-    final ScrollPosition? page = _longest?.position;
+    final ScrollPosition? page = _tallest?.position;
     void read() => texts.addAll(written.map(_bare));
     page?.jumpTo(0);
     await settle(most: 6000);
@@ -580,7 +588,7 @@ class AnExplorer {
   /// Down the page until [wanted] is on it.
   Future<void> scrollTo(Finder wanted) async {
     for (int step = 0; step < 60 && wanted.evaluate().isEmpty; step++) {
-      final ScrollableState? page = _longest;
+      final ScrollableState? page = _tallest;
       if (page == null) {
         return;
       }

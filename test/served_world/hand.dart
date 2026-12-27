@@ -141,7 +141,6 @@ class Hand {
           _read.clear();
           _failed.clear();
           round.explorer.asked.clear();
-          round.explorer.answers.clear();
           round.explorer.thrown.clear();
         case 'prove':
           final bool hasChanged = round.explorer.asked.any((Map<String, Object?> one) => one['method'] == 'OPENS' || (one['method'] != 'GET' && '${one['status']}'.startsWith('2') && !_asksOnly.hasMatch('${one['path']}')));
@@ -169,7 +168,10 @@ class Hand {
           round.explorer.thrown.clear();
           return isGood ? 'PROVED $rest' : 'NOT PROVED $rest: ${fact['failed']}';
         case 'shown':
-          final Map<String, List<String>> shown = await round.explorer.standing();
+        case 'shown+':
+          final Set<Object?> askedNow = <Object?>{for (final Map<String, Object?> one in round.explorer.asked) one['path']};
+          final Map<String, List<String>> shown = await round.explorer.standing()
+            ..removeWhere((String path, _) => verb == 'shown' && !askedNow.contains(path));
           round.explorer.write(<String, Object?>{
             'round': round.explorer.round,
             'proof': rest,
@@ -181,7 +183,6 @@ class Hand {
             'picture': await round.explorer.photograph(rest),
           });
           round.explorer.asked.clear();
-          round.explorer.answers.clear();
           round.explorer.thrown.clear();
           return 'SHOWN ${shown.map((String path, List<String> values) => MapEntry<String, String>(path.replaceFirst('/api/', ''), '${values.length}: ${values.take(4).join(' / ')}'))}';
         case 'page':

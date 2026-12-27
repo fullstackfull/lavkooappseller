@@ -42,7 +42,8 @@ class ReturnController with ChangeNotifier {
     }
 
     _isLoading = true;
-    notifyListeners();
+    // Asked for by a page that is just being built.
+    Future<void>.microtask(notifyListeners);
 
     final dynamic response = await returnServiceInterface.getReturns(status: _status);
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
@@ -57,7 +58,7 @@ class ReturnController with ChangeNotifier {
 
   Future<void> getReturn(int id) async {
     _isLoading = true;
-    notifyListeners();
+    Future<void>.microtask(notifyListeners);
 
     final dynamic response = await returnServiceInterface.getReturn(id);
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
