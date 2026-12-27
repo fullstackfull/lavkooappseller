@@ -342,7 +342,8 @@ class DeliveryManController extends ChangeNotifier {
       showCustomSnackBarWidget(
           getTranslated('amount_collected_from_deliveryman', Get.context!),
           Get.context!,
-          isToaster: true);
+          isToaster: true,
+          isError: false);
     } else {
       showCustomSnackBarWidget(responseModel.message, Get.context!,
           isToaster: true);

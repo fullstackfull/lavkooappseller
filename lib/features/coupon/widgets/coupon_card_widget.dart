@@ -68,7 +68,7 @@ class CouponCardWidget extends StatelessWidget {
                     child: Switch(
                       value: coupon.status == 1,
                       onChanged: (bool isActive) => adminCoupon
-                          ? showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context)
+                          ? showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning)
                           : couponProvider.updateCouponStatus(context, coupon.id, isActive ? 1 : 0, index),
                     ),
                   ),
@@ -89,7 +89,7 @@ class CouponCardWidget extends StatelessWidget {
       icon: Icon(Icons.more_vert_rounded, color: palette.mutedText),
       onSelected: (String result) async {
         if (adminCoupon) {
-          showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context);
+          showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning);
         } else if (result == 'delete') {
           showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
           await Provider.of<CouponController>(context, listen: false).deleteCoupon(context, coupons!.id);

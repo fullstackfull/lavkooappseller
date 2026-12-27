@@ -10,14 +10,14 @@ enum SnackBarType {
   success,
 }
 
-void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isError = true, bool isToaster = false, SnackBarType sanckBarType = SnackBarType.success}) {
+void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isError = true, bool isToaster = false, SnackBarType? sanckBarType}) {
     final scaffold = ScaffoldMessenger.of(context ?? Get.context!);
     scaffold.showSnackBar(
       SnackBar(
         elevation: 0.0,
         backgroundColor: Colors.transparent,
         padding: EdgeInsets.zero,
-        content: CustomToast(text: message ?? '', sanckBarType: sanckBarType),
+        content: CustomToast(text: message ?? '', sanckBarType: sanckBarType ?? (isError ? SnackBarType.error : SnackBarType.success)),
         duration: const Duration(seconds: 2),
         behavior: SnackBarBehavior.floating,
       ),

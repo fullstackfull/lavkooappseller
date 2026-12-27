@@ -117,7 +117,7 @@ class DeliveryService implements DeliveryServiceInterface {
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       String? message = apiResponse.response!.data['message'];
-      showCustomSnackBarWidget(message, Get.context!, isToaster: true);
+      showCustomSnackBarWidget(message, Get.context!, isToaster: true, isError: false);
       return ResponseModel(true, message);
     } else {
       String? message = apiResponse.response!.data['message'];
