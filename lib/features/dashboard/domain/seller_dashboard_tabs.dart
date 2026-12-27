@@ -1,5 +1,5 @@
+import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 
 /// The tabs at the foot of the seller app, and which of them the signed-in role may use (K-08).
 ///
@@ -12,28 +12,28 @@ import 'package:syriacosmeticsmanger/utill/images.dart';
 /// knows the URL gets the same 403 as one who cannot see the tab. So a scope that could not be read hides nothing, and the app
 /// draws exactly what it always drew.
 enum SellerDashboardTab {
-  home(page: 0, icon: Images.home, label: 'home'),
+  home(page: 0, icon: Icons.dashboard_outlined, label: 'home'),
   orders(
       page: 1,
-      icon: Images.order,
+      icon: Icons.receipt_long_outlined,
       label: 'my_order',
       screen: SellerScreen.inbox),
 
   /// The till also needs the point of sale switched on, for the platform and for this shop, which is not a permission.
   pointOfSale(
       page: 2,
-      icon: Images.pos,
+      icon: Icons.point_of_sale_rounded,
       label: 'pos',
       screen: SellerScreen.pointOfSale,
       needsPointOfSale: true),
   products(
       page: 3,
-      icon: Images.productIcon,
+      icon: Icons.sanitizer_outlined,
       label: 'products',
       screen: SellerScreen.products),
 
   /// Open to any credential: it is the way to the profile, the language and the sign-out, and a staff member needs all three.
-  more(page: 4, icon: Images.menu, label: 'more');
+  more(page: 4, icon: Icons.menu_rounded, label: 'more');
 
   const SellerDashboardTab({
     required this.page,
@@ -46,7 +46,7 @@ enum SellerDashboardTab {
   /// The index of the tab's screen in the stack the dashboard keeps alive. Fixed per tab, so hiding one never renumbers another.
   final int page;
 
-  final String icon;
+  final IconData icon;
 
   /// The translation key of the tab's label.
   final String label;
