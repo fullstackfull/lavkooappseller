@@ -32,6 +32,9 @@ class AnExplorer {
   final Map<String, int> _touchedOfALine = <String, int>{};
   final Set<String> _photographed = <String>{};
   final List<Map<String, Object?>> asked = <Map<String, Object?>>[];
+
+  /// Every question of the round that was answered with a yes, for a proof that names the question it rests on.
+  final Set<String> answered = <String>{};
   final List<String> thrown = <String>[];
   final Set<String> _answered = <String>{};
 
@@ -53,6 +56,7 @@ class AnExplorer {
     void note(RequestOptions request, int? status, Object? said) {
       _underWay--;
       final Uri uri = request.uri;
+      if ('$status'.startsWith('2')) answered.add(uri.path);
       final Object? body = request.data;
       asked.add(<String, Object?>{
         'method': request.method,
@@ -652,6 +656,7 @@ class _Heard extends http.BaseClient {
       return http.StreamedResponse(Stream<List<int>>.value(body), answer.statusCode, contentLength: body.length, request: request, headers: answer.headers, isRedirect: answer.isRedirect, reasonPhrase: answer.reasonPhrase);
     } finally {
       _explorer._underWay--;
+      if ('$status'.startsWith('2')) _explorer.answered.add(request.url.path);
       final bool isAForm = request is http.MultipartRequest;
       _explorer.asked.add(<String, Object?>{
         'method': request.method,

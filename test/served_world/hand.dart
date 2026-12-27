@@ -188,6 +188,7 @@ class Hand {
             'page': round.explorer.here,
             'seen': _seen.toList(),
             if (_read.isNotEmpty) 'read': _read.toList(),
+            'answered': _namedIn(rest),
             if (_failed.isNotEmpty) 'failed': _failed.toList(),
             'asked': round.explorer.asked.toList(),
             if (round.explorer.thrown.isNotEmpty) 'thrown': round.explorer.thrown.toSet().toList(),
@@ -229,6 +230,16 @@ class Hand {
       return 'FAILED $line: ${'$error'.split('\n').first}${now.said}';
     }
     return 'ok ${_failed.isEmpty ? '' : 'FAILED ${_failed.last}'}${now.said}';
+  }
+
+  /// The questions a proof names between its brackets, of those the server answered in this round.
+  List<String> _namedIn(String proof) {
+    final Iterable<String> named = (RegExp(r'\[(.+)\]$').firstMatch(proof)?.group(1) ?? '')
+        .split(',')
+        .map((String one) => one.trim().split('?').first.replaceAll(RegExp(r'^/|/$'), ''))
+        .where((String one) => one.contains(RegExp('[/-]')));
+
+    return <String>[for (final String path in round.explorer.answered) if (named.any((String one) => path.contains('/$one'))) path];
   }
 
   void _note(bool isSo, String what) {
