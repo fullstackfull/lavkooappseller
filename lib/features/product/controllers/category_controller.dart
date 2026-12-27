@@ -79,16 +79,16 @@ class CategoryController extends ChangeNotifier {
       }
 
       if(product != null && product.categoryIds != null &&product.categoryIds!.isNotEmpty){
-        setCategoryIndex(_categoryIds.indexOf(int.parse(product.categoryIds![0].id!)), false);
-        getSubCategoryList(Get.context!,_categoryIds.indexOf(int.parse(product.categoryIds![0].id!)), false, product);
+        setCategoryIndex(_placeOf(product.categoryIds![0].id, _categoryIds), false);
+        getSubCategoryList(Get.context!,_placeOf(product.categoryIds![0].id, _categoryIds), false, product);
         if (_subCategoryList != null && _subCategoryList!.isNotEmpty) {
           for (int index = 0; index < _subCategoryList!.length; index++) {
             _subCategoryIds.add(_subCategoryList![index].id);
           }
 
           if(product.categoryIds!.length>1){
-            setSubCategoryIndex(_subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!)), false);
-            getSubSubCategoryList(_subCategoryIds.indexOf(int.parse(product.categoryIds![1].id!)), false);
+            setSubCategoryIndex(_placeOf(product.categoryIds![1].id, _subCategoryIds), false);
+            getSubSubCategoryList(_placeOf(product.categoryIds![1].id, _subCategoryIds), false);
           }
         }
 
@@ -97,8 +97,8 @@ class CategoryController extends ChangeNotifier {
             _subSubCategoryIds.add(_subSubCategoryList![index].id);
           }
           if(product.categoryIds!.length>2){
-            setSubSubCategoryIndex(_subSubCategoryIds.indexOf(int.parse(product.categoryIds![2].id!)), false);
-            setSubSubCategoryIndex(_subSubCategoryIds.indexOf(int.parse(product.categoryIds![2].id!)), false);
+            setSubSubCategoryIndex(_placeOf(product.categoryIds![2].id, _subSubCategoryIds), false);
+            setSubSubCategoryIndex(_placeOf(product.categoryIds![2].id, _subSubCategoryIds), false);
           }
         }
       }
@@ -110,10 +110,8 @@ class CategoryController extends ChangeNotifier {
 
   Future<void> getSubCategoryList(BuildContext context, int? selectedIndex, bool notify, Product? product) async {
     _subCategoryIndex = 0;
-    if(categoryIndex != 0) {
-      _subCategoryList = [];
-      _subCategoryList!.addAll(_categoryList![categoryIndex!-1].subCategories!);
-    }
+    _subCategoryList = <SubCategory>[if((_categoryIndex ?? 0) > 0) ...?_categoryList?[_categoryIndex! - 1].subCategories];
+    _subSubCategoryList = <SubSubCategory>[];
     if(notify){
       _subCategoryIds = [];
       _subCategoryIds.add(0);
@@ -130,10 +128,7 @@ class CategoryController extends ChangeNotifier {
 
   Future<void> getSubSubCategoryList(int? selectedIndex, bool notify) async {
     _subSubCategoryIndex = 0;
-    if(_subCategoryIndex != 0) {
-      _subSubCategoryList = [];
-      _subSubCategoryList!.addAll(subCategoryList![_subCategoryIndex!-1].subSubCategories!);
-    }
+    _subSubCategoryList = <SubSubCategory>[if((_subCategoryIndex ?? 0) > 0) ...?_subCategoryList?[_subCategoryIndex! - 1].subSubCategories];
     if(notify){
       _subSubCategoryIds = [];
       _subSubCategoryIds.add(0);
@@ -147,6 +142,12 @@ class CategoryController extends ChangeNotifier {
     }
   }
 
+
+  /// Where [id] stands among [ids]; 0, for nothing chosen, when the category was taken away since.
+  int _placeOf(String? id, List<int?> ids) {
+    final int place = ids.indexOf(int.tryParse(id ?? ''));
+    return place < 0 ? 0 : place;
+  }
 
   void setCategoryIndex(int? index, bool notify) {
     _categoryIndex = index;
