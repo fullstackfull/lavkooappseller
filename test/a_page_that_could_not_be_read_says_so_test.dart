@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/services/statement_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/statement/controllers/statement_controller.dart';
@@ -38,6 +41,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_c
 import 'package:syriacosmeticsmanger/features/seller_center/screens/payouts_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/services/vat_service_interface.dart';
+import 'market_selector/support/market_support.dart' show controllerOn;
 import 'support/a_page_with_words.dart';
 
 mixin _NoAnswer {
@@ -59,6 +63,13 @@ class _OrderDown with _NoAnswer implements OrderServiceInterface {}
 class _SellerCenterDown with _NoAnswer implements SellerCenterServiceInterface {}
 
 void main() {
+  // A build with the markets lit names the market of the seller above the lists that show money.
+  setUp(() async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    GetIt.instance.registerSingleton<SellerMarketController>(controllerOn(await SharedPreferences.getInstance()));
+  });
+  tearDown(() => GetIt.instance.unregister<SellerMarketController>());
+
   final Map<Widget, SingleChildWidget Function()> pages = <Widget, SingleChildWidget Function()>{
     const StatementScreen(): () => ChangeNotifierProvider<StatementController>(create: (_) => StatementController(statementServiceInterface: _StatementDown())),
     const ReturnsScreen(): () => ChangeNotifierProvider<ReturnController>(create: (_) => ReturnController(returnServiceInterface: _ReturnDown())),
