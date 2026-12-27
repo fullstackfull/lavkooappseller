@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -11,6 +10,8 @@ import 'package:syriacosmeticsmanger/features/chat/widgets/chat_header_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/leave_page.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
 class InboxScreen extends StatefulWidget {
   final bool isBackButtonExist;
@@ -41,26 +42,13 @@ class _InboxScreenState extends State<InboxScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (canPop, _) async {
-        if(widget.fromNotification) {
-          Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-        }else {
-          if(canPop) return;
-          Navigator.of(context).pop();
-
-        }
-        return;
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) leavePage(context, home: const DashboardScreen());
       },
       child: Scaffold(
         appBar: CustomAppBarWidget(
           title: getTranslated('inbox', context),
-          onBackPressed: () {
-            if(widget.fromNotification) {
-              Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
+          onBackPressed: () => leavePage(context, home: const DashboardScreen()),
         ),
         body: Consumer<ChatController>(builder: (context, chatProvider, child) {
           final List<Chat>? chats = chatProvider.chatModel?.chat;

@@ -354,7 +354,7 @@
   "refund_request": "طلبات الاسترداد",
   "refund_details": "تفاصيل الاسترداد",
   "refund_status_change_log": "سجل حالات الاسترداد",
-  "status": "حالة طلب الاسترداد",
+  "status": "الحالة",
   "updated_by": "تم التحديث بواسطة",
   "reason": "السبب",
   "product_details": "تفاصيل المنتج",
@@ -3004,5 +3004,6 @@
   "unit_of_sale_ltrs": "لتر",
   "unit_of_sale_pair": "زوج",
   "unit_of_sale_oz": "أونصة",
-  "unit_of_sale_lb": "رطل"
+  "unit_of_sale_lb": "رطل",
+  "disburse": "تم الصرف"
 }

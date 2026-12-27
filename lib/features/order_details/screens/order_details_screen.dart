@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/change_amount_widget.dart';
@@ -39,6 +38,8 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/shipping_and
 import 'package:syriacosmeticsmanger/features/order_details/widgets/third_party_delivery_info_widget.dart';
 import '../../../common/basewidgets/custom_confirmation_dialog_widget.dart' show CustomConfirmationDialogWidget;
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/helper/leave_page.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
 
 class OrderDetailsScreen extends StatefulWidget {
@@ -80,11 +81,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       canPop: Navigator.canPop(context),
       onPopInvokedWithResult: (didPop, result) async {
         Provider.of<OrderDetailsController>(context, listen: false).emptyOrderDetails();
-        if(widget.fromNotification) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-        } else {
-          return;
-        }
+        if (!didPop) leavePage(context, home: const DashboardScreen());
       },
 
       child: Scaffold(
@@ -95,7 +92,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
           toolbarHeight: 64,
           title: Consumer<OrderDetailsController>(
             builder: (context, orderDetailsController,_) {
-              return OrderTopSectionWidget(orderModel: orderDetailsController.orderDetails?.firstOrNull?.order, fromNotification: widget.fromNotification);
+              return OrderTopSectionWidget(orderModel: orderDetailsController.orderDetails?.firstOrNull?.order);
             }
           ),
         ),

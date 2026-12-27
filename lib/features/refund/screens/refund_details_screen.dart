@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_detail_shimmer.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
@@ -12,6 +11,8 @@ import 'package:syriacosmeticsmanger/features/refund/widgets/change_log_widget.d
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_details_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/helper/leave_page.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
 class RefundDetailsScreen extends StatefulWidget {
   final RefundModel? refundModel;
@@ -28,6 +29,7 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
   TabController? _tabController;
   int selectedIndex = 0;
   RefundModel? refundModel;
+  late int? _orderDetailsId = widget.orderDetailsId;
 
   @override
   void initState() {
@@ -35,12 +37,12 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
 
     final refundController = Provider.of<RefundController>(context, listen: false);
     refundController.emptyRefundDetailsModel();
-    refundController.getRefundReqInfo(context, widget.orderDetailsId);
 
     if(widget.fromNotification!){
-      Provider.of<RefundController>(context, listen: false).emptyRefundModel();
-      Provider.of<RefundController>(context, listen: false).getSingleRefundModel(Get.context!, widget.refundModel?.id);
+      refundController.emptyRefundModel();
+      _openFromTheNotice(refundController);
     } else {
+      refundController.getRefundReqInfo(context, widget.orderDetailsId);
       refundModel = widget.refundModel;
     }
     _tabController = TabController(length: 2, initialIndex: 0, vsync: this);
@@ -53,27 +55,24 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
   }
 
 
+  /// A notice names the refund, and not always the line of the order it is about, which the refund itself knows.
+  Future<void> _openFromTheNotice(RefundController refunds) async {
+    await refunds.getSingleRefundModel(Get.context!, widget.refundModel?.id);
+    _orderDetailsId ??= refunds.refundModel?.orderDetailsId;
+    if (_orderDetailsId != null) await refunds.getRefundReqInfo(Get.context!, _orderDetailsId);
+  }
+
   @override
   Widget build(BuildContext context) {
     return PopScope(
       canPop: Navigator.canPop(context),
-      onPopInvokedWithResult: (didPop, result) async{
-        if(widget.fromNotification == true) {
-          Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-        } else {
-          return;
-        }
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) leavePage(context, home: const DashboardScreen());
       },
       child: Scaffold(
         appBar: CustomAppBarWidget(
           title: getTranslated('refund_details', context),
-          onBackPressed: () {
-            if(widget.fromNotification == true) {
-              Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()), (route)=> false);
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
+          onBackPressed: () => leavePage(context, home: const DashboardScreen()),
           isAction: true, isFilter: true,
           widget: Consumer<RefundController>(
             builder: (context, refundReq, _) => IconButton(
@@ -94,7 +93,7 @@ class _RefundDetailsScreenState extends State<RefundDetailsScreen> with TickerPr
             const RefundDetailShimmer() :
             AmountsInWidget(
               currencyCode: refundModel?.order?.currencyCode,
-              child: RefundDetailWidget(refundModel: refundModel, orderDetailsId: widget.orderDetailsId, variation: widget.variation),
+              child: RefundDetailWidget(refundModel: refundModel, orderDetailsId: _orderDetailsId, variation: widget.variation),
             );
           }
         )

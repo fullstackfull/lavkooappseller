@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
@@ -19,6 +18,8 @@ import 'package:syriacosmeticsmanger/features/home/widgets/chart_widget.dart';
 import 'package:syriacosmeticsmanger/features/wallet/widgets/withdraw_balance_widget.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/helper/leave_page.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 
 class WalletScreen extends StatefulWidget {
   final bool fromNotification;
@@ -45,16 +46,6 @@ class _WalletScreenState extends State<WalletScreen> {
   final ScrollController _scrollController = ScrollController();
 
 
-  void _leave() {
-    if(widget.fromNotification) {
-      Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute<void>(
-        builder: (BuildContext context) => const DashboardScreen(),
-      ), (route) => false);
-    } else {
-      Navigator.of(context).pop();
-    }
-  }
-
   Future<void> _refresh() async {
     Provider.of<TransactionController>(context, listen: false).getTransactionList(context,'all','','');
     Provider.of<ProfileController>(context, listen: false).getSellerInfo();
@@ -67,13 +58,13 @@ class _WalletScreenState extends State<WalletScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, _) async {
-        if(widget.fromNotification || !didPop) _leave();
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) leavePage(context, home: const DashboardScreen());
       },
 
       child: Scaffold(
         resizeToAvoidBottomInset: false,
-        appBar: CustomAppBarWidget(title: getTranslated('wallet', context), onBackPressed: _leave),
+        appBar: CustomAppBarWidget(title: getTranslated('wallet', context), onBackPressed: () => leavePage(context, home: const DashboardScreen())),
         body: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(

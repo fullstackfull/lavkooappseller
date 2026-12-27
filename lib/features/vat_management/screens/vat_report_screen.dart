@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
+import 'package:syriacosmeticsmanger/features/refund/widgets/refund_pricing_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/order_list_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_info_card.dart';
@@ -57,16 +58,18 @@ class _VatReportScreenState extends State<VatReportScreen> {
         getTranslated('date', context) ?? 'Date',
         getTranslated('order_amount', context) ?? 'Order amount',
         getTranslated('tax', context) ?? 'Tax',
+        getTranslated('currency', context) ?? 'Currency',
         getTranslated('payment_method', context) ?? 'Payment method',
         getTranslated('status', context) ?? 'Status',
       ],
       rows: rows.map((OrderTransactions t) => <Object?>[
         t.orderId,
-        t.createdAt,
+        ReportExportHelper.moment(t.createdAt),
         t.orderAmount,
         t.tax,
-        t.paymentMethod,
-        t.status,
+        t.currencyCode,
+        t.paymentMethod == null ? null : paymentMethodName(context, t.paymentMethod!),
+        getTranslated(t.status, context),
       ]).toList(),
     );
   }

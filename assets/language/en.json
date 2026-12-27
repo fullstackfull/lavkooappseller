@@ -354,7 +354,7 @@
   "refund_request": "Refund Request",
   "refund_details": "Refund Details",
   "refund_status_change_log": "Refund status changed log",
-  "status": "Refund Request Status",
+  "status": "Status",
   "updated_by": "Updated By",
   "reason": "Reason",
   "product_details": "Product Details",
@@ -3004,5 +3004,6 @@
   "unit_of_sale_ltrs": "Litre",
   "unit_of_sale_pair": "Pair",
   "unit_of_sale_oz": "Ounce",
-  "unit_of_sale_lb": "Pound"
+  "unit_of_sale_lb": "Pound",
+  "disburse": "Paid out"
 }
