@@ -104,10 +104,10 @@ class _InventoryViewState extends State<InventoryView> {
                   if (widget.productId != null) _balance(context, movements.firstOrNull?.balanceAfter ?? widget.currentStock),
 
                   if (overview != null && overview.batchesEnabled) ...[
-                    if (inventory.expired.isNotEmpty)
-                      _batchSection(context, 'expired_batches', inventory.expired, until: 'expired_since', color: LavkooPalette.of(context).error),
-                    if (inventory.expiringSoon.isNotEmpty)
-                      _batchSection(context, 'expiring_soon', inventory.expiringSoon, color: LavkooPalette.of(context).warning),
+                    if (_ofThisPage(inventory.expired).isNotEmpty)
+                      _batchSection(context, 'expired_batches', _ofThisPage(inventory.expired), until: 'expired_since', color: LavkooPalette.of(context).error),
+                    if (_ofThisPage(inventory.expiringSoon).isNotEmpty)
+                      _batchSection(context, 'expiring_soon', _ofThisPage(inventory.expiringSoon), color: LavkooPalette.of(context).warning),
                   ],
                   if (overview != null && overview.warehousesEnabled && inventory.warehouses.isNotEmpty) _warehouses(context, inventory),
 
@@ -214,6 +214,11 @@ class _InventoryViewState extends State<InventoryView> {
       ]),
     );
   }
+
+  /// The batches of the product the page is about, or those of the whole shop where it is about none.
+  List<ProductBatchModel> _ofThisPage(List<ProductBatchModel> batches) => widget.productId == null
+      ? batches
+      : batches.where((ProductBatchModel batch) => batch.productId == widget.productId).toList();
 
   Widget _batchSection(BuildContext context, String title, List<ProductBatchModel> batches, {required Color color, String until = 'expires'}) {
     final LavkooPalette palette = LavkooPalette.of(context);
