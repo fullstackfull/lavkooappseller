@@ -68,8 +68,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   @override
   void initState() {
-    _loadData(context);
     super.initState();
+    // The page is told what it loads once it is drawn: a controller may not speak while it is being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _loadData(context));
   }
 
   @override
