@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -69,7 +70,7 @@ class CustomerContactWidget extends StatelessWidget {
             icon: Icons.mail_outline_rounded,
             label: getTranslated('email', context) ?? '',
             isDimmed: email.isEmpty,
-            onTap: email.isEmpty ? null : () => _open(_mail(email)),
+            onTap: email.isEmpty ? null : () => _open(context, _mail(email)),
           ),
           const SizedBox(width: 8),
           LavkooIconButtonWidget(
@@ -78,7 +79,7 @@ class CustomerContactWidget extends StatelessWidget {
             isDimmed: phone.isEmpty,
             onTap: phone.isEmpty
                 ? null
-                : () => _open(Uri(scheme: 'tel', path: phone)),
+                : () => _open(context, Uri(scheme: 'tel', path: phone)),
           ),
         ],
       ]),
@@ -90,8 +91,9 @@ class CustomerContactWidget extends StatelessWidget {
       path: email,
       query: Uri.encodeFull('subject=Support&body='));
 
-  Future<void> _open(Uri url) async {
-    if (!await canLaunchUrl(url)) throw 'Could not launch $url';
-    await launchUrl(url);
+  Future<void> _open(BuildContext context, Uri url) async {
+    if (await launchUrl(url).catchError((Object _) => false) || !context.mounted) return;
+
+    showCustomSnackBarWidget(getTranslated('can_not_launch', context), context);
   }
 }

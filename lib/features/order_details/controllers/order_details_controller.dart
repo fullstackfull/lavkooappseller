@@ -9,6 +9,7 @@ import 'package:path/path.dart' as path show join;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/helper/download_folder.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -333,7 +334,7 @@ class OrderDetailsController extends ChangeNotifier{
     ApiResponse apiResponse = await orderDetailsServiceInterface.getOrderInvoice(orderID);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       await requestPermissions();
-      final downloadsDirectory = Directory('/storage/emulated/0/Download');
+      final Directory downloadsDirectory = await downloadFolder();
       List<int> intList = List<int>.from(apiResponse.response!.data);
 
       String fileName = '$orderID.pdf';
@@ -352,7 +353,7 @@ class OrderDetailsController extends ChangeNotifier{
       await OpenFile.open(filePath);
       showCustomSnackBarWidget(getTranslated('invoice_downloaded_successfully', context), Get.context!, sanckBarType : SnackBarType.success);
     } else {
-      showCustomSnackBarWidget(getTranslated('invoice_download_failed', context), Get.context!, sanckBarType: SnackBarType.success);
+      showCustomSnackBarWidget(getTranslated('invoice_download_failed', context), Get.context!, sanckBarType: SnackBarType.error);
     }
     _isInvoiceLoading = false;
     notifyListeners();

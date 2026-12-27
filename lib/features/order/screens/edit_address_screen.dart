@@ -103,11 +103,14 @@ class EditAddressScreenState extends State<EditAddressScreen> {
 
     Provider.of<LocationController>(context, listen: false).updateInitialPosition(
       latlng2.LatLng(
-        double.parse(widget.lat.toString()),
-        double.parse(widget.lng.toString()),
+        _coordinate(widget.lat),
+        _coordinate(widget.lng),
       ),
     );
   }
+
+  /// An address written without the map has no place on it.
+  double _coordinate(String? written) => double.tryParse(written ?? '') ?? 0;
 
   @override
   void dispose() {
@@ -195,8 +198,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                 mapController: _mapController,
                                 options: fm.MapOptions(
                                   initialCenter: latlng2.LatLng(
-                                    double.parse(widget.lat.toString()),
-                                    double.parse(widget.lng.toString()),
+                                    _coordinate(widget.lat),
+                                    _coordinate(widget.lng),
                                   ),
                                   initialZoom: 16.0,
                                   minZoom: 3.0,
@@ -206,8 +209,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                       MaterialPageRoute(
                                         builder: (BuildContext context) => SelectLocationScreen(
                                           initialPosition: latlng2.LatLng(
-                                            double.parse(_newLat ?? widget.lat ?? '0'),
-                                            double.parse(_newLng ?? widget.lng ?? '0'),
+                                            _coordinate(_newLat ?? widget.lat),
+                                            _coordinate(_newLng ?? widget.lng),
                                           ),
                                         ),
                                       ),
@@ -295,8 +298,8 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                                       MaterialPageRoute(
                                         builder: (BuildContext context) => SelectLocationScreen(
                                           initialPosition: latlng2.LatLng(
-                                            double.parse(_newLat ?? widget.lat ?? '0'),
-                                            double.parse(_newLng ?? widget.lng ?? '0'),
+                                            _coordinate(_newLat ?? widget.lat),
+                                            _coordinate(_newLng ?? widget.lng),
                                           ),
                                         ),
                                       ),
@@ -642,7 +645,7 @@ enum Address { shipping, billing }
 //     _contactPersonNameController.text = widget.name??'';
 //     _contactPersonNumberController.text = _phoneNumberOnly??'';
 //     _contactPersonEmailController.text = widget.email??'';
-//     Provider.of<LocationController>(context, listen: false).updateInitialPosition(LatLng(double.parse(widget.lat.toString()), double.parse(widget.lng.toString())));
+//     Provider.of<LocationController>(context, listen: false).updateInitialPosition(LatLng(_coordinate(widget.lat), _coordinate(widget.lng)));
 //   }
 //
 //   @override
@@ -663,7 +666,7 @@ enum Address { shipping, billing }
 //                       child: ClipRRect(borderRadius: BorderRadius.circular(Dimensions.paddingSizeSmall),
 //                         child: Stack(clipBehavior: Clip.none, children: [
 //                           GoogleMap(mapType: MapType.normal,
-//                             initialCameraPosition:  CameraPosition(target: LatLng(double.parse(widget.lat.toString()), double.parse(widget.lng.toString())), zoom: 16),
+//                             initialCameraPosition:  CameraPosition(target: LatLng(_coordinate(widget.lat), _coordinate(widget.lng)), zoom: 16),
 //                             onTap: (latLng) {
 //                              Navigator.of(context).push(MaterialPageRoute(builder: (BuildContext context) => SelectLocationScreen(googleMapController: _controller)));
 //                             },
