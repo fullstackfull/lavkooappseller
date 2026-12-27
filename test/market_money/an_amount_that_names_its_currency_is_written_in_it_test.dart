@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/statement/domain/models/statement_models.dart';
+import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_details_widget.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 
+import '../support/a_page_with_words.dart';
 import 'support/money_store.dart';
 
 /// A shop that sells in two markets reads its account and its orders in one app: a line of dirhams or of dinars never wears the riyal of the market
@@ -63,6 +68,25 @@ void main() {
     ));
 
     expect(find.textContaining('AED'), findsOneWidget);
+    expect(find.textContaining('SR'), findsOneWidget);
+  });
+
+  testWidgets('a withdrawal asked from the balance of another country is written in its currency, in the list and in its details', (WidgetTester tester) async {
+    TransactionModel request(String? currency) => TransactionModel.fromJson(<String, dynamic>{'id': 29, 'seller_id': 2, 'amount': '8465.50', 'approved': 1, 'created_at': '2026-12-26T03:00:00.000000Z', 'currency_code': currency});
+    await openWithWords(
+      tester,
+      Scaffold(body: ListView(children: <Widget>[TransactionWidget(transactionModel: request('AED')), TransactionDetailsWidget(transactionModel: request('AED')), TransactionWidget(transactionModel: request(null))])),
+      providers: <SingleChildWidget>[
+        ChangeNotifierProvider<SplashController>.value(
+          value: await loadedSplashController(
+            config: moneyStoreConfig(currencyModel: 'single_currency', symbolPosition: 'left', currencies: <Map<String, dynamic>>[moneyStoreCurrency(1, 'SR', 'SAR', 1)]),
+            shownCurrencyCode: 'SAR',
+          ),
+        ),
+      ],
+    );
+
+    expect(find.textContaining('AED'), findsNWidgets(2));
     expect(find.textContaining('SR'), findsOneWidget);
   });
 

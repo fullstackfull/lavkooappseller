@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -22,7 +23,12 @@ class TransactionWidget extends StatelessWidget {
   const TransactionWidget({super.key, required this.transactionModel});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AmountsInWidget(
+        currencyCode: transactionModel.currencyCode,
+        child: Builder(builder: _content),
+      );
+
+  Widget _content(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooCardWidget(

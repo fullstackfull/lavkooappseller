@@ -9,6 +9,7 @@ class TransactionModel {
   String? _updatedAt;
   int? _withdrawalMethodId;
   Map<String, dynamic>? _withdrawalMethodFields;
+  String? _currencyCode;
 
   TransactionModel(
       {int? id,
@@ -40,6 +41,9 @@ class TransactionModel {
   int? get withdrawalMethodId => _withdrawalMethodId;
   Map<String, dynamic>? get withdrawalMethodFields => _withdrawalMethodFields;
 
+  /// The currency of the balance the money was asked from, where the server names one.
+  String? get currencyCode => _currencyCode;
+
   TransactionModel.fromJson(Map<String, dynamic> json) {
     _id = json['id'];
     _sellerId = int.parse(json['seller_id'].toString());
@@ -47,6 +51,7 @@ class TransactionModel {
     _amount = double.parse(json['amount'].toString());
     _transactionNote = json['transaction_note'];
     _approved = json['approved'];
+    _currencyCode = json['currency_code']?.toString();
     _createdAt = json['created_at'];
     _updatedAt = json['updated_at'];
     _withdrawalMethodId = json['withdrawal_method_id'];
@@ -61,6 +66,7 @@ class TransactionModel {
     data['amount'] = _amount;
     data['transaction_note'] = _transactionNote;
     data['approved'] = _approved;
+    data['currency_code'] = _currencyCode;
     data['created_at'] = _createdAt;
     data['updated_at'] = _updatedAt;
     data['withdrawal_method_id'] = _withdrawalMethodId;
