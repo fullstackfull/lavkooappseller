@@ -64,7 +64,7 @@ const List<MarketScope?> _markets = <MarketScope?>[
 ];
 
 /// A product sold in one size, as the list the form is opened from answers it with the money of [unit] beside it.
-Product _product(Map<String, dynamic> unit) =>
+Product _product(Map<String, dynamic> unit, {String option = 'S', String variant = 'S'}) =>
     Product.fromJson(<String, dynamic>{
       'id': 7,
       'name': 'Cream',
@@ -83,12 +83,12 @@ Product _product(Map<String, dynamic> unit) =>
         <String, dynamic>{
           'name': 'choice_1',
           'title': 'Size',
-          'options': <String>['S']
+          'options': <String>[option]
         },
       ],
       'attributes': <int>[1],
       'variation': <Map<String, dynamic>>[
-        <String, dynamic>{'type': 'S', 'price': 2.505, 'sku': 's', 'qty': 3},
+        <String, dynamic>{'type': variant, 'price': 2.505, 'sku': 's', 'qty': 3},
       ],
       ...unit,
     });
@@ -100,6 +100,8 @@ typedef _Form = ({
   String discount,
   String shipping,
   List<String> sizes,
+  List<String> pieces,
+  Map<String, dynamic> sent,
   String unit
 });
 
@@ -176,6 +178,8 @@ Future<_Form> _open(WidgetTester tester, Product? product,
     discount: discount.controller!.text,
     shipping: form.shippingCostController.text,
     sizes: sizes.variantTypeList.map((size) => size.controller.text).toList(),
+    pieces: sizes.variantTypeList.map((size) => size.qtyController.text).toList(),
+    sent: sizes.processVariantData(Get.context!),
     unit: discount.currencyMark,
   );
 }
@@ -219,6 +223,23 @@ void main() {
       expect(ofThePlatform.shipping, '1.89');
       expect(ofThePlatform.sizes, <String>['9.39']);
       expect(ofThePlatform.unit, 'SR');
+    });
+  }
+
+  for (final (String option, String variant, String field) in <(String, String, String)>[
+    ('75 ml', '75ml', '75ml'),
+    ('1.5 L', '1.5L', '1_5L'),
+  ]) {
+    testWidgets('keeps the price and the stock of the size "$option", which the server calls $variant',
+        (WidgetTester tester) async {
+      final _Form form = await _open(tester,
+          _product(<String, dynamic>{'currency': 'KWD', 'currency_decimals': 3}, option: option, variant: variant));
+
+      expect(form.sizes, <String>['2.505']);
+      expect(form.pieces, <String>['3']);
+      expect(form.sent['qty_$field'], 3);
+      expect(form.sent.keys, containsAll(<String>['price_$field', 'sku_$field']));
+      expect(form.sent['choice_options_1'], <String>[option]);
     });
   }
 
