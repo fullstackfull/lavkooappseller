@@ -46,16 +46,9 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
       minimumPurchaseController.text =  PriceConverter.convertPriceWithoutSymbol(Get.context!, widget.coupons!.minPurchase);
       limitController.text = widget.coupons!.limit.toString();
       maximumDiscountController.text =   PriceConverter.convertPriceWithoutSymbol(Get.context!, widget.coupons!.maxDiscount);
-      Provider.of<CouponController>(context, listen: false).startDate = DateTime.parse(widget.coupons!.startDate!);
-      Provider.of<CouponController>(context, listen: false).endDate = DateTime.parse(widget.coupons!.expireDate!);
-    } else {
-      Provider.of<CouponController>(context, listen: false).clearCouponData();
     }
+    Provider.of<CouponController>(context, listen: false).openForm(widget.coupons);
     Provider.of<CouponController>(context, listen: false).getCouponCustomerList(context,'');
-    if(Provider.of<CouponController>(context, listen: false).customerSelectedName == ''){
-      Provider.of<CouponController>(context, listen: false).searchCustomerController.text = 'All Customer';
-      Provider.of<CouponController>(context, listen: false).setCustomerInfo( 0,  'All Customer', false);
-    }
     super.initState();
   }
   void _generateCode() {
@@ -208,7 +201,7 @@ class _AddNewCouponScreenState extends State<AddNewCouponScreen> {
                   child: Column(children: [
                     LavkooTapFieldWidget(
                       label: getTranslated('select_customer', context)!,
-                      value: coupon.searchCustomerController.text == 'All Customer' ? getTranslated('all_customer', context) : coupon.searchCustomerController.text,
+                      value: coupon.searchCustomerController.text == CouponController.everyCustomer ? getTranslated('all_customer', context) : coupon.searchCustomerController.text,
                       icon: Icons.search_rounded,
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen(isCoupon: true))),
                     ),

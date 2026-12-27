@@ -264,15 +264,9 @@ class ClearanceSaleController extends ChangeNotifier {
               .parse(_clearanceConfigModel!.offerActiveRangeEnd!))
           : null;
 
-      _startDate = _clearanceConfigModel?.durationStartDate != null
-          ? DateTime.parse(_clearanceConfigModel?.durationStartDate ?? '')
-              .toLocal()
-          : null;
+      _startDate = _dayOf(_clearanceConfigModel?.durationStartDate);
 
-      _endDate = _clearanceConfigModel?.durationEndDate != null
-          ? DateTime.parse(_clearanceConfigModel?.durationEndDate ?? '')
-              .toLocal()
-          : null;
+      _endDate = _dayOf(_clearanceConfigModel?.durationEndDate);
 
       await getClearanceSaleProductList(1, reload: false);
     } else {
@@ -338,11 +332,13 @@ class ClearanceSaleController extends ChangeNotifier {
             .parse(_clearanceConfigModel!.offerActiveRangeEnd!))
         : null;
 
-    _startDate = DateTime.parse(_clearanceConfigModel?.durationStartDate ?? '');
-    _endDate = DateTime.parse(_clearanceConfigModel?.durationEndDate ?? '');
+    _startDate = _dayOf(_clearanceConfigModel?.durationStartDate);
+    _endDate = _dayOf(_clearanceConfigModel?.durationEndDate);
 
     notifyListeners();
   }
+
+  static DateTime? _dayOf(String? written) => written == null ? null : DateTime.tryParse(written)?.toLocal();
 
   String formatTime(DateTime dateTime) {
     final DateFormat timeFormatter = DateFormat('hh:mm a');

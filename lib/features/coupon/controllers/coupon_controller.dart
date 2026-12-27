@@ -24,6 +24,7 @@ class CouponController with ChangeNotifier {
   int? get couponCustomerIndex => _couponCustomerIndex;
   int? _selectedCustomerIdForCoupon = 0;
   int? get selectedCustomerIdForCoupon => _selectedCustomerIdForCoupon;
+  static const String everyCustomer = 'All Customer';
   final TextEditingController _searchCustomerController = TextEditingController();
   TextEditingController get searchCustomerController => _searchCustomerController;
   String _customerSelectedName = '';
@@ -164,13 +165,10 @@ class CouponController with ChangeNotifier {
       _isLoading = false;
       _couponCustomerList = [];
       _couponCustomerList!.addAll(CustomerModel.fromJson(response.response!.data).customers!);
-      if(_couponCustomerList!.isNotEmpty){
-        for(int index = 0; index < _couponCustomerList!.length; index++) {
-          _couponCustomerIds.add(_couponCustomerList![index].id);
-        }
-        _couponCustomerIndex = _couponCustomerIds[0];
-        _selectedCustomerIdForCoupon = _couponCustomerIds[0];
-      }
+      _couponCustomerIds
+        ..clear()
+        ..addAll(_couponCustomerList!.map((Customers customer) => customer.id));
+      _nameWhoMayUseIt();
     }else {
       ApiChecker.checkApi( response);
     }
@@ -179,10 +177,30 @@ class CouponController with ChangeNotifier {
   }
 
 
-  void clearCouponData() {
-    startDate = null;
-    endDate = null;
+  /// Fills the form with what [coupon] holds, or with what a new one starts from: a coupon that is opened and saved stays what it was.
+  void openForm(Coupons? coupon) {
+    _selectedCouponType = coupon?.couponType ?? _couponTypeList.first;
+    _discountTypeName = coupon?.discountType ?? discountTypeList.first;
+    startDate = _dayOf(coupon?.startDate);
+    endDate = _dayOf(coupon?.expireDate);
     _couponCustomerIndex = 0;
+    _selectedCustomerIdForCoupon = coupon?.customerId ?? 0;
+    _customerId = _selectedCustomerIdForCoupon;
+    _customerSelectedName = _customerId == 0 ? everyCustomer : '#$_customerId';
+    _searchCustomerController.text = _customerSelectedName;
+    _nameWhoMayUseIt();
+  }
+
+  /// The server writes the start of a day in its own hour; the day is the one of the phone.
+  static DateTime? _dayOf(String? written) => written == null ? null : DateTime.tryParse(written)?.toLocal();
+
+  /// A coupon names its customer by number, the name comes with the list of customers.
+  void _nameWhoMayUseIt() {
+    final Customers? customer = _couponCustomerList?.where((Customers one) => one.id == _selectedCustomerIdForCoupon).firstOrNull;
+    if (customer == null || _selectedCustomerIdForCoupon == 0 || !_customerSelectedName.startsWith('#')) return;
+
+    _customerSelectedName = '${customer.fName ?? ''} ${customer.lName ?? ''}'.trim();
+    _searchCustomerController.text = _customerSelectedName;
   }
 
 
