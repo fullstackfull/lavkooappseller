@@ -39,6 +39,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -287,6 +288,9 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   _Tab? _current;
   final Set<_Tab> _opened = <_Tab>{};
 
+  /// The parts that were in front before this one, the latest last. The back button of the phone walks them before it leaves.
+  final List<_Tab> _trail = <_Tab>[];
+
   /// The tabs the grant includes, in their order.
   List<_Tab> get _tabs => <_Tab>[
         for (final _Tab tab in _Tab.values)
@@ -424,10 +428,38 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
   void _open(_Tab tab) {
     setState(() {
+      if (_current != null && _current != tab) {
+        _trail
+          ..remove(_current)
+          ..add(_current!);
+      }
       _current = tab;
       _opened.add(tab);
     });
     _load(tab);
+  }
+
+  /// The part that was in front before, for a back that no page inside this part has taken.
+  void _back() {
+    if (_hasAPageInside()) return;
+
+    setState(() {
+      _trail.removeWhere((_Tab tab) => !_tabs.contains(tab));
+      if (_trail.isNotEmpty) _current = _trail.removeLast();
+    });
+  }
+
+  bool _hasAPageInside() {
+    bool isFound = false;
+    void look(Element element) {
+      if (isFound) return;
+      isFound = element.widget is PlatformInsidePage && Visibility.of(element);
+      element.visitChildren(look);
+    }
+
+    context.visitChildElements(look);
+
+    return isFound;
   }
 
   /// Goes where an alert leads: the controller puts its market in view and narrows its list, and the tab shows it.
@@ -547,81 +579,88 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
     return Provider<PlatformAdminParts?>.value(
       value: _parts,
-      child: Scaffold(
-        appBar: CustomAppBarWidget(
-          title: current?.title(context) ?? getTranslated('platform_admin_title', context),
-          isAction: !tabs.contains(_Tab.sessions),
-          isTooltip: true,
-          widget: tabs.contains(_Tab.sessions)
+      child: PopScope(
+        canPop: !_trail.any(tabs.contains),
+        onPopInvokedWithResult: (bool didPop, _) {
+          if (!didPop) _back();
+        },
+        child: Scaffold(
+          appBar: CustomAppBarWidget(
+            onBackPressed: () => Navigator.maybePop(context),
+            title: current?.title(context) ?? getTranslated('platform_admin_title', context),
+            isAction: !tabs.contains(_Tab.sessions),
+            isTooltip: true,
+            widget: tabs.contains(_Tab.sessions)
+                ? null
+                : IconButton(
+                    tooltip: getTranslated('logout', context),
+                    onPressed: _confirmSignOut,
+                    icon: Icon(Icons.logout_rounded,
+                        size: Dimensions.iconSizeMedium, color: Theme.of(context).colorScheme.error),
+                  ),
+          ),
+          body: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) => Column(children: [
+              // What is said above the screens may take no more than two fifths of the room, and scrolls when it would: a large text must not push the screen off the phone.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
+                child: SingleChildScrollView(
+                  child: Column(children: [
+                    if (grantEnd != null) _AccessEnds(end: grantEnd),
+                    if (recoveryCodesLeft != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                            Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+                        child: PlatformAdminNote(
+                          text: PlatformAdminTexts.recoveryCodesLow(context, recoveryCodesLeft),
+                          icon: Icons.key_outlined,
+                          onDismiss: controller.dismissRecoveryWarning,
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+              Expanded(
+                child: current == null
+                    ? const _NoAccess()
+                    : IndexedStack(
+                        index: tabs.indexOf(current),
+                        children: [
+                          for (final _Tab tab in tabs) _opened.contains(tab) ? _screenOf(tab) : const SizedBox.shrink()
+                        ],
+                      ),
+              ),
+            ]),
+          ),
+          // A bar with fewer than two places to go has nothing to choose between.
+          bottomNavigationBar: tabs.length < 2
               ? null
-              : IconButton(
-                  tooltip: getTranslated('logout', context),
-                  onPressed: _confirmSignOut,
-                  icon: Icon(Icons.logout_rounded,
-                      size: Dimensions.iconSizeMedium, color: Theme.of(context).colorScheme.error),
+              : DecoratedBox(
+                  decoration: LavkooShape.bar(context),
+                  child: BottomNavigationBar(
+                    type: BottomNavigationBarType.fixed,
+                    elevation: 0,
+                    backgroundColor: Colors.transparent,
+                    currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
+                    onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
+                    selectedItemColor: LavkooPalette.of(context).primary,
+                    unselectedItemColor: LavkooPalette.of(context).mutedText,
+                    selectedFontSize: 12.5,
+                    unselectedFontSize: 12.5,
+                    selectedLabelStyle: robotoBold,
+                    unselectedLabelStyle: robotoMedium,
+                    items: [
+                      for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
+                      if (hasMore)
+                        BottomNavigationBarItem(
+                          icon: const Icon(Icons.apps_rounded),
+                          label: getTranslated('more', context)!,
+                          tooltip: getTranslated('platform_admin_all_parts', context),
+                        ),
+                    ],
+                  ),
                 ),
         ),
-        body: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) => Column(children: [
-            // What is said above the screens may take no more than two fifths of the room, and scrolls when it would: a large text must not push the screen off the phone.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight * 0.4),
-              child: SingleChildScrollView(
-                child: Column(children: [
-                  if (grantEnd != null) _AccessEnds(end: grantEnd),
-                  if (recoveryCodesLeft != null)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                          Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
-                      child: PlatformAdminNote(
-                        text: PlatformAdminTexts.recoveryCodesLow(context, recoveryCodesLeft),
-                        icon: Icons.key_outlined,
-                        onDismiss: controller.dismissRecoveryWarning,
-                      ),
-                    ),
-                ]),
-              ),
-            ),
-            Expanded(
-              child: current == null
-                  ? const _NoAccess()
-                  : IndexedStack(
-                      index: tabs.indexOf(current),
-                      children: [
-                        for (final _Tab tab in tabs) _opened.contains(tab) ? _screenOf(tab) : const SizedBox.shrink()
-                      ],
-                    ),
-            ),
-          ]),
-        ),
-        // A bar with fewer than two places to go has nothing to choose between.
-        bottomNavigationBar: tabs.length < 2
-            ? null
-            : DecoratedBox(
-                decoration: LavkooShape.bar(context),
-                child: BottomNavigationBar(
-                  type: BottomNavigationBarType.fixed,
-                  elevation: 0,
-                  backgroundColor: Colors.transparent,
-                  currentIndex: isElsewhere ? bar.length : bar.indexOf(current!),
-                  onTap: (int index) => index < bar.length ? _open(bar[index]) : _chooseAPart(tabs),
-                  selectedItemColor: LavkooPalette.of(context).primary,
-                  unselectedItemColor: LavkooPalette.of(context).mutedText,
-                  selectedFontSize: 12.5,
-                  unselectedFontSize: 12.5,
-                  selectedLabelStyle: robotoBold,
-                  unselectedLabelStyle: robotoMedium,
-                  items: [
-                    for (final _Tab tab in bar) BottomNavigationBarItem(icon: Icon(tab.icon), label: tab.title(context)),
-                    if (hasMore)
-                      BottomNavigationBarItem(
-                        icon: const Icon(Icons.apps_rounded),
-                        label: getTranslated('more', context)!,
-                        tooltip: getTranslated('platform_admin_all_parts', context),
-                      ),
-                  ],
-                ),
-              ),
       ),
     );
   }

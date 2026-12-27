@@ -226,4 +226,21 @@ void main() {
       expect(tester.takeException(), isNull, reason: page.key);
     }
   });
+
+  testWidgets('the back button of the phone goes to the part that was in front before, and leaves only from the first',
+      (WidgetTester tester) async {
+    await signInAtLevel(2);
+    await pumpHome(tester);
+    await openPart(tester, 'Alerts');
+    await openPart(tester, 'Market log');
+
+    expect(await tester.binding.handlePopRoute(), isTrue);
+    await settle(tester);
+    expect(inTitle('Alerts'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: find.byType(AppBar), matching: find.byIcon(Icons.arrow_back_ios)));
+    await settle(tester);
+    expect(inTitle('Overview'), findsOneWidget);
+    expect(tester.widget<PopScope<Object?>>(find.byWidgetPredicate((Widget widget) => widget is PopScope).first).canPop, isTrue);
+  });
 }

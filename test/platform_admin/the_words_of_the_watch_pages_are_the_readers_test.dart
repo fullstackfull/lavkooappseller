@@ -55,7 +55,7 @@ void main() {
     for (final String word in <String>['open', 'close', 'pending']) {
       expect(PlatformServerWords.issueStatus(context, word), isNot(word));
     }
-    for (final String word in <String>['Low', 'Medium', 'High', 'Urgent']) {
+    for (final String word in <String>['Low', 'Medium', 'High', 'Urgent', 'low', 'high']) {
       expect(PlatformServerWords.issuePriority(context, word), isNot(word));
     }
     for (final String word in <String>['Website problem', 'Partner request', 'Complaint', 'Info inquiry']) {

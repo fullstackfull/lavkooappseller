@@ -52,11 +52,11 @@ abstract final class PlatformServerWords {
         _ => word,
       };
 
-  static String issuePriority(BuildContext context, String word) => switch (word) {
-        'Low' => getTranslated('platform_admin_issue_priority_low', context)!,
-        'Medium' => getTranslated('platform_admin_issue_priority_medium', context)!,
-        'High' => getTranslated('platform_admin_issue_priority_high', context)!,
-        'Urgent' => getTranslated('platform_admin_issue_priority_urgent', context)!,
+  static String issuePriority(BuildContext context, String word) => switch (word.toLowerCase()) {
+        'low' => getTranslated('platform_admin_issue_priority_low', context)!,
+        'medium' => getTranslated('platform_admin_issue_priority_medium', context)!,
+        'high' => getTranslated('platform_admin_issue_priority_high', context)!,
+        'urgent' => getTranslated('platform_admin_issue_priority_urgent', context)!,
         _ => word,
       };
 
