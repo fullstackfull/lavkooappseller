@@ -98,7 +98,9 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
     else if(deliveryManProvider.profileImage == null && widget.deliveryMan == null){
       showCustomSnackBarWidget(getTranslated('profile_image_is_required', context), context);
     }
-    else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
+    else if(deliveryManProvider.identityType == null){
+      showCustomSnackBarWidget(getTranslated('select_identity_type', context), context);
+    }else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
       showCustomSnackBarWidget(getTranslated('identity_number_is_required', context), context);
     }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){
       showCustomSnackBarWidget(getTranslated('identity_image_is_required', context), context);
@@ -137,6 +139,8 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
       showCustomSnackBarWidget(getTranslated('password_is_mismatch', context), context , sanckBarType: SnackBarType.warning);
     } else if (deliveryManProvider.passwordController.text.trim().isNotEmpty && !authController.isPasswordValid()) {
       showCustomSnackBarWidget(getTranslated('enter_valid_password', context), context, sanckBarType: SnackBarType.warning);
+    } else if(deliveryManProvider.identityType == null){
+      showCustomSnackBarWidget(getTranslated('select_identity_type', context), context, sanckBarType: SnackBarType.warning);
     } else if(deliveryManProvider.identityNumber.text.trim().isEmpty){
       showCustomSnackBarWidget(getTranslated('identity_number_is_required', context), context, sanckBarType: SnackBarType.warning);
     }else if(deliveryManProvider.identityImages.isEmpty && widget.deliveryMan == null){

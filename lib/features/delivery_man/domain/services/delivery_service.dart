@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -20,9 +21,16 @@ class DeliveryService implements DeliveryServiceInterface {
     ApiResponse apiResponse = await deliveryManRepoInterface.addNewDeliveryMan(
         profileImage, identityImage, deliveryManBody, token,
         isUpdate: isUpdate);
-    if (apiResponse.response?.statusCode == 200) {
+    final Response? answer = apiResponse.response;
+    if (answer?.statusCode == 200) {
       return ResponseModel(true, '');
     }
+
+    answer == null
+        ? ApiChecker.checkApi(apiResponse)
+        : ApiChecker.checkUpload(answer.statusCode ?? 0, answer.data.toString());
+
+    return ResponseModel(false, '');
   }
 
   @override

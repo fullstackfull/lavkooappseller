@@ -436,7 +436,7 @@ class DeliveryManController extends ChangeNotifier {
     }
     _isLoading = false;
     notifyListeners();
-    return ResponseModel(true, '');
+    return responseModel;
   }
 
   Future<void> getDeliveryManWithdrawDetails(
