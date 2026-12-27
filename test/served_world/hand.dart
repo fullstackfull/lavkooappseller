@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_cont
 import 'package:syriacosmeticsmanger/notification/models/notification_body.dart';
 import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 
+import 'a_phone_of_the_tests.dart';
 import 'a_round_of_the_app.dart';
 
 /// Does with the app what a line says, and answers what became of it. `{a_key}` in a line is that word of the app in its language.
@@ -165,6 +166,12 @@ class Hand {
             return answer;
           }
           _note(answer == parts[1].trim(), 'database: ${parts.first} = $answer${answer == parts[1].trim() ? '' : ' and not ${parts[1].trim()}'}');
+        case 'file':
+          final List<String> parts = rest.split(' => ');
+          final List<File> kept = filesOfThePhone.listSync().whereType<File>().where((File one) => one.uri.pathSegments.last.contains(parts.first)).toList();
+          final String text = kept.isEmpty ? '' : latin1.decode(kept.last.readAsBytesSync());
+          final String wanted = latin1.decode(utf8.encode(parts[1].trim()));
+          _note(text.contains(wanted), 'the file ${parts.first} of the phone (${text.length} bytes) holds ${parts[1].trim()}');
         case 'explore':
           await round.explorer.explore(again: () async {}, depth: int.parse(rest));
         case 'signin':
