@@ -75,6 +75,8 @@ class ARound {
         return true;
       });
       UrlLauncherPlatform.instance = _TheOtherApps(explorer);
+      _fetchWhatIsDownloaded(binding, explorer);
+      _holdACodeBeforeTheCamera(binding);
       explorer.never.addAll(<String>['logout', 'sign_out', 'delete_account', 'delete_my_account'].map((String key) => '${words[key]}'));
       final ARound round = ARound(tester, explorer);
       final void Function(FlutterErrorDetails)? ofTheTest = FlutterError.onError;
@@ -93,6 +95,32 @@ class ARound {
         PlatformDispatcher.instance.onError = unseen;
       }
     }, timeout: Timeout(Duration(minutes: minutes)));
+  }
+
+  /// The downloader of the phone: it fetches what it is given with the headers it is given, and keeps nothing.
+  static void _fetchWhatIsDownloaded(LiveTestWidgetsFlutterBinding binding, AnExplorer explorer) {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('vn.hunghd/downloader'), (MethodCall call) async {
+      if (call.method != 'enqueue') return null;
+      final Map<Object?, Object?> wanted = call.arguments as Map<Object?, Object?>;
+      final HttpClientRequest request = await HttpClient().getUrl(Uri.parse('${wanted['url']}'));
+      (jsonDecode('${wanted['headers']}') as Map<String, dynamic>).forEach((String name, dynamic value) => request.headers.set(name, '$value'));
+      final HttpClientResponse answer = await request.close();
+      final int length = await answer.fold<int>(0, (int sum, List<int> part) => sum + part.length);
+      explorer.asked.add(<String, Object?>{'method': 'DOWNLOADS', 'path': '${request.uri.path} ($length bytes)', 'status': answer.statusCode});
+
+      return answer.statusCode == 200 ? 'download' : null;
+    });
+  }
+
+  /// What the camera of the phone reads next, as the scanner's own answer: the text of the code and nothing else.
+  static String underTheCamera = '';
+
+  static void _holdACodeBeforeTheCamera(LiveTestWidgetsFlutterBinding binding) {
+    binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('de.mintware.barcode_scan'), (MethodCall call) async {
+      final List<int> code = utf8.encode(underTheCamera);
+
+      return Uint8List.fromList(<int>[0x12, code.length, ...code]);
+    });
   }
 
   /// A picture and a file of the phone, for whoever is asked to choose one.

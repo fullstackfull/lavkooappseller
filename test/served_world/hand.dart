@@ -148,6 +148,8 @@ class Hand {
             }
           }
           Provider.of<OfflineSalesController>(navigatorKey.currentContext!, listen: false).loadFromStorage();
+        case 'camera':
+          ARound.underTheCamera = rest;
         case 'wait':
           await round.explorer.pump(int.parse(rest));
         case 'sql':

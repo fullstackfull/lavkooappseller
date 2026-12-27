@@ -578,7 +578,7 @@ class _TitleAndDescriptionWidgetState extends State<TitleAndDescriptionWidget> {
         if (languages.length > 1) ...[
           LavkooChoicesWidget<int>(
             padding: EdgeInsets.zero,
-            choices: {for (final (int index, Language language) in languages.indexed) index: '${language.name}'},
+            choices: {for (final (int index, Language language) in languages.indexed) index: ServedWords.ofLanguage(language.name ?? '', context)},
             chosen: _selectedIndex,
             onChosen: (int index) => setState(() => _selectedIndex = index),
           ),
