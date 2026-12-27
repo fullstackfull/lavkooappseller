@@ -76,7 +76,7 @@ class PlatformAlertTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    alert.message,
+                    PlatformAdminTexts.alertMessage(context, alert.code, alert.count, alert.message),
                     style:
                         robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
                   ),

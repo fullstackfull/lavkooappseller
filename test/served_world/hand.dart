@@ -112,6 +112,10 @@ class Hand {
           final Finder field = _field(rest.substring(0, cut));
           await _bring(field);
           await round.type(field, '$rest '.substring(cut + 3).trim());
+        case 'password':
+          final Finder secret = _field(rest);
+          await _bring(secret);
+          await round.type(secret, told('PASSWORD'));
         case 'enter':
           await round.tester.testTextInput.receiveAction(TextInputAction.values.byName(rest.isEmpty ? 'done' : rest));
           await round.explorer.settle();

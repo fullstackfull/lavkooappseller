@@ -292,6 +292,24 @@ abstract final class PlatformAdminTexts {
         _ => severity.toTitleCase(),
       };
 
+  /// What an alert says. [fromTheServer] is English whatever the reader's language, and is written for a code this build does not know.
+  static String alertMessage(BuildContext context, String code, int? count, String fromTheServer) => count == null
+      ? fromTheServer
+      : _known('platform_admin_alert_says_$code', context)?.replaceAll('{count}', '$count') ?? fromTheServer;
+
+  /// What a figure of the health page means, for one the server explains. The server explains in English only, so a reader of
+  /// another language is told by the app.
+  static String? meaning(BuildContext context, String path, Map<String, String> fromTheServer) =>
+      fromTheServer[path] == null || Localizations.localeOf(context).languageCode == 'en'
+      ? fromTheServer[path]
+      : _known('platform_admin_means_${path.replaceAll('.', '_')}', context) ?? fromTheServer[path];
+
+  static String? _known(String key, BuildContext context) {
+    final String? words = getTranslated(key, context);
+
+    return words == key ? null : words;
+  }
+
   /// What an alert is about, by its code. The API's own sentence is English only, and
   /// carries the count, so it is shown under this as detail and never parsed.
   static String alertTitle(BuildContext context, String code) => switch (code) {
