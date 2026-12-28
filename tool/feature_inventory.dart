@@ -36,6 +36,11 @@ const Map<String, String> movedTo = <String, String>{
   'action_center/page/NoDataScreen': 'shared',
   'chat/page/NoDataScreen': 'shared',
   'settings/page/NoDataScreen': 'shared',
+  // The three ways to charge for delivery are one page, which the profile opens as the settings do.
+  'profile/page/CategoryWiseShippingScreen': 'shipping',
+  'profile/page/OrderWiseShippingScreen': 'shipping',
+  'shipping/word/shipping_method_deleted_successfully': 'settings',
+  'shipping/word/shipping_method_updated_successfully': 'settings',
   'shipping/page/NoDataScreen': 'shared',
   'vat_management/page/NoDataScreen': 'shared',
   'delivery_man/page/NoDataScreen': 'shared',
@@ -296,6 +301,13 @@ const Map<String, String> _saidOtherwise = <String, String>{
   'vat_management/word/reports': 'vat_report',
   'vat_management/word/see_vat_collected_and_applied_on_transactions':
       'total_vat_amount',
+  // The button of a question says itself what it does.
+  'security/word/confirm': 'remove_person',
+  // While something is on its way the button shows the two rings and says nothing.
+  'security/word/saving': 'save',
+  // The titles of the pages of the three ways, which are one page now.
+  'shipping/word/shipping_method': 'shipping_costs',
+  'settings/word/business_settings': 'shipping_costs',
   // The hours of a sale are said of every day: "Every day: 10:00 – 23:30".
   'clearance_sale/word/from': 'every_day',
   'clearance_sale/word/till': 'every_day',
@@ -318,6 +330,17 @@ bool _isSaidOtherwise(
 /// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
     _isSaidOtherwise(now, feature, kind, name) ||
+    // Which of the three pages was shown, and the fields of all departments, were kept beside the way the shop
+    // charges by. The page knows both itself; a way that is offered says so beside its switch.
+    (const <String>{'shipping', 'settings'}.contains(feature) &&
+        const <String>{
+          'iniType',
+          'setShippingType',
+          'setShippingCost',
+          'setShippingTypeIndex',
+          'status_updated_successfully',
+        }.contains(name) &&
+        isStillThere(now, 'settings', 'action', 'setShippingMethodType')) ||
     // Never shown: a card of the shop, a row of two tabs and a floating button that no page opened, the star
     // of a required field, and three fields the page of the shop kept beside those of its settings.
     (feature == 'shop' &&

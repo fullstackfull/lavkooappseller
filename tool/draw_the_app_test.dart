@@ -25,7 +25,10 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_f
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/screens/control_tower_screen.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
-import 'package:syriacosmeticsmanger/features/security/widgets/security_sheets.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/key_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/person_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/role_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/system_sheet.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/security/screens/security_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
@@ -116,11 +119,9 @@ import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.da
 import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart'
     as seller_center;
 import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_add_screen.dart';
-import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/shipping/screens/category_wise_shipping_screen.dart';
+import 'package:syriacosmeticsmanger/features/shipping/domain/way_of_charging.dart';
 import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
-import 'package:syriacosmeticsmanger/features/shipping/widgets/product_wise_shipping_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
@@ -265,9 +266,11 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
           createdAt: '2026-12-17T12:00:00.000000Z'),
       index: 0),
   'contacts': () => const EmergencyContactScreen(),
-  'shipping-order': () => const OrderWiseShippingScreen(),
-  'shipping-category': () => const CategoryWiseShippingScreen(),
-  'shipping-product': () => const ProductWiseShippingWidget(),
+  'shipping-order': () => const ShippingMainScreen(way: WayOfCharging.order),
+  'shipping-category': () =>
+      const ShippingMainScreen(way: WayOfCharging.category),
+  'shipping-product': () =>
+      const ShippingMainScreen(way: WayOfCharging.product),
   'shipping-choose': () => _sheet(const ChooseShippingDialogWidget()),
   'shipping-add': () => _sheet(const OrderWiseShippingAddScreen()),
   'vat-report': () => const VatReportScreen(),
