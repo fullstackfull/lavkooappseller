@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
+import 'package:syriacosmeticsmanger/features/wallet/widgets/withdraw_balance_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -14,22 +15,18 @@ class InfoItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final (String earned, String? together) = seller.wallet == null
+        ? ('—', null)
+        : balanceApart(PriceConverter.amountOfBalance(context,
+            seller.wallet!.totalEarning ?? 0, seller.wallet!.currencies));
 
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Divider(height: 1, color: palette.border),
           const SizedBox(height: 16),
-          _figure(
-              context,
-              'earned',
-              seller.wallet == null
-                  ? '—'
-                  : PriceConverter.amountOfBalance(
-                      context,
-                      seller.wallet!.totalEarning ?? 0,
-                      seller.wallet!.currencies),
-              size: 32),
+          _figure(context, 'earned', earned, size: 32),
+          if (together != null) CurrenciesTogetherWidget(together),
           const SizedBox(height: 14),
           Row(children: <Widget>[
             Expanded(

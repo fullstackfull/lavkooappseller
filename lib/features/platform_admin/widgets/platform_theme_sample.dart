@@ -68,6 +68,7 @@ class PlatformThemeSample extends StatelessWidget {
                         _Line(colour: quiet, part: .58, thick: 6),
                         const Spacer(),
                         Text('189',
+                            textScaler: TextScaler.noScaling,
                             style: LavkooType.figure(26, color: words)
                                 .copyWith(height: 1)),
                         const Spacer(),

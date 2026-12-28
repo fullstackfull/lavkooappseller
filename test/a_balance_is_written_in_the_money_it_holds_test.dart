@@ -61,7 +61,8 @@ void main() {
   testWidgets('riyals and dirhams added together say that they are',
       (WidgetTester tester) async {
     await open(tester, wallet(currencies: <String>['AED', 'SAR']));
-    expect(written(tester), contains('38,111.60 (AED + SAR)'));
+    expect(written(tester), contains('38,111.60'));
+    expect(written(tester), contains(contains('AED + SAR')));
   });
 
   testWidgets('a platform that does not name the money is written as before',

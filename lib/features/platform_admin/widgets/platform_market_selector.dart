@@ -79,7 +79,13 @@ class _Door extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 4),
             child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              PlatformDoorway(isLit: isChosen, child: _hung()),
+              PlatformDoorway(
+                  isLit: isChosen,
+                  child: flags.isEmpty
+                      ? Icon(Icons.public_rounded,
+                          size: 26,
+                          color: isChosen ? palette.onPrimary : palette.primary)
+                      : _hung()),
               const SizedBox(height: 7),
               Text(name,
                   style: LavkooType.small.copyWith(

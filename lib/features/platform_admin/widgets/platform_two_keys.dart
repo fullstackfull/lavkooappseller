@@ -38,6 +38,7 @@ class PlatformTwoKeys extends StatelessWidget {
             ink: LavkooLight.onSandLamp,
             empty: palette.mutedText,
             isDark: Theme.of(context).brightness == Brightness.dark,
+            isMirrored: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
       ),
@@ -54,6 +55,7 @@ class _Lock extends CustomPainter {
     required this.ink,
     required this.empty,
     required this.isDark,
+    required this.isMirrored,
   });
 
   final PlatformSecondKey second;
@@ -63,6 +65,9 @@ class _Lock extends CustomPainter {
   final Color ink;
   final Color empty;
   final bool isDark;
+
+  /// The key of the owner comes first, on the side the page is read from.
+  final bool isMirrored;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -88,9 +93,11 @@ class _Lock extends CustomPainter {
             ..color = metal);
 
     final double radius = size.height * .27;
-    _hole(canvas, Offset(size.width * .28, size.height / 2), radius,
+    _hole(canvas,
+        Offset(size.width * (isMirrored ? .72 : .28), size.height / 2), radius,
         key: metal, angle: 1);
-    _hole(canvas, Offset(size.width * .72, size.height / 2), radius,
+    _hole(canvas,
+        Offset(size.width * (isMirrored ? .28 : .72), size.height / 2), radius,
         key: second == PlatformSecondKey.takenOut ? null : metal,
         angle: turned,
         isWaiting: second == PlatformSecondKey.waiting);
@@ -138,5 +145,8 @@ class _Lock extends CustomPainter {
 
   @override
   bool shouldRepaint(_Lock old) =>
-      old.turned != turned || old.second != second || old.metal != metal;
+      old.turned != turned ||
+      old.second != second ||
+      old.metal != metal ||
+      old.isMirrored != isMirrored;
 }

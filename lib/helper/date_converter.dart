@@ -141,11 +141,6 @@ class DateConverter {
     return DateFormat('d MMM yyyy${_andThen}h:mm a').format(dateTime.toLocal());
   }
 
-  static String formatDateWithCommaAnd24Hour(DateTime dateTime) {
-    final bool isArabic = Intl.getCurrentLocale().startsWith('ar');
-    return DateFormat("d MMM yyyy'${isArabic ? '،' : ','}' HH:mm").format(dateTime.toLocal());
-  }
-
 
 
 

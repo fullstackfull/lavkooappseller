@@ -68,6 +68,17 @@ void main() {
     });
   }
 
+  testWidgets(
+      'what waits after the card lies under it as soon as larger letters would break its words',
+      (WidgetTester tester) async {
+    await showPart(tester, SingleChildScrollView(child: waiting()),
+        width: 360, textScale: 1.3);
+    await tester.pumpAndSettle();
+
+    expect(tester.getRect(find.byType(LavkooCountPillWidget).first).top,
+        greaterThan(tester.getRect(find.byType(LavkooLampCardWidget)).bottom));
+  });
+
   testWidgets('the card is lit alone where nothing else waits',
       (WidgetTester tester) async {
     await showPart(

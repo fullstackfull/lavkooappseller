@@ -37,7 +37,7 @@ abstract final class PlatformAdminTexts {
   }
 
   /// A moment, in the zone of the phone, as the rest of the app writes one.
-  static String moment(DateTime moment) => DateConverter.formatDateWithCommaAnd24Hour(moment);
+  static String moment(DateTime moment) => DateConverter.formatTimeDateShort(moment);
 
   /// The market chip, and the name of a market on its card: as the platform calls it, then as this app does, and by its code when neither names it.
   static String marketName(BuildContext context, String code) {
@@ -516,6 +516,8 @@ abstract final class PlatformAdminTexts {
         'theme_publication.view' => getTranslated('platform_admin_action_theme_publication_view', context)!,
         'theme_publication.publish' => getTranslated('platform_admin_action_theme_publication_publish', context)!,
         'theme_versions.keep' => getTranslated('platform_admin_action_theme_versions_keep', context)!,
+        'commerce.collection_created' => getTranslated('platform_admin_action_product_sets_draft', context)!,
+        'commerce.collection_updated' => getTranslated('platform_admin_action_product_sets_change', context)!,
         'theme_versions.restore' => getTranslated('platform_admin_action_theme_versions_restore', context)!,
         _ => action,
       };

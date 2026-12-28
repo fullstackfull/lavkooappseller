@@ -101,7 +101,7 @@ class _PlatformAdminCouponsScreenState
       title: coupon.title,
       code: coupon.code,
       worth: coupon.isPercentage
-          ? '${coupon.discount}%'
+          ? '${coupon.discount.replaceFirst(RegExp(r'\.0+$'), '')}%'
           : PlatformAdminTexts.money(coupon.discount, coupon.currency),
       isOn: coupon.isOn,
       from: DateTime.tryParse(coupon.startDate),

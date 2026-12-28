@@ -33,7 +33,7 @@ class LavkooWaitingWidget extends StatelessWidget {
     final Widget card =
         LavkooLampCardWidget(figure: figure, words: words, onTap: onTap);
     final bool isInLargeLetters =
-        MediaQuery.textScalerOf(context).scale(1) > 1.4;
+        MediaQuery.textScalerOf(context).scale(1) > 1.2;
 
     return Padding(
       padding: margin,
