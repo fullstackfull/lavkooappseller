@@ -265,12 +265,23 @@ class _Provenance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PlatformWindowModel? window = overview.window;
-    final TextStyle style = LavkooType.note.copyWith(height: 1.5, color: LavkooPalette.of(context).mutedText);
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextStyle style = LavkooType.note.copyWith(height: 1.5, color: palette.mutedText);
+    final bool isSaved = overview.freshness.cached;
 
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (window != null && !isWindowTold) Text(PlatformAdminTexts.windowSummary(context, window), style: style),
       if (window != null && window.clamped) Text(getTranslated('platform_admin_window_cut', context)!, style: style),
-      Text(PlatformAdminTexts.freshness(context, overview.freshness, overview.generatedAt), style: style),
+      Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
+        Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
+          Icon(isSaved ? Icons.circle_outlined : Icons.circle,
+              size: 9, color: isSaved ? palette.mutedText : palette.successMark),
+          Text(PlatformAdminTexts.howCounted(context, overview.freshness),
+              style: LavkooType.label.copyWith(color: palette.secondText)),
+        ]),
+        if (overview.generatedAt != null)
+          Text(PlatformAdminTexts.updatedAt(context, overview.generatedAt!), style: style),
+      ]),
     ]);
   }
 }

@@ -240,9 +240,7 @@ class _Provenance extends StatelessWidget {
         Text(getTranslated('platform_admin_window_cut', context)!,
             style: style),
       if (generatedAt != null)
-        Text(
-            '${getTranslated('platform_admin_updated', context)!} ${PlatformAdminTexts.moment(generatedAt)}',
-            style: style),
+        Text(PlatformAdminTexts.updatedAt(context, generatedAt), style: style),
     ]);
   }
 }

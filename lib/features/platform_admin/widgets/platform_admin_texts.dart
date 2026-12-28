@@ -517,15 +517,19 @@ abstract final class PlatformAdminTexts {
     return '${DateConverter.stringToLocalDateOnly(window.from)} \u2013 ${DateConverter.stringToLocalDateOnly(window.to)} \u00b7 $days';
   }
 
+  /// Whether the figures were counted just now or are kept from before.
+  static String howCounted(BuildContext context, PlatformFreshness freshness) => freshness.cached
+      ? getTranslated('platform_admin_saved_copy', context)!
+      : getTranslated('platform_admin_live', context)!;
+
+  static String updatedAt(BuildContext context, DateTime moment) =>
+      '${getTranslated('platform_admin_updated', context)!} ${PlatformAdminTexts.moment(moment)}';
+
   /// How the figures were counted, and when.
-  static String freshness(BuildContext context, PlatformFreshness freshness, DateTime? generatedAt) {
-    final String how = freshness.cached
-        ? getTranslated('platform_admin_saved_copy', context)!
-        : getTranslated('platform_admin_live', context)!;
-    return generatedAt == null
-        ? how
-        : '$how \u00b7 ${getTranslated('platform_admin_updated', context)!} ${moment(generatedAt)}';
-  }
+  static String freshness(BuildContext context, PlatformFreshness freshness, DateTime? generatedAt) => <String>[
+        howCounted(context, freshness),
+        if (generatedAt != null) updatedAt(context, generatedAt),
+      ].join(' \u00b7 ');
 
   /// Why there is no sales figure.
   static String noSales(BuildContext context, PlatformSalesSummary sales) => switch (sales.reason) {
