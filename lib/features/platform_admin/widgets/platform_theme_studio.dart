@@ -228,24 +228,29 @@ class PlatformSectionSheet extends StatelessWidget {
   List<Widget> _arranging(BuildContext context) => <Widget>[
         for (final (IconData icon, String name, VoidCallback? act)
             in <(IconData, String, VoidCallback?)>[
-          (Icons.arrow_upward_rounded, 'platform_admin_move_up', onUp),
-          (Icons.arrow_downward_rounded, 'platform_admin_move_down', onDown),
+          (
+            Icons.arrow_upward_rounded,
+            getTranslated('platform_admin_move_up', context)!,
+            onUp
+          ),
+          (
+            Icons.arrow_downward_rounded,
+            getTranslated('platform_admin_move_down', context)!,
+            onDown
+          ),
           section.isVisible
               ? (
                   Icons.visibility_off_outlined,
-                  'platform_admin_hide_section',
+                  getTranslated('platform_admin_hide_section', context)!,
                   onShowOrHide
                 )
               : (
                   Icons.visibility_outlined,
-                  'platform_admin_show_section',
+                  getTranslated('platform_admin_show_section', context)!,
                   onShowOrHide
                 ),
         ])
-          IconButton(
-              tooltip: getTranslated(name, context),
-              onPressed: act,
-              icon: Icon(icon, size: 22)),
+          IconButton(tooltip: name, onPressed: act, icon: Icon(icon, size: 22)),
       ];
 }
 

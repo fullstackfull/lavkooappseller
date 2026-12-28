@@ -138,7 +138,7 @@ void main() {
 
   test('every page that acts on the session itself can ask for the proof', () {
     final RegExp acts = RegExp(
-        r'controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
+        r'(?:widget\s*\.\s*)?controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
     int found = 0;
     for (final File file in <String>['screens', 'widgets'].expand(
         (String folder) => Directory('lib/features/platform_admin/$folder')

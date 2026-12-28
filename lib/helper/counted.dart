@@ -10,6 +10,8 @@ enum Counted {
   hours('hours_one', 'hours_two', 'hours_few', 'hours_many', 'hours_other'),
   orders(
       'orders_one', 'orders_two', 'orders_few', 'orders_many', 'orders_other'),
+  orderLines('order_lines_one', 'order_lines_two', 'order_lines_few',
+      'order_lines_many', 'order_lines_other'),
   refunds('refunds_one', 'refunds_two', 'refunds_few', 'refunds_many',
       'refunds_other'),
   returns('returns_one', 'returns_two', 'returns_few', 'returns_many',

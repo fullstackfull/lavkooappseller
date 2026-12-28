@@ -428,7 +428,7 @@ class _ColourSheetState extends State<_ColourSheet> {
           HSVColor Function(double value) mix) =>
       PlatformNamedBand(
         band: PlatformBandWidget(
-          name: getTranslated(name, context)!,
+          name: name,
           value: value,
           least: 0,
           most: most,
@@ -502,7 +502,7 @@ class _ColourSheetState extends State<_ColourSheet> {
             ],
             const SizedBox(height: 18),
             _band(
-                'platform_admin_colour_hue',
+                getTranslated('platform_admin_colour_hue', context)!,
                 _mixed.hue,
                 360,
                 <Color>[
@@ -512,7 +512,7 @@ class _ColourSheetState extends State<_ColourSheet> {
                 _mixed.withHue),
             const SizedBox(height: 6),
             _band(
-                'platform_admin_colour_strength',
+                getTranslated('platform_admin_colour_strength', context)!,
                 _mixed.saturation,
                 1,
                 <Color>[
@@ -522,7 +522,7 @@ class _ColourSheetState extends State<_ColourSheet> {
                 _mixed.withSaturation),
             const SizedBox(height: 6),
             _band(
-                'platform_admin_colour_brightness',
+                getTranslated('platform_admin_colour_brightness', context)!,
                 _mixed.value,
                 1,
                 <Color>[Colors.black, _mixed.withValue(1).toColor()],
@@ -546,10 +546,10 @@ class _HowItReads extends StatelessWidget {
   Widget build(BuildContext context) =>
       LavkooTwoInARowWidget(below: 0, children: <Widget>[
         for (final (Color ink, String name) in <(Color, String)>[
-          (Colors.white, 'platform_admin_words_white'),
-          (const Color(0xFF07150F), 'platform_admin_words_dark'),
+          (Colors.white, getTranslated('platform_admin_words_white', context)!),
+          (const Color(0xFF07150F), getTranslated('platform_admin_words_dark', context)!),
         ])
-          _one(context, ink, getTranslated(name, context)!),
+          _one(context, ink, name),
       ]);
 
   Widget _one(BuildContext context, Color ink, String name) {

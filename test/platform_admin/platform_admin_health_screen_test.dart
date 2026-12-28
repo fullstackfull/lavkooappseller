@@ -198,7 +198,8 @@ void main() {
           }));
       await pumpHealth(tester);
 
-      expect(inCard('SA', find.text('Messages between systems')), findsOneWidget);
+      expect(inCard('SA', find.text('Messages between systems')), findsNWidgets(2),
+          reason: 'a lamp of the board and the part it stands for');
       for (final MapEntry<String, String> line in <String, String>{
         'Failed events': '41',
         'From carriers': '23',

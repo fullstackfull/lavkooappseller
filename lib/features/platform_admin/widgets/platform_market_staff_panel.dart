@@ -56,22 +56,22 @@ class PlatformMarketStaffPanel extends StatelessWidget {
                   icon: Icons.badge_outlined,
                   first: (
                     employees.scopedToThisMarket ?? 0,
-                    'platform_admin_staff_hold_this_market'
+                    getTranslated('platform_admin_staff_hold_this_market', context)!
                   ),
                   second: (
                     employees.withoutAScope ?? 0,
-                    'platform_admin_staff_reach_every_market'
+                    getTranslated('platform_admin_staff_reach_every_market', context)!
                   )),
             if (shopPrincipals.recorded)
               _Pair(
                   icon: Icons.storefront_outlined,
                   first: (
                     shopPrincipals.shopsGrantedThisMarket ?? 0,
-                    'platform_admin_shops_granted_this_market'
+                    getTranslated('platform_admin_shops_granted_this_market', context)!
                   ),
                   second: (
                     shopPrincipals.staffGrantedThisMarket ?? 0,
-                    'platform_admin_shop_staff_granted_this_market'
+                    getTranslated('platform_admin_shop_staff_granted_this_market', context)!
                   )),
             // Said once where both halves say the same thing.
             for (final String reason in <String>{
@@ -121,7 +121,7 @@ class _Pair extends StatelessWidget {
                 child: Icon(icon, size: 20, color: LavkooPalette.dark.accent),
               ),
               const SizedBox(width: 12),
-              for (final (int count, String key) in <(int, String)>[
+              for (final (int count, String name) in <(int, String)>[
                 first,
                 second
               ])
@@ -132,7 +132,7 @@ class _Pair extends StatelessWidget {
                         Text('$count',
                             style: LavkooType.figure(28,
                                 weight: 300, color: LavkooPalette.dark.text)),
-                        Text(getTranslated(key, context)!,
+                        Text(name,
                             style: LavkooType.note.copyWith(
                                 height: 1.4,
                                 color: LavkooPalette.dark.secondText)),

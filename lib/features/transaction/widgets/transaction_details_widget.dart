@@ -42,7 +42,7 @@ class TransactionDetailsWidget extends StatelessWidget {
             style: OutlinedButton.styleFrom(
                 foregroundColor: palette.error,
                 side: BorderSide(color: palette.error.withValues(alpha: .5))),
-            child: Text(getTranslated('delete_request', context)!),
+            child: Text(getTranslated('delete_request', context)!, textAlign: TextAlign.center),
           ),
           FilledButton(
             onPressed: () {

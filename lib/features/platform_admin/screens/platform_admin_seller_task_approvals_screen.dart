@@ -111,12 +111,12 @@ class _TheLock extends StatelessWidget {
                 child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      for (final String key in const <String>[
-                        'platform_admin_key_of_the_owner',
-                        'platform_admin_key_of_the_platform',
+                      for (final String owner in <String>[
+                        getTranslated('platform_admin_key_of_the_owner', context)!,
+                        getTranslated('platform_admin_key_of_the_platform', context)!,
                       ])
                         Expanded(
-                          child: Text(getTranslated(key, context)!,
+                          child: Text(owner,
                               textAlign: TextAlign.center,
                               style: LavkooType.small.copyWith(
                                   height: 1.4, color: palette.accent)),

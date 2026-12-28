@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_actions_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
@@ -97,10 +98,8 @@ class IssueCardWidget extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: 10)),
           onPressed: isUpdating ? null : () => _ask(context),
           icon: isUpdating
-              ? SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2, color: LavkooPalette.of(context).accent))
+              ? LavkooBusyMarkWidget(
+                  size: 18, color: LavkooPalette.of(context).accent)
               : Icon(_steps[issue.status] ?? Icons.check_rounded, size: 19),
           label: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
             Text(getTranslated('issue_status_${issue.status}', context) ??

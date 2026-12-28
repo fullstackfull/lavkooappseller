@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A file as a sheet of paper with a folded corner, which bears what kind it is.
-class FileLeafWidget extends StatelessWidget {
-  const FileLeafWidget({super.key, required this.name});
+class LavkooFileLeafWidget extends StatelessWidget {
+  const LavkooFileLeafWidget({super.key, required this.name});
 
   /// What the file is called; its ending is written on the sheet.
   final String name;

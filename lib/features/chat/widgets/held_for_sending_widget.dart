@@ -10,7 +10,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_butt
 import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/media_file_model.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/media_viewer_screen.dart';
-import 'package:syriacosmeticsmanger/features/chat/widgets/file_leaf_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_file_leaf_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -157,7 +157,7 @@ class _HeldFile extends StatelessWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 8, 8),
       decoration: LavkooShape.paper(context),
       child: Row(spacing: 12, children: <Widget>[
-        FileLeafWidget(name: file.name),
+        LavkooFileLeafWidget(name: file.name),
         Expanded(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

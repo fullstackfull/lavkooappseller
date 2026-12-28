@@ -367,6 +367,9 @@ const Map<String, String> _saidOtherwise = <String, String>{
       'total_vat_amount',
   // The button of a question says itself what it does.
   'security/word/confirm': 'remove_person',
+  'clearance_sale/word/no': 'cancel',
+  'clearance_sale/word/yes': 'take_out_of_the_sale',
+  'clearance_sale/word/ok': 'turn_on',
   'menu/word/no': 'stay',
   'menu/word/yes': 'delete_account',
   // Why an account could not be closed is said in the sheet that asks, no longer in a dialog over it.

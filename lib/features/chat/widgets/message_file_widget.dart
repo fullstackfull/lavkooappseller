@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_model.dart';
 import 'package:syriacosmeticsmanger/features/chat/helper/keep_on_the_phone.dart';
-import 'package:syriacosmeticsmanger/features/chat/widgets/file_leaf_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_file_leaf_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -23,7 +23,7 @@ class MessageFileWidget extends StatelessWidget {
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 14, 12),
         decoration: LavkooShape.paper(context),
         child: Row(spacing: 12, children: <Widget>[
-          FileLeafWidget(name: '${file.key}'),
+          LavkooFileLeafWidget(name: '${file.key}'),
           Expanded(
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

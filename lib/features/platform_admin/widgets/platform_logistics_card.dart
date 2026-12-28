@@ -200,9 +200,15 @@ class _Pile extends StatelessWidget {
               ]),
         ),
         const SizedBox(width: 14),
-        Text('$count',
-            style:
-                LavkooType.figure(24, weight: 300, color: palette.text)),
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 112),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('$count',
+                style:
+                    LavkooType.figure(24, weight: 300, color: palette.text)),
+          ),
+        ),
       ]),
     );
   }

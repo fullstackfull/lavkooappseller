@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -42,7 +43,14 @@ class _OrderSteps extends StatelessWidget {
       part: part,
       title: getTranslated('platform_admin_move_order', context)!,
       question:
-          '${getTranslated('order_id', context)!} #${order.id}\n${PlatformAdminTexts.orderStatus(context, order.status)} → ${PlatformAdminTexts.orderStatus(context, to)}\n${getTranslated('platform_admin_move_order_question', context)!}',
+          getTranslated('platform_admin_move_order_question', context)!,
+      changes: <PlatformChange>[
+        PlatformChange(
+            name: '${getTranslated('order_id', context)!} #${order.id}',
+            before: PlatformAdminTexts.orderStatus(context, order.status),
+            after: PlatformAdminTexts.orderStatus(context, to),
+            isFigure: false),
+      ],
       act: () => part.moveOrder(order, to),
       done: getTranslated('platform_admin_order_moved', context)!,
     );

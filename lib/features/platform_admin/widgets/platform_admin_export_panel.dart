@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_file_leaf_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_export_models.dart';
@@ -10,8 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What becomes of the file the server streamed. Overridden only by a test: a
 /// widget test has no share sheet, as it has no phone to register for alerts.
@@ -61,44 +63,42 @@ class PlatformAdminExportPanel extends StatelessWidget {
 
     final PlatformAdminFailure? failure = controller.exportFailure;
 
-    return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-      child: PlatformAdminPanel(
-        child: PlatformAdminPanelHeading(
-          title: getTranslated('platform_admin_export_orders', context)!,
-          children: [
-            if (failure != null) ...[
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      margin: const EdgeInsets.only(bottom: 14),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(children: <Widget>[
+              const LavkooFileLeafWidget(name: '.csv'),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                    getTranslated('platform_admin_export_orders', context)!,
+                    style:
+                        LavkooType.words(17, FontWeight.w800, palette.text)),
+              ),
+              const SizedBox(width: 10),
+              TextButton.icon(
+                style: platformActionStyle(context),
+                onPressed:
+                    controller.isExporting ? null : () => _export(context),
+                icon: controller.isExporting
+                    ? const LavkooBusyMarkWidget()
+                    : const Icon(Icons.file_download_outlined, size: 20),
+                label: Text(getTranslated('export', context)!),
+              ),
+            ]),
+            const SizedBox(height: 10),
+            Text(getTranslated('platform_admin_export_watermark_note', context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.5, color: palette.secondText)),
+            if (failure != null) ...<Widget>[
+              const SizedBox(height: 12),
               PlatformAdminFailureBanner(failure: failure),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
             ],
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: controller.isExporting
-                  ? const Padding(
-                      padding: EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                      child: SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2)),
-                    )
-                  : TextButton.icon(
-                      style: platformActionStyle(context),
-                      onPressed: () => _export(context),
-                      icon: const Icon(Icons.file_download_outlined,
-                          size: Dimensions.iconSizeDefault),
-                      label: Text(getTranslated('export', context)!,
-                          textAlign: TextAlign.start),
-                    ),
-            ),
-            Text(
-              getTranslated('platform_admin_export_watermark_note', context)!,
-              style: robotoRegular.copyWith(
-                  fontSize: 12.5,
-                  color: Theme.of(context).hintColor),
-            ),
-          ],
-        ),
-      ),
+          ]),
     );
   }
 

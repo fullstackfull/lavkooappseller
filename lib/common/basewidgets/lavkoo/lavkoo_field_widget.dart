@@ -48,7 +48,7 @@ class LavkooFieldWidget extends StatelessWidget {
                     TextSpan(text: name, children: <InlineSpan>[
                       if (isRequired)
                         TextSpan(
-                            text: ' *',
+                            text: '\u00A0*',
                             style: TextStyle(color: palette.warning)),
                     ]),
                     style: LavkooType.label.copyWith(

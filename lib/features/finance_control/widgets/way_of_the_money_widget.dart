@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_texture.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One hand-over of the money: what it is called, how many lines went through it, what they came to and
@@ -83,7 +83,7 @@ class WayOfTheMoneyWidget extends StatelessWidget {
           child: LavkooFigureText(stop.figure,
               size: 18, color: palette.text, markColor: palette.accent),
         ),
-        Text('${stop.lines} ${getTranslated('order_lines', context)}',
+        Text(Counted.orderLines.inWords(context, stop.lines),
             textAlign: TextAlign.center,
             style: LavkooType.note
                 .copyWith(fontSize: 13, color: palette.mutedText)),
