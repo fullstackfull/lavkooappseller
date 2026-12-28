@@ -49,7 +49,7 @@ class PlatformTrendsStage extends StatelessWidget {
       litBy: '${market?.market}/${trends.words.period}',
       buttons: <Widget>[
         LavkooRoundButtonWidget(
-          icon: Icons.list_alt_rounded,
+          icon: Icons.format_list_bulleted_rounded,
           label: getTranslated('orders_day_by_day', context)!,
           onTap: () => _openTheDays(context, orders, trends.words),
         ),

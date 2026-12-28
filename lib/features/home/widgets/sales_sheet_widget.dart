@@ -214,7 +214,9 @@ class _DaysState extends State<_Days> {
             ),
             LavkooRoundButtonWidget(
               size: 44,
-              icon: _isList ? Icons.bar_chart_rounded : Icons.list_alt_rounded,
+              icon: _isList
+                  ? Icons.bar_chart_rounded
+                  : Icons.format_list_bulleted_rounded,
               label: getTranslated(
                   _isList ? 'show_as_chart' : 'show_as_list', context)!,
               onTap: () => setState(() => _isList = !_isList),

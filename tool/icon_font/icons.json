@@ -466,6 +466,9 @@
   "assignment_late_outlined",
   "pending_actions_rounded"
  ],
+ "list": [
+  "format_list_bulleted_rounded"
+ ],
  "list-checks": [
   "checklist_rounded",
   "playlist_add_check_rounded"

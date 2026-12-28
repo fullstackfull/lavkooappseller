@@ -1,28 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_amount_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_answer_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottle_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_readable_bars.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_skyline_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_urgency_mark.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_waiting_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The parts of the kit that pages are filled with, once each, with figures that are nobody's.
@@ -46,6 +54,43 @@ class KitSpecimenMore extends StatelessWidget {
                   name: 'الرصيد القابل للسحب',
                   value: 'SAR 12,480.50',
                   note: 'يصل خلال يومين'),
+            ),
+            LavkooWaitingWidget(
+              figure: '13',
+              words: 'طلبًا بانتظار قبولك',
+              onTap: () {},
+              after: <LavkooCountPillWidget>[
+                LavkooCountPillWidget(
+                    figure: '1,204', words: 'بانتظار التجهيز', onTap: () {}),
+                LavkooCountPillWidget(
+                    figure: '2', words: 'طلبات استرداد', onTap: () {}),
+              ],
+            ),
+            const LavkooNothingWaitsWidget(words: 'لا شيء بانتظارك هنا'),
+            LavkooStageWidget(
+              buttons: <Widget>[
+                LavkooRoundButtonWidget(
+                    icon: Icons.format_list_bulleted_rounded,
+                    label: 'list',
+                    onTap: () {}),
+              ],
+              child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  LavkooStageNameWidget('المبيعات', note: '145 طلبًا'),
+                  LavkooCountWidget('186,252,500SYP'),
+                ],
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: 14,
+              children: <Widget>[
+                for (final LavkooUrgency urgency in LavkooUrgency.values)
+                  LavkooUrgencyMark(urgency),
+                LavkooNameText('Lavkoo Trading Co.',
+                    style: LavkooType.note.copyWith(color: palette.secondText)),
+              ],
             ),
             LavkooStageWidget(
               child: LavkooSkylineWidget(
@@ -118,6 +163,8 @@ class KitSpecimenMore extends StatelessWidget {
                         ),
                       ),
                   ]),
+                  LavkooAmountWidget(
+                      amount: 12, words: 'قطع في المخزن', onChanged: (_) {}),
                   LavkooSwipeRowWidget(
                     towardsEnd: LavkooSwipeAct(
                         icon: Icons.check_rounded,

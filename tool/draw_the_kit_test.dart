@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_theme.dart';
@@ -50,6 +51,7 @@ void main() {
           ..devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         LavkooType.readIn(language);
+        rootBundle.clear();
         debugDisableShadows = false;
 
         await tester.pumpWidget(MaterialApp(
@@ -57,12 +59,22 @@ void main() {
           theme: lavkooTheme(light, languageCode: language),
           locale: Locale(language),
           supportedLocales: const <Locale>[Locale('ar'), Locale('en')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalization.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
           home: LavkooGroundWidget(child: pages[page]!),
         ));
-        await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 600)));
-        await tester.pump(const Duration(seconds: 3));
+        // Its words arrive first, then its pictures, then everything grows to its end.
+        for (final Duration time in const <Duration>[
+          Duration.zero,
+          Duration.zero,
+          Duration(seconds: 3),
+        ]) {
+          await tester.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 600)));
+          await tester.pump(time);
+        }
 
         final OffsetLayer layer =
             tester.binding.renderViews.first.debugLayer! as OffsetLayer;

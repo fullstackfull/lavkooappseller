@@ -3167,5 +3167,6 @@
   "platform_admin_market_by_market": "Market by market",
   "platform_admin_alerts_waiting": "Alerts waiting for you",
   "platform_admin_nothing_waits": "Nothing is waiting for you here",
-  "no_orders_these_days": "No orders on these days"
+  "no_orders_these_days": "No orders on these days",
+  "draw_the_liquid_or_type": "Draw the liquid up or down, or type the number."
 }
