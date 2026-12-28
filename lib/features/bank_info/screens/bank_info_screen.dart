@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_editing_screen.dart';
@@ -30,11 +29,7 @@ class BankInfoScreen extends StatelessWidget {
                 LavkooNoticeWidget(
                   icon: Icons.lightbulb_outline_rounded,
                   margin: const EdgeInsets.only(top: 18),
-                  action: LavkooIconButtonWidget(
-                    icon: Icons.close_rounded,
-                    label: getTranslated('close', context)!,
-                    onTap: () => bankProvider.setWarningValue(false, isUpdate: true),
-                  ),
+                  onClose: () => bankProvider.setWarningValue(false, isUpdate: true),
                   child: Text(getTranslated('you_should_fill_up', context)!),
                 ),
             ]);

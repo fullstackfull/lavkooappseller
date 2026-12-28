@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
@@ -144,11 +143,7 @@ class ShopDetailsWidget extends StatelessWidget {
   Widget _firstProduct(BuildContext context, ShopController shops) =>
       LavkooNoticeWidget(
         icon: Icons.inventory_2_outlined,
-        action: LavkooIconButtonWidget(
-          icon: Icons.close_rounded,
-          label: getTranslated('close', context)!,
-          onTap: () => shops.setShowAddProductWarning(false),
-        ),
+        onClose: () => shops.setShowAddProductWarning(false),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[

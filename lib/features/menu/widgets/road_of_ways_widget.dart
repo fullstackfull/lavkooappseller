@@ -66,13 +66,10 @@ class RoadOfWaysWidget extends StatelessWidget {
           child: Icon(way.icon, size: 23, color: palette.onPrimary),
         ),
         const SizedBox(height: 6),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Text(way.word,
-              textAlign: TextAlign.center,
-              style: LavkooType.words(13.5, FontWeight.w500, palette.text)
-                  .copyWith(height: 1.3)),
-        ),
+        Text(way.word,
+            textAlign: TextAlign.center,
+            style: LavkooType.words(13, FontWeight.w500, palette.text)
+                .copyWith(height: 1.3)),
       ]),
     );
   }

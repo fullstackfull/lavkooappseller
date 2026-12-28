@@ -137,12 +137,12 @@ class DashboardScreenState extends State<DashboardScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
         if (_pageIndex != 0) {
           setPage(0);
         } else {
           _onWillPop(context);
         }
-        if(didPop) return;
       },
 
       child: Scaffold(

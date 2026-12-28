@@ -180,7 +180,7 @@ Never while a page scrolls.
 | `LavkooLifeWidget` | how much of the time between two days is gone, as a thread with a bead on today | `LavkooLifeWidget(from: from, to: to, isQuiet: !works)` |
 | `LavkooOffFieldWidget` | how much comes off a price, in per cent or in money, typed as large as it will stand on the ticket | `LavkooOffFieldWidget(controller: amount, currencyMark: mark, isPercent: isPercent, onPercent: turn, fault: fault)` |
 | `LavkooRowsWidget`, `LavkooRowWidget` | rows that lead somewhere, in one card | `LavkooRowsWidget(title: 'Shop', children: <Widget>[LavkooRowWidget(icon: Icons.storefront_outlined, title: 'Details', onTap: open)])` |
-| `LavkooNoticeWidget` | something to know before going on | `LavkooNoticeWidget(icon: Icons.info_outline_rounded, title: 'Shop is closed', child: Text(...))` |
+| `LavkooNoticeWidget` | something to know before going on | `LavkooNoticeWidget(icon: Icons.info_outline_rounded, title: 'Shop is closed', child: Text(...))`; `onClose:` puts it away |
 | `LavkooReceiptWidget`, `LavkooDottedLineWidget`, `LavkooPaperSlotWidget` | sums that belong together, on torn paper | `LavkooReceiptWidget(lines: <Widget>[LavkooFactWidget(...)], total: LavkooFactWidget(..., isStrong: true))`; a paper of your own wears `LavkooReceiptBorder(isTornAbove: ...)` and comes out of a `LavkooPaperSlotWidget()` |
 | `LavkooTicketWidget` | a coupon: what it is worth on the stub | `LavkooTicketWidget(worth: LavkooFigureText('15%'), isSpent: false, child: ...)` |
 | `LavkooStampWidget` | a decision that was made | `LavkooStampWidget(words: 'Approved', lands: true)` |

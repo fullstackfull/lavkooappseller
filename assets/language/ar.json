@@ -2935,7 +2935,6 @@
   "actions": "الإجراءات",
   "order_history_log": "سجل الطلب",
   "delivery_man_list_note": "من يوصّل لمتجرك، وما حصّله كل منهم",
-  "add_new_delivery_man_note": "حساب جديد يدخل به المندوب إلى تطبيقه",
   "delivery_withdraws_note": "من يطلب أرباحه، لتوافق أو ترفض",
   "emergency_contact_list_note": "أرقام يتصل بها المندوب عند الحاجة",
   "no_deliveryman_found_note": "أضف مندوب توصيل لتسند إليه الطلبات.",

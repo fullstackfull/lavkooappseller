@@ -107,7 +107,7 @@ class _DeliveryManSetupScreenState extends State<DeliveryManSetupScreen> {
         scene: LavkooScene.van,
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 12),
         title: getTranslated('no_deliveryman_found', context)!,
-        note: getTranslated('add_new_delivery_man_note', context),
+        note: getTranslated('no_deliveryman_found_note', context),
       );
     }
 

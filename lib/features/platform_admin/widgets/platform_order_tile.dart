@@ -71,11 +71,10 @@ class PlatformOrderTile extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 9),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
+                  child: TextButton(
                     style: platformActionStyle(context),
                     onPressed: onMove,
-                    icon: const Icon(Icons.arrow_forward_rounded, size: 18),
-                    label: Text(
+                    child: Text(
                         getTranslated('platform_admin_move_order', context)!),
                   ),
                 ),
