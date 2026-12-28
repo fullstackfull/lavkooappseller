@@ -86,6 +86,7 @@ const String _box =
 /// The files that give a number a count of decimals themselves, and what the number is.
 const Map<String, (int, String)> _fixed = <String, (int, String)>{
   'lib/helper/price_converter.dart': (4, 'a count of reviews in short form'),
+  'lib/helper/counted.dart': (1, 'a count with its thousands apart'),
   'lib/helper/image_size_checker.dart': (4, 'the size of a file'),
   'lib/features/storefront/market_money.dart': (2, 'the writer itself'),
   'lib/common/basewidgets/product_widget.dart': (1, 'a rating'),
@@ -153,6 +154,9 @@ final RegExp _madeAText = RegExp(
     r'''([\w.!?\[\]]*(?:price|amount|balance|cost|discount|payable)\w*[!?]*)\.toString\(\)''',
     caseSensitive: false);
 
+/// Thousands apart and no decimals: right for a count, never for money.
+final RegExp _madeACount = RegExp(r'([\w.!?\[\]]+)\.grouped\b');
+
 final RegExp _givenDecimals = RegExp(r'\btoStringAsFixed\b|\bNumberFormat\.');
 
 const List<String> _writers = <String>[
@@ -177,6 +181,8 @@ Set<String> amountsWrittenAsTheyAre(String source) {
       if (line.contains(RegExp(r'Text\(|\.text\s*=|\btext:|SnackBar')))
         for (final RegExpMatch match in _madeAText.allMatches(line))
           match.group(1)!,
+      for (final RegExpMatch match in _madeACount.allMatches(line))
+        match.group(1)!,
     ];
     for (final String expression in texts) {
       final String name = expression
@@ -260,6 +266,7 @@ void main() {
         r'Text(order.shippingCost.toString())',
         r'controller.text = order.shippingCost.toString();',
         r"text: 'KD ${wallet?.balance}',",
+        r"Text('${order.orderAmount!.grouped}')",
       ]) {
         expect(amountsWrittenAsTheyAre(offender), isNotEmpty, reason: offender);
       }
