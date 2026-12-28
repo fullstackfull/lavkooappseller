@@ -102,7 +102,6 @@ class RefundDetailWidgetState extends State<RefundDetailWidget> {
                 else
                   LavkooNoticeWidget(
                     icon: Icons.person_off_outlined,
-                    color: LavkooPalette.of(context).error,
                     child: Text(getTranslated('customer_not_available', context)!),
                   ),
                 if (refundReq.refundDetailsModel?.deliverymanDetails != null)

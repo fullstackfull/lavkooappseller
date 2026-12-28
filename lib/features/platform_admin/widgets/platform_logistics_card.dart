@@ -58,7 +58,7 @@ class _Delivery extends StatelessWidget {
               context, delivery.canQuoteADeliveryCharge),
           color: delivery.canQuoteADeliveryCharge
               ? LavkooPalette.of(context).success
-              : Theme.of(context).colorScheme.error,
+              : LavkooPalette.of(context).warning,
         ),
       ]),
       const SizedBox(height: Dimensions.paddingSizeExtraSmall),

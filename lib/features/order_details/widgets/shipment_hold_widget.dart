@@ -1,4 +1,3 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -30,7 +29,6 @@ class ShipmentHoldWidget extends StatelessWidget {
 
         return LavkooNoticeWidget(
           icon: Icons.pause_circle_outline_rounded,
-          color: LavkooPalette.of(context).error,
           title: getTranslated('shipment_on_hold', context) ?? '',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

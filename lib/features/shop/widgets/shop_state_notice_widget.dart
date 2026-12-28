@@ -22,7 +22,6 @@ class ShopStateNoticeWidget extends StatelessWidget {
 
       return LavkooNoticeWidget(
         icon: Icons.beach_access_outlined,
-        color: palette.error,
         title: isOpen
             ? [
                 getTranslated('you_have_scheduled_shop', context)!,

@@ -50,7 +50,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                     name: getTranslated('payment_status', context)!,
                     valueWidget: LavkooPillWidget(
                       text: getTranslated(widget.orderModel!.paymentStatus, context)!,
-                      color: widget.orderModel!.paymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).error,
+                      color: widget.orderModel!.paymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning,
                     ),
                   ),
 
@@ -135,7 +135,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
 
                                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderDuePaymentStatus, context)!, color: paymentHistory.orderDuePaymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).error),
+                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderDuePaymentStatus, context)!, color: paymentHistory.orderDuePaymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
                                     ],),
 
 
@@ -202,7 +202,7 @@ class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
                                       ),
                                       const SizedBox(width: Dimensions.paddingSizeExtraSmall),
 
-                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderReturnPaymentStatus, context)!, color: paymentHistory.orderReturnPaymentStatus == 'returned' ? LavkooPalette.of(context).success : LavkooPalette.of(context).error),
+                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderReturnPaymentStatus, context)!, color: paymentHistory.orderReturnPaymentStatus == 'returned' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
 
                                     ],),
 

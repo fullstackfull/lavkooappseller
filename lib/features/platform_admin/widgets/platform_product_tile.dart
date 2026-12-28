@@ -48,8 +48,7 @@ class PlatformProductTile extends StatelessWidget {
 
   /// A shelf that has gone below zero is told from one that is merely short by
   /// its colour, and a product with enough has no tag to colour at all.
-  Color _stateColor(BuildContext context) =>
-      product.oversold || product.stock == 0
-          ? Theme.of(context).colorScheme.error
-          : LavkooPalette.of(context).warning;
+  Color _stateColor(BuildContext context) => product.oversold
+      ? Theme.of(context).colorScheme.error
+      : LavkooPalette.of(context).warning;
 }

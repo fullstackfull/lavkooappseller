@@ -87,7 +87,7 @@ class RefundDataWidget extends StatelessWidget {
               LavkooFactWidget(
                 name: getTranslated('payment_status_title', context) ?? '',
                 value: order!.paymentStatus!.isNotEmpty ? getTranslated(order.paymentStatus, context) ?? order.paymentStatus : getTranslated('digital_payment', context),
-                color: order.paymentStatus == 'paid' ? palette.success : palette.error,
+                color: order.paymentStatus == 'paid' ? palette.success : palette.warning,
               ),
             if (order?.paymentMethod != null)
               LavkooFactWidget(

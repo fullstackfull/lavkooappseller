@@ -75,7 +75,7 @@ class IssueCardWidget extends StatelessWidget {
                   text: issue.isOverdue
                       ? getTranslated('overdue', context)!
                       : '${getTranslated('due', context)} ${DayNames.day(context, issue.dueAt)}',
-                  color: issue.isOverdue ? palette.error : palette.mutedText,
+                  color: issue.isOverdue ? palette.warning : palette.mutedText,
                 ),
               // Promoted because nobody answered it, said plainly.
               if (issue.wasEscalated)
@@ -169,7 +169,7 @@ class TowerDayWidget extends StatelessWidget {
     return LavkooPillWidget(
       about: getTranslated('beside_yesterday', context),
       text: '\u2066${percent > 0 ? '+' : ''}${percent.toStringAsFixed(percent.abs() < 10 ? 1 : 0)}%\u2069',
-      color: percent == 0 ? palette.mutedText : (percent > 0 ? palette.success : palette.error),
+      color: percent > 0 ? palette.success : palette.mutedText,
     );
   }
 }
@@ -187,7 +187,7 @@ class TowerWaitingWidget extends StatelessWidget {
       LavkooRowsWidget(title: getTranslated('waiting_for_you', context), children: [
         for (final (String name, int count, IconData icon, Color color) in <(String, int, IconData, Color)>[
           ('awaiting_shipment', briefing.awaitingShipment, Icons.local_shipping_outlined, palette.primary),
-          ('sla_at_risk', briefing.slaAtRisk, Icons.timer_outlined, palette.error),
+          ('sla_at_risk', briefing.slaAtRisk, Icons.timer_outlined, palette.warning),
           ('returns_to_answer', briefing.returnsToAnswer, Icons.assignment_return_outlined, palette.primary),
           ('low_stock_products', briefing.lowStockProducts, Icons.inventory_2_outlined, palette.primary),
         ])
@@ -210,7 +210,6 @@ class TowerWaitingWidget extends StatelessWidget {
       if (briefing.totalsRefused)
         LavkooNoticeWidget(
           icon: Icons.info_outline_rounded,
-          color: palette.error,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text(getTranslated(briefing.totalsRefusedBecause!, context) ?? briefing.totalsRefusedBecause!),
             for (final CurrencyFiguresModel group in briefing.balanceByCurrency)

@@ -26,9 +26,7 @@ class OrderSlaCountdownWidget extends StatelessWidget {
 
         final bool isLate = sla.isLate;
         final double hours = sla.hoursLeft!.abs();
-        final Color color = isLate
-            ? Theme.of(context).colorScheme.error
-            : (hours <= 6 ? LavkooPalette.of(context).warning : Theme.of(context).primaryColor);
+        final Color color = isLate || hours <= 6 ? LavkooPalette.of(context).warning : Theme.of(context).primaryColor;
 
         return LavkooNoticeWidget(
           icon: isLate ? Icons.warning_amber_rounded : Icons.schedule_rounded,
