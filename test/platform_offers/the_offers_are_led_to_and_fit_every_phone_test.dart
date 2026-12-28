@@ -7,6 +7,7 @@ import 'package:get_it/get_it.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/services/coupon_service_interface.dart';
@@ -297,7 +298,9 @@ void main() {
 
     String valueOf(String name, {int at = 0}) {
       final Finder row = find
-          .ancestor(of: find.text(name).at(at), matching: find.byType(Row))
+          .ancestor(
+              of: find.text(name).at(at),
+              matching: find.byType(LavkooFactWidget))
           .first;
 
       final Text value = tester
