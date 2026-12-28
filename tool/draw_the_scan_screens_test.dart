@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_refusal_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/ambiguous_code_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/pos_no_product_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 import '../test/pos_scan/support/harness.dart';
@@ -105,7 +104,7 @@ void main() {
           tester,
           locale: PosScanHarness.arabic,
           textScale: textScale,
-          home: const Scaffold(body: PosNoProductWidget()),
+          home: const Scaffold(body: SizedBox.expand()),
         );
         await tester.pumpWidget(RepaintBoundary(
           key: const ValueKey<String>('screen'),
@@ -113,7 +112,7 @@ void main() {
         ));
         await tester.pumpAndSettle();
 
-        screen.value(tester.element(find.byType(PosNoProductWidget)));
+        screen.value(tester.element(find.byType(Scaffold)));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
 

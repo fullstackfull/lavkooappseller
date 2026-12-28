@@ -560,6 +560,9 @@ class Product {
     data['authors'] = authors;
     data['publishing_house'] = publishingHouse;
     data['thumbnail'] = thumbnail;
+    if (thumbnailFullUrl != null) {
+      data['thumbnail_full_url'] = thumbnailFullUrl!.toJson();
+    }
     if (colors != null) {
       data['colors_formatted'] = colors!.map((v) => v.toJson()).toList();
     }

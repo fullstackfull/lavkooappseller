@@ -1,39 +1,43 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/offline_sales_banner.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/place_order_body.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_order_answer.dart';
-import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/extra_discount_and_coupon_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/till_sum.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/invoice_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/bill_customer_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/bill_foot_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/bill_paper_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/offline_sales_banner.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/paid_amount_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/pos_appbar_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/put_on_the_bill.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/cart_pricing_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/confirm_purchase_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/coupon_apply_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/item_card_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/pos_no_product_widget.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-
+/// The bill of the sale in hand: a strip of paper with the customer, the goods and the sums, standing in the till that
+/// takes the money for it.
 class PosScreen extends StatefulWidget {
   const PosScreen({super.key});
 
@@ -42,599 +46,512 @@ class PosScreen extends StatefulWidget {
 }
 
 class PosScreenState extends State<PosScreen> {
-
-  final ScrollController _scrollController = ScrollController();
-  double subTotal = 0;
-  double productDiscount = 0;
-  double total = 0;
-  double payable = 0;
-  double couponAmount = 0;
-  double extraDiscountAmount = 0;
-  double productTax = 0;
-  double extraDiscount = 0;
-  double payableWithoutExDiscount = 0;
-  double includeTax = 0;
-  bool hasDigitalProduct = false;
-
-  int userId = 0;
-  String customerName = '';
-  final List<String> _paymentVia = ["cash", "card"];
-
-  final TextEditingController _paidAmountController = TextEditingController();
-  final FocusNode _paidAmountNode = FocusNode();
-  bool isNotSet = true;
-
+  CartController get _till =>
+      Provider.of<CartController>(context, listen: false);
 
   @override
   void initState() {
     super.initState();
+    if (_till.currentCartModel == null) _till.initTempCartData(isUpdate: false);
+  }
 
+  void _serveTheNext() =>
+      Provider.of<CustomerController>(context, listen: false).serveAWalkIn();
 
-    final cartController = Provider.of<CartController>(context, listen: false);
-    final customerController = Provider.of<CustomerController>(context, listen: false);
+  void _putAside() {
+    _till.addToHoldUserList();
+    _serveTheNext();
+  }
 
-    if(cartController.currentCartModel == null) {
-      cartController.initTempCartData(isUpdate: false);
-    }
+  void _empty() {
+    _till
+      ..clearCardForCancel()
+      ..resetUserCard()
+      ..removeModifiedTax();
+    _serveTheNext();
+  }
 
-    if(Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType == null ||  Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType!.isEmpty) {
-      Provider.of<CouponDiscountController>(context, listen: false).setSelectedDiscountType('amount');
-      Provider.of<CouponDiscountController>(context, listen: false).setDiscountTypeIndex(0, false);
-    }
+  /// Once the sale is made there is nothing left on this page: it gives way to the receipt, or to the goods for the next one.
+  Future<void> _takeThePayment(TillSum sum) async {
+    final NavigatorState pages = Navigator.of(context);
+    final int? receipt = await showLavkooSheet<int>(
+      context,
+      (BuildContext sheet) => _PayingSheet(
+        sum: sum,
+        due: PriceConverter.convertPriceWithoutSymbol(context, sum.total),
+      ),
+    );
+    if (!mounted || _till.lines.isNotEmpty) return;
 
-    if(Provider.of<SplashController>(context, listen: false).configModel?.walletStatus ?? false) {
-      _paymentVia.add("wallet");
-    }
-
-    customerController.getCustomerList('all');
-
-    cartController.clearCardForCancel();
-    cartController.extraDiscountController.text = '0';
-    cartController.setPaidAmountles(true, isUpdate: false);
-    cartController.setUpdatePaidAmount(true, isUpdate: false);
-    if(customerController.customerSelectedName == '') {
-      cartController.searchCustomerController.text = 'Walk-In Customer';
-      customerController.setCustomerInfo(0,  'Walk-In Customer', '', false, 0,  fromInit: true);
-    }
+    receipt == null
+        ? await pages.maybePop()
+        : await pages.pushReplacement(MaterialPageRoute<void>(
+            builder: (_) => InVoiceScreen(orderId: receipt)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<CartController, CustomerController>(builder: (context, cartController, customerController, _) {
-      _reckon(context, cartController);
+    final CartController till = context.watch<CartController>();
+    final CustomerController customerController =
+        context.watch<CustomerController>();
+    final bool hasDigitalProduct = till.lines
+        .any((CartModel line) => line.product?.isDigital ?? false);
+    final bool isNameless = hasDigitalProduct && PosCustomerId.isWalkIn(customerController.customerId);
+    final TillSum sum = TillSum.of(context, till);
 
-      final List<CartModel> lines = cartController.currentCartModel?.cart ?? <CartModel>[];
-      final bool isEmpty = lines.isEmpty;
+    return Scaffold(
+      appBar: const PosAppbarWidget(),
+      body: Column(children: <Widget>[
+        Expanded(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints room) =>
+                SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 4, 18, 0),
+              child: Column(children: <Widget>[
+                const OfflineSalesBanner(),
+                BillPaperWidget(
+                    minHeight: room.maxHeight - 4, onEmptied: _empty),
+              ]),
+            ),
+          ),
+        ),
+        if (till.lines.isNotEmpty)
+          BillFootWidget(
+            sum: PriceConverter.convertPrice(context, sum.total),
+            isAwaited: till.isTaxAwaited,
+            missing: isNameless
+                ? (
+                    why:
+                        getTranslated('orders_with_digital_products', context)!,
+                    action: getTranslated('choose_a_customer', context)!,
+                  )
+                : null,
+            onHold: _putAside,
+            onPay: () => isNameless
+                ? BillCustomerWidget.choose(context)
+                : _takeThePayment(sum),
+          ),
+      ]),
+    );
+  }
+}
 
-      return Scaffold(
-        appBar: const PosAppbarWidget(),
-        bottomNavigationBar: isEmpty ? null : _foot(context, cartController),
-        body: ListView(
-          controller: _scrollController,
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-          children: [
-            const OfflineSalesBanner(),
-            const SizedBox(height: 8),
-            _customer(context, cartController, customerController),
-            if(isEmpty) const PosNoProductWidget()
-            else ...[
-              LavkooGroupWidget(
-                title: '${getTranslated('cart_product_list', context)} (${lines.length})',
-                child: Column(children: [
-                  for(int index = 0; index < lines.length; index++) ...[
-                    if(index > 0) Divider(height: 1, color: LavkooPalette.of(context).border),
-                    ItemCartWidget(cartModel: lines[index], index: index, onChanged: () => isNotSet = true),
-                  ],
-                ]),
-              ),
-              _bill(context, cartController),
-              _payment(context, cartController, customerController),
-            ],
+/// Takes the money: how it is paid, what is given and what goes back, and what came of the sale.
+class _PayingSheet extends StatefulWidget {
+  const _PayingSheet({required this.sum, required this.due});
+
+  final TillSum sum;
+
+  /// The total as the digits of a field.
+  final String due;
+
+  @override
+  State<_PayingSheet> createState() => _PayingSheetState();
+}
+
+class _PayingSheetState extends State<_PayingSheet> {
+  static const int _byCash = 0;
+  static const int _fromTheWallet = 2;
+
+  late final TextEditingController _paidAmountController =
+      TextEditingController(text: widget.due);
+  final FocusNode _paidAmountNode = FocusNode();
+  int? _orderId;
+  bool _isKeptHere = false;
+
+  late final double _balance =
+      Provider.of<CartController>(context, listen: false)
+              .currentCartModel
+              ?.customerBalance ??
+          0;
+
+  @override
+  void initState() {
+    super.initState();
+    Provider.of<CartController>(context, listen: false)
+        .setPaidAmountles(false, isUpdate: false);
+  }
+
+  @override
+  void dispose() {
+    _paidAmountController.dispose();
+    _paidAmountNode.dispose();
+    super.dispose();
+  }
+
+  double get _paid => double.tryParse(_paidAmountController.text) ?? 0;
+
+  /// In the money on the screen: below nothing while something is still to be paid.
+  double get _change => _paid - double.parse(widget.due);
+
+  void _payBy(CartController cartController, int way) {
+    LavkooHaptics.selection();
+    FocusScope.of(context).unfocus();
+    _paidAmountController.text = widget.due;
+    cartController
+      ..setPaidAmountles(false, isUpdate: false)
+      ..setPaymentTypeIndex(way, true);
+  }
+
+  /// Why the sale cannot be made yet, for a customer whose money does not do.
+  String? _lack(CartController cartController) {
+    if (cartController.paymentTypeIndex == _fromTheWallet &&
+        _balance < widget.sum.total) {
+      return 'your_wallet_balance_is_less_then_order_amount';
+    }
+    if (_paid == 0) return 'paid_amount_cannot_zero';
+
+    return cartController.isPaidAmountLess
+        ? 'paid_amount_cannot_less_then_order_amount'
+        : null;
+  }
+
+  Future<String?> _sell() async {
+    final CartController cartController =
+        Provider.of<CartController>(context, listen: false);
+    final CustomerController customers =
+        Provider.of<CustomerController>(context, listen: false);
+    final ApiResponse value = await cartController.placeOrder(
+        context,
+        onPlaceOrder(
+            paidAmount: _paidAmountController.text,
+            amountDue: widget.sum.total),
+        isToldByItsSheet: true);
+
+    // A refusal comes with a 200 too, and the bill of a refused sale keeps its priced lines: it is sent again with them.
+    final bool isPlaced = PosOrderAnswer.isPlacedAnswer(statusCode: value.response?.statusCode, data: value.response?.data);
+    final bool isKept = value.response == null && cartController.lines.isEmpty;
+    if (!isPlaced && !isKept) return _whyNot(value);
+
+    cartController.removeModifiedTax();
+    customers.serveAWalkIn();
+    if (mounted) {
+      setState(() {
+        _orderId = isPlaced ? value.response!.data['order_id'] : null;
+        _isKeptHere = isKept;
+      });
+    }
+
+    return null;
+  }
+
+  String _whyNot(ApiResponse answer) => answer.response?.statusCode == 200
+      ? PosOrderAnswer.refusalMessage(answer.response?.data) ??
+          getTranslated('something_went_wrong', context)!
+      : ApiChecker.reasonOf(answer);
+
+  @override
+  Widget build(BuildContext context) {
+    final CartController cartController = context.watch<CartController>();
+    final String? lack = _lack(cartController);
+
+    return LavkooDeedSheetWidget(
+      title: getTranslated('payment', context)!,
+      about: (BuildContext context, bool isDone) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (!isDone) ...<Widget>[
+            _WaysToPay(
+              chosen: cartController.paymentTypeIndex,
+              isWalletOffered: _isWalletOffered(context),
+              onChosen: (int way) => _payBy(cartController, way),
+            ),
+            const SizedBox(height: 12),
           ],
-        ),
-      );
-    });
-  }
-
-  /// What the cart comes to. The figures are read by everything that is drawn after it.
-  void _reckon(BuildContext context, CartController cartController) {
-    hasDigitalProduct = false;
-    productDiscount = 0;
-    total = 0;
-    productTax = 0;
-    subTotal = 0;
-    includeTax = 0;
-
-    List<CartModel> cartList = [];
-
-
-    if( cartController.currentCartModel != null && ((cartController.currentCartModel?.cart?.length ?? 0) > 0) ) {
-      subTotal = cartController.amount;
-      cartList = cartController.currentCartModel?.cart ?? [];
-
-      _calculateCartDetails(cartController, cartList);
-    }
-
-
-    if(cartController.currentCartModel != null) {
-      couponAmount = cartController.currentCartModel?.couponAmount ?? 0;
-      extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
-    }
-
-    payableWithoutExDiscount = subTotal - productDiscount - couponAmount;
-
-    extraDiscountAmount =
-      Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType == 'percent' ?
-      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: true)) :
-      double.parse(PriceConverter.discountCalculationWithOutSymbol(context, payableWithoutExDiscount, extraDiscount, Provider.of<CouponDiscountController>(context, listen: false).selectedDiscountType, convertCurrency: false));
-
-    total = subTotal - productDiscount - couponAmount - double.tryParse(PriceConverter.reverseConvertPriceWithoutSymbol(context, extraDiscountAmount))! + productTax;
-
-    payable = total;
-
-
-
-    if(isNotSet || cartController.updatePaidAmount) {
-      _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
-      cartController.setPaidAmountles(false, isUpdate: false);
-      if(cartController.updatePaidAmount) {
-        cartController.setUpdatePaidAmount(false, isUpdate: false);
-      }
-      isNotSet = false;
-    }
-  }
-
-  Widget _customer(BuildContext context, CartController cartController, CustomerController customerController) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final String name = PosCustomerId.isWalkIn(customerController.customerId)
-        ? getTranslated('walk_in_customer', context) ?? ''
-        : customerController.customerSelectedName ?? '';
-    final String mobile = customerController.customerSelectedMobile ?? '';
-    final bool hasMobile = mobile != 'NULL' && mobile != '' && cartController.containsNumberExceptZero(mobile);
-
-    return LavkooCardWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 10, 10),
-      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen())),
-      child: Row(children: [
-        Icon(Icons.person_outline_rounded, color: palette.primary),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(getTranslated('customer_information', context) ?? '',
-            style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText),
+          LavkooStageWidget(
+            margin: EdgeInsets.zero,
+            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+            litBy: isDone,
+            child: LavkooGrowWidget(
+              child: Builder(
+                builder: (BuildContext context) => isDone
+                    ? _handBack(context)
+                    : _reckoning(context, cartController),
+              ),
+            ),
           ),
-          Text(name,
-            semanticsLabel: '${getTranslated('name', context)}: $name',
-            maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: 15.5, color: palette.text),
-          ),
-          if(hasMobile) Text(mobile,
-            semanticsLabel: '${getTranslated('phone_no', context)}: $mobile',
-            textDirection: TextDirection.ltr,
-            style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText),
-          ),
-        ])),
-        LavkooIconButtonWidget(
-          icon: Icons.person_add_alt_1_outlined,
-          label: getTranslated('add_new_customer', context) ?? '',
-          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddNewCustomerScreen())),
-        ),
-      ]),
-    );
-  }
-
-  Widget _bill(BuildContext context, CartController cartController) {
-    return LavkooGroupWidget(
-      title: getTranslated('bill_summery', context) ?? '',
-      trailing: TextButton.icon(
-        style: TextButton.styleFrom(foregroundColor: LavkooPalette.of(context).primary, textStyle: robotoMedium.copyWith(fontSize: 13.5)),
-        icon: const Icon(Icons.percent_rounded, size: 18),
-        label: Text(getTranslated('edit_discount', context) ?? ''),
-        onPressed: () => showDialog<bool>(
-          context: context,
-          builder: (_) => ExtraDiscountAndCouponDialogWidget(payable: payableWithoutExDiscount),
-        ),
+          if (isDone) const SizedBox(height: 18),
+        ],
       ),
-      child: Column(children: [
-        PricingWidget(title: getTranslated('subtotal', context), amount: PriceConverter.convertPrice(context, subTotal+includeTax)),
-        PricingWidget(title: getTranslated('product_discount', context), amount: PriceConverter.convertPrice(context,productDiscount)),
-        PricingWidget(title: getTranslated('coupon_discount', context), amount: PriceConverter.convertPrice(context,couponAmount),
-          isCoupon: true, onTap: () {
-            showAnimatedDialogWidget(
-              context,
-              CouponDialogWidget(extraDiscountAmount: extraDiscountAmount, productDiscountAmount: productDiscount),
-              dismissible: false,
-              isFlip: false
-            );
-          }
-        ),
-        PricingWidget(title: getTranslated('extra_discount', context), amount: PriceConverter.getUnitCurrency(context, extraDiscountAmount)),
-        PricingWidget(title: getTranslated('vat', context), amount: PriceConverter.convertPrice(context, cartController.modifiedCart?.totalTaxAmount ?? 0)),
-      ]),
+      filled: (cartController.paymentTypeIndex, _paidAmountController.text),
+      isReady: lack == null,
+      action: getTranslated('place_order', context)!,
+      onDeed: _sell,
+      done: getTranslated(
+          _isKeptHere ? 'sale_saved_offline' : 'order_placed_successfully',
+          context)!,
+      refused: getTranslated('sale_was_refused', context)!,
+      strip: _isKeptHere ? LavkooStrip.sandTurn : LavkooStrip.ringsLink,
+      onward: (BuildContext context) => <Widget>[
+        if (_orderId != null)
+          OutlinedButton(
+              onPressed: () => Navigator.pop(context, _orderId),
+              child: Text(getTranslated('invoice', context)!)),
+        FilledButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(getTranslated('next_sale', context)!)),
+      ],
+      child: LavkooGrowWidget(
+        child: lack == null || cartController.isPaidAmountLess && _paid > 0
+            ? const SizedBox(width: double.infinity)
+            : Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: Text(getTranslated(lack, context)!,
+                    style: LavkooType.note.copyWith(
+                        height: 1.5, color: LavkooPalette.of(context).warning)),
+              ),
+      ),
     );
   }
 
-  Widget _payment(BuildContext context, CartController cartController, CustomerController customerController) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final int ways = (customerController.customerId != 0 && !customerController.customerSelectedName!.contains('Walk')) ? _paymentVia.length : 2;
-    final bool isWalletShort = cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable);
+  bool _isWalletOffered(BuildContext context) =>
+      (Provider.of<SplashController>(context, listen: false)
+              .configModel
+              ?.walletStatus ??
+          false) &&
+      !PosCustomerId.isWalkIn(
+          Provider.of<CustomerController>(context, listen: false).customerId);
 
-    return LavkooGroupWidget(
-      title: getTranslated('paid_by', context) ?? '',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        LavkooChoicesWidget<int>(
-          padding: EdgeInsets.zero,
-          choices: <int, String>{
-            for(int index = 0; index < ways; index++) index: getTranslated(_paymentVia[index], context) ?? _paymentVia[index],
-          },
-          chosen: cartController.paymentTypeIndex,
-          onChosen: (int index) {
-            cartController.setPaymentTypeIndex(index, true);
-            _paidAmountController.text = PriceConverter.convertPriceWithoutSymbol(context, payable);
-          },
+  Widget _reckoning(BuildContext context, CartController cartController) {
+    final LavkooPalette night = LavkooPalette.of(context);
+    final int way = cartController.paymentTypeIndex;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Line(
+          words: getTranslated('total', context)!,
+          figure: _figure(
+              PriceConverter.convertPrice(context, widget.sum.total),
+              night.text),
         ),
-        const SizedBox(height: 16),
-        if(isWalletShort) LavkooNoticeWidget(
-          icon: Icons.account_balance_wallet_outlined,
-          color: palette.error,
-          child: Text(getTranslated('insufficient_balance', context) ?? ''),
-        ),
-        Row(children: [
-          Expanded(child: Text(getTranslated('paid_amount', context) ?? '',
-            style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text),
-          )),
-          const SizedBox(width: 12),
-          SizedBox(width: 170, child: PaidAmountFieldWidget(
+        const LavkooDottedLineWidget(height: 17),
+        _Line(
+          words: getTranslated('paid_amount', context)!,
+          figure: PaidAmountFieldWidget(
             controller: _paidAmountController,
             focusNode: _paidAmountNode,
             isEnabled: cartController.paymentTypeIndex == 0,
             isPaidAmountLess: cartController.isPaidAmountLess,
-            onChanged: (value) {
-              double? amount = double.tryParse(value);
-
-              if((amount! >= total)) {
-                cartController.setPaidAmountles(false);
-              }
-
-              if ((amount < double.parse(PriceConverter.convertPriceWithoutSymbol(context, total))) && !cartController.isPaidAmountLess) {
-                cartController.setPaidAmountles(true);
-              }
-            },
-          )),
-        ]),
-        const SizedBox(height: 8),
-        LavkooFactWidget(name: getTranslated('change_amount', context) ?? '', value: getChangeAmount(context), isStrong: true),
-      ]),
-    );
-  }
-
-  /// The total and what can be done with the sale, in reach however long the cart is.
-  Widget _foot(BuildContext context, CartController cartController) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return DecoratedBox(
-      decoration: LavkooShape.bar(context),
-      child: SafeArea(top: false, child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(getTranslated('total', context) ?? '', style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(PriceConverter.convertPrice(context, total),
-                style: robotoBold.copyWith(fontSize: 24, height: 1.3, color: palette.text),
-              )),
-            ])),
-            LavkooIconButtonWidget(
-              icon: Icons.delete_sweep_outlined,
-              label: getTranslated('clear', context) ?? '',
-              color: palette.error,
-              onTap: cartController.isLoading ? null : () {
-                subTotal = 0; productDiscount = 0; total = 0; payable = 0; couponAmount = 0; extraDiscountAmount = 0; productTax = 0;
-                cartController.resetUserCard();
-              },
-            ),
-            const SizedBox(width: 8),
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: palette.primary,
-                backgroundColor: palette.primary.withValues(alpha: .07),
-                minimumSize: const Size(0, LavkooShape.touch),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                textStyle: robotoMedium.copyWith(fontSize: 14),
-              ),
-              icon: const Icon(Icons.pause_rounded, size: 20),
-              label: Text(getTranslated('hold', context) ?? ''),
-              onPressed: cartController.isLoading ? null : () {
-                if((cartController.currentCartModel?.cart?.length ?? 0) <= 0) {
-                  showCustomSnackBarWidget(getTranslated('no_item_in_your_cart', context)!, context);
-                } else {
-                  cartController.addToHoldUserList();
-                  cartController.removeModifiedTax();
-                }
-              },
-            ),
-          ]),
-          const SizedBox(height: 10),
-          cartController.isLoading
-              ? const SizedBox(height: LavkooShape.touch, child: Center(child: SizedBox.square(dimension: 25, child: CircularProgressIndicator(strokeWidth: 2))))
-              : CustomButtonWidget(
-                  btnTxt: getTranslated('place_order', context),
-                  textSize: 16,
-                  onTap: () => _placeOrder(context, cartController),
-                ),
-        ]),
-      )),
-    );
-  }
-
-  void _placeOrder(BuildContext context, CartController cartController) {
-    CustomerController customerController = Provider.of<CustomerController>(context, listen: false);
-
-    if(hasDigitalProduct && PosCustomerId.isWalkIn(customerController.customerId)) {
-      showCustomSnackBarWidget(getTranslated('orders_with_digital_products', context), context, sanckBarType: SnackBarType.warning);
-    } else if((cartController.paymentTypeIndex == 0 && cartController.isPaidAmountLess)) {
-      showCustomSnackBarWidget(getTranslated('paid_amount_cannot_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
-    } else if(double.tryParse(_paidAmountController.text) ==0){
-      showCustomSnackBarWidget(getTranslated('paid_amount_cannot_zero', context), context, sanckBarType: SnackBarType.warning);
-    } else if (cartController.paymentTypeIndex ==2 && !customerController.checkWalletAmount(customerController.customerId, payable)) {
-      showCustomSnackBarWidget(getTranslated('your_wallet_balance_is_less_then_order_amount', context), context, sanckBarType: SnackBarType.warning);
-    } else if((cartController.currentCartModel?.cart?.length ?? 0) <= 0)  {
-      showCustomSnackBarWidget(getTranslated('please_select_at_least_one_product', context), context);
-    }
-    else{
-      showAnimatedDialogWidget(context,
-        ConfirmPurchaseDialogWidget(
-          onYesPressed: cartController.isLoading ? null : () {
-            List<Cart> carts = [];
-            productDiscount = 0;
-            for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-              CartModel cart = cartController.currentCartModel!.cart![index];
-              double? digitalVPrice = cart.digitalVariationPrice;
-              carts.add(Cart(
-                cart.product!.id.toString(),
-                cart.price.toString(),
-                cart.product!.discountType == 'flat'?
-                productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
-                cart.quantity,
-                cart.variant,
-                cart.varientKey,
-                cart.digitalVariationPrice,
-                cart.variation !=null ?
-                [cart.variation] : [],
-              ));
-            }
-
-
-            PlaceOrderBody placeOrderBody = onPlaceOrder(paidAmount: _paidAmountController.text, amountDue: payable);
-
-            cartController.placeOrder(Get.context!, placeOrderBody).then((value) {
-              // A refusal comes with a 200 too, and the cart a refused sale keeps must keep its priced lines: the retry is sent with them.
-              if(PosOrderAnswer.isPlacedAnswer(statusCode: value.response?.statusCode, data: value.response?.data)) {
-                couponAmount = 0;
-                extraDiscountAmount = 0;
-                cartController.removeModifiedTax();
-              }
-            });
-
-          }
+            onChanged: (_) => cartController.setPaidAmountles(_change < 0),
+          ),
         ),
-       dismissible: false, isFlip: false
-      );
-    }
-  }
-
-
-  String getChangeAmount(BuildContext context) {
-    final paidAmountText = _paidAmountController.text;
-
-    final reversedPaidAmountStr = PriceConverter.reverseConvertPriceWithoutSymbol(
-      context,
-      double.tryParse(paidAmountText),
-      removeDecimalPoint: false,
+        const LavkooDottedLineWidget(height: 17),
+        if (way == _byCash)
+          _whatGoesBack(context, night)
+        else if (way == _fromTheWallet)
+          _Line(
+            words: getTranslated(
+                _balance < widget.sum.total
+                    ? 'insufficient_balance'
+                    : 'balance_of_the_wallet',
+                context)!,
+            colour: _balance < widget.sum.total ? night.warning : null,
+            figure: _figure(PriceConverter.convertPrice(context, _balance),
+                _balance < widget.sum.total ? night.warning : night.text),
+          )
+        else
+          Text(getTranslated('card_is_charged_on_its_machine', context)!,
+              style: LavkooType.note
+                  .copyWith(height: 1.55, color: night.secondText)),
+      ],
     );
-
-    final reversedPaidAmount = double.tryParse(reversedPaidAmountStr) ?? 0.0;
-    final totalAmount = double.tryParse(total.toString()) ?? 0.0;
-
-    return _sanitizeNegativeZero(PriceConverter.convertPrice(context, reversedPaidAmount - totalAmount));
   }
 
+  Widget _whatGoesBack(BuildContext context, LavkooPalette night) {
+    final bool isShort = _change < 0;
+    final String left =
+        PriceConverter.getUnitCurrency(context, _change.abs());
 
-  void _calculateCartDetails(CartController cartController, List<CartModel> cartList) {
-    for (var cartItem in cartList) {
-      double productUnitPrice = _getProductUnitPrice(cartItem);
-      int productQuantity = cartItem.quantity ?? 0;
-
-      /// Product Discount
-      if (cartItem.product?.clearanceSale != null && cartItem.product?.clearanceSale?.isActive == 1) {
-        productDiscount += _calculateClearanceDiscount(cartItem, productUnitPrice, productQuantity);
-      } else {
-        productDiscount += _calculateDiscount(cartItem, productUnitPrice, productQuantity);
-      }
-
-      /// Tax Calculation
-      // if (cartItem.product?.taxModel == "exclude") {
-      //   productTax += ((cartItem.product?.tax ?? 0) / 100) * productUnitPrice * productQuantity;
-      // } else if (cartItem.product?.taxModel == "include") {
-      //   double _includeTax = cartController.calculateIncludedTax(
-      //     (productUnitPrice * productQuantity),
-      //     (cartItem.product?.tax ?? 0),
-      //   );
-      //   productTax += _includeTax;
-      //   includeTax += _includeTax;
-      // }
-      productTax = cartController.modifiedCart?.totalTaxAmount ?? 0;
-
-      /// Check for Digital Product
-      if (cartItem.product?.productType == 'digital' && !hasDigitalProduct) {
-        hasDigitalProduct = true;
-      }
-    }
+    return _Line(
+      words: getTranslated(isShort ? 'still_to_pay' : 'change_amount', context)!,
+      colour: isShort ? night.warning : null,
+      figure: _figure(left, isShort ? night.warning : night.accentBright,
+          spoken: isShort
+              ? '${getTranslated('paid_amount_cannot_less_then_order_amount', context)}, ${getTranslated('still_to_pay', context)}: $left'
+              : null),
+    );
   }
 
+  /// The last thing the cashier does for this customer, large enough to be read while the drawer is open.
+  Widget _handBack(BuildContext context) {
+    final LavkooPalette night = LavkooPalette.of(context);
+    final String total = PriceConverter.convertPrice(context, widget.sum.total);
+    final bool isSomethingLeft = _change > 0;
 
-  double _calculateClearanceDiscount(CartModel cartItem, double unitPrice, int quantity) {
-    if (cartItem.product?.clearanceSale != null && cartItem.product?.clearanceSale?.isActive == 1) {
-      double discountAmount = cartItem.product?.clearanceSale?.discountAmount ?? 0;
-
-      return (cartItem.product!.clearanceSale?.discountType == 'flat')
-        ? discountAmount * quantity
-        : (discountAmount / 100) * unitPrice * quantity;
-    }
-    return 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+            getTranslated(
+                isSomethingLeft ? 'give_back_to_the_customer' : 'paid_in_full',
+                context)!,
+            style: LavkooType.label.copyWith(color: night.secondText)),
+        LavkooCountWidget(
+            isSomethingLeft
+                ? PriceConverter.getUnitCurrency(context, _change)
+                : total,
+            size: 56,
+            color: night.text,
+            markColor: night.accentBright),
+        if (isSomethingLeft) ...<Widget>[
+          const LavkooDottedLineWidget(height: 17),
+          LavkooFactWidget(name: getTranslated('total', context)!, value: total),
+          LavkooFactWidget(
+              name: getTranslated('paid_amount', context)!,
+              value: PriceConverter.getUnitCurrency(context, _paid)),
+        ],
+      ],
+    );
   }
 
+  Widget _figure(String amount, Color colour, {String? spoken}) =>
+      LavkooCountWidget(amount,
+          size: 36,
+          rollsIn: false,
+          align: AlignmentDirectional.centerEnd,
+          semanticsLabel: spoken,
+          color: colour);
+}
 
-  double _calculateDiscount(CartModel cartItem, double unitPrice, int quantity) {
-    double discountAmount = cartItem.product?.discount ?? 0;
+/// One line of the reckoning: the figures stand under each other, as on paper.
+class _Line extends StatelessWidget {
+  const _Line({required this.words, required this.figure, this.colour});
 
-    if (cartItem.product!.discountType == 'flat') {
-      return discountAmount * quantity;
-    } else {
-      return (discountAmount / 100) * unitPrice * quantity;
-    }
-  }
+  final String words;
+  final Widget figure;
+  final Color? colour;
 
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: LavkooShape.touch),
+        child: Row(spacing: 12, children: <Widget>[
+          Expanded(
+            flex: 2,
+            child: Text(words,
+                style: LavkooType.label.copyWith(
+                    height: 1.35,
+                    color: colour ?? LavkooPalette.of(context).secondText)),
+          ),
+          Expanded(flex: 3, child: figure),
+        ]),
+      );
+}
 
-  double _getProductUnitPrice (CartModel cartModel) {
-    double unitPrice = 0;
+/// Cash, card, and for a customer who has one, the wallet.
+class _WaysToPay extends StatelessWidget {
+  const _WaysToPay({
+    required this.chosen,
+    required this.isWalletOffered,
+    required this.onChosen,
+  });
 
-    if(cartModel.variation != null) {
-      unitPrice = cartModel.variation!.price!;
-    } else if (cartModel.digitalVariationPrice != null) {
-      unitPrice = cartModel.digitalVariationPrice!;
-    } else {
-      unitPrice = cartModel.price ?? 0;
-    }
-    return unitPrice;
-  }
+  final int chosen;
+  final bool isWalletOffered;
+  final ValueChanged<int> onChosen;
 
+  static const List<(String, IconData)> _ways = <(String, IconData)>[
+    ('cash', Icons.payments_outlined),
+    ('card', Icons.credit_card_rounded),
+    ('wallet', Icons.account_balance_wallet_outlined),
+  ];
 
-  String _sanitizeNegativeZero(String value) {
-    final cleaned = value.replaceAll(RegExp(r'[^0-9\.-]'), '');
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, bottom: 8),
+            child: Text(getTranslated('paid_by', context)!,
+                style: LavkooType.label
+                    .copyWith(color: LavkooPalette.of(context).text)),
+          ),
+          Row(spacing: 10, children: <Widget>[
+            for (final (int index, (String, IconData) way)
+                in _ways.take(isWalletOffered ? 3 : 2).indexed)
+              Expanded(child: _tile(context, index, way)),
+          ]),
+        ],
+      );
 
-    final numValue = double.tryParse(cleaned) ?? 0.0;
+  Widget _tile(BuildContext context, int index, (String, IconData) way) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isChosen = index == chosen;
+    final Color colour = isChosen ? palette.accent : palette.mutedText;
 
-    if (numValue == 0.0) {
-      return value.replaceFirst('-', '');
-    }
-    return value;
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: LavkooPaneWidget(
+        corner: LavkooShape.inner,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        colour: isChosen
+            ? Color.alphaBlend(
+                palette.accent.withValues(alpha: .14), palette.surface)
+            : palette.fill,
+        edge: isChosen ? palette.accent : palette.border,
+        onTap: () => onChosen(index),
+        child: Column(children: <Widget>[
+          Icon(way.$2, size: 24, color: colour),
+          const SizedBox(height: 5),
+          Text(getTranslated(way.$1, context)!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: LavkooType.label.copyWith(
+                  color: isChosen ? palette.text : palette.secondText)),
+        ]),
+      ),
+    );
   }
 }
 
+/// The sale in hand, as the server is asked for its tax and as it is made.
+///
+/// What is sold are its priced lines: those the server answered for this very bill, and the lines of the bill itself
+/// where it has not answered for them. The server takes every price from the shelf in both cases.
 PlaceOrderBody onPlaceOrder({String? paidAmount, double? amountDue}) {
-  CartController cartController = Provider.of<CartController>(Get.context!,listen: false);
-  CustomerController customerController = Provider.of<CustomerController>(Get.context!,listen: false);
-  CouponDiscountController couponDiscountController = Provider.of<CouponDiscountController>(Get.context!,listen: false);
+  final CartController cartController = Provider.of<CartController>(Get.context!,listen: false);
+  final CustomerController customerController = Provider.of<CustomerController>(Get.context!,listen: false);
+  final CouponDiscountController couponDiscountController = Provider.of<CouponDiscountController>(Get.context!,listen: false);
+  final TemporaryCartListModel? basket = cartController.currentCartModel;
 
-  List<Cart> carts = [];
-  double productDiscount = 0;
-
-  double extraDiscount = cartController.currentCartModel?.extraDiscount ?? 0;
-  double subTotal = cartController.amount;
-
-  double extraDiscountAmount =
-  Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType == 'percent' ?
-  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType, convertCurrency: true)) :
-  double.parse(PriceConverter.discountCalculationWithOutSymbol(Get.context!, subTotal, extraDiscount, Provider.of<CouponDiscountController>(Get.context!, listen: false).selectedDiscountType, convertCurrency: false));
-
-
-  for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-    CartModel cart = cartController.currentCartModel!.cart![index];
-    double? digitalVPrice = cart.digitalVariationPrice;
-    carts.add(Cart(
-      cart.product!.id.toString(),
-      cart.price.toString(),
-      cart.product!.discountType == 'flat'?
-      productDiscount + cart.product!.discount! : productDiscount + ((cart.product!.discount!/100)* (digitalVPrice ?? cart.product!.unitPrice!)),
-      cart.quantity,
-      cart.variant,
-      cart.varientKey,
-      cart.digitalVariationPrice,
-      cart.variation !=null ?
-      [cart.variation] : [],
-    ));
-  }
-
-
-
-  PlaceOrderBody placeOrderBody = PlaceOrderBody(
-    cart: carts,
-    couponDiscountAmount: cartController.couponCodeAmount,
-    couponCode: cartController.currentCartModel?.couponCode,
-    couponAmount: cartController.currentCartModel?.couponAmount,
+  return PlaceOrderBody(
+    cart: cartController.lines.map(_asked).toList(),
+    couponDiscountAmount: basket?.couponAmount,
+    couponCode: basket?.couponCode,
+    couponAmount: basket?.couponAmount,
     orderAmount: double.tryParse(PriceConverter.convertPriceWithoutSymbol(Get.context!, cartController.amount)),
     userId:  PosCustomerId.forServer(customerController.customerId),
-    extraDiscountType: couponDiscountController.selectedDiscountType,
-    paymentMethod: cartController.paymentTypeIndex == 0 ? 'cash' : cartController.paymentTypeIndex == 1 ? 'card' : 'wallet' ,
-    extraDiscount: couponDiscountController.extraDiscountController.text.trim().isEmpty ? 0.0 :
-    couponDiscountController.selectedDiscountType == 'percent' ? cartController.currentCartModel?.extraDiscount :
-    extraDiscountAmount,
+    extraDiscountType: basket?.extraDiscountType ?? couponDiscountController.selectedDiscountType,
+    paymentMethod: cartController.paymentTypeIndex == 0 ? 'cash' : cartController.paymentTypeIndex == 1 ? 'card' : 'wallet',
+    extraDiscount: basket?.extraDiscount ?? 0,
     totalTaxAmount: cartController.modifiedCart?.totalTaxAmount ?? 0,
     paidAmount: paidAmount != null ? double.tryParse(paidAmount) : null,
     amountDue: amountDue,
-    modifiedCart: cartController.modifiedCart?.modifiedCart,
+    modifiedCart: cartController.modifiedCart?.modifiedCart ?? cartController.lines.map(_sold).toList(),
   );
-
-  return placeOrderBody;
 }
 
+Cart _asked(CartModel line) => Cart(
+      '${line.product!.id}',
+      line.price.toString(),
+      line.takenOffOne,
+      line.quantity,
+      line.variant,
+      line.varientKey,
+      line.digitalVariationPrice,
+      <Variation>[if (line.variation != null) line.variation!],
+    );
 
-
-double getPayableWithExtraDiscount() {
-  CartController cartController = Provider.of<CartController>(Get.context!,listen: false);
-  double productDiscount = 0;
-
-
-  for (int index = 0; index < (cartController.currentCartModel?.cart?.length ?? 0); index++) {
-    CartModel cartItem = cartController.currentCartModel!.cart![index];
-    double productUnitPrice = _getProductUnitPrice(cartItem);
-
-    if (cartItem.product?.clearanceSale != null && cartItem.product?.clearanceSale?.isActive == 1) {
-      productDiscount += _calculateClearanceDiscount(cartItem, productUnitPrice, cartItem.quantity ?? 0);
-    } else {
-      productDiscount += _calculateDiscount(cartItem, productUnitPrice, cartItem.quantity ?? 0);
-    }
-
-  }
-
-  return (cartController.amount - productDiscount);
-}
-
-
-double _calculateClearanceDiscount(CartModel cartItem, double unitPrice, int quantity) {
-  if (cartItem.product?.clearanceSale != null && cartItem.product?.clearanceSale?.isActive == 1) {
-    double discountAmount = cartItem.product?.clearanceSale?.discountAmount ?? 0;
-
-    return (cartItem.product!.clearanceSale?.discountType == 'flat')
-        ? discountAmount * quantity
-        : (discountAmount / 100) * unitPrice * quantity;
-  }
-  return 0;
-}
-
-
-double _calculateDiscount(CartModel cartItem, double unitPrice, int quantity) {
-  double discountAmount = cartItem.product?.discount ?? 0;
-
-  if (cartItem.product!.discountType == 'flat') {
-    return discountAmount * quantity;
-  } else {
-    return (discountAmount / 100) * unitPrice * quantity;
-  }
-}
-
-double _getProductUnitPrice (CartModel cartModel) {
-  double unitPrice = 0;
-
-  if(cartModel.variation != null) {
-    unitPrice = cartModel.variation!.price!;
-  } else if (cartModel.digitalVariationPrice != null) {
-    unitPrice = cartModel.digitalVariationPrice!;
-  } else {
-    unitPrice = cartModel.price ?? 0;
-  }
-  return unitPrice;
-}
-
+ModifiedCart _sold(CartModel line) => ModifiedCart(
+      id: line.product!.id,
+      price: line.unitPrice,
+      discountedPrice: line.unitPrice - line.takenOffOne,
+      discount: line.takenOffOne,
+      discountType: line.product!.discountType,
+      quantity: line.quantity,
+      variant: line.variant,
+      variantKey: line.varientKey,
+      digitalVariationPrice: line.digitalVariationPrice,
+      variation: <Variation>[if (line.variation != null) line.variation!],
+    );

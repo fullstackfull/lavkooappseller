@@ -12,9 +12,6 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart'
 import 'package:syriacosmeticsmanger/features/pos/domain/repository/cart_repository.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/services/product_service_interface.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 import 'harness.dart';
@@ -91,24 +88,7 @@ class RecordingCartController extends CartController {
   }
 }
 
-class RecordingProductController extends ProductController {
-  RecordingProductController() : super(productServiceInterface: _UnusedProductService());
-
-  final List<Product> initialised = <Product>[];
-
-  @override
-  void initData(Product product, int? minimumOrderQuantity, BuildContext context) {
-    initialised.add(product);
-  }
-}
-
 class _UnusedCartService implements CartServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('the scan does not use ${invocation.memberName}');
-}
-
-class _UnusedProductService implements ProductServiceInterface {
   @override
   dynamic noSuchMethod(Invocation invocation) =>
       throw UnimplementedError('the scan does not use ${invocation.memberName}');
@@ -120,12 +100,11 @@ const String productListStandIn = 'the product list page';
 /// The scan as the app runs it: the real controller, service and repository, a scripted server instead of the network, and the
 /// app (real themes and language files) around it.
 class ScanFixture {
-  ScanFixture._({required this.adapter, required this.scanner, required this.cart, required this.products});
+  ScanFixture._({required this.adapter, required this.scanner, required this.cart});
 
   final ScriptedAdapter adapter;
   final BarcodeScanController scanner;
   final RecordingCartController cart;
-  final RecordingProductController products;
 
   static Future<ScanFixture> pump(
     WidgetTester tester, {
@@ -151,7 +130,6 @@ class ScanFixture {
         : CartRepository(dioClient: client, sharedPreferences: preferences, storefrontsEnabled: storefrontsEnabled);
 
     final RecordingCartController cart = RecordingCartController();
-    final RecordingProductController products = RecordingProductController();
     final BarcodeScanController scanner = BarcodeScanController(
       cartServiceInterface: CartService(cartRepositoryInterface: repository),
       productListPage: (BuildContext context) => const Scaffold(body: Center(child: Text(productListStandIn))),
@@ -163,16 +141,14 @@ class ScanFixture {
       textScale: textScale,
       providers: [
         ChangeNotifierProvider<CartController>.value(value: cart),
-        ChangeNotifierProvider<ProductController>.value(value: products),
       ],
       home: const Scaffold(body: SizedBox.expand()),
     ));
 
     addTearDown(cart.dispose);
-    addTearDown(products.dispose);
     addTearDown(scanner.dispose);
 
-    return ScanFixture._(adapter: adapter, scanner: scanner, cart: cart, products: products);
+    return ScanFixture._(adapter: adapter, scanner: scanner, cart: cart);
   }
 
   /// A scan the sheet started when the seller tapped runs on the test's own clock, so the clock is moved on until it is done.

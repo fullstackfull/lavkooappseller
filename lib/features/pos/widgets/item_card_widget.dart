@@ -1,113 +1,146 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
-import 'package:syriacosmeticsmanger/helper/debounce_helper.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_price_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stepper_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-class ItemCartWidget extends StatefulWidget {
-  final CartModel? cartModel;
-  final int? index;
-  final void Function() onChanged;
-  const ItemCartWidget({super.key, this.cartModel, this.index, required this.onChanged});
+/// One line of the bill, read like the line of a receipt: how many, what, and what they come to. The line that is touched
+/// opens and shows how to change it.
+class ItemCartWidget extends StatelessWidget {
+  const ItemCartWidget({
+    super.key,
+    required this.line,
+    required this.isOpen,
+    required this.onTap,
+    required this.onRemoved,
+  });
 
-  @override
-  State<ItemCartWidget> createState() => _ItemCartWidgetState();
-}
+  final CartModel line;
+  final bool isOpen;
+  final VoidCallback onTap;
+  final VoidCallback onRemoved;
 
-class _ItemCartWidgetState extends State<ItemCartWidget> {
-  final DebounceHelper _debounce = DebounceHelper(milliseconds: 500);
+  static const double _photo = 52;
+
+  void _take(BuildContext context, int quantity) {
+    final CartController till =
+        Provider.of<CartController>(context, listen: false);
+    till
+      ..setQuantity(
+          context, quantity > line.quantity!, till.lines.indexOf(line))
+      ..askForTheTaxSoon();
+  }
 
   @override
   Widget build(BuildContext context) {
-    double? price;
-    if (widget.cartModel?.variation != null) {
-      price = widget.cartModel?.variation?.price;
-    } else if (widget.cartModel?.varientKey != null) {
-      price = widget.cartModel?.digitalVariationPrice;
-    } else {
-      price = widget.cartModel?.price;
-    }
-
-
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Dismissible(
-      key: UniqueKey(),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        color: palette.error,
-        alignment: AlignmentDirectional.centerEnd,
-        padding: const EdgeInsetsDirectional.only(end: 16),
-        child: Icon(Icons.delete_outline_rounded, color: palette.onPrimary),
+    return Column(children: <Widget>[
+      InkWell(
+        borderRadius: BorderRadius.circular(LavkooShape.inner),
+        highlightColor: Colors.transparent,
+        onTap: () {
+          LavkooHaptics.selection();
+          onTap();
+        },
+        child: Semantics(
+          button: true,
+          expanded: isOpen,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 9),
+            child: Row(spacing: 12, children: <Widget>[
+              _picture(palette),
+              Expanded(child: _words(palette)),
+              _worth(context),
+            ]),
+          ),
+        ),
       ),
-      onDismissed: (_) => _remove(),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Column(children: [
-          Row(children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: CustomImageWidget(
-                image: '${widget.cartModel!.product!.thumbnailFullUrl?.path}',
-                placeholder: Images.placeholderImage,
-                width: 48, height: 48,
-                fit: BoxFit.cover,
-              ),
+      LavkooGrowWidget(
+        child: isOpen
+            ? _changes(context, palette)
+            : const SizedBox(width: double.infinity),
+      ),
+    ]);
+  }
+
+  Widget _picture(LavkooPalette palette) => Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsets.only(bottom: 9),
+            child: LavkooPhotoWidget.arched(
+                url: line.product?.thumbnailFullUrl?.path ?? '', size: _photo),
+          ),
+          Container(
+            constraints: const BoxConstraints(minWidth: 34),
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: palette.surfaceOver,
+              borderRadius: BorderRadius.circular(LavkooShape.button),
+              border: Border.all(color: palette.strongBorder),
             ),
-            const SizedBox(width: 12),
-            Expanded(child: Text('${widget.cartModel!.product!.name}',
-              maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(fontSize: 14, height: 1.35, color: palette.text),
-            )),
-            IconButton(
-              tooltip: getTranslated('delete', context),
-              onPressed: _remove,
-              icon: Icon(Icons.close_rounded, size: 20, color: palette.mutedText),
-            ),
-          ]),
-          Row(children: [
-            Expanded(child: Text(PriceConverter.convertPrice(context, price!),
-              style: robotoBold.copyWith(fontSize: 16, color: palette.text),
-            )),
-            _step(isIncrement: false, icon: Icons.remove_rounded, label: 'decrease'),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 44),
-              child: Text('${widget.cartModel!.quantity}',
+            child: Text('× ${line.quantity}',
+                textDirection: TextDirection.ltr,
                 textAlign: TextAlign.center,
-                style: robotoBold.copyWith(fontSize: 17, color: palette.text),
+                style: LavkooType.figure(15, weight: 600, color: palette.text)),
+          ),
+        ],
+      );
+
+  Widget _words(LavkooPalette palette) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          LavkooProductNameWidget(name: line.product?.name),
+          if (line.kind != null)
+            LavkooNameText(line.kind!,
+                maxLines: 1,
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
+        ],
+      );
+
+  Widget _worth(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 118),
+        child: LavkooPriceWidget(
+          now: PriceConverter.convertPrice(context, line.toPay),
+          before: line.takenOff > 0
+              ? PriceConverter.convertPrice(context, line.worth)
+              : null,
+          align: CrossAxisAlignment.end,
+        ),
+      );
+
+  Widget _changes(BuildContext context, LavkooPalette palette) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Row(children: <Widget>[
+          LavkooStepperWidget(
+            quantity: line.quantity ?? 1,
+            most: line.most,
+            onChanged: (int quantity) => _take(context, quantity),
+          ),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                    foregroundColor: palette.error,
+                    minimumSize: const Size(0, LavkooShape.touch)),
+                onPressed: onRemoved,
+                icon: const Icon(Icons.delete_outline_rounded, size: 19),
+                label: Text(getTranslated('take_off_the_bill', context)!),
               ),
             ),
-            _step(isIncrement: true, icon: Icons.add_rounded, label: 'increase'),
-          ]),
+          ),
         ]),
-      ),
-    );
-  }
-
-  Widget _step({required bool isIncrement, required IconData icon, required String label}) {
-    return LavkooIconButtonWidget(
-      icon: icon,
-      label: getTranslated(label, context) ?? '',
-      onTap: () {
-        final CartController cartController = Provider.of<CartController>(context, listen: false);
-        cartController.setQuantity(context, isIncrement, widget.index, showToaster: true);
-        widget.onChanged();
-        _debounce.run(() => cartController.getTaxAmount());
-      },
-    );
-  }
-
-  void _remove() {
-    final CartController cartController = Provider.of<CartController>(context, listen: false);
-    cartController.removeFromCart(widget.index!);
-    widget.onChanged();
-    cartController.getTaxAmount();
-  }
+      );
 }

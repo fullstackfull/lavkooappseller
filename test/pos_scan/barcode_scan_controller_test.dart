@@ -36,7 +36,6 @@ void main() {
       await fixture.scan(tester, 'ABC123');
 
       expect(fixture.adapter.requests.single.uri.toString(), '$_scanUrl?code=ABC123');
-      expect(fixture.products.initialised.single.id, 7);
       expect(fixture.cart.added, hasLength(1));
       final CartModel added = fixture.cart.added.single;
       expect(added.price, 25.5);
@@ -81,7 +80,6 @@ void main() {
       expect(fixture.adapter.requests.single.uri.toString(), '$_scanUrl?code=UNKNOWN');
       expect(find.text(_enProductNotFound), findsOneWidget);
       expect(fixture.cart.added, isEmpty);
-      expect(fixture.products.initialised, isEmpty);
       expect(fixture.scanner.scanProduct, isNull);
       expect(fixture.scanner.isLoading, isFalse, reason: 'the scan is over, so the seller can scan again');
       expect(_sheet, findsNothing);
@@ -144,7 +142,6 @@ void main() {
 
       expect(fixture.adapter.requests, hasLength(1));
       expect(fixture.cart.added, isEmpty);
-      expect(fixture.products.initialised, isEmpty);
       expect(fixture.scanner.scanProduct, isNull);
       expect(_sheet, findsOneWidget);
       expect(find.text('Rose Serum 30 ml'), findsOneWidget);

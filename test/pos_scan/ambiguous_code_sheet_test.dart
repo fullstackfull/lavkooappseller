@@ -74,10 +74,10 @@ Future<_Taps> _open(
 Finder get _sheet => find.byType(AmbiguousCodeSheetWidget);
 
 /// The button of the sheet, not the one of the screen underneath it.
-Finder get _sheetButton => find.descendant(of: _sheet, matching: find.byType(ElevatedButton));
+Finder get _sheetButton => find.descendant(of: _sheet, matching: find.byType(FilledButton));
 
-/// The rows of the sheet that answer to a tap.
-Finder get _tappableRows => find.descendant(of: _sheet, matching: find.byType(InkWell));
+/// The rows of the sheet that answer to a tap. They are read under the head of the sheet, whose closing button is measured by its own room and not by its ink.
+Finder get _tappableRows => find.ancestor(of: find.byIcon(Icons.chevron_right), matching: find.byType(InkWell));
 
 /// The surface of the row that holds [productName]: the one with the rounded corners of a row, not the sheet's own.
 Material _rowSurface(WidgetTester tester, String productName) {

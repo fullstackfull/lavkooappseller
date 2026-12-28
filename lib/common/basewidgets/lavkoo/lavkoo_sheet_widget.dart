@@ -27,18 +27,28 @@ class LavkooSheetWidget extends StatelessWidget {
   final Widget? above;
   final EdgeInsets padding;
 
+  /// Letters this large leave no room for a head that stands still: it goes with what is read, and the
+  /// button keeps its place on the smallest phone.
+  static const double _largeLetters = 1.5;
+
   @override
   Widget build(BuildContext context) {
+    final Widget head = LavkooSheetHeadWidget(title: title);
+    final bool isHeadRead =
+        MediaQuery.textScalerOf(context).scale(1) > _largeLetters;
+    final Widget body = Padding(
+      padding: padding,
+      child: Align(
+          alignment: AlignmentDirectional.topStart,
+          heightFactor: 1,
+          child: child),
+    );
     final Widget sheet =
         Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-      LavkooSheetHeadWidget(title: title),
+      if (!isHeadRead) head,
       Flexible(
         child: SingleChildScrollView(
-          padding: padding,
-          child: Align(
-              alignment: AlignmentDirectional.topStart,
-              heightFactor: 1,
-              child: child),
+          child: isHeadRead ? Column(children: <Widget>[head, body]) : body,
         ),
       ),
       if (actions.isNotEmpty)

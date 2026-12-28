@@ -174,10 +174,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'a rating'
   ),
-  'lib/features/pos/widgets/product_variation_selection_dialog_widget.dart': (
-    1,
-    'a rating'
-  ),
 };
 
 final RegExp _namesAnAmount = RegExp(

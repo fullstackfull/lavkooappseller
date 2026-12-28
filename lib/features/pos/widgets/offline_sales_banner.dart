@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/failed_sales_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Shows how many sales are waiting to reach the server, with a manual retry.
 ///
@@ -17,73 +18,50 @@ class OfflineSalesBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<OfflineSalesController>(
-      builder: (context, offline, _) {
-        if (!offline.hasPending && offline.isOnline) return const SizedBox.shrink();
+    final OfflineSalesController offline = context.watch<OfflineSalesController>();
+    final bool isCalm = !offline.hasPending && offline.isOnline;
 
-        final LavkooPalette palette = LavkooPalette.of(context);
-        final bool syncing = offline.isSyncing;
-        final Color tone = offline.hasPending ? palette.warning : palette.error;
-
-        return Container(
-          width: double.infinity,
-          margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            color: Color.alphaBlend(tone.withValues(alpha: .07), palette.surface),
-            borderRadius: BorderRadius.circular(LavkooShape.inner),
-            border: Border.all(color: tone.withValues(alpha: .32)),
-          ),
-          child: Row(children: [
-              Icon(
-                offline.isOnline ? Icons.cloud_upload_rounded : Icons.cloud_off_rounded,
-                color: tone,
-                size: Dimensions.iconSizeMedium,
-              ),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
-              Expanded(
-                child: Text(
-                  offline.hasPending
-                      ? '${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}${offline.failedCount > 0 ? '\n${getTranslated('sales_not_sent', context)}: ${offline.failedCount}' : ''}${offline.overdueSales.isEmpty ? '' : '\n${getTranslated('sales_waiting_too_long', context)}: ${offline.overdueSales.length}'}'
-                      : getTranslated('working_offline', context) ?? '',
-                  style: robotoMedium.copyWith(
-                    fontSize: Dimensions.fontSizeSmall,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
-                  ),
-                ),
-              ),
-              if (offline.salesNeedingAttention.isNotEmpty)
-                TextButton(
-                  onPressed: () => FailedSalesSheet.show(context),
-                  style: TextButton.styleFrom(
-                    foregroundColor: tone,
-                    padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                    minimumSize: const Size(0, 48),
-                  ),
-                  child: Text(getTranslated('details', context) ?? '', style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                ),
-              if (offline.hasPending)
-                syncing
-                    ? SizedBox(
-                        height: 18, width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: tone),
-                      )
-                    : TextButton(
-                        // The failed sales are not replayed by themselves, so a Retry that only replays would do nothing when every sale has failed.
-                        onPressed: offline.isOnline ? () => offline.failedCount > 0 ? offline.retryFailedSales() : offline.syncPending() : null,
-                        style: TextButton.styleFrom(
-                          foregroundColor: tone,
-                          padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                          minimumSize: const Size(0, 48),
-                        ),
-                        child: Text(
-                          getTranslated('retry', context) ?? '',
-                          style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall),
-                        ),
-                      ),
-          ]),
-        );
-      },
+    return LavkooGrowWidget(
+      child: isCalm ? const SizedBox(width: double.infinity) : _slip(context, offline),
     );
   }
+
+  Widget _slip(BuildContext context, OfflineSalesController offline) {
+    final List<String> more = <String>[
+      if (!offline.isOnline) getTranslated('sales_are_kept_until_the_connection', context)!,
+      if (offline.failedCount > 0) '${getTranslated('sales_not_sent', context)}: ${offline.failedCount}',
+      if (offline.overdueSales.isNotEmpty) '${getTranslated('sales_waiting_too_long', context)}: ${offline.overdueSales.length}',
+    ];
+
+    return LavkooNoticeWidget(
+      icon: offline.isOnline ? Icons.cloud_upload_rounded : Icons.cloud_off_rounded,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      title: offline.hasPending
+          ? '${getTranslated('unsynced_sales', context)}: ${offline.pendingCount}'
+          : getTranslated('working_offline', context),
+      action: offline.hasPending ? _ways(context, offline) : null,
+      child: more.isEmpty ? const SizedBox.shrink() : Text(more.join('\n')),
+    );
+  }
+
+  Widget _ways(BuildContext context, OfflineSalesController offline) => Row(
+        spacing: 8,
+        children: <Widget>[
+          if (offline.salesNeedingAttention.isNotEmpty)
+            OutlinedButton(
+              onPressed: () => FailedSalesSheet.show(context),
+              child: Text(getTranslated('details', context)!),
+            ),
+          if (offline.isSyncing)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: LavkooBusyMarkWidget(color: LavkooPalette.of(context).warning),
+            )
+          else
+            TextButton(
+              onPressed: FailedSalesSheet.retryOf(offline),
+              child: Text(getTranslated('retry', context)!),
+            ),
+        ],
+      );
 }

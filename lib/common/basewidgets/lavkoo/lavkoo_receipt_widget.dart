@@ -57,7 +57,6 @@ class _LavkooReceiptWidgetState extends State<LavkooReceiptWidget>
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
     final Widget? head = widget.head;
     final Widget? total = widget.total;
     final Widget? foot = widget.foot;
@@ -104,15 +103,29 @@ class _LavkooReceiptWidgetState extends State<LavkooReceiptWidget>
             ),
           ),
         ),
-        Container(
-          height: 10,
-          decoration: BoxDecoration(
-            color: palette.surfaceOver,
-            border: Border.all(color: palette.strongBorder),
-            borderRadius: BorderRadius.circular(5),
-          ),
-        ),
+        const LavkooPaperSlotWidget(),
       ]),
+    );
+  }
+}
+
+/// What a paper comes out of, or stands in until it is torn off.
+class LavkooPaperSlotWidget extends StatelessWidget {
+  const LavkooPaperSlotWidget({super.key});
+
+  static const double height = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Container(
+      height: height,
+      decoration: BoxDecoration(
+        color: palette.surfaceOver,
+        border: Border.all(color: palette.strongBorder),
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
     );
   }
 }
@@ -166,13 +179,27 @@ class _Dots extends CustomPainter {
 
 /// A strip of paper that hangs from its slot: straight above, torn off along small holes below.
 class LavkooReceiptBorder extends OutlinedBorder {
-  const LavkooReceiptBorder({super.side});
+  const LavkooReceiptBorder({super.side, this.isTornAbove = false});
+
+  /// It stands in its slot instead, and still shows where the one before it was torn off.
+  final bool isTornAbove;
 
   static const double _hole = 4;
   static const double _step = 13;
 
   @override
   Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    final Path hanging = _hanging(rect);
+
+    return isTornAbove
+        ? hanging.transform((Matrix4.identity()
+              ..translateByDouble(0, rect.top + rect.bottom, 0, 1)
+              ..scaleByDouble(1, -1, 1, 1))
+            .storage)
+        : hanging;
+  }
+
+  Path _hanging(Rect rect) {
     final int holes = math.max((rect.width / _step).floor(), 1);
     final double step = rect.width / holes;
     final Path paper = Path()
@@ -203,16 +230,18 @@ class LavkooReceiptBorder extends OutlinedBorder {
 
   @override
   LavkooReceiptBorder copyWith({BorderSide? side}) =>
-      LavkooReceiptBorder(side: side ?? this.side);
+      LavkooReceiptBorder(side: side ?? this.side, isTornAbove: isTornAbove);
 
   @override
   LavkooReceiptBorder scale(double t) =>
-      LavkooReceiptBorder(side: side.scale(t));
+      LavkooReceiptBorder(side: side.scale(t), isTornAbove: isTornAbove);
 
   @override
   bool operator ==(Object other) =>
-      other is LavkooReceiptBorder && other.side == side;
+      other is LavkooReceiptBorder &&
+      other.side == side &&
+      other.isTornAbove == isTornAbove;
 
   @override
-  int get hashCode => side.hashCode;
+  int get hashCode => Object.hash(side, isTornAbove);
 }

@@ -13,11 +13,12 @@ Future<void> showPart(
   Brightness brightness = Brightness.dark,
   bool isStill = false,
   double width = 390,
+  double height = 844,
   double textScale = 1,
 }) async {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = Size(width, 844);
+    ..physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
   LavkooType.readIn(language);
 

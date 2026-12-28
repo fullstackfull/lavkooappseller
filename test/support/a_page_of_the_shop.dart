@@ -30,6 +30,7 @@ Future<void> openInTheShop(
         symbolPosition: 'left',
         currencies: <Map<String, Object?>>[
           moneyStoreCurrency(1, 'SR', 'SAR', 1),
+          moneyStoreCurrency(2, r'$', 'USD', 1),
         ]),
     shownCurrencyCode: 'SAR',
   );

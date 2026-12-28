@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -101,9 +102,15 @@ Widget _app(OfflineSalesController controller, Widget child) => MaterialApp(
 
 String _amountText(BuildContext context, double amount) => 'SAR ${amount.toStringAsFixed(2)}';
 
+/// What the sale of [customer] comes to, on the sale itself: the name and the amount are two texts.
+Finder _amountOfTheSaleOf(String customer) => find.descendant(
+    of: find.ancestor(of: find.textContaining(customer), matching: find.byType(UnsentSaleWidget)), matching: find.text('SAR 25.00'));
+
 /// K-06 and K-V3: what the offline outbox does with a sale, run on the real controller with a service that answers as the server does. A queued sale is the only record of money taken at the counter:
 /// a replay may refuse it, lose its answer or fail, and it may be joined, removed or reopened while the replay is on its way; none of that may lose it, and none may make the seller believe it was sent.
 void main() {
+  setUpAll(initializeDateFormatting);
+
   group('the replay of the queue', () {
     test('a sale the server recorded leaves the queue, and was sent under the key it was first sent with', () async {
       final _Outbox outbox = await _outbox(<PendingPosOrder>[_sale('a', key: 'key-a')]);
@@ -296,8 +303,8 @@ void main() {
 
       await tester.pumpWidget(_app(outbox.controller, const FailedSalesSheet(formatAmount: _amountText)));
 
-      expect(find.textContaining('Layla · SAR 25.00'), findsOneWidget);
-      expect(find.textContaining('Omar · SAR 25.00'), findsOneWidget);
+      expect(_amountOfTheSaleOf('Layla'), findsOneWidget);
+      expect(_amountOfTheSaleOf('Omar'), findsOneWidget);
       expect(find.textContaining('Aspirin is not available for order place'), findsOneWidget);
       expect(find.textContaining('something_went_wrong'), findsOneWidget);
       expect(find.textContaining(OfflineSalesController.refusedWithoutReason), findsNothing, reason: 'the raw key is never shown to the seller');
@@ -333,7 +340,7 @@ void main() {
       expect(find.text('remove_sale_confirmation'), findsOneWidget);
       expect(outbox.ids, <String>['one'], reason: 'asking is not removing');
 
-      await tester.tap(find.text('no'));
+      await tester.tap(find.text('cancel'));
       await tester.pumpAndSettle();
 
       expect(outbox.ids, <String>['one']);
@@ -341,7 +348,7 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.delete_outline_rounded));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('yes'));
+      await tester.tap(find.text('delete'));
       await tester.pumpAndSettle();
 
       expect(outbox.ids, isEmpty);

@@ -35,6 +35,19 @@ void main() {
     expect(places.every((double x) => isPaper(x, 3)), isTrue);
   });
 
+  test(
+      'a paper that comes from under something is torn above and whole at its foot',
+      () {
+    final Path paperAbove =
+        const LavkooReceiptBorder(isTornAbove: true).getOuterPath(paper);
+
+    final Iterable<double> places =
+        Iterable<double>.generate(296, (int x) => x + 2);
+    bool isPaper(double x, double y) => paperAbove.contains(Offset(x, y));
+    expect(places.where((double x) => !isPaper(x, 1.5)), isNotEmpty);
+    expect(places.every((double x) => isPaper(x, 97)), isTrue);
+  });
+
   testWidgets('a receipt is there at once where nothing may move',
       (WidgetTester tester) async {
     const Widget receipt = LavkooReceiptWidget(
