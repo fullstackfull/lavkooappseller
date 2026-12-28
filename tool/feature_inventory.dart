@@ -100,11 +100,6 @@ const Map<String, String> movedTo = <String, String>{
   // The first page tells where all orders stand on one road and leads to their list, from where a single
   // order is opened.
   'home/page/OrderDetailsScreen': 'order',
-  // The filter of the orders carried the price range of the products' filter along and never showed it.
-  'order_details/action/initFilterData': 'product',
-  'order_details/action/setPriceRange': 'product',
-  'order_details/field/maxPriceController': 'product',
-  'order_details/field/minPriceController': 'product',
   // Who takes an order to the customer, and what is still missing about them, is asked by the part of the
   // orders that stands in the sheet which sets an order up.
   'order_details/word/please_enter_delivery_incentive': 'order',
@@ -116,6 +111,19 @@ const Map<String, String> movedTo = <String, String>{
   // The head of every sheet closes it, and the one that did something offers to close.
   'order_details/word/close': 'shared',
   'order_details/page/NoDataScreen': 'shared',
+  // The first page names the page of the products buyers like best, and hands the name over with the way to it.
+  'product/word/most_popular_products': 'home',
+  // How many there are of a product and of its choices is written in one rack of bottles, which restock owns.
+  'product/action/initVariationController': 'restock',
+  'product/action/setCurrentStock': 'restock',
+  'product/word/total_quantity': 'restock',
+  'product/word/update_quantity': 'restock',
+  // The card of a product opened the page that changes it from the page that shows it. Both ask the
+  // product's own sheet of deeds now, which also deletes it.
+  'product_details/page/AddProductTabView': 'product',
+  'shared/action/deleteProduct': 'product',
+  'shared/word/are_you_sure_want_to_delete_this_product': 'product',
+  'shared/action/apiLanguageCode': 'product',
 };
 
 /// What the calendars of the app said and kept by themselves. One sheet of the kit asks for days and hours now,
@@ -123,7 +131,9 @@ const Map<String, String> movedTo = <String, String>{
 /// its days and its note stand on the page of the vacation.
 const Set<String> _saidByCalendars = <String>{
   'order/action/selectDate',
+  'restock/word/end_date',
   'restock/word/ok',
+  'restock/word/start_date',
   'shared/word/ok',
   'shop/sheet/VacationDialogWidget',
   'shop/word/cancel',
@@ -131,6 +141,62 @@ const Set<String> _saidByCalendars = <String>{
   'shop/word/ok',
   'shop/word/please_select_vacation_date_range',
   'transaction/word/select_date_range',
+};
+
+/// The filter of the products keeps what is chosen in it until it is applied, where a dozen lists of the
+/// controller were filled and emptied for it; the list of the products asks for its next page by itself.
+const Set<String> _keptByTheFilterOfTheProducts = <String>{
+  'emptySellerProduct',
+  'getAttributeList',
+  'getColorList',
+  'initFilterData',
+  'onChangeAuthorIds',
+  'onChangeBrandIds',
+  'onChangePublisherIds',
+  'onClearAuthorIds',
+  'onClearBrandIds',
+  'onClearPublisherIds',
+  'onToggleAuthorSeeMore',
+  'onTogglePublishingHouseSeeMore',
+  'removeListener',
+  'setFilterIsActive',
+  'setFilterSortIndex',
+  'setOffset',
+  'setSelectedProductType',
+  'showBottomLoader',
+  'statuss',
+  'toggleBrandSeeMore',
+  'toggleCategoryChecked',
+  'toggleCategorySeeMore',
+  'toggleSubCategoryChecked',
+  'toggleSubSubCategoryChecked',
+  'where',
+};
+
+/// A price from and to: two fields and a slider that no page ever showed. The server was never asked for them.
+const Set<String> _priceRangeNobodySaw = <String>{
+  'initFilterData',
+  'max',
+  'maxPriceController',
+  'min',
+  'minPriceController',
+  'setPriceRange',
+  'setPriceRangeValidity',
+};
+
+/// The box in which the quantities of a product were written built the whole form of the product for it, with
+/// its colours and attributes. A bottle for each choice stands in their place, with its own name under it.
+const Set<String> _saidByTheRackOfBottles = <String>{
+  'QuantityUpdateDialogWidget',
+  '_stockQuantityController',
+  'addColorCode',
+  'addVariant',
+  'getAttributeList',
+  'getColorList',
+  'main_stock',
+  'product_variations',
+  'setAttribute',
+  'stock',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;
@@ -230,6 +296,43 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
         const <String>{'business_analytics', 'completed_orders'}
             .contains(name) &&
         isStillThere(now, feature, kind, 'where_the_orders_stand')) ||
+    (feature == 'product' &&
+        _keptByTheFilterOfTheProducts.contains(name) &&
+        isStillThere(now, feature, 'action', 'showProducts')) ||
+    (const <String>{'product', 'order_details'}.contains(feature) &&
+        _priceRangeNobodySaw.contains(name)) ||
+    (const <String>{'product', 'restock'}.contains(feature) &&
+        _saidByTheRackOfBottles.contains(name) &&
+        isStillThere(now, 'restock', 'action', 'initVariationController')) ||
+    // The requests are narrowed and read again by one deed, and how many buyers wait is said as that.
+    (feature == 'restock' &&
+        const <String>{'emptyReStockData', 'total_request'}.contains(name) &&
+        isStillThere(now, feature, 'word', 'buyers_who_wait')) ||
+    // The name of a sheet's state, which nobody outside of its file has to know.
+    (kind == 'sheet' && name == 'RestockSheetWidgetState') ||
+    // Whether the platform lets a product into the shop is said in the shop's own words, and a page that
+    // has the parts "product", "reviews" and "stock" needs no second name for the list of its reviews.
+    (const <String>{'product', 'product_details'}.contains(feature) &&
+        name == 'new_request' &&
+        isStillThere(now, 'product_details', kind, 'waits_for_the_platform')) ||
+    (feature == 'product_details' &&
+        name == 'denied' &&
+        isStillThere(now, feature, kind, 'refused_by_the_platform')) ||
+    (feature == 'product_details' &&
+        name == 'review_list' &&
+        isStillThere(now, feature, kind, 'reviews')) ||
+    // The parts of that page are chosen by a touch it hears itself, and its description opens by itself.
+    (feature == 'product_details' &&
+        const <String>{
+          'addListener',
+          'removeListener',
+          'updateVisibleProductDescription',
+        }.contains(name) &&
+        isStillThere(now, feature, 'word', 'see_more')) ||
+    // The label shows the product itself, so its name needs no heading; how many are printed is a number of labels.
+    (feature == 'barcode' &&
+        const <String>{'product_name', 'qty'}.contains(name) &&
+        isStillThere(now, feature, kind, 'labels_count')) ||
     // The steps of setting a shop up were a box over the page, with what hid the way to them under sheets
     // and other pages. They are a sheet of the kit, and the way to them is a card of the first page.
     (const <String>{

@@ -134,6 +134,56 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('keeps what was filled in under a refusal, to be put right',
+      (WidgetTester tester) async {
+    int number = 900;
+    late StateSetter change;
+    await showPart(
+      tester,
+      Builder(
+        builder: (BuildContext context) => TextButton(
+          onPressed: () => showLavkooSheet<bool>(
+            context,
+            (_) => StatefulBuilder(
+              builder: (_, StateSetter setState) {
+                change = setState;
+                return LavkooDeedSheetWidget(
+                  title: 'Correct the stock',
+                  action: 'Apply',
+                  done: 'It was corrected',
+                  refused: 'It was not corrected',
+                  filled: number,
+                  onDeed: () async => number > 100 ? 'Too many' : null,
+                  child: Text('Will become $number'),
+                );
+              },
+            ),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+      isStill: true,
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Too many'), findsOneWidget);
+    expect(find.text('Will become 900'), findsOneWidget);
+    expect(find.text('retry'), findsNothing,
+        reason: 'its own button sends it again');
+
+    change(() => number = 90);
+    await tester.pumpAndSettle();
+    expect(find.text('Too many'), findsNothing,
+        reason: 'it was said of another number');
+
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+    expect(find.text('It was corrected'), findsOneWidget);
+  });
+
   testWidgets('is not sent while something is missing',
       (WidgetTester tester) async {
     isFilledIn = false;

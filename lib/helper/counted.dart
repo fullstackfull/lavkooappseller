@@ -16,6 +16,10 @@ enum Counted {
       'products_other'),
   pieces(
       'pieces_one', 'pieces_two', 'pieces_few', 'pieces_many', 'pieces_other'),
+  reviews('reviews_one', 'reviews_two', 'reviews_few', 'reviews_many',
+      'reviews_other'),
+  choices('choices_one', 'choices_two', 'choices_few', 'choices_many',
+      'choices_other'),
   minutesAgo('minutes_ago_one', 'minutes_ago_two', 'minutes_ago_few',
       'minutes_ago_many', 'minutes_ago_other'),
   hoursAgo('hours_ago_one', 'hours_ago_two', 'hours_ago_few', 'hours_ago_many',

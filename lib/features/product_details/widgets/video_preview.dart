@@ -1,109 +1,178 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/product_details/widgets/preview_frame_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:video_player/video_player.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/playing_time.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
+import 'package:video_player/video_player.dart';
 
+/// A film in its own frame: a touch on it starts or stops it, and it can fill the whole screen.
 class VideoPreview extends StatefulWidget {
+  const VideoPreview({super.key, required this.url, required this.fileName});
+
   final String url;
   final String fileName;
-  const VideoPreview({super.key, required this.url, required this.fileName});
 
   @override
   State<VideoPreview> createState() => _VideoPreviewState();
 }
 
 class _VideoPreviewState extends State<VideoPreview> {
-  late VideoPlayerController _controller;
+  late final VideoPlayerController _film = VideoPlayerController.networkUrl(
+    Uri.parse(widget.url),
+    videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+  );
+  bool _cannotBeShown = false;
 
   @override
   void initState() {
-    _controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.url),
-      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-    );
-
-    _controller.addListener(() {
-      setState(() {});
-    });
-    _controller.setLooping(true);
-    _controller.initialize();
     super.initState();
+    _film.setLooping(true);
+    _open();
+  }
+
+  Future<void> _open() async {
+    try {
+      await _film.initialize();
+    } on Exception {
+      _cannotBeShown = true;
+    }
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _film.dispose();
     super.dispose();
   }
 
-
-  void _toggleFullScreen(BuildContext context) {
-    Navigator.push(
+  void _fillTheScreen() => Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => FullScreenVideoPlayer(controller: _controller)),
-    );
-  }
-
+      MaterialPageRoute<void>(
+          builder: (_) => FullScreenVideoPlayer(controller: _film)));
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final bool isPlaying = _controller.value.isPlaying;
+  Widget build(BuildContext context) => LavkooSheetWidget(
+        title: widget.fileName,
+        child: _cannotBeShown
+            ? LavkooEmptyWidget(
+                scene: LavkooScene.candleOut,
+                title: getTranslated('film_cannot_be_shown', context)!)
+            : ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _film,
+                builder: (BuildContext context, VideoPlayerValue now, _) =>
+                    Column(children: <Widget>[
+                  _Frame(film: _film, now: now),
+                  const SizedBox(height: 12),
+                  _controls(context, now),
+                ]),
+              ),
+      );
 
-    return PreviewFrameWidget(
-      title: widget.fileName,
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(LavkooShape.inner),
-          child: AspectRatio(
-            aspectRatio: _controller.value.isInitialized ? _controller.value.aspectRatio : 16 / 9,
-            child: _controller.value.isInitialized ? VideoPlayer(_controller) : const Center(child: CircularProgressIndicator()),
+  Widget _controls(BuildContext context, VideoPlayerValue now) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Row(children: <Widget>[
+        LavkooFigureText(playingTime(now.position),
+            size: 16, color: palette.text, weight: 500),
+        const SizedBox(width: 10),
+        Expanded(
+          child: VideoProgressIndicator(
+            _film,
+            allowScrubbing: true,
+            padding: const EdgeInsets.symmetric(vertical: 20),
+            colors: VideoProgressColors(
+                backgroundColor: palette.strongFill,
+                playedColor: palette.accent,
+                bufferedColor: palette.strongBorder),
           ),
         ),
-        Row(children: [
-          IconButton(
-            tooltip: getTranslated(isPlaying ? 'pause' : 'play', context),
-            onPressed: () => setState(() => isPlaying ? _controller.pause() : _controller.play()),
-            icon: Icon(isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30, color: palette.primary),
-          ),
-          Expanded(
-            child: VideoProgressIndicator(
-              _controller,
-              allowScrubbing: true,
-              colors: VideoProgressColors(backgroundColor: palette.surfaceAlt, playedColor: palette.primary, bufferedColor: palette.border),
-            ),
-          ),
-          IconButton(
-            tooltip: getTranslated('full_screen', context),
-            onPressed: () => _toggleFullScreen(context),
-            icon: Icon(Icons.fullscreen_rounded, size: 28, color: palette.primary),
-          ),
-        ]),
+        const SizedBox(width: 10),
+        LavkooFigureText(playingTime(now.duration),
+            size: 16, color: palette.mutedText, weight: 500),
+        const SizedBox(width: 6),
+        LavkooRoundButtonWidget(
+          icon: Icons.fullscreen_rounded,
+          label: getTranslated('full_screen', context)!,
+          onTap: _fillTheScreen,
+        ),
       ]),
     );
   }
 }
 
-class FullScreenVideoPlayer extends StatelessWidget {
-  final VideoPlayerController controller;
+class _Frame extends StatelessWidget {
+  const _Frame({required this.film, required this.now});
 
-  const FullScreenVideoPlayer({super.key, required this.controller});
+  final VideoPlayerController film;
+  final VideoPlayerValue now;
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(LavkooShape.card),
+        child: AspectRatio(
+          aspectRatio: now.isInitialized ? now.aspectRatio : 16 / 9,
+          child: ColoredBox(
+            color: LavkooPalette.dark.background,
+            child: now.isInitialized
+                ? GestureDetector(
+                    onTap: now.isPlaying ? film.pause : film.play,
+                    child: Stack(
+                        alignment: Alignment.center,
+                        children: <Widget>[
+                          VideoPlayer(film),
+                          AnimatedOpacity(
+                            duration: LavkooMotion.of(context).duration,
+                            opacity: now.isPlaying ? 0 : 1,
+                            child: LavkooRoundButtonWidget(
+                              icon: Icons.play_arrow_rounded,
+                              label: getTranslated(
+                                  now.isPlaying ? 'pause' : 'play', context)!,
+                              look: LavkooRoundLook.lamp,
+                              size: 72,
+                              onTap: now.isPlaying ? film.pause : film.play,
+                            ),
+                          ),
+                        ]),
+                  )
+                : const Center(child: CircularProgressIndicator()),
+          ),
+        ),
+      );
+}
 
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Center(child: AspectRatio(aspectRatio: controller.value.aspectRatio, child: VideoPlayer(controller))),
-      floatingActionButton: FloatingActionButton(
-        tooltip: getTranslated('close', context),
-        backgroundColor: palette.surface,
-        foregroundColor: palette.primary,
-        onPressed: () => Navigator.pop(context),
-        child: const Icon(Icons.fullscreen_exit_rounded),
-      ),
-    );
-  }
+class FullScreenVideoPlayer extends StatelessWidget {
+  const FullScreenVideoPlayer({super.key, required this.controller});
+
+  final VideoPlayerController controller;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(children: <Widget>[
+            Center(
+              child: AspectRatio(
+                  aspectRatio: controller.value.aspectRatio,
+                  child: VideoPlayer(controller)),
+            ),
+            PositionedDirectional(
+              top: 8,
+              end: 12,
+              child: LavkooRoundButtonWidget(
+                icon: Icons.fullscreen_exit_rounded,
+                label: getTranslated('close', context)!,
+                look: LavkooRoundLook.dark,
+                onTap: () => Navigator.pop(context),
+              ),
+            ),
+          ]),
+        ),
+      );
 }

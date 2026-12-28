@@ -27,9 +27,6 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   String? _searchText;
   String? get searchText => _searchText;
 
-  final bool _isDeleteLoading = false;
-  bool get isDeleteLoading => _isDeleteLoading;
-
   RestockProductModel? restockProductModel;
 
   List<Brands>? brands;
@@ -53,91 +50,51 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   List<TextEditingController> variationQuantityController = [];
   List<FocusNode> variationQuantityFocusnode = [];
 
-  FocusNode? qtyNode;
-
   final TextEditingController _totalQuantityController = TextEditingController(text: '1');
   TextEditingController get totalQuantityController => _totalQuantityController;
 
 
-  // Future<void> getRestockProductList(int offset, int? categoryId, String? searchText) async {
-  //   if(offset ==1 && categoryId != null){
-  //     restockProductModel = null;
-  //     notifyListeners();
-  //   }
-  //   _isLoading = true;
-  //   ApiResponse apiResponse = await restockServiceInterface.getRestockProductList(offset.toString(), categoryId, searchText);
-  //
-  //   if (apiResponse.response != null  && apiResponse.response!.statusCode == 200) {
-  //     _isLoading = false;
-  //     if(offset == 1) {
-  //       restockProductModel = RestockProductModel.fromJson(apiResponse.response?.data);
-  //     } else {
-  //       restockProductModel!.data!.addAll(RestockProductModel.fromJson(apiResponse.response?.data).data!);
-  //       restockProductModel!.offset = RestockProductModel.fromJson(apiResponse.response?.data).offset;
-  //       restockProductModel!.totalSize = RestockProductModel.fromJson(apiResponse.response?.data).totalSize;
-  //     }
-  //     print("====AAAA===>>${restockProductModel?.toJson()}");
-  //   _isLoading = false;
-  //   notifyListeners();
-  // }}
-
-
-
   Future<void> getRestockBrandList() async {
-    brands = null;
     brands = [];
-    _isLoading = true;
-    ApiResponse apiResponse = await restockServiceInterface.getRestockBrandList();
+    final ApiResponse apiResponse = await restockServiceInterface.getRestockBrandList();
 
-    if (apiResponse.response != null  && apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
-
+    if (apiResponse.response?.statusCode == 200) {
       brands = RestockBrand.fromJson(apiResponse.response?.data).brands;
-    _isLoading = false;
-    notifyListeners();
-  }}
-
-
-  Future<void> deleteRestockListItem(int id, int index) async {
-    _isLoading = true;
-    ApiResponse apiResponse = await restockServiceInterface.deleteRestockItem(id);
-
-    if (apiResponse.response != null  && apiResponse.response!.statusCode == 200) {
-      restockProductModel!.data!.removeAt(index);
-      restockProductModel!.totalSize = restockProductModel!.totalSize! -1;
-      _isLoading = false;
+      notifyListeners();
     }
-
-    _isLoading = false;
-    notifyListeners();
   }
 
 
+  /// Forgets that buyers asked for a product; they are not told of it any more.
+  Future<void> deleteRestockListItem(int id) async {
+    final ApiResponse apiResponse = await restockServiceInterface.deleteRestockItem(id);
+
+    if (apiResponse.response?.statusCode == 200) {
+      restockProductModel?.data?.removeWhere((Data request) => request.id == id);
+      restockProductModel?.totalSize = (restockProductModel?.totalSize ?? 1) - 1;
+      notifyListeners();
+    } else {
+      ApiChecker.checkApi(apiResponse);
+    }
+  }
+
 
   bool get isNarrowed =>
-      _categoryId != null ||
-      (_searchText ?? '').trim().isNotEmpty ||
-      _startDate != null ||
-      (brands ?? <Brands>[]).any((Brands brand) => brand.checked ?? false);
+      _categoryId != null || (_searchText ?? '').trim().isNotEmpty || filterCount > 0;
+
+  /// How many things the list is narrowed by on its filter sheet.
+  int get filterCount => (_startDate == null ? 0 : 1) + _chosenBrands.length;
+
+  Iterable<Brands> get _chosenBrands => (brands ?? <Brands>[]).where((Brands brand) => brand.checked ?? false);
 
   Future<void> getRestockProductList(int offset) async {
     readsAgain();
-    if(offset ==1 && (categoryId != null || (searchText != null || searchText != ''))){
+    if(offset == 1) {
       restockProductModel = null;
-     // notifyListeners();
     }
-
-    List<int> selectedBrandIdsList =[];
-
-    for(Brands brand in brands!){
-      if(brand.checked!){
-        selectedBrandIdsList.add(brand.id!);
-      }
-    }
-
 
     Map<dynamic, dynamic> data = {
-      'brand_ids' : jsonEncode(selectedBrandIdsList),
+      'brand_ids' : jsonEncode([for(final Brands brand in _chosenBrands) brand.id]),
       'category_id' : _categoryId,
       'search' : _searchText,
       'restock_start_date' : _startDate,
@@ -169,21 +126,6 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
 
 
 
-  void removeItem(int? index){
-    if(index!= null && restockProductModel != null && restockProductModel!.data!.isNotEmpty) {
-      restockProductModel!.data!.removeAt(index);
-      notifyListeners();
-    }
-  }
-
-
-
-  void emptyReStockData() {
-    restockProductModel = null;
-    notifyListeners();
-  }
-
-
   void setIndex(int index, int? id, {bool notify = true}) {
     _categoryIndex = index;
     _categoryId = id;
@@ -193,11 +135,10 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
 
-  Future <void> selectDate(BuildContext context,String startDate, String endDate) async {
+  /// The days the requests are to come from; none of them where nothing is given.
+  void selectDate(String? startDate, String? endDate) {
     _startDate = startDate;
     _endDate = endDate;
-
-    notifyListeners();
   }
 
 
@@ -216,35 +157,18 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
 
-  List<int> _selectedBrandIds = [];
-  List<int> get selectedBrandIds => _selectedBrandIds;
-
-
   void checkedToggleBrand(int index){
-    brands![index].checked = !brands![index].checked!;
-
-    if(brands![index].checked ?? false) {
-      if(!_selectedBrandIds.contains(index)) {
-        _selectedBrandIds.add(index);
-      }
-    }else {
-      _selectedBrandIds.remove(index);
-    }
+    brands![index].checked = !(brands![index].checked ?? false);
     notifyListeners();
   }
 
-  Future<void> resetChecked() async{
-    _startDate = null;
-    _endDate = null;
-
-    brands = brands?.map((brand) {
+  /// Takes away what was chosen on the filter sheet, and reads the list as it stands without it.
+  Future<void> resetChecked() {
+    selectDate(null, null);
+    for(final Brands brand in _chosenBrands.toList()) {
       brand.checked = false;
-      return brand;
-    }).toList();
-    _selectedBrandIds = [];
-
-    await getRestockProductList(1);
-    notifyListeners();
+    }
+    return getRestockProductList(1);
   }
 
   void initVariationController(List<Variation> variations) {
@@ -257,7 +181,7 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
 
-  Future<void> updateRestockProductQuantity(BuildContext context, int? productId, int currentStock, List<Variation> variations, {int? index}) async {
+  Future<void> updateRestockProductQuantity(BuildContext context, int? productId, int currentStock, List<Variation> variations) async {
     if(kDebugMode){
       print("variation======>${variations.length}/${variations.toList()}");
     }
@@ -279,7 +203,6 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
       Navigator.pop(Get.context!);
       showCustomSnackBarWidget(getTranslated('quantity_updated_successfully', Get.context!), Get.context!, isError: false);
       await getRestockProductList(1);
-      // Provider.of<RestockController>(Get.context!, listen: false).removeItem(index);
     } else {
       _isLoading = false;
       ApiChecker.checkApi(apiResponse);

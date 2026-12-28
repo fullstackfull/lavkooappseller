@@ -1,465 +1,357 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tick_tiles_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/brand_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/enums/product_type_enum.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/filter_model.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// How the shelves of the shop are laid: in which order, and what is to stand on them. What is chosen here is kept in the
+/// sheet until it is asked for.
 class ProductFilterBottomSheet extends StatefulWidget {
   const ProductFilterBottomSheet({super.key});
-  
+
   @override
-  State<ProductFilterBottomSheet> createState() => _ProductFilterBottomSheetState();
+  State<ProductFilterBottomSheet> createState() =>
+      _ProductFilterBottomSheetState();
 }
 
 class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
-  final TextEditingController minPriceController = TextEditingController();
-  final TextEditingController maxPriceController = TextEditingController();
+  late String _order;
+  late final Set<String> _types;
+  late final Set<String> _statuses;
+  late final Set<int> _brands;
+  late final Set<int> _publishers;
+  late final Set<int> _authors;
+  late final Set<int> _categories;
+  late final Set<int> _insideThem;
+  late final Set<int> _insideThose;
 
-  final List<String> _sortingOptions = [
-    'default_recent_created',
-    'show_older_first',
-    'top_selling_products',
-    'most_popular_products'
+  /// The parts of which all is to be seen, by their name.
+  final Set<String> _open = <String>{};
+
+  /// Each order in the word of the server, with its picture and its name.
+  static const List<(String, IconData, String)> _orders =
+      <(String, IconData, String)>[
+    (FilterModel.newestFirst, Icons.schedule_rounded, 'latest_first'),
+    ('oldest', Icons.history_rounded, 'oldest_first'),
+    ('best-selling', Icons.trending_up_rounded, 'top_selling_products'),
+    ('most-favorite', Icons.rate_review_outlined, 'most_reviewed_products'),
   ];
 
   @override
   void initState() {
-    final ProductController productController = Provider.of<ProductController>(context, listen: false);
-    productController.initFilterData(context);
-    minPriceController.text = PriceConverter.amountToType(context, productController.minPrice ?? 0);
-    maxPriceController.text = PriceConverter.amountToType(context, productController.maxPrice ?? 0);
     super.initState();
+    final FilterModel now = context.read<ProductController>().filterModel;
+    _order = now.sorting ?? FilterModel.newestFirst;
+    _types = <String>{...?now.productType};
+    _statuses = <String>{...?now.status};
+    _brands = <int>{...?now.brandIds};
+    _publishers = <int>{...?now.publishingHouseIds};
+    _authors = <int>{...?now.authorIds};
+    _categories = <int>{...?now.categoryIds};
+    _insideThem = <int>{...?now.filterSubCategoryIds};
+    _insideThose = <int>{...?now.filterSubSubCategoryIds};
+  }
+
+  bool get _isOfFiles => _types.contains('digital');
+  bool get _isOfThings => _types.contains('physical');
+
+  void _show() {
+    final ProductController products = context.read<ProductController>();
+    products.showProducts(
+      context,
+      filter: FilterModel(
+        isApproved: products.filterModel.isApproved,
+        sorting: _order == FilterModel.newestFirst ? null : _order,
+        productType: _types.toList(),
+        status: _statuses.toList(),
+        brandIds: _brands.toList(),
+        publishingHouseIds: _publishers.toList(),
+        authorIds: _authors.toList(),
+        categoryIds: _categories.toList(),
+        filterSubCategoryIds: _insideThem.toList(),
+        filterSubSubCategoryIds: _insideThose.toList(),
+      ),
+    );
+    Navigator.pop(context);
+  }
+
+  void _clear() {
+    final ProductController products = context.read<ProductController>();
+    if (products.filterModel.count > 0) {
+      products.showProducts(context,
+          filter: FilterModel(isApproved: products.filterModel.isApproved));
+    }
+    Navigator.pop(context);
+  }
+
+  void _toggle<T>(Set<T> chosen, T one) => setState(
+      () => chosen.contains(one) ? chosen.remove(one) : chosen.add(one));
+
+  /// Things have brands and files have a publisher and an author, so what no longer fits the kind is let go.
+  void _toggleType(String type) => setState(() {
+        _types.contains(type) ? _types.remove(type) : _types.add(type);
+        if (_isOfFiles) _brands.clear();
+        if (_isOfThings) {
+          _publishers.clear();
+          _authors.clear();
+        }
+      });
+
+  void _toggleCategory(CategoryModel category) => setState(() {
+        if (_categories.add(category.id!)) return;
+        _categories.remove(category.id);
+        for (final SubCategory inside
+            in category.subCategories ?? const <SubCategory>[]) {
+          _letGo(inside);
+        }
+      });
+
+  void _toggleInside(SubCategory inside) => setState(() =>
+      _insideThem.contains(inside.id)
+          ? _letGo(inside)
+          : _insideThem.add(inside.id!));
+
+  void _letGo(SubCategory inside) {
+    _insideThem.remove(inside.id);
+    for (final SubSubCategory last
+        in inside.subSubCategories ?? const <SubSubCategory>[]) {
+      _insideThose.remove(last.id);
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
-
-    if(!isKeyboardOpen){
-      _onCheckPriceRangeValidity(minPriceController, maxPriceController);
-    }
-
-    return GestureDetector(
-      onTap: ()=> _onCloseKeyboard(minPriceController, maxPriceController),
-      child: Consumer<ProductController>(builder: (context, productProvider, _) {
-
-        final FilterModel filter = productProvider.filterModel;
-
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: size.height * 0.95),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LavkooSheetHeadWidget(title: getTranslated('filter_data', context)!),
-
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  LavkooFilterPartWidget(title: getTranslated('sorting', context)!, children: [
-                    for (int index = 0; index < _sortingOptions.length; index++)
-                      ChoiceChip(
-                        label: Text(getTranslated(_sortingOptions[index], context) ?? _sortingOptions[index]),
-                        selected: productProvider.filterSortIndex == index,
-                        onSelected: (_) => productProvider.setFilterSortIndex(index),
-                      ),
-                  ]),
-
-                  LavkooFilterPartWidget(title: getTranslated('product_type', context)!, children: [
-                    _choice(getTranslated('physical', context), filter.productType!.contains('physical'), (bool isChosen) {
-                      isChosen ? filter.productType!.add('physical') : filter.productType!.remove('physical');
-                      _onCloseKeyboard(minPriceController, maxPriceController);
-                      productProvider.setSelectedProductType(type: ProductTypeEnum.physical);
-                      productProvider.onClearAuthorIds();
-                      productProvider.onClearPublisherIds();
-                    }),
-                    _choice(getTranslated('digital', context), filter.productType!.contains('digital'), (bool isChosen) {
-                      isChosen ? filter.productType!.add('digital') : filter.productType!.remove('digital');
-                      _onCloseKeyboard(minPriceController, maxPriceController);
-                      productProvider.setSelectedProductType(type: ProductTypeEnum.digital);
-                      productProvider.onClearBrandIds();
-                    }),
-                  ]),
-
-                  LavkooFilterPartWidget(title: getTranslated('product_status', context)!, children: [
-                    for (final (String status, String name) in [
-                      ('active', getTranslated('active', context)!),
-                      ('inactive', getTranslated('inactive', context)!),
-                    ])
-                      _choice(name, filter.status!.contains(status), (bool isChosen) => setState(() =>
-                        isChosen ? filter.status!.add(status) : filter.status!.remove(status))),
-                  ]),
-
-                  if (!filter.productType!.contains('digital'))
-                    LavkooFilterPartWidget(
-                      title: getTranslated('brand', context)!,
-                      isOpen: productProvider.brandSeeMore,
-                      onMore: productProvider.toggleBrandSeeMore,
-                      children: [
-                        _choice(getTranslated('all', context), productProvider.selectedBrandIds.isEmpty, (_) => productProvider.onClearBrandIds()),
-                        for (final brand in productProvider.brandList ?? const [])
-                          if (brand.id != null)
-                            _choice(brand.name, productProvider.selectedBrandIds.contains(brand.id), (_) => productProvider.onChangeBrandIds(brand.id!)),
-                      ],
-                    ),
-
-                  if (!filter.productType!.contains('physical'))
-                    Consumer<DigitalProductController>(builder: (context, digital, _) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (digital.publishingHouseList?.isNotEmpty ?? false)
-                          LavkooFilterPartWidget(
-                            title: getTranslated('publisher', context)!,
-                            isOpen: productProvider.publishingHouseSeeMore,
-                            onMore: () {
-                              _onCloseKeyboard(minPriceController, maxPriceController);
-                              productProvider.onTogglePublishingHouseSeeMore();
-                            },
-                            children: [
-                              for (final house in digital.publishingHouseList!)
-                                if (house.id != null)
-                                  _choice(house.name, productProvider.selectedPublishingHouseIds.contains(house.id), (_) => productProvider.onChangePublisherIds(house.id!)),
-                            ],
-                          ),
-                        if (digital.authorsList?.isNotEmpty ?? false)
-                          LavkooFilterPartWidget(
-                            title: getTranslated('author', context)!,
-                            isOpen: productProvider.authorSeeMore,
-                            onMore: () {
-                              _onCloseKeyboard(minPriceController, maxPriceController);
-                              productProvider.onToggleAuthorSeeMore();
-                            },
-                            children: [
-                              for (final author in digital.authorsList!)
-                                if (author.id != null)
-                                  _choice(author.name, productProvider.selectedAuthorIds.contains(author.id), (_) => productProvider.onChangeAuthorIds(author.id!)),
-                            ],
-                          ),
-                      ],
-                    )),
-
-                  Consumer<CategoryController>(builder: (context, categories, _) {
-                    final List<CategoryModel> all = categories.categoryList ?? [];
-
-                    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      LavkooFilterPartWidget(
-                        title: getTranslated('category', context)!,
-                        isOpen: productProvider.categorySeeMore,
-                        onMore: () {
-                          _onCloseKeyboard(minPriceController, maxPriceController);
-                          productProvider.toggleCategorySeeMore();
-                        },
-                        children: [
-                          for (int index = 0; index < all.length; index++)
-                            _choice(all[index].name, all[index].checked ?? false, (_) {
-                              _onCloseKeyboard(minPriceController, maxPriceController);
-                              categories.toggleCategoryChecked(index);
-                            }),
-                        ],
-                      ),
-                      // What is inside a chosen category follows it, one level at a time.
-                      for (int index = 0; index < all.length; index++)
-                        if ((all[index].checked ?? false) && (all[index].subCategories?.isNotEmpty ?? false)) ...[
-                          LavkooFilterPartWidget(title: all[index].name ?? '', children: [
-                            for (int sub = 0; sub < all[index].subCategories!.length; sub++)
-                              _choice(all[index].subCategories![sub].name, all[index].subCategories![sub].checked ?? false,
-                                (_) => categories.toggleSubCategoryChecked(index, sub)),
-                          ]),
-                          for (int sub = 0; sub < all[index].subCategories!.length; sub++)
-                            if ((all[index].subCategories![sub].checked ?? false) && (all[index].subCategories![sub].subSubCategories?.isNotEmpty ?? false))
-                              LavkooFilterPartWidget(title: '${all[index].name} › ${all[index].subCategories![sub].name}', children: [
-                                for (int last = 0; last < all[index].subCategories![sub].subSubCategories!.length; last++)
-                                  _choice(all[index].subCategories![sub].subSubCategories![last].name, all[index].subCategories![sub].subSubCategories![last].checked ?? false,
-                                    (_) => categories.toggleSubSubCategoryChecked(index, sub, last)),
-                              ]),
-                        ],
-                    ]);
-                  }),
-                ]),
-              ),
+  Widget build(BuildContext context) => LavkooSheetWidget(
+        title: getTranslated('filter_data', context)!,
+        actions: <Widget>[
+          OutlinedButton(
+              onPressed: _clear,
+              child: Text(getTranslated('clear_filter', context)!)),
+          FilledButton(
+              onPressed: _show, child: Text(getTranslated('filter', context)!)),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _Tiles(
+              title: getTranslated('sorting', context)!,
+              isFirst: true,
+              ticks: <LavkooTick>[
+                for (final (String order, IconData icon, String name)
+                    in _orders)
+                  LavkooTick(
+                    icon: icon,
+                    name: getTranslated(name, context)!,
+                    isOn: _order == order,
+                    onChanged: (_) => setState(() => _order = order),
+                  ),
+              ],
             ),
+            _Tiles(
+              title: getTranslated('product_type', context)!,
+              ticks: <LavkooTick>[
+                for (final (String type, IconData icon)
+                    in const <(String, IconData)>[
+                  ('physical', Icons.inventory_2_outlined),
+                  ('digital', Icons.file_download_outlined),
+                ])
+                  LavkooTick(
+                    icon: icon,
+                    name: getTranslated(type, context)!,
+                    isOn: _types.contains(type),
+                    onChanged: (_) => _toggleType(type),
+                  ),
+              ],
+            ),
+            _Tiles(
+              title: getTranslated('product_status', context)!,
+              ticks: <LavkooTick>[
+                for (final (String status, IconData icon)
+                    in const <(String, IconData)>[
+                  ('active', Icons.visibility_outlined),
+                  ('inactive', Icons.visibility_off_outlined),
+                ])
+                  LavkooTick(
+                    icon: icon,
+                    name: getTranslated(status, context)!,
+                    isOn: _statuses.contains(status),
+                    onChanged: (_) => _toggle(_statuses, status),
+                  ),
+              ],
+            ),
+            if (!_isOfFiles) _brandsPart(),
+            if (!_isOfThings) ..._makersOfFiles(),
+            _categoriesPart(),
+          ],
+        ),
+      );
 
-            _ButtonWidget(minPriceController, maxPriceController)
+  Widget _brandsPart() {
+    final List<BrandModel> all =
+        context.watch<ProductController>().brandList ?? const <BrandModel>[];
+
+    return _part('brand', <Widget>[
+      _chip(getTranslated('all', context), _brands.isEmpty,
+          () => setState(_brands.clear)),
+      for (final BrandModel brand in all)
+        if (brand.id != null)
+          _chip(brand.name, _brands.contains(brand.id),
+              () => _toggle(_brands, brand.id!)),
+    ]);
+  }
+
+  /// Both lists come with names and numbers and mean who made a file.
+  List<Widget> _makersOfFiles() {
+    final DigitalProductController files =
+        context.watch<DigitalProductController>();
+
+    return <Widget>[
+      if (files.publishingHouseList?.isNotEmpty ?? false)
+        _part('publisher', <Widget>[
+          for (final house in files.publishingHouseList!)
+            if (house.id != null)
+              _chip(house.name, _publishers.contains(house.id),
+                  () => _toggle(_publishers, house.id!)),
+        ]),
+      if (files.authorsList?.isNotEmpty ?? false)
+        _part('author', <Widget>[
+          for (final author in files.authorsList!)
+            if (author.id != null)
+              _chip(author.name, _authors.contains(author.id),
+                  () => _toggle(_authors, author.id!)),
+        ]),
+    ];
+  }
+
+  Widget _categoriesPart() {
+    final List<CategoryModel> all =
+        context.watch<CategoryController>().categoryList ??
+            const <CategoryModel>[];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (all.isNotEmpty)
+          _part('category', <Widget>[
+            for (final CategoryModel category in all)
+              if (category.id != null)
+                _chip(category.name, _categories.contains(category.id),
+                    () => _toggleCategory(category)),
           ]),
-        );
-      }),
+        for (final CategoryModel category in all)
+          LavkooGrowWidget(
+            child: _categories.contains(category.id) &&
+                    (category.subCategories?.isNotEmpty ?? false)
+                ? _Inside(
+                    name: category.name ?? '',
+                    children: _whatIsInside(category.subCategories!))
+                : const SizedBox(width: double.infinity),
+          ),
+      ],
     );
   }
 
-  Widget _choice(String? name, bool isChosen, ValueChanged<bool> onChanged) =>
-      FilterChip(label: Text(name ?? ''), selected: isChosen, onSelected: onChanged);
+  List<Widget> _whatIsInside(List<SubCategory> all) => <Widget>[
+        Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+          for (final SubCategory inside in all)
+            if (inside.id != null)
+              _chip(inside.name, _insideThem.contains(inside.id),
+                  () => _toggleInside(inside)),
+        ]),
+        for (final SubCategory inside in all)
+          if (_insideThem.contains(inside.id) &&
+              (inside.subSubCategories?.isNotEmpty ?? false))
+            _Inside(name: inside.name ?? '', children: <Widget>[
+              Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                for (final SubSubCategory last in inside.subSubCategories!)
+                  if (last.id != null)
+                    _chip(last.name, _insideThose.contains(last.id),
+                        () => _toggle(_insideThose, last.id!)),
+              ]),
+            ]),
+      ];
+
+  Widget _part(String name, List<Widget> choices) => LavkooFilterPartWidget(
+        title: getTranslated(name, context)!,
+        isOpen: _open.contains(name),
+        onMore: () => _toggle(_open, name),
+        children: choices,
+      );
+
+  Widget _chip(String? name, bool isChosen, VoidCallback onTap) => FilterChip(
+        label: Text(name ?? ''),
+        selected: isChosen,
+        onSelected: (_) {
+          LavkooHaptics.selection();
+          onTap();
+        },
+      );
 }
 
-class _ButtonWidget extends StatelessWidget {
-  final TextEditingController minPriceController;
-  final TextEditingController maxPriceController;
+class _Tiles extends StatelessWidget {
+  const _Tiles(
+      {required this.title, required this.ticks, this.isFirst = false});
 
-  const _ButtonWidget(this.minPriceController, this.maxPriceController);
+  final String title;
+  final List<LavkooTick> ticks;
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: isFirst ? 0 : 22),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(title,
+                  style: LavkooType.label.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: LavkooPalette.of(context).text)),
+            ),
+            const SizedBox(height: 10),
+            LavkooTickTilesWidget(ticks: ticks),
+          ],
+        ),
+      );
+}
+
+/// What lies inside a category that was chosen: a branch that grows out of it.
+class _Inside extends StatelessWidget {
+  const _Inside({required this.name, required this.children});
+
+  final String name;
+  final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Container(
-      padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-      decoration: LavkooShape.bar(context),
-      child: Consumer<ProductController>(builder: (ctx, productController, _) {
-        return Row(children: [
-          Expanded(child: CustomButtonWidget(
-            isColor: true,
-            btnTxt: '${getTranslated('clear_filter', context)}',
-            backgroundColor: Theme.of(context).hintColor.withValues(alpha: .1),
-            fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-            onTap: () async {
-              if(true) {
-                await productController.getSellerProductList(
-                  '${Provider.of<ProfileController>(context, listen: false).userId}',
-                  1, LocalizationController.apiLanguageCode(context),
-                  productController.sellerProductModel?.search ?? '',
-                  filterSearchModel: FilterModel(isUpdate: true, reload: true),
-                );
-                productController.clearFilterData();
-                productController.setPriceRange(0, Provider.of<SplashController>(Get.context!, listen: false).configModel?.productMaxPriceRange ?? 0);
-                productController.setFilterSortIndex(0);
-                productController.setFilterIsActive(false);
-                if(context.mounted) Navigator.pop(context);
-              }
-            },
-          )),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
-
-          Expanded(child: CustomButtonWidget(
-            isLoading: productController.sellerProductModel == null,
-            btnTxt: '${getTranslated('filter', context)}',
-            backgroundColor: _canFilter(productController.sellerProductModel, context) ? Theme.of(context).primaryColor : Theme.of(context).disabledColor.withValues(alpha: 0.6),
-            onTap: !_canFilter(productController.sellerProductModel, context) ? null : () async {
-              final priceRange = _getPriceRange(min: productController.minPrice, max: productController.maxPrice, context: ctx);
-
-              await productController.getSellerProductList(
-                '${Provider.of<ProfileController>(context, listen: false).userId}',
-                1,
-                LocalizationController.apiLanguageCode(context),
-                productController.sellerProductModel?.search ?? '',
-                  filterSearchModel: productController.filterModel.copyWith(
-                  reload: true,
-                  brandIds: productController.selectedBrandIds.toList(),
-                  categoryIds: _getSelectedCategoryIds(context),
-                  filterSubCategoryIds: _getSelectedSubCategoryIds(context),
-                  filterSubSubCategoryIds: _getSelectedSubSubCategoryIds(context),
-                  isUpdate: true,
-                  productType: productController.filterModel.productType,
-                  minPrice: priceRange.minPrice,
-                  maxPrice: priceRange.maxPrice,
-                  startDate: productController.startDate,
-                  endDate: productController.endDate,
-                  publishingHouseIds: productController.selectedPublishingHouseIds.toList(),
-                  authorIds: productController.selectedAuthorIds.toList(),
-                  isApproved: productController.filterModel.isApproved,
-                  status: productController.filterModel.status,
-                  sorting: _getSortingValue(productController.filterSortIndex),
-                )
-              );
-              if(context.mounted) Navigator.pop(context);
-            },
-          )),
-        ]);
-      }),
+      margin: const EdgeInsetsDirectional.only(top: 14, start: 6),
+      padding: const EdgeInsetsDirectional.only(start: 14, bottom: 2),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+            start: BorderSide(color: palette.accent, width: 2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: <Widget>[
+          Text(name,
+              style: LavkooType.small.copyWith(color: palette.secondText)),
+          ...children,
+        ],
+      ),
     );
-  }
-
-
-  String? _getSortingValue(int index) {
-    switch(index) {
-      case 0: return 'latest';
-      case 1: return 'oldest';
-      case 2: return 'top-selling';
-      case 3: return 'most-favorite';
-      default: return null;
-    }
-  }
-
-  ({double? minPrice, double? maxPrice}) _getPriceRange({required double? min, required double? max, required BuildContext context}) {
-    if((min == null || min == 0) && max == Provider.of<SplashController>(context, listen: false).configModel?.productMaxPriceRange) return (minPrice: null, maxPrice: null);
-    return (minPrice: min, maxPrice: max);
-  }
-  List<int> _getSelectedCategoryIds(BuildContext context) {
-    return (Provider.of<CategoryController>(context, listen: false).categoryList ?? [])
-      .where((category) => category.checked ?? false)
-      .map((category) => category.id!)
-      .toList();
-  }
-
-  List<int> _getSelectedSubCategoryIds(BuildContext context) {
-    List<int> selectedIds = [];
-
-    for (var category in (Provider.of<CategoryController>(context, listen: false).categoryList ?? [])) {
-      if (category.subCategories != null) {
-        for (var sub in category.subCategories!) {
-          if (sub.checked == true) {
-            selectedIds.add(sub.id!);
-          }
-        }
-      }
-    }
-
-    return selectedIds;
-  }
-
-
-  List<int> _getSelectedSubSubCategoryIds(BuildContext context) {
-    List<int> selectedIds = [];
-
-    for (var category in (Provider.of<CategoryController>(context, listen: false).categoryList ?? [])) {
-      if (category.subCategories != null) {
-        for (var sub in category.subCategories!) {
-          if (sub.subSubCategories != null) {
-            for (var subSub in sub.subSubCategories!) {
-              if (subSub.checked == true) {
-                selectedIds.add(subSub.id!);
-              }
-            }
-          }
-        }
-      }
-    }
-    return selectedIds;
-  }
-
-
-
-  bool _canFilter(ProductModel? productModel, BuildContext context) {
-    if (productModel == null) return false;
-
-    final ProductController productController = Provider.of<ProductController>(context, listen: false);
-    final CategoryController categoryController = Provider.of<CategoryController>(context, listen: false);
-
-    if (!productController.isPriceRangeValid) return false;
-
-    // NOTE: this used to start with
-    //   sellerProductModel?.productType?.name != filterModel.productType
-    // comparing a String? against a List<String>?, which is always true — so
-    // the whole chain short-circuited and the Apply button was permanently
-    // enabled. It is removed rather than "corrected" because the remaining
-    // checks below already express the intended comparisons; re-adding a
-    // product-type check needs a decision about what it should compare.
-    return
-        !_areCategoriesEqual(categoryController.categoryList, productModel.categoryIds) ||
-
-        !areSubCategoriesEqual(categoryController.categoryList, productModel.filterSubCategoryIds) ||
-
-        !areSubSubCategoriesEqual(categoryController.categoryList, productModel.filterSubSubCategoryIds) ||
-
-
-        !_areBrandsEqual(productController.selectedBrandIds, productModel.brandIds ?? {}, productModel.productType) ||
-        !_areAuthorsEqual(productController.selectedAuthorIds, productModel.authorIds ?? {}, productModel.productType) ||
-        !_arePublishersEqual(productController.selectedPublishingHouseIds, productModel.publishHouseIds ?? {}, productModel.productType) ||
-        !_areSortFilterEqual(productController.sellerProductModel?.filterSortBy ?? '',  _getSortingValue(productController.filterSortIndex) ?? '')
-
-        || productController.filterSortIndex != 0 || productController.filterIsActive != null;
-  }
-
-  bool _areCategoriesEqual(List<CategoryModel>? categoryList, List<int>? currentCategoryIds) {
-    final Set<int> selectedCategoryIds = (categoryList?.isEmpty ?? true) ? {} : categoryList!
-        .where((category) => category.checked == true)
-        .map((category) => category.id!)
-        .toSet();
-    final Set<int> currentCategorySet = currentCategoryIds?.toSet() ?? {};
-    return selectedCategoryIds.length == currentCategorySet.length && selectedCategoryIds.containsAll(currentCategorySet);
-  }
-
-  bool areSubCategoriesEqual(
-      List<CategoryModel>? categoryList,
-      List<int>? currentSubIds,
-      ) {
-    final Set<dynamic> selectedSet = (categoryList ?? [])
-      .expand((cat) => cat.subCategories ?? [])
-      .where((sub) => sub.checked == true)
-      .map((sub) => sub.id!)
-      .toSet();
-
-    final Set<int> currentSet = currentSubIds?.toSet() ?? {};
-
-    return selectedSet.length == currentSet.length &&
-        selectedSet.containsAll(currentSet);
-  }
-
-
-
-  bool areSubSubCategoriesEqual(
-      List<CategoryModel>? categoryList,
-      List<int>? currentSubSubIds,
-      ) {
-    final Set<dynamic> selectedSet = (categoryList ?? [])
-      .expand((cat) => cat.subCategories ?? [])
-      .expand((sub) => sub.subSubCategories ?? [])
-      .where((subSub) => subSub.checked == true)
-      .map((subSub) => subSub.id!)
-      .toSet();
-
-    final Set<int> currentSet = currentSubSubIds?.toSet() ?? {};
-
-    return selectedSet.length == currentSet.length &&
-        selectedSet.containsAll(currentSet);
-  }
-
-
-
-
-  bool _areAuthorsEqual(Set<int> authorIds, Set<int> currentAuthorIds, ProductTypeEnum? type) {
-    if(type == ProductTypeEnum.physical) return true;
-    return authorIds.length == currentAuthorIds.length && authorIds.containsAll(currentAuthorIds);
-  }
-
-  bool _arePublishersEqual(Set<int> publisherIds, Set<int> currentPublisherIds, ProductTypeEnum? type) {
-    if(type == ProductTypeEnum.physical) return true;
-    return publisherIds.length == currentPublisherIds.length && publisherIds.containsAll(currentPublisherIds);
-  }
-
-  bool _areBrandsEqual(Set<int> brandIds, Set<int> currentBrandIds, ProductTypeEnum? type) {
-    if(type == ProductTypeEnum.digital) return true;
-    return brandIds.length == currentBrandIds.length && brandIds.containsAll(currentBrandIds);
-  }
-}
-
-void _onCloseKeyboard(TextEditingController minController, TextEditingController maxController){
-  _onCheckPriceRangeValidity(minController, maxController);
-  FocusManager.instance.primaryFocus?.unfocus();
-}
-
-bool _areSortFilterEqual(String productSort, String filterSort) {
-  return  productSort == filterSort;
-}
-
-void _onCheckPriceRangeValidity(TextEditingController minController, TextEditingController maxController){
-  final ProductController productController = Provider.of<ProductController>(Get.context!, listen: false);
-  if(!productController.isPriceRangeValid){
-    final ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-    final double systemMaxPrice = PriceConverter.convertAmount(configModel?.productMaxPriceRange ?? 1, Get.context!);
-    final double tempMin = productController.invalidMinPrice ?? 0;
-    final double tempMax = productController.invalidMaxPrice ?? 0;
-
-    if(tempMin > systemMaxPrice || tempMax > systemMaxPrice){
-      productController.setPriceRange(systemMaxPrice, systemMaxPrice);
-      minController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
-      maxController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
-    }
-    else if(tempMin > tempMax){
-      productController.setPriceRange(tempMin, tempMin);
-      minController.text = PriceConverter.amountToType(Get.context!, tempMin);
-      maxController.text = PriceConverter.amountToType(Get.context!, tempMin);
-    }
   }
 }

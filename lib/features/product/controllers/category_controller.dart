@@ -192,57 +192,6 @@ class CategoryController extends ChangeNotifier {
     _subSubCategoryList = null;
   }
 
-  void toggleCategoryChecked(int index, {bool isUpdate = true}){
-    categoryList![index].toggleChecked();
-
-    if(categoryList![index].checked! && categoryList![index].subCategories !=null && categoryList![index].subCategories!.isNotEmpty) {
-      for (var sub in (categoryList![index].subCategories ?? [])) {
-        if (sub.checked == true) {
-          sub.toggleChecked();
-        }
-      }
-
-      for (var sub in (categoryList![index].subCategories ?? [])) {
-        for (var subSub in (sub.subSubCategories ?? [])) {
-          if (subSub.checked == true) {
-            subSub.toggleChecked();
-          }
-        }
-      }
-    }
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void toggleSubCategoryChecked(int index, int subIndex, {bool isUpdate = true}) {
-    categoryList![index].subCategories![subIndex].toggleChecked();
-
-    if(categoryList![index].subCategories![subIndex].checked!) {
-      for (var subSub in (categoryList![index].subCategories![subIndex].subSubCategories ?? [])) {
-        if (subSub.checked == true) {
-          subSub.toggleChecked();
-        }
-      }
-    }
-
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-
-  void toggleSubSubCategoryChecked(int index, int subIndex, int subSubIndex, {bool isUpdate = true}) {
-    categoryList![index].subCategories![subIndex].subSubCategories![subSubIndex].toggleChecked();
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-
   void setAiCategoryIndex(int? categoryId, int? subCategoryId, int? subSubCategoryId) {
 
     if(_categoryIds.isNotEmpty && categoryId != null) {

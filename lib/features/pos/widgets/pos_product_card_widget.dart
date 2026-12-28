@@ -1,7 +1,7 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -40,7 +40,7 @@ class POSProductWidget extends StatelessWidget {
           }
         }
 
-        final discount = ProductRowWidget.discountOf(productModel);
+        final discount = ProductPrice.discountOf(productModel);
         final bool isOut = (productModel.currentStock ?? 0) <= 0;
 
         return LavkooCardWidget(

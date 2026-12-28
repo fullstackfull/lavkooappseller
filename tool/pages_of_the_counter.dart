@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/enums/order_step_enum.dart';
@@ -14,9 +15,17 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_setup_bottom_sheet.dart';
+import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/delete_product_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/limited_stock_product_update_dialog.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart'
-    hide Order;
+    hide Order, Product;
 import 'package:syriacosmeticsmanger/features/refund/enums/refund_period_enum.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
@@ -30,8 +39,10 @@ import 'package:syriacosmeticsmanger/features/returns/widgets/return_deed_sheets
 
 /// The pages a shop works on all day, for `tool/draw_the_app_test.dart`: orders, goods, stock and the till.
 ///
-/// `ORDER=124029` names the order, the request for money or the return of the shop that is opened.
+/// `ORDER=124029` names the order, the request for money or the return of the shop that is opened, `PRODUCT=934` its
+/// product.
 final int _order = int.parse(Platform.environment['ORDER'] ?? '1105');
+final int _product = int.parse(Platform.environment['PRODUCT'] ?? '934');
 
 final Map<String, Widget Function()> pagesOfTheCounter =
     <String, Widget Function()>{
@@ -82,6 +93,27 @@ final Map<String, Widget Function()> pagesOfTheCounter =
   'return-receive': () => _overAReturn(ReceiveReturnSheetWidget.show),
   'return-on-its-way': () => _overAReturn(ReturnOnItsWaySheetWidget.show),
   'return-reject': () => _overAReturn(RejectReturnSheetWidget.show),
+  'product-details': _theProduct,
+  'product-reviews': _theProduct,
+  'product-stock': _theProduct,
+  'product-files': _theProduct,
+  'product-actions': () => _withAProduct((Product product) =>
+      ProductActionsWidget(product: product, onStock: () {})),
+  'product-delete': () => _withAProduct(
+      (Product product) => DeleteProductSheetWidget(product: product)),
+  'product-restock': () => _withAProduct((Product product) =>
+      LimitedStockQuantityUpdateDialogWidget(product: product)),
+  'stock-adjust': _theProduct,
+  'barcode': () => _OfTheShop(
+      page: (Product product) => BarCodeGenerateScreen(product: product)),
+};
+
+/// The words that are touched one after the other on a page before it is drawn.
+const Map<String, List<String>> touchedOnThePagesOfTheCounter =
+    <String, List<String>>{
+  'product-reviews': <String>['reviews'],
+  'product-stock': <String>['stock'],
+  'stock-adjust': <String>['stock', 'correct_stock'],
 };
 
 /// The list of orders as it opens with one of its stops chosen.
@@ -189,6 +221,61 @@ Widget _overAReturn(
         if (context.mounted) open(context, returns.current!);
       },
     );
+
+Widget _theProduct() => _OfTheShop(
+    page: (Product product) => ProductDetailsScreen(productModel: product));
+
+/// A sheet about the product that is asked for, over the list of the goods.
+Widget _withAProduct(Widget Function(Product product) sheet) => _Over(
+      page: const ProductListMenuScreen(fromNotification: true),
+      open: (BuildContext context) async {
+        final Product product = await _productOfTheShop(context);
+        if (context.mounted) {
+          await showLavkooSheet<void>(context, (_) => sheet(product));
+        }
+      },
+    );
+
+/// The product as the list of the goods has it, which knows more of it than its own page is told.
+Future<Product> _productOfTheShop(BuildContext context) async {
+  final ProductController goods = context.read<ProductController>();
+  final String seller = '${context.read<ProfileController>().userId}';
+  for (int page = 1; page < 20; page++) {
+    await goods.getSellerProductList(seller, page, 'ar', '');
+    for (final Product product
+        in goods.sellerProductModel?.products ?? <Product>[]) {
+      if (product.id == _product) return product;
+    }
+  }
+  throw StateError('The shop has no product $_product');
+}
+
+/// A page that is opened with a product in hand.
+class _OfTheShop extends StatefulWidget {
+  const _OfTheShop({required this.page});
+
+  final Widget Function(Product product) page;
+
+  @override
+  State<_OfTheShop> createState() => _OfTheShopState();
+}
+
+class _OfTheShopState extends State<_OfTheShop> {
+  Product? _product;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final Product product = await _productOfTheShop(context);
+      if (mounted) setState(() => _product = product);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _product == null ? const SizedBox() : widget.page(_product!);
+}
 
 /// A sheet over the page of the order that is asked for, once it is read.
 class _OverAnOrder extends StatefulWidget {

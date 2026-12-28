@@ -1,62 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/features/restock/domain/models/restock_product_model.dart';
 import 'package:syriacosmeticsmanger/features/restock/widgets/stock_quantities_widget.dart';
 
-class RestockSheetWidget extends StatefulWidget {
-  final String? title;
-  final Function onYesPressed;
-  final TextEditingController? note;
-  final TextEditingController? stockQuantityController;
-  final Product? product;
-  final List<String>? variantKeys;
-  const RestockSheetWidget({super.key, this.title, required this.onYesPressed, this.note, this.product, this.stockQuantityController, this.variantKeys});
+/// Puts a product back on the shelf that buyers asked for, and tells which of its choices they wait for.
+class RestockSheetWidget extends StatelessWidget {
+  const RestockSheetWidget({super.key, required this.request});
 
-  @override
-  RestockSheetWidgetState createState() => RestockSheetWidgetState();
-}
-
-class RestockSheetWidgetState extends State<RestockSheetWidget> {
-  void _load(){
-    String languageCode = LocalizationController.apiLanguageCode(context);
-    Provider.of<SplashController>(context,listen: false).getColorList();
-    Provider.of<VariationController>(context,listen: false).getAttributeList(context, widget.product, languageCode);
-  }
-
-  @override
-  void initState() {
-    _load();
-    Provider.of<RestockController>(context,listen: false).setCurrentStock(widget.product!.currentStock.toString());
-    Provider.of<RestockController>(context,listen: false).initVariationController(widget.product!.variation ?? []);
-    widget.stockQuantityController!.text = Provider.of<RestockController>(context, listen: false).totalQuantityController.text;
-    super.initState();
-  }
+  final Data request;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<RestockController>(
-      builder: (context, restockController, child) {
-        if (widget.product?.variation?.isNotEmpty ?? false) {
-          widget.stockQuantityController!.text = restockController.totalQuantityController.text;
-        }
+    final Product product = request.product!;
 
-        return StockQuantitiesWidget(
-          title: widget.title ?? '',
-          product: widget.product!,
-          totalName: getTranslated('main_stock', context)!,
-          saveName: getTranslated('update', context)!,
-          total: widget.stockQuantityController!,
-          variations: restockController,
-          asked: widget.variantKeys ?? const [],
-          isBusy: restockController.isLoading,
-          onSave: () => widget.onYesPressed(),
-        );
-      },
+    return StockQuantitiesWidget(
+      product: product,
+      asked: request.variantKeys ?? const <String>[],
+      onSave: (int total) => context
+          .read<RestockController>()
+          .updateRestockProductQuantity(context, product.id, total,
+              product.variation ?? const <Variation>[]),
     );
   }
 }

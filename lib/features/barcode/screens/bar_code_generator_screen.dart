@@ -1,39 +1,51 @@
-import 'package:flutter/services.dart';
-import 'package:syriacosmeticsmanger/helper/open_outside.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'dart:async';
-import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/barcode/controllers/barcode_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/app_constants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/features/barcode/controllers/barcode_controller.dart';
+import 'package:syriacosmeticsmanger/features/barcode/widgets/barcode_label_widget.dart';
+import 'package:syriacosmeticsmanger/features/barcode/widgets/sheet_of_labels_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// The labels of a product, on the paper they will be printed on. The paper fills while the number is chosen under the
+/// thumb, and one label is shown as large as it can be read.
 class BarCodeGenerateScreen extends StatefulWidget {
-  final Product? product;
   const BarCodeGenerateScreen({super.key, this.product});
+
+  final Product? product;
 
   @override
   State<BarCodeGenerateScreen> createState() => _BarCodeGenerateScreenState();
 }
 
 class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
-  TextEditingController quantityController = TextEditingController();
-  int barCodeQuantity = 4;
+  static const int _few = 4;
+  static const int _most = 270;
+
+  final TextEditingController quantityController =
+      TextEditingController(text: '$_few');
+  late final BarcodeController _labels = context.read<BarcodeController>();
+
+  int? get _written => int.tryParse(quantityController.text);
+
+  bool get _isPossible => (_written ?? 0) >= 1 && _written! <= _most;
+
+  bool get _hasACode => widget.product?.code?.isNotEmpty ?? false;
 
   @override
   void initState() {
     super.initState();
-    quantityController.text = '4';
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _labels.setBarCodeQuantity(_few));
   }
 
   @override
@@ -42,156 +54,192 @@ class _BarCodeGenerateScreenState extends State<BarCodeGenerateScreen> {
     super.dispose();
   }
 
-  void _generate(BarcodeController barCodeController, int quantity) {
+  void _take(int quantity) {
+    quantityController.text = '${quantity.clamp(1, _most)}';
+    _generate();
+  }
+
+  /// Draws the labels again; a number no sheet is made for is said beside the field and draws nothing.
+  void _generate() {
+    setState(() {});
+    if (_isPossible) _labels.setBarCodeQuantity(_written!);
+  }
+
+  Future<void> _download() async {
     FocusManager.instance.primaryFocus?.unfocus();
-    if (quantity > 270 || quantity == 0) {
-      showCustomSnackBarWidget(getTranslated('please_enter_from_1_to_270', context), context);
-    } else {
-      barCodeController.setBarCodeQuantity(quantity);
-    }
-  }
-
-  void _reset(BarcodeController barCodeController) {
-    quantityController.text = '4';
-    barCodeController.setBarCodeQuantity(4);
-  }
-
-  Future<void> _download(BarcodeController barCodeController, int quantity) async {
-    final String? labels = await barCodeController.barCodeDownload(context, widget.product!.id, quantity);
-    if (labels != null && mounted) {
-      await openOutside(context, labels);
-    }
+    if (!_isPossible) return setState(() {});
+    final String? sheet =
+        await _labels.barCodeDownload(context, widget.product!.id, _written!);
+    if (sheet != null && mounted) await openOutside(context, sheet);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('bar_code_generator', context)),
-      body: Consumer<BarcodeController>(
-        builder: (context, barCodeController, _) => ValueListenableBuilder<TextEditingValue>(
-          valueListenable: quantityController,
-          builder: (context, written, _) {
-            final int? quantity = int.tryParse(written.text);
-
-            return Column(children: [
-              Expanded(
-                child: CustomScrollView(slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    sliver: SliverToBoxAdapter(child: _askHowMany(barCodeController, quantity)),
-                  ),
-                  if (barCodeController.barCodeQuantity > 0)
-                    SliverToBoxAdapter(
-                      child: LavkooSectionTitleWidget(
-                        title: getTranslated('labels_to_print', context)!,
-                        trailing: LavkooPillWidget(text: '${barCodeController.barCodeQuantity}', color: LavkooPalette.of(context).primary),
-                      ),
+  Widget build(BuildContext context) => Scaffold(
+        appBar: CustomAppBarWidget(
+            title: getTranslated('bar_code_generator', context)),
+        body: Consumer<BarcodeController>(
+          builder: (BuildContext context, BarcodeController labels, _) =>
+              Column(children: <Widget>[
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(top: 4, bottom: 20),
+                children: <Widget>[
+                  _paper(context, labels.barCodeQuantity),
+                  const SizedBox(height: 18),
+                  if (_hasACode)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 40),
+                      child: BarcodeLabelWidget(product: widget.product!),
+                    )
+                  else
+                    LavkooNoticeWidget(
+                      margin: const EdgeInsets.symmetric(horizontal: 16),
+                      icon: Icons.info_outline_rounded,
+                      color: LavkooPalette.of(context).warning,
+                      child: Text(
+                          getTranslated('product_has_no_code', context)!),
                     ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    sliver: SliverGrid.builder(
-                      itemCount: barCodeController.barCodeQuantity,
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                        maxCrossAxisExtent: 210,
-                        mainAxisSpacing: 10,
-                        crossAxisSpacing: 10,
-                        mainAxisExtent: 158,
-                      ),
-                      itemBuilder: (context, index) => _BarcodeLabel(product: widget.product!),
-                    ),
-                  ),
-                ]),
+                ],
               ),
-              LavkooBottomBarWidget(children: [
+            ),
+            LavkooBottomBarWidget(
+              above: _howMany(context),
+              children: <Widget>[
                 OutlinedButton(
-                  onPressed: () => _reset(barCodeController),
-                  child: Text(getTranslated('reset', context) ?? ''),
+                  onPressed: () => _take(_few),
+                  child: Text(getTranslated('reset', context)!),
                 ),
                 LavkooBusyButtonWidget(
-                  text: getTranslated('download', context) ?? '',
+                  text: getTranslated('download', context)!,
                   icon: Icons.download_rounded,
-                  isBusy: barCodeController.isGetting,
-                  onPressed: quantity == null ? null : () => _download(barCodeController, quantity),
+                  isBusy: labels.isGetting,
+                  onPressed: _hasACode ? _download : null,
                 ),
-              ]),
-            ]);
-          },
+              ],
+            ),
+          ]),
         ),
+      );
+
+  Widget _paper(BuildContext context, int quantity) => LavkooStageWidget(
+        padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
+        child: Builder(
+          builder: (BuildContext context) => Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: <Widget>[
+              Expanded(flex: 6, child: SheetOfLabelsWidget(labels: quantity)),
+              const SizedBox(width: 20),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _figure(context, quantity, 'labels_to_print', 56),
+                    const SizedBox(height: 18),
+                    _figure(context, SheetOfLabelsWidget.sheetsOf(quantity),
+                        'printed_sheets', 34),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _figure(BuildContext context, int number, String word, double size) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          LavkooFigureText('$number', size: size, color: palette.text),
+          Text(getTranslated(word, context)!,
+              style: LavkooType.label.copyWith(color: palette.secondText)),
+        ],
       ),
     );
   }
 
-  Widget _askHowMany(BarcodeController barCodeController, int? quantity) {
-    return LavkooGroupWidget(
-      title: widget.product!.name ?? getTranslated('product_name', context)!,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        LavkooFactWidget(name: getTranslated('code', context)!, value: '${widget.product!.code}'),
-        const SizedBox(height: 16),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _wholeSheets(BuildContext context, int written) => Row(
+        children: <Widget>[
+          Text(getTranslated('whole_sheets', context)!,
+              style: LavkooType.label
+                  .copyWith(color: LavkooPalette.of(context).secondText)),
+          const SizedBox(width: 12),
+          Expanded(
+            child: LavkooChoicesWidget<int>(
+              padding: EdgeInsets.zero,
+              choices: <int, String>{
+                for (int sheets = 1;
+                    sheets * SheetOfLabelsWidget.onASheet <= _most;
+                    sheets++)
+                  sheets * SheetOfLabelsWidget.onASheet:
+                      '${sheets * SheetOfLabelsWidget.onASheet}',
+              },
+              chosen: written,
+              onChosen: _take,
+            ),
+          ),
+        ],
+      );
+
+  Widget _howMany(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final int written = _written ?? 0;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Row(children: <Widget>[
+          LavkooRoundButtonWidget(
+            icon: Icons.remove_rounded,
+            label: getTranslated('decrease', context)!,
+            onTap: written > 1 ? () => _take(written - 1) : null,
+          ),
           Expanded(
             child: TextField(
               controller: quantityController,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onSubmitted: quantity == null ? null : (_) => _generate(barCodeController, quantity),
+              textAlign: TextAlign.center,
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.digitsOnly
+              ],
+              onChanged: (_) => _generate(),
+              style: LavkooType.figure(34, color: palette.text),
               decoration: InputDecoration(
-                labelText: getTranslated('labels_count', context) ?? getTranslated('qty', context),
-                helperText: getTranslated('maximum_quantity_270', context),
+                filled: false,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                isCollapsed: true,
+                semanticCounterText: getTranslated('labels_count', context),
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          SizedBox(
-            height: 52,
-            child: FilledButton.tonal(
-              onPressed: quantity == null ? null : () => _generate(barCodeController, quantity),
-              child: Text(getTranslated('show_labels', context) ?? ''),
-            ),
+          LavkooRoundButtonWidget(
+            icon: Icons.add_rounded,
+            label: getTranslated('increase', context)!,
+            onTap: written < _most ? () => _take(written + 1) : null,
           ),
         ]),
-      ]),
-    );
-  }
-}
-
-/// A label as it comes out of the printer: dark ink on white, in every look.
-class _BarcodeLabel extends StatelessWidget {
-  const _BarcodeLabel({required this.product});
-
-  final Product product;
-
-  @override
-  Widget build(BuildContext context) {
-    const LavkooPalette ink = LavkooPalette.light;
-
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: ink.surface,
-        borderRadius: BorderRadius.circular(LavkooShape.inner),
-        border: Border.all(color: LavkooPalette.of(context).border),
-      ),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        Text(AppConstants.companyName, maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoBold.copyWith(fontSize: 12, color: ink.text)),
-        Text(product.name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-            style: robotoRegular.copyWith(fontSize: 12, color: ink.mutedText)),
-        Text(PriceConverter.convertPrice(context, product.unitPrice), maxLines: 1,
-            style: robotoBold.copyWith(fontSize: 13, color: ink.text)),
-        const SizedBox(height: 8),
-        Expanded(
-          child: Directionality(
-            textDirection: TextDirection.ltr,
-            child: BarcodeWidget(
-              data: 'code : ${product.code}',
-              color: ink.text,
-              style: robotoRegular.copyWith(fontSize: 12, color: ink.text),
-              barcode: Barcode.code128(),
-            ),
-          ),
+        const SizedBox(height: 4),
+        Text(
+          getTranslated(
+              _isPossible
+                  ? 'maximum_quantity_270'
+                  : 'please_enter_from_1_to_270',
+              context)!,
+          textAlign: TextAlign.center,
+          style: LavkooType.note.copyWith(
+              color: _isPossible ? palette.mutedText : palette.error),
         ),
-      ]),
+        const SizedBox(height: 12),
+        _wholeSheets(context, written),
+        const SizedBox(height: 12),
+      ],
     );
   }
 }

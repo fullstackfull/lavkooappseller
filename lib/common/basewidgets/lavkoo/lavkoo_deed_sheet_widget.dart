@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_answer_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -20,6 +21,7 @@ class LavkooDeedSheetWidget extends StatefulWidget {
     required this.refused,
     this.about,
     this.mayGo,
+    this.filled,
     this.icon,
     this.strip = LavkooStrip.ringsLink,
     this.isGrave = false,
@@ -39,6 +41,10 @@ class LavkooDeedSheetWidget extends StatefulWidget {
 
   /// Whether what was filled in can be sent; the fields say themselves what they lack.
   final bool Function()? mayGo;
+
+  /// What is filled in, where there is something to be filled in. The fields stay in sight under a refusal then, to be
+  /// put right, and the refusal goes once something else is filled in.
+  final Object? filled;
 
   /// Sends it. Answers nothing when it is done, and otherwise why it was not.
   final Future<String?> Function() onDeed;
@@ -60,15 +66,26 @@ class _LavkooDeedSheetWidgetState extends State<LavkooDeedSheetWidget> {
   bool _isDone = false;
   String? _why;
 
-  bool get _isAnswered => _isDone || _why != null;
+  bool get _isForm => widget.filled != null;
+  bool get _isRefusedForGood => _why != null && !_isForm;
+
+  @override
+  void didUpdateWidget(LavkooDeedSheetWidget old) {
+    super.didUpdateWidget(old);
+    if (old.filled != widget.filled) _why = null;
+  }
 
   Future<void> _send() async {
     FocusScope.of(context).unfocus();
     if (!(widget.mayGo?.call() ?? true)) return setState(() {});
 
-    setState(() => _isSent = true);
+    setState(() {
+      _isSent = true;
+      _why = null;
+    });
     final String? refusal = await widget.onDeed();
-    if (!mounted) return;
+    // What was done may have closed the sheet itself.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     setState(() {
       _isSent = false;
       _isDone = refusal == null;
@@ -81,12 +98,20 @@ class _LavkooDeedSheetWidgetState extends State<LavkooDeedSheetWidget> {
         canPop: !_isSent,
         child: LavkooSheetWidget(
           title: widget.title,
+          above: _why != null && _isForm
+              ? LavkooNoticeWidget(
+                  icon: Icons.error_outline_rounded,
+                  color: LavkooPalette.of(context).error,
+                  title: widget.refused,
+                  margin: EdgeInsets.zero,
+                  child: Text(_why!))
+              : null,
           actions: <Widget>[
-            if (_why != null)
+            if (_isRefusedForGood)
               OutlinedButton(
                   onPressed: () => setState(() => _why = null),
                   child: Text(getTranslated('retry', context)!)),
-            _isAnswered
+            _isDone || _isRefusedForGood
                 ? FilledButton(
                     onPressed: () => Navigator.pop(context, _isDone),
                     child: Text(getTranslated('close', context)!))
@@ -100,7 +125,7 @@ class _LavkooDeedSheetWidgetState extends State<LavkooDeedSheetWidget> {
                 child: _isDone
                     ? LavkooAnswerWidget.done(
                         title: widget.done, strip: widget.strip)
-                    : _why != null
+                    : _isRefusedForGood
                         ? LavkooAnswerWidget.refused(
                             title: widget.refused, note: _why)
                         : widget.child,

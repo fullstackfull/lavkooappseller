@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_calendar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/domain/services/restock_service_interface.dart';
@@ -77,7 +78,7 @@ void main() {
               create: (_) =>
                   RestockController(restockServiceInterface: _Restock())),
         ]);
-    await tester.tap(find.byType(ActionChip));
+    await tester.tap(find.byType(LavkooTapFieldWidget));
     await tester.pumpAndSettle();
 
     final Finder calendar = find.byType(LavkooCalendarWidget);

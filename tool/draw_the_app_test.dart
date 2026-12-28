@@ -83,7 +83,6 @@ import 'package:syriacosmeticsmanger/features/auth/screens/registration_screen.d
 import 'package:syriacosmeticsmanger/features/auth/widgets/info_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
 import 'package:syriacosmeticsmanger/features/automation/screens/automation_screen.dart';
-import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/screens/brand_claims_screen.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_edit_screen.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/screens/bulk_jobs_screen.dart';
@@ -106,9 +105,7 @@ import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
 import 'package:syriacosmeticsmanger/features/reports/screens/order_report_screen.dart';
@@ -133,6 +130,7 @@ import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_filter_
 import 'package:syriacosmeticsmanger/features/shop/screens/shop_screen.dart';
 import 'package:syriacosmeticsmanger/features/statement/screens/statement_screen.dart';
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/main.dart' as app;
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
@@ -176,8 +174,6 @@ const Map<String, dynamic> _aProduct = <String, dynamic>{
   'status': 1,
 };
 
-Product get _product => Product.fromJson(_aProduct);
-
 final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'language': () => const ChooseLanguageScreen(),
   'update': () => const UpdateScreen(),
@@ -189,8 +185,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
               '<h3>المدة</h3><p>يمكن طلب الاسترجاع خلال المدة المحددة في الطلب.</p><h3>الحالة</h3><p>يُقبل المنتج بحالته الأصلية ومع عبوته.</p>')),
   'orders-filter': () => _sheet(const OrderListFilterBottomSheet()),
   'products-filter': () => _sheet(const ProductFilterBottomSheet()),
-  'product-actions': () =>
-      _sheet(ProductActionsWidget(product: _product, onStock: () {})),
   'stock': () => const StockOutProductScreen(),
   'restock-filter': () => _sheet(const ProductFilterDialog()),
   'pos-cart': () => const PosScreen(),
@@ -229,7 +223,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'refunds': () => const RefundScreen(fromNotification: false),
   'coupons': () => const CouponListScreen(),
   'coupon-form': () => const AddNewCouponScreen(),
-  'product-details': () => ProductDetailsScreen(productModel: _product),
   'top-selling': () => const ProductListScreen(title: 'top_selling_products'),
   'most-popular': () =>
       const ProductListScreen(isPopular: true, title: 'most_popular_products'),
@@ -238,7 +231,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'clearance-sale': () => const ClearanceSaleScreen(),
   'reviews': () => const ProductReviewScreen(),
   'inventory': () => const InventoryScreen(),
-  'barcode': () => BarCodeGenerateScreen(product: _product),
   'bulk-jobs': () => const BulkJobsScreen(),
   'bulk-edit': () => const BulkEditScreen(),
   'brands': () => const BrandClaimsScreen(),
@@ -593,9 +585,21 @@ class _APainter {
     navigator.push<void>(
         MaterialPageRoute<void>(builder: (BuildContext context) => page));
     await wait(2600);
+    for (final String word
+        in touchedOnThePagesOfTheCounter[name] ?? const <String>[]) {
+      await _touch(word);
+    }
     await keep(name);
     navigator.pop();
     await wait(500);
+  }
+
+  Future<void> _touch(String word) async {
+    final Finder words =
+        find.text(getTranslated(word, navigatorKey.currentContext!)!);
+    await waitFor(words);
+    await tester.tap(words.last);
+    await wait(2600);
   }
 
   Future<void> keep(String name) async {

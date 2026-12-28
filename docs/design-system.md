@@ -234,7 +234,8 @@ written beside it.
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooLevelsWidget` | the whole stock in one bar: enough, nearly gone, gone | `LavkooLevelsWidget(parts: <LavkooLevelPart>[LavkooLevelPart(level: LavkooLevel.low, count: 7, figure: '7', name: 'Nearly gone')])` |
-| `LavkooStockNicheWidget` | one product as its stock | `LavkooStockNicheWidget(product: id, left: 4, limit: 10, name: name, brand: brand, onTap: open, onMore: actions)` |
+| `LavkooStockNicheWidget` | one product as its stock | `LavkooStockNicheWidget(product: id, left: 4, limit: 10, name: name, brand: brand, onTap: open, onMore: actions)`; `isRunningLow` where the page knows better than the shop's number |
+| `LavkooVesselWidget` | the bottle of a product as full as its stock, wherever it stands alone | `LavkooVesselWidget(product: id, left: 4, limit: 10)`; a quarter full at the shop's own number, full at forty pieces where the shop named none |
 | `LavkooNicheWidget`, `LavkooBottleWidget` | the same for something else, or larger | `LavkooNicheWidget(child: LavkooBottleWidget(bottle: LavkooBottle.ofProduct(id), level: .6, state: LavkooLevel.plenty))` |
 | `LavkooQuantityWidget` | changing a stock by drawing the liquid, by a step or by typing | `LavkooQuantityWidget(quantity: 12, words: 'Pieces in stock', onChanged: keep)`; saving stays with the button of the sheet |
 | `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)` |
@@ -277,7 +278,7 @@ written beside it.
 | `LavkooMoreWidget` | the same behind three dots of a small row | `LavkooMoreWidget(actions: actions)` |
 | `showLavkooSheet` | a sheet; it is as high as what is in it, a high one opens at two thirds and rises when it is pulled or read | `showLavkooSheet<void>(context, (_) => LavkooSheetWidget(title: ..., actions: <Widget>[save], child: ...))`, `above:` for a sum or a reason that stays over the buttons; `LavkooSheetHeadWidget(title: ...)` for a sheet laid out in a way of its own |
 | `LavkooAskWidget` | a question before what cannot be taken back | `showLavkooSheet<void>(context, (_) => LavkooAskWidget(title: 'Cancel this order?', note: ..., action: 'Cancel the order', onYes: cancel))` |
-| `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first |
+| `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first; `filled:` names what stands in the fields, which then stay in sight under a refusal until something in them changes |
 | `LavkooGraveButtonWidget` | the button of what cannot be taken back, and `isGrave: true` on the sheet above | `LavkooGraveButtonWidget(text: 'Cancel the order', onPressed: ask)` |
 | `LavkooQuestionWidget` | a question with a field in it | `LavkooQuestionWidget(title: ..., onYes: send, child: TextField(...))` |
 | `LavkooAnswerWidget` | what became of it, drawn | `LavkooAnswerWidget.done(title: 'Order accepted', strip: LavkooStrip.ringsLink)`, `.refused(title:, note:)` |
