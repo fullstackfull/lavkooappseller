@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_under.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_way.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_wayside_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 
@@ -33,7 +35,21 @@ class LavkooRoadWidget extends StatelessWidget {
   static const double _lineHeight = 38;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) {
+          final double place = room.maxWidth / stops.length;
+          final LavkooNamesUnder names = LavkooNamesUnder.fitting(context,
+              names: stops.map((LavkooStop stop) => stop.name),
+              style: LavkooType.small,
+              place: place);
+
+          return names == LavkooNamesUnder.nowhere
+              ? _down()
+              : _across(context, names, place);
+        },
+      );
+
+  Widget _across(BuildContext context, LavkooNamesUnder names, double place) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final bool isRtl = Directionality.of(context) == TextDirection.rtl;
 
@@ -56,33 +72,55 @@ class LavkooRoadWidget extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            for (final LavkooStop stop in stops)
-              Expanded(child: _Stop(stop: stop)),
+            for (final (int index, LavkooStop stop) in stops.indexed)
+              Expanded(
+                child: _Stop(
+                  stop: stop,
+                  name: LavkooNameUnder(stop.name,
+                      set: names,
+                      index: index,
+                      count: stops.length,
+                      place: place,
+                      style: LavkooType.small
+                          .copyWith(height: 1.25, color: palette.secondText)),
+                ),
+              ),
           ],
         ),
       ]),
       if (exits.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Row(children: <Widget>[
-            for (final (int index, LavkooStop exit) in exits.indexed)
-              Expanded(
-                child: Padding(
-                  padding:
-                      EdgeInsetsDirectional.only(start: index == 0 ? 0 : 8),
-                  child: _Exit(exit: exit),
-                ),
-              ),
+          child: Row(spacing: 8, children: <Widget>[
+            for (final LavkooStop exit in exits)
+              Expanded(child: _Exit(exit: exit)),
           ]),
         ),
     ]);
   }
+
+  /// For somebody who reads in letters so large that no name fits beside the next.
+  Widget _down() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (final (int index, LavkooStop stop) in stops.indexed)
+            _StopBelow(
+                stop: stop,
+                isFirst: index == 0,
+                isLast: index == stops.length - 1),
+          for (final LavkooStop exit in exits)
+            Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: _Exit(exit: exit)),
+        ],
+      );
 }
 
 class _Stop extends StatelessWidget {
-  const _Stop({required this.stop});
+  const _Stop({required this.stop, required this.name});
 
   final LavkooStop stop;
+  final Widget name;
 
   @override
   Widget build(BuildContext context) {
@@ -109,16 +147,53 @@ class _Stop extends StatelessWidget {
             ),
           ),
           const SizedBox(height: LavkooRoadWidget._lineHeight),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(stop.name,
-                maxLines: 2,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-                style: LavkooType.small
-                    .copyWith(height: 1.25, color: palette.secondText)),
-          ),
+          Padding(padding: const EdgeInsets.only(bottom: 6), child: name),
         ]),
+      ),
+    );
+  }
+}
+
+class _StopBelow extends StatelessWidget {
+  const _StopBelow(
+      {required this.stop, required this.isFirst, required this.isLast});
+
+  final LavkooStop stop;
+  final bool isFirst;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Semantics(
+      button: stop.onTap != null,
+      label: '${stop.name}: ${stop.count}',
+      excludeSemantics: true,
+      onTap: stop.onTap,
+      child: _Pressed(
+        onTap: stop.onTap,
+        corner: 18,
+        child: LavkooWaysideWidget(
+          on: isLast ? LavkooRoadOn.ends : LavkooRoadOn.travelled,
+          mark: Container(
+            width: 13,
+            height: 13,
+            decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isFirst ? palette.accentBright : palette.background,
+                border: Border.all(color: palette.accent, width: 2)),
+          ),
+          child: Row(spacing: 12, children: <Widget>[
+            Expanded(
+              child: Text(stop.name,
+                  style: LavkooType.label.copyWith(color: palette.secondText)),
+            ),
+            Text(stop.count,
+                textDirection: TextDirection.ltr,
+                style: LavkooType.figure(22, color: palette.text)),
+          ]),
+        ),
       ),
     );
   }
