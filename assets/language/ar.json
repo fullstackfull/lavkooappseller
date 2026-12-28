@@ -3840,6 +3840,7 @@
   "refused_your_role_does_not_allow_this": "دورك في المتجر لا يسمح بهذا",
   "refused_only_the_owner_may_do_this": "هذا متاح لصاحب الحساب فقط",
   "refused_your_account_does_not_reach_every_market": "حسابك لا يشمل كل الأسواق التي يحتاجها هذا الإجراء",
+  "the_platform_decides_the_markets": "إدارة المنصة هي التي تحدّد الأسواق التي يعمل فيها حسابك.",
   "the_owner_can_change_this": "يستطيع صاحب المتجر تغيير صلاحياتك من صفحة «الفريق والأمان».",
   "sound_cannot_be_played": "تعذّر تشغيل هذا الصوت",
   "document_cannot_be_read": "تعذّر عرض هذا الملف",

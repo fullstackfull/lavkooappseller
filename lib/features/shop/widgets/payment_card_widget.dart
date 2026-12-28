@@ -91,7 +91,7 @@ class _PaymentCardWidgetState extends State<PaymentCardWidget> {
       children: <Widget>[
         AnimatedOpacity(
           duration: LavkooMotion.of(context).duration,
-          opacity: widget.isResting ? .62 : 1,
+          opacity: widget.isResting ? .82 : 1,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[

@@ -41,9 +41,7 @@ class LavkooUnreadWidget extends StatelessWidget {
     return LavkooEmptyWidget(
       scene: isForGood ? LavkooScene.lock : LavkooScene.candleOut,
       title: why,
-      note: isForGood
-          ? getTranslated('the_owner_can_change_this', context)
-          : null,
+      note: isForGood ? RefusedForGood.whoCanChange(why, context) : null,
       action: isForGood
           ? null
           : OutlinedButton(

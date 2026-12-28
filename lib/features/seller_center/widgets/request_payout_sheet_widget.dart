@@ -151,6 +151,8 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
                   ]),
             decoration: InputDecoration(
               filled: false,
+              hintText: '0',
+              hintStyle: LavkooType.figure(38, color: palette.mutedText),
               contentPadding: const EdgeInsets.symmetric(vertical: 8),
               enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: palette.strongBorder)),
               focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: palette.accent, width: 1.6)),

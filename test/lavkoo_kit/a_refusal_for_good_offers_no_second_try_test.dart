@@ -39,6 +39,13 @@ void main() {
     await openWithWords(tester, told('refused_only_the_owner_may_do_this'));
     expect(find.text('هذا متاح لصاحب الحساب فقط'), findsOneWidget);
     expect(find.text('إعادة المحاولة'), findsNothing);
+    expect(find.textContaining('يستطيع صاحب المتجر'), findsOneWidget);
+
+    await openWithWords(
+        tester, told('refused_your_account_does_not_reach_every_market'));
+    expect(find.textContaining('إدارة المنصة'), findsOneWidget,
+        reason: 'the owner of the shop may be the one who is refused');
+    expect(find.textContaining('يستطيع صاحب المتجر'), findsNothing);
 
     await openWithWords(tester, told('connection_timeout'));
     expect(find.byType(OutlinedButton), findsOneWidget,
