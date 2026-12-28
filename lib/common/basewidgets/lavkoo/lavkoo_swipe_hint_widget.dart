@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/di_container.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 /// Which of the two ways the rows of a list have been swiped on this phone.
 abstract final class LavkooSwipesLearnt {
@@ -45,9 +45,8 @@ class LavkooSwipeHintWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<int>(
         valueListenable: LavkooSwipesLearnt._learnt,
-        builder: (BuildContext context, _, Widget? sentence) => AnimatedSize(
-          duration: LavkooMotion.of(context).duration,
-          alignment: Alignment.topCenter,
+        builder: (BuildContext context, _, Widget? sentence) =>
+            LavkooGrowWidget(
           child: LavkooSwipesLearnt.areBoth(list)
               ? const SizedBox(width: double.infinity)
               : sentence,

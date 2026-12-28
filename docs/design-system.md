@@ -171,6 +171,7 @@ Never while a page scrolls.
 | `LavkooLampCardWidget` | the one lit card | `LavkooLampCardWidget(figure: '13', words: 'Waiting for you to accept', onTap: open)` |
 | `LavkooWaitingWidget` | the lit card with what waits after it beside it | `LavkooWaitingWidget(figure: '13', words: ..., onTap: open, after: <LavkooCountPillWidget>[...])`; `LavkooNothingWaitsWidget(words: ...)` when all is done |
 | `LavkooCardWidget` | any other pane | `LavkooCardWidget(onTap: open, child: ...)` |
+| `LavkooPaperWidget` | one of many in a list: nothing shines through it, so it can be pushed aside, and the page it opens grows out of it | `LavkooPaperWidget(margin: const EdgeInsets.fromLTRB(16, 0, 16, 12), padding: const EdgeInsets.all(16), onTap: open, child: ...)` |
 | `LavkooPaneWidget` | the pane under all of these, for an outline of its own | `LavkooPaneWidget(cut: const LavkooCut(buttons: 2), child: ...)`, `outline: const LavkooReceiptBorder()` |
 | `LavkooNightPanelWidget` | a stage inside a sheet or a card | `LavkooNightPanelWidget(child: ...)` |
 | `LavkooGroupWidget`, `LavkooFactWidget` | facts under one heading | `LavkooGroupWidget(title: 'Payment', child: Column(children: <Widget>[LavkooFactWidget(name: 'Paid by', value: 'Card')]))` |
@@ -193,6 +194,7 @@ A figure is a finished text: an amount comes from `PriceConverter` or from the s
 | `LavkooMainFigureWidget` | a figure with its name over it | `LavkooMainFigureWidget(name: 'Balance', value: amount)`; amounts of several currencies are joined with a line break and stand under each other |
 | `LavkooFiguresWidget` | two to six figures of equal weight | `LavkooFiguresWidget(figures: <LavkooFigure>[LavkooFigure(name: 'Orders', value: '184')])` |
 | `LavkooCountPillWidget` | a count that is a way somewhere | `LavkooCountPillWidget(figure: '9', words: 'Waiting to be packed', onTap: open)` |
+| `LavkooPriceWidget`, `LavkooPriceBeforeText` | what something costs, with the price from before struck through and what was taken off | `LavkooPriceWidget(now: amount, before: amountBefore, off: '-5 %')`; `isInLine: true` where there is width |
 | `Counted.orders.inWords` | a count with its word, in the right plural | `Counted.orders.inWords(context, 12)` |
 
 ### Charts
@@ -250,7 +252,8 @@ written beside it.
 | `LavkooListFieldWidget` | many, in a menu | `LavkooListFieldWidget<int>(choices: names, chosen: 3, onChosen: choose)` |
 | `LavkooSelectWidget` | many with a name over them, chosen on a sheet | `LavkooSelectWidget<int>(label: 'Brand', options: names, chosen: 3, onChosen: choose)` |
 | `LavkooFieldWidget` | the name over any field | `LavkooFieldWidget(name: 'Name', isRequired: true, child: TextFormField(...))`; the look of the field itself comes from the theme |
-| `LavkooTapFieldWidget` | a field that opens something of yours | `LavkooTapFieldWidget(label: 'Region', value: region, onTap: open)` |
+| `LavkooTapFieldWidget` | a field that opens something of yours | `LavkooTapFieldWidget(label: 'Region', value: region, onTap: open)`; `isNamedAbove: true` in a form of `LavkooFieldWidget`s, here and for `LavkooSelectWidget` |
+| `LavkooTickTilesWidget` | a few things of which any number may be on, with their pictures | `LavkooTickTilesWidget(ticks: <LavkooTick>[LavkooTick(name: 'Paid', icon: Icons.payments_outlined, isOn: true, onChanged: keep)])` |
 | `LavkooPickWidget`, `LavkooDaysWidget` | the way to a day, and to days that can be cleared | `LavkooPickWidget(hint: 'Any day', value: day, onTap: ask)` |
 | `pickLavkooDay`, `pickLavkooDays`, `pickLavkooHour` | asking for them | `final DateTime? day = await pickLavkooDay(context, first: first, last: last);` never `showDatePicker` |
 | `LavkooWheelWidget`, `LavkooCalendarWidget` | the wheel and the calendar on their own | `LavkooWheelWidget(label: 'Hour', values: hours, chosen: 9, onChosen: keep)` |
@@ -268,11 +271,14 @@ written beside it.
 | `LavkooIconButtonWidget` | a small act on a row | `LavkooIconButtonWidget(icon: Icons.call_outlined, label: 'Call', onTap: call)` |
 | `LavkooPressWidget` | anything else that is pressed: light, sinking, a page that opens out of it | `LavkooPressWidget(onTap: open, child: ...)` |
 | `LavkooSwipeRowWidget` | a row pushed towards its end (the next step) or its start (call, write) | `LavkooSwipeRowWidget(list: 'orders', towardsEnd: LavkooSwipeAct(icon: Icons.check_rounded, label: 'Accept', onDone: ask), child: card)` |
+| `LavkooGrowWidget` | something that opens or closes in the middle of a page: its room follows it | `LavkooGrowWidget(child: isOpen ? details : null)`; never `AnimatedSize`, which fails where nothing may move |
 | `LavkooSwipeHintWidget` | saying so over the list, until it was done once | `LavkooSwipeHintWidget(list: 'orders', words: ...)` |
 | `LavkooActionsWidget` | what can be done with one thing, on a sheet | `LavkooActionsWidget(actions: <LavkooAction>[LavkooAction(icon: Icons.edit_outlined, name: 'Edit', onTap: edit)])` |
 | `LavkooMoreWidget` | the same behind three dots of a small row | `LavkooMoreWidget(actions: actions)` |
-| `showLavkooSheet` | a sheet; it is as high as what is in it, a high one opens at two thirds and rises when it is pulled or read | `showLavkooSheet<void>(context, (_) => LavkooSheetWidget(title: ..., actions: <Widget>[save], child: ...))`; `LavkooSheetHeadWidget(title: ...)` for a sheet laid out in a way of its own |
+| `showLavkooSheet` | a sheet; it is as high as what is in it, a high one opens at two thirds and rises when it is pulled or read | `showLavkooSheet<void>(context, (_) => LavkooSheetWidget(title: ..., actions: <Widget>[save], child: ...))`, `above:` for a sum or a reason that stays over the buttons; `LavkooSheetHeadWidget(title: ...)` for a sheet laid out in a way of its own |
 | `LavkooAskWidget` | a question before what cannot be taken back | `showLavkooSheet<void>(context, (_) => LavkooAskWidget(title: 'Cancel this order?', note: ..., action: 'Cancel the order', onYes: cancel))` |
+| `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first |
+| `LavkooGraveButtonWidget` | the button of what cannot be taken back, and `isGrave: true` on the sheet above | `LavkooGraveButtonWidget(text: 'Cancel the order', onPressed: ask)` |
 | `LavkooQuestionWidget` | a question with a field in it | `LavkooQuestionWidget(title: ..., onYes: send, child: TextField(...))` |
 | `LavkooAnswerWidget` | what became of it, drawn | `LavkooAnswerWidget.done(title: 'Order accepted', strip: LavkooStrip.ringsLink)`, `.refused(title:, note:)` |
 | `showCustomSnackBarWidget`, `showCustomToast` | a message; it hangs under the clock and never over a button | as always; both hang a `LavkooToastWidget` over everything (`lavkooMessage`), and it is felt in the hand |

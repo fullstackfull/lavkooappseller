@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
@@ -17,6 +18,7 @@ class LavkooSelectWidget<T> extends StatelessWidget {
     required this.onChosen,
     this.placeholder,
     this.isRequired = false,
+    this.isNamedAbove = false,
     this.leadingOf,
     this.isTaken,
   });
@@ -28,6 +30,9 @@ class LavkooSelectWidget<T> extends StatelessWidget {
   final ValueChanged<T>? onChosen;
   final String? placeholder;
   final bool isRequired;
+
+  /// Under its name like a [LavkooFieldWidget], for a form that holds both.
+  final bool isNamedAbove;
 
   /// What stands before the words of an option, such as a dot of its colour.
   final Widget Function(T option)? leadingOf;
@@ -48,6 +53,7 @@ class LavkooSelectWidget<T> extends StatelessWidget {
         value: options[chosen],
         placeholder: placeholder,
         isRequired: isRequired,
+        isNamedAbove: isNamedAbove,
         onTap: onChosen == null ? null : () => _open(context),
       );
 }

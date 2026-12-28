@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 import '../support/a_part_of_the_kit.dart';
@@ -92,4 +93,22 @@ void main() {
     expect(figure.left, greaterThanOrEqualTo(room.left - .5));
     expect(figure.right, lessThanOrEqualTo(room.right + .5));
   });
+
+  for (final (String given, String drawn) in <(String, String)>[
+    ('- SAR 4.53', 'SAR -4.53'),
+    ('-SAR 4.53', 'SAR -4.53'),
+    ('+ SAR 7.07', 'SAR +7.07'),
+    ('+ 12.500 KWD', '+ 12.500 KWD'),
+    ('-5 %', '-5 %'),
+  ]) {
+    testWidgets('a sign in front of "$given" stands at its number',
+        (WidgetTester tester) async {
+      await showPart(tester, LavkooFigureText(given), language: 'ar');
+
+      final Text figure = tester.widget<Text>(find.descendant(
+          of: find.byType(LavkooFigureText), matching: find.byType(Text)));
+      expect(figure.textSpan!.toPlainText(), drawn);
+      expect(figure.textDirection, TextDirection.ltr);
+    });
+  }
 }

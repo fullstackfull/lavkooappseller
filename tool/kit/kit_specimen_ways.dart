@@ -5,16 +5,20 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bubble_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chart_list_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_history_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_journey_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_key_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_stack_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_price_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_shares_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stars_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_state_mark.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_hint_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tick_tiles_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What goes on: the way of one order, what happened to it, the goods in it, what customers gave and wrote.
@@ -171,6 +175,37 @@ class _KitSpecimenWaysState extends State<KitSpecimenWays> {
               },
               counts: const <String, int>{'all': 14, 'pending': 3},
               onChosen: (_) {},
+            ),
+            LavkooTickTilesWidget(ticks: <LavkooTick>[
+              LavkooTick(
+                  name: 'مدفوع',
+                  icon: Icons.payments_outlined,
+                  isOn: true,
+                  onChanged: (_) {}),
+              LavkooTick(
+                  name: 'لم يُدفع بعد',
+                  icon: Icons.hourglass_empty_rounded,
+                  isOn: false,
+                  onChanged: (_) {}),
+            ]),
+            LavkooPaperWidget(
+              padding: const EdgeInsets.all(16),
+              onTap: () {},
+              child: const LavkooPriceWidget(
+                  now: 'SAR 76.00',
+                  before: 'SAR 80.00',
+                  off: '-5 %',
+                  size: 26,
+                  isInLine: true),
+            ),
+            LavkooDeedSheetWidget(
+              title: 'إلغاء الطلب 102999؟',
+              action: 'ألغِ الطلب',
+              done: 'أُلغي الطلب',
+              refused: 'لم يُلغَ الطلب',
+              isGrave: true,
+              onDeed: () async => null,
+              child: const Text('يُخبَر العميل بذلك، ولا يمكن الرجوع عنه.'),
             ),
             const LavkooSwipeHintWidget(
                 list: 'specimen',

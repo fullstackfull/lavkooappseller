@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_hint_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_row_widget.dart';
 import 'package:syriacosmeticsmanger/di_container.dart';
@@ -148,4 +149,35 @@ void main() {
     expect(find.text('Swipe an order'), findsNothing,
         reason: 'this phone has learnt it');
   });
+
+  for (final Brightness brightness in Brightness.values) {
+    testWidgets(
+        'the paper of a list lets nothing shine through and opens at a touch, in ${brightness.name} mode',
+        (WidgetTester tester) async {
+      final List<String> felt = feltSince(tester);
+      await showPart(
+          tester,
+          LavkooPaperWidget(
+              onTap: () => done.add('opened'), child: const Text('An order')),
+          brightness: brightness);
+
+      final BoxDecoration paper = tester
+          .widget<DecoratedBox>(find
+              .descendant(
+                  of: find.byType(LavkooPaperWidget),
+                  matching: find.byType(DecoratedBox))
+              .first)
+          .decoration as BoxDecoration;
+      for (final Color colour in <Color>[
+        if (paper.color != null) paper.color!,
+        ...?paper.gradient?.colors,
+      ]) {
+        expect(colour.a, 1);
+      }
+
+      await tester.tap(find.text('An order'));
+      expect(done, <String>['opened']);
+      expect(felt, <String>['lightImpact']);
+    });
+  }
 }
