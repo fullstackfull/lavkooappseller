@@ -51,6 +51,8 @@ class PlatformWindowModel {
         clamped: PlatformJson.flag(json['clamped']),
         timezone: PlatformJson.string(json['timezone']),
       );
+
+  bool isSameAs(PlatformWindowModel? other) => other != null && other.from == from && other.to == to;
 }
 
 /// How the figures were obtained: counted at the moment of the request, or kept.

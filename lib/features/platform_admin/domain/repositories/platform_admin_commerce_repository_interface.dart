@@ -1,9 +1,13 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 
-/// The prices, the stock, the offers, the coupons and the sets of products of the platform, as the platform admin API serves them.
+/// The sales over time, the prices, the stock, the offers, the coupons and the sets of products of the platform, as the platform admin API serves them.
 abstract class PlatformAdminCommerceRepositoryInterface {
+  Future<PlatformAdminResult<PlatformTrends>> trends(
+      {required String market, String? from});
+
   Future<PlatformAdminResult<PlatformProductFigures>> figures(
       {required int productId});
 

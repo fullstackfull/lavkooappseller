@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_product_sets_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_promotions_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_themes_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_trends_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_commerce_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_theme_service_interface.dart';
@@ -55,6 +56,9 @@ class PlatformAdminParts {
       PlatformAdminThemesController(
           session: session, service: services.themes));
 
+  late final PlatformAdminTrendsController trends = _keep(
+      PlatformAdminTrendsController(
+          session: session, service: services.commerce));
   late final PlatformAdminFiguresController figures = _keep(
       PlatformAdminFiguresController(
           session: session, service: services.commerce));

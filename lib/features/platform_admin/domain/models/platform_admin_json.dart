@@ -29,6 +29,20 @@ abstract final class PlatformJson {
 
   static int count(Object? value) => integer(value) ?? 0;
 
+  /// A share of a hundred, to the nearest whole one.
+  static int? percent(Object? value) => value is num && value.isFinite ? value.round() : null;
+
+  /// The line some numbers draw, in thousandths of the highest of them. What stands in it can be drawn and cannot be
+  /// read back as what was counted, which is what lets the amounts of a line through a rule that keeps no amount.
+  static List<int?> heights(Object? values) {
+    final List<num?> line = list(values).map((Object? value) => value is num && value.isFinite ? value : null).toList();
+    final num highest = line.fold<num>(0, (num high, num? value) => value != null && value > high ? value : high);
+
+    return line
+        .map((num? value) => value == null ? null : (highest == 0 || value < 0 ? 0 : (value * 1000 / highest).round()))
+        .toList();
+  }
+
   static bool flag(Object? value) => value == true;
 
   /// A moment written as ISO 8601, kept in UTC. Anything else is no moment.

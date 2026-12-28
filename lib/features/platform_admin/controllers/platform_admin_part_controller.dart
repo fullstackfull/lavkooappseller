@@ -17,6 +17,9 @@ class PlatformAdminHeld<T> {
   T? get value => _value;
   PlatformAdminFailure? get failure => _failure;
   bool get isLoading => _isLoading;
+
+  /// Whether [question] is what this is the answer to, or will be.
+  bool isOf(String question) => _of == question;
 }
 
 /// What every part of the daily management has in common: it reads for the market in view, holds one answer of each
@@ -45,6 +48,10 @@ abstract class PlatformAdminPartController extends ChangeNotifier {
       session.can(capability) &&
       session.isAtLeast(PlatformAdminLevel.dailyOperations);
 
+  /// The question behind an answer: what it is [of], under the grant it is asked with.
+  @protected
+  String asked(String of) => '${session.accessEpoch}/$of';
+
   @protected
   Future<void> read<T>(
     PlatformAdminHeld<T> held, {
@@ -52,7 +59,7 @@ abstract class PlatformAdminPartController extends ChangeNotifier {
     required Future<PlatformAdminResult<T>> Function() ask,
     bool force = false,
   }) async {
-    final String under = '${session.accessEpoch}/$of';
+    final String under = asked(of);
     final bool isAnother = held._of != under;
     if (!isAnother && !force && (held._isLoading || held._value != null)) {
       return;
