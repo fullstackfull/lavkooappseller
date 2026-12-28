@@ -110,10 +110,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'the size of a file'
   ),
-  'lib/features/control_tower/widgets/control_tower_widgets.dart': (
-    1,
-    'a change in per cent'
-  ),
   'lib/features/seller_center/screens/scorecard_screen.dart': (
     2,
     'ratings and rates in per cent'
@@ -170,10 +166,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
   'lib/features/reports/screens/product_report_screen.dart': (
     2,
     'quantities of products'
-  ),
-  'lib/features/action_center/widgets/action_center_widgets.dart': (
-    4,
-    'hours, a score and a stock'
   ),
   'lib/features/product_details/widgets/product_details_widget.dart': (
     1,

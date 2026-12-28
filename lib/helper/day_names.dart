@@ -84,6 +84,20 @@ abstract final class DayNames {
         .format(read);
   }
 
+  /// How long something takes or has taken: hours, days and hours, and whole days once a week is full.
+  static String span(BuildContext context, double hours) {
+    final int whole = hours.abs().round();
+    final int days = whole ~/ 24;
+    if (days == 0) return Counted.hours.inWords(context, whole);
+
+    final String inDays = Counted.days.inWords(context, days);
+    if (days >= 7 || whole % 24 == 0) return inDays;
+    return getTranslated('days_and_hours', context)!
+        .replaceFirst('{days}', inDays)
+        .replaceFirst(
+            '{hours}', Counted.hours.inWords(context, whole % 24));
+  }
+
   /// How long ago, for what waits: minutes, hours, days, and the date once a week has gone by.
   static String ago(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);

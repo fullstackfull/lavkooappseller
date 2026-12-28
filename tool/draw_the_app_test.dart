@@ -99,6 +99,7 @@ import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart
 import 'package:syriacosmeticsmanger/features/home/widgets/sales_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
+import 'package:syriacosmeticsmanger/features/notification/widgets/notification_dialog.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
@@ -126,7 +127,6 @@ import 'package:syriacosmeticsmanger/features/shipping/screens/category_wise_shi
 import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
 import 'package:syriacosmeticsmanger/features/shipping/widgets/product_wise_shipping_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
-import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_management_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_filter_bottomsheet.dart';
@@ -314,7 +314,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'shipping-product': () => const ProductWiseShippingWidget(),
   'shipping-choose': () => _sheet(const ChooseShippingDialogWidget()),
   'shipping-add': () => _sheet(const OrderWiseShippingAddScreen()),
-  'vat': () => const VatManagementScreen(),
   'vat-report': () => const VatReportScreen(),
   'vat-filter': () => _sheet(const VatFilterBottomSheet()),
   'vat-order': () => _sheet(TaxDetailBottomSheetWidget(

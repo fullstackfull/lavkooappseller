@@ -188,6 +188,18 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
 /// What one word said is said by another word of the same feature.
 const Map<String, String> _saidOtherwise = <String, String>{
+  // The remark stands under the words of the letter, without a heading of its own.
+  'notification/word/note': 'notification_note',
+  // Everything that waits, as the figure over the four lamps.
+  'action_center/word/all': 'all_levels',
+  'action_center/word/dismiss': 'hide_this',
+  'action_center/word/hours_late': 'late_by',
+  // The day a matter was promised for, in a sentence of its own.
+  'control_tower/word/due': 'promised_for',
+  'control_tower/word/overdue': 'promised_day_passed',
+  'control_tower/word/escalated': 'raised_unanswered',
+  'control_tower/word/system_health': 'parts_of_the_shop',
+  'control_tower/word/update_status': 'where_it_stands',
   // How often one customer may use a coupon stands among the terms of the whole coupon.
   'coupon/word/limit_for': 'user_limit',
   'coupon/word/user': 'user_limit',
