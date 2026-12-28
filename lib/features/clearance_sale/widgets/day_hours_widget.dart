@@ -12,9 +12,14 @@ class DayHoursWidget extends StatelessWidget {
   final String? from;
   final String? to;
 
+  static final DateFormat _hours = DateFormat('hh:mm a', 'en_US');
+
   /// An hour of the server as a moment of some day.
   static DateTime? read(String? hour) =>
-      hour == null ? null : DateFormat('hh:mm a', 'en_US').tryParse(hour);
+      hour == null ? null : _hours.tryParse(hour);
+
+  /// A moment as the server takes its hour.
+  static String write(DateTime moment) => _hours.format(moment);
 
   static double? _partOfTheDay(String? hour) {
     final DateTime? moment = read(hour);

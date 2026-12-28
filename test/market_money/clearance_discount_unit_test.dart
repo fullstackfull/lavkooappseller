@@ -280,6 +280,11 @@ Future<void> _choose(WidgetTester tester, Finder field, String unit) async {
   await _settle(tester);
 }
 
+/// What stands beside the box when more is typed than the product costs.
+Finder _tooMuchIn(Finder part) => find.descendant(
+    of: part,
+    matching: find.text('discount_amount_cannot_grater_then_product_price'));
+
 /// Types [amount] in the window and asks for the change.
 Future<void> _changeTo(WidgetTester tester, String amount) async {
   await tester.enterText(find.byType(TextFormField), amount);
@@ -431,13 +436,11 @@ void main() {
 
       for (final (String name, String tooMuch, String all) in _wholePrices) {
         api.changed.clear();
-        toasts.clear();
         await _openTheWindowOf(tester, name);
 
         await _changeTo(tester, tooMuch);
         expect(api.changed, isEmpty, reason: '$tooMuch off $name');
-        expect(toasts,
-            <String>['discount_amount_cannot_grater_then_product_price'],
+        expect(_tooMuchIn(_window), findsOneWidget,
             reason: '$tooMuch off $name');
 
         await _changeTo(tester, all);
@@ -459,13 +462,11 @@ void main() {
       for (final (String name, String tooMuch, String all, String less)
           in _cheapestSizes) {
         api.changed.clear();
-        toasts.clear();
         await _openTheWindowOf(tester, name);
 
         await _changeTo(tester, tooMuch);
         expect(api.changed, isEmpty, reason: '$tooMuch off $name');
-        expect(toasts,
-            <String>['discount_amount_cannot_grater_then_product_price'],
+        expect(_tooMuchIn(_window), findsOneWidget,
             reason: '$tooMuch off $name');
 
         await _changeTo(tester, all);
@@ -517,10 +518,7 @@ void main() {
           await _choose(tester, box, unit);
           expect(_unitOf(tester, box), unit);
 
-          final Finder refused = find.descendant(
-              of: item,
-              matching: find
-                  .text('discount_amount_cannot_grater_then_product_price'));
+          final Finder refused = _tooMuchIn(item);
           await tester.enterText(
               find.descendant(of: box, matching: find.byType(TextFormField)),
               tooMuch);

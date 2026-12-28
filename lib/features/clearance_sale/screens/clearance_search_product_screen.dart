@@ -44,7 +44,7 @@ class _ClearanceSearchProductScreenState
   Widget build(BuildContext context) {
     return Scaffold(
       appBar:
-          CustomAppBarWidget(title: getTranslated('add_products', context)),
+          CustomAppBarWidget(title: getTranslated('clearance_sale', context)),
       body: Consumer<ClearanceSaleController>(
         builder: (BuildContext context, ClearanceSaleController sale, _) {
           final List<Product> chosen = sale.selectedProductModel!;

@@ -545,7 +545,7 @@ class ClearanceSaleController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
   bool isEndTimeValid(String startTime, String endTime) {
-    final DateFormat format = DateFormat.jm(_language);
+    final DateFormat format = DateFormat('hh:mm a', _language);
 
     final DateTime start = format.parse(startTime);
     final DateTime end = format.parse(endTime);

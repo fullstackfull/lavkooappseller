@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/day_hours_widget.dart';
@@ -26,8 +25,8 @@ class TimePickerWidget extends StatelessWidget {
     final TimeOfDay? chosen =
         await showCustomTimePicker(dateTime: DayHoursWidget.read(time));
     if (chosen == null) return;
-    onTimeChanged(DateFormat.jm('en')
-        .format(DateTime(0, 1, 1, chosen.hour, chosen.minute)));
+    onTimeChanged(
+        DayHoursWidget.write(DateTime(0, 1, 1, chosen.hour, chosen.minute)));
   }
 
   @override
