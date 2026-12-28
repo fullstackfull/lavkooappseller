@@ -217,6 +217,12 @@ const Map<String, String> _saidOtherwise = <String, String>{
   'clearance_sale/word/till': 'every_day',
   // The switch of a product was called "status" for those who hear the page; it has its own words now.
   'clearance_sale/word/statuss': 'shown_in_the_sale',
+  // Where a rider's money goes is his bank card, under the word his page always had for it.
+  'delivery_man/word/bank_info': 'bank_information',
+  // The last button of the form says what it does: a new delivery man is added, a known one is saved.
+  'delivery_man/word/submit': 'add',
+  // His picture stands on his badge; it is asked for in words only where it is missing.
+  'delivery_man/word/profile_image': 'profile_image_is_required',
 };
 
 bool _isSaidOtherwise(

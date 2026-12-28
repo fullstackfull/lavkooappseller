@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field of a form under its own name, which stays to be read once the field is filled in.
 class LavkooFieldWidget extends StatelessWidget {
@@ -10,6 +10,7 @@ class LavkooFieldWidget extends StatelessWidget {
     required this.name,
     required this.child,
     this.note,
+    this.fault,
     this.media,
     this.isRequired = false,
     this.trailing,
@@ -20,6 +21,9 @@ class LavkooFieldWidget extends StatelessWidget {
   final String name;
   final Widget child;
   final String? note;
+
+  /// What is wrong with what stands in the field, said in the place of [note] until it is put right.
+  final String? fault;
 
   /// The upload this field takes, by its name in the server's table; what fits it is then written in the place of [note].
   final String? media;
@@ -47,7 +51,7 @@ class LavkooFieldWidget extends StatelessWidget {
                             text: ' *',
                             style: TextStyle(color: palette.warning)),
                     ]),
-                    style: robotoMedium.copyWith(
+                    style: LavkooType.label.copyWith(
                         fontSize: 14, color: palette.text),
                   ),
                 ),
@@ -55,7 +59,9 @@ class LavkooFieldWidget extends StatelessWidget {
               ]),
             ),
             child,
-            if (media != null)
+            if (fault != null)
+              LavkooGrowWidget(child: _fault(palette))
+            else if (media != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: MediaGuidanceWidget(of: media!, otherwise: note),
@@ -64,10 +70,32 @@ class LavkooFieldWidget extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: Text(note!,
-                    style: robotoRegular.copyWith(
+                    style: LavkooType.note.copyWith(
                         fontSize: 13, height: 1.5, color: palette.mutedText)),
               ),
           ]),
     );
   }
+
+  Widget _fault(LavkooPalette palette) => Semantics(
+        liveRegion: true,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+          child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(Icons.error_outline_rounded,
+                      size: 16, color: palette.error),
+                ),
+                Expanded(
+                  child: Text(fault!,
+                      style: LavkooType.note.copyWith(
+                          fontSize: 13, height: 1.5, color: palette.error)),
+                ),
+              ]),
+        ),
+      );
 }

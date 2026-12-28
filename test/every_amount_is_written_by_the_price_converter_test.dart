@@ -126,14 +126,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'the average of the ratings'
   ),
-  'lib/features/delivery_man/widgets/delivery_man_card_widget.dart': (
-    2,
-    'a rating and a count of orders'
-  ),
-  'lib/features/delivery_man/widgets/top_delivery_man_widget.dart': (
-    2,
-    'a rating and a count of orders'
-  ),
   'lib/features/order_details/widgets/order_earning_widget.dart': (
     1,
     'a commission in per cent'
