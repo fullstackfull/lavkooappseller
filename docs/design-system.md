@@ -184,6 +184,7 @@ Never while a page scrolls.
 | `LavkooReceiptWidget`, `LavkooDottedLineWidget` | sums that belong together, on torn paper | `LavkooReceiptWidget(lines: <Widget>[LavkooFactWidget(...)], total: LavkooFactWidget(..., isStrong: true))` |
 | `LavkooTicketWidget` | a coupon: what it is worth on the stub | `LavkooTicketWidget(worth: LavkooFigureText('15%'), isSpent: false, child: ...)` |
 | `LavkooStampWidget` | a decision that was made | `LavkooStampWidget(words: 'Approved', lands: true)` |
+| `LavkooSealWidget` | the wax on a letter with a sign or a number pressed into it; the place for it while there is no wax. `LavkooFlap` is the flap of the envelope under it | `LavkooSealWidget(wax: palette.accent, child: Text('3'))` |
 | `LavkooGateWidget`, `LavkooLogoWidget` | the pages before one is signed in: the shop by night, one thing standing in its light that says what the page is about, and the mark above it. What stands there goes while somebody types. A house that is not a shop wears a plate | `LavkooGateWidget(title: 'Sign in', standing: LavkooSceneWidget(LavkooScene.door, size: LavkooGateWidget.height), plate: 'Administration', child: form)` |
 
 ### Figures

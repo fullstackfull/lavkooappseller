@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One thing that can be done about a row, by its name.
@@ -42,9 +41,8 @@ class LavkooMoreWidget extends StatelessWidget {
               const SizedBox(width: 12),
               Flexible(
                 child: Text(action.name,
-                    style: robotoMedium.copyWith(
-                        fontSize: 14,
-                        color: action.isDanger ? palette.error : palette.text)),
+                    style: LavkooType.words(14, FontWeight.w600,
+                        action.isDanger ? palette.error : palette.text)),
               ),
             ]),
           ),

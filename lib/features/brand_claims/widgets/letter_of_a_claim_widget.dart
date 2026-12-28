@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_journey_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_seal_widget.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/domain/models/brand_claim_models.dart';
 import 'package:syriacosmeticsmanger/features/brand_claims/widgets/seal_of_a_claim_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -51,8 +52,10 @@ class LetterOfAClaimWidget extends StatelessWidget {
         Positioned.fill(
           child: IgnorePointer(
               child: CustomPaint(
-                  painter:
-                      _Flap(fill: palette.fill, line: palette.strongBorder))),
+                  painter: LavkooFlap(
+                      fill: palette.fill,
+                      line: palette.strongBorder,
+                      depth: _flap))),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -187,39 +190,4 @@ class LetterOfAClaimWidget extends StatelessWidget {
       ]),
     ];
   }
-}
-
-/// The flap of the envelope: two folds from its corners to the place of the seal.
-class _Flap extends CustomPainter {
-  const _Flap({required this.fill, required this.line});
-
-  final Color fill;
-  final Color line;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const double corner = 14;
-    final Path flap = Path()
-      ..moveTo(0, corner)
-      ..arcToPoint(const Offset(corner, 0),
-          radius: const Radius.circular(corner))
-      ..lineTo(size.width - corner, 0)
-      ..arcToPoint(Offset(size.width, corner),
-          radius: const Radius.circular(corner))
-      ..lineTo(size.width / 2 + 14, LetterOfAClaimWidget._flap)
-      ..quadraticBezierTo(size.width / 2, LetterOfAClaimWidget._flap + 8,
-          size.width / 2 - 14, LetterOfAClaimWidget._flap)
-      ..close();
-    canvas
-      ..drawPath(flap, Paint()..color = fill)
-      ..drawPath(
-          flap,
-          Paint()
-            ..color = line
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1);
-  }
-
-  @override
-  bool shouldRepaint(_Flap old) => old.fill != fill || old.line != line;
 }

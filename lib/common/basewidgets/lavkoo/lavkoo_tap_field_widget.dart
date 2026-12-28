@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field of a form that is answered elsewhere: touching it opens a calendar, a list or a page.
 class LavkooTapFieldWidget extends StatelessWidget {
@@ -67,10 +66,9 @@ class LavkooTapFieldWidget extends StatelessWidget {
           child: Text(isEmpty ? placeholder ?? '' : value!,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: robotoMedium.copyWith(
-                  fontSize: 14.5,
-                  height: 1.4,
-                  color: isEmpty ? palette.mutedText : palette.text)),
+              style: LavkooType.words(14.5, FontWeight.w600,
+                      isEmpty ? palette.mutedText : palette.text)
+                  .copyWith(height: 1.4)),
         ),
       ),
     );
