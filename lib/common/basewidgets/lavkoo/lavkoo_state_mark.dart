@@ -5,12 +5,17 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// Where an order stands, as a fill that is told apart without its colour: powder, satin, gloss, cream,
 /// and the closed emerald of what has arrived.
 enum LavkooState {
-  waiting,
-  confirmed,
-  prepared,
-  onTheRoad,
-  delivered,
-  gone;
+  waiting(Icons.hourglass_empty_rounded),
+  confirmed(Icons.check_circle_outline_rounded),
+  prepared(Icons.inventory_2_outlined),
+  onTheRoad(Icons.local_shipping_outlined),
+  delivered(Icons.meeting_room_outlined),
+  gone(Icons.close_rounded);
+
+  const LavkooState(this.icon);
+
+  /// Where the state is drawn larger than its mark.
+  final IconData icon;
 
   static LavkooState ofOrder(String? status) => switch (status) {
         'confirmed' => confirmed,

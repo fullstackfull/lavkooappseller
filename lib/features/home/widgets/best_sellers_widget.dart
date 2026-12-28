@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spark_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
@@ -100,60 +97,25 @@ class _SellerState extends State<_Seller> {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
     final BestSeller seller = widget.seller;
 
-    return MergeSemantics(
-      child: LavkooPressWidget(
-        onTap: _open,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 10, 16, 10),
-          child: Row(children: <Widget>[
-            LavkooPhotoWidget.arched(url: seller.image),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  LavkooProductNameWidget(name: seller.name),
-                  const SizedBox(height: 2),
-                  Text(
-                      getTranslated('units_sold', context)!
-                          .replaceFirst('{count}', '${seller.units}'),
-                      style:
-                          LavkooType.note.copyWith(color: palette.mutedText)),
-                  if (_stock != null)
-                    Text(_stock!,
-                        style: LavkooType.small
-                            .copyWith(height: 1.4, color: palette.warning)),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: <Widget>[
-                if (_isOpening)
-                  const SizedBox.square(
-                      dimension: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2.4))
-                else
-                  LavkooFigureText(seller.amount,
-                      size: 17, weight: 450, color: palette.text),
-                const SizedBox(height: 8),
-                ExcludeSemantics(
-                  child: LavkooSparkWidget(
-                      values: seller.series,
-                      isBars: true,
-                      width: 72,
-                      height: 20,
-                      color: palette.successMark),
-                ),
-              ],
-            ),
-          ]),
-        ),
+    return LavkooProductRowWidget(
+      url: seller.image,
+      name: seller.name,
+      note: getTranslated('units_sold', context)!
+          .replaceFirst('{count}', '${seller.units}'),
+      warning: _stock,
+      figure: seller.amount,
+      underFigure: ExcludeSemantics(
+        child: LavkooSparkWidget(
+            values: seller.series,
+            isBars: true,
+            width: 72,
+            height: 20,
+            color: LavkooPalette.of(context).successMark),
       ),
+      isOpening: _isOpening,
+      onTap: _open,
     );
   }
 }

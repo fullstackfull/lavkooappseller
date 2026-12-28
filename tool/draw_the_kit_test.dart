@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_theme.dart';
 import 'kit/kit_specimen.dart';
 import 'kit/kit_specimen_more.dart';
 import 'kit/kit_specimen_shapes.dart';
+import 'kit/kit_specimen_ways.dart';
 
 /// Draws every part of the kit on one long page, by day and by night, in Arabic and in English, without
 /// a server. The figures on it are specimens and are nowhere in the app.
@@ -43,6 +44,7 @@ void main() {
     'kit': KitSpecimen(),
     'more': KitSpecimenMore(),
     'shapes': KitSpecimenShapes(),
+    'ways': KitSpecimenWays(),
   };
   final Map<String, void Function(BuildContext)> sheets =
       <String, void Function(BuildContext)>{
