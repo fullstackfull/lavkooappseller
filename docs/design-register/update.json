@@ -4,6 +4,7 @@
     "kind": "frame",
     "holds": {},
     "ios": [
+      "Platform.isAndroid",
       "Platform.isIOS"
     ],
     "old look": {},

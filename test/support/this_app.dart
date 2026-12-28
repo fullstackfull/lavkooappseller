@@ -10,7 +10,7 @@ abstract final class ThisApp {
   static final RegExp shared = RegExp(r'^lib/(common|helper|main\.dart)');
 
   static final RegExp drawsNothing = RegExp(
-      r'/(controllers|domain|data|models|enums|enum|utill|localization|services)/|^lib/(helper|utill|di_container|notification)|_texts\.dart$');
+      r'/(controllers|domain|data|models|enums|enum|utill|localization|services|animations)/|^lib/(helper|utill|di_container|notification)|_texts\.dart$');
 
   /// The folders whose public widgets are pages.
   static final RegExp pages = RegExp(r'^lib/features/.*/screens?/');
@@ -30,25 +30,21 @@ abstract final class ThisApp {
   /// What a page is built in that takes the place of another one without being opened by a route.
   static const Set<String> pageShells = {'PlatformInsidePage'};
 
+  /// What it opens something with beside what Flutter has for that.
   static const Map<String, String> shows = {
     'showLavkooSheet': 'sheet',
-    'showModalBottomSheet': 'sheet',
-    'showCupertinoModalPopup': 'sheet',
-    'showMenu': 'sheet',
-    'showDialog': 'dialog',
-    'showGeneralDialog': 'dialog',
-    'showDatePicker': 'dialog',
-    'showTimePicker': 'dialog',
-    'MaterialPageRoute': 'page',
-    'CupertinoPageRoute': 'page',
-    'PageRouteBuilder': 'page',
   };
 
-  /// Drawn by Flutter itself; the row is the call.
-  static const Set<String> ofThePhone = {
-    'showMenu',
-    'showDatePicker',
-    'showTimePicker',
+  /// The methods that open something out of a variable, or lay something over the page, and what that is.
+  static const Map<String, String> unnamed = {
+    'lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#_open':
+        'the page of a step of the setup; _pageOf beside it names them, and each has its row',
+    'lib/features/pos/controllers/barcode_scan_controller.dart#_askWhichProduct':
+        'the list of the products, ProductListMenuScreen, which the controller is given',
+    'lib/features/splash/screens/splash_screen.dart#initCall':
+        'the page a notice is about; NotificationScreens names them, and each has its row',
+    'lib/notification/my_notification.dart#open':
+        'the page a notice or a link is about; NotificationScreens names them, and each has its row',
   };
 
   static const String? drawsSections = null;
@@ -83,7 +79,7 @@ abstract final class ThisApp {
     'plain controls': RegExp(
         r'\b(?:Checkbox|CheckboxListTile|Switch|FlutterSwitch|Radio|RadioListTile|PopupMenuButton|DropdownButton\w*|'
         r'ElevatedButton|Slider|ListTile|ExpansionTile|AppBar|TabBar|ChoiceChip|FilterChip|ActionChip|SfDateRangePicker|'
-        r'show(?:Date|Time)Picker)(?:<\w+>)?\('),
+        r'show(?:Date|Time)Picker)(?:\.(?:adaptive|icon))?(?:<\w+>)?\('),
     'old shadows': RegExp(r'\bThemeShadow\.'),
   };
 }

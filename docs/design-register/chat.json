@@ -10,6 +10,7 @@
       ]
     },
     "ios": [
+      "Platform.isAndroid",
       "TargetPlatform.iOS"
     ],
     "old look": {
@@ -35,6 +36,9 @@
     "family": "chat",
     "kind": "page",
     "holds": {},
+    "ios": [
+      "Platform.isAndroid"
+    ],
     "old look": {
       "old letters": 2,
       "colours by hand": 3,

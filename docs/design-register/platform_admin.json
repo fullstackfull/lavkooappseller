@@ -14,7 +14,7 @@
       "old letters": 15,
       "colours of the old theme": 20,
       "plain waiting": 6,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -38,7 +38,7 @@
       "old letters": 8,
       "colours of the old theme": 9,
       "plain waiting": 2,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -58,7 +58,7 @@
       "old letters": 10,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -122,7 +122,7 @@
       "old letters": 9,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -153,7 +153,7 @@
       "old letters": 8,
       "colours of the old theme": 10,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -167,7 +167,7 @@
       "old letters": 9,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -186,7 +186,7 @@
       "old letters": 8,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -200,7 +200,7 @@
       "old letters": 15,
       "colours of the old theme": 14,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -242,7 +242,7 @@
       "old letters": 9,
       "colours of the old theme": 9,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -256,7 +256,7 @@
       "old letters": 9,
       "colours of the old theme": 9,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -292,7 +292,7 @@
       "old letters": 9,
       "colours of the old theme": 7,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -306,7 +306,7 @@
       "old letters": 9,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -342,7 +342,7 @@
       "old letters": 13,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -361,7 +361,7 @@
       "old letters": 11,
       "colours of the old theme": 12,
       "plain waiting": 3,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -378,7 +378,7 @@
     "old look": {
       "old letters": 5,
       "colours of the old theme": 7,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -393,7 +393,7 @@
       "old letters": 8,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -429,7 +429,7 @@
       "old letters": 7,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -443,7 +443,7 @@
       "old letters": 9,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -478,7 +478,7 @@
       "old letters": 8,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -493,7 +493,7 @@
       "old letters": 9,
       "colours of the old theme": 10,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -507,7 +507,7 @@
       "old letters": 7,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -521,7 +521,7 @@
       "old letters": 9,
       "colours of the old theme": 11,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -535,7 +535,7 @@
       "old letters": 9,
       "colours of the old theme": 11,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -579,7 +579,7 @@
       "old letters": 10,
       "colours of the old theme": 11,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -596,7 +596,7 @@
       "old letters": 12,
       "colours of the old theme": 18,
       "plain waiting": 3,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -609,7 +609,7 @@
       "old letters": 2,
       "colours of the old theme": 3,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -620,6 +620,7 @@
       "fields": 3
     },
     "ios": [
+      "TargetPlatform.android",
       "TargetPlatform.iOS"
     ],
     "old look": {
@@ -642,7 +643,7 @@
       "old letters": 9,
       "colours of the old theme": 10,
       "plain waiting": 2,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -676,7 +677,7 @@
       "old letters": 9,
       "colours of the old theme": 10,
       "plain waiting": 3,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -704,7 +705,7 @@
       "old letters": 8,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -723,7 +724,7 @@
       "old letters": 8,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -743,7 +744,7 @@
       "old letters": 9,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 2
+      "plain controls": 3
     },
     "state": "waits"
   },
@@ -764,7 +765,7 @@
       "old letters": 11,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 2
+      "plain controls": 3
     },
     "state": "waits"
   },
@@ -782,7 +783,7 @@
       "old letters": 7,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -858,7 +859,7 @@
       "old letters": 5,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -894,7 +895,7 @@
       "old letters": 10,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -924,7 +925,7 @@
       "old letters": 6,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
@@ -943,7 +944,7 @@
       "old letters": 4,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -962,7 +963,7 @@
       "old letters": 12,
       "colours of the old theme": 4,
       "plain waiting": 1,
-      "plain controls": 1
+      "plain controls": 2
     },
     "state": "waits"
   },
@@ -980,7 +981,7 @@
       "old letters": 10,
       "colours of the old theme": 6,
       "plain waiting": 1,
-      "plain controls": 1,
+      "plain controls": 2,
       "none of the new parts": 1
     },
     "state": "waits"
