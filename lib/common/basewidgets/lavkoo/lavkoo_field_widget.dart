@@ -10,7 +10,6 @@ class LavkooFieldWidget extends StatelessWidget {
     required this.name,
     required this.child,
     this.note,
-    this.fault,
     this.media,
     this.isRequired = false,
     this.trailing,
@@ -31,8 +30,6 @@ class LavkooFieldWidget extends StatelessWidget {
   final bool isRequired;
   final Widget? trailing;
 
-  /// What is wrong with the answer. A field that is typed in says it itself, through its `errorText`.
-  final String? fault;
   final EdgeInsetsGeometry margin;
 
   @override
