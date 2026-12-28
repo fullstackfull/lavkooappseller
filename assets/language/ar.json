@@ -1022,7 +1022,7 @@
   "limit_user_hint": "على سبيل المثال: 10",
   "discount_amount_hint": "على سبيل المثال: 500",
   "minimum_purchase_hint": "على سبيل المثال: 100",
-  "coupon_list": "قائمة الكوبونات",
+  "coupon_list": "الكوبونات",
   "coupon_status_update_successfully": "تم تحديث حالة الكوبون بنجاح",
   "coupon_deleted_successfully": "تم حذف الكوبون بنجاح",
   "coupon_added_successfully": "تمت إضافة الكوبون بنجاح",

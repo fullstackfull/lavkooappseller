@@ -544,7 +544,7 @@ void main() {
       await ManagementShell.type(tester, 'Name of the coupon', 'Eid');
       await ManagementShell.type(tester, 'Coupon code', 'EID10');
       await ManagementShell.type(tester, 'Discount', '10');
-      await ManagementShell.type(tester, 'Min Purchase', '5.250');
+      await ManagementShell.type(tester, 'Smallest purchase', '5.250');
       expect(
           tester
               .widget<ButtonStyleButton>(
@@ -552,7 +552,7 @@ void main() {
               .onPressed,
           isNull,
           reason: 'a percentage has a most it can take off');
-      await ManagementShell.type(tester, 'Maximum Discount', '3.500');
+      await ManagementShell.type(tester, 'Maximum discount', '3.500');
       await ManagementShell.press(
           tester, ManagementShell.button('Save as a draft'));
       await ManagementShell.agree(tester);

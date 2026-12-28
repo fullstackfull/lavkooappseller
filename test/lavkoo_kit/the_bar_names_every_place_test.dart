@@ -5,7 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_wi
 import '../support/a_part_of_the_kit.dart';
 
 const Map<String, List<String>> _words = <String, List<String>>{
-  'en': <String>['Home', 'Orders', 'Refund', 'Products', 'Menu'],
+  'en': <String>['Home', 'Orders', 'Refunds', 'Products', 'Menu'],
   'ar': <String>['الرئيسية', 'الطلبات', 'المرتجعات', 'المنتجات', 'القائمة'],
 };
 
