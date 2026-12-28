@@ -30,21 +30,20 @@ class PlatformReturnTile extends StatelessWidget {
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+                spacing: 10,
+                runSpacing: 2,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   Text(
                       '${getTranslated('platform_admin_return', context)!} #${request.id}',
                       style:
                           LavkooType.words(16, FontWeight.w800, palette.text)),
-                  const SizedBox(width: 10),
                   if (requestedAt != null)
-                    Expanded(
-                      child: Text(PlatformAdminTexts.moment(requestedAt),
-                          textAlign: TextAlign.end,
-                          style: LavkooType.note
-                              .copyWith(color: palette.mutedText)),
-                    ),
+                    Text(PlatformAdminTexts.moment(requestedAt),
+                        style:
+                            LavkooType.note.copyWith(color: palette.mutedText)),
                 ]),
             const SizedBox(height: 14),
             PlatformWayBack(status: status),
