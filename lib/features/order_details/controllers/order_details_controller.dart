@@ -324,6 +324,7 @@ class OrderDetailsController extends ChangeNotifier{
       await Future.wait(<Future<void>>[getOrderDetails(orderID), getOrderBreakdown(orderID)]);
       final OrderController orders = Provider.of<OrderController>(Get.context!, listen: false);
       orders.getOrderList(Get.context!, 1, orders.orderType, orders.filterModel);
+      orders.movedOn.value++;
     } else {
       ApiChecker.checkApi(apiResponse);
     }

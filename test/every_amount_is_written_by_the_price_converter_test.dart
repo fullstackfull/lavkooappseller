@@ -153,10 +153,7 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'a rating'
   ),
-  'lib/features/home/widgets/transaction_chart_widget.dart': (
-    1,
-    'the scale beside the chart; the amount under the finger is written by PriceConverter'
-  ),
+  'lib/features/home/widgets/well_rated_widget.dart': (1, 'a rating'),
   'lib/features/reports/widgets/report_widgets.dart': (
     1,
     'the scale beside the chart; the amount under the finger is written by PriceConverter'

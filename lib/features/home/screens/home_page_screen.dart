@@ -21,16 +21,19 @@ import 'package:syriacosmeticsmanger/features/security/controllers/seller_permis
 import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/features/home/widgets/chart_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/best_sellers_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/earnings_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/home_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/features/home/widgets/completed_order_widget.dart';
-import 'package:syriacosmeticsmanger/features/home/widgets/on_going_order_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/stock_out_product_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/most_popular_product_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/top_selling_product_screen.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/home_title_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/orders_road_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/setup_steps_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/shop_today_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/stock_on_the_shelf_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/waiting_work_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/well_rated_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/top_delivery_man_view_widget.dart';
 
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 class HomePageScreen extends StatefulWidget {
   final Function? callback;
@@ -58,6 +61,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
       Provider.of<OrderController>(context, listen: false)
           .getOrderList(context, 1, 'all', null, reload: reload);
     }
+    Provider.of<ShopFiguresController>(context, listen: false).load();
     Provider.of<SellerAnalyticsController>(context, listen: false)
         .getAnalyticsFilterData('overall');
     Provider.of<SellerCenterController>(context, listen: false)
@@ -132,86 +136,64 @@ class _HomePageScreenState extends State<HomePageScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final VoidCallback? openOrders =
+        widget.callback == null ? null : () => widget.callback!();
+
     return Scaffold(
-      body: Consumer<OrderController>(
-        builder: (context, order, child) {
-          return RefreshIndicator(
-            onRefresh: () async {
-              Provider.of<SellerAnalyticsController>(context, listen: false)
-                  .setAnalyticsFilterName('overall');
-              Provider.of<SellerAnalyticsController>(context, listen: false)
-                  .setAnalyticsFilterType(0);
-              await _loadData(context, true);
-            },
-            child: CustomScrollView(
-              controller: _scrollController,
-              slivers: [
-                const HomeAppBarWidget(),
-                SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // First of everything, because a seller whose market is
-                      // stopped cannot sell at all, and because this is the only
-                      // screen a single market's pause reaches: MaintenanceScreen
-                      // is pushed on the PLATFORM-wide switch, which one paused
-                      // market does not set. It renders nothing whatsoever when
-                      // the seller's own market is selling, so the home screen of
-                      // a build with storefronts off is what it always was.
-                      const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
-                        child: PausedMarketNotice(),
-                      ),
-
-                      const SizedBox(height: 14),
-                      SellerCenterCardWidget(onOpenOrders: widget.callback == null ? null : () => widget.callback!())
-                          .animateSectionEntrance(index: 0),
-                      HomeShortcutsWidget(onSelectTab: widget.onSelectTab)
-                          .animateSectionEntrance(index: 1),
-
-                      // Above the order lists on purpose: what needs attention comes
-                      // before what merely happened. It renders nothing at all when
-                      // nothing is waiting.
-                      const ActionCenterCardWidget()
-                          .animateSectionEntrance(index: 2),
-
-                      OngoingOrderWidget(callback: widget.callback)
-                          .animateSectionEntrance(index: 3),
-
-                      CompletedOrderWidget(callback: widget.callback)
-                          .animateSectionEntrance(index: 4),
-
-                      const ChartWidget().animateSectionEntrance(index: 5),
-
-                      Consumer<ProductController>(
-                        builder: (context, products, child) =>
-                            (products.stockOutProductList ?? []).isEmpty
-                                ? const SizedBox()
-                                : const StockOutProductView(isHome: true)
-                                    .animateSectionEntrance(index: 6),
-                      ),
-
-                      const TopSellingProductScreen(isMain: true)
-                          .animateSectionEntrance(index: 7),
-
-                      const MostPopularProductScreen(isMain: true)
-                          .animateSectionEntrance(index: 8),
-
-                      if (Provider.of<SplashController>(context, listen: false)
-                              .configModel!
-                              .shippingMethod !=
-                          'inhouse_shipping')
-                        const TopDeliveryManViewWidget(isMain: true)
-                            .animateSectionEntrance(index: 9),
-
-                      const SizedBox(height: Dimensions.floatingNavClearance + 24),
-                    ],
-                  ),
-                )
-              ],
-            ),
-          );
+      body: RefreshIndicator(
+        onRefresh: () async {
+          Provider.of<SellerAnalyticsController>(context, listen: false)
+              .setAnalyticsFilterName('overall');
+          Provider.of<SellerAnalyticsController>(context, listen: false)
+              .setAnalyticsFilterType(0);
+          await _loadData(context, true);
         },
+        child: CustomScrollView(
+          controller: _scrollController,
+          slivers: [
+            const HomeAppBarWidget(),
+            SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // First of everything, because a seller whose market is
+                  // stopped cannot sell at all, and because this is the only
+                  // screen a single market's pause reaches: MaintenanceScreen
+                  // is pushed on the PLATFORM-wide switch, which one paused
+                  // market does not set. It renders nothing whatsoever when
+                  // the seller's own market is selling, so the home screen of
+                  // a build with storefronts off is what it always was.
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall),
+                    child: PausedMarketNotice(),
+                  ),
+
+                  const HomeTitleWidget(),
+                  const ShopTodayWidget(),
+                  const SizedBox(height: 12),
+                  WaitingWorkWidget(onOpenOrders: openOrders),
+                  const SetupStepsCardWidget(),
+                  HomeShortcutsWidget(onSelectTab: widget.onSelectTab),
+                  const ActionCenterCardWidget(),
+                  OrdersRoadWidget(onOpenOrders: openOrders),
+                  const BestSellersWidget(),
+                  StockOnTheShelfWidget(onOpenProducts: () => widget.onSelectTab?.call(3)),
+                  SellerCenterCardWidget(onOpenOrders: openOrders),
+                  const EarningsWidget(),
+                  const WellRatedWidget(),
+
+                  if (Provider.of<SplashController>(context, listen: false)
+                          .configModel!
+                          .shippingMethod !=
+                      'inhouse_shipping')
+                    const TopDeliveryManViewWidget(isMain: true),
+
+                  const SizedBox(height: Dimensions.floatingNavClearance + 24),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

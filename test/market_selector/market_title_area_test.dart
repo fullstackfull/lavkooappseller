@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -127,7 +126,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.byType(MarketLabel), findsOneWidget);
           expect(find.text('SA · SAR'), findsOneWidget);
-          expect(find.byIcon(CupertinoIcons.bell), findsOneWidget);
+          expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
           final Rect pill = tester.getRect(pillOf(find.byType(MarketLabel)));
           final Rect bell = tester.getRect(dashboardAction);
           expect(leftToRight ? pill.right <= bell.left : pill.left >= bell.right, isTrue, reason: 'the label comes before the bell');
@@ -159,7 +158,7 @@ void main() {
         await showDashboardBar(tester, storefrontsEnabled: false, locale: locale, textScale: 1.3);
 
         expect(find.byType(MarketLabel), findsNothing);
-        expect(find.byIcon(CupertinoIcons.bell), findsOneWidget);
+        expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
         expect(tester.getSize(dashboardLogo).width, greaterThan(90));
       });
 
@@ -167,7 +166,7 @@ void main() {
         await showDashboardBar(tester, locale: locale);
 
         expect(find.byType(MarketLabel), StorefrontConfig.enabled ? findsOneWidget : findsNothing);
-        expect(find.byIcon(CupertinoIcons.bell), findsOneWidget);
+        expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
       });
     });
 

@@ -70,6 +70,9 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
   OrderListFilterModel filterModel = OrderListFilterModel();
 
+  /// Rises each time an order was moved on, for whoever counts the orders that wait.
+  final ValueNotifier<int> movedOn = ValueNotifier<int>(0);
+
   Future<void> getOrderList(BuildContext? context, int offset, String status, OrderListFilterModel? filter, {bool reload = true}) async {
     readsAgain();
     if(reload) {

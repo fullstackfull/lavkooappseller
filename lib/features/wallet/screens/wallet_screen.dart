@@ -14,7 +14,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/features/transaction/screens/transaction_screen.dart';
 import 'package:syriacosmeticsmanger/features/wallet/widgets/wallet_transaction_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
-import 'package:syriacosmeticsmanger/features/home/widgets/chart_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/earnings_widget.dart';
 import 'package:syriacosmeticsmanger/features/wallet/widgets/withdraw_balance_widget.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
@@ -89,7 +89,7 @@ class _WalletScreenState extends State<WalletScreen> {
               ),
               Consumer<TransactionController>(builder: (context, transactions, _) => _history(context, transactions)),
 
-              const ChartWidget().animateSectionEntrance(index: 2),
+              const EarningsWidget(),
             ],
           ),
         ),

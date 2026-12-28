@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/chat/screens/inbox_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
@@ -14,8 +15,6 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What a seller does many times a day, one touch from home. A role that may not use a screen is not
 /// offered it here either.
@@ -23,6 +22,8 @@ class HomeShortcutsWidget extends StatelessWidget {
   const HomeShortcutsWidget({super.key, this.onSelectTab});
 
   final ValueChanged<int>? onSelectTab;
+
+  static const int _aRow = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +54,6 @@ class HomeShortcutsWidget extends StatelessWidget {
         _Shortcut(
             icon: Icons.add_rounded,
             label: getTranslated('add_product', context),
-            isStrong: true,
             onTap: () => open(const AddProductTabView(fromHome: false))),
       if (sellsAtTheTill && scope.allows(SellerScreen.pointOfSale))
         _Shortcut(
@@ -93,65 +93,55 @@ class HomeShortcutsWidget extends StatelessWidget {
             onTap: () => open(const AnalyticsScreen())),
     ];
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(12, 18, 12, 4),
-      child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start, children: shortcuts),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 0),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) => Wrap(
+          runSpacing: 14,
+          children: <Widget>[
+            for (final Widget shortcut in shortcuts)
+              SizedBox(width: room.maxWidth / _aRow, child: shortcut),
+          ],
+        ),
+      ),
     );
   }
 }
 
 class _Shortcut extends StatelessWidget {
   const _Shortcut(
-      {required this.icon,
-      required this.label,
-      required this.onTap,
-      this.isStrong = false});
+      {required this.icon, required this.label, required this.onTap});
 
   final IconData icon;
   final String? label;
   final VoidCallback onTap;
-  final bool isStrong;
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return MergeSemantics(
-      child: SizedBox(
-        width: 78,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(LavkooShape.inner),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Column(children: <Widget>[
-              Container(
-                width: 56,
-                height: 56,
-                decoration: BoxDecoration(
-                  color: isStrong ? palette.primary : palette.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                      color: isStrong ? palette.accent : palette.border),
-                ),
-                child: Icon(icon,
-                    size: 24,
-                    color: isStrong ? palette.onPrimary : palette.primary),
-              ),
-              const SizedBox(height: 8),
-              Text(label ?? '',
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall,
-                      height: 1.25,
-                      color: palette.text)),
-            ]),
+      child: LavkooPressWidget(
+        onTap: onTap,
+        child: Column(children: <Widget>[
+          Container(
+            width: 54,
+            height: 54,
+            decoration: BoxDecoration(
+              color: palette.fill,
+              shape: BoxShape.circle,
+              border: Border.all(color: palette.border),
+            ),
+            child: Icon(icon, size: 24, color: palette.text),
           ),
-        ),
+          const SizedBox(height: 7),
+          Text(label ?? '',
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: LavkooType.small
+                  .copyWith(height: 1.3, color: palette.secondText)),
+        ]),
       ),
     );
   }

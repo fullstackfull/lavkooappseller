@@ -19,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/bank_info/domain/repositories/bank
 import 'package:syriacosmeticsmanger/features/bank_info/domain/services/bank_info_service.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/domain/services/bank_info_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/repositories/seller_analytics_repository.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/repositories/seller_analytics_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/services/seller_analytics_service.dart';
@@ -243,7 +244,6 @@ import 'features/product/domain/repositories/product_repository.dart';
 import 'features/product/domain/services/product_service_interface.dart';
 import 'features/review/domain/repositories/product_review_repository.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
-import 'common/controller/show_bottom_sheet_controller.dart';
 
 final sl = GetIt.instance;
 
@@ -458,6 +458,7 @@ Future<void> init() async {
   sl.registerFactory(() => AuthController(authServiceInterface: sl()));
   sl.registerFactory(() => BankInfoController(bankInfoServiceInterface: sl()));
   sl.registerFactory(() => SellerAnalyticsController(sellerAnalyticsServiceInterface: sl()));
+  sl.registerFactory(() => ShopFiguresController(analytics: sl(), controlTower: sl()));
   sl.registerFactory(() => SellerCenterController(sellerCenterServiceInterface: sl()));
   sl.registerFactory(() => ReportController(reportServiceInterface: sl()));
   sl.registerFactory(() => BulkJobController(bulkJobServiceInterface: sl()));
@@ -500,7 +501,6 @@ Future<void> init() async {
   sl.registerFactory(() => CustomerController(cartServiceInterface: sl()));
   sl.registerFactory(() => CouponDiscountController(cartServiceInterface: sl()));
   sl.registerFactory(() => BarcodeScanController(cartServiceInterface: sl()));
-  sl.registerFactory(() => ShowBottomSheetController());
   sl.registerFactory(() => TutorialController());
   sl.registerFactory(() => AddProductImageController(shopServiceInterface: sl()));
   sl.registerFactory(() => VariationController(addProductServiceInterface: sl()));

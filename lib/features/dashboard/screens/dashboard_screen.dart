@@ -3,6 +3,8 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lit_page_widget.dart';
+import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
@@ -22,8 +24,10 @@ import 'package:syriacosmeticsmanger/helper/network_info.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
 import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
@@ -51,10 +55,13 @@ class DashboardScreenState extends State<DashboardScreen> {
   final Set<int> _visitedTabs = {0, 1};
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
   FlutterLocalNotificationsPlugin? flutterLocalNotificationsPlugin;
+  late final ValueNotifier<int> _ordersMovedOn;
 
   @override
   void initState() {
     super.initState();
+    _ordersMovedOn = Provider.of<OrderController>(context, listen: false).movedOn
+      ..addListener(_countTheOrders);
     String languageCode = LocalizationController.apiLanguageCode(context);
     // getSellerInfo() is fetched by HomePageScreen; calling it here too meant
     // two identical requests on every cold start.
@@ -92,6 +99,14 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   @override
+  void dispose() {
+    _ordersMovedOn.removeListener(_countTheOrders);
+    super.dispose();
+  }
+
+  void _countTheOrders() => Provider.of<SellerAnalyticsController>(context, listen: false).readStanding();
+
+  @override
   Widget build(BuildContext context) {
     final GetIt locator = GetIt.instance;
     final SellerPermissionController? permissions = widget.permissionController ??
@@ -116,6 +131,8 @@ class DashboardScreenState extends State<DashboardScreen> {
     final bool posEnabled = Provider.of<SplashController>(context).configModel?.posActive == 1
         && Provider.of<ProfileController>(context).userInfoModel?.posActive == 1;
     final List<SellerDashboardTab> navItems = SellerDashboardTab.visible(posEnabled: posEnabled, scope: scope);
+    final int? ordersToAccept = context.select<SellerAnalyticsController, int?>(
+        (SellerAnalyticsController analytics) => analytics.standing?.pending);
     if (!navItems.any((SellerDashboardTab item) => item.page == _pageIndex)) {
       // The tab was open and its entry has gone -- POS access revoked while it was showing, or the role read after the first
       // frame -- so land back on Home instead of leaving an orphaned page on screen.
@@ -147,7 +164,11 @@ class DashboardScreenState extends State<DashboardScreen> {
         bottomNavigationBar: LavkooNavBarWidget(
           places: [
             for (final item in navItems)
-              LavkooNavPlace(icon: item.icon, label: getTranslated(item.label, context) ?? item.label),
+              LavkooNavPlace(
+                icon: item.icon,
+                label: getTranslated(item.label, context) ?? item.label,
+                count: item == SellerDashboardTab.orders ? ordersToAccept : null,
+              ),
           ],
           currentIndex: _selectedNavIndex(navItems),
           onTap: (int index) => setPage(navItems[index].page),
@@ -155,18 +176,31 @@ class DashboardScreenState extends State<DashboardScreen> {
         // IndexedStack keeps each tab's State alive. With PageView.builder the
         // Home tab was disposed on every switch and re-fired its ~16 startup
         // requests when the user came back to it.
-        body: LitPageWidget(
-          page: _pageIndex,
-          child: IndexedStack(
-            index: _pageIndex,
-            children: [
-              for (int i = 0; i < _screens.length; i++)
-                _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
-            ],
+        body: Stack(children: [
+          NotificationListener<ScrollNotification>(
+            onNotification: _standAsideWhileScrolled,
+            child: LitPageWidget(
+              page: _pageIndex,
+              child: IndexedStack(
+                index: _pageIndex,
+                children: [
+                  for (int i = 0; i < _screens.length; i++)
+                    _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
+                ],
+              ),
+            ),
           ),
-        ),
+          const CookiesWidget(),
+        ]),
       ),
     );
+  }
+
+  bool _standAsideWhileScrolled(ScrollNotification scroll) {
+    final TutorialController notice = Provider.of<TutorialController>(context, listen: false);
+    if (scroll is ScrollStartNotification) notice.setVisibility(false);
+    if (scroll is ScrollEndNotification) notice.setVisibility(true);
+    return false;
   }
 
   int _selectedNavIndex(List<SellerDashboardTab> navItems) {

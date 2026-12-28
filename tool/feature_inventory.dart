@@ -88,6 +88,14 @@ const Map<String, String> movedTo = <String, String>{
   // Under this name a refund showed the date it was asked for. It says so now, and only the page of
   // an order speaks of the date of the order.
   'refund/word/order_date_details': 'order_details',
+  // The first page shows what is rated highest as photographs that are drawn past, and leads to the page
+  // of all of them, which the product feature opens.
+  'home/page/MostPopularProductScreen': 'product',
+  // What floats over the foot of the tabs is drawn by the dashboard and not over the whole app any more,
+  // so no other page has to hide it.
+  'addProduct/action/setVisibility': 'dashboard',
+  'shared/action/setVisibility': 'dashboard',
+  'shared/action/isShowCookies': 'product',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;
@@ -138,6 +146,23 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     (feature == 'bank_info' &&
         name == 'ac_holder' &&
         isStillThere(now, feature, kind, 'account_holder')) ||
+    // Two tables of the orders of a period, those on their way and those that are over. They stand on one
+    // road now, under one heading.
+    (feature == 'home' &&
+        const <String>{'business_analytics', 'completed_orders'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'where_the_orders_stand')) ||
+    // The steps of setting a shop up were a box over the page, with what hid the way to them under sheets
+    // and other pages. They are a sheet of the kit, and the way to them is a card of the first page.
+    (const <String>{
+          'CustomTutorialDialog',
+          'TutorialDialogController',
+          'ShowBottomSheetController',
+          'openBottomSheet',
+          'closeBottomSheet',
+        }.contains(name) &&
+        (now['dashboard']?['sheet']?.contains('SetupStepsSheetWidget') ??
+            false)) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them.
     (feature == 'settings' &&
         kind == 'word' &&

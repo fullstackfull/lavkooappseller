@@ -2,8 +2,9 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 
 /// How bad, in one colour.
@@ -15,28 +16,32 @@ class InsightSeverity {
   static const List<String> order = <String>['critical', 'high', 'medium', 'low'];
 
   static Color color(BuildContext context, String severity) => switch (severity) {
-        'critical' => LavkooPalette.of(context).error,
-        'high' => LavkooPalette.of(context).warning,
-        'medium' => LavkooPalette.of(context).warning,
-        _ => LavkooPalette.of(context).primary,
+        'critical' || 'high' || 'medium' => LavkooPalette.of(context).warning,
+        _ => LavkooPalette.of(context).secondText,
       };
 }
 
-/// How pressing something is: a mark of its colour, and its name for whoever does not see colours.
+/// How pressing something is: the more so, the fuller the mark is lit. Its name is there for whoever hears the page.
 class SeverityMarkWidget extends StatelessWidget {
   final String severity;
   const SeverityMarkWidget({super.key, required this.severity});
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final Color color = InsightSeverity.color(context, severity);
+    final bool isCritical = severity == 'critical';
 
     return Semantics(
       label: getTranslated('severity_$severity', context) ?? severity,
       child: Container(
         width: 38,
         height: 38,
-        decoration: BoxDecoration(color: color.withValues(alpha: .1), shape: BoxShape.circle),
+        decoration: BoxDecoration(
+          color: isCritical ? palette.badge : color.withValues(alpha: severity == 'high' ? .16 : .07),
+          shape: BoxShape.circle,
+          border: severity == 'high' ? Border.all(color: palette.accent) : null,
+        ),
         child: Icon(
             switch (severity) {
               'critical' => Icons.error_outline_rounded,
@@ -44,7 +49,7 @@ class SeverityMarkWidget extends StatelessWidget {
               _ => Icons.info_outline_rounded,
             },
             size: 21,
-            color: color),
+            color: isCritical ? palette.onBadge : color),
       ),
     );
   }
@@ -63,13 +68,29 @@ class InsightCardWidget extends StatelessWidget {
   const InsightCardWidget({super.key, required this.insight, this.onTap, this.onDismiss});
 
   @override
+  Widget build(BuildContext context) => LavkooCardWidget(
+        padding: EdgeInsets.zero,
+        child: InsightRowWidget(insight: insight, onTap: onTap, onDismiss: onDismiss),
+      );
+}
+
+/// The same thing as a line of a pane that holds several.
+class InsightRowWidget extends StatelessWidget {
+  final SellerInsightModel insight;
+  final VoidCallback? onTap;
+  final VoidCallback? onDismiss;
+
+  const InsightRowWidget({super.key, required this.insight, this.onTap, this.onDismiss});
+
+  @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final String? detail = _detail(context);
     final bool isDismissible = insight.dismissible && onDismiss != null;
 
-    return LavkooCardWidget(
+    return LavkooPressWidget(
       onTap: onTap,
+      child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(14, 12, isDismissible ? 2 : 12, 12),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         SeverityMarkWidget(severity: insight.severity),
@@ -77,16 +98,15 @@ class InsightCardWidget extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(getTranslated(insight.title, context) ?? insight.title,
-                style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
+                style: LavkooType.label.copyWith(height: 1.4, color: palette.text)),
             if (insight.body?.isNotEmpty ?? false)
-              Text(insight.body!,
+              Text(lavkooQuotesApart(insight.body!),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText)),
+                  style: LavkooType.note.copyWith(height: 1.5, color: palette.mutedText)),
             if (detail != null)
               Text(detail,
-                  style: robotoMedium.copyWith(
-                      fontSize: 13, height: 1.6, color: InsightSeverity.color(context, insight.severity))),
+                  style: LavkooType.small.copyWith(height: 1.6, color: InsightSeverity.color(context, insight.severity))),
           ]),
         ),
         if (isDismissible)
@@ -101,6 +121,7 @@ class InsightCardWidget extends StatelessWidget {
             child: Icon(Icons.chevron_right_rounded, size: 20, color: palette.mutedText),
           ),
       ]),
+      ),
     );
   }
 

@@ -59,6 +59,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/screens/finance_control_screen.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
+import 'package:syriacosmeticsmanger/di_container.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_info_screen.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_editing_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
@@ -91,6 +93,9 @@ import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_steps_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
+import 'package:syriacosmeticsmanger/features/home/widgets/sales_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
@@ -132,6 +137,7 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 import '../test/served_world/a_phone_of_the_tests.dart';
 import '../test/served_world/served_world.dart';
+import 'answers_from_a_folder.dart';
 
 /// Draws the pages of the whole app, in the look and the language asked for, for somebody who has to approve how it looks.
 ///
@@ -142,9 +148,11 @@ import '../test/served_world/served_world.dart';
 ///
 /// `ONLY=home,orders` draws those pages alone.
 /// `SELLER_EMAIL` and `SELLER_PASSWORD` sign in as somebody else than the shop of a served world, to see the pages with the figures of a full test shop.
-/// `TALL=2400` draws a longer screen, to see a whole page at once.
-final Size _phone =
-    Size(392, double.parse(Platform.environment['TALL'] ?? '850'));
+/// `TALL=2400` draws a longer screen, to see a whole page at once, and `WIDTH=360` a narrower phone.
+/// `STILL=1` draws them as somebody sees them who asked their phone for less movement.
+/// `ANSWERS=/some/folder` lets some requests be answered by files, see [AnswersFromAFolder].
+final Size _phone = Size(double.parse(Platform.environment['WIDTH'] ?? '392'),
+    double.parse(Platform.environment['TALL'] ?? '850'));
 
 final Map<String, String> _asked = Platform.environment;
 
@@ -362,7 +370,7 @@ void main() {
   final LiveTestWidgetsFlutterBinding binding = LiveTestWidgetsFlutterBinding()
     ..framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('the pages of the app', (WidgetTester tester) async {
+  testWidgets(' ', (WidgetTester tester) async {
     tester.view.physicalSize = _phone * 2;
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);
@@ -371,6 +379,11 @@ void main() {
     HttpOverrides.global = OnlyThisMachine();
     await beAPhone(binding);
     final bool isEnglish = _asked['LANGUAGE'] == 'en';
+    if (_asked['STILL'] == '1') {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+    }
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues(<String, Object>{
       AppConstants.theme: _asked['LOOK'] == 'dark',
@@ -385,6 +398,10 @@ void main() {
     await app.main();
     FlutterError.onError = painter.remember;
     await painter.waitFor(find.byType(LoginScreen));
+    final String? answers = _asked['ANSWERS'];
+    if (answers != null) {
+      sl<DioClient>().dio!.interceptors.insert(0, AnswersFromAFolder(answers));
+    }
     await painter.wait(1500);
     await painter.keep('login');
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -415,6 +432,7 @@ void main() {
             : find.byKey(const ValueKey<String>('login')));
     await painter.waitFor(find.byType(DashboardScreen));
     await painter.wait(6000);
+    await painter.keep('low-stock');
     await painter.closeTheNotice();
     await painter.keep('home');
     for (final String part in <String>['home-below', 'home-3', 'home-4']) {
@@ -423,6 +441,19 @@ void main() {
           find.byType(CustomScrollView).first, const Offset(0, -620));
       await painter.wait(1200);
       await painter.keep(part);
+    }
+
+    for (final (String, void Function(BuildContext)) sheet
+        in <(String, void Function(BuildContext))>[
+      ('sales', openTheSales),
+      ('setup', openTheSetupSteps),
+    ]) {
+      if (!painter.wants(sheet.$1)) continue;
+      sheet.$2(tester.element(find.byType(HomePageScreen)));
+      await painter.wait(3500);
+      await painter.keep(sheet.$1);
+      navigatorKey.currentState!.pop();
+      await painter.wait(900);
     }
 
     final Finder tabs = find.byType(LavkooNavBarWidget);

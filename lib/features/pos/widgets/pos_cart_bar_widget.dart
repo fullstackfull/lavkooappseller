@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
@@ -9,8 +8,8 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// The way from the shelf to the bill, with what is in the cart so far. It stands between the button of
-/// the scanner and the one of the setup steps, and only while there is something to pay for.
+/// The way from the shelf to the bill, with what is in the cart so far. It stands beside the button of
+/// the scanner, and only while there is something to pay for.
 class PosCartBarWidget extends StatelessWidget {
   const PosCartBarWidget({super.key});
 
@@ -22,7 +21,7 @@ class PosCartBarWidget extends StatelessWidget {
     if (lines == 0) return const SizedBox();
 
     return PositionedDirectional(
-      start: context.watch<TutorialController>().isVisible ? 80 : 16,
+      start: 16,
       end: 88,
       bottom: Dimensions.floatingNavClearance,
       child: Material(

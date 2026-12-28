@@ -16,7 +16,6 @@ import 'package:syriacosmeticsmanger/features/ai/widgets/ai_fill_button_widget.d
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -170,7 +169,6 @@ class AddProductScreenState extends State<AddProductScreen> with TickerProviderS
       }
     }
     Provider.of<AiController>(Get.context!,listen: false).setRequestType(false, willUpdate: false);
-    Provider.of<TutorialController>(Get.context!,listen: false).setVisibility(false, isUpdate: false);
 
     if(Provider.of<SplashController>(context,listen: false).configModel?.isAiFeatureActive == 1) {
       Provider.of<AiController>(Get.context!,listen: false).generateLimitCheck();

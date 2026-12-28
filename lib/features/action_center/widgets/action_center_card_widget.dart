@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
@@ -8,8 +9,6 @@ import 'package:syriacosmeticsmanger/features/action_center/screens/action_cente
 import 'package:syriacosmeticsmanger/features/action_center/widgets/action_center_widgets.dart';
 import 'package:syriacosmeticsmanger/features/action_center/widgets/insight_action_handler.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What needs attention, at the top of the home feed.
 ///
@@ -39,33 +38,48 @@ class ActionCenterCardWidget extends StatelessWidget {
             title: getTranslated('action_center', context) ?? '',
             trailing: actions.urgentCount > 0
                 ? Badge(
-                    backgroundColor: palette.error,
-                    textColor: palette.onPrimary,
+                    backgroundColor: palette.badge,
+                    textColor: palette.onBadge,
                     label: Text('${actions.urgentCount}'),
                   )
                 : null,
-            onViewAll: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ActionCenterScreen())),
+            onViewAll: () => _openAll(context),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              ...preview.map((insight) => Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: InsightCardWidget(
-                      insight: insight,
-                      onTap: () => InsightActionHandler.open(context, insight),
-                    ),
-                  )),
+          LavkooCardWidget(
+            margin: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(children: [
+              for (final (int index, SellerInsightModel insight) in preview.indexed) ...[
+                if (index > 0) const Divider(height: 1, indent: 66),
+                InsightRowWidget(
+                  insight: insight,
+                  onTap: () => InsightActionHandler.open(context, insight),
+                ),
+              ],
 
-              if (remaining > 0)
-                Text('+$remaining ${getTranslated('more_waiting', context) ?? ''}',
-                    style: robotoRegular.copyWith(
-                        fontSize: Dimensions.fontSizeSmall, color: palette.mutedText)),
+              if (remaining > 0) ...[
+                const Divider(height: 1, indent: 66),
+                InkWell(
+                  onTap: () => _openAll(context),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(66, 14, 16, 14),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text('+$remaining ${getTranslated('more_waiting', context) ?? ''}',
+                            style: LavkooType.label.copyWith(color: palette.warning)),
+                      ),
+                      Icon(Icons.chevron_right_rounded, size: 20, color: palette.mutedText),
+                    ]),
+                  ),
+                ),
+              ],
             ]),
           ),
         ]);
       },
     );
   }
+
+  void _openAll(BuildContext context) => Navigator.of(context)
+      .push(MaterialPageRoute(builder: (_) => const ActionCenterScreen()));
 }

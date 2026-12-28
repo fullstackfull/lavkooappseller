@@ -300,11 +300,12 @@ void main() {
           .ancestor(of: find.text(name).at(at), matching: find.byType(Row))
           .first;
 
-      return tester
+      final Text value = tester
           .widgetList<Text>(
               find.descendant(of: row, matching: find.byType(Text)))
-          .last
-          .data!;
+          .last;
+
+      return value.data ?? value.textSpan!.toPlainText();
     }
 
     expect(
