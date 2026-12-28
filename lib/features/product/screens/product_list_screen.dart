@@ -101,8 +101,7 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
                 ),
                 const _LetIntoTheShop(),
                 Expanded(
-                  child: ProductShelvesWidget(
-                      isTab: widget.isTab, onClearSearch: _clearSearch),
+                  child: ProductShelvesWidget(onClearSearch: _clearSearch),
                 ),
               ]),
       ),

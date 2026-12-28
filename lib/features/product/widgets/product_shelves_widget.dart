@@ -10,7 +10,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_hint
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lazy_paginated_list_view.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
@@ -22,19 +21,15 @@ import 'package:syriacosmeticsmanger/features/product/widgets/product_on_shelf_w
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
-/// The shelves of the shop, board under board, and the button that puts another product on them.
+/// The shelves of the shop, board under board, and over them the button that puts another product on them.
 class ProductShelvesWidget extends StatefulWidget {
   const ProductShelvesWidget({
     super.key,
-    required this.isTab,
     required this.onClearSearch,
   });
 
-  /// Stands above the bar at the foot of the app.
-  final bool isTab;
   final VoidCallback onClearSearch;
 
   @override
@@ -44,54 +39,38 @@ class ProductShelvesWidget extends StatefulWidget {
 class _ProductShelvesWidgetState extends State<ProductShelvesWidget> {
   final ScrollController _scroll = ScrollController();
 
-  /// The last product is not to stand under the button.
-  final ValueNotifier<bool> _isAtTheEnd = ValueNotifier<bool>(false);
-
   @override
   void initState() {
     super.initState();
-    _scroll.addListener(_follow);
     context.read<ProductController>().readPageOfProducts(context, 1);
   }
 
   @override
   void dispose() {
     _scroll.dispose();
-    _isAtTheEnd.dispose();
     super.dispose();
   }
-
-  void _follow() => _isAtTheEnd.value =
-      _scroll.position.maxScrollExtent > 0 && _scroll.position.extentAfter < 24;
 
   @override
   Widget build(BuildContext context) {
     final ProductController products = context.watch<ProductController>();
     final List<Product>? shelf = products.sellerProductModel?.products;
 
-    return Stack(children: <Widget>[
-      shelf == null
-          ? LavkooUnreadWidget(
-              why: products.whyNotRead(ProductController.ofTheShop),
-              again: () => products.showProducts(context),
-              waiting: const OrderShimmer(),
-            )
-          : RefreshIndicator(
-              onRefresh: () => products.readPageOfProducts(context, 1),
-              child: shelf.isEmpty
-                  ? _NothingHere(
-                      products: products, onClearSearch: widget.onClearSearch)
-                  : _shelves(products, shelf),
-            ),
-      if (MediaQuery.viewInsetsOf(context).bottom == 0)
-        PositionedDirectional(
-          end: 16,
-          bottom: widget.isTab
-              ? Dimensions.floatingNavClearance
-              : 20 + MediaQuery.paddingOf(context).bottom,
-          child: _Add(isAway: _isAtTheEnd),
-        ),
-    ]);
+    if (shelf == null) {
+      return LavkooUnreadWidget(
+        why: products.whyNotRead(ProductController.ofTheShop),
+        again: () => products.showProducts(context),
+        waiting: const OrderShimmer(),
+      );
+    }
+
+    return RefreshIndicator(
+      onRefresh: () => products.readPageOfProducts(context, 1),
+      child: shelf.isEmpty
+          ? _NothingHere(
+              products: products, onClearSearch: widget.onClearSearch)
+          : _shelves(products, shelf),
+    );
   }
 
   Widget _shelves(ProductController products, List<Product> shelf) =>
@@ -151,18 +130,24 @@ class _Head extends StatelessWidget {
                     style: LavkooType.small.copyWith(color: palette.mutedText)),
               ],
             ),
-            figure: filter.count > 0
-                ? LavkooChipWidget(
-                    icon: Icons.close_rounded,
-                    label: getTranslated('filter_is_on', context)!,
-                    does: getTranslated('clear_filter', context),
-                    isChosen: null,
-                    onTap: () => products.showProducts(context,
-                        filter: FilterModel(isApproved: filter.isApproved)),
-                  )
-                : const SizedBox.shrink(),
+            figure: const _Add(),
           ),
         ),
+        if (filter.count > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: LavkooChipWidget(
+                icon: Icons.close_rounded,
+                label: getTranslated('filter_is_on', context)!,
+                does: getTranslated('clear_filter', context),
+                isChosen: null,
+                onTap: () => products.showProducts(context,
+                    filter: FilterModel(isApproved: filter.isApproved)),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -220,33 +205,19 @@ class _RunningLow extends StatelessWidget {
   }
 }
 
+/// Puts another product on the shelves. It stands over them and never on one.
 class _Add extends StatelessWidget {
-  const _Add({required this.isAway});
-
-  final ValueNotifier<bool> isAway;
+  const _Add();
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-        valueListenable: isAway,
-        builder: (BuildContext context, bool isAway, Widget? button) =>
-            IgnorePointer(
-          ignoring: isAway,
-          child: AnimatedScale(
-            scale: isAway ? 0 : 1,
-            alignment: AlignmentDirectional.bottomEnd
-                .resolve(Directionality.of(context)),
-            duration: LavkooMotion.of(context).duration,
-            curve: LavkooMotion.curve,
-            child: button,
-          ),
-        ),
-        child: FloatingActionButton.extended(
-          heroTag: null,
-          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const AddProductTabView())),
-          icon: const Icon(Icons.add_rounded),
-          label: Text(getTranslated('add_new', context)!),
-        ),
+  Widget build(BuildContext context) => FilledButton.icon(
+        style: FilledButton.styleFrom(
+            minimumSize: const Size(0, LavkooShape.touch),
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 18, 0)),
+        onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const AddProductTabView())),
+        icon: const Icon(Icons.add_rounded, size: 20),
+        label: Text(getTranslated('add_new', context)!),
       );
 }
 
@@ -290,12 +261,16 @@ class _NothingHere extends StatelessWidget {
     return switch (products.filterModel.isApproved) {
       'denied' => LavkooEmptyWidget(
           scene: LavkooScene.star,
-          title: getTranslated('no_product_was_refused', context)!),
+          title: getTranslated('no_product_was_refused', context)!,
+          action: const _Add()),
       'new_product' => LavkooEmptyWidget(
           scene: LavkooScene.hourglass,
-          title: getTranslated('no_product_waits', context)!),
-      _ =>
-        const NoDataScreen(title: 'no_product_found', scene: LavkooScene.shelf),
+          title: getTranslated('no_product_waits', context)!,
+          action: const _Add()),
+      _ => LavkooEmptyWidget(
+          scene: LavkooScene.shelf,
+          title: getTranslated('no_product_found', context)!,
+          action: const _Add()),
     };
   }
 }
