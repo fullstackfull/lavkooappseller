@@ -8,7 +8,7 @@ import 'package:syriacosmeticsmanger/features/review/controllers/product_review_
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/rating_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stars_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_review_item_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
@@ -89,14 +89,7 @@ class _ProductReviewWidgetState extends State<ProductReviewWidget> {
       child: Row(children: [
         Column(children: [
           Text(review.productReviewModel?.averageRating ?? '', style: robotoBold.copyWith(fontSize: 32, height: 1.2, color: palette.text)),
-          RatingBarIndicatorWidget(
-            rating: review.productReviewModel?.averageRating != null ? double.parse(review.productReviewModel!.averageRating.toString()) : 0,
-            itemBuilder: (context, index) => Icon(Icons.star_rate_rounded, color: palette.accent),
-            itemCount: 5,
-            itemSize: 17,
-            unratedColor: palette.border,
-            direction: Axis.horizontal,
-          ),
+          LavkooStarsWidget(rating: double.tryParse('${review.productReviewModel?.averageRating}') ?? 0, size: 17),
           const SizedBox(height: 6),
           Text('${getTranslated('reviews', context)}: ${review.productReviewModel?.totalSize}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
         ]),

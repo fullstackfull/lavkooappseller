@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/image_diaglog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/rating_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stars_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
@@ -132,7 +132,7 @@ class _ReviewReplyScreenState extends State<ReviewReplyScreen> {
         ]),
         const SizedBox(height: 12),
         Row(children: [
-          RatingBar(rating: review.rating ?? 0, size: 19),
+          LavkooStarsWidget(rating: review.rating ?? 0, size: 19),
           const SizedBox(width: 8),
           Text('${review.rating ?? 0}', style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
         ]),
