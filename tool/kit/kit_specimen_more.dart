@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_amount_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_answer_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottle_widget.dart';
@@ -17,6 +16,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_quantity_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_readable_bars.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
@@ -163,8 +163,8 @@ class KitSpecimenMore extends StatelessWidget {
                         ),
                       ),
                   ]),
-                  LavkooAmountWidget(
-                      amount: 12, words: 'قطع في المخزن', onChanged: (_) {}),
+                  LavkooQuantityWidget(
+                      quantity: 12, words: 'قطع في المخزن', onChanged: (_) {}),
                   LavkooSwipeRowWidget(
                     towardsEnd: LavkooSwipeAct(
                         icon: Icons.check_rounded,

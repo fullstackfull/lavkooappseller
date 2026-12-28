@@ -11,15 +11,15 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
-/// A count of pieces that is changed with the hand: the liquid of the bottle is drawn up or down, one
+/// How many pieces there are, changed with the hand: the liquid of the bottle is drawn up or down, one
 /// piece is taken or added, or the number is typed.
 ///
-/// It keeps nothing: it tells every new count and shows the [amount] it is given back. The sheet it stands
+/// It keeps nothing: it tells every new count and shows the [quantity] it is given back. The sheet it stands
 /// in has the button that saves.
-class LavkooAmountWidget extends StatefulWidget {
-  const LavkooAmountWidget({
+class LavkooQuantityWidget extends StatefulWidget {
+  const LavkooQuantityWidget({
     super.key,
-    required this.amount,
+    required this.quantity,
     required this.onChanged,
     required this.words,
     this.bottle = LavkooBottle.square,
@@ -28,7 +28,7 @@ class LavkooAmountWidget extends StatefulWidget {
     this.least = 0,
   });
 
-  final int amount;
+  final int quantity;
   final ValueChanged<int> onChanged;
 
   /// What is counted, over the number.
@@ -43,30 +43,30 @@ class LavkooAmountWidget extends StatefulWidget {
   final int least;
 
   @override
-  State<LavkooAmountWidget> createState() => _LavkooAmountWidgetState();
+  State<LavkooQuantityWidget> createState() => _LavkooQuantityWidgetState();
 }
 
-class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
+class _LavkooQuantityWidgetState extends State<LavkooQuantityWidget>
     with SingleTickerProviderStateMixin {
   /// How far the finger goes from an empty bottle to a full one.
   static const double _pull = 118;
   static const int _most = 999999;
 
-  late final int _full = math.max(widget.full, (widget.amount * 1.25).ceil());
+  late final int _full = math.max(widget.full, (widget.quantity * 1.25).ceil());
   late final AnimationController _level = AnimationController.unbounded(
-      vsync: this, value: _levelOf(widget.amount));
+      vsync: this, value: _levelOf(widget.quantity));
   late final TextEditingController _typed =
-      TextEditingController(text: '${widget.amount}');
+      TextEditingController(text: '${widget.quantity}');
   bool _isHeld = false;
 
-  double _levelOf(int amount) => (amount / _full).clamp(0, 1);
+  double _levelOf(int quantity) => (quantity / _full).clamp(0, 1);
 
   @override
-  void didUpdateWidget(LavkooAmountWidget old) {
+  void didUpdateWidget(LavkooQuantityWidget old) {
     super.didUpdateWidget(old);
-    if (old.amount == widget.amount) return;
-    if (int.tryParse(_typed.text) != widget.amount) {
-      _typed.text = '${widget.amount}';
+    if (old.quantity == widget.quantity) return;
+    if (int.tryParse(_typed.text) != widget.quantity) {
+      _typed.text = '${widget.quantity}';
     }
     if (!_isHeld) _settle();
   }
@@ -79,7 +79,7 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
   }
 
   void _settle() {
-    final double goal = _levelOf(widget.amount);
+    final double goal = _levelOf(widget.quantity);
     if (LavkooMotion.isReducedByDevice(context)) {
       _level.value = goal;
     } else {
@@ -87,9 +87,9 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
     }
   }
 
-  void _change(int amount) {
-    final int kept = amount.clamp(widget.least, _most);
-    if (kept == widget.amount) return;
+  void _change(int quantity) {
+    final int kept = quantity.clamp(widget.least, _most);
+    if (kept == widget.quantity) return;
     LavkooHaptics.selection();
     widget.onChanged(kept);
   }
@@ -110,12 +110,12 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
   }
 
   void _type(String text) {
-    final int? amount = int.tryParse(text);
-    if (amount != null) _change(amount);
+    final int? quantity = int.tryParse(text);
+    if (quantity != null) _change(quantity);
   }
 
   void _leaveTheNumber() {
-    _typed.text = '${widget.amount}';
+    _typed.text = '${widget.quantity}';
     FocusScope.of(context).unfocus();
   }
 
@@ -134,10 +134,10 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
   }
 
   Widget _vessel(BuildContext context) {
-    final int amount = widget.amount;
-    final LavkooLevel state = amount <= 0
+    final int quantity = widget.quantity;
+    final LavkooLevel state = quantity <= 0
         ? LavkooLevel.gone
-        : amount <= widget.low
+        : quantity <= widget.low
             ? LavkooLevel.low
             : LavkooLevel.plenty;
 
@@ -145,11 +145,11 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
       container: true,
       slider: true,
       label: widget.words,
-      value: '$amount',
-      increasedValue: '${amount + 1}',
-      decreasedValue: amount > widget.least ? '${amount - 1}' : null,
-      onIncrease: () => _change(amount + 1),
-      onDecrease: amount > widget.least ? () => _change(amount - 1) : null,
+      value: '$quantity',
+      increasedValue: '${quantity + 1}',
+      decreasedValue: quantity > widget.least ? '${quantity - 1}' : null,
+      onIncrease: () => _change(quantity + 1),
+      onDecrease: quantity > widget.least ? () => _change(quantity - 1) : null,
       child: GestureDetector(
         excludeFromSemantics: true,
         behavior: HitTestBehavior.opaque,
@@ -168,7 +168,7 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
             padding: const EdgeInsets.only(bottom: 10),
             child: LavkooBottleWidget(
                 bottle: widget.bottle,
-                level: _levelOf(amount),
+                level: _levelOf(quantity),
                 state: state,
                 height: 178,
                 follow: _level),
@@ -180,7 +180,7 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
 
   Widget _number(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final int digits = '${widget.amount}'.length;
+    final int digits = '${widget.quantity}'.length;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -199,8 +199,8 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
               icon: Icons.remove_rounded,
               label: getTranslated('decrease', context)!,
               size: 48,
-              onTap: widget.amount > widget.least
-                  ? () => _change(widget.amount - 1)
+              onTap: widget.quantity > widget.least
+                  ? () => _change(widget.quantity - 1)
                   : null,
             ),
             Expanded(
@@ -240,7 +240,7 @@ class _LavkooAmountWidgetState extends State<LavkooAmountWidget>
               icon: Icons.add_rounded,
               label: getTranslated('increase', context)!,
               size: 48,
-              onTap: () => _change(widget.amount + 1),
+              onTap: () => _change(widget.quantity + 1),
             ),
           ]),
         ),
