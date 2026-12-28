@@ -101,7 +101,13 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
     await getChatList(context, 1, reload: true);
   }
 
+  static const String _talkPart = 'talk';
+
+  /// Why the open conversation could not be read, or nothing.
+  String? get whyTheTalkWasNotRead => whyNotRead(_talkPart);
+
   Future<void> getMessageList(int? id, int offset, {bool reload = true}) async {
+    readsAgain(_talkPart);
     if(reload){
       messageModel = null;
     }
@@ -118,7 +124,7 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
         messageModel!.message!.addAll(page.message ?? []);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, _talkPart);
     }
 
     notifyListeners();
@@ -134,13 +140,13 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
     ApiResponse apiResponse = await chatServiceInterface.getChatList(_userTypeIndex == 0 ? 'customer' : 'delivery-man', offset);
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if(offset == 1) {
-        _chatModel = null;
-        _chatModel = ChatModel.fromJson(apiResponse.response!.data);
+      final ChatModel page = ChatModel.fromJson(apiResponse.response!.data);
+      if(offset == 1 || _chatModel == null) {
+        _chatModel = page;
       }else {
-        _chatModel!.totalSize = ChatModel.fromJson(apiResponse.response!.data).totalSize;
-        _chatModel!.offset = ChatModel.fromJson(apiResponse.response!.data).offset;
-        _chatModel!.chat!.addAll(ChatModel.fromJson(apiResponse.response!.data).chat!);
+        _chatModel!.totalSize = page.totalSize;
+        _chatModel!.offset = page.offset;
+        _chatModel!.chat!.addAll(_notYetListed(page.chat ?? <Chat>[]));
       }
     } else {
       wasNotRead(apiResponse);
@@ -148,6 +154,12 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
 
     _isLoading = false;
     notifyListeners();
+  }
+
+  /// The next page of the server begins with conversations that were on the page before.
+  List<Chat> _notYetListed(List<Chat> page) {
+    final Set<int?> listed = <int?>{for (final Chat chat in _chatModel!.chat!) chat.id};
+    return <Chat>[for (final Chat chat in page) if (!listed.contains(chat.id)) chat];
   }
 
   Future<void> searchedChatList(BuildContext context, String search) async {
@@ -489,10 +501,6 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
   void downloadFile(String url, String dir, String openFileUrl, String fileName) async {
-
-    var snackBar = SnackBar(content: Text(getTranslated('downloading_files', Get.context!) ?? ''), backgroundColor: Colors.black54, duration: const Duration(seconds: 1),);
-    ScaffoldMessenger.of(Get.context!).showSnackBar(snackBar);
-
     final task  = await FlutterDownloader.enqueue(
       url: url,
       savedDir: dir,
@@ -523,27 +531,6 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
     notifyListeners();
   }
 
-
-  String? getOnPressChatTime(Message currentConversation){
-    if(currentConversation.id.toString() == _onMessageTimeShowID || currentConversation.id.toString() == _onImageOrFileTimeShowID){
-      DateTime currentDate = DateTime.now();
-      DateTime todayConversationDateTime = DateConverter.isoUtcStringToLocalTimeOnly(
-          currentConversation.createdAt ?? ""
-      );
-
-      if(currentDate.weekday != todayConversationDateTime.weekday
-          && DateConverter.countDays(todayConversationDateTime) <= 7){
-        return DateConverter.convertStringTimeToDateChatting(todayConversationDateTime);
-      }else if(currentDate.weekday == todayConversationDateTime.weekday
-          && DateConverter.countDays(todayConversationDateTime) <= 7){
-        return  DateConverter.convert24HourTimeTo12HourTime(todayConversationDateTime);
-      }else{
-        return DateConverter.isoStringToLocalDateAndTime(currentConversation.createdAt!);
-      }
-    }else{
-      return null;
-    }
-  }
 
   void setEmojiPickerValue(bool value, {bool notify = true}){
     _openEmojiPicker = value;

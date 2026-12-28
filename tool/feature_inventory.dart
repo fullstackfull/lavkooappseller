@@ -260,6 +260,12 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
           'ImageDialogWidget',
         }.contains(name) &&
         isStillThere(now, feature, 'page', 'ReviewReplyScreen')) ||
+    // The day and hour of a touched message are written by the one writer of days. The dark room goes to
+    // any picture of its strip, and with the buttons at the ends of the strip to the one beside it.
+    (feature == 'chat' &&
+        const <String>{'getOnPressChatTime', 'nextPage', 'previousPage'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'animateToPage')) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them.
     (feature == 'settings' &&
         kind == 'word' &&
