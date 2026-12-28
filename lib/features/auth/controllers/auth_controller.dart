@@ -448,6 +448,7 @@ class AuthController with ChangeNotifier {
       _shopLogo = null;
       _shopBanner = null;
       secondaryBanner = null;
+      offerBanner = null;
     } else {
       XFile? image = await ImageValidationHelper.validateAndPickImage(
           source: ImageSource.gallery, context: Get.context!);

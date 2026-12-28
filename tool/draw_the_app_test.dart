@@ -352,8 +352,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
       title: 'إغلاق المتجر',
       subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.',
-      onYesPressed: () {},
-      onNoPressed: () {})),
+      onYesPressed: () {})),
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
   ...pagesOfTheCounter,

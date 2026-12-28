@@ -97,14 +97,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(service.deleted, isEmpty,
           reason: 'nothing is deleted before the answer');
-      await tester.tap(find.text(word));
+      await tester.tap(find.text(word).last);
       await tester.pumpAndSettle();
     }
 
-    await answer('No');
+    await answer('Cancel');
     expect(service.deleted, isEmpty);
 
-    await answer('Yes');
+    // The button says what it does, as every question of the app does now.
+    await answer('Delete');
     expect(service.deleted, <int>[7]);
     expect(find.text('Second account'), findsNothing);
   });

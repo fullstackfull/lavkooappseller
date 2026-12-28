@@ -80,14 +80,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
     '_pricingModel?.data?.discountAmount': _box,
     '_pricingModel?.data?.shippingCost': _box,
   },
-  'lib/features/shop/screens/other_setup_screen.dart': <String, String>{
-    'profileController.userInfoModel?.minimumOrderAmount?': _box,
-    'profileController.userInfoModel?.freeOverDeliveryAmount?': _box,
-  },
-  'lib/features/shop/screens/shop_screen.dart': <String, String>{
-    '.userInfoModel!.minimumOrderAmount': _box,
-    '.userInfoModel!.freeOverDeliveryAmount': _box,
-  },
   'lib/features/addProduct/controllers/variation_controller.dart':
       <String, String>{'gVariation.price': _box},
   'lib/features/addProduct/controllers/digital_product_controller.dart':
@@ -146,10 +138,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
   'lib/features/reports/widgets/sellers_podium_widget.dart': (
     2,
     'quantities of products'
-  ),
-  'lib/features/shop/widgets/shop_information_widget.dart': (
-    2,
-    'a rating and counts'
   ),
   'lib/features/product/widgets/top_most_product_card_widget.dart': (
     2,

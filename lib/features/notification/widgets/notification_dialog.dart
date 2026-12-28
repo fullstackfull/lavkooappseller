@@ -5,6 +5,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/features/shop/helper/door_of_the_shop.dart';
+import 'package:syriacosmeticsmanger/features/shop/domain/models/shop_model.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -35,8 +37,8 @@ class NotificationDialog extends StatelessWidget {
     final ShopController shops = context.read<ShopController>();
     if (shops.shopModel == null) await shops.getShopInfo();
     if (context.mounted) {
-      await openOutside(context,
-          '${AppConstants.baseUrl}/vendor-shop/${shops.shopModel?.slug ?? ''}');
+      await openOutside(
+          context, (shops.shopModel ?? ShopModel()).pageOnTheWebsite);
     }
   }
 

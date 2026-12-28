@@ -12,6 +12,8 @@ import 'dart:io';
 
 /// What was moved on purpose, and the feature it is in now.
 const Map<String, String> movedTo = <String, String>{
+  // The page of the shop on the website, opened from a notice and from the shop itself.
+  'notification/address/baseUrl': 'shop',
   // The card of a product in the list, its four actions and the question before deleting it: they
   // stood in the shop feature and only the product list ever used them.
   'shop/action/deleteProduct': 'product',
@@ -188,6 +190,22 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
 /// What one word said is said by another word of the same feature.
 const Map<String, String> _saidOtherwise = <String, String>{
+  // What is missing in the form of an account is said beside each field, no longer once for all of them.
+  'shop/word/check_all_method_field_is_empty': 'fill_this_in',
+  'shop/word/do_you_want_to_to_enable_the': 'turn_on_this_account',
+  'shop/word/do_you_want_to_to_disable_the': 'turn_off_this_account',
+  'shop/word/payment_status': 'offered_when_you_withdraw',
+  // The two days of a vacation stand as one range, written by DayNames.
+  'shop/word/to': 'you_have_scheduled_shop',
+  'shop/word/active': 'offered_when_you_withdraw',
+  'shop/word/statuss': 'offered_when_you_withdraw',
+  'shop/word/payment_method_list': 'payment_info',
+  'shop/word/setup_store_mode': 'go_vacation_mode',
+  // The name of the shop was asked for as "first name".
+  'shop/word/enter_first_name': 'shop_name_is_required',
+  // The two leaves of the days carry their names themselves.
+  'shop/word/start_date': 'vacation_duration_type',
+  'shop/word/end_date': 'vacation_duration_type',
   // The remark stands under the words of the letter, without a heading of its own.
   'notification/word/note': 'notification_note',
   // Everything that waits, as the figure over the four lamps.
@@ -234,6 +252,22 @@ bool _isSaidOtherwise(
 /// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
     _isSaidOtherwise(now, feature, kind, name) ||
+    // Never shown: a card of the shop, a row of two tabs and a floating button that no page opened, the star
+    // of a required field, and three fields the page of the shop kept beside those of its settings.
+    (feature == 'shop' &&
+        const <String>{
+          'all_products',
+          'product_review',
+          'ratting',
+          'updateSelectedIndex',
+          'removeListener',
+          'reverse',
+          ' *',
+          '*',
+          'freeDeliveryOverAmountController',
+          'minimumOrderAmountController',
+          'subFolderPathCtrl',
+        }.contains(name)) ||
     // The search of the held bills was a list of its own that had to look up the place of each; they are
     // narrowed where they stand now, so the place is known.
     (kind == 'action' && name == 'getCartIndexByUserId') ||
