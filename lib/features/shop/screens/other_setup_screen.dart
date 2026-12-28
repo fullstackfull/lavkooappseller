@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/shop/widgets/order_rules_widget.da
 import 'package:syriacosmeticsmanger/features/shop/widgets/tax_paper_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -76,6 +77,8 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
     super.dispose();
   }
 
+  String _written(double? amount) => amount == null ? '' : plainNumber(amount);
+
   void _fillAsKept() {
     final ShopController shops = context.read<ShopController>();
     final ShopModel? shop = shops.shopModel;
@@ -85,12 +88,12 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
     _isToldOff = false;
     if (_hasAMinimum) {
       _minimumOrderAmountController.text =
-          seller?.minimumOrderAmount?.toString() ?? '';
+          _written(seller?.minimumOrderAmount);
     }
     if (_hasFreeDelivery) {
       _isFreeOver = seller?.freeOverDeliveryAmountStatus == 1;
       _freeDeliveryOverAmountController.text =
-          seller?.freeOverDeliveryAmount?.toString() ?? '';
+          _written(seller?.freeOverDeliveryAmount);
     }
     _tinNumberController.text = shop?.taxIdentificationNumber ?? '';
     shops.setExpireDate(DateTime.tryParse(shop?.tinExpireDate ?? ''));
