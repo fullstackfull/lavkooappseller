@@ -20,11 +20,13 @@ class LavkooDeedSheetWidget extends StatefulWidget {
     required this.done,
     required this.refused,
     this.about,
+    this.isReady = true,
     this.mayGo,
     this.filled,
     this.icon,
     this.strip = LavkooStrip.ringsLink,
     this.isGrave = false,
+    this.onward,
   });
 
   final String title;
@@ -39,6 +41,9 @@ class LavkooDeedSheetWidget extends StatefulWidget {
   final String action;
   final IconData? icon;
 
+  /// Whether there is anything to send. The sheet shows by itself what is still missing.
+  final bool isReady;
+
   /// Whether what was filled in can be sent; the fields say themselves what they lack.
   final bool Function()? mayGo;
 
@@ -46,7 +51,7 @@ class LavkooDeedSheetWidget extends StatefulWidget {
   /// put right, and the refusal goes once something else is filled in.
   final Object? filled;
 
-  /// Sends it. Answers nothing when it is done, and otherwise why it was not.
+  /// Sends it. Answers nothing when it is done, and otherwise why it was not, or an empty word where [refused] says it all.
   final Future<String?> Function() onDeed;
 
   /// What is true once it is done, and what to say when it was refused.
@@ -56,6 +61,9 @@ class LavkooDeedSheetWidget extends StatefulWidget {
 
   /// It takes something away or cannot be taken back: its button is rose and not lit.
   final bool isGrave;
+
+  /// The ways on once it is done, where there is more to do than to close the sheet.
+  final List<Widget> Function(BuildContext context)? onward;
 
   @override
   State<LavkooDeedSheetWidget> createState() => _LavkooDeedSheetWidgetState();
@@ -104,18 +112,21 @@ class _LavkooDeedSheetWidgetState extends State<LavkooDeedSheetWidget> {
                   color: LavkooPalette.of(context).error,
                   title: widget.refused,
                   margin: EdgeInsets.zero,
-                  child: Text(_why!))
+                  child: _why!.isEmpty ? const SizedBox.shrink() : Text(_why!))
               : null,
           actions: <Widget>[
             if (_isRefusedForGood)
               OutlinedButton(
                   onPressed: () => setState(() => _why = null),
                   child: Text(getTranslated('retry', context)!)),
-            _isDone || _isRefusedForGood
-                ? FilledButton(
-                    onPressed: () => Navigator.pop(context, _isDone),
-                    child: Text(getTranslated('close', context)!))
-                : _button(context),
+            if (_isDone && widget.onward != null)
+              ...widget.onward!(context)
+            else if (_isDone || _isRefusedForGood)
+              FilledButton(
+                  onPressed: () => Navigator.pop(context, _isDone),
+                  child: Text(getTranslated('close', context)!))
+            else
+              _button(context),
           ],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,12 +151,12 @@ class _LavkooDeedSheetWidgetState extends State<LavkooDeedSheetWidget> {
           text: widget.action,
           icon: widget.icon,
           isBusy: _isSent,
-          onPressed: _send)
+          onPressed: widget.isReady ? _send : null)
       : LavkooBusyButtonWidget(
           text: widget.action,
           icon: widget.icon,
           isBusy: _isSent,
-          onPressed: _send);
+          onPressed: widget.isReady ? _send : null);
 }
 
 /// A button for what takes something away: rose, outlined, and never the lit one of its page.
@@ -188,7 +199,9 @@ class LavkooGraveButtonWidget extends StatelessWidget {
                 ],
                 Flexible(
                     child: Text(text,
-                        maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis)),
               ],
             ),
     );

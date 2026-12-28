@@ -22,9 +22,6 @@ class CategoryController extends ChangeNotifier {
   int? _categoryIndex = 0;
   int? get categoryIndex => _categoryIndex;
 
-  List<bool?> _selectedCategory = [];
-  List<bool?> get selectedCategory => _selectedCategory;
-
   List<CategoryModel>? _categoryList;
   List<CategoryModel>? get categoryList => _categoryList;
 
@@ -63,10 +60,6 @@ class CategoryController extends ChangeNotifier {
     _subSubCategoryIds.add(0);
     _categoryIndex = 0;
 
-    _selectedCategory = [];
-    // if(_categoryList != null && _categoryList!.isNotEmpty){
-    //   notifyListeners();
-    // }
     ApiResponse response = await categoryServiceInterface.getCategoryList(language);
     if (response.response != null && response.response!.statusCode == 200) {
       _categoryList = [];
@@ -75,7 +68,6 @@ class CategoryController extends ChangeNotifier {
 
       for(int index = 0; index < _categoryList!.length; index++) {
         _categoryIds.add(_categoryList![index].id);
-        _selectedCategory.add(false);
       }
 
       if(product != null && product.categoryIds != null &&product.categoryIds!.isNotEmpty){
@@ -170,13 +162,7 @@ class CategoryController extends ChangeNotifier {
     }
   }
 
-  void setSelectedCategoryForFilter(int index, bool? selected){
-    _selectedCategory[index] = selected;
-    notifyListeners();
-  }
-
   void emptyCategoryList() {
-    _selectedCategory = [];
     _categoryList = [];
   }
 

@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -12,14 +11,6 @@ import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart
 import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
 import 'package:syriacosmeticsmanger/features/update/screen/update_screen.dart';
 import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/widgets/product_variation_selection_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/hold_order_page.dart';
-import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/screens/control_tower_screen.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/widgets/key_sheet.dart';
@@ -100,7 +91,6 @@ import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/widgets/notification_dialog.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
@@ -134,6 +124,7 @@ import '../test/served_world/a_phone_of_the_tests.dart';
 import '../test/served_world/served_world.dart';
 import 'answers_from_a_folder.dart';
 import 'pages_of_the_counter.dart';
+import 'pages_of_the_till.dart';
 
 /// Draws the pages of the whole app, in the look and the language asked for, for somebody who has to approve how it looks.
 ///
@@ -165,17 +156,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'products-filter': () => _sheet(const ProductFilterBottomSheet()),
   'stock': () => const StockOutProductScreen(),
   'restock-filter': () => _sheet(const ProductFilterDialog()),
-  'pos-cart': () => const PosScreen(),
-  'pos-kinds': () => _sheet(Builder(
-      builder: (BuildContext context) => CartBottomSheetWidget(
-          product: _withKinds(
-              Provider.of<ProductController>(context, listen: false)
-                  .posProductModel!
-                  .products!
-                  .first)))),
-  'pos-held': () => const _HeldBills(),
-  'pos-customer': () => const CustomerSearchScreen(),
-  'pos-new-customer': () => const AddNewCustomerScreen(),
   'add-product': () => const AddProductTabView(fromHome: false),
   'wallet': () => const WalletScreen(),
   'shop': () => const ShopScreen(),
@@ -286,10 +266,10 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'security-roles': () => const SecurityScreen(part: 'roles'),
   'security-keys': () => const SecurityScreen(part: 'keys'),
   'security-log': () => const SecurityScreen(part: 'log'),
-  'security-person': () => _SecuritySheet(open: showStaffSheet),
-  'security-role': () => _SecuritySheet(open: showRoleSheet),
-  'security-key': () => _SecuritySheet(open: showKeySheet),
-  'security-address': () => _SecuritySheet(open: showWebhookSheet),
+  'security-person': () => const _SecuritySheet(open: showStaffSheet),
+  'security-role': () => const _SecuritySheet(open: showRoleSheet),
+  'security-key': () => const _SecuritySheet(open: showKeySheet),
+  'security-address': () => const _SecuritySheet(open: showWebhookSheet),
   'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
       title: 'إغلاق المتجر',
       subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.',
@@ -297,6 +277,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
   ...pagesOfTheCounter,
+  ...pagesOfTheTill,
 };
 
 final DeliveryMan _rider = DeliveryMan(
@@ -432,52 +413,6 @@ void main() {
   }, timeout: const Timeout(Duration(minutes: 5)));
 }
 
-/// The first product of the till, as if it were sold in colours and sizes.
-Product _withKinds(Product product) => Product.fromJson(<String, dynamic>{
-      ...jsonDecode(jsonEncode(product.toJson())) as Map<String, dynamic>,
-      'colors': <Map<String, String>>[
-        <String, String>{'name': 'Forest', 'code': '#053522'},
-        <String, String>{'name': 'Rose', 'code': '#D9A3AD'},
-        <String, String>{'name': 'Ivory', 'code': '#F7F4EA'},
-      ],
-      'choice_options': <Map<String, dynamic>>[
-        <String, dynamic>{
-          'name': 'choice_1',
-          'title': 'Size',
-          'options': <String>['30 ml', '50 ml', '100 ml'],
-        },
-      ],
-      'variation': <dynamic>[],
-      'digital_variation': null,
-    });
-
-class _HeldBills extends StatefulWidget {
-  const _HeldBills();
-
-  @override
-  State<_HeldBills> createState() => _HeldBillsState();
-}
-
-class _HeldBillsState extends State<_HeldBills> {
-  @override
-  void initState() {
-    super.initState();
-    final CartController cart =
-        Provider.of<CartController>(context, listen: false);
-    for (final String name in <String>['نورة العتيبي', 'Sara Ali']) {
-      cart.customerCartList.add(TemporaryCartListModel(
-          userId: name.length,
-          userIndex: name.length,
-          customerName: name,
-          phoneNumber: '+000 000 001',
-          cart: cart.currentCartModel?.cart));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => const HoldOrderScreen();
-}
-
 class _APainter {
   _APainter(this.tester);
 
@@ -532,8 +467,9 @@ class _APainter {
     navigator.push<void>(
         MaterialPageRoute<void>(builder: (BuildContext context) => page));
     await wait(2600);
-    for (final String word
-        in touchedOnThePagesOfTheCounter[name] ?? const <String>[]) {
+    for (final String word in touchedOnThePagesOfTheCounter[name] ??
+        touchedOnThePagesOfTheTill[name] ??
+        const <String>[]) {
       await _touch(word);
     }
     await keep(name);
@@ -638,9 +574,9 @@ class _SecuritySheetState extends State<_SecuritySheet> {
   void initState() {
     super.initState();
     Timer(const Duration(seconds: 1), () {
-      if (mounted)
-        widget.open(
-            context, Provider.of<SecurityController>(context, listen: false));
+      if (!mounted) return;
+      widget.open(
+          context, Provider.of<SecurityController>(context, listen: false));
     });
   }
 

@@ -74,7 +74,7 @@ class ProductRepository implements ProductRepositoryInterface{
   @override
   Future<ApiResponse> getSearchedPosProductList(String search, List <String> ids) async {
     try {
-      final response = await dioClient!.get('${AppConstants.searchPosProductList}?limit=10&offset=1&name=$search&category_id=${jsonEncode(ids)}');
+      final response = await dioClient!.get('${AppConstants.searchPosProductList}?limit=10&offset=1&name=${Uri.encodeQueryComponent(search)}&category_id=${jsonEncode(ids)}');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

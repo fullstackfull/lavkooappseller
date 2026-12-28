@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -393,6 +394,7 @@ String _amountText(BuildContext context, double amount) =>
 /// profile and the readers of the outbox itself, which proves that the seller is the one of the session. The market half is in test/market_selector/queued_sale_market_test.dart, on the real client of the app.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(initializeDateFormatting);
 
   group('a sale carries the seller who took it', () {
     test('through the disk, a failed replay and the key it is given', () {
@@ -939,7 +941,8 @@ void main() {
       await tester.pumpWidget(_app(device.controller,
           const FailedSalesSheet(formatAmount: _amountText)));
 
-      expect(find.textContaining('Omar · SAR 25.00'), findsOneWidget);
+      expect(find.textContaining('Omar'), findsOneWidget);
+      expect(find.text('SAR 25.00'), findsOneWidget);
       expect(find.textContaining('Layla'), findsNothing);
 
       await tester.tap(find.text('retry'));

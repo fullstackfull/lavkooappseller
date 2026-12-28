@@ -15,7 +15,6 @@ import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart
 import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
@@ -29,7 +28,6 @@ import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controll
 import 'package:syriacosmeticsmanger/helper/network_info.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 
 class DashboardScreen extends StatefulWidget {
   /// What the signed-in role may use. Null in the app, where it is taken from the registered objects; a test hands its own
@@ -150,14 +148,6 @@ class DashboardScreenState extends State<DashboardScreen> {
       child: Scaffold(
         key: _scaffoldKey,
         extendBody: true, // The page runs on behind the glass of the bar.
-
-        floatingActionButton: posEnabled && _pageIndex == 2 && context.watch<TutorialController>().isVisible ? FloatingActionButton(
-          tooltip: getTranslated('scan_a_barcode', context),
-          onPressed: () {
-            Provider.of<BarcodeScanController>(context, listen: false).scanProductBarCode(context);
-          },
-          child: Padding(padding: const EdgeInsets.all(12.0), child: Image.asset(Images.scanner, color: Theme.of(context).colorScheme.onPrimary)),
-        ) : null,
 
         bottomNavigationBar: LavkooNavBarWidget(
           places: [

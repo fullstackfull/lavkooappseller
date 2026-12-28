@@ -152,6 +152,9 @@ const Map<String, String> movedTo = <String, String>{
   'shared/action/deleteProduct': 'product',
   'shared/word/are_you_sure_want_to_delete_this_product': 'product',
   'shared/action/apiLanguageCode': 'product',
+  // The camera reads a code from the edge of the bill, under the thumb, where a button floated over the
+  // whole page of the counter.
+  'dashboard/action/scanProductBarCode': 'pos',
 };
 
 /// What the calendars of the app said and kept by themselves. One sheet of the kit asks for days and hours now,
@@ -225,6 +228,52 @@ const Set<String> _saidByTheRackOfBottles = <String>{
   'product_variations',
   'setAttribute',
   'stock',
+};
+
+/// What the till told in messages, headings and questions while the bill was a page behind the goods. The bill
+/// shows at the foot of the goods at once what a touch has put on it or taken off, a line that was taken off is
+/// brought back where it stood, and the sheet that takes the money shows what the question before a sale asked.
+const Set<String> _shownByTheBill = <String>{
+  'ConfirmPurchaseDialogWidget',
+  'added_cart_successfully',
+  'add_to_cart',
+  'added_to_cart',
+  'bill_summery',
+  'cart_product_list',
+  'clear',
+  'confirm_purchase',
+  'customer_information',
+  'edit_discount',
+  'extra_discount_added_successfully',
+  'item',
+  'items',
+  'phone_no',
+  'please_select_at_least_one_product',
+  'product_list',
+  'quantity_updated',
+  'remove_from_cart_successfully',
+  'scan_item_or_add_from_item',
+  'total_price',
+  'update_cart',
+};
+
+/// What the till reckoned and remembered in several places at once. A line of the bill knows its own choice and
+/// its worth, one sum adds them up, and the sheet of a product keeps what is taken of it. The balance of a wallet
+/// is read from the customer on the bill; the field it was copied into could not be seen.
+const Set<String> _keptByTheBill = <String>{
+  '_customerWalletController',
+  'calculateHoldOrderPrice',
+  'calculateProductPrice',
+  'checkWalletAmount',
+  'containsNumberExceptZero',
+  'initData',
+  'initDigitalVariationIndex',
+  'isFilterReset',
+  'setCartVariantIndex',
+  'setCartVariationIndex',
+  'setSelectedCategoryForFilter',
+  'setUpdatePaidAmount',
+  'updateQuantity',
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;
@@ -606,6 +655,41 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
           'calculateInvoiceProductDiscount',
         }.contains(name) &&
         isStillThere(now, feature, kind, 'getInvoiceData')) ||
+    (feature == 'pos' &&
+        _shownByTheBill.contains(name) &&
+        isStillThere(now, feature, 'word', 'taken_off_the_bill') &&
+        isStillThere(now, feature, 'word', 'take_the_payment')) ||
+    (feature == 'pos' &&
+        _keptByTheBill.contains(name) &&
+        isStillThere(now, feature, 'action', 'askForTheTaxSoon')) ||
+    // The sales that wait have one name, on the page of the counter and over their own list.
+    (feature == 'pos' &&
+        const <String>{'hold_orders', 'your_hold_orders'}.contains(name) &&
+        isStillThere(now, feature, kind, 'held_sales')) ||
+    // The shades of a product are a row of their colours in the sheet that all choices of a product share, and
+    // the card of a file that is downloaded says so instead of naming the kind of every product.
+    (feature == 'pos' &&
+        const <String>{'color', 'product_type'}.contains(name) &&
+        isStillThere(now, feature, 'literal', 'digital')) ||
+    // The departments are chosen without an order to choose one first: none chosen is all of them.
+    (feature == 'pos' &&
+        name == 'please_select_a_category_to_filter' &&
+        isStillThere(now, feature, kind, 'goods_of_all_categories')) ||
+    // The book of the customers is found by its own words, and a mistake is named beside its field.
+    (feature == 'pos' &&
+        const <String>{'search', 'search_customer'}.contains(name) &&
+        isStillThere(now, feature, kind, 'name_or_whole_number')) ||
+    (feature == 'pos' &&
+        name == 'email_name_is_required' &&
+        isStillThere(now, feature, kind, 'email_is_required')) ||
+    // A coupon that left no room for the discount says so on its own sheet, where it was put on the bill.
+    (feature == 'pos' &&
+        name == 'extra_discount_exceeds' &&
+        isStillThere(now, feature, kind, 'coupon_took_the_discount_back')) ||
+    // The question before a sale is thrown away is answered by what it does, not by yes and no.
+    (feature == 'pos' &&
+        const <String>{'yes', 'no'}.contains(name) &&
+        isStillThere(now, feature, kind, 'remove_sale_confirmation')) ||
     (now[feature]?[kind]?.contains(name) ?? false) ||
     (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
     (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));

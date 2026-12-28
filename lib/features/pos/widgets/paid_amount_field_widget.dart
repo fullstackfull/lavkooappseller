@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/figure_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// The money the customer gives. By card or from the wallet it is the sum itself, and only shown.
 class PaidAmountFieldWidget extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
@@ -20,18 +22,15 @@ class PaidAmountFieldWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomTextFieldWidget(
-      idDate: !isEnabled,
-      border: true,
-      hintText: getTranslated('amount', context),
+    return FigureFieldWidget(
       controller: controller,
       focusNode: focusNode,
-      textInputAction: TextInputAction.next,
+      isEnabled: isEnabled,
+      hintText: getTranslated('amount', context),
       textInputType: MarketMoney.keyboardType(outsideMarket: TextInputType.number),
-      borderColor: isPaidAmountLess ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.primary,
       isAmount: MarketMoney.current() == null,
       inputFormatters: MarketMoney.inputFormatters(),
-      focusBorder: true,
+      edge: isPaidAmountLess ? LavkooPalette.of(context).warning : null,
       onChanged: onChanged,
     );
   }

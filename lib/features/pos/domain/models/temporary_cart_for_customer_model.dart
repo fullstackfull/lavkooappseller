@@ -1,16 +1,24 @@
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
+/// A sale at the counter that is not paid yet: the one in hand, or one that was put aside for its customer.
 class TemporaryCartListModel {
   List<CartModel>? cart;
   int? userId;
   String? customerName;
   int? userIndex;
   double? customerBalance;
-  double? _couponAmount;
+  double? couponAmount;
   String? couponCode;
+
+  /// As the cashier wrote it: an amount of money or a percentage, as [extraDiscountType] says.
   double? extraDiscount;
+  String? extraDiscountType;
   bool? isUser;
   String? phoneNumber;
+
+  /// When it was put aside. A sale that an earlier version put aside does not know.
+  DateTime? heldAt;
 
   TemporaryCartListModel({
     this.cart,
@@ -18,20 +26,19 @@ class TemporaryCartListModel {
     this.customerName,
     this.userIndex,
     this.customerBalance,
-    double? couponAmount,
+    this.couponAmount,
     this.couponCode,
     this.extraDiscount,
+    this.extraDiscountType,
     this.isUser,
-    this.phoneNumber, // Initialize new field
-  }) {
-    _couponAmount = couponAmount;
-  }
+    this.phoneNumber,
+    this.heldAt,
+  });
 
-  double? get couponAmount => _couponAmount;
+  List<CartModel> get lines => cart ?? const <CartModel>[];
 
-  set couponAmount(double? value) {
-    _couponAmount = value;
-  }
+  /// What its goods come to after what is taken off each of them.
+  double get worth => lines.fold(0, (double sum, CartModel line) => sum + line.toPay);
 
   TemporaryCartListModel.fromJson(Map<String, dynamic> json) {
     if (json['cart'] != null) {
@@ -43,79 +50,28 @@ class TemporaryCartListModel {
     userId = json['user_id'];
     userIndex = json['user_index'];
     customerName = json['customer_name'];
-    customerBalance = json['customer_balance'];
+    customerBalance = doubleOf(json['customer_balance']);
     couponCode = json['coupon_code'];
-    _couponAmount = json['coupon_discount_amount'];
+    couponAmount = doubleOf(json['coupon_discount_amount']);
+    extraDiscount = doubleOf(json['extra_discount']);
+    extraDiscountType = json['extra_discount_type'];
     isUser = json['is_user'];
     phoneNumber = json['phone_number'];
+    heldAt = DateTime.tryParse('${json['held_at']}');
   }
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    if (cart != null) {
-      data['cart'] = cart!.map((v) => v.toJson()).toList();
-    }
-    data['user_id'] = userId;
-    data['user_index'] = userIndex;
-    data['customer_name'] = customerName;
-    data['customer_balance'] = customerBalance;
-    data['coupon_code'] = couponCode;
-    data['coupon_discount_amount'] = _couponAmount;
-    data['is_user'] = isUser;
-    data['phone_number'] = phoneNumber;
-    return data;
-  }
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        if (cart != null) 'cart': <Map<String, dynamic>>[for (final CartModel line in cart!) line.toJson()],
+        'user_id': userId,
+        'user_index': userIndex,
+        'customer_name': customerName,
+        'customer_balance': customerBalance,
+        'coupon_code': couponCode,
+        'coupon_discount_amount': couponAmount,
+        'extra_discount': extraDiscount,
+        'extra_discount_type': extraDiscountType,
+        'is_user': isUser,
+        'phone_number': phoneNumber,
+        'held_at': heldAt?.toIso8601String(),
+      };
 }
-
-class Cart {
-  String? _productId;
-  String? _price;
-  double? _discountAmount;
-  int? _quantity;
-  double? _taxAmount;
-
-
-  Cart(
-      String productId,
-      String price,
-      double discountAmount,
-      int quantity,
-      double taxAmount,
-      ) {
-    _productId = productId;
-    _price = price;
-    _discountAmount = discountAmount;
-    _quantity = quantity;
-    _taxAmount = taxAmount;
-
-  }
-
-  String? get productId => _productId;
-  String? get price => _price;
-  double? get discountAmount => _discountAmount;
-  int? get quantity => _quantity;
-  double? get taxAmount => _taxAmount;
-
-
-  Cart.fromJson(Map<String, dynamic> json) {
-    _productId = json['id'];
-    _price = json['price'];
-    _discountAmount = json['discount'];
-    _quantity = json['quantity'];
-    _taxAmount = json['tax'];
-
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = _productId;
-    data['price'] = _price;
-    data['discount'] = _discountAmount;
-    data['quantity'] = _quantity;
-    data['tax'] = _taxAmount;
-    return data;
-  }
-}
-
-
-

@@ -1,4 +1,5 @@
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -23,6 +24,8 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
   static const String runningLow = 'products that run low';
   static const String bestSelling = 'products that sell best';
   static const String bestRated = 'products that are rated best';
+  static const String counterGoods = 'products at the counter';
+  static const String foundGoods = 'products found at the counter';
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -40,18 +43,6 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
   ProductModel? _posProductModel;
   ProductModel? get posProductModel => _posProductModel;
   int? get stockOutProductPageSize => _stockOutProducts?.totalSize;
-  int? _variantIndex;
-  List<int>? _variationIndex;
-  int? get variantIndex => _variantIndex;
-  List<int>? get variationIndex => _variationIndex;
-  int? _quantity = 0;
-  int? get quantity => _quantity;
-
-  int? _digitalVariationIndex = 0;
-  int? get digitalVariationIndex => _digitalVariationIndex;
-
-  int? _digitalVariationSubindex = 0;
-  int? get digitalVariationSubindex => _digitalVariationSubindex;
 
   ProductModel? _sellerProductModel;
   ProductModel? get sellerProductModel => _sellerProductModel;
@@ -68,50 +59,11 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
   int? _brandIndex;
   int? get brandIndex => _brandIndex;
 
-  bool _isUpdateQuantity = true;
-  bool get isUpdateQuantity => _isUpdateQuantity;
-
-  bool _isFilterApplied = true;
-  bool get isFilterApplied => _isFilterApplied;
-
-
   /// What the list of the shop is narrowed to and in what order it stands. Every page of it is asked for with this
   /// and with the words that are searched for.
   FilterModel filterModel = FilterModel();
   String _searched = '';
   String get searched => _searched;
-
-
-  void initData(Product product, int? minimumOrderQuantity, BuildContext context) {
-    _variantIndex = 0;
-    _quantity = 1;
-    _variationIndex = [];
-    for (int i= 0; i<= product.choiceOptions!.length; i++) {
-      _variationIndex!.add(0);
-    }
-  }
-
-  void setQuantity(int value, {bool isUpdate = true}) async {
-    _quantity = value;
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void setCartVariantIndex(int? minimumOrderQuantity,int index, BuildContext context) {
-    _variantIndex = index;
-    _quantity = 1;
-    _isUpdateQuantity = true;
-    notifyListeners();
-  }
-
-  void setCartVariationIndex(int? minimumOrderQuantity, int index, int i, BuildContext context) {
-   _variationIndex![index] = i;
-    _quantity = 1;
-    _isUpdateQuantity = true;
-    notifyListeners();
-  }
 
 
   Future <void> getSellerProductList(String sellerId, int offset, String languageCode,String search, {FilterModel? filterSearchModel}) async {
@@ -169,59 +121,46 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
 
   String _sellerOf(BuildContext context) => '${Provider.of<ProfileController>(context, listen: false).userId}';
 
-  List<int?> _cartQuantity = [];
-  List<int?> get cartQuantity => _cartQuantity;
-
   List<String> _posSelectedCategoryIds = [];
   List<String> get posSelectedCategoryIds => _posSelectedCategoryIds;
+  int _lastPosQuestion = 0;
 
   Future <void> getPosProductList(int offset, BuildContext context,List <String> id, {bool reload = true}) async {
-    _isLoading = true;
+    final int question = ++_lastPosQuestion;
     if(offset == 1) {
+      // The goods of other departments are not the ones that are waited for.
+      if(!listEquals(id, _posSelectedCategoryIds)) {
+        _posProductModel = null;
+        Future<void>.microtask(notifyListeners);
+      }
       // Committed before the request goes out, so pagination, live search and
       // pull-to-refresh repeat the same query instead of dropping the filter.
       _posSelectedCategoryIds = List<String>.from(id);
-      _isFilterApplied = id.isNotEmpty;
     }
-      ApiResponse apiResponse = await productServiceInterface.getPosProductList(offset, id);
-      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-        final ProductModel page = ProductModel.fromJson(apiResponse.response!.data);
-        if(offset == 1 ) {
-          _cartQuantity = [];
-          _posProductModel = page;
-        }else{
-          _posProductModel!.totalSize = page.totalSize;
-          _posProductModel!.offset = page.offset;
-          _posProductModel!.products!.addAll(page.products ?? []);
-        }
-        for(int i = 0; i< _posProductModel!.products!.length; i++){
-          _cartQuantity.add(0);
-        }
-        _isLoading = false;
-      } else {
-        _isLoading = false;
-        ApiChecker.checkApi(apiResponse);
-      }
-      notifyListeners();
+    readsAgain(counterGoods);
+    final ApiResponse apiResponse = await productServiceInterface.getPosProductList(offset, id);
+    if(question != _lastPosQuestion) return;
 
+    if (apiResponse.response?.statusCode == 200) {
+      final ProductModel page = ProductModel.fromJson(apiResponse.response!.data);
+      if(offset == 1) {
+        _posProductModel = page;
+      } else {
+        _posProductModel!.totalSize = page.totalSize;
+        _posProductModel!.offset = page.offset;
+        _posProductModel!.products!.addAll(page.products ?? []);
+      }
+    } else {
+      wasNotRead(apiResponse, counterGoods);
+    }
+    notifyListeners();
   }
 
 
   void clearPosProducts() {
     _posProductModel = null;
     _posProductList = [];
-    _cartQuantity = [];
     notifyListeners();
-  }
-
-  void isFilterReset(bool isReset){
-    _isFilterApplied = isReset;
-    notifyListeners();
-  }
-
-
-  void setCartQuantity(int? quantity, int index){
-    _cartQuantity[index] = quantity;
   }
 
   bool _showDialog = false;
@@ -234,20 +173,28 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
     }
   }
 
-  Future <void> getSearchedPosProductList(BuildContext context, String search, List<String> ids, {bool filter = false}) async {
-    if(!filter){
-      shoHideDialog(true);
+  /// What was searched for at the counter has not been answered yet.
+  bool _isSearchingGoods = false;
+  bool get isSearchingGoods => _isSearchingGoods;
+  int _lastPosSearch = 0;
+
+  Future <void> getSearchedPosProductList(BuildContext context, String search, List<String> ids) async {
+    final int question = ++_lastPosSearch;
+    _isSearchingGoods = true;
+    readsAgain(foundGoods);
+    shoHideDialog(true);
+
+    final ApiResponse apiResponse = await productServiceInterface.getSearchedPosProductList(search, ids);
+    if(question != _lastPosSearch) return;
+
+    _isSearchingGoods = false;
+    _posProductList = [];
+    if (apiResponse.response?.statusCode == 200) {
+      _posProductList.addAll(ProductModel.fromJson(apiResponse.response!.data).products!);
+    } else {
+      wasNotRead(apiResponse, foundGoods);
     }
-
-      ApiResponse apiResponse = await productServiceInterface.getSearchedPosProductList(search, ids);
-      if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-        _posProductList = [];
-        _posProductList.addAll(ProductModel.fromJson(apiResponse.response!.data).products!);
-
-      } else {
-        ApiChecker.checkApi(apiResponse);
-      }
-      notifyListeners();
+    notifyListeners();
   }
 
 
@@ -368,20 +315,6 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
     return productServiceInterface.removeShowCookies();
   }
 
-  void setDigitalVariationIndex(int? minimumOrderQuantity, int index, int subIndex, BuildContext context) {
-    _quantity = 1;
-    _digitalVariationIndex = index;
-    _digitalVariationSubindex = subIndex;
-    _isUpdateQuantity = true;
-    notifyListeners();
-  }
-
-  void initDigitalVariationIndex() {
-    _digitalVariationIndex = 0;
-    _digitalVariationSubindex = 0;
-  }
-
-
   ///Move to Add Product Directory
   Future<void> getBrandList(BuildContext context, String language) async {
     ApiResponse response = await productServiceInterface.getBrandList(language);
@@ -399,14 +332,6 @@ class ProductController extends ChangeNotifier with TellsWhatWasNotRead {
   void setBrandIndex(int? index, bool notify) {
     _brandIndex = index;
     if(notify) {
-      notifyListeners();
-    }
-  }
-
-
-  void updateQuantity(bool value, {bool isUpdate = true}) {
-    _isUpdateQuantity = value;
-    if(isUpdate){
       notifyListeners();
     }
   }

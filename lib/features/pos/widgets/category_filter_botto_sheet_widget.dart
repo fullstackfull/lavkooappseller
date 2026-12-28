@@ -1,67 +1,77 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/department_rail_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-class CategoryFilterBottomSheetWidget extends StatelessWidget {
+/// The departments of the counter laid out at once, to show the goods of several of them together.
+class CategoryFilterBottomSheetWidget extends StatefulWidget {
   const CategoryFilterBottomSheetWidget({super.key});
 
   @override
+  State<CategoryFilterBottomSheetWidget> createState() =>
+      _CategoryFilterBottomSheetWidgetState();
+}
+
+class _CategoryFilterBottomSheetWidgetState
+    extends State<CategoryFilterBottomSheetWidget> {
+  late final ProductController _goods =
+      Provider.of<ProductController>(context, listen: false);
+  late final Set<String> _chosen = <String>{..._goods.posSelectedCategoryIds};
+
+  static const double _place = 84;
+
+  void _show(Iterable<String> departments) {
+    Navigator.pop(context);
+    _goods.getPosProductList(1, context, departments.toList());
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<CategoryModel> departments =
+        context.watch<CategoryController>().categoryList ??
+            const <CategoryModel>[];
 
-    return Consumer2<CategoryController, ProductController>(
-      builder: (context, categoryProvider, productProvider, _) {
-        final List<CategoryModel>? categoryList = categoryProvider.categoryList;
-        final bool isReady = categoryList != null && categoryList.isNotEmpty && categoryProvider.selectedCategory.isNotEmpty;
+    return LavkooSheetWidget(
+      title: getTranslated('category_wise_filter', context)!,
+      actions: <Widget>[
+        if (_goods.posSelectedCategoryIds.isNotEmpty)
+          OutlinedButton(
+            onPressed: () => _show(const <String>[]),
+            child: Text(getTranslated('reset', context)!),
+          ),
+        FilledButton(
+          onPressed: _chosen.isEmpty ? null : () => _show(_chosen),
+          child: Text(getTranslated('show_the_products', context)!),
+        ),
+      ],
+      child: departments.isEmpty
+          ? const LavkooBonesWidget(
+              count: 2, height: 90, padding: EdgeInsets.zero)
+          : LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints room) {
+              final int abreast = (room.maxWidth / _place).floor();
 
-        return LavkooSheetWidget(
-          title: getTranslated('category_wise_filter', context)!,
-          actions: [
-            if(productProvider.isFilterApplied) CustomButtonWidget(
-              btnTxt: getTranslated('reset', context),
-              backgroundColor: palette.mutedText,
-              onTap: () {
-                Navigator.pop(context);
-                productProvider.isFilterReset(false);
-                productProvider.getPosProductList(1, context, []);
-                Provider.of<CategoryController>(context,listen: false).getCategoryList(context, null, LocalizationController.apiLanguageCode(context));
-              },
-            ),
-            if(isReady) CustomButtonWidget(
-              btnTxt: getTranslated('search', context),
-              onTap: () {
-                if(categoryProvider.selectedCategory.isNotEmpty){
-                  final List<String> ids = [
-                    for(int i=0; i< categoryProvider.selectedCategory.length; i++)
-                      if(categoryProvider.selectedCategory[i]!) categoryList[i].id.toString(),
-                  ];
-                  Navigator.pop(context);
-                  Provider.of<ProductController>(context, listen: false).getPosProductList(1, context, ids);
-                }else{
-                  showCustomSnackBarWidget(getTranslated('please_select_a_category_to_filter', context), context, isToaster: true);
-                }
-              },
-            ),
-          ],
-          child: !isReady
-              ? const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))
-              : Wrap(spacing: 8, runSpacing: 8, children: [
-                  for(int index = 0; index < categoryList.length; index++) FilterChip(
-                    label: Text(categoryList[index].name ?? ''),
-                    selected: categoryProvider.selectedCategory[index] ?? false,
-                    onSelected: (bool isSelected) => categoryProvider.setSelectedCategoryForFilter(index, isSelected),
+              return Wrap(children: <Widget>[
+                for (final CategoryModel department in departments)
+                  SizedBox(
+                    width: room.maxWidth / abreast,
+                    child: DepartmentWidget(
+                      name: department.name ?? '',
+                      picture: department.picture ?? '',
+                      isChosen: _chosen.contains('${department.id}'),
+                      size: 60,
+                      onTap: () => setState(() =>
+                          _chosen.remove('${department.id}') ||
+                          _chosen.add('${department.id}')),
+                    ),
                   ),
-                ]),
-        );
-      }
+              ]);
+            }),
     );
   }
 }

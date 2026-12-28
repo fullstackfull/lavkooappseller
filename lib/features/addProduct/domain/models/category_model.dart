@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
+
 class CategoryModel {
   int? _id;
   String? _name;
@@ -42,6 +44,9 @@ class CategoryModel {
   String? get name => _name;
   String? get slug => _slug;
   String? get icon => _icon;
+
+  /// The address of its picture.
+  String? picture;
   int? get parentId => _parentId;
   int? get position => _position;
   String? get createdAt => _createdAt;
@@ -62,6 +67,8 @@ class CategoryModel {
     _name = json['name'];
     _slug = json['slug'];
     _icon = json['icon'];
+    final Object? address = json['icon_full_url'];
+    picture = address is Map<String, dynamic> ? ImageFullUrl.fromJson(address).path : null;
     _parentId = json['parent_id'];
     _position = json['position'];
     _createdAt = json['created_at'];

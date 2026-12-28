@@ -209,4 +209,115 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('It was accepted'), findsOneWidget);
   });
+
+  Future<void> openThis(WidgetTester tester, LavkooDeedSheetWidget sheet,
+      {double width = 390, double textScale = 1, double height = 844}) async {
+    await showPart(
+      tester,
+      Builder(
+        builder: (BuildContext context) => TextButton(
+          onPressed: () => showLavkooSheet<bool>(context, (_) => sheet),
+          child: const Text('Open'),
+        ),
+      ),
+      isStill: true,
+      width: width,
+      textScale: textScale,
+      height: height,
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('its button is dead while something it needs is missing',
+      (WidgetTester tester) async {
+    int sent = 0;
+    await openThis(
+        tester,
+        LavkooDeedSheetWidget(
+            title: 'Apply a coupon',
+            action: 'Apply',
+            done: 'It is on the bill',
+            refused: 'It cannot be used',
+            isReady: false,
+            onDeed: () async {
+              sent++;
+              return null;
+            },
+            child: const Text('Write its code')));
+
+    await tester.tap(find.text('Apply'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(sent, 0);
+    expect(find.text('Write its code'), findsOneWidget);
+  });
+
+  testWidgets('leads on from where it is done, in the place of closing',
+      (WidgetTester tester) async {
+    bool isNext = false;
+    await openThis(
+        tester,
+        LavkooDeedSheetWidget(
+            title: 'Payment',
+            action: 'Record the sale',
+            done: 'The sale is recorded',
+            refused: 'It was not recorded',
+            onDeed: () async => null,
+            onward: (_) => <Widget>[
+                  FilledButton(
+                      onPressed: () => isNext = true,
+                      child: const Text('Next customer')),
+                ],
+            child: const Text('To pay')));
+    await tester.tap(find.text('Record the sale'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('close'), findsNothing);
+    await tester.tap(find.text('Next customer'));
+    expect(isNext, isTrue);
+  });
+
+  testWidgets('says one thing where the refusal has no reason of its own',
+      (WidgetTester tester) async {
+    await openThis(
+        tester,
+        LavkooDeedSheetWidget(
+            title: 'Write the sale off',
+            action: 'Write it off',
+            done: 'It is written off',
+            refused: 'It is still waiting to be sent',
+            onDeed: () async => '',
+            child: const Text('It never reached the server')));
+    await tester.tap(find.text('Write it off'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('It is still waiting to be sent'), findsOneWidget);
+    expect(find.text(''), findsNothing);
+  });
+
+  testWidgets(
+      'in letters twice their size its name goes with what is read, and the button stays on the smallest phone',
+      (WidgetTester tester) async {
+    await openThis(
+        tester,
+        LavkooDeedSheetWidget(
+            title: 'Several products of the shop share this code',
+            action: 'Open the list of the products',
+            done: 'Done',
+            refused: 'Not done',
+            onDeed: () async => null,
+            child: Text('What is to be read. ' * 30)),
+        width: 320,
+        height: 640,
+        textScale: 2);
+
+    expect(tester.takeException(), isNull);
+    final Rect button = tester.getRect(find.byType(FilledButton));
+    expect(button.bottom, lessThanOrEqualTo(640));
+    await tester.drag(
+        find.byType(SingleChildScrollView), const Offset(0, -500));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byType(FilledButton)).bottom,
+        lessThanOrEqualTo(640));
+  });
 }

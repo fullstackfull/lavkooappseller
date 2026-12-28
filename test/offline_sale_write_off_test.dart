@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/outbox_policy.dart';
@@ -13,10 +15,13 @@ import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_i
 import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/failed_sales_sheet.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/offline_sales_banner.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/write_off_sale_dialog.dart';
 
 /// Who lets a sale go that never reached the server (K-12, `k:468`), and that a sale which waits too long is shown before it has
 /// failed (K-06, `k:467`). The rule is the server's; these pin what the phone does with its answers.
 void main() {
+  setUpAll(initializeDateFormatting);
+
   final DateTime now = DateTime(2026, 12, 23, 12);
   const String storageKey = 'offline_pos_orders';
 
@@ -297,6 +302,9 @@ void main() {
                 value: controller, child: child)));
     final Widget sheet = FailedSalesSheet(
         formatAmount: (BuildContext _, double amount) => 'KD $amount');
+    final Finder writeItOff = find.descendant(
+        of: find.byType(WriteOffSaleDialog),
+        matching: find.byType(LavkooGraveButtonWidget));
 
     testWidgets(
         'a sale that waits too long is shown with its age though it has not failed',
@@ -310,7 +318,7 @@ void main() {
       expect(find.text('details'), findsOneWidget);
 
       await tester.pumpWidget(app(sheet));
-      expect(find.byType(ListTile), findsOneWidget);
+      expect(find.byType(UnsentSaleWidget), findsOneWidget);
       expect(find.textContaining('days_waited: 3'), findsOneWidget);
       expect(find.text('retry'), findsOneWidget);
     });
@@ -323,18 +331,18 @@ void main() {
 
       await tester.tap(find.byIcon(Icons.assignment_late_outlined));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(FilledButton, 'write_off_sale'));
+      await tester.tap(writeItOff);
       await tester.pumpAndSettle();
       expect(server.asked, isEmpty, reason: 'no reason, nothing to press');
 
       await tester.enterText(find.byType(TextField), ' returned ');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'write_off_sale'));
+      await tester.tap(writeItOff);
       await tester.pumpAndSettle();
 
       expect(server.reasons, <String>['returned']);
       expect(server.amounts, <String>['KD 25.0']);
-      expect(find.byType(ListTile), findsNothing);
+      expect(find.byType(UnsentSaleWidget), findsNothing);
       expect(stored(), isEmpty);
     });
 
@@ -349,11 +357,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'returned');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'write_off_sale'));
+      await tester.tap(writeItOff);
       await tester.pumpAndSettle();
 
       expect(find.text('sale_was_not_written_off'), findsOneWidget);
-      expect(find.byType(ListTile), findsOneWidget);
+      expect(find.byType(UnsentSaleWidget), findsOneWidget);
     });
 
     testWidgets(
@@ -364,7 +372,8 @@ void main() {
       ]);
       await tester.pumpWidget(app(sheet));
 
-      expect(find.text('walk_in_customer · KD 25.0'), findsOneWidget);
+      expect(find.textContaining('walk_in_customer'), findsOneWidget);
+      expect(find.text('KD 25.0'), findsOneWidget);
     });
 
     testWidgets("another person's sale says whose it is to remove",
