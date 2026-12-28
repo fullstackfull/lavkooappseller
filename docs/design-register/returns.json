@@ -34,7 +34,8 @@
       "fields": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The goods that are not taken back stand over the reason, which has to be given."
   },
   "lib/features/returns/widgets/return_deed_sheets.dart#ReturnOnItsWaySheetWidget": {
     "family": "returns",

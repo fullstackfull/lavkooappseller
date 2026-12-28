@@ -606,7 +606,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The way of the order with its present stop, and the next step as the one act."
   },
   "lib/features/platform_admin/widgets/platform_product_details_page.dart#PlatformProductDetailsPage": {
     "family": "platform_admin",
@@ -619,7 +620,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The code of the product is drawn as the label it is printed on, over its category and unit."
   },
   "lib/features/platform_admin/widgets/platform_product_figures_page.dart#PlatformProductFiguresPage": {
     "family": "platform_admin",
@@ -632,7 +634,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The price hangs as a tag that follows what is typed, the stock is the liquid in a bottle."
   },
   "lib/features/platform_admin/widgets/platform_seller_task_sheet.dart#PlatformSellerTaskSheet": {
     "family": "platform_admin",
@@ -666,7 +669,8 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "Where an alert leads is a signpost with one board for each place."
   },
   "lib/features/platform_admin/widgets/platform_stock_review_sheet.dart#PlatformStockReviewSheet": {
     "family": "platform_admin",
@@ -701,7 +705,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The ready-made sections stand under each other, each as the strip of a page it would be."
   },
   "lib/features/platform_admin/widgets/platform_theme_picture_sheet.dart#_Pictures": {
     "family": "platform_admin",
@@ -727,7 +732,8 @@
       ]
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The draft and its two ways, to the site and to the apps, are drawn with what customers see now."
   },
   "lib/features/platform_admin/widgets/platform_theme_starts_page.dart#PlatformThemeStartsPage": {
     "family": "platform_admin",
@@ -759,6 +765,7 @@
       "lists": 1
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The frame of the pages that watch a market: its markets stand in niches over what each page draws."
   }
 }

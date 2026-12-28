@@ -45,6 +45,7 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The kinds of file stand under each other, each with its sign."
   }
 }

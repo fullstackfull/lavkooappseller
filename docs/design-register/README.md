@@ -47,11 +47,12 @@ stand on. What a screen leaves to a controller, such as where a file is stored o
 These places open something out of a variable or lay something over the page. `ThisApp.unnamed` says what it is, and the test
 asks for a word on every new one:
 
+* `lib/features/action_center/widgets/insight_action_handler.dart#open`: the page where a matter is put right; _pageOf beside it names them, and each has its row.
 * `lib/features/addProduct/screens/add_product_tab_view_screen.dart#_open`: a chapter of the product; ProductChapter.page names the five, and each has its row.
 * `lib/features/addProduct/widgets/product_chapters.dart#openInstead`: a chapter of the product; ProductChapter.page names the five, and each has its row.
 * `lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#_open`: the page of a step of the setup; _pageOf beside it names them, and each has its row.
 * `lib/features/pos/controllers/barcode_scan_controller.dart#_askWhichProduct`: the list of the products, ProductListMenuScreen, which the controller is given.
-* `lib/features/splash/screens/splash_screen.dart#initCall`: the page a notice is about; NotificationScreens names them, and each has its row.
+* `lib/features/splash/screens/splash_screen.dart#_enter`: the page a notice is about; NotificationScreens names them, and each has its row.
 * `lib/notification/my_notification.dart#open`: the page a notice or a link is about; NotificationScreens names them, and each has its row.
 
 ## The shared parts
@@ -109,9 +110,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 6 | 149 | 0 | 155 |
-| sheet | 17 | 82 | 0 | 99 |
-| **all** | 23 | 244 | 0 | 267 |
+| page | 1 | 154 | 0 | 155 |
+| sheet | 4 | 95 | 0 | 99 |
+| **all** | 5 | 262 | 0 | 267 |
 
 5 of them are opened by nothing in the app.
 
@@ -119,9 +120,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | [action_center](action_center.json) | 0 | 2 | 0 | 2 |
 | [addProduct](addProduct.json) | 0 | 6 | 0 | 6 |
-| [ai](ai.json) | 3 | 0 | 0 | 3 |
+| [ai](ai.json) | 0 | 3 | 0 | 3 |
 | [auth](auth.json) | 0 | 8 | 0 | 8 |
-| [automation](automation.json) | 1 | 2 | 0 | 3 |
+| [automation](automation.json) | 0 | 3 | 0 | 3 |
 | [bank_info](bank_info.json) | 0 | 2 | 0 | 2 |
 | [barcode](barcode.json) | 0 | 1 | 0 | 1 |
 | [brand_claims](brand_claims.json) | 0 | 2 | 0 | 2 |
@@ -142,23 +143,23 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [more](more.json) | 0 | 1 | 0 | 1 |
 | [notification](notification.json) | 0 | 2 | 0 | 2 |
 | [order](order.json) | 0 | 7 | 0 | 7 |
-| [order_details](order_details.json) | 1 | 5 | 0 | 6 |
+| [order_details](order_details.json) | 0 | 6 | 0 | 6 |
 | [order_edit](order_edit.json) | 0 | 4 | 0 | 4 |
-| [platform_admin](platform_admin.json) | 7 | 58 | 0 | 65 |
+| [platform_admin](platform_admin.json) | 0 | 65 | 0 | 65 |
 | [platform_offers](platform_offers.json) | 0 | 4 | 0 | 4 |
 | [pos](pos.json) | 0 | 16 | 0 | 16 |
 | [product](product.json) | 0 | 9 | 0 | 9 |
 | [product_details](product_details.json) | 5 | 1 | 0 | 6 |
 | [profile](profile.json) | 0 | 2 | 0 | 2 |
 | [refund](refund.json) | 0 | 5 | 0 | 5 |
-| [reports](reports.json) | 1 | 3 | 0 | 4 |
+| [reports](reports.json) | 0 | 4 | 0 | 4 |
 | [restock](restock.json) | 0 | 3 | 0 | 3 |
-| [returns](returns.json) | 1 | 4 | 0 | 5 |
+| [returns](returns.json) | 0 | 5 | 0 | 5 |
 | [review](review.json) | 0 | 4 | 0 | 4 |
-| [security](security.json) | 3 | 7 | 0 | 10 |
+| [security](security.json) | 0 | 10 | 0 | 10 |
 | [seller_center](seller_center.json) | 0 | 6 | 0 | 6 |
 | [settings](settings.json) | 0 | 5 | 0 | 5 |
-| [shared](shared.json) | 1 | 8 | 0 | 9 |
+| [shared](shared.json) | 0 | 9 | 0 | 9 |
 | [shipping](shipping.json) | 0 | 2 | 0 | 2 |
 | [shop](shop.json) | 0 | 8 | 0 | 8 |
 | [splash](splash.json) | 0 | 1 | 0 | 1 |

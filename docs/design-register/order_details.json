@@ -19,7 +19,8 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The question before an order is changed names whose it is and its amount."
   },
   "lib/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart#OrderListFilterBottomSheet": {
     "family": "order_details",

@@ -6,7 +6,8 @@
       "fields": 3
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The amount is typed on a dark stage over what may be drawn, and the ways to be paid stand under it."
   },
   "lib/common/basewidgets/lavkoo/lavkoo_ask_widget.dart#LavkooAskWidget": {
     "family": "shared",
