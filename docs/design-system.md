@@ -35,7 +35,10 @@ Scaffold(
 )
 ```
 
-* One stage and one lamp card to a page, never two. With the lit place of the bar that makes two lamps.
+* At most one stage and one lamp card to a page. With the lit place of the bar that makes two lamps.
+* A stage at the head of every page would be a new row of equal cards. It belongs where the subject can be drawn; a list of contacts or a small form is a good list or a good sheet, with a clear name and a lot of air.
+* One left and one right edge that everything keeps, twice as much room between groups as inside them, and no more than three sizes of letters in one part.
+* When words and a figure share a line the words get the room they need, and the figure steps down a size.
 * One to three cut corners (`LavkooCut`), each with a round button in it.
 * No row of identical cards. Things of one kind are rows of one card, niches on one shelf, or stops of one road.
 * A small question is a sheet, not a page. What is done most stands within reach of the thumb.
@@ -300,8 +303,10 @@ first. What cannot be taken back stands apart from the next step, in an outline 
 
 `LavkooGrown` (grows once, again when its data changes), `LavkooReadableBars` (touch, drag and reading out
 for anything with bars), `lavkooOutline` (a path from an SVG string), `lavkooWay` (a road through points),
-`LavkooTexture`, `LavkooCutBorder`, `LavkooNamesUnder` with `LavkooNameUnder` (names under a row of marks
-that do not fit beside each other), `LavkooLight.of(context)` (every gradient there is).
+`LavkooTexture`, `LavkooCutBorder`, `LavkooLight.of(context)` (every gradient there is). For what stands in a
+row: `LavkooFairLineWidget(words: ..., figure: ...)` (words and a figure on one line, each with the room it
+needs), `LavkooUnderPlaces` (things under places of unequal width, each near its own), `LavkooNamesUnder` with
+`LavkooNameUnder` (names under marks that do not fit beside each other).
 
 ## In the platform's mode
 

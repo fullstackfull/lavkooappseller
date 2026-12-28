@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -72,30 +73,19 @@ class LavkooFactWidget extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: valueWidget == null
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
-          children: <Widget>[
-            Flexible(
-              child: Text(name,
-                  style: isStrong
-                      ? LavkooType.words(15.5, FontWeight.w800, palette.text)
-                      : LavkooType.words(
-                          14, FontWeight.w500, palette.mutedText)),
-            ),
-            const SizedBox(width: 12),
-            valueWidget ??
-                Flexible(
-                  child: LavkooFigureText(value ?? '',
-                      maxLines: null,
-                      align: TextAlign.end,
-                      size: isStrong ? 24 : 16.5,
-                      weight: isStrong ? 330 : 450,
-                      color: color ?? palette.text),
-                ),
-          ]),
+      child: LavkooFairLineWidget(
+        words: Text(name,
+            style: isStrong
+                ? LavkooType.words(15.5, FontWeight.w800, palette.text)
+                : LavkooType.words(14, FontWeight.w500, palette.mutedText)),
+        figure: valueWidget ??
+            LavkooFigureText(value ?? '',
+                maxLines: null,
+                align: TextAlign.end,
+                size: isStrong ? 24 : 16.5,
+                weight: isStrong ? 330 : 450,
+                color: color ?? palette.text),
+      ),
     );
   }
 }
