@@ -35,7 +35,7 @@ class LavkooToastWidget extends StatelessWidget {
     };
 
     return Align(
-      alignment: Alignment.bottomCenter,
+      alignment: Alignment.topCenter,
       heightFactor: 1,
       child: Container(
         constraints: const BoxConstraints(minHeight: LavkooShape.touch),
@@ -82,6 +82,20 @@ class LavkooToastWidget extends StatelessWidget {
   }
 }
 
+/// Shows a message to the end of its time. It hangs from the top of the screen, where the name of the
+/// page stands: there it lies over no row, no price and no button that pays.
+SnackBar lavkooMessage(
+        {required Widget toast, Duration stays = LavkooMotion.toast}) =>
+    SnackBar(
+      elevation: 0,
+      padding: EdgeInsets.zero,
+      margin: EdgeInsets.zero,
+      backgroundColor: Colors.transparent,
+      behavior: SnackBarBehavior.floating,
+      duration: stays,
+      content: _HungFromTheTop(child: toast),
+    );
+
 /// Tells that something was done and keeps the way back open for a moment. Only for what can really be
 /// taken back.
 void showLavkooUndo(
@@ -92,14 +106,9 @@ void showLavkooUndo(
   final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
   messenger
     ..removeCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      elevation: 0,
-      padding: EdgeInsets.zero,
-      backgroundColor: Colors.transparent,
-      behavior: SnackBarBehavior.floating,
-      duration: LavkooMotion.toast,
-      margin: EdgeInsets.fromLTRB(16, 0, 16, lavkooRoomUnderAToast(context)),
-      content: LavkooToastWidget(
+    ..showSnackBar(lavkooMessage(
+      stays: LavkooMotion.undo,
+      toast: LavkooToastWidget(
         text: message,
         action: getTranslated('undo', context),
         onAction: () {
@@ -111,9 +120,55 @@ void showLavkooUndo(
     ));
 }
 
-/// A message stands above the bar at the foot of the page and above the keyboard.
-double lavkooRoomUnderAToast(BuildContext context) {
-  final view = View.of(context);
+/// Draws the message of a snack bar in the layer above the page. It comes down as the snack bar comes
+/// up, goes with it, and can be pushed away upwards.
+class _HungFromTheTop extends StatefulWidget {
+  const _HungFromTheTop({required this.child});
 
-  return math.max(98, view.viewInsets.bottom / view.devicePixelRatio + 12);
+  final Widget child;
+
+  @override
+  State<_HungFromTheTop> createState() => _HungFromTheTopState();
+}
+
+class _HungFromTheTopState extends State<_HungFromTheTop> {
+  final OverlayPortalController _layer = OverlayPortalController()..show();
+
+  static final Animatable<Offset> _comesDown =
+      Tween<Offset>(begin: const Offset(0, -.7), end: Offset.zero)
+          .chain(CurveTween(curve: LavkooMotion.curve));
+
+  @override
+  Widget build(BuildContext context) {
+    final double clock =
+        MediaQueryData.fromView(View.of(context)).viewPadding.top;
+    final Animation<double> shown = LavkooMotion.isReducedByDevice(context)
+        ? kAlwaysCompleteAnimation
+        : context.findAncestorWidgetOfExactType<SnackBar>()!.animation!;
+
+    return OverlayPortal(
+      controller: _layer,
+      overlayChildBuilder: (BuildContext context) => Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12, math.max(clock, 8) + 4, 12, 0),
+          child: FadeTransition(
+            opacity: shown,
+            child: SlideTransition(
+              position: shown.drive(_comesDown),
+              child: Dismissible(
+                key: ObjectKey(widget.child),
+                direction: DismissDirection.up,
+                resizeDuration: null,
+                onDismissed: (_) =>
+                    ScaffoldMessenger.of(context).removeCurrentSnackBar(),
+                child: Semantics(
+                    container: true, liveRegion: true, child: widget.child),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

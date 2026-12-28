@@ -251,11 +251,10 @@ class LavkooBottlePainter extends CustomPainter {
       ..clipPath(hollow)
       ..drawRect(
           hollow.getBounds(),
-          LavkooTexture.hatch(palette.errorMark.withValues(alpha: .5),
+          LavkooTexture.hatch(palette.accent.withValues(alpha: .5),
               line: 1.8, step: 5.6))
       ..restore();
-    final Paint line = _line(palette.errorMark, 1.2)
-      ..strokeCap = StrokeCap.butt;
+    final Paint line = _line(palette.accent, 1.2)..strokeCap = StrokeCap.butt;
     for (final String part in <String>[
       bottle._glass,
       bottle._neck,

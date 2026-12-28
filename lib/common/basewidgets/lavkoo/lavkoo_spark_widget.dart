@@ -44,6 +44,7 @@ class LavkooSparkWidget extends StatelessWidget {
             places: values.length,
             color: color ?? palette.accent,
             tip: palette.accentBright,
+            quiet: palette.strongBorder,
             isBars: isBars,
             isRtl: Directionality.of(context) == TextDirection.rtl,
             growth: growth,
@@ -60,6 +61,7 @@ class _Spark extends CustomPainter {
     required this.places,
     required this.color,
     required this.tip,
+    required this.quiet,
     required this.isBars,
     required this.isRtl,
     required this.growth,
@@ -69,6 +71,9 @@ class _Spark extends CustomPainter {
   final int places;
   final Color color;
   final Color tip;
+
+  /// Of a day with nothing in it.
+  final Color quiet;
   final bool isBars;
   final bool isRtl;
   final LavkooGrowth growth;
@@ -82,12 +87,16 @@ class _Spark extends CustomPainter {
   void _bars(Canvas canvas, Size size) {
     final double most = math.max(values.reduce(math.max), 1e-9);
     final double room = size.width / places;
-    final double width = (room * .56).clamp(1.4, 6);
+    final double width = (room * .7).clamp(2, 6);
     for (final (int index, double value) in values.indexed) {
-      final double height =
-          math.max(value > 0 ? 1.5 : 0, value / most * size.height) *
-              growth.of(index);
       final double middle = _x(size, room * (index + .5));
+      if (value <= 0) {
+        canvas.drawCircle(
+            Offset(middle, size.height - .8), .8, Paint()..color = quiet);
+        continue;
+      }
+      final double height =
+          math.max(2.5, value / most * size.height) * growth.of(index);
       canvas.drawRRect(
         RRect.fromRectAndCorners(
             Rect.fromLTRB(middle - width / 2, size.height - height,

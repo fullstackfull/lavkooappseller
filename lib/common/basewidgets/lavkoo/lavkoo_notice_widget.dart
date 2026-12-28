@@ -44,7 +44,7 @@ class LavkooNoticeWidget extends StatelessWidget {
                   Text(title!,
                       style: LavkooType.words(15, FontWeight.w800, tone)),
                 DefaultTextStyle.merge(
-                  style: LavkooType.words(13.5, FontWeight.w500, palette.text)
+                  style: LavkooType.words(14, FontWeight.w500, palette.text)
                       .copyWith(height: 1.55),
                   child: child,
                 ),

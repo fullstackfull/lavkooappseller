@@ -44,10 +44,11 @@ class LavkooFieldWidget extends StatelessWidget {
                     TextSpan(text: name, children: <InlineSpan>[
                       if (isRequired)
                         TextSpan(
-                            text: ' *', style: TextStyle(color: palette.error)),
+                            text: ' *',
+                            style: TextStyle(color: palette.warning)),
                     ]),
                     style: robotoMedium.copyWith(
-                        fontSize: 13.5, color: palette.text),
+                        fontSize: 14, color: palette.text),
                   ),
                 ),
                 if (trailing != null) trailing!,
@@ -64,7 +65,7 @@ class LavkooFieldWidget extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: Text(note!,
                     style: robotoRegular.copyWith(
-                        fontSize: 12.5, height: 1.5, color: palette.mutedText)),
+                        fontSize: 13, height: 1.5, color: palette.mutedText)),
               ),
           ]),
     );

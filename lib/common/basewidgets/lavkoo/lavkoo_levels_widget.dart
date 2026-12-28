@@ -86,7 +86,7 @@ class _Part extends StatelessWidget {
     final Color ink = switch (part.level) {
       LavkooLevel.plenty => palette.success,
       LavkooLevel.low => palette.warning,
-      LavkooLevel.gone => palette.error,
+      LavkooLevel.gone => palette.warning,
     };
 
     return Semantics(
@@ -121,8 +121,7 @@ class _Part extends StatelessWidget {
                   Text(part.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: LavkooType.label
-                          .copyWith(fontSize: 13.5, color: ink)),
+                      style: LavkooType.label.copyWith(color: ink)),
                 ],
               ),
             ),
@@ -205,13 +204,13 @@ class _Levels extends CustomPainter {
       case LavkooLevel.gone:
         canvas
           ..drawRRect(
-              shape, LavkooTexture.hatch(palette.errorMark, line: 2, step: 6))
+              shape, LavkooTexture.hatch(palette.accent, line: 2, step: 6))
           ..drawRRect(
               shape.deflate(.75),
               Paint()
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 1.5
-                ..color = palette.errorMark);
+                ..color = palette.accent);
     }
   }
 

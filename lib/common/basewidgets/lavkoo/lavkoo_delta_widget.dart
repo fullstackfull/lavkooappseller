@@ -12,6 +12,19 @@ class LavkooDeltaWidget extends StatelessWidget {
     this.against,
   });
 
+  /// The change in per cent with the decimals the server gave it.
+  LavkooDeltaWidget.percent({
+    super.key,
+    required this.change,
+    this.isLessBetter = false,
+    this.against,
+  }) : words = percentOf(change);
+
+  static String percentOf(num part) {
+    final num size = part.abs();
+    return '${size == size.roundToDouble() ? size.round() : size}%';
+  }
+
   /// In per cent, as the server counted it. It decides the arrow and the colour and is not written.
   final num change;
 

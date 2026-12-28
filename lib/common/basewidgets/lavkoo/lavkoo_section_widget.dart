@@ -44,7 +44,8 @@ class LavkooSectionTitleWidget extends StatelessWidget {
               ]),
         ),
         if (trailing != null) trailing!,
-        if (onViewAll != null)
+        if (onViewAll != null) ...<Widget>[
+          const SizedBox(width: 8),
           TextButton(
             onPressed: onViewAll,
             style: TextButton.styleFrom(
@@ -55,6 +56,7 @@ class LavkooSectionTitleWidget extends StatelessWidget {
                 textStyle: LavkooType.words(13, FontWeight.w700)),
             child: Text(getTranslated('view_all', context) ?? ''),
           ),
+        ],
       ]),
     );
   }

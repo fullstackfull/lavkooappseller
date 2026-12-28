@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_hint_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
@@ -35,12 +36,16 @@ class LavkooSwipeRowWidget extends StatefulWidget {
     this.towardsEnd,
     this.towardsStart,
     this.corner = LavkooShape.stage,
+    this.list,
   });
 
   final Widget child;
   final LavkooSwipeAct? towardsEnd;
   final LavkooSwipeAct? towardsStart;
   final double corner;
+
+  /// The list the row belongs to, if a [LavkooSwipeHintWidget] over it explains the two ways.
+  final String? list;
 
   static const double threshold = 104;
 
@@ -70,6 +75,16 @@ class _LavkooSwipeRowWidgetState extends State<LavkooSwipeRowWidget>
     super.dispose();
   }
 
+  /// A row that is caught on its way back goes on from where it lies.
+  void _catch(DragStartDetails _) {
+    final double lies = _aside.value;
+    final double beyond = lies.abs() - LavkooSwipeRowWidget.threshold;
+    _aside.stop();
+    _finger = beyond <= 0
+        ? lies
+        : (LavkooSwipeRowWidget.threshold + beyond / _heavy) * lies.sign;
+  }
+
   void _push(DragUpdateDetails finger) {
     _finger += finger.primaryDelta! * _towardsEnd;
     final double way = _finger.abs();
@@ -84,6 +99,9 @@ class _LavkooSwipeRowWidgetState extends State<LavkooSwipeRowWidget>
 
   void _letGo([DragEndDetails? _]) {
     final LavkooSwipeAct? act = _isPast ? _actAt(_aside.value) : null;
+    if (act != null && widget.list != null) {
+      LavkooSwipesLearnt.add(widget.list!, isTowardsEnd: _aside.value > 0);
+    }
     _finger = 0;
     _isPast = false;
     if (LavkooMotion.isReducedByDevice(context)) {
@@ -109,6 +127,7 @@ class _LavkooSwipeRowWidgetState extends State<LavkooSwipeRowWidget>
       },
       child: GestureDetector(
         excludeFromSemantics: true,
+        onHorizontalDragStart: isMovable ? _catch : null,
         onHorizontalDragUpdate: isMovable ? _push : null,
         onHorizontalDragEnd: isMovable ? _letGo : null,
         onHorizontalDragCancel: isMovable ? _letGo : null,

@@ -6,7 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_readable_b
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// A figure over time as the lights of a city: what came in rises from one line, what went back hangs
+/// A figure over time as the lights of a city: what came in rises from one line, what went off it hangs
 /// under it, and a small level across each light says how high the same place stood before. For any
 /// number of days, weeks or months.
 class LavkooSkylineWidget extends StatelessWidget {
@@ -18,7 +18,8 @@ class LavkooSkylineWidget extends StatelessWidget {
     required this.label,
     this.onLetGo,
     this.height = 176,
-    this.highest,
+    this.written,
+    this.under,
   });
 
   final List<LavkooBar> bars;
@@ -28,8 +29,11 @@ class LavkooSkylineWidget extends StatelessWidget {
   final VoidCallback? onLetGo;
   final double height;
 
-  /// The largest of the values as it is written, over the line at its height.
-  final String? highest;
+  /// Writes an amount, for the one at the top of the scale: the largest there is to show.
+  final String Function(double amount)? written;
+
+  /// The colour of what hangs under the line. Without one it is that of what went back.
+  final Color? under;
 
   @override
   Widget build(BuildContext context) {
@@ -40,12 +44,11 @@ class LavkooSkylineWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        if (highest != null)
+        if (written != null)
           ExcludeSemantics(
-            child: Text(highest!,
+            child: Text(written!(_highestOf(bars)),
                 textDirection: TextDirection.ltr,
-                style: LavkooType.figure(11.5,
-                    weight: 500, color: palette.mutedText)),
+                style: LavkooType.axis.copyWith(color: palette.mutedText)),
           ),
         LavkooReadableBars(
           bars: bars,
@@ -61,12 +64,24 @@ class LavkooSkylineWidget extends StatelessWidget {
             light: light,
             isRtl: isRtl,
             growth: growth,
+            under: under ?? palette.errorMark,
           ),
         ),
       ],
     );
   }
 }
+
+double _mostOf(List<LavkooBar> bars, num? Function(LavkooBar bar) of) =>
+    bars.fold(
+        0,
+        (double most, LavkooBar bar) =>
+            math.max(most, of(bar)?.toDouble() ?? 0));
+
+/// Of what stands over the line, now and before.
+double _highestOf(List<LavkooBar> bars) => math.max(
+    _mostOf(bars, (LavkooBar bar) => bar.value),
+    _mostOf(bars, (LavkooBar bar) => bar.before));
 
 class _Skyline extends CustomPainter {
   _Skyline({
@@ -76,6 +91,7 @@ class _Skyline extends CustomPainter {
     required this.light,
     required this.isRtl,
     required this.growth,
+    required this.under,
   }) : super(repaint: growth.way);
 
   final List<LavkooBar> bars;
@@ -84,19 +100,14 @@ class _Skyline extends CustomPainter {
   final LavkooLight light;
   final bool isRtl;
   final LavkooGrowth growth;
+  final Color under;
 
   static const double _above = 4;
 
-  double _most(num? Function(LavkooBar bar) of) => bars.fold(0,
-      (double most, LavkooBar bar) => math.max(most, of(bar)?.toDouble() ?? 0));
-
   @override
   void paint(Canvas canvas, Size size) {
-    final double rises = math.max(
-        1e-9,
-        math.max(_most((LavkooBar bar) => bar.value),
-            _most((LavkooBar bar) => bar.before)));
-    final double hangs = _most((LavkooBar bar) => bar.wentBack);
+    final double rises = math.max(1e-9, _highestOf(bars));
+    final double hangs = _mostOf(bars, (LavkooBar bar) => bar.wentBack);
     final double scale = (size.height - _above) / (rises + hangs);
     final double line = _above + rises * scale;
     final double room = size.width / bars.length;
@@ -169,8 +180,7 @@ class _Skyline extends CustomPainter {
                 line + 1.5 + math.max(height - 1.5, 1.5)),
             bottomLeft: foot,
             bottomRight: foot),
-        Paint()
-          ..color = palette.errorMark.withValues(alpha: isChosen ? 1 : .62));
+        Paint()..color = under.withValues(alpha: isChosen ? 1 : .62));
   }
 
   void _paintBefore(

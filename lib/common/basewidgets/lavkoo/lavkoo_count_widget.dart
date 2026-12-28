@@ -142,25 +142,47 @@ TextSpan lavkooFigureSpan(
   if (parts == null) return TextSpan(text: text, style: whole);
 
   final TextStyle small = whole.copyWith(
-      fontSize: math.max(size * .46, math.min(size, 11)),
+      fontSize: math.max(size * .46, math.min(size, 12)),
       letterSpacing: size >= 24 ? -size * .01 : 0,
       color: color?.withValues(alpha: color.a * .82));
   final TextStyle mark = LavkooType.figure(
-          math.max(size * .3, math.min(size * .8, 11)),
+          math.max(size * .3, math.min(size * .8, 12)),
           weight: 600,
           color: markColor ?? color?.withValues(alpha: color.a * .86))
       .copyWith(letterSpacing: .2);
 
+  final double room = size * .09;
+  final bool isMarkBefore = parts[1]!.trim().length > 1;
+  final bool isMarkAfter =
+      parts[4]!.isNotEmpty && parts[4]!.trim() != '%' && parts[4]![0] != ' ';
+
   return TextSpan(children: <InlineSpan>[
-    if (parts[1]!.isNotEmpty)
-      TextSpan(
-          text: parts[1], style: parts[1]!.trim().length > 1 ? mark : small),
-    TextSpan(text: parts[2], style: whole),
-    if (parts[3]!.isNotEmpty) TextSpan(text: parts[3], style: small),
+    if (isMarkBefore && !parts[1]!.endsWith(' '))
+      ..._apart(parts[1]!, mark, room)
+    else if (parts[1]!.isNotEmpty)
+      TextSpan(text: parts[1], style: isMarkBefore ? mark : small),
+    if (isMarkAfter && parts[3]!.isEmpty)
+      ..._apart(parts[2]!, whole, room)
+    else
+      TextSpan(text: parts[2], style: whole),
+    if (isMarkAfter && parts[3]!.isNotEmpty)
+      ..._apart(parts[3]!, small, room)
+    else if (parts[3]!.isNotEmpty)
+      TextSpan(text: parts[3], style: small),
     if (parts[4]!.isNotEmpty)
       TextSpan(text: parts[4], style: parts[4]!.trim() == '%' ? small : mark),
   ]);
 }
+
+/// A currency that is written against its digits is drawn a little apart from them. The room is not a
+/// letter: the text stays the one that was given.
+List<TextSpan> _apart(String text, TextStyle style, double room) => <TextSpan>[
+      if (text.length > 1)
+        TextSpan(text: text.substring(0, text.length - 1), style: style),
+      TextSpan(
+          text: text.substring(text.length - 1),
+          style: style.copyWith(letterSpacing: room)),
+    ];
 
 /// Every digit that differs from the one in its place before rolls up into it, the smallest first.
 class _RollingDigits extends CustomPainter {

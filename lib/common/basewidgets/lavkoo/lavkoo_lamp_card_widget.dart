@@ -45,7 +45,7 @@ class LavkooLampCardWidget extends StatelessWidget {
         label: lavkooSpoken(<String?>['$figure $words', note]),
         excludeSemantics: true,
         onTap: onTap,
-        child: Stack(children: <Widget>[
+        child: Stack(fit: StackFit.passthrough, children: <Widget>[
           LavkooPaneWidget(
             kind: LavkooPaneKind.lamp,
             corner: 26,
@@ -73,8 +73,8 @@ class LavkooLampCardWidget extends StatelessWidget {
                               .copyWith(height: 1.3)),
                       if (note != null)
                         Text(note!,
-                            style: LavkooType.words(
-                                13, FontWeight.w500, const Color(0xFF2C3F2E))),
+                            style: LavkooType.note
+                                .copyWith(color: const Color(0xFF2C3F2E))),
                     ],
                   ),
                 ],

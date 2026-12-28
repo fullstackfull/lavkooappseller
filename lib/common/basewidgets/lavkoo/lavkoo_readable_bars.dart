@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
@@ -132,67 +133,92 @@ class _LavkooReadableBarsState extends State<LavkooReadableBars> {
         ),
       ),
       if (widget.bars.any((LavkooBar bar) => bar.name != null))
-        Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: ExcludeSemantics(
-            child: SizedBox(
-              height: 18,
-              child: CustomMultiChildLayout(
-                delegate: _UnderTheBars(
-                    bars: widget.bars.length, isRtl: isRtl, names: _named),
-                children: <Widget>[
-                  for (final int index in _named)
-                    LayoutId(
-                      id: index,
-                      child: Text(widget.bars[index].name!,
-                          maxLines: 1,
-                          style: LavkooType.small.copyWith(
-                              fontWeight: index == chosen
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: index == chosen
-                                  ? palette.warning
-                                  : palette.mutedText)),
-                    ),
-                ],
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: CustomPaint(
+              size: Size(
+                  double.infinity, MediaQuery.textScalerOf(context).scale(18)),
+              painter: _NamesUnderTheBars(
+                bars: widget.bars,
+                chosen: chosen,
+                direction: Directionality.of(context),
+                scaler: MediaQuery.textScalerOf(context),
+                quiet: LavkooType.small.copyWith(color: palette.mutedText),
+                lit: LavkooType.small.copyWith(
+                    fontWeight: FontWeight.w700, color: palette.warning),
               ),
             ),
           ),
         ),
     ]);
   }
-
-  List<int> get _named => <int>[
-        for (final (int index, LavkooBar bar) in widget.bars.indexed)
-          if (bar.name != null) index,
-      ];
 }
 
-/// Every name in the middle under its bar, the outer ones kept inside the drawing.
-class _UnderTheBars extends MultiChildLayoutDelegate {
-  _UnderTheBars({required this.bars, required this.isRtl, required this.names});
+/// Every name in the middle under its bar, the outer ones kept inside the drawing. A name that would
+/// touch another is left out: the chosen one, the last and the first are written before the rest.
+class _NamesUnderTheBars extends CustomPainter {
+  _NamesUnderTheBars({
+    required this.bars,
+    required this.chosen,
+    required this.direction,
+    required this.scaler,
+    required this.quiet,
+    required this.lit,
+  });
 
-  final int bars;
-  final bool isRtl;
-  final List<int> names;
+  final List<LavkooBar> bars;
+  final int chosen;
+  final TextDirection direction;
+  final TextScaler scaler;
+  final TextStyle quiet;
+  final TextStyle lit;
+
+  static const double _apart = 10;
 
   @override
-  void performLayout(Size size) {
-    for (final int name in names) {
-      if (!hasChild(name)) continue;
-      final Size word = layoutChild(name, BoxConstraints.loose(size));
-      final double along = size.width * (name + .5) / bars;
-      final double middle = isRtl ? size.width - along : along;
-      positionChild(
-          name,
-          Offset(
-              (middle - word.width / 2)
-                  .clamp(0, math.max(0, size.width - word.width)),
-              0));
+  void paint(Canvas canvas, Size size) {
+    final List<int> named = <int>[
+      for (final (int index, LavkooBar bar) in bars.indexed)
+        if (bar.name != null) index,
+    ];
+    final List<Rect> written = <Rect>[];
+
+    for (final int index in <int>{
+      if (named.contains(chosen)) chosen,
+      named.last,
+      named.first,
+      ...named,
+    }) {
+      final TextPainter name = TextPainter(
+        text: TextSpan(
+            text: bars[index].name, style: index == chosen ? lit : quiet),
+        textDirection: direction,
+        textScaler: scaler,
+        maxLines: 1,
+      )..layout();
+      final double along = size.width * (index + .5) / bars.length;
+      final double middle =
+          direction == TextDirection.rtl ? size.width - along : along;
+      final Offset start = Offset(
+          (middle - name.width / 2)
+              .clamp(0, math.max(0, size.width - name.width)),
+          0);
+      final Rect place = start & name.size;
+      if (written
+          .every((Rect other) => !other.inflate(_apart).overlaps(place))) {
+        name.paint(canvas, start);
+        written.add(place);
+      }
+      name.dispose();
     }
   }
 
   @override
-  bool shouldRelayout(_UnderTheBars old) =>
-      old.bars != bars || old.isRtl != isRtl || old.names != names;
+  bool shouldRepaint(_NamesUnderTheBars old) =>
+      old.chosen != chosen ||
+      old.direction != direction ||
+      old.scaler != scaler ||
+      old.quiet != quiet ||
+      !listEquals(old.bars, bars);
 }

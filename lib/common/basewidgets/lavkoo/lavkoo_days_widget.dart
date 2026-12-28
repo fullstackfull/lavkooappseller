@@ -44,7 +44,7 @@ class LavkooDaysWidget extends StatelessWidget {
                     : getTranslated('any_date', context)!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: robotoMedium.copyWith(fontSize: 13.5)),
+                style: robotoMedium.copyWith(fontSize: 14)),
           ),
         ),
         if (from != null || to != null)

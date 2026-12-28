@@ -44,7 +44,7 @@ class LavkooSwitchFieldWidget extends StatelessWidget {
                     if (note != null)
                       Text(note!,
                           style: robotoRegular.copyWith(
-                              fontSize: 12.5,
+                              fontSize: 13,
                               height: 1.5,
                               color: palette.mutedText)),
                   ]),

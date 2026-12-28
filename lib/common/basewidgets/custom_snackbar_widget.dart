@@ -26,19 +26,7 @@ void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isEr
     // The last word counts: it does not wait behind one that is no longer so.
     scaffold.removeCurrentSnackBar();
     scaffold.clearSnackBars();
-    scaffold.showSnackBar(
-      SnackBar(
-        elevation: 0.0,
-        backgroundColor: Colors.transparent,
-        padding: EdgeInsets.zero,
-        content: CustomToast(text: message ?? '', sanckBarType: kind),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-        // Above the bar at the foot of a page and above the keyboard. The room under the message is no part of it, so the button there can
-        // be pressed while the message is read.
-        margin: EdgeInsets.fromLTRB(16, 0, 16, lavkooRoomUnderAToast(context ?? Get.context!)),
-      ),
-    );
+    scaffold.showSnackBar(lavkooMessage(toast: CustomToast(text: message ?? '', sanckBarType: kind)));
 }
 
 

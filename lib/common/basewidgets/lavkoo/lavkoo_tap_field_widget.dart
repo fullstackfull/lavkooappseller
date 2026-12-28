@@ -43,7 +43,7 @@ class LavkooTapFieldWidget extends StatelessWidget {
             label: Text.rich(TextSpan(children: <InlineSpan>[
               TextSpan(text: label),
               if (isRequired)
-                TextSpan(text: ' *', style: TextStyle(color: palette.error)),
+                TextSpan(text: ' *', style: TextStyle(color: palette.warning)),
             ])),
           ),
           child: Text(isEmpty ? placeholder ?? '' : value!,

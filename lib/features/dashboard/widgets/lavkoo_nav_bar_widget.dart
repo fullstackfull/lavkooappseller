@@ -20,8 +20,9 @@ class LavkooNavPlace {
   final int? count;
 }
 
-/// The bar at the foot of the app: glass that floats over the page, and one lamp that travels to the
-/// place that was chosen. The same bar serves a shop and the administration of the platform.
+/// The bar at the foot of the app: glass that floats over the page, a word under every sign, and one
+/// lamp that travels to the sign that was chosen. The same bar serves a shop and the administration of
+/// the platform. What scrolls under it sinks into the ground before it reaches the glass.
 class LavkooNavBarWidget extends StatefulWidget {
   const LavkooNavBarWidget({
     super.key,
@@ -34,8 +35,10 @@ class LavkooNavBarWidget extends StatefulWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  static const double height = 70;
+  static const double height = 72;
+  static const double lamp = 44;
   static const double _inset = 6;
+  static const double _shade = 34;
   static const double _mostWidth = 460;
 
   @override
@@ -77,41 +80,44 @@ class _LavkooNavBarWidgetState extends State<LavkooNavBarWidget>
   Widget build(BuildContext context) {
     final double foot = MediaQuery.paddingOf(context).bottom;
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(14, 0, 14, math.max(foot, 12)),
-      child: Align(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints:
-              const BoxConstraints(maxWidth: LavkooNavBarWidget._mostWidth),
-          child: LavkooGlass(
-            corners: BorderRadius.circular(LavkooNavBarWidget.height / 2),
-            child: Material(
-              type: MaterialType.transparency,
-              child: Container(
-                height: LavkooNavBarWidget.height,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: LavkooNavBarWidget._inset),
-                child: CustomPaint(
-                  painter: _TravellingLamp(
-                    at: _lamp,
-                    places: widget.places.length,
-                    light: LavkooLight.of(context),
-                    isRtl: Directionality.of(context) == TextDirection.rtl,
-                  ),
-                  child: Row(children: <Widget>[
-                    for (final (int index, LavkooNavPlace place)
-                        in widget.places.indexed)
-                      Expanded(
-                        child: _Place(
-                          place: place,
-                          index: index,
-                          lamp: _lamp,
-                          isSelected: index == widget.currentIndex,
-                          onTap: () => _choose(index),
+    return CustomPaint(
+      painter: _GroundUnderTheBar(LavkooLight.of(context).ground.last),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(14, 0, 14, math.max(foot, 12)),
+        child: Align(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints:
+                const BoxConstraints(maxWidth: LavkooNavBarWidget._mostWidth),
+            child: LavkooGlass(
+              corners: BorderRadius.circular(LavkooNavBarWidget.height / 2),
+              child: Material(
+                type: MaterialType.transparency,
+                child: Container(
+                  height: LavkooNavBarWidget.height,
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: LavkooNavBarWidget._inset),
+                  child: CustomPaint(
+                    painter: _TravellingLamp(
+                      at: _lamp,
+                      places: widget.places.length,
+                      light: LavkooLight.of(context),
+                      isRtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
+                    child: Row(children: <Widget>[
+                      for (final (int index, LavkooNavPlace place)
+                          in widget.places.indexed)
+                        Expanded(
+                          child: _Place(
+                            place: place,
+                            index: index,
+                            lamp: _lamp,
+                            isSelected: index == widget.currentIndex,
+                            onTap: () => _choose(index),
+                          ),
                         ),
-                      ),
-                  ]),
+                    ]),
+                  ),
                 ),
               ),
             ),
@@ -120,6 +126,35 @@ class _LavkooNavBarWidgetState extends State<LavkooNavBarWidget>
       ),
     );
   }
+}
+
+/// The ground comes up from the foot of the screen and hides what lies around and behind the bar.
+class _GroundUnderTheBar extends CustomPainter {
+  const _GroundUnderTheBar(this.ground);
+
+  final Color ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Rect shade =
+        Rect.fromLTRB(0, -LavkooNavBarWidget._shade, size.width, size.height);
+    canvas.drawRect(
+        shade,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: const <double>[0, .3, .62],
+            colors: <Color>[
+              ground.withValues(alpha: 0),
+              ground.withValues(alpha: .62),
+              ground,
+            ],
+          ).createShader(shade));
+  }
+
+  @override
+  bool shouldRepaint(_GroundUnderTheBar old) => old.ground != ground;
 }
 
 class _Place extends StatelessWidget {
@@ -137,7 +172,8 @@ class _Place extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const double _icon = 24;
+  static const double _icon = 23;
+  static const double _signs = 26;
 
   @override
   Widget build(BuildContext context) {
@@ -161,29 +197,21 @@ class _Place extends StatelessWidget {
             animation: lamp,
             builder: (BuildContext context, Widget? words) {
               final double lit = (1 - (lamp.value - index).abs()).clamp(0, 1);
-              final double icon =
-                  lerpDouble(13, (LavkooNavBarWidget.height - _icon) / 2, lit)!;
 
               return Stack(alignment: Alignment.topCenter, children: <Widget>[
+                Positioned(top: 49, left: 0, right: 0, child: words!),
                 Positioned(
-                  top: 41,
-                  left: 0,
-                  right: 0,
-                  child: Opacity(
-                      opacity: (1 - lit * 1.7).clamp(0, 1), child: words),
-                ),
-                Positioned(
-                  top: icon,
+                  top: _signs - _icon / 2,
                   child: Icon(place.icon,
                       size: _icon,
                       color: Color.lerp(palette.text, light.onLamp, lit)),
                 ),
                 if (count > 0)
                   Positioned(
-                    top: 4,
+                    top: 3,
                     child: Transform.translate(
                       offset: Offset(
-                          lerpDouble(17, 23, lit)! *
+                          lerpDouble(15, 20, lit)! *
                               (Directionality.of(context) == TextDirection.rtl
                                   ? -1
                                   : 1),
@@ -202,8 +230,11 @@ class _Place extends StatelessWidget {
                   maxLines: 1,
                   textScaler: MediaQuery.textScalerOf(context)
                       .clamp(maxScaleFactor: 1.15),
-                  style: LavkooType.small
-                      .copyWith(height: 1.3, color: palette.secondText),
+                  style: LavkooType.small.copyWith(
+                      height: 1.25,
+                      fontWeight:
+                          isSelected ? FontWeight.w800 : FontWeight.w500,
+                      color: isSelected ? palette.text : palette.secondText),
                 ),
               ),
             ),
@@ -275,11 +306,11 @@ class _TravellingLamp extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final double room = size.width / places;
     final double along = room * (at.value + .5);
-    final double diameter = math.min(58, room - 2);
+    final double diameter = math.min(LavkooNavBarWidget.lamp, room - 2);
     final double haste =
         at.isAnimating ? (at.velocity.abs() / 14).clamp(0, 1) : 0;
     final Rect disc = Rect.fromCenter(
-        center: Offset(isRtl ? size.width - along : along, size.height / 2),
+        center: Offset(isRtl ? size.width - along : along, _Place._signs),
         width: diameter * (1 + .16 * haste),
         height: diameter * (1 - .1 * haste));
 

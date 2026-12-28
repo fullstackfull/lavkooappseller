@@ -329,9 +329,12 @@ abstract final class LavkooType {
   /// The name of a figure, a row, a button.
   static TextStyle get label => words(14, FontWeight.w700);
 
-  /// What is said about it.
-  static TextStyle get note => words(13, FontWeight.w500);
+  /// What is said about it. Nothing that is read is written smaller.
+  static TextStyle get note => words(14, FontWeight.w500);
 
-  /// The smallest words there are: nothing in Arabic is written smaller.
-  static TextStyle get small => words(12.5, FontWeight.w700);
+  /// The smallest words there are, for a name under a mark.
+  static TextStyle get small => words(13, FontWeight.w700);
+
+  /// A number on the axis of a chart, the smallest there is.
+  static TextStyle get axis => figure(12, weight: 500);
 }

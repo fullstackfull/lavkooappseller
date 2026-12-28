@@ -187,7 +187,7 @@ class _Heat extends CustomPainter {
           style: isAtTheEdge
               ? LavkooType.small.copyWith(
                   fontWeight: FontWeight.w500, color: palette.secondText)
-              : LavkooType.figure(11, weight: 500, color: palette.mutedText)),
+              : LavkooType.axis.copyWith(color: palette.mutedText)),
       textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
     )..layout();
     final double x = isAtTheEdge

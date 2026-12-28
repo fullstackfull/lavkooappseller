@@ -28,13 +28,14 @@ class LavkooMotion {
   static const Duration grow = Duration(milliseconds: 620);
 
   /// A figure rolls to the one that replaces it.
-  static const Duration roll = Duration(milliseconds: 620);
+  static const Duration roll = Duration(milliseconds: 560);
 
   /// The same under a finger that is still moving.
   static const Duration quickRoll = Duration(milliseconds: 170);
 
-  /// How long a toast with a way back stays.
-  static const Duration toast = Duration(milliseconds: 4200);
+  /// How long a message stays, and how long one with a way back.
+  static const Duration toast = Duration(milliseconds: 2600);
+  static const Duration undo = Duration(milliseconds: 6000);
 
   static const Curve curve = Cubic(.22, 1, .36, 1);
   static const Curve travel = Cubic(.2, .8, .2, 1);

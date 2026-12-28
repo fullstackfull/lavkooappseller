@@ -52,7 +52,7 @@ class KitSpecimenMore extends StatelessWidget {
                 label: 'sales',
                 chosen: 24,
                 onChosen: (_) {},
-                highest: '14,000',
+                written: (double most) => 'SAR ${most.round()},000',
                 bars: <LavkooBar>[
                   for (int day = 0; day < 31; day++)
                     LavkooBar(
