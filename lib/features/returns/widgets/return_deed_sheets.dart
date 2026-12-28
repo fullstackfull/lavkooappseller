@@ -10,7 +10,6 @@ import 'package:syriacosmeticsmanger/features/returns/controllers/return_control
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/enums/return_stand_enum.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
-import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -296,7 +295,7 @@ class _InShort extends StatelessWidget {
               Text(shipment.goodsName(context),
                   style: LavkooType.label.copyWith(
                       fontSize: 15.5, height: 1.4, color: palette.text)),
-              Text(Counted.pieces.inWords(context, shipment.qty),
+              Text(shipment.goodsCount(context),
                   style: LavkooType.note.copyWith(color: palette.mutedText)),
             ],
           ),

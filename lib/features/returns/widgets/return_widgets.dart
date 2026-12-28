@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/returns/screens/return_details_scr
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_way_widget.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -19,12 +20,18 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 extension ReturnFacts on ReturnShipmentModel {
   ReturnStand get stand => ReturnStand.of(status);
 
-  /// What comes back. A product that is no longer there has no name any more, only its number.
+  /// What comes back. A product the shop no longer has kept no name.
   String goodsName(BuildContext context) =>
-      productName ??
-      (productId == null
-          ? reference ?? '$id'
-          : '${getTranslated('product', context)} $productId');
+      productName ?? getTranslated('a_product_of_your_shop', context)!;
+
+  /// How many pieces, and by which number a product without a name is found.
+  String goodsCount(BuildContext context) => listed(context, <String?>[
+        Counted.pieces.inWords(context, qty),
+        if (productName == null)
+          productId == null
+              ? '${getTranslated('return_number', context)} \u2066${reference ?? id}\u2069'
+              : '${getTranslated('product_number', context)} \u2066$productId\u2069',
+      ]);
 }
 
 /// Goods on their way back, in the list: the parcel as it stands now in a niche, what is in it, why it
@@ -82,7 +89,7 @@ class _Coming extends StatelessWidget {
                       style: LavkooType.label.copyWith(
                           fontSize: 15.5, height: 1.4, color: palette.text)),
                   const SizedBox(height: 2),
-                  Text(Counted.pieces.inWords(context, shipment.qty),
+                  Text(shipment.goodsCount(context),
                       style: quiet.copyWith(color: palette.secondText)),
                   if (reason.isNotEmpty)
                     LavkooNameText(reason,
@@ -138,7 +145,7 @@ class _Closed extends StatelessWidget {
               const SizedBox(height: 2),
               LavkooFairLineWidget(
                 words: Text(
-                    '${Counted.pieces.inWords(context, shipment.qty)}   '
+                    '${shipment.goodsCount(context)}   '
                     '${DayNames.day(context, shipment.createdAt)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
