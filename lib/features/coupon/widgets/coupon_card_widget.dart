@@ -1,183 +1,192 @@
-import 'package:syriacosmeticsmanger/helper/plain_number.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
-import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_life_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ticket_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
+import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_life.dart';
+import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
+import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_code_widget.dart';
+import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_worth_widget.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// A coupon as it is handed out: what it takes off, the code to type, and until when.
+/// A coupon as it is handed out: what it takes off shines while the coupon works, its days are a thread,
+/// its code is copied at a touch. The shop's own is switched and changed here, the platform's is read.
 class CouponCardWidget extends StatelessWidget {
-  final Coupons? coupons;
+  const CouponCardWidget({super.key, required this.coupon, this.index, this.note, this.typed, this.onTap, this.isDraft = false});
+
+  final Coupons coupon;
   final int? index;
 
   /// Said beneath it, such as who pays for a coupon of the platform.
   final String? note;
+
+  /// The figure as it stands in the form.
+  final String? typed;
   final VoidCallback? onTap;
-  const CouponCardWidget({super.key, this.coupons, this.index, this.note, this.onTap});
+
+  /// Whether the coupon is only being written: it is then neither switched nor changed nor copied.
+  final bool isDraft;
+
+  @override
+  Widget build(BuildContext context) {
+    final CouponLife life = CouponLife.of(coupon);
+    final bool isOver = life == CouponLife.over;
+    final bool works = life == CouponLife.running && (coupon.status == 1 || isDraft);
+
+    return LavkooTicketWidget(
+      onTap: onTap,
+      margin: const EdgeInsets.only(bottom: 12),
+      stub: 104,
+      isLit: works,
+      isSpent: isOver,
+      worth: CouponWorthWidget(coupon: coupon, typed: typed, isOnNight: works, isQuiet: isOver),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        _Head(coupon: coupon, life: life, isDraft: isDraft),
+        const SizedBox(height: 8),
+        LavkooLifeWidget(from: DayNames.dateOnly(coupon.startDate), to: DayNames.dateOnly(coupon.expireDate), isQuiet: !works),
+        if (!isDraft) ...<Widget>[
+          const SizedBox(height: 12),
+          _Foot(coupon: coupon, index: index),
+        ],
+        if (note != null) Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: Text(note!, style: LavkooType.note.copyWith(color: LavkooPalette.of(context).secondText)),
+        ),
+      ]),
+    );
+  }
+}
+
+/// Whether the platform added [coupon], which the shop then only reads.
+bool _isOfThePlatform(BuildContext context, Coupons coupon) =>
+    !coupon.mayBeChangedBy(Provider.of<ProfileController>(context, listen: false).userId);
+
+void _sayItIsThePlatforms(BuildContext context) =>
+    showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning);
+
+/// Its name, whether it can be used today and how often it was.
+class _Head extends StatelessWidget {
+  const _Head({required this.coupon, required this.life, required this.isDraft});
+
+  final Coupons coupon;
+  final CouponLife life;
+  final bool isDraft;
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final Coupons coupon = coupons!;
-    final bool adminCoupon = !coupon.mayBeChangedBy(Provider.of<ProfileController>(context, listen: false).userId);
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
+    final String title = (coupon.title ?? '').trim();
+    final bool hasMenu = !isDraft && coupon.mayChange != false;
 
-    return LavkooCardWidget(
-      onTap: onTap,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _Worth(coupon: coupon),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(coupon.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-              Text(getTranslated(coupon.couponType == 'free_delivery' ? 'free_delivery' : 'discount_on_purchase', context)!, style: quiet),
-              Text(
-                '${DateConverter.localDateToIsoStringDate(DateTime.parse(coupon.startDate!))} - ${DateConverter.localDateToIsoStringDate(DateTime.parse(coupon.expireDate!))}',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet,
-              ),
-              Text('${getTranslated('limit_for', context)} ${plainNumber(coupon.limit)} ${getTranslated('user', context)}', style: quiet),
-            ]),
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      Expanded(
+        child: Padding(
+          padding: EdgeInsets.only(top: hasMenu ? 8 : 0),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text(title.isEmpty ? getTranslated('coupon_title', context)! : title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: LavkooType.words(15, FontWeight.w800, title.isEmpty ? palette.mutedText : palette.text)),
+            if (life != CouponLife.running)
+              Text(getTranslated(life.word, context)!, style: LavkooType.note.copyWith(color: palette.warning))
+            else if (coupon.orderCount != null && !isDraft)
+              Text('${getTranslated('times_used', context)}: ${coupon.orderCount}', style: LavkooType.note.copyWith(color: palette.mutedText)),
+          ]),
+        ),
+      ),
+      if (hasMenu) CouponMenuWidget(coupon: coupon),
+    ]);
+  }
+}
+
+/// Its code, and the switch that hands it out or holds it back.
+class _Foot extends StatelessWidget {
+  const _Foot({required this.coupon, required this.index});
+
+  final Coupons coupon;
+  final int? index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
+      Flexible(child: CouponCodeWidget(code: coupon.code ?? '')),
+      if (coupon.mayChange != false) ...<Widget>[
+        const SizedBox(width: 8),
+        Semantics(
+          label: '${getTranslated('statuss', context)}: ${getTranslated(coupon.status == 1 ? 'active' : 'inactive', context)}',
+          child: Switch(
+            value: coupon.status == 1,
+            onChanged: (bool isActive) => _isOfThePlatform(context, coupon)
+                ? _sayItIsThePlatforms(context)
+                : Provider.of<CouponController>(context, listen: false).updateCouponStatus(context, coupon.id, isActive ? 1 : 0, index),
           ),
-          if (coupon.mayChange != false) _menu(context, adminCoupon),
-        ]),
-        const SizedBox(height: 10),
-        Row(children: [
-          Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: CouponCodeWidget(code: coupon.code ?? ''))),
-          if (coupon.mayChange != false)
-            Consumer<CouponController>(
-              builder: (context, couponProvider, _) => MergeSemantics(
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(getTranslated(coupon.status == 1 ? 'active' : 'inactive', context)!, style: quiet),
-                  const SizedBox(width: 6),
-                  Semantics(
-                    label: getTranslated('statuss', context),
-                    child: Switch(
-                      value: coupon.status == 1,
-                      onChanged: (bool isActive) => adminCoupon
-                          ? showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning)
-                          : couponProvider.updateCouponStatus(context, coupon.id, isActive ? 1 : 0, index),
-                    ),
-                  ),
-                ]),
-              ),
-            ),
-        ]),
-        if (note != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(note!, style: quiet)),
-      ]),
-    );
+        ),
+      ],
+    ]);
+  }
+}
+
+/// What can be done with a coupon of the shop; one of the platform says why it cannot.
+class CouponMenuWidget extends StatelessWidget {
+  const CouponMenuWidget({super.key, required this.coupon});
+
+  final Coupons coupon;
+
+  Future<void> _delete() async {
+    showDialog<void>(context: Get.context!, builder: (_) => const CustomLoaderWidget());
+    await Provider.of<CouponController>(Get.context!, listen: false).deleteCoupon(Get.context!, coupon.id);
+    Navigator.of(Get.context!).pop();
   }
 
-  Widget _menu(BuildContext context, bool adminCoupon) {
+  void _act(BuildContext context, String action) {
+    if (_isOfThePlatform(context, coupon)) {
+      _sayItIsThePlatforms(context);
+    } else if (action == 'delete') {
+      LavkooAskWidget.show(context,
+          title: coupon.title ?? '',
+          note: getTranslated('are_you_sure_you_want', context)!,
+          action: getTranslated('delete', context)!,
+          onYes: _delete);
+    } else {
+      Navigator.push(context, MaterialPageRoute<void>(builder: (_) => AddNewCouponScreen(coupons: coupon)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final double light = _isOfThePlatform(context, coupon) ? .5 : 1;
 
     return PopupMenuButton<String>(
       tooltip: getTranslated('more_actions', context),
-      icon: Icon(Icons.more_vert_rounded, color: palette.mutedText),
-      onSelected: (String result) async {
-        if (adminCoupon) {
-          showCustomSnackBarWidget(getTranslated('coupon_tooltip', context), context, sanckBarType: SnackBarType.warning);
-        } else if (result == 'delete') {
-          showDialog<void>(
-            context: context,
-            builder: (BuildContext context) => ConfirmationDialogWidget(
-              icon: Images.delete,
-              description: getTranslated('are_you_sure_you_want', context),
-              onYesPressed: () async {
-                Navigator.pop(context);
-                showDialog(context: Get.context!, builder: (ctx) => const CustomLoaderWidget());
-                await Provider.of<CouponController>(Get.context!, listen: false).deleteCoupon(Get.context!, coupons!.id);
-                Navigator.of(Get.context!).pop();
-              },
-            ),
-          );
-        } else {
-          Navigator.push(context, MaterialPageRoute(builder: (_) => AddNewCouponScreen(coupons: coupons)));
-        }
-      },
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-        for (final (String action, IconData icon, String name, Color color) in [
-          ('edit', Icons.edit_outlined, getTranslated('edit', context)!, palette.text),
-          ('delete', Icons.delete_outline_rounded, getTranslated('delete', context)!, palette.error),
+      padding: EdgeInsets.zero,
+      onSelected: (String action) => _act(context, action),
+      itemBuilder: (_) => <PopupMenuEntry<String>>[
+        for (final (String action, IconData icon, Color color) in <(String, IconData, Color)>[
+          ('edit', Icons.edit_outlined, palette.text),
+          ('delete', Icons.delete_outline_rounded, palette.error),
         ])
           PopupMenuItem<String>(
             value: action,
             child: Opacity(
-              opacity: adminCoupon ? .5 : 1,
-              child: Row(children: [
+              opacity: light,
+              child: Row(children: <Widget>[
                 Icon(icon, size: 20, color: color),
                 const SizedBox(width: 12),
-                Text(name, style: robotoMedium.copyWith(fontSize: 14, color: color)),
+                Text(getTranslated(action, context)!, style: LavkooType.label.copyWith(color: color)),
               ]),
             ),
           ),
       ],
-    );
-  }
-}
-
-class _Worth extends StatelessWidget {
-  const _Worth({required this.coupon});
-
-  final Coupons coupon;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Container(
-      width: 78,
-      height: 78,
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(color: palette.surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.inner)),
-      child: coupon.couponType == 'free_delivery'
-          ? Icon(Icons.local_shipping_outlined, size: 32, color: palette.primary)
-          : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              FittedBox(
-                child: Text(
-                  coupon.discountType == 'percentage' ? '${plainNumber(coupon.discount)}%' : PriceConverter.convertPrice(context, coupon.discount),
-                  style: robotoBold.copyWith(fontSize: 21, height: 1.3, color: palette.primary),
-                ),
-              ),
-              Text(getTranslated('off', context)!, style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-            ]),
-    );
-  }
-}
-
-/// The code of a coupon. Touching it copies it.
-class CouponCodeWidget extends StatelessWidget {
-  const CouponCodeWidget({super.key, required this.code});
-
-  final String code;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return OutlinedButton.icon(
-      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 14)),
-      onPressed: () {
-        Clipboard.setData(ClipboardData(text: code));
-        showCustomSnackBarWidget(getTranslated('coupon_code_copied', context), context, isError: false);
-      },
-      icon: const Icon(Icons.copy_rounded, size: 17),
-      label: Text(code, maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoBold.copyWith(fontSize: 14, color: palette.text)),
+      icon: Icon(Icons.more_vert_rounded, color: palette.mutedText),
     );
   }
 }

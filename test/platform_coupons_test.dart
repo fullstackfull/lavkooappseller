@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/services/coupon_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/services/profice_service_interface.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -93,7 +93,7 @@ void main() {
   Finder menuOf(String code) => find.descendant(
         of: find
             .ancestor(
-                of: find.text('Coupon $code'), matching: find.byType(LavkooCardWidget))
+                of: find.text('Coupon $code'), matching: find.byType(CouponCardWidget))
             .first,
         matching: find.byType(PopupMenuButton<String>),
       );
