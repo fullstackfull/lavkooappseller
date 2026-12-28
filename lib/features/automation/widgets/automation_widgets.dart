@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_wayside_widget.dart';
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/features/automation/widgets/rule_words.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -30,7 +31,7 @@ class AutomationPreviewWidget extends StatelessWidget {
         children: <Widget>[
           Text(getTranslated('would_match', context)!,
               style: LavkooType.label.copyWith(color: palette.secondText)),
-          LavkooCountWidget('${preview.matched}',
+          LavkooCountWidget(preview.matched.grouped,
               size: 48, markColor: palette.accent),
           if (preview.capped)
             Padding(

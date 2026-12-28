@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/product/widgets/stock_lasts_widget
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_gallery_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -151,7 +152,7 @@ class ProductStageWidget extends StatelessWidget {
         Text(getTranslated('stock_out', context)!,
             style: LavkooType.label.copyWith(color: palette.error))
       else ...<Widget>[
-        LavkooFigureText('$left',
+        LavkooFigureText(left.grouped,
             size: 24,
             color: state == LavkooLevel.low ? palette.warning : palette.text),
         Text(getTranslated('current_stock', context)!,

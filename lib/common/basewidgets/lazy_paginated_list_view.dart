@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// A paginated list that actually builds lazily.
@@ -154,14 +156,7 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
           child: Center(
             child: _isLoading
-                ? SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  )
+                ? LavkooBusyMarkWidget(size: 26, color: LavkooPalette.of(context).primary)
                 : const SizedBox.shrink(),
           ),
         );

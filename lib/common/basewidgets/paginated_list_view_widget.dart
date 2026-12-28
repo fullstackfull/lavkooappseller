@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 
@@ -78,7 +80,7 @@ class _PaginatedListViewWidgetState extends State<PaginatedListViewWidget> {
 
        widget.totalSize == null || _offset! >= (widget.totalSize! / 10).ceil() || _offsetList.contains(_offset!+1) ? const SizedBox() : Center(child: Padding(
         padding: (_isLoading ) ?  const EdgeInsets.all(Dimensions.paddingSizeSmall) : EdgeInsets.zero,
-        child: _isLoading ? const CircularProgressIndicator() : const SizedBox(),
+        child: _isLoading ? LavkooBusyMarkWidget(size: 26, color: LavkooPalette.of(context).primary) : const SizedBox(),
       )),
 
       widget.reverse ? widget.itemView : const SizedBox(),

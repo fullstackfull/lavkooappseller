@@ -52,8 +52,8 @@ class LavkooFieldWidget extends StatelessWidget {
                             text: '\u00A0*',
                             style: TextStyle(color: palette.warning)),
                     ]),
-                    style: LavkooType.label.copyWith(
-                        fontSize: 14, color: palette.text),
+                    style: LavkooType.label
+                        .copyWith(fontSize: 14, color: palette.text),
                   ),
                 ),
                 if (trailing != null) trailing!,

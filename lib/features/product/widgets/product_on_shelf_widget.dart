@@ -272,7 +272,7 @@ class _Left extends StatelessWidget {
       label: '$left ${getTranslated('in_stock', context)}',
       excludeSemantics: true,
       child: left > 0
-          ? LavkooFigureText('$left',
+          ? LavkooFigureText(left.grouped,
               size: 17, weight: 450, align: TextAlign.center, color: ink)
           : Text(getTranslated('stock_out', context)!,
               textAlign: TextAlign.center,

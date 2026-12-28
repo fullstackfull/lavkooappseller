@@ -30,8 +30,9 @@ class LavkooFaceWidget extends StatelessWidget {
       child: letter.isEmpty
           ? Icon(Icons.person_rounded, size: size * .5, color: palette.primary)
           : Text(letter,
-              style: LavkooType.words(size * .4, FontWeight.w700, palette.primary)
-                  .copyWith(height: 1.2)),
+              style:
+                  LavkooType.words(size * .4, FontWeight.w700, palette.primary)
+                      .copyWith(height: 1.2)),
     );
 
     final Widget face = Container(

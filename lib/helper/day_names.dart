@@ -94,8 +94,7 @@ abstract final class DayNames {
     if (days >= 7 || whole % 24 == 0) return inDays;
     return getTranslated('days_and_hours', context)!
         .replaceFirst('{days}', inDays)
-        .replaceFirst(
-            '{hours}', Counted.hours.inWords(context, whole % 24));
+        .replaceFirst('{hours}', Counted.hours.inWords(context, whole % 24));
   }
 
   /// How long ago, for what waits: minutes, hours, days, and the date once a week has gone by.

@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_assignee_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_support_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_watched_page.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -174,7 +175,7 @@ class _Counter extends StatelessWidget {
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    LavkooFigureText('$waiting', size: 44, weight: 200),
+                    LavkooFigureText(waiting.grouped, size: 44, weight: 200),
                     Text(
                         getTranslated(
                             'platform_admin_support_issues_waiting', context)!,

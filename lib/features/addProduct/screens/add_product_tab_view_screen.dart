@@ -43,8 +43,10 @@ class _AddProductTabViewState extends State<AddProductTabView> {
     super.dispose();
   }
 
-  void _open(ProductChapter chapter) => Navigator.push(context,
-      MaterialPageRoute<void>(builder: (_) => chapter.page(_draft)));
+  void _open(ProductChapter chapter) {
+    final Widget page = chapter.page(_draft);
+    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
+  }
 
   /// To the first chapter that is not done; once all are, to the shop.
   void _goOn() {

@@ -105,8 +105,8 @@ class _PlatformThemePublicationPageState
       ? _market(context)
       : listed(
           context,
-          seen.markets.map((String code) =>
-              PlatformAdminTexts.marketName(context, code)));
+          seen.markets.map(
+              (String code) => PlatformAdminTexts.marketName(context, code)));
 
   List<(String, String, PlatformThemeVersion?)> _live(
           BuildContext context, PlatformThemePublication seen) =>
@@ -126,8 +126,8 @@ class _PlatformThemePublicationPageState
   @override
   Widget build(BuildContext context) {
     final PlatformThemePublication? seen = _part.publication.value;
-    final bool mayPublish = seen?.draft != null &&
-        _part.may(PlatformCapability.themePublication);
+    final bool mayPublish =
+        seen?.draft != null && _part.may(PlatformCapability.themePublication);
 
     return PlatformInsidePage(
       title: getTranslated('platform_admin_publish_or_keep', context)!,
@@ -152,8 +152,11 @@ class _PlatformThemePublicationPageState
             PlatformOpeningStage(
               markets: _marketsOf(context, seen),
               places: <PlatformOpeningPlace>[
-                for (final (String surface, String name, PlatformThemeVersion? live)
-                    in _live(context, seen))
+                for (final (
+                      String surface,
+                      String name,
+                      PlatformThemeVersion? live
+                    ) in _live(context, seen))
                   (
                     isTelephone: surface == PlatformThemePublication.apps,
                     name: name,
@@ -267,7 +270,8 @@ class _PlatformThemePublicationPageState
                   ),
                 ]),
                 const SizedBox(height: 6),
-                Text(getTranslated('platform_admin_keep_version_note', context)!,
+                Text(
+                    getTranslated('platform_admin_keep_version_note', context)!,
                     style: LavkooType.note.copyWith(
                         height: 1.55,
                         color: LavkooPalette.of(context).mutedText)),

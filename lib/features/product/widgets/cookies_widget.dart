@@ -53,18 +53,23 @@ class CookiesWidget extends StatelessWidget {
               icon: const Icon(Icons.close_rounded)),
         ]),
         const SizedBox(height: 4),
-        Row(children: <Widget>[
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
           TextButton(
               onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                       builder: (_) => const StockOutProductScreen())),
               child: Text(getTranslated('click_to_view', context)!)),
-          const Spacer(),
           TextButton(
               onPressed: products.setShowCookies,
               child: Text(getTranslated('dont_show_again', context)!,
                   style: LavkooType.note.copyWith(color: palette.mutedText))),
         ]),
+        ),
       ]),
     );
   }

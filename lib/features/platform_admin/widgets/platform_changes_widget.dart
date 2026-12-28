@@ -52,8 +52,8 @@ class _Change extends StatelessWidget {
   Widget build(BuildContext context) {
     final String now = getTranslated('platform_admin_now', context)!;
     final String becomes = getTranslated('platform_admin_becomes', context)!;
-    final Widget before = _Place(
-        words: now, value: change.before, isFigure: change.isFigure);
+    final Widget before =
+        _Place(words: now, value: change.before, isFigure: change.isFigure);
     final Widget after = _Place(
         words: becomes,
         value: change.after,
@@ -62,8 +62,7 @@ class _Change extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label:
-          '${change.name}: $now ${change.before}, $becomes ${change.after}',
+      label: '${change.name}: $now ${change.before}, $becomes ${change.after}',
       child: ExcludeSemantics(
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -73,25 +72,25 @@ class _Change extends StatelessWidget {
                       height: 1.4, color: LavkooPalette.of(context).mutedText)),
               const SizedBox(height: 6),
               LayoutBuilder(
-                builder: (BuildContext context, BoxConstraints room) =>
-                    room.maxWidth <
-                            MediaQuery.textScalerOf(context).scale(_roomForTwo)
-                        ? Column(
+                builder: (BuildContext context, BoxConstraints room) => room
+                            .maxWidth <
+                        MediaQuery.textScalerOf(context).scale(_roomForTwo)
+                    ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                            before,
+                            const _Arrow(icon: Icons.arrow_downward_rounded),
+                            after
+                          ])
+                    : IntrinsicHeight(
+                        child: Row(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
-                                before,
-                                const _Arrow(icon: Icons.arrow_downward_rounded),
-                                after
-                              ])
-                        : IntrinsicHeight(
-                            child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: <Widget>[
-                                  Expanded(child: before),
-                                  const _Arrow(icon: Icons.arrow_forward_rounded),
-                                  Expanded(child: after),
-                                ]),
-                          ),
+                              Expanded(child: before),
+                              const _Arrow(icon: Icons.arrow_forward_rounded),
+                              Expanded(child: after),
+                            ]),
+                      ),
               ),
             ]),
       ),
@@ -141,8 +140,8 @@ class _Place extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(words,
-                style: LavkooType.axis
-                    .copyWith(color: ink.withValues(alpha: .8))),
+                style:
+                    LavkooType.axis.copyWith(color: ink.withValues(alpha: .8))),
             const SizedBox(height: 2),
             Text(value.isEmpty ? '–' : value,
                 textDirection: isFigure ? TextDirection.ltr : null,

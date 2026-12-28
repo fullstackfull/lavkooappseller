@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spark_widg
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -108,7 +109,7 @@ class _Market extends StatelessWidget {
                         label:
                             '${getTranslated('orders', context)}: ${orders.count}',
                         excludeSemantics: true,
-                        child: LavkooFigureText('${orders.count}',
+                        child: LavkooFigureText(orders.count.grouped,
                             size: 25, weight: 300, color: palette.text),
                       ),
                       if (orders.change != null)

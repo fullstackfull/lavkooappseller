@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_rating_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
@@ -75,7 +76,8 @@ class SoldProductRowWidget extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    LavkooFigureText('$sold', size: 24, color: palette.text),
+                    LavkooFigureText(sold.grouped,
+                        size: 24, color: palette.text),
                     Text(getTranslated('sold', context)!,
                         style: LavkooType.small
                             .copyWith(color: palette.mutedText)),

@@ -66,7 +66,8 @@ class _PlatformAdminCampaignDraftsScreenState
             foot: _part.pages.isEmpty
                 ? null
                 : PlatformFormFoot(
-                    text: getTranslated('platform_admin_new_campaign', context)!,
+                    text:
+                        getTranslated('platform_admin_new_campaign', context)!,
                     icon: Icons.add_rounded,
                     isBusy: false,
                     onPressed: () => _setAdding(true),
@@ -194,24 +195,27 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-        PlatformTextField(
-          name: getTranslated('platform_admin_campaign_name', context)!,
-          controller: _name,
-          isRequired: true,
-          most: 120,
-          error: PlatformAdminTexts.fieldError(context, refused, 'name'),
-          onChanged: (_) => setState(() {}),
-        ),
-        LavkooSelectWidget<String>(
-          label: getTranslated('platform_admin_campaign_page', context)!,
-          isRequired: true,
-          options: <String, String>{
-            for (final String page in widget.part.pages)
-              page: PlatformAdminTexts.shopPage(context, page),
-          },
-          chosen: _page,
-          onChosen: (String page) => setState(() => _page = page),
-        ),
+                  PlatformTextField(
+                    name:
+                        getTranslated('platform_admin_campaign_name', context)!,
+                    controller: _name,
+                    isRequired: true,
+                    most: 120,
+                    error:
+                        PlatformAdminTexts.fieldError(context, refused, 'name'),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  LavkooSelectWidget<String>(
+                    label:
+                        getTranslated('platform_admin_campaign_page', context)!,
+                    isRequired: true,
+                    options: <String, String>{
+                      for (final String page in widget.part.pages)
+                        page: PlatformAdminTexts.shopPage(context, page),
+                    },
+                    chosen: _page,
+                    onChosen: (String page) => setState(() => _page = page),
+                  ),
                 ]),
           ),
         ]),

@@ -141,22 +141,21 @@ class _BannerTile extends StatelessWidget {
       this.onShowOrHide});
 
   @override
-  Widget build(BuildContext context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            PlatformHungPicture(
-              isLit: banner.isShown,
-              picture: _onTheWall(banner.picture),
-              subTitle: banner.subTitle,
-              buttonText: banner.buttonText,
-            ),
-            const SizedBox(height: 14),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              PlatformPageMap(place: banner.place),
-              const SizedBox(width: 14),
-              Expanded(child: _words(context)),
-            ]),
-          ]);
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        PlatformHungPicture(
+          isLit: banner.isShown,
+          picture: _onTheWall(banner.picture),
+          subTitle: banner.subTitle,
+          buttonText: banner.buttonText,
+        ),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          PlatformPageMap(place: banner.place),
+          const SizedBox(width: 14),
+          Expanded(child: _words(context)),
+        ]),
+      ]);
 
   Widget _words(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
@@ -176,7 +175,8 @@ class _BannerTile extends StatelessWidget {
                       style:
                           LavkooType.note.copyWith(color: palette.secondText)),
                 PlatformAdminTag(
-                  label: PlatformAdminTexts.shownOrHidden(context, banner.state),
+                  label:
+                      PlatformAdminTexts.shownOrHidden(context, banner.state),
                   color: banner.isShown ? palette.success : palette.mutedText,
                 ),
               ]),
@@ -187,7 +187,9 @@ class _BannerTile extends StatelessWidget {
                   getTranslated('platform_admin_banner_elsewhere', context)!,
                   style: LavkooType.note.copyWith(color: palette.warning)),
             ),
-          if (onWrite != null || onChangePicture != null || onShowOrHide != null)
+          if (onWrite != null ||
+              onChangePicture != null ||
+              onShowOrHide != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
               child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
@@ -212,8 +214,8 @@ class _BannerTile extends StatelessWidget {
         ]);
   }
 
-  Widget _act(BuildContext context, String key, IconData icon,
-          VoidCallback? act) =>
+  Widget _act(
+          BuildContext context, String key, IconData icon, VoidCallback? act) =>
       TextButton.icon(
         style: platformActionStyle(context),
         onPressed: isBusy ? null : act,
@@ -544,18 +546,20 @@ class _NewBannerPageState extends State<_NewBannerPage> {
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-        LavkooSelectWidget<String>(
-          label: getTranslated('platform_admin_banner_place', context)!,
-          isRequired: true,
-          options: <String, String>{
-            for (final String place in widget.part.places)
-              place: PlatformAdminTexts.bannerPlace(context, place),
-          },
-          chosen: _place,
-          onChosen: (String place) => setState(() => _place = place),
-        ),
+                  LavkooSelectWidget<String>(
+                    label:
+                        getTranslated('platform_admin_banner_place', context)!,
+                    isRequired: true,
+                    options: <String, String>{
+                      for (final String place in widget.part.places)
+                        place: PlatformAdminTexts.bannerPlace(context, place),
+                    },
+                    chosen: _place,
+                    onChosen: (String place) => setState(() => _place = place),
+                  ),
                   const SizedBox(height: 14),
-                  Text(getTranslated('platform_admin_new_banner_note', context)!,
+                  Text(
+                      getTranslated('platform_admin_new_banner_note', context)!,
                       style: LavkooType.note.copyWith(
                           color: LavkooPalette.of(context).secondText)),
                 ]),

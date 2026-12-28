@@ -27,13 +27,12 @@ class PlatformLogisticsCard extends StatelessWidget {
   const PlatformLogisticsCard({super.key, required this.logistics});
 
   @override
-  Widget build(BuildContext context) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            _Delivery(delivery: logistics.delivery),
-            const SizedBox(height: 28),
-            _Sources(sources: logistics.fulfillmentSources),
-          ]);
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        _Delivery(delivery: logistics.delivery),
+        const SizedBox(height: 28),
+        _Sources(sources: logistics.fulfillmentSources),
+      ]);
 }
 
 /// The van at the bar: it is up where a delivery can be quoted, and the reason stands under the answer.
@@ -74,8 +73,7 @@ class _Delivery extends StatelessWidget {
                   if (reason != null)
                     Text(PlatformAdminTexts.deliveryReason(context, reason),
                         style: LavkooType.note.copyWith(
-                            height: 1.5,
-                            color: LavkooPalette.dark.secondText)),
+                            height: 1.5, color: LavkooPalette.dark.secondText)),
                 ]),
           ),
           const SizedBox(height: 14),
@@ -135,8 +133,7 @@ class _Sources extends StatelessWidget {
           else
             for (final MapEntry<String, int> source in sources.entries)
               _Pile(
-                name:
-                    PlatformAdminTexts.fulfillmentSource(context, source.key),
+                name: PlatformAdminTexts.fulfillmentSource(context, source.key),
                 count: source.value,
                 share: most == 0 ? 0 : source.value / most,
                 isOwn: source.key == 'in_house',
@@ -205,8 +202,7 @@ class _Pile extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Text('$count',
-                style:
-                    LavkooType.figure(24, weight: 300, color: palette.text)),
+                style: LavkooType.figure(24, weight: 300, color: palette.text)),
           ),
         ),
       ]),

@@ -13,7 +13,7 @@ class MarketLabel extends StatelessWidget {
   static const double _maxTextScaleFactor = 1.3;
 
   /// The most of the width of the phone it takes.
-  static const double _part = .36;
+  static const double _part = .4;
 
   const MarketLabel({super.key, this.marketController});
 

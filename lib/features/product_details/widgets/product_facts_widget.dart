@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
@@ -132,7 +131,11 @@ class _Number extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 44),
         child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          LavkooFigureText(number, size: 17, color: palette.text, weight: 500),
+          Flexible(
+            child: Text(number,
+                textDirection: TextDirection.ltr,
+                style: LavkooType.figure(17, weight: 500, color: palette.text)),
+          ),
           const SizedBox(width: 8),
           Icon(Icons.content_copy_rounded, size: 18, color: palette.accent),
         ]),

@@ -23,6 +23,7 @@ import 'package:syriacosmeticsmanger/features/reports/widgets/report_row_widget.
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_series_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/sellers_podium_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/sold_in_a_currency_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -140,7 +141,7 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
       LavkooSectionTitleWidget(
         title: getTranslated('total_products', context)!,
         padding: const EdgeInsets.fromLTRB(20, 34, 20, 14),
-        trailing: LavkooFigureText('${report.listedTotal}',
+        trailing: LavkooFigureText(report.listedTotal.grouped,
             size: 24, color: LavkooPalette.of(context).text),
       ),
       Padding(

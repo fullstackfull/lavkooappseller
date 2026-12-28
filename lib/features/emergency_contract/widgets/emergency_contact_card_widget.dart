@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
@@ -88,9 +89,9 @@ class EmergencyContactCardWidget extends StatelessWidget {
                 style: LavkooType.note.copyWith(
                     color: isShown ? palette.text : palette.mutedText)),
           ),
-          Switch(
-            value: isShown,
-            onChanged: (bool isOn) => contacts.statusOnOffEmergencyContact(
+          LavkooSwitchWidget(
+            isOn: isShown,
+            onTurn: (bool isOn) => contacts.statusOnOffEmergencyContact(
                 context, contact, isOn ? 1 : 0),
           ),
         ]),

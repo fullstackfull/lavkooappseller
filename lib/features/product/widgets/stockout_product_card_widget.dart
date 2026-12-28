@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_wi
 import 'package:syriacosmeticsmanger/features/product/widgets/stock_lasts_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -129,7 +130,7 @@ class _Left extends StatelessWidget {
       textBaseline: TextBaseline.alphabetic,
       spacing: 6,
       children: <Widget>[
-        LavkooFigureText('$left', size: 28, color: palette.warning),
+        LavkooFigureText(left.grouped, size: 28, color: palette.warning),
         Flexible(
           child: Text(getTranslated('left_in_stock', context)!,
               style: LavkooType.small.copyWith(color: palette.mutedText)),

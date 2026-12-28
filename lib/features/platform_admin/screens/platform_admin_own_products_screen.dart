@@ -458,7 +458,8 @@ class _ProductPageState extends State<_ProductPage> {
                     spacing: 10,
                     runSpacing: 6,
                     children: <Widget>[
-                      Text(getTranslated('platform_admin_in_the_shop', context)!,
+                      Text(
+                          getTranslated('platform_admin_in_the_shop', context)!,
                           style: LavkooType.words(
                               16, FontWeight.w800, palette.text)),
                       PlatformAdminTag(
@@ -476,8 +477,8 @@ class _ProductPageState extends State<_ProductPage> {
                         getTranslated(
                             'platform_admin_product_needs_price', context)!,
                         textAlign: TextAlign.center,
-                        style: LavkooType.note.copyWith(
-                            height: 1.5, color: palette.secondText)),
+                        style: LavkooType.note
+                            .copyWith(height: 1.5, color: palette.secondText)),
                   ),
                 if (_part.may(PlatformCapability.productVisibility) &&
                     (product.isVisible || product.hasPrice))
@@ -710,9 +711,9 @@ class _NewProductPageState extends State<_NewProductPage> {
 
   String get _nameSoFar => <String>[
         for (final ({
-              TextEditingController name,
-              TextEditingController description
-            }) words in _words.values)
+          TextEditingController name,
+          TextEditingController description
+        }) words in _words.values)
           words.name.text.trim(),
       ].firstWhere((String name) => name.isNotEmpty,
           orElse: () => getTranslated('platform_admin_new_product', context)!);
@@ -767,8 +768,8 @@ class _NewProductPageState extends State<_NewProductPage> {
           name: _nameSoFar,
           code: _code.text,
           picture: _picture,
-          filled: _needed.where((bool isThere) => isThere).length /
-              _needed.length,
+          filled:
+              _needed.where((bool isThere) => isThere).length / _needed.length,
           note: getTranslated('platform_admin_new_product_note', context)!,
         ),
         const SizedBox(height: 24),

@@ -40,8 +40,7 @@ class PlatformAdminReturnsScreen extends StatelessWidget {
           rows: <Widget>[
             for (final PlatformReturnModel request in controller.returns)
               Padding(
-                padding:
-                    const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: PlatformReturnTile(request: request),
               ),
           ],

@@ -87,8 +87,8 @@ class ShopDetailsWidget extends StatelessWidget {
     );
   }
 
-  static void _open(BuildContext context, Widget page) => Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => page));
+  static void _open(BuildContext context, Widget page) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   /// The days that are set, or what the days off are for while none are.
   String _daysOff(BuildContext context, ShopModel shop) {

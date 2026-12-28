@@ -60,8 +60,7 @@ class PlatformAdminSellersScreen extends StatelessWidget {
           rows: <Widget>[
             for (final PlatformSellerModel seller in controller.sellers)
               Padding(
-                padding:
-                    const EdgeInsets.only(bottom: 24),
+                padding: const EdgeInsets.only(bottom: 24),
                 child: PlatformSellerTile(seller: seller),
               ),
           ],

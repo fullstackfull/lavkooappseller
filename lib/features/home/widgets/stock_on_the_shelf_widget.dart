@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_
 import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// The stock of the shop: how many kinds of products there is enough of, little of and nothing of, and
@@ -48,19 +49,19 @@ class StockOnTheShelfWidget extends StatelessWidget {
               LavkooLevelPart(
                   level: LavkooLevel.plenty,
                   count: stock.plenty,
-                  figure: '${stock.plenty}',
+                  figure: stock.plenty.grouped,
                   name: getTranslated('stock_enough', context)!,
                   onTap: onOpenProducts),
               LavkooLevelPart(
                   level: LavkooLevel.low,
                   count: stock.low,
-                  figure: '${stock.low}',
+                  figure: stock.low.grouped,
                   name: getTranslated('stock_nearly_gone', context)!,
                   onTap: openRunningOut),
               LavkooLevelPart(
                   level: LavkooLevel.gone,
                   count: stock.soldOut,
-                  figure: '${stock.soldOut}',
+                  figure: stock.soldOut.grouped,
                   name: getTranslated('stock_gone', context)!,
                   onTap: openRunningOut),
             ]),

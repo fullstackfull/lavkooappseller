@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_life_widget.dart';
@@ -122,9 +124,9 @@ class _Foot extends StatelessWidget {
         const SizedBox(width: 8),
         Semantics(
           label: '${getTranslated('statuss', context)}: ${getTranslated(coupon.status == 1 ? 'active' : 'inactive', context)}',
-          child: Switch(
-            value: coupon.status == 1,
-            onChanged: (bool isActive) => _isOfThePlatform(context, coupon)
+          child: LavkooSwitchWidget(
+            isOn: coupon.status == 1,
+            onTurn: (bool isActive) => _isOfThePlatform(context, coupon)
                 ? _sayItIsThePlatforms(context)
                 : Provider.of<CouponController>(context, listen: false).updateCouponStatus(context, coupon.id, isActive ? 1 : 0, index),
           ),
@@ -141,7 +143,7 @@ class CouponMenuWidget extends StatelessWidget {
   final Coupons coupon;
 
   Future<void> _delete() async {
-    showDialog<void>(context: Get.context!, builder: (_) => const CustomLoaderWidget());
+    showDialog<void>(context: Get.context!, builder: (_) => Center(child: LavkooRingsWidget(label: getTranslated('loading', Get.context!))));
     await Provider.of<CouponController>(Get.context!, listen: false).deleteCoupon(Get.context!, coupon.id);
     Navigator.of(Get.context!).pop();
   }
@@ -161,32 +163,15 @@ class CouponMenuWidget extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final double light = _isOfThePlatform(context, coupon) ? .5 : 1;
-
-    return PopupMenuButton<String>(
-      tooltip: getTranslated('more_actions', context),
-      padding: EdgeInsets.zero,
-      onSelected: (String action) => _act(context, action),
-      itemBuilder: (_) => <PopupMenuEntry<String>>[
-        for (final (String action, IconData icon, Color color) in <(String, IconData, Color)>[
-          ('edit', Icons.edit_outlined, palette.text),
-          ('delete', Icons.delete_outline_rounded, palette.error),
-        ])
-          PopupMenuItem<String>(
-            value: action,
-            child: Opacity(
-              opacity: light,
-              child: Row(children: <Widget>[
-                Icon(icon, size: 20, color: color),
-                const SizedBox(width: 12),
-                Text(getTranslated(action, context)!, style: LavkooType.label.copyWith(color: color)),
-              ]),
-            ),
-          ),
-      ],
-      icon: Icon(Icons.more_vert_rounded, color: palette.mutedText),
-    );
-  }
+  Widget build(BuildContext context) => LavkooMoreWidget(
+        isRefused: _isOfThePlatform(context, coupon),
+        actions: <LavkooAction>[
+          LavkooAction(icon: Icons.edit_outlined, name: getTranslated('edit', context)!, onTap: () => _act(context, 'edit')),
+          LavkooAction(
+              icon: Icons.delete_outline_rounded,
+              name: getTranslated('delete', context)!,
+              isDanger: true,
+              onTap: () => _act(context, 'delete')),
+        ],
+      );
 }

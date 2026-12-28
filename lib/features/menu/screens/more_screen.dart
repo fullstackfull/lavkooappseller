@@ -176,7 +176,10 @@ class _MoreScreenState extends State<MoreScreen> {
                     ways: <String, List<WayOfTheApp>>{
                       'catalog_and_sales': goods,
                       'orders_and_operations': orders,
-                      'finance_and_reports': <WayOfTheApp>[...money, ...reports],
+                      'finance_and_reports': <WayOfTheApp>[
+                        ...money,
+                        ...reports
+                      ],
                       'shop_and_account': shop,
                       'app_and_policies': policies,
                     }),
@@ -191,8 +194,8 @@ class _MoreScreenState extends State<MoreScreen> {
                       PurseOfWaysWidget(money: money, reports: reports)),
                 _drawer('shop_and_account', WindowOfWaysWidget(ways: shop)),
                 // The way out of the app stands under it, so it keeps its name with no way of its own.
-                _drawer('app_and_policies',
-                    SmallPrintOfWaysWidget(ways: policies)),
+                _drawer(
+                    'app_and_policies', SmallPrintOfWaysWidget(ways: policies)),
                 const SizedBox(height: 20),
                 _wayOut(),
               ],
@@ -201,19 +204,18 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  Widget _drawer(String name, Widget ways) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const SizedBox(height: _betweenDrawers),
-            Semantics(
-              header: true,
-              child: Text(getTranslated(name, context)!,
-                  style: LavkooType.words(20, FontWeight.w800,
-                      LavkooPalette.of(context).text)),
-            ),
-            const SizedBox(height: 14),
-            ways,
-          ]);
+  Widget _drawer(String name, Widget ways) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        const SizedBox(height: _betweenDrawers),
+        Semantics(
+          header: true,
+          child: Text(getTranslated(name, context)!,
+              style: LavkooType.words(
+                  20, FontWeight.w800, LavkooPalette.of(context).text)),
+        ),
+        const SizedBox(height: 14),
+        ways,
+      ]);
 
   Widget _wayOut() {
     final LavkooPalette palette = LavkooPalette.of(context);
@@ -245,39 +247,39 @@ class _MoreScreenState extends State<MoreScreen> {
           _tab(Icons.inventory_2_outlined, 'products', 3),
         if (scope.allows(SellerScreen.addProduct))
           _page(Icons.add_box_outlined, 'add_product',
-              () => const AddProductTabView(fromHome: false)),
+              (_) => const AddProductTabView(fromHome: false)),
         if (scope.allows(SellerScreen.inventory))
           _page(Icons.warehouse_outlined, 'inventory',
-              () => const InventoryScreen()),
+              (_) => const InventoryScreen()),
         if (scope.allows(SellerScreen.restock))
           _page(Icons.notifications_active_outlined, 'restock',
-              () => const RestockListScreen()),
+              (_) => const RestockListScreen()),
         if (scope.allows(SellerScreen.coupons))
           _page(Icons.confirmation_number_outlined, 'coupons',
-              () => const CouponListScreen()),
+              (_) => const CouponListScreen()),
         if ((_platformOffers?.isOffered ?? false) &&
             scope.allows(SellerScreen.platformOffers))
           _page(
               Icons.handshake_outlined,
               'offers_of_the_platform',
-              () => PlatformOffersScreen(
+              (_) => PlatformOffersScreen(
                   controller: _platformOffers,
                   permissionController: permissions)),
         if (scope.allows(SellerScreen.clearanceSale))
           _page(Icons.local_offer_outlined, 'clearance_sale',
-              () => const ClearanceSaleScreen()),
+              (_) => const ClearanceSaleScreen()),
         if (scope.allows(SellerScreen.reviews))
           _page(Icons.star_outline_rounded, 'reviews',
-              () => const ProductReviewScreen()),
+              (_) => const ProductReviewScreen()),
         if (scope.allows(SellerScreen.brands))
           _page(Icons.copyright_rounded, 'brands',
-              () => const BrandClaimsScreen()),
+              (_) => const BrandClaimsScreen()),
         if (scope.allows(SellerScreen.bulkOperations))
           _page(Icons.playlist_add_check_rounded, 'bulk_operations',
-              () => const BulkJobsScreen()),
+              (_) => const BulkJobsScreen()),
         if (scope.allows(SellerScreen.automation))
-          _page(
-              Icons.bolt_outlined, 'automation', () => const AutomationScreen()),
+          _page(Icons.bolt_outlined, 'automation',
+              (_) => const AutomationScreen()),
       ];
 
   List<WayOfTheApp> _orders(SellerPermissionScope scope,
@@ -287,73 +289,75 @@ class _MoreScreenState extends State<MoreScreen> {
           _tab(Icons.point_of_sale_rounded, 'pos', 2),
         if (scope.allows(SellerScreen.deliveryMan))
           _page(Icons.delivery_dining_outlined, 'deliveryman',
-              () => const DeliveryManSetupScreen()),
+              (_) => const DeliveryManSetupScreen()),
         if (scope.allows(SellerScreen.inbox))
           _page(Icons.chat_bubble_outline_rounded, 'inbox',
-              () => const InboxScreen()),
+              (_) => const InboxScreen()),
         if (scope.allows(SellerScreen.refund))
           _page(
               Icons.currency_exchange_rounded,
               'refund',
-              () => const RefundScreen(
+              (_) => const RefundScreen(
                   fromNotification: false, isBacButtonExist: true)),
         if (scope.allows(SellerScreen.returns))
           _page(Icons.assignment_return_outlined, 'returns',
-              () => const ReturnsScreen()),
+              (_) => const ReturnsScreen()),
       ];
 
   List<WayOfTheApp> _money(SellerPermissionScope scope) => <WayOfTheApp>[
         if (scope.allows(SellerScreen.wallet))
           _page(Icons.account_balance_wallet_outlined, 'wallet',
-              () => const WalletScreen()),
+              (_) => const WalletScreen()),
         if (scope.allows(SellerScreen.payouts))
-          _page(Icons.payments_outlined, 'payouts', () => const PayoutsScreen()),
+          _page(
+              Icons.payments_outlined, 'payouts', (_) => const PayoutsScreen()),
         if (scope.allows(SellerScreen.statement))
           _page(Icons.receipt_long_outlined, 'statement',
-              () => const StatementScreen()),
+              (_) => const StatementScreen()),
         if (scope.allows(SellerScreen.bankInformation))
           _page(Icons.account_balance_outlined, 'bank_info',
-              () => const BankInfoScreen()),
+              (_) => const BankInfoScreen()),
       ];
 
   List<WayOfTheApp> _reports(SellerPermissionScope scope) => <WayOfTheApp>[
         if (scope.allows(SellerScreen.analytics))
           _page(Icons.insights_rounded, 'analytics',
-              () => const AnalyticsScreen()),
+              (_) => const AnalyticsScreen()),
         if (scope.allows(SellerScreen.controlTower))
           _page(Icons.track_changes_rounded, 'control_tower',
-              () => const ControlTowerScreen()),
+              (_) => const ControlTowerScreen()),
         if (scope.allows(SellerScreen.orderReport))
           _page(Icons.list_alt_rounded, 'order_report',
-              () => const OrderReportScreen()),
+              (_) => const OrderReportScreen()),
         if (scope.allows(SellerScreen.productReport))
           _page(Icons.bar_chart_rounded, 'product_report',
-              () => const ProductReportScreen()),
+              (_) => const ProductReportScreen()),
         if (scope.allows(SellerScreen.stockReport))
           _page(Icons.stacked_bar_chart_rounded, 'stock_report',
-              () => const StockReportScreen()),
+              (_) => const StockReportScreen()),
         if (scope.allows(SellerScreen.moneyAndPricing))
           _page(Icons.price_change_outlined, 'money_and_pricing',
-              () => const FinanceControlScreen()),
+              (_) => const FinanceControlScreen()),
         if (scope.allows(SellerScreen.vatManagement))
           _page(Icons.percent_rounded, 'vat_management',
-              () => const VatReportScreen()),
+              (_) => const VatReportScreen()),
       ];
 
   List<WayOfTheApp> _shop(SellerPermissionScope scope) => <WayOfTheApp>[
         if (scope.allows(SellerScreen.myShop))
-          _page(Icons.storefront_outlined, 'my_shop', () => const ShopScreen()),
+          _page(
+              Icons.storefront_outlined, 'my_shop', (_) => const ShopScreen()),
         _page(
-            Icons.settings_outlined, 'settings', () => const SettingsScreen()),
+            Icons.settings_outlined, 'settings', (_) => const SettingsScreen()),
         if (scope.allows(SellerScreen.sellerCentre))
           _page(Icons.workspace_premium_outlined, 'seller_center',
-              () => const ScorecardScreen()),
+              (_) => const ScorecardScreen()),
         if (scope.allows(SellerScreen.verification))
           _page(Icons.verified_user_outlined, 'verification',
-              () => const VerificationScreen()),
+              (_) => const VerificationScreen()),
         if (scope.allows(SellerScreen.securityCentre))
           _page(Icons.shield_outlined, 'security_centre',
-              () => const SecurityScreen()),
+              (_) => const SecurityScreen()),
       ];
 
   /// The pages the platform has written; one it has not written has no way to it.
@@ -370,15 +374,17 @@ class _MoreScreenState extends State<MoreScreen> {
     return <WayOfTheApp>[
       for (final MapEntry<String, (IconData, String)> page in pages.entries)
         if (_pageBySlug(page.key, written) case final BusinessPageModel text)
-          _page(page.value.$1, page.value.$2, () => HtmlViewScreen(page: text)),
+          _page(
+              page.value.$1, page.value.$2, (_) => HtmlViewScreen(page: text)),
     ];
   }
 
-  WayOfTheApp _page(IconData icon, String word, Widget Function() page) =>
+  WayOfTheApp _page(IconData icon, String word, WidgetBuilder page) =>
       WayOfTheApp(
           icon: icon,
           word: getTranslated(word, context)!,
-          onTap: () => _push(page()));
+          onTap: () =>
+              Navigator.push(context, MaterialPageRoute<void>(builder: page)));
 
   WayOfTheApp _tab(IconData icon, String word, int index) => WayOfTheApp(
       icon: icon,

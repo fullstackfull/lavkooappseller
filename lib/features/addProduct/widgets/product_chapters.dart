@@ -39,9 +39,11 @@ extension ProductChapterWords on ProductChapter {
       };
 
   /// Goes from the chapter that is open to this one: the way back leads to the product, not through every chapter.
-  void openInstead(BuildContext context, ProductDraft draft) =>
-      Navigator.pushReplacement(
-          context, MaterialPageRoute<void>(builder: (_) => page(draft)));
+  void openInstead(BuildContext context, ProductDraft draft) {
+    final Widget chapter = page(draft);
+    Navigator.pushReplacement(
+        context, MaterialPageRoute<void>(builder: (_) => chapter));
+  }
 
   /// What was written in it, or what it asks for while there is nothing.
   String factIn(BuildContext context, ProductDraft draft) {

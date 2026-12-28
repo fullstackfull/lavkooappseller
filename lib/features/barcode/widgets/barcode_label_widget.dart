@@ -50,8 +50,7 @@ class BarcodeLabelWidget extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          Text(
-              '${getTranslated('code', context)} : \u2066${product.code}\u2069',
+          Text('${getTranslated('code', context)}: \u2066${product.code}\u2069',
               style: LavkooType.note.copyWith(color: _ink.text)),
         ]),
       );

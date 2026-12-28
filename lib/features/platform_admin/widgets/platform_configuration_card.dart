@@ -55,8 +55,8 @@ class PlatformConfigurationCard extends StatelessWidget {
               title: getTranslated('platform_admin_customer_service', context)!,
               children: <Widget>[
                 PlatformFigureNote(
-                    text:
-                        PlatformAdminTexts.supportReason(context, supportReason)),
+                    text: PlatformAdminTexts.supportReason(
+                        context, supportReason)),
               ],
             ),
           _Entry(
@@ -83,9 +83,14 @@ class PlatformConfigurationCard extends StatelessWidget {
         _fact(context, getTranslated('platform_admin_grandfathered', context)!,
             PlatformAdminTexts.yesOrNo(context, policies.grandfathered)),
         if (required != null)
-          _fact(context, getTranslated('platform_admin_required_documents', context)!, '$required'),
+          _fact(
+              context,
+              getTranslated('platform_admin_required_documents', context)!,
+              '$required'),
         if (next != null)
-          _fact(context, getTranslated('platform_admin_next_text_takes_effect', context)!,
+          _fact(
+              context,
+              getTranslated('platform_admin_next_text_takes_effect', context)!,
               PlatformAdminTexts.moment(next)),
       ],
     );
@@ -98,7 +103,10 @@ class PlatformConfigurationCard extends StatelessWidget {
         children: <Widget>[
           _fact(context, getTranslated('platform_admin_theme_ready', context)!,
               PlatformAdminTexts.yesOrNo(context, theme.ready)),
-          _fact(context, getTranslated('platform_admin_theme_asked_before_selling', context)!,
+          _fact(
+              context,
+              getTranslated(
+                  'platform_admin_theme_asked_before_selling', context)!,
               PlatformAdminTexts.yesOrNo(
                   context, theme.askedBeforeAMarketMaySell)),
           if (theme.reason != null)
@@ -115,7 +123,10 @@ class PlatformConfigurationCard extends StatelessWidget {
 
     return <Widget>[
       if (coupons != null)
-        _fact(context, getTranslated('platform_admin_coupons_of_this_market', context)!, '$coupons'),
+        _fact(
+            context,
+            getTranslated('platform_admin_coupons_of_this_market', context)!,
+            '$coupons'),
       if (reason != null) PlatformFigureNote(text: reason),
     ];
   }
@@ -135,14 +146,23 @@ class PlatformConfigurationCard extends StatelessWidget {
 
     return <Widget>[
       if (accounts != null)
-        _fact(context, getTranslated('platform_admin_marketplace_accounts', context)!, '$accounts'),
+        _fact(
+            context,
+            getTranslated('platform_admin_marketplace_accounts', context)!,
+            '$accounts'),
       // An account that exists and is switched off is an integration nobody is using, which reads as neither connected nor absent
       // in the total alone.
       if (enabled != null)
-        _fact(context, getTranslated('platform_admin_marketplace_accounts_on', context)!, '$enabled'),
-      if (marketplaceReason != null) PlatformFigureNote(text: marketplaceReason),
+        _fact(
+            context,
+            getTranslated('platform_admin_marketplace_accounts_on', context)!,
+            '$enabled'),
+      if (marketplaceReason != null)
+        PlatformFigureNote(text: marketplaceReason),
       if (connected != null)
-        _fact(context, getTranslated('platform_admin_accounting', context)!,
+        _fact(
+            context,
+            getTranslated('platform_admin_accounting', context)!,
             connected
                 ? getTranslated('connected', context)!
                 : PlatformAdminTexts.yesOrNo(context, false)),
@@ -189,11 +209,17 @@ class _Licence extends StatelessWidget {
                 // A company with no trade name is not a company trading under its own: the second line is drawn only where there is
                 // a second name.
                 if (company?.name != null)
-                  _name(context, getTranslated('platform_admin_selling_company', context)!,
-                      company!.name!, 21),
+                  _name(
+                      context,
+                      getTranslated('platform_admin_selling_company', context)!,
+                      company!.name!,
+                      21),
                 if (company?.tradeName != null)
-                  _name(context, getTranslated('platform_admin_trading_as', context)!,
-                      company!.tradeName!, 17),
+                  _name(
+                      context,
+                      getTranslated('platform_admin_trading_as', context)!,
+                      company!.tradeName!,
+                      17),
                 if (company == null)
                   PlatformFigureNote(
                       text: getTranslated(
@@ -202,13 +228,22 @@ class _Licence extends StatelessWidget {
                 const LavkooDottedLineWidget(),
                 const SizedBox(height: 8),
                 if (settings.path != null)
-                  PlatformConfigurationCard._fact(context, getTranslated('platform_admin_storefront_path', context)!, settings.path!),
+                  PlatformConfigurationCard._fact(
+                      context,
+                      getTranslated('platform_admin_storefront_path', context)!,
+                      settings.path!),
                 if (settings.currency != null)
-                  PlatformConfigurationCard._fact(context, getTranslated('currency', context)!, settings.currency!),
-                PlatformConfigurationCard._fact(context, getTranslated('platform_admin_storefronts_enabled', context)!,
+                  PlatformConfigurationCard._fact(context,
+                      getTranslated('currency', context)!, settings.currency!),
+                PlatformConfigurationCard._fact(
+                    context,
+                    getTranslated(
+                        'platform_admin_storefronts_enabled', context)!,
                     PlatformAdminTexts.yesOrNo(
                         context, settings.storefrontsOn)),
-                PlatformConfigurationCard._fact(context, getTranslated('platform_admin_on_sale', context)!,
+                PlatformConfigurationCard._fact(
+                    context,
+                    getTranslated('platform_admin_on_sale', context)!,
                     PlatformAdminTexts.yesOrNo(context, settings.active)),
                 _State(lifecycle: settings.lifecycle),
               ]),
@@ -260,16 +295,22 @@ class _State extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 if (state != null)
-                  Text(getTranslated('platform_admin_activation_state', context)!,
-                      style: LavkooType.words(
-                              15, FontWeight.w800, palette.text)
+                  Text(
+                      getTranslated(
+                          'platform_admin_activation_state', context)!,
+                      style: LavkooType.words(15, FontWeight.w800, palette.text)
                           .copyWith(height: 1.5)),
                 // Only a paused market has one, so this line appearing is itself part of the answer.
                 if (stopMode != null)
-                  ..._said(context, getTranslated('platform_admin_stop_mode', context)!,
+                  ..._said(
+                      context,
+                      getTranslated('platform_admin_stop_mode', context)!,
                       PlatformAdminTexts.stopMode(context, stopMode)),
                 if (changedAt != null)
-                  ..._said(context, getTranslated('platform_admin_state_recorded_at', context)!,
+                  ..._said(
+                      context,
+                      getTranslated(
+                          'platform_admin_state_recorded_at', context)!,
                       PlatformAdminTexts.moment(changedAt)),
                 // A state nobody decided is the platform's default, and an operator reading `draft` needs to know which of the two
                 // it is.
@@ -302,8 +343,8 @@ class _State extends StatelessWidget {
     return <Widget>[
       const SizedBox(height: 4),
       Text(name,
-          style: LavkooType.small.copyWith(
-              fontWeight: FontWeight.w500, color: palette.mutedText)),
+          style: LavkooType.small
+              .copyWith(fontWeight: FontWeight.w500, color: palette.mutedText)),
       Text(value,
           style: LavkooType.words(14, FontWeight.w600, palette.text)
               .copyWith(height: 1.4)),
@@ -323,20 +364,23 @@ class _Clause extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LavkooPaperWidget(
         padding: const EdgeInsets.fromLTRB(16, 16, 18, 14),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <
-            Widget>[
-          ExcludeSemantics(
-            child: LavkooSealWidget(
-              size: 46,
-              wax: isMet ? LavkooPalette.of(context).successMark : null,
-              child: Icon(
-                  isMet ? Icons.check_rounded : Icons.hourglass_top_rounded),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-              child: PlatformAdminPanelHeading(title: title, children: children)),
-        ]),
+        child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              ExcludeSemantics(
+                child: LavkooSealWidget(
+                  size: 46,
+                  wax: isMet ? LavkooPalette.of(context).successMark : null,
+                  child: Icon(isMet
+                      ? Icons.check_rounded
+                      : Icons.hourglass_top_rounded),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                  child: PlatformAdminPanelHeading(
+                      title: title, children: children)),
+            ]),
       );
 }
 

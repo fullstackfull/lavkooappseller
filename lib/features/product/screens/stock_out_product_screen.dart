@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/home/domain/models/shop_figures_mo
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/stockout_product_card_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -125,7 +126,7 @@ class _HowMany extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.center,
               spacing: 14,
               children: <Widget>[
-                LavkooCountWidget('$count', size: 52),
+                LavkooCountWidget(count.grouped, size: 52),
                 Expanded(
                   child: Text(getTranslated('products_that_run_out', context)!,
                       style: LavkooType.label.copyWith(
@@ -140,17 +141,17 @@ class _HowMany extends StatelessWidget {
                 LavkooLevelPart(
                     level: LavkooLevel.plenty,
                     count: stock.plenty,
-                    figure: '${stock.plenty}',
+                    figure: stock.plenty.grouped,
                     name: getTranslated('stock_enough', context)!),
                 LavkooLevelPart(
                     level: LavkooLevel.low,
                     count: stock.low,
-                    figure: '${stock.low}',
+                    figure: stock.low.grouped,
                     name: getTranslated('stock_nearly_gone', context)!),
                 LavkooLevelPart(
                     level: LavkooLevel.gone,
                     count: stock.soldOut,
-                    figure: '${stock.soldOut}',
+                    figure: stock.soldOut.grouped,
                     name: getTranslated('stock_gone', context)!),
               ]),
             ],

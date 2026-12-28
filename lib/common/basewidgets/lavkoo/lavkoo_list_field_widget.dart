@@ -24,8 +24,7 @@ class LavkooListFieldWidget<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle style =
-        LavkooType.words(15, FontWeight.w500, palette.text);
+    final TextStyle style = LavkooType.words(15, FontWeight.w500, palette.text);
 
     return DecoratedBox(
       decoration: ShapeDecoration(

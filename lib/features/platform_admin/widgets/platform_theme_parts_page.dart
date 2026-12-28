@@ -83,7 +83,8 @@ class PlatformReadyPart extends StatelessWidget {
   final PlatformThemePart ready;
   final VoidCallback? onAdd;
 
-  const PlatformReadyPart({super.key, required this.ready, required this.onAdd});
+  const PlatformReadyPart(
+      {super.key, required this.ready, required this.onAdd});
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +126,8 @@ class PlatformReadyPart extends StatelessWidget {
               style: platformActionStyle(context),
               onPressed: onAdd,
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: Text(getTranslated('platform_admin_add_to_draft', context)!),
+              label:
+                  Text(getTranslated('platform_admin_add_to_draft', context)!),
             ),
           ),
         ]);

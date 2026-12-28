@@ -1,6 +1,7 @@
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_check_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
@@ -425,9 +426,9 @@ class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
   }
 
   Widget _terms(AuthController typed) => Row(children: <Widget>[
-        Checkbox(
-            value: typed.isTermsAndCondition,
-            onChanged: typed.updateTermsAndCondition),
+        LavkooCheckWidget(
+            isTicked: typed.isTermsAndCondition ?? false,
+            onTick: typed.updateTermsAndCondition),
         Expanded(
           child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,

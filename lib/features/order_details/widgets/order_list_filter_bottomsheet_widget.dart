@@ -256,7 +256,7 @@ class _Days extends StatelessWidget {
               child: LavkooTapFieldWidget(
                 label: getTranslated('from', context)!,
                 value: written(orders.startDateFilter),
-                placeholder: getTranslated('select_date', context),
+                placeholder: getTranslated('any_date', context),
                 icon: Icons.calendar_today_rounded,
                 onTap: () => orders.selectFilterDate('start', context),
               ),
@@ -265,7 +265,7 @@ class _Days extends StatelessWidget {
               child: LavkooTapFieldWidget(
                 label: getTranslated('to', context)!,
                 value: written(orders.endDateFilter),
-                placeholder: getTranslated('select_date', context),
+                placeholder: getTranslated('any_date', context),
                 icon: Icons.calendar_today_rounded,
                 onTap: () => orders.selectFilterDate('end', context),
               ),

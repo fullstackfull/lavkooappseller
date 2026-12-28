@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
@@ -92,7 +93,6 @@ class ProductWidget extends StatelessWidget {
   }
 }
 
-enum _Option { edit, delete }
 
 class _Options extends StatelessWidget {
   const _Options({required this.product});
@@ -103,21 +103,8 @@ class _Options extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    PopupMenuItem<_Option> option(
-            _Option value, IconData icon, String word, Color color) =>
-        PopupMenuItem<_Option>(
-          value: value,
-          child: Row(children: <Widget>[
-            Icon(icon, size: 20, color: color),
-            const SizedBox(width: 12),
-            Text(getTranslated(word, context) ?? word,
-                style: robotoMedium.copyWith(color: color)),
-          ]),
-        );
-
-    return PopupMenuButton<_Option>(
-      tooltip: getTranslated('options', context),
-      icon: DecoratedBox(
+    return LavkooMoreWidget(
+      dots: DecoratedBox(
         decoration: BoxDecoration(
             color: palette.surface.withValues(alpha: .92),
             shape: BoxShape.circle),
@@ -126,16 +113,20 @@ class _Options extends StatelessWidget {
             child: Icon(Icons.more_horiz_rounded,
                 size: 20, color: palette.text)),
       ),
-      onSelected: (_Option option) => switch (option) {
-        _Option.edit => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) =>
-                AddProductTabView(product: product, fromHome: false))),
-        _Option.delete => ProductActionsWidget.delete(product),
-      },
-      itemBuilder: (BuildContext context) => <PopupMenuEntry<_Option>>[
-        option(_Option.edit, Icons.edit_outlined, 'edit', palette.text),
-        option(_Option.delete, Icons.delete_outline_rounded, 'delete',
-            palette.error),
+      actions: <LavkooAction>[
+        LavkooAction(
+          icon: Icons.edit_outlined,
+          name: getTranslated('edit', context)!,
+          onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) =>
+                  AddProductTabView(product: product, fromHome: false))),
+        ),
+        LavkooAction(
+          icon: Icons.delete_outline_rounded,
+          name: getTranslated('delete', context)!,
+          isDanger: true,
+          onTap: () => ProductActionsWidget.delete(product),
+        ),
       ],
     );
   }

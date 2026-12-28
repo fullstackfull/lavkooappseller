@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_butt
 import 'package:syriacosmeticsmanger/features/automation/domain/models/automation_models.dart';
 import 'package:syriacosmeticsmanger/features/automation/widgets/rule_machine_widget.dart';
 import 'package:syriacosmeticsmanger/features/automation/widgets/rule_words.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -166,8 +167,10 @@ class _SoFar extends StatelessWidget {
   Widget build(BuildContext context) =>
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         Expanded(
-            child: _Fact(name: 'changes_made', figure: '${rule.appliedCount}')),
-        Expanded(child: _Fact(name: 'times_run', figure: '${rule.runCount}')),
+            child:
+                _Fact(name: 'changes_made', figure: rule.appliedCount.grouped)),
+        Expanded(
+            child: _Fact(name: 'times_run', figure: rule.runCount.grouped)),
         Expanded(
             child: _Fact(
                 name: 'last_run',

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_check_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
@@ -209,9 +210,9 @@ class LoginScreenState extends State<LoginScreen> {
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: 2),
                 child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                  Checkbox(
-                    value: auth.isActiveRememberMe,
-                    onChanged: (_) => auth.toggleRememberMe(),
+                  LavkooCheckWidget(
+                    isTicked: auth.isActiveRememberMe,
+                    onTick: (_) => auth.toggleRememberMe(),
                   ),
                   Text(getTranslated('remember_me', context)!,
                       style: LavkooType.note

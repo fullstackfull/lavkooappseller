@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_monogram_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
@@ -195,17 +195,10 @@ class _NightOfTheHouse extends StatelessWidget {
               colors: LavkooLight.day.stage),
         ),
         child: Stack(fit: StackFit.expand, children: <Widget>[
-          PositionedDirectional(
+          const PositionedDirectional(
             end: -120,
             bottom: -60,
-            child: ExcludeSemantics(
-              child: Opacity(
-                opacity: .06,
-                child: SvgPicture.asset(
-                    'assets/svg/lavkoo-monogram-ivory.svg',
-                    width: 420),
-              ),
-            ),
+            child: LavkooMonogramWidget(width: 420),
           ),
           DecoratedBox(
             decoration: BoxDecoration(

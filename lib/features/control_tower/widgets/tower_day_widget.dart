@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/domain/models/control_tower_models.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -52,7 +53,7 @@ class TowerDayWidget extends StatelessWidget {
                     ],
                   ),
                 ),
-                LavkooFigureText('${briefing.orders}', size: 38),
+                LavkooFigureText(briefing.orders.grouped, size: 38),
               ]),
             ],
           ),

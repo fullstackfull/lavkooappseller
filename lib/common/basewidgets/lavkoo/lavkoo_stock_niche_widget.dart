@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -87,7 +88,7 @@ class LavkooStockNicheWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Row(spacing: 6, children: <Widget>[
-          LavkooFigureText('$left', size: 20, color: tone),
+          LavkooFigureText(left.grouped, size: 20, color: tone),
           Expanded(
             child: Text(
                 getTranslated(

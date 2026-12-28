@@ -1326,7 +1326,7 @@
   "hold_Id": "Hold ID: ",
   "resume": "Resume",
   "clear": "Clear",
-  "no_item_in_your_cart": "No item in your cart",
+  "no_item_in_your_cart": "The bill is empty",
   "end_time_cannot_be": "The end time must come after the start time",
   "select_start_and_end_time": "Choose a start and an end time",
   "delete_product": "Delete product",
@@ -1990,7 +1990,7 @@
   "credited": "Credited",
   "debited": "Debited",
   "net": "Net",
-  "any_date": "All dates",
+  "any_date": "Any day",
   "control_tower": "Control tower",
   "system_health": "System health",
   "affected": "Affected",
@@ -3832,5 +3832,6 @@
   "hour": "Hour",
   "minute": "Minute",
   "last_seven_days": "Last 7 days",
-  "last_thirty_days": "Last 30 days"
+  "last_thirty_days": "Last 30 days",
+  "on_the_bill_not_in_your_share": "On the customer's bill, not in your share"
 }

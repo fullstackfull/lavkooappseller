@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/restock/controllers/restock_contro
 import 'package:syriacosmeticsmanger/features/restock/domain/models/restock_product_model.dart';
 import 'package:syriacosmeticsmanger/features/restock/widgets/restock_bottom_sheet.dart';
 import 'package:syriacosmeticsmanger/features/restock/widgets/waiting_people_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -108,7 +109,7 @@ class RestockListItemWidget extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: <Widget>[
-          LavkooFigureText('$_buyers', size: 40, color: palette.text),
+          LavkooFigureText(_buyers.grouped, size: 40, color: palette.text),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

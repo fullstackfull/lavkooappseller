@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -56,7 +57,7 @@ class StockOnHandWidget extends StatelessWidget {
             children: <Widget>[
               Text(getTranslated('current_stock', context)!,
                   style: LavkooType.label.copyWith(color: palette.secondText)),
-              LavkooCountWidget('$left', size: 66),
+              LavkooCountWidget(left.grouped, size: 66),
               const SizedBox(height: 4),
               Text(getTranslated(_wordOf(state), context)!,
                   style: LavkooType.label
@@ -88,7 +89,7 @@ class StockOnHandWidget extends StatelessWidget {
       children: <Widget>[
         Text(getTranslated('units_on_hand', context)!,
             style: LavkooType.label.copyWith(color: palette.secondText)),
-        LavkooCountWidget('${overview.unitsOnHand}', size: 58),
+        LavkooCountWidget(overview.unitsOnHand.grouped, size: 58),
         const SizedBox(height: 20),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -164,7 +165,7 @@ class _StandsFor extends StatelessWidget {
               height: 1.5,
               margin: const EdgeInsets.only(bottom: 10),
               color: palette.strongBorder),
-          LavkooFigureText('$count',
+          LavkooFigureText(count.grouped,
               size: 28, color: count == 0 ? palette.mutedText : palette.text),
           const SizedBox(height: 2),
           Text(getTranslated(_wordOf(state), context)!,

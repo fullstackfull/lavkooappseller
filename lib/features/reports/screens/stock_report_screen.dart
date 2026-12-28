@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/reports/widgets/report_end_widget.
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_export_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_product_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/stock_shelf_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -153,7 +154,7 @@ class _StockReportScreenState extends State<StockReportScreen> {
       figure: PriceConverter.convertPrice(context, product.unitPrice),
       trailing: Row(mainAxisSize: MainAxisSize.min, spacing: 12, children: <Widget>[
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-          LavkooFigureText('${product.currentStock}',
+          LavkooFigureText(product.currentStock.grouped,
               size: 26, color: product.isLowStock ? palette.warning : palette.text),
           if (product.isLowStock)
             Text(getTranslated(product.currentStock > 0 ? 'running_low' : 'stock_gone_one', context)!,

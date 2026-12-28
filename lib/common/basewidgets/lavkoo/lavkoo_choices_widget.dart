@@ -31,7 +31,8 @@ class LavkooChoicesWidget<T> extends StatefulWidget {
   final double spacing;
 
   /// Another look for a choice than the chip: a market as a door with its flag. It hears the touch itself.
-  final Widget Function(T choice, String words, {required bool isChosen, required VoidCallback onTap})? drawnAs;
+  final Widget Function(T choice, String words,
+      {required bool isChosen, required VoidCallback onTap})? drawnAs;
 
   @override
   State<LavkooChoicesWidget<T>> createState() => _LavkooChoicesWidgetState<T>();

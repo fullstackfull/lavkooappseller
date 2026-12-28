@@ -7,7 +7,7 @@ import 'support/a_page_with_words.dart';
 void main() {
   for (final MapEntry<String, String> sentence in <String, String>{
     'ar': 'طلب فتح متجرك أُرسل بنجاح إلى الإدارة',
-    'en': 'Your shop application request has been sent successfully to admin',
+    'en': 'Your request to open a shop has been sent successfully to the platform',
   }.entries) {
     testWidgets('a new shop reads one whole sentence in ${sentence.key}',
         (WidgetTester tester) async {

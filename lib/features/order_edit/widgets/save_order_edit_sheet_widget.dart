@@ -125,7 +125,7 @@ class _ChangedLine extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               LavkooNameText(lavkooProductName(line.product?.name),
-                  maxLines: 1,
+                  maxLines: 2,
                   style: LavkooType.label.copyWith(color: palette.text)),
               Text(getTranslated(word, context)!,
                   style: LavkooType.small.copyWith(color: color)),

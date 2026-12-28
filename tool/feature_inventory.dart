@@ -410,8 +410,10 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 /// What one word said is said by another word of the same feature.
 const Map<String, String> _saidOtherwise = <String, String>{
   // A line of the log says in words whether it was answered or refused, and only the refusal keeps its number.
-  'platform_admin/word/platform_admin_audit_status': 'platform_admin_audit_answered',
-  'platform_admin/word/platform_admin_device_name_hint': 'platform_admin_device_name_note',
+  'platform_admin/word/platform_admin_audit_status':
+      'platform_admin_audit_answered',
+  'platform_admin/word/platform_admin_device_name_hint':
+      'platform_admin_device_name_note',
   // The dots that stood in the empty field of the password are gone; the field carries its name above it.
   'platform_admin/word/password_hint': 'password',
   // The ways of an alert are the boards of a signpost, no longer the options of a plain dialog.
@@ -515,8 +517,7 @@ const Map<String, String> _saidOtherwise = <String, String>{
   'delivery_man/word/profile_image': 'profile_image_is_required',
 };
 
-bool _isSaidOtherwise(
-    Inventory now, String feature, String kind, String name) {
+bool _isSaidOtherwise(Inventory now, String feature, String kind, String name) {
   final String? other = _saidOtherwise['$feature/$kind/$name'];
   return other != null && isStillThere(now, feature, kind, other);
 }
@@ -697,7 +698,9 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     // That a shop has no way to be paid yet was said in three pieces, the last of them the word "page". It is
     // one sentence with a button now. The search of the withdrawals was declared and never drawn.
     (feature == 'shared' && kind == 'word' && name == 'page') ||
-    (feature == 'transaction' && kind == 'field' && name == 'searchController') ||
+    (feature == 'transaction' &&
+        kind == 'field' &&
+        name == 'searchController') ||
     // What is wrong with the amount of a withdrawal stands beside the amount, and names the least one.
     (feature == 'shared' &&
         const <String>{

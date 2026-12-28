@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -52,9 +53,10 @@ class CustomButtonWidget extends StatelessWidget {
           side: borderColor == null ? null : BorderSide(color: borderColor!),
         ),
         child: isLoading ? const _Working() : Text(btnTxt!,
-          maxLines: 1,
+          maxLines: 2,
+          textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: textStyle ?? TextStyle(fontSize: textSize),
+          style: (textStyle ?? TextStyle(fontSize: textSize)).copyWith(height: 1.15),
         ),
       ),
     );
@@ -66,7 +68,7 @@ class _Working extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-    const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+    const LavkooBusyMarkWidget(size: 16),
     const SizedBox(width: Dimensions.paddingSizeSmall),
     Text(getTranslated('loading', context)!),
   ]);

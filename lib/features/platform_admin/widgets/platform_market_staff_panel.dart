@@ -52,27 +52,24 @@ class PlatformMarketStaffPanel extends StatelessWidget {
             // A scope that is not recorded shows no figure at all: a nought in its place would read as "nobody holds this
             // market", which is not what an installation with no such table has said.
             if (employees.recorded)
-              _Pair(
-                  icon: Icons.badge_outlined,
-                  first: (
-                    employees.scopedToThisMarket ?? 0,
-                    getTranslated('platform_admin_staff_hold_this_market', context)!
-                  ),
-                  second: (
-                    employees.withoutAScope ?? 0,
-                    getTranslated('platform_admin_staff_reach_every_market', context)!
-                  )),
+              _Pair(icon: Icons.badge_outlined, first: (
+                employees.scopedToThisMarket ?? 0,
+                getTranslated('platform_admin_staff_hold_this_market', context)!
+              ), second: (
+                employees.withoutAScope ?? 0,
+                getTranslated(
+                    'platform_admin_staff_reach_every_market', context)!
+              )),
             if (shopPrincipals.recorded)
-              _Pair(
-                  icon: Icons.storefront_outlined,
-                  first: (
-                    shopPrincipals.shopsGrantedThisMarket ?? 0,
-                    getTranslated('platform_admin_shops_granted_this_market', context)!
-                  ),
-                  second: (
-                    shopPrincipals.staffGrantedThisMarket ?? 0,
-                    getTranslated('platform_admin_shop_staff_granted_this_market', context)!
-                  )),
+              _Pair(icon: Icons.storefront_outlined, first: (
+                shopPrincipals.shopsGrantedThisMarket ?? 0,
+                getTranslated(
+                    'platform_admin_shops_granted_this_market', context)!
+              ), second: (
+                shopPrincipals.staffGrantedThisMarket ?? 0,
+                getTranslated(
+                    'platform_admin_shop_staff_granted_this_market', context)!
+              )),
             // Said once where both halves say the same thing.
             for (final String reason in <String>{
               if (employeeReason != null) employeeReason,

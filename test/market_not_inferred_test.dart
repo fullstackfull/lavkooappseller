@@ -118,11 +118,15 @@ void main() {
 
   group('where the phone is', () {
     test(
-        'is asked for by two screens, which put a pin on a map for a delivery address, and by nothing else',
+        'is asked for by nothing, and a map is drawn only where an order is delivered',
         () {
-      expect(importersOf('google_maps_flutter'), <String>{
+      expect(importersOf('google_maps_flutter'), isEmpty);
+      expect(importersOf('flutter_map'), <String>{
         'lib/features/order/screens/edit_address_screen.dart',
         'lib/features/order/screens/select_location_screen.dart',
+        'lib/features/order/widgets/address_label_widget.dart',
+        'lib/features/order/widgets/place_map_widget.dart',
+        'lib/features/order_details/widgets/show_on_map_dialog_widget.dart',
       });
       expect(importersOf('geolocator'), isEmpty);
       expect(importersOf('geocoding'), isEmpty);

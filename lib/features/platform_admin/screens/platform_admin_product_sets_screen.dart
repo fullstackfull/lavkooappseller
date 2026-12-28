@@ -138,8 +138,8 @@ class _PlatformAdminProductSetsScreenState
                 Text(
                     '${getTranslated('platform_admin_sorted_by', context)}: ${PlatformAdminTexts.setSort(context, set.sortBy)}',
                     textAlign: TextAlign.center,
-                    style: LavkooType.note.copyWith(
-                        color: LavkooPalette.of(context).secondText)),
+                    style: LavkooType.note
+                        .copyWith(color: LavkooPalette.of(context).secondText)),
                 const SizedBox(height: 12),
                 TextButton.icon(
                   style: platformActionStyle(context),

@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/widgets/way_of_the_money_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -192,7 +193,7 @@ class ReconciliationPartWidget extends StatelessWidget {
         head: LavkooFairLineWidget(
           words: Text(getTranslated(name, context) ?? name,
               style: LavkooType.title.copyWith(color: palette.text)),
-          figure: LavkooFigureText('${gap.count}',
+          figure: LavkooFigureText(gap.count.grouped,
               size: 26, color: palette.warning),
         ),
         lines: <Widget>[

@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/controllers/product_dra
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/variant_type_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter_frame_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_figure_input_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -49,7 +50,7 @@ class KindsPriceListWidget extends StatelessWidget {
                 child: Text(getTranslated('pieces_in_all', context)!,
                     style: LavkooType.label.copyWith(color: palette.text)),
               ),
-              LavkooFigureText('${draft.pieces}',
+              LavkooFigureText(draft.pieces.grouped,
                   size: 24, color: palette.text),
             ]),
           ),

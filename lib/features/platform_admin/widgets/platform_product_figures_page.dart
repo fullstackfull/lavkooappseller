@@ -229,9 +229,7 @@ class _PriceFormState extends State<_PriceForm> {
             isLit: isChanged,
             child: Column(children: <Widget>[
               LavkooFigureText(
-                  _inMoney(_price.text.trim().isEmpty
-                      ? '—'
-                      : _written(_price)),
+                  _inMoney(_price.text.trim().isEmpty ? '—' : _written(_price)),
                   size: 38,
                   weight: 300,
                   align: TextAlign.center),
@@ -344,9 +342,9 @@ class _StockFormState extends State<_StockForm> {
       changes: <PlatformChange>[
         PlatformChange(
             name: listed(context, <String?>[
-                getTranslated('platform_admin_stock_available', context),
-                _variant
-              ]),
+              getTranslated('platform_admin_stock_available', context),
+              _variant
+            ]),
             before: '$_now',
             after: '${change.stock}'),
       ],
@@ -393,13 +391,14 @@ class _StockFormState extends State<_StockForm> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     _Count(
-                        name: getTranslated('platform_admin_stock_now', context)!,
+                        name:
+                            getTranslated('platform_admin_stock_now', context)!,
                         count: _now,
                         isFirst: true),
                     const SizedBox(height: 14),
                     _Count(
-                        name:
-                            getTranslated('platform_admin_stock_held', context)!,
+                        name: getTranslated(
+                            'platform_admin_stock_held', context)!,
                         count: _held),
                   ]),
             ),
@@ -473,11 +472,14 @@ class _Count extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-      Text('$count',
-          style: LavkooType.figure(isFirst ? 40 : 24,
-              weight: 300, color: palette.text)),
-      Text(name, style: LavkooType.note.copyWith(color: palette.secondText)),
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text('$count',
+              style: LavkooType.figure(isFirst ? 40 : 24,
+                  weight: 300, color: palette.text)),
+          Text(name,
+              style: LavkooType.note.copyWith(color: palette.secondText)),
+        ]);
   }
 }

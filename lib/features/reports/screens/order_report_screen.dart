@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/reports/widgets/order_report_stage
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_end_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_export_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_period_picker_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
@@ -155,7 +156,7 @@ class _OrderReportScreenState extends State<OrderReportScreen> {
         ),
       LavkooSectionTitleWidget(
         title: getTranslated('total_orders', context)!,
-        trailing: LavkooFigureText('${report.total}', size: 24, color: LavkooPalette.of(context).text),
+        trailing: LavkooFigureText(report.total.grouped, size: 24, color: LavkooPalette.of(context).text),
       ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20),

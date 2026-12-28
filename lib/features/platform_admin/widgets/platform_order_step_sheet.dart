@@ -42,8 +42,7 @@ class _OrderSteps extends StatelessWidget {
       context,
       part: part,
       title: getTranslated('platform_admin_move_order', context)!,
-      question:
-          getTranslated('platform_admin_move_order_question', context)!,
+      question: getTranslated('platform_admin_move_order_question', context)!,
       changes: <PlatformChange>[
         PlatformChange(
             name: '${getTranslated('order_id', context)!} #${order.id}',
@@ -96,8 +95,7 @@ class _OrderSteps extends StatelessWidget {
                 ? 'platform_admin_no_order_steps'
                 : 'platform_admin_order_steps_note',
             context)!,
-        style: LavkooType.note
-            .copyWith(height: 1.6, color: palette.secondText),
+        style: LavkooType.note.copyWith(height: 1.6, color: palette.secondText),
       ),
       const SizedBox(height: 16),
       for (final (int at, String to) in order.next.indexed)

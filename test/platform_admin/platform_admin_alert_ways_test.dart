@@ -651,8 +651,7 @@ void main() {
 
       await openTheAlert(tester);
       expect(service.calls, contains('products KW p1 condition=zero_stock'));
-      expect(
-          find.text('Only what the alert counted, Products out of stock'),
+      expect(find.text('Only what the alert counted, Products out of stock'),
           findsOneWidget);
       expect(
           find.text('Nothing is behind this alert any more.'), findsOneWidget,

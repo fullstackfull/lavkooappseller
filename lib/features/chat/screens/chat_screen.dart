@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_page_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/paginated_list_view_widget.dart';
@@ -154,19 +154,10 @@ class _TalkHead extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return AppBar(
-      toolbarHeight: preferredSize.height,
-      titleSpacing: 4,
-      leadingWidth: 64,
-      leading: Center(
-        child: LavkooRoundButtonWidget(
-          icon: Icons.arrow_back_ios,
-          label: MaterialLocalizations.of(context).backButtonTooltip,
-          size: 44,
-          onTap: () => Navigator.of(context).pop(),
-        ),
-      ),
-      title: Row(children: <Widget>[
+    return LavkooPageBarWidget.withHead(
+      height: preferredSize.height,
+      onBack: () => Navigator.of(context).pop(),
+      head: Row(children: <Widget>[
         LavkooFaceWidget(name: name, address: address, size: 46),
         const SizedBox(width: 12),
         Expanded(

@@ -35,7 +35,7 @@ class PlatformThemeStudio extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final Widget telephone = PlatformSmallPage(sections: sections);
+    final Widget telephone = PlatformShopInSmall(sections: sections);
     final Widget keys = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,

@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_na
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -141,7 +142,7 @@ class _Block extends StatelessWidget {
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          LavkooFigureText('$sold', size: isLit ? 32 : 22, color: ink),
+          LavkooFigureText(sold.grouped, size: isLit ? 32 : 22, color: ink),
           if (isLit)
             Text(getTranslated('sold', context)!,
                 style: LavkooType.small.copyWith(color: ink)),

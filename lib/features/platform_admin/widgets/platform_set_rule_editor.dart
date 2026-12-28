@@ -27,9 +27,8 @@ String platformSetRuleText(BuildContext context, PlatformSetRule rule,
     for (final Object? part in value is List ? value : <Object?>[value])
       _nameOf(part, rule, names),
   ];
-  final String values = rule.operator == _between
-      ? parts.join(' – ')
-      : listed(context, parts);
+  final String values =
+      rule.operator == _between ? parts.join(' – ') : listed(context, parts);
 
   return '$field: ${PlatformAdminTexts.setOperator(context, rule.operator)} $values';
 }
@@ -252,8 +251,7 @@ class PlatformSetRuleEditor extends StatelessWidget {
           if (rule.ids.contains(name.id))
             InputChip(
               label: Text(name.name,
-                  style: LavkooType.words(
-                      14, FontWeight.w600, palette.text)),
+                  style: LavkooType.words(14, FontWeight.w600, palette.text)),
               backgroundColor: palette.surface,
               deleteButtonTooltipMessage:
                   getTranslated('platform_admin_remove_rule', context),

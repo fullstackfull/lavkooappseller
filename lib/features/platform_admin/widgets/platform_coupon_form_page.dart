@@ -217,9 +217,10 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
         if (_seen == null)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Text(getTranslated('platform_admin_new_coupon_note', context)!,
-                style: LavkooType.note.copyWith(
-                    color: LavkooPalette.of(context).secondText)),
+            child: Text(
+                getTranslated('platform_admin_new_coupon_note', context)!,
+                style: LavkooType.note
+                    .copyWith(color: LavkooPalette.of(context).secondText)),
           ),
         const SizedBox(height: 22),
         PlatformRefusalView(part: widget.part, onReadAgain: widget.onReadAgain),
@@ -282,21 +283,21 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
           onChanged: (_) => setState(() {}),
         ),
         LavkooTwoInARowWidget(children: <Widget>[
-        PlatformDayField(
-          name: getTranslated('start_date', context)!,
-          day: _from,
-          first: _from.isBefore(_today) ? _from : _today,
-          onChosen: (DateTime day) => setState(() {
-            _from = day;
-            if (_until.isBefore(day)) _until = day;
-          }),
-        ),
-        PlatformDayField(
-          name: getTranslated('expire_date', context)!,
-          day: _until,
-          first: _from,
-          onChosen: (DateTime day) => setState(() => _until = day),
-        ),
+          PlatformDayField(
+            name: getTranslated('start_date', context)!,
+            day: _from,
+            first: _from.isBefore(_today) ? _from : _today,
+            onChosen: (DateTime day) => setState(() {
+              _from = day;
+              if (_until.isBefore(day)) _until = day;
+            }),
+          ),
+          PlatformDayField(
+            name: getTranslated('expire_date', context)!,
+            day: _until,
+            first: _from,
+            onChosen: (DateTime day) => setState(() => _until = day),
+          ),
         ]),
       ],
     );

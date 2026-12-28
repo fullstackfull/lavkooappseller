@@ -55,8 +55,7 @@ class PlatformAdminInventoryScreen extends StatelessWidget {
           rows: <Widget>[
             for (final PlatformInventoryRow row in controller.inventory)
               Padding(
-                padding:
-                    const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: PlatformInventoryTile(row: row),
               ),
           ],

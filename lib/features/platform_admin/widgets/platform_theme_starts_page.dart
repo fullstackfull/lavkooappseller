@@ -82,7 +82,8 @@ class PlatformThemeStartsPage extends StatelessWidget {
               ],
               LavkooSectionTitleWidget(
                   padding: EdgeInsets.zero,
-                  title: getTranslated('platform_admin_ready_designs', context)!),
+                  title:
+                      getTranslated('platform_admin_ready_designs', context)!),
               const SizedBox(height: 14),
               for (final (int index, PlatformReadyTheme theme)
                   in starts.readyMade.indexed)
@@ -139,7 +140,8 @@ class _ShopOfAnother extends StatelessWidget {
       PlatformSmallPhone(
           height: 104,
           isLit: true,
-          child: Center(child: MarketFlagWidget(code: theme.market, width: 30))),
+          child:
+              Center(child: MarketFlagWidget(code: theme.market, width: 30))),
       const SizedBox(width: 16),
       Expanded(
         child: Column(
@@ -191,23 +193,21 @@ class _ReadyShop extends StatelessWidget {
           width: double.infinity,
           isBare: true),
     );
-    final Widget words = Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          LavkooNameText(theme.name,
-              style: LavkooType.title
-                  .copyWith(height: 1.35, color: palette.text)),
-          const SizedBox(height: 4),
-          Text(theme.about, style: small),
-          const SizedBox(height: 10),
-          Text(
-              listed(context, <String>[
-                '${getTranslated('platform_admin_pages', context)!}: ${theme.pages.length}',
-                '${getTranslated('platform_admin_sections', context)!}: ${theme.sections}',
-              ]),
-              style: LavkooType.label.copyWith(color: palette.text)),
-          _Start(onPressed: onStart),
-        ]);
+    final Widget words =
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      LavkooNameText(theme.name,
+          style: LavkooType.title.copyWith(height: 1.35, color: palette.text)),
+      const SizedBox(height: 4),
+      Text(theme.about, style: small),
+      const SizedBox(height: 10),
+      Text(
+          listed(context, <String>[
+            '${getTranslated('platform_admin_pages', context)!}: ${theme.pages.length}',
+            '${getTranslated('platform_admin_sections', context)!}: ${theme.sections}',
+          ]),
+          style: LavkooType.label.copyWith(color: palette.text)),
+      _Start(onPressed: onStart),
+    ]);
 
     return Column(
         crossAxisAlignment: CrossAxisAlignment.start,

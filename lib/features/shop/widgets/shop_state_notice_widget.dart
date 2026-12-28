@@ -29,7 +29,8 @@ class ShopStateNoticeWidget extends StatelessWidget {
       ShopDoor.away || ShopDoor.awaySoon => LavkooNoticeWidget(
           icon: Icons.beach_access_outlined,
           title: _days(context),
-          child: Text(getTranslated('if_you_wish_to_reopen_your_shop', context)!),
+          child:
+              Text(getTranslated('if_you_wish_to_reopen_your_shop', context)!),
         ),
     };
   }

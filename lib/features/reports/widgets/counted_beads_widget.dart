@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -109,7 +110,7 @@ class CountedBeadsWidget extends StatelessWidget {
       child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            LavkooFigureText('${kind.count}', size: 26, color: palette.text),
+            LavkooFigureText(kind.count.grouped, size: 26, color: palette.text),
             const SizedBox(height: 2),
             Row(spacing: 7, children: <Widget>[
               SizedBox.square(

@@ -7,8 +7,8 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 /// A page of the shop on a small telephone, made of the pictures of its own sections in their own order. A section that is
 /// moved travels to its new place, and one that is hidden is not on it.
-class PlatformSmallPage extends StatelessWidget {
-  const PlatformSmallPage(
+class PlatformShopInSmall extends StatelessWidget {
+  const PlatformShopInSmall(
       {super.key, required this.sections, this.height = 248});
 
   final List<PlatformThemeSectionRow> sections;
@@ -74,7 +74,7 @@ class PlatformSmallPhone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final double width = height * PlatformSmallPage._wide;
+    final double width = height * PlatformShopInSmall._wide;
 
     return SizedBox(
       width: width,

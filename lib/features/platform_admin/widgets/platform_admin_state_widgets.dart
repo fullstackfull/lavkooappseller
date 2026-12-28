@@ -53,7 +53,7 @@ class PlatformAdminFailureView extends StatelessWidget {
     final bool isAboutTheMarket =
         failure.kind == PlatformAdminFailureKind.marketNotAllowed;
     if (isAboutTheMarket && onBackToAllMarkets != null) {
-      return ElevatedButton(
+      return FilledButton(
         onPressed: onBackToAllMarkets,
         child:
             Text(getTranslated('platform_admin_back_to_all_markets', context)!),
@@ -64,7 +64,7 @@ class PlatformAdminFailureView extends StatelessWidget {
         failure.kind == PlatformAdminFailureKind.capabilityNotAllowed;
     if (isRefused || onRetry == null) return null;
 
-    return ElevatedButton.icon(
+    return FilledButton.icon(
       onPressed: onRetry,
       icon: const Icon(Icons.refresh_rounded, size: 20),
       label: Text(getTranslated('retry', context)!),

@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -66,7 +67,8 @@ class StockShelfWidget extends StatelessWidget {
                   spacing: 8,
                   children: <Widget>[
                     LavkooCountWidget(
-                        '${isLowKnown ? report.lowStockCount : report.totalSize}',
+                        (isLowKnown ? report.lowStockCount : report.totalSize)
+                            .grouped,
                         size: 58),
                     // The list is read piece by piece: as long as every product of it is low there are more of them.
                     if (isLowKnown && !report.isLowStockCounted)

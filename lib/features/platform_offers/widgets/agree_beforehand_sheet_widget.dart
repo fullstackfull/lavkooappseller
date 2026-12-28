@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_check_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pick_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
@@ -162,9 +163,8 @@ class _AgreeBeforehandSheetWidgetState
       ClauseWidget(
         number: number,
         words: _said(words),
-        fault: _isAsked && _percent(field) == null
-            ? _said('from_1_to_100')
-            : null,
+        fault:
+            _isAsked && _percent(field) == null ? _said('from_1_to_100') : null,
         child: SizedBox(
           width: 118,
           child: TextField(
@@ -203,10 +203,10 @@ class _AgreeBeforehandSheetWidgetState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 6,
                 children: <Widget>[
-                  Checkbox(
-                      value: _isAgreed,
-                      onChanged: (bool? isAgreed) =>
-                          setState(() => _isAgreed = isAgreed ?? false)),
+                  LavkooCheckWidget(
+                      isTicked: _isAgreed,
+                      onTick: (bool isAgreed) =>
+                          setState(() => _isAgreed = isAgreed)),
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.only(top: 10),

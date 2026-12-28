@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
@@ -109,13 +110,10 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
   bool get _usingRecoveryCode => _method == PlatformAdminMfaMethod.recoveryCode;
 
   @override
-  Widget build(BuildContext context) => Dialog(
-        clipBehavior: Clip.antiAlias,
-        insetPadding: const EdgeInsets.all(20),
-        child: SizedBox(
-          width: 440,
-          child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+  Widget build(BuildContext context) => LavkooDialogWidget(
+        width: 440,
+        padding: EdgeInsets.zero,
+        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
               _TheLock(act: widget.act),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
@@ -125,8 +123,6 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
                 ),
               ),
             ]),
-          ),
-        ),
       );
 
   Widget _proof(BuildContext context) {
@@ -203,7 +199,7 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: ElevatedButton(
+          child: FilledButton(
             onPressed: widget.controller.isSteppingUp ? null : _submit,
             child: widget.controller.isSteppingUp
                 ? const SizedBox.square(

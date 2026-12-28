@@ -28,9 +28,7 @@ class TransactionWidget extends StatelessWidget {
   /// How the road goes on to the request before this one.
   final LavkooRoadOn on;
   const TransactionWidget(
-      {super.key,
-      required this.transactionModel,
-      this.on = LavkooRoadOn.ends});
+      {super.key, required this.transactionModel, this.on = LavkooRoadOn.ends});
 
   @override
   Widget build(BuildContext context) => AmountsInWidget(
@@ -59,8 +57,8 @@ class TransactionWidget extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   LavkooFairLineWidget(
-                    words: WithdrawStatePill(
-                        approved: transactionModel.approved),
+                    words:
+                        WithdrawStatePill(approved: transactionModel.approved),
                     figure: LavkooFigureText(
                         PriceConverter.convertPrice(
                             context, transactionModel.amount),
@@ -69,7 +67,8 @@ class TransactionWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(DayNames.dayAndHour(context, transactionModel.createdAt),
-                      style: LavkooType.note.copyWith(color: palette.mutedText)),
+                      style:
+                          LavkooType.note.copyWith(color: palette.mutedText)),
                 ],
               ),
             ),

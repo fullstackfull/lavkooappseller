@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
@@ -152,9 +154,9 @@ class _Shown extends StatelessWidget {
               style: LavkooType.note.copyWith(
                   fontSize: 13, color: LavkooPalette.of(context).secondText)),
           const SizedBox(width: 6),
-          Switch(
-              value: products.isActive == 1,
-              onChanged: (bool isActive) => _turn(context, isActive)),
+          LavkooSwitchWidget(
+              isOn: products.isActive == 1,
+              onTurn: (bool isActive) => _turn(context, isActive)),
         ]),
       );
 }
@@ -167,38 +169,20 @@ class _Menu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
     final bool isOneForAll = context.select((ClearanceSaleController sale) =>
         sale.clearanceConfigModel?.discountType == 'flat');
 
-    return PopupMenuButton<VoidCallback>(
-      tooltip: getTranslated('more_actions', context),
-      icon: Icon(Icons.more_vert, color: palette.mutedText),
-      onSelected: (VoidCallback act) => act(),
-      itemBuilder: (_) => <PopupMenuEntry<VoidCallback>>[
-        for (final (String name, IconData icon, Color color, VoidCallback act)
-            in <(String, IconData, Color, VoidCallback)>[
-          if (!isOneForAll)
-            ('edit_discount', Icons.edit_outlined, palette.text, onDiscount),
-          (
-            'delete_product',
-            Icons.delete_outline_rounded,
-            palette.error,
-            onRemove
-          ),
-        ])
-          PopupMenuItem<VoidCallback>(
-            value: act,
-            child: Row(children: <Widget>[
-              Icon(icon, size: 20, color: color),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(getTranslated(name, context)!,
-                    style: LavkooType.label.copyWith(color: color)),
-              ),
-            ]),
-          ),
-      ],
-    );
+    return LavkooMoreWidget(actions: <LavkooAction>[
+      if (!isOneForAll)
+        LavkooAction(
+            icon: Icons.edit_outlined,
+            name: getTranslated('edit_discount', context)!,
+            onTap: onDiscount),
+      LavkooAction(
+          icon: Icons.delete_outline_rounded,
+          name: getTranslated('delete_product', context)!,
+          isDanger: true,
+          onTap: onRemove),
+    ]);
   }
 }

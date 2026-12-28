@@ -89,8 +89,7 @@ class PlatformThemeFields extends StatelessWidget {
                   name: field.label,
                   value: field.value,
                   note: field.hint),
-              for (final PlatformThemeFieldLanguage language
-                  in field.languages)
+              for (final PlatformThemeFieldLanguage language in field.languages)
                 _field(
                   context,
                   field,
@@ -548,7 +547,10 @@ class _HowItReads extends StatelessWidget {
       LavkooTwoInARowWidget(below: 0, children: <Widget>[
         for (final (Color ink, String name) in <(Color, String)>[
           (Colors.white, getTranslated('platform_admin_words_white', context)!),
-          (const Color(0xFF07150F), getTranslated('platform_admin_words_dark', context)!),
+          (
+            const Color(0xFF07150F),
+            getTranslated('platform_admin_words_dark', context)!
+          ),
         ])
           _one(context, ink, name),
       ]);

@@ -250,10 +250,11 @@ class _OfferPageState extends State<_OfferPage> {
               ? Padding(
                   padding: const EdgeInsets.only(top: 12),
                   child: Text(
-                      getTranslated('platform_admin_offer_stood_down', context)!,
-                      style: LavkooType.words(
-                              14, FontWeight.w700, palette.warning)
-                          .copyWith(height: 1.5)),
+                      getTranslated(
+                          'platform_admin_offer_stood_down', context)!,
+                      style:
+                          LavkooType.words(14, FontWeight.w700, palette.warning)
+                              .copyWith(height: 1.5)),
                 )
               : const SizedBox(width: double.infinity),
         ),
@@ -549,21 +550,21 @@ class _OfferFormState extends State<_OfferForm> {
             onChanged: (_) => setState(() {}),
           ),
         LavkooTwoInARowWidget(children: <Widget>[
-        PlatformDayField(
-          name: getTranslated('start_date', context)!,
-          day: _from,
-          first: _from.isBefore(_today) ? _from : _today,
-          onChosen: (DateTime day) => setState(() {
-            _from = day;
-            if (_until.isBefore(day)) _until = day;
-          }),
-        ),
-        PlatformDayField(
-          name: getTranslated('end_date', context)!,
-          day: _until,
-          first: _from,
-          onChosen: (DateTime day) => setState(() => _until = day),
-        ),
+          PlatformDayField(
+            name: getTranslated('start_date', context)!,
+            day: _from,
+            first: _from.isBefore(_today) ? _from : _today,
+            onChosen: (DateTime day) => setState(() {
+              _from = day;
+              if (_until.isBefore(day)) _until = day;
+            }),
+          ),
+          PlatformDayField(
+            name: getTranslated('end_date', context)!,
+            day: _until,
+            first: _from,
+            onChosen: (DateTime day) => setState(() => _until = day),
+          ),
         ]),
         PlatformPictureField(
           name: getTranslated('image', context)!,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_coupons_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
@@ -107,7 +108,7 @@ class _PlatformAdminCouponsScreenState
       from: DateTime.tryParse(coupon.startDate),
       until: DateTime.tryParse(coupon.expireDate),
       facts: <String>[
-        '${getTranslated('minimum_purchase', context)}: ${PlatformAdminTexts.money(coupon.minPurchase, coupon.currency)}',
+        '${getTranslated('minimum_purchase', context)}: ${lavkooTogether(PlatformAdminTexts.money(coupon.minPurchase, coupon.currency))}',
         if (!coupon.mayChange)
           PlatformAdminTexts.notPossible(
               context, 'coupon_is_changed_on_the_web'),

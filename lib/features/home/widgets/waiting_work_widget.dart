@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_cont
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/business_analytics_filter_data.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -48,12 +49,12 @@ class WaitingWorkWidget extends StatelessWidget {
       for (final _Work work in works)
         if (work != works[next])
           LavkooCountPillWidget(
-              figure: '${work.count}',
+              figure: work.count.grouped,
               words: getTranslated(work.words, context)!,
               onTap: () => _open(context, work)),
       if (soldOut != null)
         LavkooCountPillWidget(
-            figure: '$soldOut',
+            figure: soldOut.grouped,
             words: getTranslated('products_sold_out', context)!,
             color: soldOut > 0 ? LavkooPalette.of(context).warning : null,
             onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(

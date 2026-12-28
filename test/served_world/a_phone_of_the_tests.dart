@@ -14,7 +14,6 @@ late Directory filesOfThePhone;
 /// the test is over, and nothing for the rest. A device answers these itself, so `integration_test` never comes here.
 Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
   final Directory files = await Directory.systemTemp.createTemp('a-phone-');
-  addTearDown(() => files.deleteSync(recursive: true));
   filesOfThePhone = files;
   addTearDown(() {
     if (files.existsSync()) files.deleteSync(recursive: true);

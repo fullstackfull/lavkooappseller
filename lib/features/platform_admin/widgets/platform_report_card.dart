@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -295,7 +296,7 @@ class _OrdersAndReturns extends StatelessWidget {
           LavkooStageNameWidget(
               getTranslated('platform_admin_orders_and_returns', context)!),
           const SizedBox(height: 6),
-          LavkooFigureText('${orders.total}', size: 50, weight: 200),
+          LavkooFigureText(orders.total.grouped, size: 50, weight: 200),
           Text(getTranslated('platform_admin_orders_in_window', context)!,
               style: LavkooType.note.copyWith(
                   height: 1.5, color: LavkooPalette.of(context).secondText)),

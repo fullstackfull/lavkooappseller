@@ -89,8 +89,8 @@ void main() {
       find.descendant(of: find.byType(MarketPickerSheet), matching: finder);
   Finder onTile(String words) => find.descendant(
       of: find.byType(MarketSelectorTile), matching: find.text(words));
-  Finder onLabel(String words) => find.descendant(
-      of: find.byType(MarketLabel), matching: find.text(words));
+  Finder onLabel(String words) =>
+      find.descendant(of: find.byType(MarketLabel), matching: find.text(words));
 
   Future<void> openSheet(WidgetTester tester) async {
     await tester.tap(find.byType(MarketSelectorTile));

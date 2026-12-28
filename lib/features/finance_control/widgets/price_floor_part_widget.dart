@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/finance_control/controllers/financ
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/widgets/price_tag_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
@@ -142,7 +143,7 @@ class _PriceFloorPartWidgetState extends State<PriceFloorPartWidget>
         part: all == 0 ? 0 : known / all,
         spoken: '$known / $all $words',
         isOfConcern: known == 0,
-        child: LavkooFigureText('$known', size: 24, color: palette.text),
+        child: LavkooFigureText(known.grouped, size: 24, color: palette.text),
       ),
       const SizedBox(width: 18),
       Expanded(

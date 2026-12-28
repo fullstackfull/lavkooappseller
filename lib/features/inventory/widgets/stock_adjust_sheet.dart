@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -227,7 +228,7 @@ class _Bottle extends StatelessWidget {
               product: product, left: pieces, height: isQuiet ? 74 : 98),
         ),
         const SizedBox(height: 6),
-        LavkooFigureText('$pieces',
+        LavkooFigureText(pieces.grouped,
             size: isQuiet ? 26 : 38,
             color: pieces < 0
                 ? palette.error

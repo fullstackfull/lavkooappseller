@@ -35,7 +35,8 @@ class PlatformInventoryTile extends StatelessWidget {
                 spacing: 10,
                 runSpacing: 4,
                 children: <Widget>[
-                  Text('${PlatformAdminTexts.product(context)} #${row.productId}',
+                  Text(
+                      '${PlatformAdminTexts.product(context)} #${row.productId}',
                       style:
                           LavkooType.words(16, FontWeight.w800, palette.text)),
                   // Only a pool that could not give every channel its share is marked.

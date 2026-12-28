@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ring_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_goal_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
@@ -114,19 +115,11 @@ class SetupRingWidget extends StatelessWidget {
     final int steps = shop?.setupGuideApp?.length ?? 0;
     final int left = shop?.setupStepsLeft.length ?? 0;
 
-    return SizedBox.square(
-      dimension: LavkooShape.touch,
-      child: Stack(alignment: Alignment.center, children: <Widget>[
-        SizedBox.expand(
-          child: CircularProgressIndicator(
-              value: steps == 0 ? 0 : (steps - left) / steps,
-              strokeWidth: 3,
-              strokeCap: StrokeCap.round,
-              backgroundColor: palette.border,
-              color: palette.accent),
-        ),
-        Icon(Icons.checklist_rounded, size: 21, color: palette.primary),
-      ]),
+    return LavkooRingWidget(
+      part: steps == 0 ? 0 : (steps - left) / steps,
+      spoken: '${steps - left} / $steps',
+      size: LavkooShape.touch,
+      child: Icon(Icons.checklist_rounded, size: 24, color: palette.primary),
     );
   }
 }

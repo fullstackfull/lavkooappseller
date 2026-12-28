@@ -142,6 +142,13 @@ class _HowItCameToThat extends StatelessWidget {
         PriceConverter.convertPrice(context, amount);
     Widget row(String name, String value, {Color? color}) => LavkooFactWidget(
         name: getTranslated(name, context)!, value: value, color: color);
+    final bool goesToOthers = _isAllOfItFromTheGoods;
+    final List<Widget> onTheBill = <Widget>[
+      if (fees.itemsTax > 0) row('tax', money(fees.itemsTax)),
+      if ((fees.shippingCost ?? 0) > 0)
+        row(fees.isShippingFree ? 'shipping_free' : 'shipping',
+            money(fees.shippingCost)),
+    ];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -149,10 +156,7 @@ class _HowItCameToThat extends StatelessWidget {
         row('items_total', money(fees.itemsPrice)),
         if (fees.itemsDiscount > 0)
           row('discount', '- ${money(fees.itemsDiscount)}'),
-        if (fees.itemsTax > 0) row('tax', money(fees.itemsTax)),
-        if ((fees.shippingCost ?? 0) > 0)
-          row(fees.isShippingFree ? 'shipping_free' : 'shipping',
-              money(fees.shippingCost)),
+        if (!goesToOthers) ...onTheBill,
         if (fees.commissionAmount != null)
           row('marketplace_commission', '- ${money(fees.commissionAmount)}',
               color: palette.warning),
@@ -180,8 +184,26 @@ class _HowItCameToThat extends StatelessWidget {
                 child: row('paid_by_your_shop', money(share.paidByTheShop),
                     color: palette.warning)),
         ],
+        if (goesToOthers && onTheBill.isNotEmpty) ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(top: 14, bottom: 4),
+            child: Text(getTranslated('on_the_bill_not_in_your_share', context)!,
+                style: LavkooType.small.copyWith(color: palette.mutedText)),
+          ),
+          ...onTheBill,
+        ],
       ],
     );
+  }
+
+  /// Whether the goods less their discount and the commission are already all that the shop receives, so that tax and
+  /// delivery stand on the customer's bill and not in the shop's share.
+  bool get _isAllOfItFromTheGoods {
+    final double? left = fees.sellerReceives;
+    if (left == null || fees.discounts.isNotEmpty) return false;
+    final double fromTheGoods =
+        fees.itemsPrice - fees.itemsDiscount - (fees.commissionAmount ?? 0);
+    return (fromTheGoods - left).abs() < .005;
   }
 
   String _wordsOf(OrderCommissionRuleModel rule) {

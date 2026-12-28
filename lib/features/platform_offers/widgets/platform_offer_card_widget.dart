@@ -39,35 +39,48 @@ class PlatformOfferCardWidget extends StatelessWidget {
   /// The width from which the two answers stand side by side with their words in full.
   static const double _roomForTwoButtons = 400;
 
-  String _said(BuildContext context, String key) => getTranslated(key, context) ?? '';
+  String _said(BuildContext context, String key) =>
+      getTranslated(key, context) ?? '';
 
   @override
   Widget build(BuildContext context) {
     return LavkooPaperWidget(
       margin: const EdgeInsets.only(bottom: 18),
       padding: const EdgeInsets.all(12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        _WhatIsOffered(offer: offer),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            ..._whatItCosts(context),
-            const SizedBox(height: 16),
-            _whoPaysNow(context),
-            const SizedBox(height: 10),
-            ..._terms(context),
-            const SizedBox(height: 16),
-            LayoutBuilder(builder: (BuildContext context, BoxConstraints room) {
-              final List<Widget> answers = _answers(context);
-              if (answers.length == 1 || room.maxWidth < _roomForTwoButtons) {
-                return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 10, children: answers);
-              }
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _WhatIsOffered(offer: offer),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    ..._whatItCosts(context),
+                    const SizedBox(height: 16),
+                    _whoPaysNow(context),
+                    const SizedBox(height: 10),
+                    ..._terms(context),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                        builder: (BuildContext context, BoxConstraints room) {
+                      final List<Widget> answers = _answers(context);
+                      if (answers.length == 1 ||
+                          room.maxWidth < _roomForTwoButtons) {
+                        return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 10,
+                            children: answers);
+                      }
 
-              return Row(spacing: 10, children: <Widget>[for (final Widget answer in answers) Expanded(child: answer)]);
-            }),
+                      return Row(spacing: 10, children: <Widget>[
+                        for (final Widget answer in answers)
+                          Expanded(child: answer)
+                      ]);
+                    }),
+                  ]),
+            ),
           ]),
-        ),
-      ]),
     );
   }
 
@@ -78,14 +91,18 @@ class PlatformOfferCardWidget extends StatelessWidget {
 
     return <Widget>[
       Text(PlatformOfferWords.shareOf(context, offer.shopPercent),
-          style: LavkooType.words(17, FontWeight.w800, palette.text).copyWith(height: 1.35)),
+          style: LavkooType.words(17, FontWeight.w800, palette.text)
+              .copyWith(height: 1.35)),
       if (ofEachHundred != null)
         Text(PlatformOfferWords.ofEachHundred(context, ofEachHundred),
-            style: LavkooType.note.copyWith(fontSize: 14.5, height: 1.5, color: palette.secondText)),
+            style: LavkooType.note.copyWith(
+                fontSize: 14.5, height: 1.5, color: palette.secondText)),
       const SizedBox(height: 14),
       if (discount != null)
         HundredSoldWidget(
-            discountPercent: discount, shopPercent: offer.shopPercent, isShopPaying: offer.shopPaysNow)
+            discountPercent: discount,
+            shopPercent: offer.shopPercent,
+            isShopPaying: offer.shopPaysNow)
       else
         LavkooSplitBarWidget(parts: <(int, Color)>[
           (offer.shopPercent.round(), palette.primary),
@@ -98,44 +115,73 @@ class PlatformOfferCardWidget extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
     final OfferAnswerModel? answered = offer.answered;
     final (String, IconData, Color)? stamp = switch (offer.state) {
-      PlatformOfferState.agreed => ('offer_agreed', Icons.check_rounded, palette.successMark),
-      PlatformOfferState.refused => ('offer_refused', Icons.close_rounded, palette.mutedText),
+      PlatformOfferState.agreed => (
+          'offer_agreed',
+          Icons.check_rounded,
+          palette.successMark
+        ),
+      PlatformOfferState.refused => (
+          'offer_refused',
+          Icons.close_rounded,
+          palette.mutedText
+        ),
       PlatformOfferState.waiting || PlatformOfferState.agreedBeforehand => null,
     };
 
     return Row(spacing: 12, children: <Widget>[
       Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: <Widget>[
-          Text(
-            _said(context, offer.shopPaysNow ? 'your_shop_pays_its_part_now' : 'the_platform_pays_all_of_it_now'),
-            style: LavkooType.words(
-                    15, FontWeight.w700, offer.shopPaysNow ? palette.text : palette.success)
-                .copyWith(height: 1.4),
-          ),
-          if (answered != null)
-            Text(PlatformOfferWords.whoAnswered(context, answered),
-                style: LavkooType.note.copyWith(color: palette.mutedText, height: 1.5)),
-        ]),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: <Widget>[
+              Text(
+                _said(
+                    context,
+                    offer.shopPaysNow
+                        ? 'your_shop_pays_its_part_now'
+                        : 'the_platform_pays_all_of_it_now'),
+                style: LavkooType.words(15, FontWeight.w700,
+                        offer.shopPaysNow ? palette.text : palette.success)
+                    .copyWith(height: 1.4),
+              ),
+              if (answered != null)
+                Text(PlatformOfferWords.whoAnswered(context, answered),
+                    style: LavkooType.note
+                        .copyWith(color: palette.mutedText, height: 1.5)),
+            ]),
       ),
       if (stamp case (final String words, final IconData sign, final Color ink))
-        LavkooStampWidget(words: _said(context, words), icon: sign, color: ink, size: 78, lands: isJustAnswered),
+        LavkooStampWidget(
+            words: _said(context, words),
+            icon: sign,
+            color: ink,
+            size: 78,
+            lands: isJustAnswered),
     ]);
   }
 
   List<Widget> _terms(BuildContext context) => <Widget>[
         if (offer.amounts.maximumDiscount != null)
-          LavkooFactWidget(name: _said(context, 'at_most'), value: offer.amounts.maximumDiscount),
+          LavkooFactWidget(
+              name: _said(context, 'at_most'),
+              value: offer.amounts.maximumDiscount),
         if (offer.amounts.minimumPurchase != null)
-          LavkooFactWidget(name: _said(context, 'min_purchase'), value: offer.amounts.minimumPurchase),
+          LavkooFactWidget(
+              name: _said(context, 'min_purchase'),
+              value: offer.amounts.minimumPurchase),
         if (offer.terms.market case final String market)
-          LavkooFactWidget(name: _said(context, 'market'), valueWidget: MarketNameWidget(code: market)),
+          LavkooFactWidget(
+              name: _said(context, 'market'),
+              valueWidget: MarketNameWidget(code: market)),
         if (offer.products.isNotEmpty) ...<Widget>[
           const SizedBox(height: 8),
           Text(_said(context, 'your_products_in_the_set'),
-              style: LavkooType.label.copyWith(color: LavkooPalette.of(context).text)),
+              style: LavkooType.label
+                  .copyWith(color: LavkooPalette.of(context).text)),
           const SizedBox(height: 4),
           Text(offer.products.join('\n'),
-              style: LavkooType.note.copyWith(color: LavkooPalette.of(context).secondText, height: 1.7)),
+              style: LavkooType.note.copyWith(
+                  color: LavkooPalette.of(context).secondText, height: 1.7)),
         ],
       ];
 
@@ -143,12 +189,15 @@ class PlatformOfferCardWidget extends StatelessWidget {
         if (!offer.shopPaysNow)
           FilledButton(
             onPressed: isBusy ? null : onAgree,
-            child: Text(_said(context, 'agree_to_pay_this_part'), textAlign: TextAlign.center),
+            child: Text(_said(context, 'agree_to_pay_this_part'),
+                textAlign: TextAlign.center),
           ),
         if (offer.state != PlatformOfferState.refused)
           OutlinedButton(
             onPressed: isBusy ? null : onRefuse,
-            child: Text(_said(context, offer.shopPaysNow ? 'stop_paying_for_it' : 'refuse_to_pay'),
+            child: Text(
+                _said(context,
+                    offer.shopPaysNow ? 'stop_paying_for_it' : 'refuse_to_pay'),
                 textAlign: TextAlign.center),
           ),
       ];
@@ -178,12 +227,20 @@ class _WhatIsOffered extends StatelessWidget {
             spacing: 14,
             runSpacing: 6,
             children: <Widget>[
-              Text(PlatformOfferWords.kindOf(context, isASet: offer.isASet), style: small),
-              if (code != null) Text(code, style: small.copyWith(letterSpacing: .6, color: palette.text)),
-              if (offer.state == PlatformOfferState.waiting || offer.state == PlatformOfferState.agreedBeforehand)
+              Text(PlatformOfferWords.kindOf(context, isASet: offer.isASet),
+                  style: small),
+              if (code != null)
+                Text(code,
+                    style:
+                        small.copyWith(letterSpacing: .6, color: palette.text)),
+              if (offer.state == PlatformOfferState.waiting ||
+                  offer.state == PlatformOfferState.agreedBeforehand)
                 LavkooPillWidget(
-                  text: getTranslated('offer_${offer.state.key}', context) ?? '',
-                  color: offer.state == PlatformOfferState.waiting ? palette.warning : palette.success,
+                  text:
+                      getTranslated('offer_${offer.state.key}', context) ?? '',
+                  color: offer.state == PlatformOfferState.waiting
+                      ? palette.warning
+                      : palette.success,
                 ),
             ],
           ),
@@ -191,23 +248,35 @@ class _WhatIsOffered extends StatelessWidget {
           if (offer.terms.isFreeDelivery)
             Text(getTranslated('free_delivery', context) ?? '',
                 textAlign: TextAlign.center,
-                style: LavkooType.words(30, FontWeight.w800, palette.text).copyWith(height: 1.4))
+                style: LavkooType.words(30, FontWeight.w800, palette.text)
+                    .copyWith(height: 1.4))
           else if (offer.discountPercent != null)
             LavkooFigureText('${plainNumber(offer.discountPercent)}%',
-                size: 64, weight: 200, color: palette.text, markColor: palette.accent, align: TextAlign.center)
+                size: 64,
+                weight: 200,
+                color: palette.text,
+                markColor: palette.accent,
+                align: TextAlign.center)
           else if (offer.amounts.discount != null)
             LavkooFigureText(offer.amounts.discount!,
-                size: 52, weight: 200, color: palette.text, markColor: palette.accent, align: TextAlign.center),
+                size: 52,
+                weight: 200,
+                color: palette.text,
+                markColor: palette.accent,
+                align: TextAlign.center),
           const SizedBox(height: 6),
           Semantics(
             header: true,
             child: Text(PlatformOfferWords.nameOf(context, offer),
                 textAlign: TextAlign.center,
-                style: LavkooType.words(18, FontWeight.w800, palette.text).copyWith(height: 1.4)),
+                style: LavkooType.words(18, FontWeight.w800, palette.text)
+                    .copyWith(height: 1.4)),
           ),
           if (validity != null) ...<Widget>[
             const SizedBox(height: 4),
-            Text(validity, textAlign: TextAlign.center, style: LavkooType.note.copyWith(color: palette.mutedText)),
+            Text(validity,
+                textAlign: TextAlign.center,
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
           ],
         ]),
       ),
@@ -241,13 +310,17 @@ class _BrassFrame extends CustomPainter {
     return Path()
       ..moveTo(box.left + _turn, box.top)
       ..lineTo(box.right - _turn, box.top)
-      ..arcToPoint(Offset(box.right, box.top + _turn), radius: turn, clockwise: false)
+      ..arcToPoint(Offset(box.right, box.top + _turn),
+          radius: turn, clockwise: false)
       ..lineTo(box.right, box.bottom - _turn)
-      ..arcToPoint(Offset(box.right - _turn, box.bottom), radius: turn, clockwise: false)
+      ..arcToPoint(Offset(box.right - _turn, box.bottom),
+          radius: turn, clockwise: false)
       ..lineTo(box.left + _turn, box.bottom)
-      ..arcToPoint(Offset(box.left, box.bottom - _turn), radius: turn, clockwise: false)
+      ..arcToPoint(Offset(box.left, box.bottom - _turn),
+          radius: turn, clockwise: false)
       ..lineTo(box.left, box.top + _turn)
-      ..arcToPoint(Offset(box.left + _turn, box.top), radius: turn, clockwise: false);
+      ..arcToPoint(Offset(box.left + _turn, box.top),
+          radius: turn, clockwise: false);
   }
 
   @override

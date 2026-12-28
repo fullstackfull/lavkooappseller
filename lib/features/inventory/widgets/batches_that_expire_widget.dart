@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -46,7 +47,7 @@ class BatchesThatExpireWidget extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              LavkooFigureText('${batch.quantity}',
+              LavkooFigureText(batch.quantity.grouped,
                   size: 24, color: palette.text),
             ]),
           ),

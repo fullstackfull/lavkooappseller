@@ -624,12 +624,11 @@ class _SectionPageState extends State<_SectionPage> {
                 onOpen: hasChanges
                     ? null
                     : (PlatformThemeCard card) => widget.onOpenCard(card.id),
-                onShowOrHide:
-                    _part.may(PlatformCapability.themeArrangement) &&
-                            !_part.isWriting &&
-                            !hasChanges
-                        ? _showOrHideCard
-                        : null,
+                onShowOrHide: _part.may(PlatformCapability.themeArrangement) &&
+                        !_part.isWriting &&
+                        !hasChanges
+                    ? _showOrHideCard
+                    : null,
               ),
               const SizedBox(height: 24),
             ],

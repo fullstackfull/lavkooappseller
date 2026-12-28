@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_flag_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
@@ -100,7 +101,7 @@ class _CodePickerWidgetState extends State<CodePickerWidget> {
         padding: widget.padding,
         child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
           if (widget.showFlagMain ?? widget.showFlag) ...<Widget>[
-            _FlagOfACountry(_chosen, width: 28),
+            LavkooFlagWidget(code: _chosen.code!, width: 28),
             const SizedBox(width: 9),
           ],
           Text(_chosen.dialCode ?? '',
@@ -217,7 +218,7 @@ class _CountriesSheetState extends State<_CountriesSheet> {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(spacing: 14, children: <Widget>[
-            _FlagOfACountry(country, width: 34),
+            LavkooFlagWidget(code: country.code!, width: 34),
             Expanded(
               child: Text(_nameOf(country),
                   maxLines: 1,
@@ -243,20 +244,4 @@ class _CountriesSheetState extends State<_CountriesSheet> {
       ),
     );
   }
-}
-
-class _FlagOfACountry extends StatelessWidget {
-  const _FlagOfACountry(this.country, {required this.width});
-
-  final CountryCode country;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: Image.asset(country.flagUri!,
-              package: 'country_code_picker', width: width),
-        ),
-      );
 }

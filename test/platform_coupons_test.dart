@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
@@ -95,7 +96,7 @@ void main() {
             .ancestor(
                 of: find.text('Coupon $code'), matching: find.byType(CouponCardWidget))
             .first,
-        matching: find.byType(PopupMenuButton<String>),
+        matching: find.byType(LavkooMoreWidget),
       );
 
   testWidgets('the platform\'s coupons stand apart with who pays and no menu',
@@ -115,7 +116,7 @@ void main() {
     expect(menuOf('MINE'), findsOneWidget);
     expect(menuOf('SHOPPAYS'), findsNothing);
     expect(menuOf('PLATFORMPAYS'), findsNothing);
-    expect(find.byType(PopupMenuButton<String>), findsOneWidget);
+    expect(find.byType(LavkooMoreWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -133,7 +134,7 @@ void main() {
     await open(tester,
         _answer([_coupon('MINE'), _coupon('SHOPPAYS', addedBy: 'admin')]));
 
-    expect(find.byType(PopupMenuButton<String>), findsNWidgets(2));
+    expect(find.byType(LavkooMoreWidget), findsNWidgets(2));
   });
 
   test(

@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/security/domain/models/security_mo
 import 'package:syriacosmeticsmanger/features/security/domain/rights_in_words.dart';
 import 'package:syriacosmeticsmanger/features/security/widgets/person_in_the_shop_widget.dart';
 import 'package:syriacosmeticsmanger/features/security/widgets/person_sheet.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -134,7 +135,7 @@ class _InTheShopNow extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             spacing: 10,
             children: <Widget>[
-              LavkooCountWidget('$present', size: 54),
+              LavkooCountWidget(present.grouped, size: 54),
               Text(
                   getTranslated('out_of_count', context)!
                       .replaceFirst('{count}', '${holders.length}'),

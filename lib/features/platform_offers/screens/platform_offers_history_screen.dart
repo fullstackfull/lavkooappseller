@@ -18,22 +18,26 @@ class PlatformOffersHistoryScreen extends StatefulWidget {
   final PlatformOffersController controller;
 
   @override
-  State<PlatformOffersHistoryScreen> createState() => _PlatformOffersHistoryScreenState();
+  State<PlatformOffersHistoryScreen> createState() =>
+      _PlatformOffersHistoryScreenState();
 }
 
-class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScreen> {
+class _PlatformOffersHistoryScreenState
+    extends State<PlatformOffersHistoryScreen> {
   PlatformOffersController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _controller.loadHistory());
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _controller.loadHistory());
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('history_of_your_answers', context)),
+      appBar: CustomAppBarWidget(
+          title: getTranslated('history_of_your_answers', context)),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (BuildContext context, _) {
@@ -41,22 +45,27 @@ class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScree
           if (history == null) return _notReadYet();
           if (history.isEmpty) {
             return LavkooEmptyWidget(
-                scene: LavkooScene.hourglass, title: getTranslated('your_shop_gave_no_answer_yet', context) ?? '');
+                scene: LavkooScene.hourglass,
+                title: getTranslated('your_shop_gave_no_answer_yet', context) ??
+                    '');
           }
 
-          return RefreshIndicator(onRefresh: _controller.loadHistory, child: _book(history));
+          return RefreshIndicator(
+              onRefresh: _controller.loadHistory, child: _book(history));
         },
       ),
     );
   }
 
   Widget _notReadYet() {
-    final String? why = _controller.isHistoryLoading ? null : _controller.whyHistoryNotRead;
+    final String? why =
+        _controller.isHistoryLoading ? null : _controller.whyHistoryNotRead;
 
     return LavkooUnreadWidget(
       why: why == null ? null : getTranslated(why, context),
       again: _controller.loadHistory,
-      waiting: const LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.fromLTRB(16, 8, 16, 16)),
+      waiting: const LavkooBonesWidget(
+          height: 120, count: 5, padding: EdgeInsets.fromLTRB(16, 8, 16, 16)),
     );
   }
 
@@ -68,7 +77,8 @@ class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScree
             padding: EdgeInsets.zero,
             isClipped: true,
             child: Column(children: <Widget>[
-              for (final (int at, OfferDecisionModel decision) in history.indexed)
+              for (final (int at, OfferDecisionModel decision)
+                  in history.indexed)
                 LineOfTheBookWidget(decision: decision, isFirst: at == 0),
             ]),
           ),
@@ -76,8 +86,9 @@ class _PlatformOffersHistoryScreenState extends State<PlatformOffersHistoryScree
             Padding(
               padding: const EdgeInsets.only(top: 16),
               child: OutlinedButton(
-                onPressed:
-                    _controller.isHistoryLoading ? null : () => _controller.loadHistory(isFromTheStart: false),
+                onPressed: _controller.isHistoryLoading
+                    ? null
+                    : () => _controller.loadHistory(isFromTheStart: false),
                 child: Text(getTranslated('show_older_answers', context) ?? ''),
               ),
             ),

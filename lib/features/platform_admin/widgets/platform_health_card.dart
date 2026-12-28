@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -392,7 +393,7 @@ class _Figures extends StatelessWidget {
           Widget>[
         SizedBox(
           width: 54,
-          child: LavkooFigureText('${count.value}',
+          child: LavkooFigureText(count.value.grouped,
               size: 27,
               weight: 300,
               color: count.waits ? palette.warning : palette.mutedText),

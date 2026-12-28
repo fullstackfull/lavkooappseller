@@ -48,5 +48,10 @@ enum Counted {
               many: _many,
               other: _other),
           context)!
-      .replaceFirst('{count}', '$count');
+      .replaceFirst('{count}', count.grouped);
+}
+
+/// A count as it is read: its thousands set apart, in the digits of the whole app.
+extension Grouped on int {
+  String get grouped => NumberFormat.decimalPattern('en').format(this);
 }

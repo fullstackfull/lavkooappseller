@@ -203,7 +203,7 @@ class _RunningLow extends StatelessWidget {
                     style: LavkooType.label.copyWith(
                         fontWeight: FontWeight.w800, color: palette.text)),
                 figure: (count ?? 0) > 0
-                    ? LavkooFigureText('$count',
+                    ? LavkooFigureText(count!.grouped,
                         size: 24, color: palette.warning)
                     : const SizedBox.shrink(),
               ),

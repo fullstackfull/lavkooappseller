@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_monogram_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
@@ -68,15 +68,14 @@ class LavkooGateWidget extends StatelessWidget {
   }
 
   Widget _page(BuildContext context, LavkooPalette palette, double open) {
-    final double above = MediaQuery.paddingOf(context).top +
-        _bar +
-        (plate == null ? 0 : _plate);
+    final double above =
+        MediaQuery.paddingOf(context).top + _bar + (plate == null ? 0 : _plate);
     final double stands = plate == null ? height : _low;
     final double head = above + (stands - _in) * open;
 
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints room) => Stack(children: <
-          Widget>[
+      builder: (BuildContext context, BoxConstraints room) =>
+          Stack(children: <Widget>[
         _TheNight(height: head + 60, isOfThePlatform: plate != null),
         SingleChildScrollView(
           child: Stack(children: <Widget>[
@@ -94,8 +93,7 @@ class LavkooGateWidget extends StatelessWidget {
                     opacity: open,
                     child: Center(
                         child: FittedBox(
-                            child:
-                                SizedBox(height: height, child: standing)))),
+                            child: SizedBox(height: height, child: standing)))),
               ),
             ),
           ]),
@@ -124,7 +122,8 @@ class LavkooGateWidget extends StatelessWidget {
               child: IconButton(
                 tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: onBack,
-                icon: Icon(Icons.arrow_back_ios, color: LavkooPalette.dark.text),
+                icon:
+                    Icon(Icons.arrow_back_ios, color: LavkooPalette.dark.text),
               ),
             ),
         ]),
@@ -203,8 +202,8 @@ class _Plate extends StatelessWidget {
           gradient: LavkooLight.lampOf(LavkooLight.sandLamp),
         ),
         child: Text(words,
-            style: LavkooType.words(
-                13, FontWeight.w800, LavkooLight.onSandLamp)),
+            style:
+                LavkooType.words(13, FontWeight.w800, LavkooLight.onSandLamp)),
       );
 }
 
@@ -230,17 +229,11 @@ class _TheNight extends StatelessWidget {
             ),
           ),
           child: Stack(fit: StackFit.expand, children: <Widget>[
-            PositionedDirectional(
+            const PositionedDirectional(
               end: -70,
               top: -34,
               width: 300,
-              child: ExcludeSemantics(
-                child: Opacity(
-                  opacity: .06,
-                  child:
-                      SvgPicture.asset('assets/svg/lavkoo-monogram-ivory.svg'),
-                ),
-              ),
+              child: LavkooMonogramWidget(),
             ),
             DecoratedBox(
               decoration: BoxDecoration(

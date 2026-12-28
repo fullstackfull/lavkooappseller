@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapters.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_figure_input_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_price_stage_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -96,7 +97,7 @@ class AddProductNextScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              LavkooCountWidget('${draft.pieces}', size: 40),
+              LavkooCountWidget(draft.pieces.grouped, size: 40),
               Text(getTranslated('pieces_in_all', context)!,
                   style: LavkooType.note.copyWith(color: palette.mutedText)),
               const SizedBox(height: 8),

@@ -88,20 +88,20 @@ class _Pictures extends StatelessWidget {
                           text: getTranslated(
                               'platform_admin_no_theme_pictures', context)!),
                     LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints room) {
-                      final double side = (room.maxWidth - 12 * 2) / 3;
+                      builder: (BuildContext context, BoxConstraints room) {
+                        final double side = (room.maxWidth - 12 * 2) / 3;
 
-                      return Wrap(
-                          spacing: 12,
-                          runSpacing: 14,
-                          children: <Widget>[
-                            for (final PlatformThemePicture picture
-                                in pictures.items)
-                              _Print(picture: picture, side: side),
-                          ]);
-                    },
-                  ),
-                  if (pictures.hasMore)
+                        return Wrap(
+                            spacing: 12,
+                            runSpacing: 14,
+                            children: <Widget>[
+                              for (final PlatformThemePicture picture
+                                  in pictures.items)
+                                _Print(picture: picture, side: side),
+                            ]);
+                      },
+                    ),
+                    if (pictures.hasMore)
                       Center(
                         child: TextButton(
                           onPressed: part.pictures.isLoading

@@ -17,19 +17,24 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// fills them, and under them who signed. Everyone who answers offers reads it; the account holder writes it and ends it.
 class AgreementBeforehandWidget extends StatelessWidget {
   const AgreementBeforehandWidget(
-      {super.key, required this.controller, required this.mayChange, required this.onAnswered});
+      {super.key,
+      required this.controller,
+      required this.mayChange,
+      required this.onAnswered});
 
   final PlatformOffersController controller;
   final bool mayChange;
   final ValueChanged<OfferOutcome> onAnswered;
 
-  String _said(BuildContext context, String key) => getTranslated(key, context) ?? '';
+  String _said(BuildContext context, String key) =>
+      getTranslated(key, context) ?? '';
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final StandingAgreementModel? agreed = controller.offers?.agreedBeforehand;
-    final TextStyle quiet = LavkooType.note.copyWith(height: 1.55, color: palette.mutedText);
+    final TextStyle quiet =
+        LavkooType.note.copyWith(height: 1.55, color: palette.mutedText);
 
     return Padding(
       padding: const EdgeInsets.only(top: 6, bottom: 18),
@@ -37,42 +42,54 @@ class AgreementBeforehandWidget extends StatelessWidget {
         LavkooPaneWidget(
           outline: const _FoldedSheet(),
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: _FoldedSheet.fold),
-              child: Semantics(
-                header: true,
-                child: Text(_said(context, 'agree_beforehand'),
-                    style: LavkooType.title.copyWith(color: palette.text)),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(_said(context, 'agree_beforehand_what_it_means'), style: quiet),
-            const SizedBox(height: 10),
-            ClauseWidget(
-              number: 1,
-              words: _said(context, 'the_most_your_shop_pays_of_a_discount'),
-              child: WordOfAClauseWidget(
-                  word: agreed == null ? null : '${plainNumber(agreed.shopPercentUpTo)}%'),
-            ),
-            ClauseWidget(
-              number: 2,
-              words: _said(context, 'the_largest_discount'),
-              child: WordOfAClauseWidget(
-                  word: agreed == null ? null : '${plainNumber(agreed.discountPercentUpTo)}%'),
-            ),
-            ClauseWidget(
-              number: 3,
-              words: _said(context, 'offer_agreement_last_day'),
-              child: WordOfAClauseWidget(word: DayNames.day(context, agreed?.until), isFigure: false),
-            ),
-            if (agreed != null) ...<Widget>[
-              const LavkooDottedLineWidget(height: 25),
-              Text(PlatformOfferWords.whoAnswered(context, agreed.answered), style: quiet),
-            ],
-            const SizedBox(height: 14),
-            ..._whatToDo(context, agreed, quiet),
-          ]),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding:
+                      const EdgeInsetsDirectional.only(end: _FoldedSheet.fold),
+                  child: Semantics(
+                    header: true,
+                    child: Text(_said(context, 'agree_beforehand'),
+                        style: LavkooType.title.copyWith(color: palette.text)),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(_said(context, 'agree_beforehand_what_it_means'),
+                    style: quiet),
+                const SizedBox(height: 10),
+                ClauseWidget(
+                  number: 1,
+                  words:
+                      _said(context, 'the_most_your_shop_pays_of_a_discount'),
+                  child: WordOfAClauseWidget(
+                      word: agreed == null
+                          ? null
+                          : '${plainNumber(agreed.shopPercentUpTo)}%'),
+                ),
+                ClauseWidget(
+                  number: 2,
+                  words: _said(context, 'the_largest_discount'),
+                  child: WordOfAClauseWidget(
+                      word: agreed == null
+                          ? null
+                          : '${plainNumber(agreed.discountPercentUpTo)}%'),
+                ),
+                ClauseWidget(
+                  number: 3,
+                  words: _said(context, 'offer_agreement_last_day'),
+                  child: WordOfAClauseWidget(
+                      word: DayNames.day(context, agreed?.until),
+                      isFigure: false),
+                ),
+                if (agreed != null) ...<Widget>[
+                  const LavkooDottedLineWidget(height: 25),
+                  Text(PlatformOfferWords.whoAnswered(context, agreed.answered),
+                      style: quiet),
+                ],
+                const SizedBox(height: 14),
+                ..._whatToDo(context, agreed, quiet),
+              ]),
         ),
         PositionedDirectional(
           top: 0,
@@ -89,14 +106,20 @@ class AgreementBeforehandWidget extends StatelessWidget {
     );
   }
 
-  List<Widget> _whatToDo(BuildContext context, StandingAgreementModel? agreed, TextStyle quiet) {
+  List<Widget> _whatToDo(
+      BuildContext context, StandingAgreementModel? agreed, TextStyle quiet) {
     final bool isBusy = controller.busyWith != null;
-    if (!mayChange) return <Widget>[Text(_said(context, 'only_the_account_holder_can_do_this'), style: quiet)];
+    if (!mayChange)
+      return <Widget>[
+        Text(_said(context, 'only_the_account_holder_can_do_this'),
+            style: quiet)
+      ];
 
     return <Widget>[
       OutlinedButton(
         onPressed: isBusy ? null : () => _agree(context, agreed),
-        child: Text(_said(context, agreed == null ? 'set_the_bounds' : 'change_the_bounds')),
+        child: Text(_said(
+            context, agreed == null ? 'set_the_bounds' : 'change_the_bounds')),
       ),
       if (agreed != null)
         TextButton(
@@ -109,9 +132,12 @@ class AgreementBeforehandWidget extends StatelessWidget {
     ];
   }
 
-  Future<void> _agree(BuildContext context, StandingAgreementModel? agreed) async {
+  Future<void> _agree(
+      BuildContext context, StandingAgreementModel? agreed) async {
     final OfferOutcome? outcome = await showLavkooSheet<OfferOutcome>(
-        context, (_) => AgreeBeforehandSheetWidget(controller: controller, agreed: agreed));
+        context,
+        (_) =>
+            AgreeBeforehandSheetWidget(controller: controller, agreed: agreed));
     if (outcome != null) onAnswered(outcome);
   }
 
@@ -159,11 +185,13 @@ class _FoldedSheet extends OutlinedBorder {
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (side.style == BorderStyle.none) return;
-    canvas.drawPath(getOuterPath(rect, textDirection: textDirection), side.toPaint());
+    canvas.drawPath(
+        getOuterPath(rect, textDirection: textDirection), side.toPaint());
   }
 
   @override
-  _FoldedSheet copyWith({BorderSide? side}) => _FoldedSheet(side: side ?? this.side);
+  _FoldedSheet copyWith({BorderSide? side}) =>
+      _FoldedSheet(side: side ?? this.side);
 
   @override
   _FoldedSheet scale(double t) => _FoldedSheet(side: side.scale(t));
@@ -203,5 +231,6 @@ class _Fold extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Fold old) => old.back != back || old.line != line || old.isRtl != isRtl;
+  bool shouldRepaint(_Fold old) =>
+      old.back != back || old.line != line || old.isRtl != isRtl;
 }

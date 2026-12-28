@@ -84,7 +84,7 @@ Future<void> _openTheDays(BuildContext context, PlatformOrdersTrend orders,
           lines: <LavkooChartLine>[
             for (final (int day, String name) in words.days.indexed)
               if (orders.perDay.elementAtOrNull(day) case final int count)
-                LavkooChartLine(name: name, figure: '$count'),
+                LavkooChartLine(name: name, figure: count.grouped),
           ].reversed.toList(),
         ),
       ),
@@ -204,7 +204,8 @@ class _Ordered extends StatelessWidget {
           if (leads) ...<Widget>[
             LavkooStageNameWidget(name,
                 note: day == null ? words.period : null),
-            LavkooCountWidget('$count', isUnderFinger: reading.isUnderFinger),
+            LavkooCountWidget(count.grouped,
+                isUnderFinger: reading.isUnderFinger),
           ] else
             Row(children: <Widget>[
               Expanded(
@@ -212,7 +213,7 @@ class _Ordered extends StatelessWidget {
                     maxLines: 2,
                     style: LavkooType.label.copyWith(color: palette.text)),
               ),
-              LavkooCountWidget('$count',
+              LavkooCountWidget(count.grouped,
                   size: 30,
                   align: AlignmentDirectional.centerEnd,
                   isUnderFinger: reading.isUnderFinger),

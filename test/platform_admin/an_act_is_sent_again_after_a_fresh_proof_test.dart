@@ -70,7 +70,7 @@ void main() {
     await act(tester);
     expect(find.byType(PlatformAdminStepUpDialog), findsOneWidget);
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(find.byType(PlatformAdminStepUpDialog), findsNothing);
     expect(sent, 2);
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.text('send'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(sent, 2);
     expect(left, isNull);

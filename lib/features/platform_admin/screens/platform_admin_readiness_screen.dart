@@ -68,8 +68,8 @@ class PlatformAdminReadinessScreen extends StatelessWidget {
       PlatformStaircase(
         climbed: requirements.length - missing.length,
         steps: requirements.length,
-        door: PlatformDoorway.of(part.session.market,
-            isLit: isReady, width: 50),
+        door:
+            PlatformDoorway.of(part.session.market, isLit: isReady, width: 50),
       ),
       const SizedBox(height: 16),
       Text(

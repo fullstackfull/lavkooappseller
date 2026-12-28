@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
@@ -182,9 +183,9 @@ class PaymentInfoWidget extends StatelessWidget {
                 style: LavkooType.label
                     .copyWith(color: LavkooPalette.of(context).text)),
           ),
-          Switch(
-              value: isActive,
-              onChanged: (bool isOn) =>
+          LavkooSwitchWidget(
+              isOn: isActive,
+              onTurn: (bool isOn) =>
                   _askToTurn(context, shops, account, isOn: isOn)),
         ]),
       ),

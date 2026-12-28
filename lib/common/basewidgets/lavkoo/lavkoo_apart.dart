@@ -2,6 +2,9 @@
 /// hour in Arabic, so that neither turns the other round.
 String lavkooApart(String piece) => '\u2068$piece\u2069';
 
+/// Keeps an amount and its currency on one line inside a sentence.
+String lavkooTogether(String piece) => piece.replaceAll(' ', '\u00A0');
+
 final RegExp _numberAtTheEnd = RegExp(r'\s+(\d+(?:\.\d+)?\s?[A-Za-z%]*)$');
 
 final RegExp _quoted = RegExp('«([^»]*)»');
