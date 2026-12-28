@@ -10,7 +10,7 @@ import 'support/this_app.dart';
 /// it was composed anew wears nothing of the old look, and the screens that still wait only become fewer.
 void main() {
   /// How many screens still wait. Take it down when some were composed; it never goes up.
-  const int waitingAtMost = 5;
+  const int waitingAtMost = 0;
 
   const String how =
       'Run `dart run tool/design_register.dart build` and commit docs/design-register.';
@@ -71,6 +71,12 @@ void main() {
     expect(waiting, waitingAtMost,
         reason:
             'Fewer screens wait than before. Write $waiting for waitingAtMost in this file, so that it stays so.');
+  });
+
+  test('a shared part that wears a mark of the old look says why', () {
+    expect(ThisApp.sharedKeeps.keys.toSet(), register.shared.keys.toSet(),
+        reason: 'Put the part right, or say in ThisApp.sharedKeeps '
+            '(test/support/this_app.dart) why the mark is right there.');
   });
 
   test('a screen that is added is found, whatever way it is opened', () {

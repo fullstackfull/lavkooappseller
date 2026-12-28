@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_file_leaf_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
@@ -66,20 +67,22 @@ class _DownloadPreviewState extends State<DownloadPreview> {
           ),
         ),
       ],
-      child: Column(children: <Widget>[
+      child: Center(
+          child: Column(children: <Widget>[
         LavkooNicheWidget(
           width: 128,
           height: 132,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 18),
-            child: Icon(Icons.insert_drive_file_outlined,
-                size: 58, color: palette.accent),
+          child: Center(
+            child: SizedBox(
+                height: 84,
+                child: FittedBox(
+                    child: LavkooFileLeafWidget(name: widget.fileName))),
           ),
         ),
         const SizedBox(height: 14),
         LavkooNameText(widget.fileName,
             style: LavkooType.label.copyWith(color: palette.text)),
-      ]),
+      ])),
     );
   }
 }

@@ -21,34 +21,45 @@
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The sound as a wave that lights up as far as it was heard and is moved with a finger, the lit button that waits, plays and stops under it; a sound that breaks off says so with the candle."
   },
   "lib/features/product_details/widgets/download_preview_file.dart#DownloadPreview": {
     "family": "product_details",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The file as a sheet of paper with its kind on it, standing in the niche over its name, and one button that brings it to the phone."
   },
   "lib/features/product_details/widgets/pdf_preview_flutter.dart#PdfPreview": {
     "family": "product_details",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The pages of the document in their own frame over the page of the product, the page that is read counted under them; one that cannot be read says so with the candle."
   },
   "lib/features/product_details/widgets/video_preview.dart#FullScreenVideoPlayer": {
     "family": "product_details",
     "kind": "page",
     "holds": {},
-    "old look": {},
-    "state": "waits"
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "The film alone on black, turned the way it was filmed; a touch brings the lit button and the line of time with the way back, playing on takes them away.",
+    "keeps": "The line of time is the slider of the platform in the colours of the look, so that it is moved without seeing it too; black surrounds a film."
   },
   "lib/features/product_details/widgets/video_preview.dart#VideoPreview": {
     "family": "product_details",
     "kind": "sheet",
     "holds": {},
-    "old look": {},
-    "state": "waits"
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "The film in its own frame at its own shape, the lit button on it while it stands still, and under it one line of time that is moved with a finger, with the way to the whole screen at its end.",
+    "keeps": "The line of time is the slider of the platform in the colours of the look, so that it is moved without seeing it too."
   }
 }

@@ -201,9 +201,9 @@ A part that many screens share belongs to none of them and has no row. The regis
 that shows one may look old although its own row is clean. Whether a mark is right there, such as a button that can hold a
 picture, has to be looked at. `shared` tells how often each mark stands there and how many screens show the part.
 
-| Part | Old look |
-|---|---|
-${register.shared.entries.map((one) => '| `${one.key}` | ${one.value.marks.keys.join(', ')} |').join('\n')}
+| Part | Old look | Why it is right there |
+|---|---|---|
+${register.shared.entries.map((one) => '| `${one.key}` | ${one.value.marks.keys.join(', ')} | ${ThisApp.sharedKeeps[one.key] ?? 'not said yet'} |').join('\n')}
 
 ## What nothing shows any more
 

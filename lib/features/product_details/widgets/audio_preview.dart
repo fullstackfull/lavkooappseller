@@ -3,8 +3,10 @@ import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/playing_time.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -26,6 +28,10 @@ class _AudioPreviewState extends State<AudioPreview> {
   late final List<StreamSubscription<void>> _heard;
 
   bool _isPlaying = false;
+
+  /// Asked for, and nothing of it is there to be heard yet.
+  bool _isOnItsWay = false;
+  bool _cannotBePlayed = false;
   Duration _whole = Duration.zero;
   Duration _at = Duration.zero;
 
@@ -33,16 +39,18 @@ class _AudioPreviewState extends State<AudioPreview> {
   void initState() {
     super.initState();
     _heard = <StreamSubscription<void>>[
-      _player.onDurationChanged
-          .listen((Duration whole) => setState(() => _whole = whole)),
-      _player.onPositionChanged
-          .listen((Duration at) => setState(() => _at = at)),
-      _player.onPlayerComplete.listen((_) => setState(() {
-            _isPlaying = false;
-            _at = Duration.zero;
-          })),
+      _hear(_player.onPlayerStateChanged,
+          (PlayerState state) => _isPlaying = state == PlayerState.playing),
+      _hear(_player.onDurationChanged, (Duration whole) => _whole = whole),
+      _hear(_player.onPositionChanged, (Duration at) => _at = at),
+      _hear(_player.onPlayerComplete, (_) => _at = Duration.zero),
     ];
   }
+
+  /// A sound that breaks off tells so to everybody who listens.
+  StreamSubscription<void> _hear<T>(Stream<T> told, ValueChanged<T> keep) =>
+      told.listen((T now) => setState(() => keep(now)),
+          onError: (_) => setState(() => _cannotBePlayed = true));
 
   @override
   void dispose() {
@@ -53,9 +61,15 @@ class _AudioPreviewState extends State<AudioPreview> {
     super.dispose();
   }
 
-  void _playOrPause() {
-    _isPlaying ? _player.pause() : _player.play(UrlSource(widget.url));
-    setState(() => _isPlaying = !_isPlaying);
+  Future<void> _playOrPause() async {
+    if (_isPlaying) return _player.pause();
+    setState(() => _isOnItsWay = true);
+    try {
+      await _player.play(UrlSource(widget.url));
+    } on Exception {
+      _cannotBePlayed = true;
+    }
+    if (mounted) setState(() => _isOnItsWay = false);
   }
 
   void _goTo(double part) {
@@ -64,6 +78,11 @@ class _AudioPreviewState extends State<AudioPreview> {
     setState(() => _at = there);
     _player.seek(there);
   }
+
+  /// One tenth of it at a time for whoever moves it without a finger on the wave.
+  static const double _step = .1;
+
+  double _further(double by) => (_part + by).clamp(0, 1).toDouble();
 
   double get _part => _whole == Duration.zero
       ? 0
@@ -75,10 +94,23 @@ class _AudioPreviewState extends State<AudioPreview> {
 
     return LavkooSheetWidget(
       title: widget.fileName,
-      child: Column(children: <Widget>[
+      child: _cannotBePlayed
+          ? LavkooEmptyWidget(
+              scene: LavkooScene.candleOut,
+              title: getTranslated('sound_cannot_be_played', context)!)
+          : _wave(palette),
+    );
+  }
+
+  Widget _wave(LavkooPalette palette) => Column(children: <Widget>[
         Semantics(
           slider: true,
+          label: getTranslated('place_in_the_sound', context),
           value: playingTime(_at),
+          increasedValue: playingTime(_whole * _further(_step)),
+          decreasedValue: playingTime(_whole * _further(-_step)),
+          onIncrease: () => _goTo(_further(_step)),
+          onDecrease: () => _goTo(_further(-_step)),
           child: LayoutBuilder(
             builder: (_, BoxConstraints room) => GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -104,8 +136,9 @@ class _AudioPreviewState extends State<AudioPreview> {
             LavkooFigureText(playingTime(_at),
                 size: 17, color: palette.text, weight: 500),
             const Spacer(),
-            LavkooFigureText(playingTime(_whole),
-                size: 17, color: palette.mutedText, weight: 500),
+            if (_whole > Duration.zero)
+              LavkooFigureText(playingTime(_whole),
+                  size: 17, color: palette.mutedText, weight: 500),
           ]),
         ),
         const SizedBox(height: 6),
@@ -114,12 +147,11 @@ class _AudioPreviewState extends State<AudioPreview> {
           label: getTranslated(_isPlaying ? 'pause' : 'play', context)!,
           look: LavkooRoundLook.lamp,
           size: 72,
+          isBusy: _isOnItsWay,
           onTap: _playOrPause,
         ),
         const SizedBox(height: 8),
-      ]),
-    );
-  }
+      ]);
 }
 
 /// Always the same wave for the same sound; it runs from the left, as a scale of time does.
@@ -149,7 +181,8 @@ class _Wave extends CustomPainter {
           size.height * swell * (.2 + .8 * chance.nextDouble());
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-            Rect.fromLTWH(bar * _step, (size.height - height) / 2, _bar, height),
+            Rect.fromLTWH(
+                bar * _step, (size.height - height) / 2, _bar, height),
             const Radius.circular(_bar / 2)),
         Paint()..color = bar < heard * bars ? lit : quiet,
       );

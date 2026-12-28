@@ -61,14 +61,9 @@ A part that many screens share belongs to none of them and has no row. The regis
 that shows one may look old although its own row is clean. Whether a mark is right there, such as a button that can hold a
 picture, has to be looked at. `shared` tells how often each mark stands there and how many screens show the part.
 
-| Part | Old look |
-|---|---|
-| `lib/common/basewidgets/custom_button_widget.dart#CustomButtonWidget` | old sizes |
-| `lib/common/basewidgets/custom_image_widget.dart#CustomImageWidget` | picture files |
-| `lib/common/basewidgets/lavkoo_logo_widget.dart#LavkooLogoWidget` | picture files |
-| `lib/common/basewidgets/media_fits/media_fits_text_widget.dart#MediaFitsTextWidget` | old letters |
-| `lib/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart#CustomPasswordTextFieldWidget` | picture files |
-| `lib/common/basewidgets/textfeild/custom_text_feild_widget.dart#CustomTextFieldWidget` | picture files |
+| Part | Old look | Why it is right there |
+|---|---|---|
+| `lib/common/basewidgets/lavkoo_logo_widget.dart#LavkooLogoWidget` | picture files | the mark of the brand, drawn from the file that was approved and never by hand |
 
 ## What nothing shows any more
 
@@ -110,9 +105,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 1 | 154 | 0 | 155 |
-| sheet | 4 | 95 | 0 | 99 |
-| **all** | 5 | 262 | 0 | 267 |
+| page | 0 | 155 | 0 | 155 |
+| sheet | 0 | 99 | 0 | 99 |
+| **all** | 0 | 267 | 0 | 267 |
 
 5 of them are opened by nothing in the app.
 
@@ -149,7 +144,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [platform_offers](platform_offers.json) | 0 | 4 | 0 | 4 |
 | [pos](pos.json) | 0 | 16 | 0 | 16 |
 | [product](product.json) | 0 | 9 | 0 | 9 |
-| [product_details](product_details.json) | 5 | 1 | 0 | 6 |
+| [product_details](product_details.json) | 0 | 6 | 0 | 6 |
 | [profile](profile.json) | 0 | 2 | 0 | 2 |
 | [refund](refund.json) | 0 | 5 | 0 | 5 |
 | [reports](reports.json) | 0 | 4 | 0 | 4 |

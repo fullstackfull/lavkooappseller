@@ -53,6 +53,12 @@ abstract final class ThisApp {
         'the page a notice or a link is about; NotificationScreens names them, and each has its row',
   };
 
+  /// The old marks a shared part wears by right, and why.
+  static const Map<String, String> sharedKeeps = {
+    'lib/common/basewidgets/lavkoo_logo_widget.dart#LavkooLogoWidget':
+        'the mark of the brand, drawn from the file that was approved and never by hand',
+  };
+
   static const String? drawsSections = null;
   static const String? router = null;
 
