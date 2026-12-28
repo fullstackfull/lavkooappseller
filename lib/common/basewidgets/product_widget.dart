@@ -1,20 +1,13 @@
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/filter_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 
@@ -137,47 +130,13 @@ class _Options extends StatelessWidget {
         _Option.edit => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) =>
                 AddProductTabView(product: product, fromHome: false))),
-        _Option.delete => _askToDelete(context),
+        _Option.delete => ProductActionsWidget.delete(product),
       },
       itemBuilder: (BuildContext context) => <PopupMenuEntry<_Option>>[
         option(_Option.edit, Icons.edit_outlined, 'edit', palette.text),
         option(_Option.delete, Icons.delete_outline_rounded, 'delete',
             palette.error),
       ],
-    );
-  }
-
-  void _askToDelete(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) => ConfirmationDialogWidget(
-        icon: Images.deleteProduct,
-        refund: false,
-        description:
-            getTranslated('are_you_sure_want_to_delete_this_product', context),
-        onYesPressed: () {
-                                Provider.of<ProductController>(context, listen: false)
-                                    .deleteProduct(context, product.id)
-                                    .then((value) {
-                                  Provider.of<ProductController>(Get.context!,
-                                      listen: false)
-                                      .getStockOutProductList(1, LocalizationController.apiLanguageCode(Get.context!));
-                                  Provider.of<ProductController>(Get.context!,
-                                      listen: false)
-                                      .getSellerProductList(
-                                    Provider.of<ProfileController>(Get.context!,
-                                        listen: false)
-                                        .userInfoModel!
-                                        .id
-                                        .toString(),
-                                    1,
-                                    LocalizationController.apiLanguageCode(Get.context!),
-                                    '',
-                                    filterSearchModel: FilterModel(reload: true),
-                                  );
-                                });
-        },
-      ),
     );
   }
 }

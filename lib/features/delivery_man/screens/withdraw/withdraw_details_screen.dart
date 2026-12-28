@@ -104,7 +104,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
               _WhoAsks(rider: rider, address: withdraw.rider?.imageFullUrl?.path)
                   .animateSectionEntrance(index: 1),
               LavkooSectionTitleWidget(
-                  title: getTranslated('where_it_goes', context)!,
+                  title: getTranslated('where_the_money_goes', context)!,
                   padding: const EdgeInsets.fromLTRB(4, 26, 4, 12)),
               BankInfoWidget(
                 name: rider.holderName,

@@ -246,7 +246,6 @@ void main() {
 
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(1, 'en'));
-      flow.products.setOffset(2);
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(2, 'en'));
       await FlowHarness.call(
@@ -976,6 +975,16 @@ void main() {
       }
     }
 
+    Future<void> closeOnceItIsDone(WidgetTester tester) async {
+      expect(find.text('The stock was corrected'), findsOneWidget,
+          reason: 'the sheet says that the correction is in the ledger');
+      expect(find.text('Apply'), findsNothing);
+
+      await tester.tap(find.text('Close'));
+      await letTheTapFinish(tester);
+      expect(find.byType(StockAdjustSheet), findsNothing);
+    }
+
     Future<void> fill(WidgetTester tester,
         {String quantity = '5', String note = ''}) async {
       await tester.enterText(find.byType(TextField).at(0), quantity);
@@ -1005,7 +1014,7 @@ void main() {
     });
 
     testWidgets(
-        'sends the quantity as a negative change when the seller removes stock, with the reason and the note, and closes on success',
+        'sends the quantity as a negative change when the seller removes stock, with the reason and the note, and says what came of it until it is closed',
         (WidgetTester tester) async {
       final _StockFlow flow = await pumpSheet(tester, <ScriptedAnswer>[
         ScriptedAnswer.json(
@@ -1027,8 +1036,7 @@ void main() {
       });
       expect(flow.adapter.requests.map((request) => request.path),
           <String>[_adjustPath, _movementsPath, _overviewPath]);
-      expect(find.byType(StockAdjustSheet), findsNothing,
-          reason: 'the sheet closes once the correction is in the ledger');
+      await closeOnceItIsDone(tester);
       expect(flow.inventory.overview!.unitsOnHand, 595);
     });
 
@@ -1103,7 +1111,8 @@ void main() {
 
       await fill(tester, quantity: '900');
 
-      expect(find.text('will become -888'), findsOneWidget,
+      expect(find.text('Will become'), findsOneWidget);
+      expect(find.textContaining('-888'), findsOneWidget,
           reason: 'the number the seller came to read is drawn');
       expect(tester.takeException(), isNull);
     });
@@ -1148,7 +1157,7 @@ void main() {
       expect(
           flow.adapter.requests[1].fields, flow.adapter.requests.first.fields,
           reason: 'the second try is the same correction');
-      expect(find.byType(StockAdjustSheet), findsNothing);
+      await closeOnceItIsDone(tester);
     });
   });
 

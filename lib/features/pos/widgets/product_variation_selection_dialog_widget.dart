@@ -1,7 +1,7 @@
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
@@ -142,7 +142,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
 
               String ratting = ProductHelper.getApprovedReviewAverage(widget.product!.reviews).toString();
 
-              final ({double? amount, String? type, bool isClearance}) discount = ProductRowWidget.discountOf(widget.product!);
+              final ({double? amount, String? type, bool isClearance}) discount = ProductPrice.discountOf(widget.product!);
               final double rating = double.parse(ratting);
 
               return Material(

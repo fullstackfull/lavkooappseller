@@ -5,8 +5,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/place_map_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The place an order goes to, on a map that can be moved. An address nobody pointed out on a map says so.
@@ -51,7 +51,22 @@ class ShowOnMapDialogWidget extends StatelessWidget {
                   ),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(LavkooShape.card),
-                  child: SizedBox(height: 360, child: _Map(place: place)),
+                  child: SizedBox(
+                    height: 360,
+                    child: PlaceMapWidget(
+                      place: place,
+                      zoom: 15,
+                      marks: <Widget>[
+                        MarkerLayer(markers: <Marker>[
+                          Marker(
+                              point: place,
+                              width: 46,
+                              height: 46,
+                              child: const PlacePinWidget()),
+                        ]),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -64,38 +79,4 @@ class ShowOnMapDialogWidget extends StatelessWidget {
             ),
     );
   }
-}
-
-class _Map extends StatelessWidget {
-  const _Map({required this.place});
-
-  final LatLng place;
-
-  @override
-  Widget build(BuildContext context) => FlutterMap(
-        options: MapOptions(
-            initialCenter: place, initialZoom: 15, minZoom: 3, maxZoom: 18),
-        children: <Widget>[
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'com.sixvalley.seller',
-          ),
-          MarkerLayer(markers: <Marker>[
-            Marker(
-              point: place,
-              width: 46,
-              height: 46,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LavkooLight.lampOf(LavkooLight.sandLamp),
-                  boxShadow: LavkooLight.of(context).lampShadow,
-                ),
-                child: const Icon(Icons.location_on_outlined,
-                    size: 24, color: LavkooLight.onSandLamp),
-              ),
-            ),
-          ]),
-        ],
-      );
 }

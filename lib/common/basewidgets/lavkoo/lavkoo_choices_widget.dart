@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spoken.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 /// One of several choices in a row that is pushed with the finger: the state of a list, a kind of goods.
@@ -68,11 +66,6 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
     });
   }
 
-  void _choose(T choice) {
-    if (choice != widget.chosen) LavkooHaptics.selection();
-    widget.onChosen(choice);
-  }
-
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -81,101 +74,14 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
       clipBehavior: widget.clipBehavior,
       child: Row(spacing: 7, children: <Widget>[
         for (final MapEntry<T, String> choice in widget.choices.entries)
-          _Choice(
+          LavkooChipWidget(
             key: choice.key == widget.chosen ? _chosen : null,
             label: choice.value,
             count: widget.counts[choice.key],
             isChosen: choice.key == widget.chosen,
-            onTap: () => _choose(choice.key),
+            onTap: () => widget.onChosen(choice.key),
           ),
       ]),
-    );
-  }
-}
-
-class _Choice extends StatelessWidget {
-  const _Choice({
-    super.key,
-    required this.label,
-    required this.count,
-    required this.isChosen,
-    required this.onTap,
-  });
-
-  final String label;
-  final int? count;
-  final bool isChosen;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final bool isCounted = count != null;
-
-    return Semantics(
-      selected: isChosen,
-      button: true,
-      label: lavkooSpoken(<String?>[label, if (isCounted) '$count']),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: LavkooMotion.of(context).duration,
-        curve: LavkooMotion.curve,
-        constraints: const BoxConstraints(minHeight: 44),
-        decoration: BoxDecoration(
-          color: isChosen ? palette.text : palette.fill,
-          borderRadius: BorderRadius.circular(LavkooShape.button),
-        ),
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const StadiumBorder(),
-            highlightColor: Colors.transparent,
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                  start: 17, end: isCounted ? 6 : 17, top: 6, bottom: 6),
-              child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                Text(label,
-                    style: LavkooType.words(14.5, FontWeight.w700,
-                        isChosen ? palette.surface : palette.secondText)),
-                if (isCounted) ...<Widget>[
-                  const SizedBox(width: 9),
-                  _Count(count: count!, isChosen: isChosen),
-                ],
-              ]),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Count extends StatelessWidget {
-  const _Count({required this.count, required this.isChosen});
-
-  final int count;
-  final bool isChosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Container(
-      constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(
-          color: isChosen ? palette.badge : palette.strongFill,
-          borderRadius: BorderRadius.circular(16)),
-      child: Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: Text('$count',
-            textDirection: TextDirection.ltr,
-            style: LavkooType.figure(13.5,
-                weight: 600, color: isChosen ? palette.onBadge : palette.text)),
-      ),
     );
   }
 }

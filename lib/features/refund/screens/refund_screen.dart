@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -280,10 +281,11 @@ class _OnlyThoseDays extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => ActionChip(
-        avatar: const Icon(Icons.close_rounded, size: 18),
-        label: Text(getTranslated(period.word, context)!),
-        tooltip: getTranslated('all_time', context),
-        onPressed: onTap,
+  Widget build(BuildContext context) => LavkooChipWidget(
+        icon: Icons.close_rounded,
+        label: getTranslated(period.word, context)!,
+        does: getTranslated('all_time', context),
+        isChosen: null,
+        onTap: onTap,
       );
 }

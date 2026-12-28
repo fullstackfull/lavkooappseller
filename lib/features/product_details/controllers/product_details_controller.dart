@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
@@ -10,10 +11,11 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product_details/domain/services/product_details_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 
-class ProductDetailsController extends ChangeNotifier{
+class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
 
   final ProductDetailsServiceInterface productDetailsServiceInterface;
   ProductDetailsController({required this.productDetailsServiceInterface});
@@ -25,37 +27,33 @@ class ProductDetailsController extends ChangeNotifier{
   bool _isDownloadLoading = false;
   bool get isDownloadLoading => _isDownloadLoading;
 
-  bool _isShowMoreActive = false;
-  String? _visibleProductDescription;
-  String? get visibleProductDescription => _visibleProductDescription;
-
-
-
   Future<void> getProductDetails(int? productId) async {
+    readsAgain();
     _isLoading = true;
     ApiResponse apiResponse = await productDetailsServiceInterface.getProductDetails(productId);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _productDetails = Product.fromJson(apiResponse.response!.data);
-      _isLoading = false;
     } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
+    _isLoading = false;
     notifyListeners();
   }
 
-  Future<void> productStatusOnOff( BuildContext context, int? productId, int status) async {
-    ApiResponse apiResponse = await productDetailsServiceInterface.productStatusOnOff(productId, status);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _productDetails!.status = status;
+  /// Shows a product to buyers or hides it from them, and answers whether the server did so.
+  Future<bool> productStatusOnOff(BuildContext context, int? productId, int status) async {
+    final ApiResponse apiResponse = await productDetailsServiceInterface.productStatusOnOff(productId, status);
+    final bool isDone = apiResponse.response != null && apiResponse.response!.statusCode == 200;
+    if (isDone) {
+      if (_productDetails?.id == productId) _productDetails!.status = status;
       showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isError: false);
-      getProductDetails(productId);
+      unawaited(getProductDetails(productId));
     } else {
       ApiChecker.checkApi(apiResponse);
     }
     notifyListeners();
+    return isDone;
   }
-
 
   void previewDownload({required String url, required String fileName, bool isIos = false}) async {
     _isDownloadLoading = true;
@@ -151,34 +149,4 @@ class ProductDetailsController extends ChangeNotifier{
     }
     notifyListeners();
   }
-
-
-
-  void updateVisibleProductDescription(String description, {bool isInitialize = false, bool isUpdate = true}) {
-
-    if (isInitialize) {
-      _isShowMoreActive = false;
-    }
-
-    if(description.length > 300){
-      _isShowMoreActive = !_isShowMoreActive;
-    }
-
-    if (description.length > 300 && _isShowMoreActive) {
-      _visibleProductDescription = '${description.substring(0, 300)} <span style="color: cornflowerblue;  font-size: 12px;"> ... Show more</span>';
-    } else if (description.length > 300 && !_isShowMoreActive) {
-      _visibleProductDescription = '${description.trim()} <span style="color: cornflowerblue; font-size: 12px;"> Show less</span>';
-    } else {
-      _visibleProductDescription = description;
-    }
-
-    if(isUpdate){
-      notifyListeners();
-    }
-  }
-
-
-
-
-
 }

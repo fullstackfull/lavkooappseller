@@ -1,322 +1,229 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart' as latlng2;
-import 'package:syriacosmeticsmanger/features/order/domain/models/geo_point.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/order/controllers/location_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/location_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/geo_point.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/location_search_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/place_map_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
+/// Points a place out: the map is moved under a pin that stays in the middle. It lifts while the map moves, comes down
+/// where it stops, and then says what the place is called.
 class SelectLocationScreen extends StatefulWidget {
-  /// flutter_map controller, kept optional so callers can recentre the map.
-  final MapController? googleMapController;
+  const SelectLocationScreen({super.key, this.initialPosition});
 
-  // 👇 أضفنا الموقع الابتدائي الاختياري
-  final latlng2.LatLng? initialPosition;
+  final LatLng? initialPosition;
 
-  const SelectLocationScreen({
-    super.key,
-    this.googleMapController, // 👈 حذفنا required
-    this.initialPosition,
-  });
+  /// The middle of the lands the shops deliver to, for an address without a place.
+  static const LatLng _anywhere = LatLng(24.7136, 46.6753);
 
   @override
   SelectLocationScreenState createState() => SelectLocationScreenState();
 }
 
 class SelectLocationScreenState extends State<SelectLocationScreen> {
-  // 👇 MapController للتحكم بخريطة flutter_map
-  final MapController _mapController = MapController();
+  static const Duration _untilItStands = Duration(milliseconds: 420);
 
-  final TextEditingController _locationController = TextEditingController();
-
-  // 👇 الموقع الحالي (بيتحدث لما المستخدم يحرك الخريطة)
-  latlng2.LatLng? _currentPosition;
-
+  final MapController _map = MapController();
+  late LatLng _point =
+      widget.initialPosition ?? SelectLocationScreen._anywhere;
+  Timer? _standing;
+  bool _isMoving = false;
+  bool _wasAsked = false;
 
   @override
   void initState() {
     super.initState();
-    // نبدأ من الموقع الابتدائي إذا موجود، وإلا من الموقع اللي في الـ controller
+    if (widget.initialPosition != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _nameIt());
+    }
   }
 
   @override
   void dispose() {
-    _mapController.dispose();
+    _standing?.cancel();
+    _map.dispose();
     super.dispose();
   }
 
-  // 👇 فتح dialog البحث (بنفس الطريقة الأصلية)
-  void _openSearchDialog(BuildContext context) async {
-    showDialog(
-      context: context,
-      builder: (context) => const LocationSearchDialogWidget(
-        // 👈 مررنا null لأن Dialog ممكن ما يدعم flutter_map
-        // إذا Dialog اشتغل، بنعدّله بعدين
-        mapController: null,
-      ),
-    );
+  void _follow(MapCamera camera) {
+    _point = camera.center;
+    _standing?.cancel();
+    _standing = Timer(_untilItStands, _land);
+    if (!_isMoving) setState(() => _isMoving = true);
+  }
+
+  void _land() {
+    LavkooHaptics.selection();
+    setState(() => _isMoving = false);
+    _nameIt();
+  }
+
+  void _nameIt() {
+    setState(() => _wasAsked = true);
+    context
+        .read<LocationController>()
+        .updatePosition(GeoPoint.fromLatLng(_point));
+  }
+
+  Future<void> _search() async {
+    final GeoPoint? found = await LocationSearchDialogWidget.show(context);
+    if (found != null && mounted) _map.move(found.toLatLng(), 16);
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<LocationController>(
-      builder: (context, locationProvider, child) {
-        _locationController.text = locationProvider.address ?? '';
-
-        // 👇 الموقع الابتدائي: من الـ widget أو من controller
-        final initialLat = widget.initialPosition?.latitude ?? locationProvider.position.latitude;
-        final initialLng = widget.initialPosition?.longitude ?? locationProvider.position.longitude;
-        final initialPosition = latlng2.LatLng(initialLat, initialLng);
-
-        // 👇 تحديث الموقع الحالي إذا لم يتم ضبطه بعد
-        _currentPosition ??= initialPosition;
-
-        return Scaffold(
-          appBar: CustomAppBarWidget(title: getTranslated('update_address', context)),
-          body: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // 👇 الخريطة باستخدام flutter_map
-              FlutterMap(
-                mapController: _mapController,
-                options: MapOptions(
-                  initialCenter: initialPosition,
-                  initialZoom: 16.0,
-                  minZoom: 3.0,
-                  maxZoom: 18.0,
-                  onPositionChanged: (position, hasGesture) {
-                    // 👈 تحديث الموقع الحالي أثناء الحركة
-                    setState(() {
-                      _currentPosition = position.center;
-                    });
-                  },
-                  onMapEvent: (event) {
-                    // 👈 عند انتهاء الحركة، نحدّث LocationController
-                    if (event.source == MapEventSource.mapController &&
-                        _currentPosition != null) {
-                      final cameraPos = MapCameraPosition(
-                        target: GeoPoint.fromLatLng(_currentPosition!),
-                        zoom: event.camera.zoom,
-                      );
-
-                      locationProvider.updatePosition(
-                        cameraPos,
-                        true,
-                        null,
-                        context,
-                      );
-                    }
-                  },
-                ),
-                children: [
-                  // 👈 طبقة OpenStreetMap (مجانية بدون API Key)
-                  TileLayer(
-                    urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.sixvalley.seller',
-                  ),
-                ],
+  Widget build(BuildContext context) => Scaffold(
+        appBar: CustomAppBarWidget(
+            title: getTranslated('select_location', context)),
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          Expanded(
+            child: Stack(alignment: Alignment.center, children: <Widget>[
+              Positioned.fill(
+                child: PlaceMapWidget(
+                    place: _point, controller: _map, onMoved: _follow),
               ),
-
-              // 👇 شريط البحث في الأعلى
-              InkWell(
-                onTap: () => _openSearchDialog(context),
-                child: Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: 55,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeLarge,
-                    vertical: 18.0,
-                  ),
-                  margin: const EdgeInsets.symmetric(
-                    horizontal: Dimensions.paddingSizeSmall,
-                    vertical: Dimensions.paddingSizeSmall,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).cardColor,
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          locationProvider.locationTextEditingController.text.trim(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      Image.asset(Images.iconsSearch),
-                    ],
-                  ),
-                ),
-              ),
-
-              // 👇 زر التأكيد في الأسفل
-// 👇 زر التأكيد في الأسفل
+              IgnorePointer(child: _Pin(isLifted: _isMoving)),
               Positioned(
-                bottom: 0,
-                right: 0,
-                left: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-                        child: CustomButtonWidget(
-                          btnTxt: getTranslated('select_location', context),
-                          onTap: () {
-                            if (_currentPosition == null) return;
-
-                            // 👇 نرجع الإحداثيات مباشرة للشاشة الأب بدون ما نعدل الـ controller
-                            Navigator.of(context).pop(_currentPosition);
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                top: 10,
+                left: 16,
+                right: 16,
+                child: _SearchButton(onTap: _search),
               ),
-              // 👇 الدبوس في المنتصف (ثابت)
-              Center(
-                child: Icon(
-                  Icons.location_on,
-                  color: Theme.of(context).colorScheme.error,
-                  size: 50,
-                ),
+              const PositionedDirectional(
+                  start: 10, bottom: 10, child: _WhoseMap()),
+            ]),
+          ),
+          LavkooBottomBarWidget(
+            above: _NameOfThePlace(isMoving: _isMoving || !_wasAsked),
+            children: <Widget>[
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(_point),
+                child: Text(getTranslated('select_location', context)!),
               ),
-
-              // 👇 مؤشر التحميل
-              locationProvider.loading
-                  ? Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    Theme.of(context).primaryColor,
-                  ),
-                ),
-              )
-                  : const SizedBox(),
             ],
           ),
-        );
-      },
+        ]),
+      );
+}
+
+class _Pin extends StatelessWidget {
+  const _Pin({required this.isLifted});
+
+  final bool isLifted;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 56,
+        height: 120,
+        child: Stack(alignment: Alignment.center, children: <Widget>[
+          AnimatedScale(
+            duration: LavkooMotion.lightIn,
+            scale: isLifted ? .6 : 1,
+            child: Container(
+              width: 18,
+              height: 7,
+              decoration: const BoxDecoration(
+                  color: Color(0x66000000),
+                  borderRadius: BorderRadius.all(Radius.elliptical(9, 4))),
+            ),
+          ),
+          AnimatedSlide(
+            duration: LavkooMotion.lightIn,
+            curve: LavkooMotion.curve,
+            offset: Offset(0, isLifted ? -.86 : -.52),
+            child: const PlacePinWidget(size: 50),
+          ),
+        ]),
+      );
+}
+
+class _SearchButton extends StatelessWidget {
+  const _SearchButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooPressWidget(
+      onTap: onTap,
+      child: Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: LavkooShape.paper(context, corner: 26),
+        child: Row(children: <Widget>[
+          Icon(Icons.search_rounded, size: 22, color: palette.accent),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(getTranslated('search_location', context)!,
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
+          ),
+        ]),
+      ),
     );
   }
 }
 
-// import 'package:flutter/material.dart';
-// import 'package:google_maps_flutter/google_maps_flutter.dart';
-// import 'package:provider/provider.dart';
-// import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-// import 'package:syriacosmeticsmanger/features/order/controllers/location_controller.dart';
-// import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-// import 'package:syriacosmeticsmanger/utill/images.dart';
-// import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-// import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-// import 'package:syriacosmeticsmanger/features/order/widgets/location_search_dialog_widget.dart';
-//
-// class SelectLocationScreen extends StatefulWidget {
-//   final GoogleMapController? googleMapController;
-//   const SelectLocationScreen({super.key, required this.googleMapController});
-//
-//   @override
-//   SelectLocationScreenState createState() => SelectLocationScreenState();
-// }
-//
-// class SelectLocationScreenState extends State<SelectLocationScreen> {
-//   GoogleMapController? _controller;
-//   final TextEditingController _locationController = TextEditingController();
-//   CameraPosition? _cameraPosition;
-//
-//   @override
-//   void initState() {
-//
-//     super.initState();
-//   }
-//
-//
-//   @override
-//   void dispose() {
-//     super.dispose();
-//     _controller!.dispose();
-//   }
-//
-//   void _openSearchDialog(BuildContext context, GoogleMapController? mapController) async {
-//     showDialog(context: context, builder: (context) => LocationSearchDialogWidget(mapController: mapController));
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     _locationController.text = Provider.of<LocationController>(context).address ?? '';
-//
-//     return Scaffold(
-//       appBar: CustomAppBarWidget(title: getTranslated('update_address', context)),
-//       body: Consumer<LocationController>(
-//         builder: (context, locationProvider, child) {
-//           return Stack(
-//             clipBehavior: Clip.none, children: [
-//             GoogleMap(mapType: MapType.normal,
-//               initialCameraPosition: CameraPosition(
-//                 target: LatLng(locationProvider.position.latitude, locationProvider.position.longitude),
-//                 zoom: 16),
-//               zoomControlsEnabled: false,
-//               compassEnabled: false,
-//               indoorViewEnabled: true,
-//               mapToolbarEnabled: true,
-//               onCameraIdle: () {
-//                 locationProvider.updatePosition(_cameraPosition, true, null, context);
-//               },
-//               onCameraMove: ((position) => _cameraPosition = position),
-//               onMapCreated: (GoogleMapController controller) {
-//                 _controller = controller;
-//               },
-//             ),
-//
-//             InkWell(onTap: () => _openSearchDialog(context, _controller),
-//               child: Container(width: MediaQuery.of(context).size.width, height: 55,
-//                 padding:  const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeLarge, vertical: 18.0),
-//                 margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeSmall),
-//                 decoration: BoxDecoration(color: Theme.of(context).cardColor, borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-//                 child: Row(children: [
-//                   Expanded(child: Text(locationProvider.locationTextEditingController.text.trim(), maxLines: 1, overflow: TextOverflow.ellipsis)),
-//                    Image.asset(Images.iconsSearch),
-//                 ]),
-//               ),
-//             ),
-//
-//             Positioned(bottom: 0, right: 0, left: 0,
-//               child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-//
-//                 SizedBox(width: double.infinity,
-//                   child: Padding(padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
-//                     child: CustomButtonWidget(btnTxt: getTranslated('select_location', context),
-//                       onTap: () {
-//                         if(widget.googleMapController != null) {
-//                           widget.googleMapController!.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: LatLng(
-//                             locationProvider.pickPosition.latitude, locationProvider.pickPosition.longitude,
-//                           ), zoom: 16)));
-//                           locationProvider.setAddAddressData();
-//                         }
-//                         Navigator.of(context).pop();},
-//                     ),
-//                   ),
-//                 ),
-//               ],
-//               ),
-//             ),
-//             Center(child: Icon(Icons.location_on, color: Theme.of(context).primaryColor, size: 50,)),
-//             locationProvider.loading ?
-//             Center(child: CircularProgressIndicator(valueColor: AlwaysStoppedAnimation<Color>(Theme.of(context).primaryColor))) : const SizedBox(),
-//
-//           ],
-//           );
-//         }
-//       ),
-//     );
-//   }
-// }
+/// Whoever draws these streets asks to be named on them.
+class _WhoseMap extends StatelessWidget {
+  const _WhoseMap();
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+          color: palette.surface, borderRadius: BorderRadius.circular(8)),
+      child: Text('© OpenStreetMap',
+          textDirection: TextDirection.ltr,
+          style: LavkooType.axis.copyWith(color: palette.secondText)),
+    );
+  }
+}
+
+class _NameOfThePlace extends StatelessWidget {
+  const _NameOfThePlace({required this.isMoving});
+
+  final bool isMoving;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final LocationController places = context.watch<LocationController>();
+
+    if (places.loading && !isMoving) {
+      return const LavkooBonesWidget(height: 44, padding: EdgeInsets.zero);
+    }
+
+    return SizedBox(
+      height: 44,
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+            isMoving || places.address == null
+                ? getTranslated('move_the_map_under_the_pin', context)!
+                : places.address!,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: LavkooType.note.copyWith(
+                height: 1.4,
+                color: isMoving || places.address == null
+                    ? palette.mutedText
+                    : palette.text)),
+      ),
+    );
+  }
+}

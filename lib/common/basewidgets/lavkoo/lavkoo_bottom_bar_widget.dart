@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What to do about a page, at its foot and in reach of the thumb however long the page is.
@@ -65,8 +66,7 @@ class LavkooBusyButtonWidget extends StatelessWidget {
     return FilledButton(
       onPressed: isBusy ? null : onPressed,
       child: isBusy
-          ? const SizedBox.square(
-              dimension: 20, child: CircularProgressIndicator(strokeWidth: 2.2))
+          ? const LavkooBusyMarkWidget()
           : Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,

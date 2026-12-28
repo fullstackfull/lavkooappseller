@@ -101,7 +101,7 @@ Future<void> _reloadProducts(BuildContext context) {
     products.getStockLimitStatus(context),
     if (posListOpened) products.getPosProductList(1, context, products.posSelectedCategoryIds),
     if (productListOpened)
-      products.getSellerProductList(profile.userId.toString(), 1, languageCode, '', filterSearchModel: products.filterModel),
+      products.getSellerProductList(profile.userId.toString(), 1, languageCode, products.searched, filterSearchModel: products.filterModel),
   ]);
 }
 

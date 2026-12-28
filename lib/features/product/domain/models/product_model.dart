@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/domain/models/tax_vat_m
 import 'package:syriacosmeticsmanger/features/product/domain/enums/product_type_enum.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 class ProductModel {
   int? totalSize;
@@ -35,8 +36,8 @@ class ProductModel {
   ProductModel.fromJson(Map<String, dynamic> json,
       {bool fromGetProducts = false}) {
     totalSize = int.tryParse('${json['total_size']}');
-    limit = int.parse(json['limit'].toString());
-    offset = int.parse(json['offset'].toString());
+    limit = intOf(json['limit']);
+    offset = intOf(json['offset']);
 
     if (json['product_type'] != null) {
       productType = _getProductType(json['product_type']);
@@ -374,12 +375,12 @@ class Product {
         (key, value) => MapEntry(key, List<String>.from(value)),
       );
     }
-    unitPrice = json['unit_price'].toDouble();
-    purchasePrice = json['purchase_price'].toDouble();
+    unitPrice = doubleOf(json['unit_price']);
+    purchasePrice = doubleOf(json['purchase_price']);
     tax = json['tax']?.toDouble();
     taxModel = json['tax_model'];
     taxType = json['tax_type'];
-    discount = json['discount'].toDouble();
+    discount = doubleOf(json['discount']);
     discountType = json['discount_type'];
     currentStock = json['current_stock'];
     details = json['details'];

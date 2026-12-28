@@ -1,128 +1,71 @@
+import 'dart:math' as math;
+
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 
+/// A line of an order that is being changed: what it is, how many it held and how many it shall hold.
 class OrderEditCartModel {
-  int? _id;
-  double? _price;
-  double? _discountAmount;
-  int? _quantity;
-  double? _taxAmount;
-  String? _variant;
-  Product? _product;
-  String? _taxModel;
-  bool? _isOrderProduct;
-  String? _color;
-  Map<String?, dynamic>? _choice;
+  OrderEditCartModel({
+    required this.id,
+    required this.price,
+    required this.quantity,
+    this.had = 0,
+    this.stock,
+    this.discountAmount = 0,
+    this.taxAmount = 0,
+    this.variant,
+    this.product,
+    this.taxModel,
+    this.color,
+    this.choice = const <String?, dynamic>{},
+  });
 
-  OrderEditCartModel(
-      int? id,
-      double? price,
-      double? discountAmount,
-      int? quantity,
-      double? taxAmount,
-      String? variant,
-      Product? product,
-      String? taxModel,
-      bool? isOrderProduct,
-      String? color,
-      Map<String?, dynamic>? choice
-    ) {
-    _id = id;
-    _price = price;
-    _discountAmount = discountAmount;
-    _quantity = quantity;
-    _taxAmount = taxAmount;
-    _variant = variant;
-    _product = product;
-    _taxModel = taxModel;
-    _isOrderProduct = isOrderProduct;
-    _color = color;
-    _choice = choice;
-  }
+  final int? id;
+  final double? price;
+  int quantity;
 
-  int? get id => _id;
-  double? get price => _price;
-  double? get discountAmount => _discountAmount;
-  int? get quantity => _quantity;
-  set quantity(int? qty) => _quantity = qty;
-  double? get taxAmount => _taxAmount;
-  Product? get product => _product;
-  String? get variant => _variant;
-  String? get taxModel => _taxModel;
-  bool? get isOrderProduct => _isOrderProduct;
-  String? get getColor => _color;
-  Map<String?, dynamic>?  get choice => _choice;
+  /// How many of it the order holds as it is saved now. Nothing of a line that is only being added.
+  final int had;
 
-  OrderEditCartModel.fromJson(Map<String, dynamic> json) {
-    _id = json['id'];
-    _price = (json['price'] != null) ? json['price'].toDouble() : null;
-    _discountAmount = (json['discount_amount'] != null)
-        ? json['discount_amount'].toDouble()
-        : null;
-    _quantity = json['quantity'];
-    _taxAmount =
-        (json['tax_amount'] != null) ? double.tryParse(json['tax_amount'].toString()) : null;
-    _variant = json['variant'];
-    _product = (json['product'] != null) ? Product.fromJson(json['product']) : null;
-    _taxModel = json['tax_model'];
-    _isOrderProduct = json['is_order_product'];
-    _color = json['color'];
-    if (json['choice'] != null) {
-      _choice = {};
-      json['choice'].forEach((v) {
-        _choice!.addAll({v['key']: v['value']});
-      });
-    }
-  }
+  /// How many there are of it, those that the order holds counted in.
+  final int? stock;
+  final double? discountAmount;
+  final double? taxAmount;
+  final String? variant;
+  final Product? product;
+  final String? taxModel;
+  final String? color;
+  final Map<String?, dynamic> choice;
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = _id ?? 0;
-    data['price'] = _price ?? 0;
-    data['discount_amount'] = _discountAmount ?? 0;
-    data['quantity'] = _quantity ?? 0;
-    data['tax_amount'] = _taxAmount ?? 0;
-    data['variant'] = _variant ?? '';
-    // Safely handle nested Product
+  /// It is not sent any more, and stays in its place until the order is saved.
+  bool isTakenOut = false;
 
-    data['product'] = _product != null ? _product!.toJson() : {};
-    data['tax_model'] = _taxModel ?? '';
-    data['is_order_product'] = _isOrderProduct ?? false;
-    data['color'] = _color ?? '';
-    data['choice'] = [];
-    if (_choice != null) {
-      _choice!.forEach((key, value) {
-        data['choice'].add({'key': key, 'value': value});
-      });
-    }
-    return data;
-  }
-}
+  bool get isOrderProduct => had > 0;
+  bool get isChanged => isTakenOut || quantity != had;
 
+  /// Files are sent once they are paid, and a product that is gone has no price to be reckoned with again.
+  bool get mayBeChanged => product != null && product!.productType != 'digital';
 
+  int get least =>
+      math.min(quantity, math.max(1, product?.minimumOrderQty ?? 1));
+  int get most => math.max(quantity, math.max(stock ?? 0, had));
 
-class CartChoiceOptions {
-  String? _name;
-  String? _selectedTitle;
+  bool isOf(int? product, String? variant) =>
+      id == product && (this.variant ?? '') == (variant ?? '');
 
-  CartChoiceOptions({String? name, String? selectedTitle}) {
-    _name = name;
-    _selectedTitle = selectedTitle;
-
-  }
-
-  String? get name => _name;
-  String? get selectedTitle => _selectedTitle;
-
-
-  CartChoiceOptions.fromJson(Map<String, dynamic> json) {
-    _name = json['name'];
-    _selectedTitle = json['selected_title'];
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'name': _name,
-      'selected_title': _selectedTitle
-    };
-  }
+  Map<String, dynamic> toJson() => <String, dynamic>{
+        'id': id ?? 0,
+        'price': price ?? 0,
+        'discount_amount': discountAmount ?? 0,
+        'quantity': quantity,
+        'tax_amount': taxAmount ?? 0,
+        'variant': variant ?? '',
+        'product': product?.toJson() ?? <String, dynamic>{},
+        'tax_model': taxModel ?? '',
+        'is_order_product': isOrderProduct,
+        'color': color ?? '',
+        'choice': <Map<String, dynamic>>[
+          for (final MapEntry<String?, dynamic> one in choice.entries)
+            <String, dynamic>{'key': one.key, 'value': one.value},
+        ],
+      };
 }

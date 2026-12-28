@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottle_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -24,6 +24,7 @@ class LavkooStockNicheWidget extends StatelessWidget {
     this.onTap,
     this.onMore,
     this.width = 112,
+    this.isRunningLow,
   });
 
   /// Its number in the shop, by which it always stands in the same bottle.
@@ -44,14 +45,15 @@ class LavkooStockNicheWidget extends StatelessWidget {
   final VoidCallback? onMore;
   final double width;
 
-  LavkooLevel get _state => left <= 0
-      ? LavkooLevel.gone
-      : limit <= 0 || left <= limit
-          ? LavkooLevel.low
-          : LavkooLevel.plenty;
+  /// Where the page knows it better than the number of the shop.
+  final bool? isRunningLow;
 
-  double get _level =>
-      left <= 0 ? 0 : (left / ((limit > 0 ? limit : left) * 4)).clamp(.06, 1);
+  /// What stands on a shelf of its own is there because it runs low, unless the shop's number says otherwise.
+  LavkooLevel get _state => LavkooVesselWidget.stateOf(left, limit,
+      isRunningLow: isRunningLow ?? (limit <= 0 ? true : null));
+
+  /// Where nobody named the number that is few, what runs low is as full as a bottle at that number.
+  int get _few => limit <= 0 && _state == LavkooLevel.low ? left : limit;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -77,10 +79,11 @@ class LavkooStockNicheWidget extends StatelessWidget {
         LavkooNicheWidget(
           width: width,
           glow: isPlenty ? null : palette.accent,
-          child: LavkooBottleWidget(
-              bottle: LavkooBottle.ofProduct(product),
-              level: _level,
-              state: _state),
+          child: LavkooVesselWidget(
+              product: product,
+              left: left,
+              limit: _few,
+              isRunningLow: _state == LavkooLevel.low),
         ),
         const SizedBox(height: 8),
         Row(spacing: 6, children: <Widget>[

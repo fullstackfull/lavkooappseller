@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
@@ -20,6 +21,7 @@ class LavkooProductRowWidget extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.isOpening = false,
+    this.isFigureUnderTheWords = false,
     this.travels,
     this.padding = const EdgeInsetsDirectional.fromSTEB(14, 10, 16, 10),
   });
@@ -45,9 +47,18 @@ class LavkooProductRowWidget extends StatelessWidget {
   /// Its page is being read.
   final bool isOpening;
 
+  /// Where a button takes the end of the row, the figure stands under the words and leaves them their width.
+  final bool isFigureUnderTheWords;
+
   /// What names its photograph on the page it opens, where it flies to.
   final Object? travels;
   final EdgeInsetsGeometry padding;
+
+  List<Widget>? get _before =>
+      underFigure == null ? null : <Widget>[underFigure!];
+
+  Widget _figure(LavkooPalette palette) =>
+      LavkooFigureText(figure!, size: 17, weight: 450, color: palette.text);
 
   @override
   Widget build(BuildContext context) {
@@ -77,26 +88,31 @@ class LavkooProductRowWidget extends StatelessWidget {
                     Text(warning!,
                         style: LavkooType.small
                             .copyWith(height: 1.4, color: palette.warning)),
+                  if (isFigureUnderTheWords && figure != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Wrap(
+                        spacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: <Widget>[_figure(palette), ...?_before],
+                      ),
+                    ),
                 ],
               ),
             ),
-            if (figure != null || isOpening || underFigure != null)
+            if (!isFigureUnderTheWords &&
+                (figure != null || isOpening || underFigure != null))
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: 8,
                   children: <Widget>[
                     if (isOpening)
-                      const SizedBox.square(
-                          dimension: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2.4))
+                      const LavkooBusyMarkWidget(size: 22)
                     else if (figure != null)
-                      LavkooFigureText(figure!,
-                          size: 17, weight: 450, color: palette.text),
-                    if (underFigure != null)
-                      Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: underFigure),
+                      _figure(palette),
+                    ...?_before,
                   ],
                 ),
               ),

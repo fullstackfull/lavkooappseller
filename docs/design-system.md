@@ -238,10 +238,12 @@ written beside it.
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooLevelsWidget` | the whole stock in one bar: enough, nearly gone, gone | `LavkooLevelsWidget(parts: <LavkooLevelPart>[LavkooLevelPart(level: LavkooLevel.low, count: 7, figure: '7', name: 'Nearly gone')])` |
-| `LavkooStockNicheWidget` | one product as its stock | `LavkooStockNicheWidget(product: id, left: 4, limit: 10, name: name, brand: brand, onTap: open, onMore: actions)` |
+| `LavkooStockNicheWidget` | one product as its stock | `LavkooStockNicheWidget(product: id, left: 4, limit: 10, name: name, brand: brand, onTap: open, onMore: actions)`; `isRunningLow` where the page knows better than the shop's number |
+| `LavkooVesselWidget` | the bottle of a product as full as its stock, wherever it stands alone | `LavkooVesselWidget(product: id, left: 4, limit: 10)`; a quarter full at the shop's own number, full at forty pieces where the shop named none |
 | `LavkooNicheWidget`, `LavkooBottleWidget` | the same for something else, or larger | `LavkooNicheWidget(child: LavkooBottleWidget(bottle: LavkooBottle.ofProduct(id), level: .6, state: LavkooLevel.plenty))` |
 | `LavkooQuantityWidget` | changing a stock by drawing the liquid, by a step or by typing | `LavkooQuantityWidget(quantity: 12, words: 'Pieces in stock', onChanged: keep)`; saving stays with the button of the sheet |
-| `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)` |
+| `LavkooStepperWidget` | how many pieces of a line: a bill, a basket, an order that is corrected | `LavkooStepperWidget(quantity: 2, most: left, onChanged: keep)`; `least: 0` where the last one may go |
+| `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)`; with a button in `trailing` say `isFigureUnderTheWords: true`, so the name keeps its width |
 | `LavkooPhotoWidget` | a photograph; it travels to the page it opens | `LavkooPhotoWidget.arched(url: url, travels: 'product-$id')` |
 | `showLavkooPhotos` | photographs, large | `showLavkooPhotos(context, urls, at: 2)` |
 | `LavkooFaceWidget` | a person or a shop | `LavkooFaceWidget(name: name, address: url)` |
@@ -263,6 +265,7 @@ written beside it.
 | `LavkooWheelWidget`, `LavkooCalendarWidget` | the wheel and the calendar on their own | `LavkooWheelWidget(label: 'Hour', values: hours, chosen: 9, onChosen: keep)` |
 | `LavkooSwitchFieldWidget`, `LavkooSwitchRowWidget` | on or off, in a form and in a list of settings | `LavkooSwitchRowWidget(icon: Icons.bed_outlined, title: 'Closed', value: isClosed, onChanged: close)` |
 | `LavkooPhotoFieldWidget` | a photograph to add | `LavkooPhotoFieldWidget(address: url, onPick: pick, onRemove: remove)` |
+| `LavkooChipWidget` | several words that may be chosen together, or a filter that is in force and goes at a touch | `LavkooChipWidget(label: 'Rose', isChosen: true, onTap: choose)`; `LavkooChipWidget(label: 'This week', icon: Icons.close_rounded, does: 'All days', isChosen: null, onTap: clear)` |
 | `LavkooFilterPartWidget` | one part of a filter that can be closed | `LavkooFilterPartWidget(title: 'Brands', isOpen: false, children: ...)` |
 | `CustomSearchFieldWidget` | searching a list | the pill of glass with its filter button |
 
@@ -271,7 +274,8 @@ written beside it.
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooBottomBarWidget` | the buttons of a page, at its foot; of two the last one leads and is wider, unless `isShareEven: true` | `LavkooBottomBarWidget(children: <Widget>[LavkooBusyButtonWidget(text: 'Save', isBusy: isSaving, onPressed: save)])` |
-| `LavkooRoundButtonWidget` | the button of a cut corner, or beside a title | `LavkooRoundButtonWidget(icon: Icons.tune_rounded, label: 'Filter', look: LavkooRoundLook.lamp, onTap: open)` |
+| `LavkooRoundButtonWidget` | the button of a cut corner, or beside a title | `LavkooRoundButtonWidget(icon: Icons.tune_rounded, label: 'Filter', look: LavkooRoundLook.lamp, onTap: open)`; `isBusy` while its answer is on the way |
+| `LavkooBusyMarkWidget` | the small ring on what was touched, while its answer is on the way | `LavkooBusyMarkWidget(size: 18)`; a page or a list waits with `LavkooBonesWidget` |
 | `LavkooIconButtonWidget` | a small act on a row | `LavkooIconButtonWidget(icon: Icons.call_outlined, label: 'Call', onTap: call)` |
 | `LavkooPressWidget` | anything else that is pressed: light, sinking, a page that opens out of it | `LavkooPressWidget(onTap: open, child: ...)` |
 | `LavkooSwipeRowWidget` | a row pushed towards its end (the next step) or its start (call, write) | `LavkooSwipeRowWidget(list: 'orders', towardsEnd: LavkooSwipeAct(icon: Icons.check_rounded, label: 'Accept', onDone: ask), child: card)` |
@@ -281,7 +285,7 @@ written beside it.
 | `LavkooMoreWidget` | the same behind three dots of a small row | `LavkooMoreWidget(actions: actions)` |
 | `showLavkooSheet` | a sheet; it is as high as what is in it, a high one opens at two thirds and rises when it is pulled or read | `showLavkooSheet<void>(context, (_) => LavkooSheetWidget(title: ..., actions: <Widget>[save], child: ...))`, `above:` for a sum or a reason that stays over the buttons; `LavkooSheetHeadWidget(title: ...)` for a sheet laid out in a way of its own |
 | `LavkooAskWidget` | a question before what cannot be taken back | `showLavkooSheet<void>(context, (_) => LavkooAskWidget(title: 'Cancel this order?', note: ..., action: 'Cancel the order', onYes: cancel))` |
-| `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first |
+| `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first; `filled:` names what stands in the fields, which then stay in sight under a refusal until something in them changes |
 | `LavkooGraveButtonWidget` | the button of what cannot be taken back, and `isGrave: true` on the sheet above | `LavkooGraveButtonWidget(text: 'Cancel the order', onPressed: ask)` |
 | `LavkooQuestionWidget` | a question with a field in it | `LavkooQuestionWidget(title: ..., onYes: send, child: TextField(...))` |
 | `LavkooAnswerWidget` | what became of it, drawn | `LavkooAnswerWidget.done(title: 'Order accepted', strip: LavkooStrip.ringsLink)`, `.refused(title:, note:)` |

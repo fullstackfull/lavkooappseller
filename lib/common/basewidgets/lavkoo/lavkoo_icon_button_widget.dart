@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A round button that says what it does to whoever cannot see the picture on it, never smaller than a
@@ -35,9 +36,7 @@ class LavkooIconButtonWidget extends StatelessWidget {
         backgroundColor: ink.withValues(alpha: .07),
       ),
       icon: isBusy
-          ? SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2, color: ink))
+          ? LavkooBusyMarkWidget(color: ink)
           : Icon(icon,
               size: 21, color: isDimmed ? ink.withValues(alpha: .4) : ink),
     );

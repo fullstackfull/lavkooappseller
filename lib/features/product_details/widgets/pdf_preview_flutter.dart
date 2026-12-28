@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/product_details/widgets/preview_frame_widget.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-class PdfPreview extends StatefulWidget {
-  final String url;
-  final String fileName;
+/// The pages of a document, read over the page it belongs to.
+class PdfPreview extends StatelessWidget {
   const PdfPreview({super.key, required this.url, required this.fileName});
 
-  @override
-  State<PdfPreview> createState() => _PdfPreviewState();
-}
+  final String url;
+  final String fileName;
 
-class _PdfPreviewState extends State<PdfPreview> {
-  final GlobalKey<SfPdfViewerState> _pdfViewerKey = GlobalKey();
-
+  static const double _partOfTheScreen = .68;
 
   @override
-  Widget build(BuildContext context) => PreviewFrameWidget(
-        title: widget.fileName,
-        height: .8,
-        child: SfPdfViewer.network(widget.url, key: _pdfViewerKey),
+  Widget build(BuildContext context) => LavkooSheetWidget(
+        title: fileName,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(LavkooShape.photo),
+          child: SizedBox(
+            height: MediaQuery.sizeOf(context).height * _partOfTheScreen,
+            child: SfPdfViewer.network(url),
+          ),
+        ),
       );
 }

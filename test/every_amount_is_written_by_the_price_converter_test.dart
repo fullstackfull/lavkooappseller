@@ -73,8 +73,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/reports/widgets/report_end_widget.dart': <String, String>{
     'total': _count,
   },
-  'lib/features/product_details/widgets/product_details_widget.dart':
-      <String, String>{'discount.amount': 'a discount in per cent'},
   'lib/features/ai/controllers/ai_controller.dart': <String, String>{
     '_pricingModel?.data?.unitPrice': _box,
     '_pricingModel?.data?.discountAmount': _box,
@@ -130,26 +128,28 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     2,
     'a place on the map'
   ),
-  'lib/features/order_edit/widgets/edit _product_bottomsheet.dart': (
-    1,
-    'a rating'
-  ),
   'lib/features/home/widgets/well_rated_widget.dart': (1, 'a rating'),
   'lib/features/reports/widgets/sellers_podium_widget.dart': (
     2,
     'quantities of products'
   ),
-  'lib/features/product/widgets/top_most_product_card_widget.dart': (
-    2,
-    'a rating and a count of sales'
-  ),
+  'lib/features/product/widgets/product_rating_widget.dart': (1, 'a rating'),
+  'lib/features/product/widgets/rated_product_widget.dart': (1, 'a rating'),
   'lib/features/reports/screens/product_report_screen.dart': (
     2,
     'quantities of products'
   ),
-  'lib/features/product_details/widgets/product_details_widget.dart': (
+  'lib/features/action_center/widgets/action_center_widgets.dart': (
+    4,
+    'hours, a score and a stock'
+  ),
+  'lib/features/product_details/widgets/product_facts_widget.dart': (
     1,
     'a tax in per cent'
+  ),
+  'lib/features/product_details/widgets/product_details_review_widget.dart': (
+    1,
+    'a rating'
   ),
   'lib/features/pos/widgets/product_variation_selection_dialog_widget.dart': (
     1,

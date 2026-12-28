@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
@@ -22,7 +22,7 @@ class SearchedProductItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final discount = ProductRowWidget.discountOf(product!);
+    final discount = ProductPrice.discountOf(product!);
 
     return Consumer<CartController>(
         builder: (context, cartController, _) {

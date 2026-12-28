@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottle_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stock_niche_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
 
 import '../support/a_part_of_the_kit.dart';
 
@@ -38,6 +39,42 @@ void main() {
     await showPart(tester, shelf(3, limit: 0));
     expect(bottle(tester).level, .25);
     expect(bottle(tester).state, LavkooLevel.low);
+  });
+
+  testWidgets('a bottle that stands alone is as full as the stock of it',
+      (WidgetTester tester) async {
+    await showPart(
+        tester, const LavkooVesselWidget(product: 2, left: 10, limit: 10));
+    expect(bottle(tester).level, .25);
+    expect(bottle(tester).state, LavkooLevel.low);
+
+    await showPart(tester, const LavkooVesselWidget(product: 2, left: 30));
+    expect(bottle(tester).level, .75);
+    expect(bottle(tester).state, LavkooLevel.plenty,
+        reason: 'a shop that named no number does not call thirty few');
+
+    await showPart(tester,
+        const LavkooVesselWidget(product: 2, left: 30, isRunningLow: true));
+    expect(bottle(tester).state, LavkooLevel.low,
+        reason: 'the server knows it better');
+
+    await showPart(tester, const LavkooVesselWidget(product: 2, left: 0));
+    expect(bottle(tester).level, 0);
+    expect(bottle(tester).state, LavkooLevel.gone);
+  });
+
+  testWidgets('a page that knows better says itself whether a product runs low',
+      (WidgetTester tester) async {
+    await showPart(
+        tester,
+        const LavkooStockNicheWidget(
+            product: 2,
+            left: 30,
+            limit: 0,
+            name: 'Rose water',
+            isRunningLow: false));
+    expect(bottle(tester).state, LavkooLevel.plenty);
+    expect(bottle(tester).level, .75);
   });
 
   testWidgets('the product and what else can be done with it are two buttons',

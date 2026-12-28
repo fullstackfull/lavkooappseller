@@ -1,116 +1,137 @@
-import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/product_row_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/limited_stock_product_update_dialog.dart';
-import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-import '../../../localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-
-class StockOutProductWidget extends StatefulWidget {
-  final Product productModel;
+/// A product that runs out, in a niche of its own: what it looks like, how little is left in its bottle, and the button
+/// that puts more of it on the shelf.
+class StockOutProductWidget extends StatelessWidget {
   const StockOutProductWidget({super.key, required this.productModel});
 
-  @override
-  State<StockOutProductWidget> createState() => _StockOutProductWidgetState();
-}
+  final Product productModel;
 
-class _StockOutProductWidgetState extends State<StockOutProductWidget> {
-  final TextEditingController _stockQuantityController = TextEditingController();
+  static const double _height = 158;
 
-  @override
-  void dispose() {
-    _stockQuantityController.dispose();
-    super.dispose();
-  }
+  void _putMoreThere(BuildContext context) => showLavkooSheet<void>(context,
+      (_) => LimitedStockQuantityUpdateDialogWidget(product: productModel));
 
   @override
   Widget build(BuildContext context) {
-    final Product product = widget.productModel;
-
-    return Slidable(
-      key: ValueKey(product.id),
-      startActionPane: _swipe(context),
-      endActionPane: _swipe(context),
-      child: ProductRowWidget(
-        product: product,
-        onStock: () => _showRestockDialog(context, Provider.of<RestockController>(context, listen: false)),
-      ),
-    );
-  }
-
-  ActionPane _swipe(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return ActionPane(
-      motion: const ScrollMotion(),
-      dragDismissible: false,
-      children: [
-        SlidableAction(
-          onPressed: (_) => ProductActionsWidget.delete(widget.productModel),
-          backgroundColor: Colors.transparent,
-          foregroundColor: palette.error,
-          icon: Icons.delete_outline_rounded,
-          label: getTranslated('delete', context),
-        ),
-        SlidableAction(
-          onPressed: (_) => ProductActionsWidget.edit(widget.productModel),
-          backgroundColor: Colors.transparent,
-          foregroundColor: palette.primary,
-          icon: Icons.edit_outlined,
-          label: getTranslated('edit', context),
-        ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Stack(children: <Widget>[
+          MergeSemantics(
+            child: LavkooPressWidget(
+              label: productModel.name,
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ProductDetailsScreen(productModel: productModel))),
+              child: _niche(context),
+            ),
+          ),
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: IconButton(
+              tooltip: getTranslated('more', context),
+              onPressed: () => ProductActionsWidget.open(context, productModel,
+                  onStock: () => _putMoreThere(context)),
+              icon: Icon(Icons.more_vert_rounded,
+                  size: 22, color: palette.mutedText),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 10),
+        Row(children: <Widget>[
+          Expanded(child: _Left(product: productModel)),
+          LavkooRoundButtonWidget(
+              icon: Icons.add_rounded,
+              size: LavkooShape.touch,
+              label: getTranslated('update_stock', context)!,
+              onTap: () => _putMoreThere(context)),
+        ]),
+        const SizedBox(height: 6),
+        LavkooProductNameWidget(
+            name: productModel.name,
+            brand: productModel.brand?.name,
+            maxLines: 4,
+            style: LavkooType.note
+                .copyWith(height: 1.42, color: palette.secondText)),
       ],
     );
   }
 
-  void _showRestockDialog(BuildContext context, RestockController productProvider) {
-    showLavkooSheet(
-      context,
-      (BuildContext dialogContext) {
-        return LimitedStockQuantityUpdateDialogWidget(
-          stockQuantityController: _stockQuantityController,
-          product: widget.productModel,
-          title: getTranslated('product_variations', context),
-          onYesPressed: () {
-            bool isEmpty = false;
+  Widget _niche(BuildContext context) => LavkooNicheWidget(
+        height: _height,
+        foot: 22,
+        glow: LavkooPalette.of(context).accent,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          spacing: 8,
+          children: <Widget>[
+            LavkooPhotoWidget(
+                url: productModel.thumbnailFullUrl?.path ?? '',
+                width: 66,
+                height: 92,
+                corners: const BorderRadius.vertical(top: Radius.circular(33))),
+            LavkooVesselWidget(
+                product: productModel.id,
+                left: productModel.currentStock ?? 0,
+                limit: _fewIn(context),
+                isRunningLow: true,
+                height: 104),
+          ],
+        ),
+      );
 
-            if (productProvider.variationQuantityController.isNotEmpty) {
-              for (int i = 0; i < productProvider.variationQuantityController.length; i++) {
-                if (productProvider.variationQuantityController[i].text == '' && !isEmpty) {
-                  isEmpty = true;
-                }
-              }
-            }
+  static int _fewIn(BuildContext context) =>
+      context.select<ShopController?, int>(
+          (ShopController? shops) => shops?.shopModel?.reorderLevel ?? 0);
+}
 
-            if (isEmpty) {
-              showCustomSnackBarWidget(
-                getTranslated('variation_quantity_is_required', context),
-                sanckBarType: SnackBarType.error,
-                context,
-              );
-            } else if (_stockQuantityController.text.toString().isEmpty) {
-              showCustomSnackBarWidget(getTranslated('product_quantity_is_required', context), context);
-              if (kDebugMode) {
-                print(widget.productModel.id);
-              }
-            } else {
-              productProvider.updateProductQuantity(
-                context,
-                widget.productModel.id,
-                int.parse(_stockQuantityController.text.toString()),
-                widget.productModel.variation!,
-              );
-            }
-          },
-        );
-      },
+class _Left extends StatelessWidget {
+  const _Left({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final int left = product.currentStock ?? 0;
+    if (LavkooVesselWidget.stateOf(left, 0) == LavkooLevel.gone) {
+      return Text(getTranslated('stock_gone_one', context)!,
+          style: LavkooType.title.copyWith(color: palette.error));
+    }
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: 6,
+      children: <Widget>[
+        LavkooFigureText('$left', size: 28, color: palette.warning),
+        Flexible(
+          child: Text(getTranslated('left_in_stock', context)!,
+              style: LavkooType.small.copyWith(color: palette.mutedText)),
+        ),
+      ],
     );
   }
 }

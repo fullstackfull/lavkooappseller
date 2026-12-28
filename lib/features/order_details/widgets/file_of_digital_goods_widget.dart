@@ -8,6 +8,7 @@ import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -107,9 +108,7 @@ class _FileOfDigitalGoodsWidgetState extends State<FileOfDigitalGoodsWidget> {
               child: OutlinedButton.icon(
                 onPressed: isOnItsWay ? null : _download,
                 icon: isOnItsWay
-                    ? const SizedBox.square(
-                        dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2))
+                    ? const LavkooBusyMarkWidget(size: 18)
                     : const Icon(Icons.download_rounded, size: 18),
                 label: Text(getTranslated('download', context)!),
               ),

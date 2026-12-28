@@ -1,54 +1,60 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
-import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
-import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_adjust_sheet.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lazy_paginated_list_view.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
+import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
+import 'package:syriacosmeticsmanger/features/inventory/domain/models/inventory_models.dart';
+import 'package:syriacosmeticsmanger/features/inventory/widgets/batches_that_expire_widget.dart';
+import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_adjust_sheet.dart';
+import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_movement_widget.dart';
+import 'package:syriacosmeticsmanger/features/inventory/widgets/stock_on_hand_widget.dart';
+import 'package:syriacosmeticsmanger/features/inventory/widgets/warehouses_widget.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-/// The shop's stock, and why every number is what it is.
+/// The stock of the whole shop from the menu, or of one product on the page of that product, and why every number is
+/// what it is: each time something came in or went out, with what was left after it.
 ///
-/// A view rather than a screen, because the same list is the whole shop's stock
-/// from the menu and one product's history from that product's page — the same
-/// records, narrowed.
-///
-/// The marketplace has recorded each movement all along — the change, the
-/// balance it left, a reason and who made it — and the app has never shown any
-/// of it. A stock level that changes for no stated reason is the kind of figure
-/// people stop trusting and start keeping a spreadsheet beside.
-///
-/// Warehouses and batches appear only where the marketplace runs them for this
-/// seller. An empty warehouse section implies they ought to have warehouses;
-/// showing nothing is the truth.
+/// Warehouses and batches appear only where the marketplace runs them for this shop. An empty part would say that it
+/// ought to have some.
 class InventoryView extends StatefulWidget {
-  /// Narrow everything to one product, when opened from that product.
+  const InventoryView({
+    super.key,
+    this.productId,
+    this.productName,
+    this.currentStock = 0,
+    this.onCorrected,
+  });
+
+  /// Nothing for the whole shop.
   final int? productId;
   final String? productName;
-
-  /// Only meaningful alongside a product: the correction sheet shows what the
-  /// level will read once the change lands, and it cannot do that without
-  /// knowing what it reads now.
   final int currentStock;
 
-  const InventoryView({super.key, this.productId, this.productName, this.currentStock = 0});
+  /// The number of the product was changed here, which the page around it may show too.
+  final VoidCallback? onCorrected;
 
   @override
   State<InventoryView> createState() => _InventoryViewState();
 }
 
 class _InventoryViewState extends State<InventoryView> {
+  late final InventoryController _inventory =
+      context.read<InventoryController>();
+
+  bool get _isOfOneProduct => widget.productId != null;
+
+  /// What the last movement left, which is newer than what the page before this one knew.
+  int get _left =>
+      _inventory.movements?.movements.firstOrNull?.balanceAfter ??
+      widget.currentStock;
+
   @override
   void initState() {
     super.initState();
@@ -56,237 +62,139 @@ class _InventoryViewState extends State<InventoryView> {
   }
 
   Future<void> _load() async {
-    final InventoryController inventory = Provider.of<InventoryController>(context, listen: false);
-    await inventory.getOverview();
-    await inventory.getMovements(
+    await _inventory.getOverview();
+    await _inventory.getMovements(
       productId: widget.productId,
-      clearProduct: widget.productId == null,
+      clearProduct: !_isOfOneProduct,
       clearType: true,
     );
-    if (inventory.overview?.warehousesEnabled ?? false) {
-      await inventory.getWarehouses(productId: widget.productId);
+    if (_inventory.overview?.warehousesEnabled ?? false) {
+      await _inventory.getWarehouses(productId: widget.productId);
     }
-    if (inventory.overview?.batchesEnabled ?? false) {
-      await inventory.getBatches();
+    if (_inventory.overview?.batchesEnabled ?? false) {
+      await _inventory.getBatches();
     }
   }
 
-  Future<void> _openAdjustSheet() async {
-    final InventoryController inventory = Provider.of<InventoryController>(context, listen: false);
-    // The balance the ledger last recorded, when it has one — the product's own
-    // column is what the seller last saw, which may be a screen old.
-    final int currentStock = inventory.movements?.movements.firstOrNull?.balanceAfter ?? widget.currentStock;
-
-    await showLavkooSheet<bool>(
+  Future<void> _correct() async {
+    final bool? isCorrected = await showLavkooSheet<bool>(
       context,
       (_) => StockAdjustSheet(
         productId: widget.productId!,
         productName: widget.productName,
-        currentStock: currentStock,
+        currentStock: _left,
       ),
     );
+    if (isCorrected ?? false) widget.onCorrected?.call();
   }
+
+  List<ProductBatchModel> _ofThisPage(List<ProductBatchModel> batches) =>
+      _isOfOneProduct
+          ? batches
+              .where((ProductBatchModel batch) =>
+                  batch.productId == widget.productId)
+              .toList()
+          : batches;
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<InventoryController>(
-      builder: (context, inventory, _) {
-        final InventoryOverviewModel? overview = inventory.overview;
-        final List<StockMovementModel> movements = inventory.movements?.movements ?? const [];
+  Widget build(BuildContext context) => Consumer<InventoryController>(
+        builder: (BuildContext context, InventoryController inventory, _) {
+          final List<StockMovementModel> movements =
+              inventory.movements?.movements ?? const <StockMovementModel>[];
 
-        return Column(children: [
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: _load,
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                children: [
-                  if (overview != null && widget.productId == null) _overview(context, overview),
-                  if (widget.productId != null) _balance(context, movements.firstOrNull?.balanceAfter ?? widget.currentStock),
-
-                  if (overview != null && overview.batchesEnabled) ...[
-                    if (_ofThisPage(inventory.expired).isNotEmpty)
-                      _batchSection(context, 'expired_batches', _ofThisPage(inventory.expired), until: 'expired_since', color: LavkooPalette.of(context).error),
-                    if (_ofThisPage(inventory.expiringSoon).isNotEmpty)
-                      _batchSection(context, 'expiring_soon', _ofThisPage(inventory.expiringSoon), color: LavkooPalette.of(context).warning),
-                  ],
-                  if (overview != null && overview.warehousesEnabled && inventory.warehouses.isNotEmpty) _warehouses(context, inventory),
-
-                  if (movements.isNotEmpty)
-                    LavkooGroupWidget(
-                      title: getTranslated('stock_movements', context) ?? '',
-                      child: Column(children: [
-                        for (final (int index, StockMovementModel movement) in movements.indexed) ...[
-                          if (index > 0) const Divider(height: 25),
-                          _movement(context, movement),
-                        ],
-                      ]),
-                    )
-                  else if (inventory.isLoading)
-                    SizedBox(height: 420, child: LavkooBonesWidget(height: 72, count: 5, padding: EdgeInsets.zero))
-                  else if (inventory.whyNotRead() != null)
-                    LavkooUnreadWidget(why: inventory.whyNotRead(), again: _load)
-                  else
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24),
-                      child: NoDataScreen(
-                        title: widget.productId == null ? 'no_stock_movements_yet' : 'no_stock_movements_of_the_product',
-                        scene: LavkooScene.bottleLow,
-                        padding: EdgeInsets.zero,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          if (widget.productId != null)
-            LavkooBottomBarWidget(children: [
-              FilledButton.icon(
-                onPressed: _openAdjustSheet,
-                icon: const Icon(Icons.tune_rounded, size: 20),
-                label: Text(getTranslated('correct_stock', context) ?? ''),
-              ),
-            ]),
-        ]);
-      },
-    );
-  }
-
-  /// The units on hand first, then how many products can be sold, are about to run out, and are gone.
-  Widget _overview(BuildContext context, InventoryOverviewModel overview) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooCardWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(getTranslated('units_on_hand', context) ?? '', style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
-        Text('${overview.unitsOnHand}', style: robotoBold.copyWith(fontSize: 30, height: 1.3, color: palette.text)),
-        const SizedBox(height: 14),
-        Row(children: [
-          _count(context, 'products', overview.products, palette.text),
-          _count(context, 'running_low', overview.runningLow, overview.runningLow > 0 ? palette.warning : palette.text),
-          _count(context, 'out_of_stock', overview.outOfStock, overview.outOfStock > 0 ? palette.warning : palette.text),
-        ]),
-        const Divider(height: 29),
-        if (overview.lowStockThreshold != null)
-          LavkooFactWidget(name: getTranslated('low_stock_threshold', context) ?? '', value: '${overview.lowStockThreshold}'),
-        LavkooFactWidget(name: getTranslated('movements_recorded', context) ?? '', value: '${overview.movementsRecorded}'),
-      ]),
-    );
-  }
-
-  Widget _count(BuildContext context, String name, int count, Color color) => Expanded(
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('$count', style: robotoBold.copyWith(fontSize: 20, color: color)),
-      Text(getTranslated(name, context) ?? name, maxLines: 2, style: robotoRegular.copyWith(fontSize: 12.5, color: LavkooPalette.of(context).mutedText)),
-    ]),
-  );
-
-  Widget _balance(BuildContext context, int stock) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooCardWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Row(children: [
-        Expanded(child: Text(getTranslated('current_stock', context) ?? '', style: robotoMedium.copyWith(fontSize: 14.5, color: palette.mutedText))),
-        Text('$stock', style: robotoBold.copyWith(fontSize: 30, height: 1.2, color: stock > 0 ? palette.text : palette.warning)),
-      ]),
-    );
-  }
-
-  Widget _warehouses(BuildContext context, InventoryController inventory) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooGroupWidget(
-      title: getTranslated('warehouses', context) ?? '',
-      child: Column(children: [
-        for (final (int index, warehouse) in inventory.warehouses.indexed) ...[
-          if (index > 0) const Divider(height: 25),
-          Row(children: [
-            Icon(Icons.warehouse_outlined, size: 22, color: palette.primary),
-            const SizedBox(width: 12),
+          return Column(children: <Widget>[
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(warehouse.name ?? '#${warehouse.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
-                if (warehouse.address != null && warehouse.address!.isNotEmpty)
-                  Text(warehouse.address!, maxLines: 2, overflow: TextOverflow.ellipsis, style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-              ]),
-            ),
-            if (warehouse.isDefault) LavkooPillWidget(text: getTranslated('default', context) ?? '', color: palette.primary),
-          ]),
-        ],
-      ]),
-    );
-  }
-
-  /// The batches of the product the page is about, or those of the whole shop where it is about none.
-  List<ProductBatchModel> _ofThisPage(List<ProductBatchModel> batches) => widget.productId == null
-      ? batches
-      : batches.where((ProductBatchModel batch) => batch.productId == widget.productId).toList();
-
-  Widget _batchSection(BuildContext context, String title, List<ProductBatchModel> batches, {required Color color, String until = 'expires'}) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooNoticeWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      icon: Icons.event_busy_outlined,
-      color: color,
-      title: getTranslated(title, context) ?? '',
-      child: Column(children: [
-        for (final ProductBatchModel batch in batches)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(batch.batchNumber ?? '#${batch.id}', maxLines: 1, overflow: TextOverflow.ellipsis, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
-                  if (batch.expiryDate != null)
-                    Text('${getTranslated(until, context) ?? ''} ${DateConverter.isoStringToLocalDateOnly(batch.expiryDate!)}', style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-                ]),
+              child: RefreshIndicator(
+                onRefresh: _load,
+                child: LazyPaginatedListView(
+                  padding: const EdgeInsets.only(top: 2, bottom: 24),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  header: _head(inventory, movements),
+                  totalSize: inventory.movements?.totalSize ?? 0,
+                  offset: inventory.pageOfMovements,
+                  pageSize: InventoryController.movementsAPage,
+                  onPaginate: inventory.readPageOfMovements,
+                  itemCount: movements.length,
+                  itemBuilder: (BuildContext context, int index) =>
+                      _movement(movements, index),
+                ),
               ),
-              Text('${batch.quantity}', style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
-            ]),
-          ),
-      ]),
+            ),
+            if (_isOfOneProduct)
+              LavkooBottomBarWidget(children: <Widget>[
+                FilledButton.icon(
+                  onPressed: _correct,
+                  icon: const Icon(Icons.tune_rounded, size: 20),
+                  label: Text(getTranslated('correct_stock', context)!),
+                ),
+              ]),
+          ]);
+        },
+      );
+
+  Widget _head(
+      InventoryController inventory, List<StockMovementModel> movements) {
+    final InventoryOverviewModel? overview = inventory.overview;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (_isOfOneProduct)
+          StockOnHandWidget.ofProduct(
+              product: widget.productId!,
+              left: _left,
+              limit: overview?.lowStockThreshold)
+        else if (overview != null)
+          StockOnHandWidget.ofShop(overview: overview),
+        if (overview?.batchesEnabled ?? false) ...<Widget>[
+          BatchesThatExpireWidget(
+              batches: _ofThisPage(inventory.expired), isOver: true),
+          BatchesThatExpireWidget(
+              batches: _ofThisPage(inventory.expiringSoon), isOver: false),
+        ],
+        if ((overview?.warehousesEnabled ?? false) &&
+            inventory.warehouses.isNotEmpty)
+          WarehousesWidget(warehouses: inventory.warehouses),
+        if (movements.isNotEmpty)
+          LavkooSectionTitleWidget(
+            title: getTranslated('stock_movements', context)!,
+            note: getTranslated('latest_first', context),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 14),
+          )
+        else
+          _nothing(inventory),
+      ],
     );
   }
 
-  /// The reasons the shop picks from have words of their own; the reason of a return comes as it was written.
-  String _reasonInWords(String reason) {
-    final String key = 'reason_$reason';
-    final String told = getTranslated(key, context)!;
+  Widget _nothing(InventoryController inventory) => inventory.isLoading ||
+          inventory.movements == null && inventory.whyNotRead() == null
+      ? const Padding(
+          padding: EdgeInsets.only(top: 14),
+          child: LavkooBonesWidget(height: 72, count: 5, of: LavkooBones.row))
+      : inventory.whyNotRead() != null
+          ? LavkooUnreadWidget(why: inventory.whyNotRead(), again: _load)
+          : NoDataScreen(
+              title: _isOfOneProduct
+                  ? 'no_stock_movements_of_the_product'
+                  : 'no_stock_movements_yet',
+              scene: LavkooScene.bottleLow,
+              padding: const EdgeInsets.only(top: 24),
+            );
 
-    return told == key ? reason : told;
-  }
+  Widget _movement(List<StockMovementModel> movements, int index) {
+    final StockMovementModel movement = movements[index];
+    final String day = DayNames.day(context, movement.createdAt);
 
-  Widget _movement(BuildContext context, StockMovementModel movement) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final Color color = movement.isIncrease ? palette.success : palette.warning;
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
-    final String about = [
-      if (movement.reason != null) _reasonInWords(movement.reason!),
-      if (movement.note != null && movement.note!.isNotEmpty) getTranslated(movement.note, context)!,
-      if (movement.createdByType != null) getTranslated(movement.createdByType!, context) ?? movement.createdByType!,
-    ].join(' · ');
-
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(movement.isIncrease ? Icons.south_west_rounded : Icons.north_east_rounded, size: 20, color: color),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(getTranslated('movement_${movement.type}', context) ?? movement.type, style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
-          if (about.isNotEmpty) Text(about, maxLines: 2, overflow: TextOverflow.ellipsis, style: quiet),
-          if (movement.createdAt != null) Text(DateConverter.isoStringToLocalDateAndTime(movement.createdAt!), style: quiet),
-        ]),
-      ),
-      const SizedBox(width: 12),
-      Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-        Text(movement.isIncrease ? '+${movement.qtyChange}' : '${movement.qtyChange}',
-            textDirection: TextDirection.ltr, style: robotoBold.copyWith(fontSize: 16, color: color)),
-        if (movement.balanceAfter != null)
-          Text('${getTranslated('balance_after', context)} ${movement.balanceAfter}', style: quiet),
-      ]),
-    ]);
+    return StockMovementWidget(
+      movement: movement,
+      day: index == 0 ||
+              DayNames.day(context, movements[index - 1].createdAt) != day
+          ? day
+          : null,
+      limit: _inventory.overview?.lowStockThreshold,
+      isOfOneProduct: _isOfOneProduct,
+      isLast: index == movements.length - 1,
+    );
   }
 }
