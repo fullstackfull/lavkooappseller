@@ -3903,5 +3903,11 @@
   "shade_navy": "كحلي",
   "shade_clear": "شفاف",
   "shade_transparent": "شفاف",
-  "unauthorized": "انتهت جلستك. سجّل الدخول من جديد."
+  "unauthorized": "انتهت جلستك. سجّل الدخول من جديد.",
+  "iban": "الآيبان",
+  "swift_code": "رمز السويفت",
+  "card_number": "رقم البطاقة",
+  "bank_transfer": "تحويل بنكي",
+  "bank_code": "رمز البنك",
+  "account_type": "نوع الحساب"
 }

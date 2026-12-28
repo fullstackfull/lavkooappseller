@@ -3903,5 +3903,11 @@
   "shade_navy": "Navy",
   "shade_clear": "Clear",
   "shade_transparent": "Transparent",
-  "unauthorized": "Your session has ended. Sign in again."
+  "unauthorized": "Your session has ended. Sign in again.",
+  "iban": "IBAN",
+  "swift_code": "SWIFT code",
+  "card_number": "Card number",
+  "bank_transfer": "Bank transfer",
+  "bank_code": "Bank code",
+  "account_type": "Account type"
 }

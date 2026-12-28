@@ -200,7 +200,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
                 name.isEmpty ? getTranslated('method_name', context)! : name,
             way: shops.selectedPaymentMethod?.isEmpty ?? true
                 ? getTranslated('select_payment_method', context)
-                : shops.selectedPaymentMethod,
+                : nameOfWay(shops.selectedPaymentMethod!, context),
             isWaitingForANumber: true,
             facts: <(String, String)>[
               for (final MethodFields field in shops.paymentMethodFields)
@@ -233,7 +233,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
   Widget _ways(BuildContext context, ShopController shops) {
     final Map<String, String> ways = <String, String>{
       for (final Data way in shops.withdrawalMethodModel?.data ?? <Data>[])
-        way.methodName!: way.methodName!,
+        way.methodName!: nameOfWay(way.methodName!, context),
     };
     final String chosen = shops.selectedPaymentMethod ?? '';
 

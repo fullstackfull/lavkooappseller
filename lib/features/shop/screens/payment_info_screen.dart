@@ -150,7 +150,7 @@ class PaymentInfoWidget extends StatelessWidget {
 
     return PaymentCardWidget(
       name: account.methodName ?? '',
-      way: account.withdrawMethod?.methodName,
+      way: nameOfWay(account.withdrawMethod?.methodName ?? '', context),
       market: account.country,
       isOfAMarket: isOfAMarket || account.country != null,
       isFirst: account.isDefault ?? false,

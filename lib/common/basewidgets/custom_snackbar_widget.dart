@@ -3,6 +3,7 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_toast_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'custom_toast.dart';
 
@@ -26,7 +27,9 @@ void showCustomSnackBarWidget(String? message, BuildContext? context, {bool isEr
     // The last word counts: it does not wait behind one that is no longer so.
     scaffold.removeCurrentSnackBar();
     scaffold.clearSnackBars();
-    scaffold.showSnackBar(lavkooMessage(toast: CustomToast(text: message ?? '', sanckBarType: kind)));
+    // A refusal comes here as the app's own key for it as often as in words.
+    final String words = getTranslated(message, scaffold.context) ?? '';
+    scaffold.showSnackBar(lavkooMessage(toast: CustomToast(text: words, sanckBarType: kind)));
 }
 
 

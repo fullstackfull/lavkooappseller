@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/withdraw_model.dart';
 import 'package:syriacosmeticsmanger/features/shop/domain/models/payment_information_model.dart';
+import 'package:syriacosmeticsmanger/features/shop/helper/words_of_a_field.dart';
 import 'package:syriacosmeticsmanger/features/shop/screens/shop_screen.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
@@ -266,7 +267,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
       return Column(children: <Widget>[
         for (final MapEntry<String, dynamic> info in way.methodInfo!.entries)
           LavkooFactWidget(
-            name: formatField(getTranslated(info.key, context) ?? ''),
+            name: nameOfField(info.key, context),
             value: '${info.value ?? ''}',
           ),
       ]);
@@ -278,7 +279,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
     return Column(children: <Widget>[
       for (final (int index, InfoMethodFields field) in fields.indexed)
         LavkooFieldWidget(
-          name: formatField(getTranslated(field.inputName ?? '', context) ?? ''),
+          name: nameOfField(field.inputName ?? '', context),
           isRequired: true,
           margin: EdgeInsets.only(bottom: index == fields.length - 1 ? 0 : 14),
           child: TextFormField(
@@ -400,10 +401,4 @@ class _Dot extends StatelessWidget {
       ),
     );
   }
-}
-
-
-String formatField(String input) {
-  return input.split('_').where((word) => word.isNotEmpty) // Remove empty strings
-      .map((word) => word[0].toUpperCase() + word.substring(1)).join(' ');
 }

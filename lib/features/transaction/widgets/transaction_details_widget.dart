@@ -7,6 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stamp_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/shop/helper/words_of_a_field.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -93,10 +94,11 @@ class TransactionDetailsWidget extends StatelessWidget {
 
     return <String, String>{
       if (asked['method_name'] != null)
-        getTranslated('withdrawn_method', context)!: '${asked['method_name']}',
+        getTranslated('withdrawn_method', context)!:
+            nameOfWay('${asked['method_name']}', context),
       for (final MapEntry<String, dynamic> field in asked.entries)
         if (field.key != 'method_name' && field.value != null)
-          formatField(getTranslated(field.key, context)!): '${field.value}',
+          nameOfField(field.key, context): '${field.value}',
     };
   }
 

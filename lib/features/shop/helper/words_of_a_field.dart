@@ -10,6 +10,14 @@ String nameOfField(String field, BuildContext context) {
   return word == null || word == field ? formatField(field) : word;
 }
 
+/// The name of a way of being paid, which the platform wrote. A name of its own, such as a wallet's, stays as it is.
+String nameOfWay(String way, BuildContext context) {
+  final String key = way.trim().toLowerCase().replaceAll(' ', '_');
+  final String? word = getTranslated(key, context);
+
+  return word == null || word == key ? way : word;
+}
+
 /// "account_number" as "Account number".
 String formatField(String input) {
   final String words =

@@ -256,7 +256,7 @@ class WalletController with ChangeNotifier{
 
   void showToast({required String message}) {
     Fluttertoast.showToast(
-      msg: message,
+      msg: getTranslated(message, Get.context!) ?? message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,
