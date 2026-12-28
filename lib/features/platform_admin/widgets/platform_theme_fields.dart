@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_fo
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_colours.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What was changed on a form of a theme and not sent yet: the new values, by the keys the server gave the fields.
@@ -95,9 +96,9 @@ class PlatformThemeFields extends StatelessWidget {
                   field,
                   key: language.key,
                   name:
-                      '${field.label} (${PlatformLanguages.name(context, language.locale)})',
+                      '${field.label} (${WrittenLanguages.name(context, language.locale)})',
                   value: language.value,
-                  direction: PlatformLanguages.directionOf(language.locale),
+                  direction: WrittenLanguages.directionOf(language.locale),
                 ),
             ],
       ]);

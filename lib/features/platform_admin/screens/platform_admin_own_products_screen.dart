@@ -28,6 +28,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_pr
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_figures_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_shop_window.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The platform's own products of one market: their words, their pictures, whether customers see them, and a new one
@@ -560,7 +561,7 @@ class _ProductPageState extends State<_ProductPage> {
     final PlatformProductWords? shown = _shown;
     final List<String> refused = _part.refusal?.fields ?? const <String>[];
     final TextDirection? direction =
-        shown == null ? null : PlatformLanguages.directionOf(shown.locale);
+        shown == null ? null : WrittenLanguages.directionOf(shown.locale);
 
     return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -575,7 +576,7 @@ class _ProductPageState extends State<_ProductPage> {
                 for (final PlatformProductWords words in product.words)
                   PlatformChipOption<String>(
                       value: words.locale,
-                      label: PlatformLanguages.name(context, words.locale)),
+                      label: WrittenLanguages.name(context, words.locale)),
               ],
               onSelected: (String locale) => _choose(locale, product.words),
             ),
@@ -796,20 +797,20 @@ class _NewProductPageState extends State<_NewProductPage> {
             })> words in _words.entries) ...<Widget>[
           PlatformTextField(
             name:
-                '${getTranslated('name', context)!} (${PlatformLanguages.name(context, words.key)})',
+                '${getTranslated('name', context)!} (${WrittenLanguages.name(context, words.key)})',
             controller: words.value.name,
             isRequired: words.key == _neededLocale,
-            direction: PlatformLanguages.directionOf(words.key),
+            direction: WrittenLanguages.directionOf(words.key),
             error: PlatformAdminTexts.fieldError(
                 context, refused, 'words.${words.key}.name'),
             onChanged: (_) => setState(() {}),
           ),
           PlatformTextField(
             name:
-                '${getTranslated('description', context)!} (${PlatformLanguages.name(context, words.key)})',
+                '${getTranslated('description', context)!} (${WrittenLanguages.name(context, words.key)})',
             controller: words.value.description,
             lines: 3,
-            direction: PlatformLanguages.directionOf(words.key),
+            direction: WrittenLanguages.directionOf(words.key),
             error: PlatformAdminTexts.fieldError(
                 context, refused, 'words.${words.key}.description'),
             onChanged: (_) => setState(() {}),

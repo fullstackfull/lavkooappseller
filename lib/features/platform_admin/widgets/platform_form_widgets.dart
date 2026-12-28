@@ -1,37 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-
-/// The languages a shop writes in, by the codes its server uses for them.
-abstract final class PlatformLanguages {
-  /// Codes of this platform that are not the codes of their language: Arabic is also kept under the country it is written for.
-  static const Set<String> _alsoArabic = <String>{'sa', 'ae', 'sy'};
-  static const String _kurdish = 'ks';
-
-  static String name(BuildContext context, String locale) =>
-      switch (locale.toLowerCase()) {
-        'en' => getTranslated('english', context)!,
-        'ar' || 'sa' || 'ae' || 'sy' => getTranslated('arabic', context)!,
-        _ => locale.toUpperCase(),
-      };
-
-  static TextDirection directionOf(String locale) {
-    final String code = locale.toLowerCase();
-
-    return _alsoArabic.contains(code) ||
-            code == _kurdish ||
-            intl.Bidi.isRtlLanguage(code)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
-  }
-}
 
 /// A field of a form of the shell under its name.
 class PlatformTextField extends StatelessWidget {

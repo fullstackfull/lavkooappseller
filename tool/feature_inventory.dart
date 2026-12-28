@@ -132,8 +132,6 @@ const Map<String, String> movedTo = <String, String>{
   'review/word/select_date': 'shared',
   // The report of the taxes held a controller of its scrolling; it hears the end of the list itself now.
   'vat_management/action/dispose': 'shared',
-  // The labels are shown, not generated; the word stays with the assistant that writes texts.
-  'barcode/word/generate': 'ai',
   // The stock of a product and of its choices is written in one sheet, which restock owns.
   'product/action/calculateVariationQuantity': 'restock',
   // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.

@@ -10,12 +10,12 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_w
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/product_draft.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter_frame_widget.dart';
 import 'package:syriacosmeticsmanger/features/ai/widgets/helper_pen_widget.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/served_words.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The label of the product: its name and its description in every language of the shop, written straight on the paper, and
@@ -88,7 +88,7 @@ class ProductLabelWidget extends StatelessWidget {
       ? TextDirection.ltr
       : intl.Bidi.startsWithRtl(written)
           ? TextDirection.rtl
-          : PlatformLanguages.directionOf(_locale);
+          : WrittenLanguages.directionOf(_locale);
 
   Widget _name(BuildContext context) {
     final TextEditingController name = draft.form.titleControllerList[language];

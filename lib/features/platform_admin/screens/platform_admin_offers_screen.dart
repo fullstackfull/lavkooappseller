@@ -20,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_of
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_switch_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The offers of one market (F-048): their days, their picture, the products in them, and whether customers see them.
@@ -429,7 +430,7 @@ class _OfferFormState extends State<_OfferForm> {
             in _names.entries)
           PlatformChange(
             name:
-                '${getTranslated('name', context)} (${PlatformLanguages.name(context, name.key)})',
+                '${getTranslated('name', context)} (${WrittenLanguages.name(context, name.key)})',
             before: _seen?.words[name.key] ?? '',
             after: name.value.text.trim(),
             isFigure: false,
@@ -538,11 +539,11 @@ class _OfferFormState extends State<_OfferForm> {
             in _names.entries)
           PlatformTextField(
             name:
-                '${getTranslated('name', context)!} (${PlatformLanguages.name(context, name.key)})',
+                '${getTranslated('name', context)!} (${WrittenLanguages.name(context, name.key)})',
             controller: name.value,
             isRequired: name.key == _neededLocale,
             most: _longestName,
-            direction: PlatformLanguages.directionOf(name.key),
+            direction: WrittenLanguages.directionOf(name.key),
             error: PlatformAdminTexts.fieldError(
                 context, refused, 'words.${name.key}'),
             onChanged: (_) => setState(() {}),

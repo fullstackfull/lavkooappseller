@@ -17,7 +17,6 @@ import 'package:syriacosmeticsmanger/features/addProduct/domain/models/tax_vat_m
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/variant_type_model.dart';
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
@@ -27,6 +26,7 @@ import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 
 /// A picture the shop has at its address, or one that was just chosen and lies on this phone only.
 typedef PictureSource = ({String? path, String? address});
@@ -394,8 +394,8 @@ class ProductDraft extends ChangeNotifier {
     if (place >= 0) return place;
 
     final int alike = languages.indexWhere((Language language) =>
-        PlatformLanguages.directionOf(language.code ?? '') ==
-        PlatformLanguages.directionOf(own));
+        WrittenLanguages.directionOf(language.code ?? '') ==
+        WrittenLanguages.directionOf(own));
 
     return alike < 0 ? 0 : alike;
   }
