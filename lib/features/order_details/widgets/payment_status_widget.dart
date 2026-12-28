@@ -90,7 +90,8 @@ class _AfterAnEdit extends StatelessWidget {
             method: payment.orderReturnPaymentMethod,
             amount: returned,
             status: payment.orderReturnPaymentStatus,
-            isSettled: payment.orderReturnPaymentStatus == 'returned',
+            isSettled: const <String>{'returned', 'paid'}
+                .contains(payment.orderReturnPaymentStatus),
           ),
         if (payment.orderReturnPaymentInfo != null)
           _Written(
