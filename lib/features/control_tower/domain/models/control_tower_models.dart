@@ -198,12 +198,16 @@ class ControlTowerModel {
 class DailyBriefingModel {
   final String? date;
   final int orders;
-  final double revenue;
+
+  /// Null where the day sold in more than one currency: the amounts are then in [revenueByCurrency], each in its own.
+  final double? revenue;
+  final List<CurrencyFiguresModel> revenueByCurrency;
   final int cancelled;
   final int returned;
 
   final int previousOrders;
-  final double previousRevenue;
+  final double? previousRevenue;
+  final List<CurrencyFiguresModel> previousRevenueByCurrency;
 
   /// Null where the previous day had nothing to compare against. Reporting a
   /// percentage there would be inventing one.
@@ -236,11 +240,13 @@ class DailyBriefingModel {
   const DailyBriefingModel({
     this.date,
     this.orders = 0,
-    this.revenue = 0,
+    this.revenue,
+    this.revenueByCurrency = const <CurrencyFiguresModel>[],
     this.cancelled = 0,
     this.returned = 0,
     this.previousOrders = 0,
-    this.previousRevenue = 0,
+    this.previousRevenue,
+    this.previousRevenueByCurrency = const <CurrencyFiguresModel>[],
     this.ordersChange,
     this.revenueChange,
     this.awaitingShipment = 0,
@@ -272,11 +278,13 @@ class DailyBriefingModel {
     return DailyBriefingModel(
       date: json['date']?.toString(),
       orders: IssueModel._int(today['orders']) ?? 0,
-      revenue: IssueModel._double(today['revenue']) ?? 0,
+      revenue: IssueModel._double(today['revenue']),
+      revenueByCurrency: CurrencyFiguresModel.listFrom(today['revenue_by_currency']),
       cancelled: IssueModel._int(today['cancelled']) ?? 0,
       returned: IssueModel._int(today['returned']) ?? 0,
       previousOrders: IssueModel._int(previous['orders']) ?? 0,
-      previousRevenue: IssueModel._double(previous['revenue']) ?? 0,
+      previousRevenue: IssueModel._double(previous['revenue']),
+      previousRevenueByCurrency: CurrencyFiguresModel.listFrom(previous['revenue_by_currency']),
       ordersChange: IssueModel._double(change['orders']),
       revenueChange: IssueModel._double(change['revenue']),
       awaitingShipment: IssueModel._int(waiting['awaiting_shipment']) ?? 0,

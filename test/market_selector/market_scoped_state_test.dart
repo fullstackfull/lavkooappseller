@@ -42,8 +42,10 @@ const List<String> _alwaysReloaded = <String>[
   'analytics.setAnalyticsFilterType(0)',
   'analytics.setRevenueFilterType(0)',
   'analytics.clearEarningStatistics',
+  'figures.forget',
   'analytics.getAnalyticsFilterData(overall)',
   'analytics.getDashboardRevenueData(yearEarn)',
+  'figures.load',
   'sellerCenter.clearLoadedData',
   'sellerCenter.getSellerCenterOverview',
   'sellerCenter.getActivities',
@@ -62,6 +64,7 @@ const List<String> _alwaysReloaded = <String>[
 const Map<String, String> _dropBeforeLoad = <String, String>{
   'notifications.clearNotifications': 'notifications.getNotificationList(1)',
   'analytics.clearEarningStatistics': 'analytics.getDashboardRevenueData(yearEarn)',
+  'figures.forget': 'figures.load',
   'sellerCenter.clearLoadedData': 'sellerCenter.getSellerCenterOverview',
   'actionCenter.clearInsights': 'actionCenter.getInsights(clearSeverity: true)',
   'products.clearStockLimitStatus': 'products.getStockLimitStatus',

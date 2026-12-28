@@ -131,7 +131,7 @@ class TowerDayWidget extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           LavkooMainFigureWidget(
             name: getTranslated('revenue_today', context)!,
-            value: PriceConverter.convertPrice(context, briefing.revenue),
+            value: _sold(context),
             trailing: _change(context, briefing.revenueChange),
           ),
           Divider(height: 28, color: palette.border),
@@ -149,6 +149,17 @@ class TowerDayWidget extends StatelessWidget {
         ]);
       }),
     );
+  }
+
+  /// What was sold today: one amount, or one for each currency where the server does not add them.
+  String _sold(BuildContext context) {
+    final double? revenue = briefing.revenue;
+    if (revenue != null) return PriceConverter.convertPrice(context, revenue);
+
+    return briefing.revenueByCurrency
+        .map((CurrencyFiguresModel sold) =>
+            PriceConverter.amountOfBalance(context, sold['revenue'] ?? 0, <String>[sold.currencyCode]))
+        .join('\n');
   }
 
   Widget? _change(BuildContext context, double? percent) {

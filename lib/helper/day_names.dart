@@ -19,6 +19,10 @@ abstract final class DayNames {
         : DateFormat('d MMMM yyyy', _language(context)).format(read);
   }
 
+  /// The day by its name and its date, for the head of a page and for a day of a chart.
+  static String named(BuildContext context, DateTime day) =>
+      DateFormat('EEEE d MMMM', _language(context)).format(day);
+
   static String hour(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
     return read == null ? '' : DateFormat.jm(_language(context)).format(read);

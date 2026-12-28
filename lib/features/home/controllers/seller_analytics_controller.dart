@@ -15,6 +15,10 @@ class SellerAnalyticsController extends ChangeNotifier {
   BusinessAnalyticsFilterDataModel? _businessAnalyticsFilterData;
   BusinessAnalyticsFilterDataModel? get businessAnalyticsFilterData => _businessAnalyticsFilterData;
 
+  /// How many orders stand where now, whatever period is being looked at.
+  BusinessAnalyticsFilterDataModel? _standing;
+  BusinessAnalyticsFilterDataModel? get standing => _standing;
+
   int _analyticsIndex = 0;
   int get analyticsIndex => _analyticsIndex;
 
@@ -27,8 +31,9 @@ class SellerAnalyticsController extends ChangeNotifier {
   List<double?>? _userCommissions;
   List<double?>? get userCommissions => _userCommissions;
 
-  double _lim = 0.0;
-  double get lim => _lim;
+  /// The server does not add two currencies: the key of the words it says so with, and then there are no amounts.
+  String? _earningsRefusedBecause;
+  String? get earningsRefusedBecause => _earningsRefusedBecause;
 
   bool _isEarningStatisticsLoading = false;
   bool get isEarningStatisticsLoading => _isEarningStatisticsLoading;
@@ -52,9 +57,19 @@ class SellerAnalyticsController extends ChangeNotifier {
     ApiResponse response = await sellerAnalyticsServiceInterface.getOrderStatistics(type);
     if (response.response != null && response.response!.statusCode == 200) {
       _businessAnalyticsFilterData = BusinessAnalyticsFilterDataModel.fromJson(response.response!.data);
+      if (type == 'overall') _standing = _businessAnalyticsFilterData;
     } else {
       ApiChecker.checkApi(response);
     }
+    notifyListeners();
+  }
+
+  /// How many orders wait may have changed: an order was moved on, or the page is pulled.
+  Future<void> readStanding() async {
+    final ApiResponse answer = await sellerAnalyticsServiceInterface.getOrderStatistics('overall');
+    if (answer.response?.statusCode != 200) return;
+
+    _standing = BusinessAnalyticsFilterDataModel.fromJson(answer.response!.data);
     notifyListeners();
   }
 
@@ -87,7 +102,7 @@ class SellerAnalyticsController extends ChangeNotifier {
     if (apiResponse.response != null && apiResponse.response!.data != null && apiResponse.response!.statusCode == 200) {
       _userEarnings = _parseAmounts(apiResponse.response!.data['seller_earn']);
       _userCommissions = _parseAmounts(apiResponse.response!.data['commission_earn']);
-      _lim = _maxAmount(_userEarnings!, _userCommissions!);
+      _earningsRefusedBecause = apiResponse.response!.data['totals_refused_because']?.toString();
     } else {
       ApiChecker.checkApi(apiResponse);
     }
@@ -97,27 +112,13 @@ class SellerAnalyticsController extends ChangeNotifier {
   void clearEarningStatistics() {
     _userEarnings = null;
     _userCommissions = null;
-    _lim = 0.0;
+    _earningsRefusedBecause = null;
+    _standing = null;
     notifyListeners();
   }
 
-  /// The API mixes ints and numeric strings in one array; a leading 0 keeps
-  /// the chart's first point on the axis, matching the legacy behaviour.
-  List<double?> _parseAmounts(dynamic amounts) {
-    final List<double?> parsed = [0];
-    for (dynamic amount in amounts) {
-      parsed.add(double.tryParse(amount.toString()) ?? 0);
-    }
-    return parsed;
-  }
-
-  double _maxAmount(List<double?> earnings, List<double?> commissions) {
-    double max = 0;
-    for (double? value in [...earnings, ...commissions]) {
-      if (value != null && value > max) {
-        max = value;
-      }
-    }
-    return max;
-  }
+  /// The API mixes ints and numeric strings in one array. What is no amount stays null: it is not a zero.
+  static List<double?> _parseAmounts(dynamic amounts) => <double?>[
+        for (final dynamic amount in amounts is List ? amounts : const <dynamic>[]) double.tryParse('$amount'),
+      ];
 }

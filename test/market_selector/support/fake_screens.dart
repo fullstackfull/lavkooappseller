@@ -9,7 +9,9 @@ import 'package:syriacosmeticsmanger/features/action_center/controllers/action_c
 import 'package:syriacosmeticsmanger/features/action_center/domain/services/action_center_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/domain/services/bank_info_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/control_tower/domain/services/control_tower_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/services/seller_analytics_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/notification/domain/services/notification_service_interface.dart';
@@ -40,6 +42,8 @@ class _UnusedOrderService extends Fake implements OrderServiceInterface {}
 class _UnusedNotificationService extends Fake implements NotificationServiceInterface {}
 
 class _UnusedAnalyticsService extends Fake implements SellerAnalyticsServiceInterface {}
+
+class _UnusedControlTowerService extends Fake implements ControlTowerServiceInterface {}
 
 class _UnusedSellerCenterService extends Fake implements SellerCenterServiceInterface {}
 
@@ -122,6 +126,18 @@ class _RecordingAnalytics extends SellerAnalyticsController {
 
   @override
   Future<void> getDashboardRevenueData(String? filterType) async => _calls.add('analytics.getDashboardRevenueData($filterType)');
+}
+
+class _RecordingFigures extends ShopFiguresController {
+  _RecordingFigures(this._calls) : super(analytics: _UnusedAnalyticsService(), controlTower: _UnusedControlTowerService());
+
+  final List<String> _calls;
+
+  @override
+  void forget() => _calls.add('figures.forget');
+
+  @override
+  Future<void> load() async => _calls.add('figures.load');
 }
 
 class _RecordingSellerCenter extends SellerCenterController {
@@ -319,6 +335,7 @@ class FakeScreens {
     this.orders = orders ?? _RecordingOrders(calls, selectedOrderTab);
     this.notifications = notifications ?? _RecordingNotifications(calls, notificationsAnswer);
     this.analytics = analytics ?? _RecordingAnalytics(calls);
+    figures = _RecordingFigures(calls);
     this.sellerCenter = sellerCenter ?? _RecordingSellerCenter(calls);
     this.actionCenter = actionCenter ?? _RecordingActionCenter(calls);
     this.products = products ?? _RecordingProducts(calls, posListLoaded: posListLoaded, sellerListLoaded: sellerListLoaded);
@@ -336,6 +353,7 @@ class FakeScreens {
   late final OrderController orders;
   late final NotificationController notifications;
   late final SellerAnalyticsController analytics;
+  late final ShopFiguresController figures;
   late final SellerCenterController sellerCenter;
   late final ActionCenterController actionCenter;
   late final ProductController products;
@@ -351,6 +369,7 @@ class FakeScreens {
         ChangeNotifierProvider<OrderController>.value(value: orders),
         ChangeNotifierProvider<NotificationController>.value(value: notifications),
         ChangeNotifierProvider<SellerAnalyticsController>.value(value: analytics),
+        ChangeNotifierProvider<ShopFiguresController>.value(value: figures),
         ChangeNotifierProvider<SellerCenterController>.value(value: sellerCenter),
         ChangeNotifierProvider<ActionCenterController>.value(value: actionCenter),
         ChangeNotifierProvider<ProductController>.value(value: products),

@@ -251,6 +251,7 @@ class AppConstants {
   ///seller center (marketplace suite)
   static const String sellerCenterOverviewUri =
       '/api/v3/seller/seller-center/overview';
+  static const String shopFiguresUri = '/api/v3/seller/seller-center/figures';
   static const String sellerScorecardUri =
       '/api/v3/seller/seller-center/scorecard';
   static const String sellerVerificationUri =
