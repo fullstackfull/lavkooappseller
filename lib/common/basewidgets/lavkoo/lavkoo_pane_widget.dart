@@ -34,6 +34,7 @@ class LavkooPaneWidget extends StatefulWidget {
     this.margin = EdgeInsets.zero,
     this.corner = LavkooShape.card,
     this.cut,
+    this.outline,
     this.colour,
     this.edge,
     this.litBy,
@@ -48,6 +49,9 @@ class LavkooPaneWidget extends StatefulWidget {
   final EdgeInsetsGeometry margin;
   final double corner;
   final LavkooCut? cut;
+
+  /// Another outline than four round corners: a ticket, a strip of paper.
+  final OutlinedBorder? outline;
 
   /// Instead of the glass, for a pane that warns or is chosen.
   final Color? colour;
@@ -95,7 +99,7 @@ class _LavkooPaneWidgetState extends State<LavkooPaneWidget>
 
   @override
   Widget build(BuildContext context) {
-    final LavkooCutBorder shape =
+    final OutlinedBorder shape = widget.outline ??
         LavkooCutBorder(radius: widget.corner, cut: widget.cut);
     final VoidCallback? onTap = widget.onTap;
 
@@ -104,6 +108,8 @@ class _LavkooPaneWidgetState extends State<LavkooPaneWidget>
       child: _LitBox(
         kind: widget.kind,
         shape: shape,
+        corner: widget.corner,
+        isWhole: widget.cut == null && widget.outline == null,
         light: LavkooLight.of(context),
         palette: LavkooPalette.of(context),
         direction: Directionality.of(context),
@@ -140,6 +146,8 @@ class _LitBox extends SingleChildRenderObjectWidget {
   const _LitBox({
     required this.kind,
     required this.shape,
+    required this.corner,
+    required this.isWhole,
     required this.light,
     required this.palette,
     required this.direction,
@@ -151,7 +159,11 @@ class _LitBox extends SingleChildRenderObjectWidget {
   });
 
   final LavkooPaneKind kind;
-  final LavkooCutBorder shape;
+  final OutlinedBorder shape;
+  final double corner;
+
+  /// Whether nothing is missing from its four round corners.
+  final bool isWhole;
   final LavkooLight light;
   final LavkooPalette palette;
   final TextDirection direction;
@@ -250,7 +262,7 @@ class _RenderLitBox extends RenderProxyBox {
         : _look.light.paneShadow;
     if (shadows.isEmpty) return;
     final RRect whole =
-        RRect.fromRectAndRadius(box, Radius.circular(_look.shape.radius));
+        RRect.fromRectAndRadius(box, Radius.circular(_look.corner));
 
     // Glass is seen through, and so is the hole in a corner: the shadow lies round the pane and never
     // under it.
@@ -337,13 +349,11 @@ class _RenderLitBox extends RenderProxyBox {
 
   void _paintEdge(Canvas canvas, Rect box, Path outline) {
     final LavkooLight light = _look.light;
-    final bool isCut = _look.shape.cut != null;
-    final Path line = isCut
-        ? outline
-        : (Path()
-          ..addRRect(
-              RRect.fromRectAndRadius(box, Radius.circular(_look.shape.radius))
-                  .deflate(.5)));
+    final Path line = _look.isWhole
+        ? (Path()
+          ..addRRect(RRect.fromRectAndRadius(box, Radius.circular(_look.corner))
+              .deflate(.5)))
+        : outline;
     Paint stroke() => Paint()..style = PaintingStyle.stroke;
 
     final Color? edge = _look.edge;
