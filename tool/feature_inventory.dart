@@ -32,6 +32,8 @@ const Map<String, String> movedTo = <String, String>{
   // The way to all of them is now the link every section of the home page has.
   'action_center/word/view_all': 'shared',
   'wallet/word/view_all': 'shared',
+  // A filter that names no day asks for none; the calendar it opens is the kit's, and asks.
+  'order_details/word/select_date': 'shared',
   // A page with nothing on it says so, and what to do about it, with LavkooEmptyWidget.
   'action_center/page/NoDataScreen': 'shared',
   'chat/page/NoDataScreen': 'shared',

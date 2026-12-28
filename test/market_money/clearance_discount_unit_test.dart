@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -249,7 +250,7 @@ List<String> _amountsIn(Finder part) => find
 /// Opens the window that changes the discount of [name], from the menu of its row.
 Future<void> _openTheWindowOf(WidgetTester tester, String name) async {
   await tester.tap(find.descendant(
-      of: _rowOf(name), matching: find.byIcon(Icons.more_vert)));
+      of: _rowOf(name), matching: find.byType(LavkooMoreWidget)));
   await _settle(tester);
   await tester.tap(find.text('edit_discount'));
   await _settle(tester);

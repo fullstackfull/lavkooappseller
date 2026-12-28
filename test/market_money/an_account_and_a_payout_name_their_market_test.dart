@@ -316,7 +316,7 @@ void main() {
       expect(find.text('bank_details_recently_changed'), findsOneWidget);
       expect(find.text('kyc_verification_required'), findsOneWidget);
       expect(
-          tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+          tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
           isNull,
           reason: 'neither may be asked from');
     });
@@ -333,7 +333,7 @@ void main() {
           const PayoutsScreen());
 
       expect(
-          tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+          tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
           isNotNull);
     });
   });

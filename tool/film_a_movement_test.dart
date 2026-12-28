@@ -36,12 +36,17 @@ import 'pages_of_the_counter.dart';
 ///     ffmpeg -framerate 60 -i /some/folder/%05d.png -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart today.mp4
 ///
 /// `FILM` is one of [_films]. A circle stands where the finger is.
+///
+/// `COUNT=1` keeps no pictures and counts instead what each movement asks of a phone: how many parts were built anew in a
+/// picture, which ones, and which photographs were decoded larger than they stand. Its milliseconds are those of a slow
+/// build on a computer and only good for comparing two movements with each other.
 const Size _phone = Size(390, 844);
 const double _density = 1.4;
 const Duration _frame = Duration(microseconds: 16667);
 
 final Map<String, String> _asked = Platform.environment;
 final bool _isInEnglish = _asked['LANGUAGE'] == 'en';
+final bool _onlyCounts = _asked['COUNT'] == '1';
 
 final Map<String, Future<void> Function(_Film film)> _films =
     <String, Future<void> Function(_Film film)>{
@@ -51,6 +56,7 @@ final Map<String, Future<void> Function(_Film film)> _films =
   'swipe': _aSwipe,
   'order': _anOrder,
   'stock': _theStock,
+  'lists': _theLists,
 };
 
 void main() {
@@ -64,8 +70,11 @@ void main() {
       await _films[_asked['FILM'] ?? 'today']!(film);
     } finally {
       FlutterError.onError = tellsTheTest;
+      debugOnRebuildDirtyWidget = null;
+      debugOnPaintImage = null;
       debugDisableShadows = true;
     }
+    film.tell(_asked['FILM'] ?? 'today');
     debugPrint('KEPT ${film.kept} pictures');
   }, timeout: const Timeout(Duration(minutes: 20)));
 }
@@ -160,14 +169,80 @@ Future<void> _theStock(_Film film) async {
   await film.look(700);
 }
 
+/// The long lists of the app, thrown three times each.
+Future<void> _theLists(_Film film) async {
+  await film.signIn();
+  film.tell('signing in');
+  for (final (int place, String name) in <(int, String)>[
+    (0, 'the first page'),
+    (1, 'orders'),
+    (2, 'the till'),
+    (3, 'products'),
+    (4, 'more'),
+  ]) {
+    await film.touchThePlace(place);
+    await film.settle();
+    film.tell('opening $name');
+    for (int time = 0; time < 3; time++) {
+      await film.fling(to: -2200);
+    }
+    film.tell('throwing $name');
+    await film.settle();
+    film.tell('$name at rest');
+  }
+}
+
 class _Film {
-  _Film(this.tester, this.folder);
+  _Film(this.tester, this.folder) {
+    if (!_onlyCounts) return;
+    debugOnRebuildDirtyWidget = (Element part, bool _) {
+      _builtNow++;
+      _names.update('${part.widget.runtimeType}', (int times) => times + 1,
+          ifAbsent: () => 1);
+    };
+    debugOnPaintImage = (ImageSizeInfo photo) {
+      if (photo.decodedSizeInBytes > 2 * photo.displaySizeInBytes &&
+          photo.decodedSizeInBytes > 256 * 1024) {
+        _tooLarge['${photo.source}'.split('/').last] =
+            '${photo.imageSize} for ${photo.displaySize}';
+      }
+    };
+  }
 
   final WidgetTester tester;
   final String folder;
   final bool isInEnglish = _isInEnglish;
   Offset? _finger;
   int kept = 0;
+
+  int _builtNow = 0;
+  final List<int> _built = <int>[];
+  final List<int> _spent = <int>[];
+  final Map<String, int> _names = <String, int>{};
+  final Map<String, String> _tooLarge = <String, String>{};
+
+  /// What was counted since it was asked last.
+  void tell(String movement) {
+    if (_onlyCounts && _built.isNotEmpty) {
+      _spent.sort();
+      final List<MapEntry<String, int>> names = _names.entries.toList()
+        ..sort((MapEntry<String, int> one, MapEntry<String, int> other) =>
+            other.value.compareTo(one.value));
+      debugPrint('COUNT $movement: ${_built.length} pictures, '
+          '${_built.where((int parts) => parts > 0).length} of them built something, '
+          '${_built.reduce((int one, int other) => one + other)} parts in all, '
+          'at most ${_built.reduce((int one, int other) => one > other ? one : other)}; '
+          'half under ${_spent[_spent.length ~/ 2] / 1000} ms, '
+          'nine of ten under ${_spent[_spent.length * 9 ~/ 10] / 1000} ms; '
+          '${names.take(8).map((MapEntry<String, int> name) => '${name.key} ${name.value}').join(', ')}');
+      _tooLarge.forEach((String photo, String sizes) =>
+          debugPrint('LARGE $movement: $photo $sizes'));
+    }
+    _built.clear();
+    _spent.clear();
+    _names.clear();
+    _tooLarge.clear();
+  }
 
   Future<void> startTheApp() async {
     tester.view.physicalSize = _phone * _density;
@@ -235,7 +310,11 @@ class _Film {
       await tester
           .runAsync(() => Future<void>.delayed(Duration(milliseconds: real)));
     }
+    _builtNow = 0;
+    final Stopwatch watch = Stopwatch()..start();
     await tester.pump(time);
+    _spent.add(watch.elapsedMicroseconds);
+    _built.add(_builtNow);
     tester.takeException();
   }
 
@@ -248,6 +327,7 @@ class _Film {
 
   Future<void> _keep() async {
     await _pass(_frame, real: 1);
+    if (_onlyCounts) return;
     final OffsetLayer page =
         tester.binding.renderViews.first.debugLayer! as OffsetLayer;
     await tester.runAsync(() async {

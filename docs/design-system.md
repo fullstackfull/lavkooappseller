@@ -268,6 +268,8 @@ written beside it.
 | `pickLavkooDay`, `pickLavkooDays`, `pickLavkooHour` | asking for them | `final DateTime? day = await pickLavkooDay(context, first: first, last: last);` never `showDatePicker` |
 | `LavkooWheelWidget`, `LavkooCalendarWidget` | the wheel and the calendar on their own | `LavkooWheelWidget(label: 'Hour', values: hours, chosen: 9, onChosen: keep)` |
 | `LavkooSwitchFieldWidget`, `LavkooSwitchRowWidget` | on or off, in a form and in a list of settings | `LavkooSwitchRowWidget(icon: Icons.bed_outlined, title: 'Closed', value: isClosed, onChanged: close)` |
+| `LavkooSwitchWidget` | the switch alone, beside words that already stand there | `LavkooSwitchWidget(isOn: isOffered, onTurn: offer)`; without `onTurn` it cannot be turned |
+| `LavkooCheckWidget` | a box to tick in front of what one agrees to | `LavkooCheckWidget(isTicked: hasAgreed, onTick: agree)` |
 | `LavkooPhotoFieldWidget` | a photograph to add | `LavkooPhotoFieldWidget(address: url, onPick: pick, onRemove: remove)` |
 | `LavkooChipWidget` | several words that may be chosen together, or a filter that is in force and goes at a touch | `LavkooChipWidget(label: 'Rose', isChosen: true, onTap: choose)`; `LavkooChipWidget(label: 'This week', icon: Icons.close_rounded, does: 'All days', isChosen: null, onTap: clear)` |
 | `LavkooFilterPartWidget` | one part of a filter that can be closed | `LavkooFilterPartWidget(title: 'Brands', isOpen: false, children: ...)` |
@@ -286,12 +288,13 @@ written beside it.
 | `LavkooGrowWidget` | something that opens or closes in the middle of a page: its room follows it | `LavkooGrowWidget(child: isOpen ? details : null)`; `alignment:` says which edge stands still; never `AnimatedSize`, which fails where nothing may move |
 | `LavkooSwipeHintWidget` | saying so over the list, until it was done once | `LavkooSwipeHintWidget(list: 'orders', words: ...)` |
 | `LavkooActionsWidget` | what can be done with one thing, on a sheet | `LavkooActionsWidget(actions: <LavkooAction>[LavkooAction(icon: Icons.edit_outlined, name: 'Edit', onTap: edit)])` |
-| `LavkooMoreWidget` | the same behind three dots of a small row | `LavkooMoreWidget(actions: actions)` |
+| `LavkooMoreWidget` | the same behind three dots of a small row | `LavkooMoreWidget(actions: actions)`; `isRefused: true` where each of them only says why it cannot be done here |
 | `showLavkooSheet` | a sheet; it is as high as what is in it, a high one opens at two thirds and rises when it is pulled or read | `showLavkooSheet<void>(context, (_) => LavkooSheetWidget(title: ..., actions: <Widget>[save], child: ...))`, `above:` for a sum or a reason that stays over the buttons; `LavkooSheetHeadWidget(title: ...)` for a sheet laid out in a way of its own |
 | `LavkooAskWidget` | a question before what cannot be taken back | `showLavkooSheet<void>(context, (_) => LavkooAskWidget(title: 'Cancel this order?', note: ..., action: 'Cancel the order', onYes: cancel))` |
 | `LavkooDeedSheetWidget` | what moves an order, money or stock: it says what follows, only its button waits, and the answer takes the place of the question | `showLavkooSheet<bool>(context, (_) => LavkooDeedSheetWidget(title: ..., child: Text('The customer is told.'), action: 'Accept', onDeed: send, done: 'Accepted', refused: 'It was not accepted'))`; `onDeed` answers nothing, or why it was refused; `mayGo:` asks the fields first; `filled:` names what stands in the fields, which then stay in sight under a refusal until something in them changes; `isReady: false` keeps its button dead while something is missing; `onward:` are the ways that lead on once it is done, in the place of "close"; an empty answer of `onDeed` means that `refused` says it all |
 | `LavkooGraveButtonWidget` | the button of what cannot be taken back, and `isGrave: true` on the sheet above | `LavkooGraveButtonWidget(text: 'Cancel the order', onPressed: ask)` |
 | `LavkooQuestionWidget` | a question with a field in it | `LavkooQuestionWidget(title: ..., onYes: send, child: TextField(...))` |
+| `LavkooDialogWidget` | the frame of a small page in the middle of the screen, for what has to be answered before anything else; it scrolls when the keyboard is up | `LavkooDialogWidget(child: ...)`; a question with two answers is `LavkooQuestionWidget` |
 | `LavkooAnswerWidget` | what became of it, drawn | `LavkooAnswerWidget.done(title: 'Order accepted', strip: LavkooStrip.ringsLink)`, `.refused(title:, note:)` |
 | `showCustomSnackBarWidget`, `showCustomToast` | a message; it hangs under the clock and never over a button | as always; both hang a `LavkooToastWidget` over everything (`lavkooMessage`), and it is felt in the hand |
 | `showLavkooUndo` | a message with a way back, only where the server can take it back | `showLavkooUndo(context, message: ..., onUndo: restore)` |
@@ -307,13 +310,18 @@ first. What cannot be taken back stands apart from the next step, in an outline 
 | `LavkooPagesWidget` | the pages behind the bar: `LavkooPagesWidget(shown: 2, pages: pages)`; each stays as it was left, one passes into the next |
 | `LavkooHeadShadeWidget` | over a page without a title bar, so that nothing is read behind the clock |
 | `LavkooSectionTitleWidget` | the name of a part of a page, with the way to all of it |
-| `CustomAppBarWidget` | the title bar; a name that is too long for one line stands on two |
+| `LavkooPageBarWidget` | the head of a page: its name, the way back and what the page offers; a name that is too long for one line stands on two. `LavkooPageBarWidget.withHead(head: ...)` where a person stands in place of a name |
+| `CustomAppBarWidget` | the same head for the pages of a shop, with the market and the bill on it |
+| `LavkooMonogramWidget` | the two rings as faint as a watermark, on a dark ground before the app is open |
+| `LavkooFlagWidget` | a flag on a small card with an edge: `LavkooFlagWidget(code: 'SA', width: 24)` |
 
 ### Names and words
 
 * `LavkooProductNameWidget(name: name, brand: brand)`: the name in full on up to two lines, its maker on a line of its own. `lavkooProductName(name)` is the name alone, for a sentence.
 * `LavkooNameText(name)`: any name that may be written in the other direction.
 * `lavkooApart('Saudi Arabia (SA)')` keeps a Latin piece whole inside an Arabic line, `lavkooQuotesApart(...)` does it for everything between quotation marks.
+* `lavkooTogether('9,000.00 SAR')` keeps an amount and its currency on one line inside a sentence.
+* `count.grouped` (`lib/helper/counted.dart`) writes a count with its thousands apart: 66,086. Order numbers, codes and years stay as they are.
 * `DayNames.named(context, day)`, `.range(...)`, `.hour(...)`: "Today", "Yesterday", "14 December". Never a date with slashes.
 * `lavkooSpoken(<String?>[name, figure])` joins what a screen reader is told.
 
@@ -344,6 +352,7 @@ The same kit, with less light and more figures. What is different in `lib/featur
 4. Nothing is said by colour alone, by a swipe alone, or by a finger on a chart alone.
 5. Every picture was looked at: day and night, Arabic and English, 360 and 390 wide, empty, waiting, refused, and with reduced motion.
 6. Every function that was there is still there: `test/no_feature_is_lost_test.dart` counts them, and asks for a true reason in `tool/feature_inventory.dart` when one has moved.
+7. Every screen, sheet and dialog has its row in `docs/design-register/`: `dart run tool/design_register.dart build` after a new one, `composed "<key>" "<what it is now>"` once it was judged by eye. `test/every_screen_is_in_the_design_register_test.dart` keeps the number that still waits, and it only goes down.
 
 ## Draw it
 
@@ -364,6 +373,21 @@ LOOK=dark LANGUAGE=ar WIDE=360 TALL=740 PICTURES=build/platform \
 `STILL=1` draws with reduced motion. `ANSWERS=folder` answers the app from files instead: a file named after
 the address holds the answer, one that ends in `.404` or `.500` refuses it, one that ends in `.never` keeps
 the page waiting (`tool/answers_from_a_folder.dart`).
+
+A movement is filmed one picture for each sixtieth of a second of the app's own clock, so that the film shows
+what a phone draws when it keeps up, however slow the computer is. A circle stands where the finger is:
+
+```bash
+# FILM is today, sales, bar, swipe, order or stock:
+FILM=swipe LOOK=light LANGUAGE=ar PICTURES=build/film SELLER_EMAIL=... SELLER_PASSWORD=... \
+  flutter test --dart-define=GCC_STOREFRONTS_ENABLED=true --dart-define=SHOP_ADDRESS=http://127.0.0.1:8420 \
+  tool/film_a_movement_test.dart
+ffmpeg -framerate 60 -i build/film/%05d.png -c:v libx264 -crf 25 -pix_fmt yuv420p -movflags +faststart swipe.mp4
+```
+
+`COUNT=1` keeps no pictures and counts what a movement asks of a phone: the parts that were built anew for each
+picture, and photographs decoded larger than they stand; `FILM=lists` throws the long lists. It does not say how
+fast a real phone is: that is measured on one, in profile mode.
 
 Read the log as well as the pictures. `WRONG page` is something that did not fit or broke, `CUT page` names
 words that were shortened, `SMALL page` Arabic letters under 12.5 and any others under 11.
