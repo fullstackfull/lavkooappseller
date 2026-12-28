@@ -75,7 +75,8 @@ class EarningsWidget extends StatelessWidget {
         why: analytics.whyNotRead(SellerAnalyticsController.earningsPart),
         again: () => analytics
             .setRevenueFilterName(_periods[analytics.revenueFilterTypeIndex]),
-        waiting: const LavkooBonesWidget(height: _Earned.height),
+        waiting: const LavkooBonesWidget(
+            height: _Earned.height, padding: EdgeInsets.zero),
       );
     }
     if (refusedBecause != null) return _Refused(because: refusedBecause);

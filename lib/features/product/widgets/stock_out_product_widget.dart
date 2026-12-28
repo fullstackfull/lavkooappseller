@@ -1,25 +1,19 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/no_data_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/product_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/stockout_product_card_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 
 
 class StockOutProductView extends StatelessWidget {
-  final bool isHome;
   final ScrollController? scrollController;
-  const StockOutProductView({super.key,  required this.isHome, this.scrollController});
+  const StockOutProductView({super.key, this.scrollController});
 
 
   @override
@@ -56,26 +50,6 @@ class StockOutProductView extends StatelessWidget {
       builder: (context, prodProvider, child) {
         List<Product> productList;
         productList = prodProvider.stockOutProductList ?? [];
-
-
-        if (isHome) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            LavkooSectionTitleWidget(
-              title: getTranslated('stock_out_product', context)!,
-              onViewAll: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StockOutProductScreen())),
-            ),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: IntrinsicHeight(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (int index = 0; index < productList.length; index++)
-                    ProductWidget(productModel: productList[index]).animateListEntrance(index),
-                ]),
-              ),
-            ),
-          ]);
-        }
 
         return Column(children: [
 

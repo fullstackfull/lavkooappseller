@@ -28,6 +28,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_skyline_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stock_niche_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_urgency_mark.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_waiting_widget.dart';
@@ -126,25 +127,31 @@ class KitSpecimenMore extends StatelessWidget {
                     1: 'هذا الأسبوع',
                     2: 'هذا الشهر'
                   }, chosen: 1, onChosen: (_) {}),
-                  Row(spacing: 10, children: <Widget>[
-                    for (final (LavkooBottle bottle, double level)
-                        in <(LavkooBottle, double)>[
-                      (LavkooBottle.square, .8),
-                      (LavkooBottle.round, .5),
-                      (LavkooBottle.drop, .12),
-                    ])
-                      Expanded(
-                        child: LavkooNicheWidget(
-                          height: 128,
-                          child: LavkooBottleWidget(
-                              bottle: bottle,
-                              level: level,
-                              state: level > .2
-                                  ? LavkooLevel.plenty
-                                  : LavkooLevel.low),
-                        ),
-                      ),
-                  ]),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 10,
+                      children: <Widget>[
+                        for (final (int product, int left, String? note)
+                            in <(int, int, String?)>[
+                          (1, 32, null),
+                          (2, 4, 'ينفد خلال 6 أيام'),
+                          (3, 0, null),
+                        ])
+                          LavkooStockNicheWidget(
+                            product: product,
+                            left: left,
+                            limit: 10,
+                            name: 'صابون للاستحمام القطن',
+                            brand: 'Amberleaf',
+                            note: note,
+                            onTap: () {},
+                            onMore: () {},
+                          ),
+                      ],
+                    ),
+                  ),
                   Row(spacing: 10, children: <Widget>[
                     for (final (
                           LavkooBottle bottle,

@@ -19,7 +19,8 @@ mixin TellsWhatWasNotRead on ChangeNotifier {
     ApiChecker.checkApi(answer);
 
     final BuildContext? context = Get.context;
-    if (context != null && context.mounted)
+    if (context != null && context.mounted) {
       _whyNot[part] = ApiChecker.wordsOf(answer, context) ?? '';
+    }
   }
 }

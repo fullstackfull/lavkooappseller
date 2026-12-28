@@ -6,8 +6,10 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spark_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/models/shop_figures_model.dart';
+import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/top_selling_product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/top_selling_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
@@ -15,7 +17,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What sold most this month, each with its photograph, its days as a small line and what it brought.
-/// Where the server does not know the month, the best sellers of all time stand here.
+/// Where the server does not know the month, what sold most of all time stands here and how often.
 class BestSellersWidget extends StatelessWidget {
   const BestSellersWidget({super.key});
 
@@ -25,16 +27,25 @@ class BestSellersWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final ShopFiguresController figures =
         context.watch<ShopFiguresController>();
-    final List<BestSeller>? sellers =
-        figures.over(FiguresOver.month)?.bestSellers;
-    if (figures.wasRead && figures.lately == null) {
-      return const TopSellingProductScreen(isMain: true);
-    }
-    if (sellers == null || sellers.isEmpty) return const SizedBox.shrink();
+    final bool isMonthKnown = !figures.wasRead || figures.lately != null;
+    final List<Widget> sellers = isMonthKnown
+        ? <Widget>[
+            for (final BestSeller seller
+                in figures.over(FiguresOver.month)?.bestSellers ??
+                    const <BestSeller>[])
+              _Seller(seller: seller),
+          ]
+        : <Widget>[
+            for (final Product product in _ofAllTime(context))
+              _SellerOfAllTime(product: product),
+          ];
+    if (sellers.isEmpty) return const SizedBox.shrink();
 
     return Column(children: <Widget>[
       LavkooSectionTitleWidget(
-        title: getTranslated('best_sellers_of_the_month', context)!,
+        title: isMonthKnown
+            ? getTranslated('best_sellers_of_the_month', context)!
+            : getTranslated('top_selling_products', context)!,
         onViewAll: () => Navigator.of(context).push(MaterialPageRoute<void>(
             builder: (_) =>
                 const ProductListScreen(title: 'top_selling_products'))),
@@ -43,15 +54,40 @@ class BestSellersWidget extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 16),
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(children: <Widget>[
-          for (final (int index, BestSeller seller)
+          for (final (int index, Widget seller)
               in sellers.take(_shown).indexed) ...<Widget>[
             if (index > 0) const Divider(height: 1, indent: 86, endIndent: 16),
-            _Seller(seller: seller),
+            seller,
           ],
         ]),
       ),
     ]);
   }
+
+  static Iterable<Product> _ofAllTime(BuildContext context) =>
+      (context.watch<ProductController>().topSellingProductModel?.products ??
+              const <Products>[])
+          .map((Products sold) => sold.product)
+          .nonNulls;
+}
+
+class _SellerOfAllTime extends StatelessWidget {
+  const _SellerOfAllTime({required this.product});
+
+  final Product product;
+
+  @override
+  Widget build(BuildContext context) => LavkooProductRowWidget(
+        url: product.thumbnailFullUrl?.path ?? '',
+        name: product.name,
+        brand: product.brand?.name,
+        figure: '${product.totalQtySold ?? 0}',
+        underFigure: Text(getTranslated('sold', context)!,
+            style: LavkooType.note
+                .copyWith(color: LavkooPalette.of(context).mutedText)),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => ProductDetailsScreen(productModel: product))),
+      );
 }
 
 class _Seller extends StatefulWidget {

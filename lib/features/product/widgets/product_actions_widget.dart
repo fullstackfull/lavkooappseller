@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_actions_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/barcode/controllers/barcode_controller.dart';
 import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
@@ -13,9 +16,7 @@ import 'package:syriacosmeticsmanger/features/profile/controllers/profile_contro
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What can be done with one product, each by its name instead of a picture to guess.
 class ProductActionsWidget extends StatelessWidget {
@@ -73,36 +74,42 @@ class ProductActionsWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+    LavkooAction action(IconData icon, String name, VoidCallback onTap,
+            {bool isDanger = false}) =>
+        LavkooAction(
+          icon: icon,
+          name: getTranslated(name, context)!,
+          isDanger: isDanger,
+          onTap: () {
+            Navigator.pop(context);
+            onTap();
+          },
+        );
 
-    return SafeArea(
-      top: false,
-      child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-        LavkooSheetHeadWidget(title: product.name ?? ''),
-        if (onStock != null)
-          _action(context, Icons.add_box_outlined, 'update_stock',
-              palette.primary, onStock!),
-        _action(context, Icons.edit_outlined, 'edit_product', palette.primary,
-            () => edit(product)),
-        _action(context, Icons.qr_code_2_rounded, 'bar_code_generator',
-            palette.primary, () => barcode(product)),
-        _action(context, Icons.delete_outline_rounded, 'delete', palette.error,
-            () => delete(product)),
-        const SizedBox(height: 12),
-      ]),
+    return LavkooSheetWidget(
+      title: getTranslated('the_product', context)!,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          LavkooProductRowWidget(
+            url: product.thumbnailFullUrl?.path ?? '',
+            name: product.name,
+            brand: product.brand?.name,
+            padding: EdgeInsets.zero,
+          ),
+          const SizedBox(height: 20),
+          LavkooActionsWidget(actions: <LavkooAction>[
+            if (onStock != null)
+              action(Icons.add_box_outlined, 'update_stock', onStock!),
+            action(Icons.edit_outlined, 'edit_product', () => edit(product)),
+            action(Icons.qr_code_2_rounded, 'bar_code_generator',
+                () => barcode(product)),
+            action(
+                Icons.delete_outline_rounded, 'delete', () => delete(product),
+                isDanger: true),
+          ]),
+        ],
+      ),
     );
   }
-
-  Widget _action(BuildContext context, IconData icon, String name, Color color,
-          VoidCallback onTap) =>
-      ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-        leading: Icon(icon, color: color),
-        title: Text(getTranslated(name, context) ?? '',
-            style: robotoMedium.copyWith(fontSize: 15, color: color)),
-        onTap: () {
-          Navigator.pop(context);
-          onTap();
-        },
-      );
 }

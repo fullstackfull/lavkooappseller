@@ -57,7 +57,8 @@ class OrdersRoadWidget extends StatelessWidget {
               why: analytics.whyNotRead(SellerAnalyticsController.ordersPart),
               again: () => analytics
                   .getAnalyticsFilterData(_periods[analytics.analyticsIndex]),
-              waiting: const LavkooBonesWidget(height: 158),
+              waiting: const LavkooBonesWidget(
+                  height: 158, padding: EdgeInsets.zero),
             ),
           )
         else

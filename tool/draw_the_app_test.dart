@@ -106,6 +106,7 @@ import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_screen.dart';
@@ -188,6 +189,8 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'order-details': () => const OrderDetailsScreen(orderId: 1105),
   'orders-filter': () => _sheet(const OrderListFilterBottomSheet()),
   'products-filter': () => _sheet(const ProductFilterBottomSheet()),
+  'product-actions': () =>
+      _sheet(ProductActionsWidget(product: _product, onStock: () {})),
   'stock': () => const StockOutProductScreen(),
   'restock-filter': () => _sheet(const ProductFilterDialog()),
   'pos-cart': () => const PosScreen(),

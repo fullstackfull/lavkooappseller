@@ -88,9 +88,10 @@ const Map<String, String> movedTo = <String, String>{
   // Under this name a refund showed the date it was asked for. It says so now, and only the page of
   // an order speaks of the date of the order.
   'refund/word/order_date_details': 'order_details',
-  // The first page shows what is rated highest as photographs that are drawn past, and leads to the page
-  // of all of them, which the product feature opens.
+  // The first page shows what sells best and what is rated highest in rows of its own, and leads to the
+  // pages of all of them, which the product feature opens.
   'home/page/MostPopularProductScreen': 'product',
+  'home/page/TopSellingProductScreen': 'product',
   // What floats over the foot of the tabs is drawn by the dashboard and not over the whole app any more,
   // so no other page has to hide it.
   'addProduct/action/setVisibility': 'dashboard',

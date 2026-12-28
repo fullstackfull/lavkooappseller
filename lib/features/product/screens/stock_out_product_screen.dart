@@ -21,7 +21,7 @@ class StockOutProductScreen extends StatelessWidget {
         },
         child: const Padding(
           padding: EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-          child: StockOutProductView(isHome: false),
+          child: StockOutProductView(),
         ),
       ),
     );
