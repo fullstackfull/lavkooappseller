@@ -5,9 +5,9 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The languages a shop writes in, by the codes its server uses for them.
 abstract final class PlatformLanguages {
@@ -72,6 +72,7 @@ class PlatformTextField extends StatelessWidget {
   Widget build(BuildContext context) => LavkooFieldWidget(
         name: name,
         note: note,
+        fault: error,
         isRequired: isRequired,
         child: TextField(
           controller: controller,
@@ -84,13 +85,9 @@ class PlatformTextField extends StatelessWidget {
           inputFormatters: formatters,
           textDirection: direction,
           onChanged: onChanged,
-          style: robotoRegular.copyWith(
-              fontSize: 14.5, color: LavkooPalette.of(context).text),
-          decoration: InputDecoration(
-              errorText: error,
-              errorMaxLines: 3,
-              prefixIcon: leading,
-              counterText: ''),
+          style: LavkooType.words(
+              15, FontWeight.w600, LavkooPalette.of(context).text),
+          decoration: InputDecoration(prefixIcon: leading, counterText: ''),
         ),
       );
 }
@@ -129,9 +126,7 @@ class PlatformDayField extends StatelessWidget {
           label: name,
           isRequired: true,
           icon: Icons.calendar_today_outlined,
-          value: intl.DateFormat.yMMMd(
-                  Localizations.localeOf(context).languageCode)
-              .format(day),
+          value: DayNames.day(context, day),
           onTap: () => _choose(context),
         ),
       );
@@ -143,9 +138,11 @@ class PlatformFormFoot extends StatelessWidget {
       {super.key,
       required this.text,
       required this.onPressed,
-      required this.isBusy});
+      required this.isBusy,
+      this.icon});
 
   final String text;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool isBusy;
 
@@ -153,7 +150,7 @@ class PlatformFormFoot extends StatelessWidget {
   Widget build(BuildContext context) => LavkooBottomBarWidget(
         children: <Widget>[
           LavkooBusyButtonWidget(
-              text: text, isBusy: isBusy, onPressed: onPressed)
+              text: text, icon: icon, isBusy: isBusy, onPressed: onPressed)
         ],
       );
 }

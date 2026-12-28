@@ -278,7 +278,7 @@ void main() {
 
       await ManagementShell.press(
           tester, ManagementShell.button('Choose a picture'));
-      await ManagementShell.type(tester, 'Name · English', 'Amber mist');
+      await ManagementShell.type(tester, 'Name (English)', 'Amber mist');
       await ManagementShell.type(tester, 'Product code', 'AMBER1');
       await ManagementShell.press(tester, find.text('Select Category'));
       await ManagementShell.press(tester, find.text('Serums'));

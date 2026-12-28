@@ -1,143 +1,153 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_session_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// The devices this admin is signed in on, and the way out of each.
+/// The keys to the house of the platform: a tag for every phone this admin is signed in on, and the way to take each back.
 ///
-/// Level 1 changes no business data: ending a session and signing out are the
-/// only two things on the platform shell that are not a read.
+/// Level 1 changes no business data: ending a session and signing out are the only two things on the platform shell that are
+/// not a read.
 class PlatformAdminSessionsScreen extends StatelessWidget {
   const PlatformAdminSessionsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, _) {
-        final List<PlatformSessionModel>? sessions = controller.sessions;
-        final PlatformAdminFailure? failure = controller.sessionsFailure;
+  Widget build(BuildContext context) => Consumer<PlatformAdminController>(
+        builder: (BuildContext context, PlatformAdminController controller, _) {
+          final LavkooPalette palette = LavkooPalette.of(context);
 
-        return RefreshIndicator(
-          onRefresh: () => controller.loadSessions(force: true),
-          color: Theme.of(context).cardColor,
-          backgroundColor: Theme.of(context).primaryColor,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              _SignedInAs(name: controller.profile?.name ?? ''),
-              const SizedBox(height: 12),
-              if (failure != null && sessions != null) ...[
-                PlatformAdminFailureBanner(failure: failure),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-              ],
-              if (sessions == null && failure != null)
-                SizedBox(
-                  height: 280,
-                  child:
-                      PlatformAdminFailureView(failure: failure, onRetry: () => controller.loadSessions(force: true)),
-                )
-              else if (sessions == null)
-                const SizedBox(height: 280, child: PlatformAdminLoader())
-              else if (sessions.isEmpty)
-                PlatformAdminEmpty(text: getTranslated('platform_admin_no_sessions', context)!)
-              else
-                ...sessions.map(
-                  (PlatformSessionModel session) => Padding(
-                    padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                    child: PlatformSessionTile(
-                      session: session,
-                      isEnding: controller.endingSessionId == session.id,
-                      onEnd: controller.endingSessionId == null && !controller.isEndingOtherSessions
-                          ? () => _confirmEnd(context, controller, session)
-                          : null,
-                    ),
-                  ),
+          return RefreshIndicator(
+            onRefresh: () => controller.loadSessions(force: true),
+            color: palette.onPrimary,
+            backgroundColor: palette.primary,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+              children: <Widget>[
+                _WhoIsIn(name: controller.profile?.name ?? ''),
+                const SizedBox(height: 20),
+                ..._keys(context, controller),
+                const SizedBox(height: 34),
+                LavkooGraveButtonWidget(
+                  icon: Icons.logout_rounded,
+                  text: getTranslated('logout', context)!,
+                  onPressed: () => signOutOfPlatformAdmin(context, controller),
                 ),
-              if (controller.can(PlatformCapability.sessions) &&
-                  (sessions?.any((PlatformSessionModel session) => !session.isCurrent) ?? false)) ...[
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                _EndOthersButton(
-                  isEnding: controller.isEndingOtherSessions,
-                  onPressed: controller.endingSessionId == null ? () => _confirmEndOthers(context, controller) : null,
-                ),
-              ],
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                CustomButtonWidget(
-                  backgroundColor: Theme.of(context).colorScheme.error,
-                  btnTxt: getTranslated('logout', context),
-                  onTap: () => signOutOfPlatformAdmin(context, controller),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                const SizedBox(height: 8),
                 Text(
                   getTranslated('platform_admin_sign_out_here', context)!,
                   textAlign: TextAlign.center,
-                  style:
-                      robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor),
+                  style: LavkooType.note
+                      .copyWith(height: 1.5, color: palette.mutedText),
                 ),
-              ]),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
-            ],
+                const SizedBox(height: 20),
+              ],
+            ),
+          );
+        },
+      );
+
+  List<Widget> _keys(BuildContext context, PlatformAdminController controller) {
+    final List<PlatformSessionModel>? sessions = controller.sessions;
+    final PlatformAdminFailure? failure = controller.sessionsFailure;
+    if (sessions == null) {
+      return <Widget>[
+        SizedBox(
+          height: 320,
+          child: failure == null
+              ? const PlatformAdminLoader()
+              : PlatformAdminFailureView(
+                  failure: failure,
+                  onRetry: () => controller.loadSessions(force: true)),
+        ),
+      ];
+    }
+
+    final bool isAnyEnding =
+        controller.endingSessionId != null || controller.isEndingOtherSessions;
+    final bool hasOthers =
+        sessions.any((PlatformSessionModel session) => !session.isCurrent);
+
+    return <Widget>[
+      if (failure != null) ...<Widget>[
+        PlatformAdminFailureBanner(failure: failure),
+        const SizedBox(height: 14),
+      ],
+      if (sessions.isEmpty)
+        PlatformAdminEmpty(
+            scene: LavkooScene.lock,
+            text: getTranslated('platform_admin_no_sessions', context)!),
+      for (final PlatformSessionModel session in sessions)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: PlatformSessionTile(
+            session: session,
+            isEnding: controller.endingSessionId == session.id,
+            onEnd: isAnyEnding
+                ? null
+                : () => _confirmEnd(context, controller, session),
           ),
-        );
-      },
-    );
+        ),
+      if (controller.can(PlatformCapability.sessions) && hasOthers)
+        _EndOthersButton(
+          isEnding: controller.isEndingOtherSessions,
+          onPressed: controller.endingSessionId == null
+              ? () => _confirmEndOthers(context, controller)
+              : null,
+        ),
+    ];
   }
 
-  Future<void> _confirmEnd(
-      BuildContext context, PlatformAdminController controller, PlatformSessionModel session) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => CustomConfirmationDialogWidget(
-        title: getTranslated('platform_admin_end_session', dialogContext)!,
-        description: getTranslated('platform_admin_end_session_question', dialogContext)!,
-        yesButtonText: getTranslated('confirm', dialogContext)!,
-        noButtonText: getTranslated('cancel', dialogContext)!,
-        onYesPressed: () => Navigator.pop(dialogContext, true),
-      ),
+  Future<void> _confirmEnd(BuildContext context,
+      PlatformAdminController controller, PlatformSessionModel session) async {
+    final bool isConfirmed = await askThePlatformOperator(
+      context,
+      title: getTranslated('platform_admin_end_session', context)!,
+      question: getTranslated('platform_admin_end_session_question', context)!,
+      isGrave: true,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!isConfirmed || !context.mounted) return;
 
-    final PlatformAdminFailure? failure = await controller.endSession(session.id);
+    final PlatformAdminFailure? failure =
+        await controller.endSession(session.id);
     if (failure == null || !context.mounted) return;
 
-    final bool alreadyOver = failure.kind == PlatformAdminFailureKind.sessionNotFound;
+    final bool isAlreadyOver =
+        failure.kind == PlatformAdminFailureKind.sessionNotFound;
     showCustomSnackBarWidget(
-      alreadyOver
+      isAlreadyOver
           ? getTranslated('platform_admin_session_already_ended', context)
           : PlatformAdminTexts.failureTitle(context, failure),
       context,
-      sanckBarType: alreadyOver ? SnackBarType.warning : SnackBarType.error,
+      sanckBarType: isAlreadyOver ? SnackBarType.warning : SnackBarType.error,
     );
   }
 
-  Future<void> _confirmEndOthers(BuildContext context, PlatformAdminController controller) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => CustomConfirmationDialogWidget(
-        title: getTranslated('platform_admin_end_other_sessions', dialogContext)!,
-        description: getTranslated('platform_admin_end_other_sessions_question', dialogContext)!,
-        yesButtonText: getTranslated('confirm', dialogContext)!,
-        noButtonText: getTranslated('cancel', dialogContext)!,
-        onYesPressed: () => Navigator.pop(dialogContext, true),
-      ),
+  Future<void> _confirmEndOthers(
+      BuildContext context, PlatformAdminController controller) async {
+    final bool isConfirmed = await askThePlatformOperator(
+      context,
+      title: getTranslated('platform_admin_end_other_sessions', context)!,
+      question:
+          getTranslated('platform_admin_end_other_sessions_question', context)!,
+      isGrave: true,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!isConfirmed || !context.mounted) return;
 
-    final PlatformAdminResult<int>? result = await controller.endOtherSessions();
+    final PlatformAdminResult<int>? result =
+        await controller.endOtherSessions();
     if (result == null || !context.mounted) return;
 
     final PlatformAdminFailure? failure = result.failure;
@@ -158,7 +168,33 @@ class PlatformAdminSessionsScreen extends StatelessWidget {
   }
 }
 
-/// Ends every session of the admin but this one, for a lost phone. It is the one button of this screen that ends more than one thing, so it asks first.
+/// Whose keys these are, and what a key opens.
+class _WhoIsIn extends StatelessWidget {
+  const _WhoIsIn({required this.name});
+
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+              '${getTranslated('platform_admin_signed_in_as', context)!} $name',
+              style: LavkooType.words(21, FontWeight.w800, palette.text)
+                  .copyWith(height: 1.35)),
+          const SizedBox(height: 4),
+          Text(getTranslated('platform_admin_keys_note', context)!,
+              style: LavkooType.note
+                  .copyWith(height: 1.6, color: palette.secondText)),
+        ]);
+  }
+}
+
+/// Ends every session of the admin but this one, for a lost phone. It is the one button of this screen that ends more than one
+/// thing, so it asks first.
 class _EndOthersButton extends StatelessWidget {
   final bool isEnding;
   final VoidCallback? onPressed;
@@ -166,46 +202,18 @@ class _EndOthersButton extends StatelessWidget {
   const _EndOthersButton({required this.isEnding, required this.onPressed});
 
   @override
-  Widget build(BuildContext context) {
-    final Color color = Theme.of(context).colorScheme.error;
-
-    return OutlinedButton.icon(
-      onPressed: isEnding ? null : onPressed,
-      style: OutlinedButton.styleFrom(
-        foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: .5)),
-        padding: const EdgeInsets.symmetric(
-            vertical: Dimensions.paddingSizeSmall, horizontal: Dimensions.paddingSizeDefault),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
-      ),
-      icon: isEnding
-          ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(strokeWidth: 2))
-          : const Icon(Icons.devices_other_outlined, size: Dimensions.iconSizeDefault),
-      label: Text(
-        getTranslated('platform_admin_end_other_sessions', context)!,
-        textAlign: TextAlign.center,
-        style: robotoMedium.copyWith(fontSize: 15, color: color),
-      ),
-    );
-  }
-}
-
-class _SignedInAs extends StatelessWidget {
-  final String name;
-
-  const _SignedInAs({required this.name});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      Icon(Icons.verified_user_outlined, size: Dimensions.iconSizeMedium, color: Theme.of(context).primaryColor),
-      const SizedBox(width: Dimensions.paddingSizeSmall),
-      Expanded(
-        child: Text(
-          '${getTranslated('platform_admin_signed_in_as', context)!} $name',
-          style: robotoMedium.copyWith(fontSize: 15),
+  Widget build(BuildContext context) => SizedBox(
+        width: double.infinity,
+        child: OutlinedButton.icon(
+          onPressed: isEnding ? null : onPressed,
+          icon: isEnding
+              ? const SizedBox.square(
+                  dimension: 20, child: LavkooBusyMarkWidget(size: 18))
+              : const Icon(Icons.devices_other_outlined, size: 20),
+          label: Text(
+            getTranslated('platform_admin_end_other_sessions', context)!,
+            textAlign: TextAlign.center,
+          ),
         ),
-      ),
-    ]);
-  }
+      );
 }

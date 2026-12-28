@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/awning_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/awning_widget.dart';
 import 'package:syriacosmeticsmanger/features/menu/domain/way_of_the_app.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 

@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_back_label.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
@@ -118,6 +119,22 @@ class _PlatformProductDetailsPageState
         PlatformRefusalView(
             part: _part,
             onReadAgain: () => _part.open(widget.product.id, force: true)),
+        PlatformBackLabel(
+          name: widget.product.name,
+          code: _code.text,
+          facts: <(String, String)>[
+            (
+              getTranslated('category', context)!,
+              _categories[_categoryId] ?? ''
+            ),
+            (getTranslated('unit', context)!, _unit ?? ''),
+            (
+              getTranslated('minimum_order_quantity', context)!,
+              _leastQuantity.text
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
         PlatformTextField(
           name: getTranslated('platform_admin_product_code', context)!,
           controller: _code,

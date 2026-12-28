@@ -44,8 +44,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/seller_center/screens/analytics_screen.dart': <String, String>{
     'amount': _count,
   },
-  'lib/features/platform_admin/screens/platform_admin_support_issues_screen.dart':
-      <String, String>{'controller.supportIssuesTotal': _count},
   'lib/features/platform_admin/screens/platform_admin_coupons_screen.dart':
       <String, String>{'coupon.discount': _theServersText},
   'lib/features/platform_admin/widgets/platform_product_figures_page.dart':

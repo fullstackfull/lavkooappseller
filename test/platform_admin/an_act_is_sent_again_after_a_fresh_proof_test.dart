@@ -140,9 +140,10 @@ void main() {
     final RegExp acts = RegExp(
         r'controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
     int found = 0;
-    for (final File file in Directory('lib/features/platform_admin/screens')
-        .listSync()
-        .whereType<File>()) {
+    for (final File file in <String>['screens', 'widgets'].expand(
+        (String folder) => Directory('lib/features/platform_admin/$folder')
+            .listSync()
+            .whereType<File>())) {
       final String source = file.readAsStringSync();
       for (final RegExpMatch act in acts.allMatches(source)) {
         found++;

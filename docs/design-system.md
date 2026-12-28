@@ -255,7 +255,7 @@ written beside it.
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooSegmentsWidget` | two to four that share the width | `LavkooSegmentsWidget<int>(segments: <int, String>{0: 'Today', 1: 'This week'}, chosen: 0, onChosen: choose)` |
-| `LavkooChoicesWidget` | more than that, in a row that is drawn past, with counts | `LavkooChoicesWidget<int>(choices: names, counts: counts, chosen: 1, onChosen: choose)`; the chosen one comes into sight |
+| `LavkooChoicesWidget` | more than that, in a row that is drawn past, with counts | `LavkooChoicesWidget<int>(choices: names, counts: counts, chosen: 1, onChosen: choose)`; the chosen one comes into sight; `drawnAs:` for another look than the chip, such as the doors of the markets |
 | `LavkooListFieldWidget` | many, in a menu | `LavkooListFieldWidget<int>(choices: names, chosen: 3, onChosen: choose)` |
 | `LavkooSelectWidget` | many with a name over them, chosen on a sheet | `LavkooSelectWidget<int>(label: 'Brand', options: names, chosen: 3, onChosen: choose)` |
 | `LavkooFieldWidget` | the name over any field | `LavkooFieldWidget(name: 'Name', isRequired: true, child: TextFormField(...))`; the look of the field itself comes from the theme; `fault: 'Write a name'` says under the field what is wrong with it |

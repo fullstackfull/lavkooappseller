@@ -5,7 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/awning_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/awning_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/helper/door_of_the_shop.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/door_sign_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';

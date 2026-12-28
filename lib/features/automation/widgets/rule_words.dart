@@ -59,7 +59,7 @@ abstract final class RuleWords {
     if (discount == 0) return getTranslated('without_a_discount', context)!;
 
     return type == 'percent'
-        ? '${plainNumber(discount)} %'
+        ? '${plainNumber(discount)}%'
         : PriceConverter.convertPrice(context, discount);
   }
 }

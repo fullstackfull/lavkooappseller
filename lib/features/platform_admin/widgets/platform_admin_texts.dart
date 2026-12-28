@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
@@ -13,6 +14,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
@@ -24,6 +27,15 @@ import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 /// translated title, because the count of what is wrong is only in it. Every key
 /// is written out where it is used, so that the translation check can see it.
 abstract final class PlatformAdminTexts {
+  /// An amount digit for digit as the server wrote it, with its thousands set apart and its [currency] beside it. It is
+  /// never worked with.
+  static String money(String amount, [String? currency]) {
+    final String written = amount.replaceFirstMapped(
+        RegExp(r'\d+'), (Match whole) => whole[0]!.replaceAll(RegExp(r'\B(?=(\d{3})+$)'), ','));
+
+    return currency == null ? written : '$written $currency';
+  }
+
   /// A moment, in the zone of the phone, as the rest of the app writes one.
   static String moment(DateTime moment) => DateConverter.formatDateWithCommaAnd24Hour(moment);
 
@@ -353,11 +365,28 @@ abstract final class PlatformAdminTexts {
       };
 
   /// What a list was narrowed to, said over its rows: the condition, and the one row when it is of one.
-  static String narrowing(BuildContext context, PlatformListNarrowing narrowing) => <String>[
+  static String narrowing(BuildContext context, PlatformListNarrowing narrowing) => listed(context, <String>[
         getTranslated('platform_admin_only_what_the_alert_counted', context)!,
         if (narrowing.condition != null) condition(context, narrowing.condition!),
         if (narrowing.id != null) '#${narrowing.id}',
-      ].join(' \u00b7 ');
+      ]);
+
+  /// What a phone is told about, by the name of the topic the server gave it: a market, the health of one, or what concerns
+  /// everybody of its level.
+  static String topic(BuildContext context, String topic) {
+    const String ofThePlatform = 'lavkoo_pa_';
+    const String ofHealth = '_health';
+    if (!topic.startsWith(ofThePlatform)) return topic;
+
+    final String name = topic.substring(ofThePlatform.length);
+    final String? level = RegExp(r'^level_(\d+)$').firstMatch(name)?.group(1);
+    if (level != null) return '${getTranslated('platform_admin_topic_level', context)!} $level';
+    if (!name.endsWith(ofHealth)) return marketName(context, name.toUpperCase());
+
+    final String market = marketName(context, name.substring(0, name.length - ofHealth.length).toUpperCase());
+
+    return '${getTranslated('platform_admin_topic_health', context)!} $market';
+  }
 
   /// A place an alert leads to, by the name its tab has.
   static String place(BuildContext context, PlatformAlertPlace place) => switch (place) {
@@ -514,22 +543,17 @@ abstract final class PlatformAdminTexts {
     final String days = windowLabel(context, window.days);
     if (!hasDates) return days;
 
-    return '${DateConverter.stringToLocalDateOnly(window.from)} \u2013 ${DateConverter.stringToLocalDateOnly(window.to)} \u00b7 $days';
+    return listed(context, <String>[
+      '${DateConverter.stringToLocalDateOnly(window.from)} \u2013 ${DateConverter.stringToLocalDateOnly(window.to)}',
+      days,
+    ]);
   }
 
-  /// Whether the figures were counted just now or are kept from before.
-  static String howCounted(BuildContext context, PlatformFreshness freshness) => freshness.cached
-      ? getTranslated('platform_admin_saved_copy', context)!
-      : getTranslated('platform_admin_live', context)!;
-
-  static String updatedAt(BuildContext context, DateTime moment) =>
-      '${getTranslated('platform_admin_updated', context)!} ${PlatformAdminTexts.moment(moment)}';
-
-  /// How the figures were counted, and when.
-  static String freshness(BuildContext context, PlatformFreshness freshness, DateTime? generatedAt) => <String>[
-        howCounted(context, freshness),
-        if (generatedAt != null) updatedAt(context, generatedAt),
-      ].join(' \u00b7 ');
+  /// How old figures are, and where it matters that they are kept from an earlier look.
+  static String age(BuildContext context, DateTime? moment, {bool isSaved = false}) => listed(context, <String?>[
+        if (isSaved) getTranslated('platform_admin_saved_copy', context),
+        if (moment != null) '${getTranslated('platform_admin_updated', context)!} ${DayNames.ago(context, moment)}',
+      ]);
 
   /// Why there is no sales figure.
   static String noSales(BuildContext context, PlatformSalesSummary sales) => switch (sales.reason) {
@@ -795,6 +819,25 @@ abstract final class PlatformAdminTexts {
         PlatformAdminFailureKind.changedMeanwhile => getTranslated('platform_admin_changed_meanwhile_hint', context),
         PlatformAdminFailureKind.invalidFields => getTranslated('platform_admin_invalid_fields_hint', context),
         _ => null,
+      };
+
+  /// The picture of a failure: the line that is cut, the lock, the clock, the shut door.
+  static LavkooScene failureScene(PlatformAdminFailure failure) => switch (failure.kind) {
+        PlatformAdminFailureKind.marketNotAllowed ||
+        PlatformAdminFailureKind.capabilityNotAllowed ||
+        PlatformAdminFailureKind.stepUpRequired ||
+        PlatformAdminFailureKind.levelNotAllowed ||
+        PlatformAdminFailureKind.panelPermissionMissing ||
+        PlatformAdminFailureKind.unauthenticated =>
+          LavkooScene.lock,
+        PlatformAdminFailureKind.throttled || PlatformAdminFailureKind.notReady => LavkooScene.hourglass,
+        PlatformAdminFailureKind.notAvailable || PlatformAdminFailureKind.appTooOld => LavkooScene.door,
+        PlatformAdminFailureKind.notFound ||
+        PlatformAdminFailureKind.alertNotFound ||
+        PlatformAdminFailureKind.sessionNotFound ||
+        PlatformAdminFailureKind.deviceNotFound =>
+          LavkooScene.searchNone,
+        _ => LavkooScene.ringsApart,
       };
 
   static IconData failureIcon(PlatformAdminFailure failure) => switch (failure.kind) {

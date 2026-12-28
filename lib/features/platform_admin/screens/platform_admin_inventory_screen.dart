@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
@@ -7,7 +8,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inventory_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// What one market's stock is promised to: held for orders, or divided between
 /// channels, product by product.
@@ -51,11 +51,12 @@ class PlatformAdminInventoryScreen extends StatelessWidget {
               getTranslated('platform_admin_inventory_one_market', context)!,
           nothingHere: PlatformAdminTexts.inventoryEmpty(
               context, controller.inventoryReason),
+          emptyScene: LavkooScene.bottleFull,
           rows: <Widget>[
             for (final PlatformInventoryRow row in controller.inventory)
               Padding(
                 padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    const EdgeInsets.only(bottom: 12),
                 child: PlatformInventoryTile(row: row),
               ),
           ],

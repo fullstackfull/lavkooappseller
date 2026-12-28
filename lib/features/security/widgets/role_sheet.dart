@@ -7,7 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/security_models.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/rights_in_words.dart';
-import 'package:syriacosmeticsmanger/features/security/widgets/key_ring_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/key_ring_widget.dart';
 import 'package:syriacosmeticsmanger/features/security/widgets/rights_to_tick_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';

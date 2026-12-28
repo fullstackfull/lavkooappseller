@@ -263,6 +263,14 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
 /// What one word said is said by another word of the same feature.
 const Map<String, String> _saidOtherwise = <String, String>{
+  // A line of the log says in words whether it was answered or refused, and only the refusal keeps its number.
+  'platform_admin/word/platform_admin_audit_status': 'platform_admin_audit_answered',
+  'platform_admin/word/platform_admin_device_name_hint': 'platform_admin_device_name_note',
+  // The dots that stood in the empty field of the password are gone; the field carries its name above it.
+  'platform_admin/word/password_hint': 'password',
+  // The ways of an alert are the boards of a signpost, no longer the options of a plain dialog.
+  'platform_admin/sheet/SimpleDialog': 'PlatformSignpostSheet',
+  'platform_admin/sheet/SimpleDialogOption': 'PlatformSignpostSheet',
   // The chosen products stand on a tray, and the list of what was not changed is a file, whatever its kind.
   'bulk_jobs/word/clear': 'bulk_put_all_back',
   'brand_claims/word/listings': 'products',

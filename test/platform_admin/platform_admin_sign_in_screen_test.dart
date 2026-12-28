@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -49,9 +50,11 @@ void main() {
   }
 
   /// A message in the snack bar, and not the hint of a field that says the same words.
-  Finder said(String text) => find.descendant(of: find.byType(SnackBar), matching: find.text(text));
+  Finder said(String text) => find.descendant(of: find.byType(LavkooFieldWidget), matching: find.text(text));
 
   Future<void> tapSignIn(WidgetTester tester) async {
+    await tester.ensureVisible(find.text('Sign in'));
+    await tester.pump();
     await tester.tap(find.text('Sign in'));
     await tester.pump();
   }
@@ -81,7 +84,12 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpSignIn(tester);
 
-      expect(find.bySemanticsLabel(RegExp(r'^Password')), findsOneWidget);
+      expect(
+          find.ancestor(
+              of: find.byType(CustomTextFieldWidget).at(1),
+              matching: find.byWidgetPredicate(
+                  (Widget widget) => widget is Semantics && widget.properties.label == 'Password')),
+          findsOneWidget);
       semantics.dispose();
     });
 

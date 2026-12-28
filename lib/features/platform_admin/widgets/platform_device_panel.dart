@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_device_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The phones of THIS session that the alerts are pushed to, and the way to add
 /// or remove this one.
@@ -34,92 +36,94 @@ class PlatformDevicePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<PlatformDeviceModel> devices = controller.devices;
     final PlatformAdminFailure? failure = controller.devicesFailure;
-    final PlatformDeviceObstacle? obstacle = controller.deviceObstacle;
 
-    // Nothing at all until the first answer: the alerts are what this screen is
-    // for, and an empty box above them while a second call is on its way would
-    // push them down for nothing.
+    // Nothing at all until the first answer: the alerts are what this screen is for.
     if (!controller.hasDevices && failure == null) {
       return const SizedBox.shrink();
     }
 
-    // The gap above belongs to the panel and not to the screen that places it:
-    // the screen cannot know whether anything will be drawn, and a gap over
-    // nothing is dead space above the alerts.
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return Padding(
-      padding: const EdgeInsets.only(top: Dimensions.paddingSizeSmall),
-      child: PlatformAdminPanel(
-        child: PlatformAdminPanelHeading(
-          title: getTranslated('platform_admin_devices', context)!,
-          children: [
-            if (failure != null) ...[
+      padding: const EdgeInsets.only(top: 26),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(getTranslated('platform_admin_devices', context)!,
+                style: LavkooType.title
+                    .copyWith(height: 1.4, color: palette.text)),
+            const SizedBox(height: 2),
+            Text(
+                getTranslated('platform_admin_devices_server_topics', context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.5, color: palette.mutedText)),
+            const SizedBox(height: 14),
+            if (failure != null) ...<Widget>[
               PlatformAdminFailureBanner(failure: failure),
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+              const SizedBox(height: 12),
             ],
-            if (devices.isEmpty)
-              Text(
-                getTranslated('platform_admin_devices_none', context)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5,
-                    color: Theme.of(context).hintColor),
-              )
-            else
-              ...devices.map((PlatformDeviceModel device) => _Device(
-                    device: device,
-                    isThisPhone: controller.thisPhoneId == device.id,
-                    isForgetting: controller.forgettingDeviceId == device.id,
-                    onForget: controller.forgettingDeviceId == null &&
-                            !controller.isRegisteringDevice
-                        ? () => _confirmForget(context, device)
-                        : null,
-                  )),
-            if (obstacle != null) ...[
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+            ..._phones(context, palette),
+            if (controller.deviceObstacle != null)
               PlatformAdminNote(
-                text: PlatformAdminTexts.deviceObstacle(context, obstacle),
+                text: PlatformAdminTexts.deviceObstacle(
+                    context, controller.deviceObstacle!),
                 icon: Icons.notifications_off_outlined,
               ),
-            ],
-            if (controller.canRegisterThisDevice) ...[
-              const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: controller.isRegisteringDevice
-                    ? const Padding(
-                        padding:
-                            EdgeInsets.all(Dimensions.paddingSizeExtraSmall),
-                        child: SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2)),
-                      )
-                    : TextButton.icon(
-                        style: platformActionStyle(context),
-                      onPressed: controller.forgettingDeviceId == null
-                            ? () => _register(context)
-                            : null,
-                        icon: const Icon(Icons.notifications_active_outlined,
-                            size: Dimensions.iconSizeDefault),
-                        label: Text(
-                            getTranslated(
-                                'platform_admin_register_this_phone', context)!,
-                            textAlign: TextAlign.start),
-                      ),
-              ),
-            ],
-            Text(
-              getTranslated('platform_admin_devices_server_topics', context)!,
-              style: robotoRegular.copyWith(
-                  fontSize: 12.5,
-                  color: Theme.of(context).hintColor),
-            ),
-          ],
-        ),
-      ),
+            if (controller.canRegisterThisDevice) _tellThisPhone(context),
+          ]),
     );
   }
+
+  List<Widget> _phones(BuildContext context, LavkooPalette palette) {
+    if (controller.devices.isEmpty) {
+      return <Widget>[
+        Row(spacing: 16, children: <Widget>[
+          const _Phone(isReached: false),
+          Expanded(
+            child: Text(getTranslated('platform_admin_devices_none', context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.55, color: palette.secondText)),
+          ),
+        ]),
+        const SizedBox(height: 14),
+      ];
+    }
+
+    return <Widget>[
+      for (final PlatformDeviceModel device in controller.devices) ...<Widget>[
+        _Device(
+          device: device,
+          isThisPhone: controller.thisPhoneId == device.id,
+          isForgetting: controller.forgettingDeviceId == device.id,
+          onForget: controller.forgettingDeviceId == null &&
+                  !controller.isRegisteringDevice
+              ? () => _confirmForget(context, device)
+              : null,
+        ),
+        const SizedBox(height: 14),
+      ],
+    ];
+  }
+
+  Widget _tellThisPhone(BuildContext context) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: controller.isRegisteringDevice
+            ? const SizedBox.square(
+                dimension: 44,
+                child: Center(child: LavkooBusyMarkWidget(size: 22)))
+            : TextButton.icon(
+                style: platformActionStyle(context),
+                onPressed: controller.forgettingDeviceId == null
+                    ? () => _register(context)
+                    : null,
+                icon: const Icon(Icons.notifications_active_outlined, size: 20),
+                label: Text(
+                    getTranslated(
+                        'platform_admin_register_this_phone', context)!,
+                    textAlign: TextAlign.start),
+              ),
+      );
 
   Future<void> _register(BuildContext context) async {
     final PlatformAdminFailure? failure = await controller.registerThisDevice();
@@ -144,18 +148,13 @@ class PlatformDevicePanel extends StatelessWidget {
 
   Future<void> _confirmForget(
       BuildContext context, PlatformDeviceModel device) async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => CustomConfirmationDialogWidget(
-        title: getTranslated('platform_admin_forget_device', dialogContext)!,
-        description: getTranslated(
-            'platform_admin_forget_device_question', dialogContext)!,
-        yesButtonText: getTranslated('confirm', dialogContext)!,
-        noButtonText: getTranslated('cancel', dialogContext)!,
-        onYesPressed: () => Navigator.pop(dialogContext, true),
-      ),
+    final bool isMeant = await askThePlatformOperator(
+      context,
+      title: getTranslated('platform_admin_forget_device', context)!,
+      question: getTranslated('platform_admin_forget_device_question', context)!,
+      isGrave: true,
     );
-    if (confirmed != true || !context.mounted) return;
+    if (!isMeant || !context.mounted) return;
 
     final PlatformAdminFailure? failure =
         await controller.forgetDevice(device.id);
@@ -193,64 +192,116 @@ class _Device extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final DateTime? registeredAt = device.registeredAt;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-          vertical: Dimensions.paddingSizeExtraSmall),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Wrap(
-                spacing: Dimensions.paddingSizeSmall,
-                runSpacing: Dimensions.paddingSizeExtraSmall,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(
-                    PlatformAdminTexts.devicePlatform(context, device.platform),
-                    style: robotoMedium.copyWith(
-                        fontSize: 13.5),
+  Widget build(BuildContext context) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          _Phone(isReached: true, isThisOne: isThisPhone),
+          const SizedBox(width: 16),
+          Expanded(child: _words(context)),
+          SizedBox.square(
+            dimension: 44,
+            child: isForgetting
+                ? const Center(child: LavkooBusyMarkWidget(size: 20))
+                : IconButton(
+                    onPressed: onForget,
+                    icon: Icon(Icons.notifications_off_outlined,
+                        size: 20,
+                        color: LavkooPalette.of(context).error,
+                        semanticLabel: getTranslated(
+                            'platform_admin_forget_device', context)),
                   ),
-                  if (isThisPhone)
-                    PlatformAdminTag(
+          ),
+        ],
+      );
+
+  Widget _words(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final DateTime? registeredAt = device.registeredAt;
+    final TextStyle about =
+        LavkooType.note.copyWith(height: 1.5, color: palette.secondText);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Wrap(
+              spacing: 9,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                Text(
+                    PlatformAdminTexts.devicePlatform(context, device.platform),
+                    style: LavkooType.words(16, FontWeight.w800, palette.text)
+                        .copyWith(height: 1.4)),
+                if (isThisPhone)
+                  PlatformAdminTag(
                       label:
                           getTranslated('platform_admin_this_device', context)!,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                ]),
-          ),
-          if (isForgetting)
-            const SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2))
-          else
-            IconButton(
-              onPressed: onForget,
-              visualDensity: VisualDensity.compact,
-              icon: Icon(Icons.notifications_off_outlined,
-                  size: Dimensions.iconSizeDefault,
-                  color: Theme.of(context).colorScheme.error,
-                  semanticLabel:
-                      getTranslated('platform_admin_forget_device', context)),
+                      color: palette.success),
+              ]),
+          if (registeredAt != null)
+            Text(
+                '${getTranslated('platform_admin_device_registered_at', context)!}: ${PlatformAdminTexts.moment(registeredAt)}',
+                style: about),
+          if (device.topics.isNotEmpty)
+            Text(
+                '${getTranslated('platform_admin_device_topics', context)!}: ${listed(context, <String>[
+                      for (final String topic in device.topics)
+                        PlatformAdminTexts.topic(context, topic),
+                    ])}',
+                style: about),
+        ]);
+  }
+}
+
+/// A phone, its bell lit where the alerts reach it. The one in the hand is the brightest.
+class _Phone extends StatelessWidget {
+  const _Phone({required this.isReached, this.isThisOne = false});
+
+  final bool isReached;
+  final bool isThisOne;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final LavkooLight light = LavkooLight.of(context);
+
+    return ExcludeSemantics(
+      child: Container(
+        width: 42,
+        height: 72,
+        decoration: BoxDecoration(
+          color: isThisOne ? null : palette.surface,
+          gradient: isThisOne ? light.lampGradient : null,
+          borderRadius: BorderRadius.circular(11),
+          border: Border.all(
+              width: 2,
+              color: isReached ? palette.accent : palette.strongBorder),
+        ),
+        child: Column(children: <Widget>[
+          Container(
+            margin: const EdgeInsets.only(top: 5),
+            width: 12,
+            height: 3,
+            decoration: BoxDecoration(
+              color: isReached ? palette.accent : palette.strongBorder,
+              borderRadius: BorderRadius.circular(2),
             ),
+          ),
+          Expanded(
+            child: Icon(
+                isReached
+                    ? Icons.notifications_none_rounded
+                    : Icons.notifications_off_outlined,
+                size: 20,
+                color: isThisOne
+                    ? light.onLamp
+                    : isReached
+                        ? palette.accent
+                        : palette.mutedText),
+          ),
+          const SizedBox(height: 8),
         ]),
-        if (registeredAt != null)
-          Text(
-            '${getTranslated('platform_admin_device_registered_at', context)!}: ${PlatformAdminTexts.moment(registeredAt)}',
-            style: robotoRegular.copyWith(
-                fontSize: 12.5,
-                color: Theme.of(context).hintColor),
-          ),
-        if (device.topics.isNotEmpty)
-          Text(
-            '${getTranslated('platform_admin_device_topics', context)!}: ${device.topics.join(', ')}',
-            style: robotoRegular.copyWith(
-                fontSize: 12.5,
-                color: Theme.of(context).hintColor),
-          ),
-      ]),
+      ),
     );
   }
 }

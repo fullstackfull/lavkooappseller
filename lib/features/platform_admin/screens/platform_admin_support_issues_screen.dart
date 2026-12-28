@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_assignee_sheet.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_support_ticket.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_watched_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// ONE market's support issues, and the assignment of one of them to a named
 /// employee (GCC-20 level 2, L2-1).
@@ -43,344 +43,146 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
   const PlatformAdminSupportIssuesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, _) {
-        final PlatformAdminFailure? failure = controller.supportIssuesFailure;
-        final List<PlatformSupportIssueModel>? issues =
-            controller.supportIssues;
+  Widget build(BuildContext context) => Consumer<PlatformAdminController>(
+        builder: (BuildContext context, PlatformAdminController controller, _) {
+          final PlatformAdminOperationsController? operations =
+              _operationsOf(context);
 
-        return ListenableBuilder(
-          listenable: _operationsOf(context) ?? controller,
-          builder: (BuildContext context, _) {
-            final PlatformAdminFailure? refusal = _operationsOf(context)?.refusal;
+          return ListenableBuilder(
+            listenable: operations ?? controller,
+            builder: (BuildContext context, _) =>
+                _page(context, controller, operations),
+          );
+        },
+      );
 
-            return RefreshIndicator(
-          onRefresh: () => controller.loadSupportIssues(force: true),
-          color: Theme.of(context).cardColor,
-          backgroundColor: Theme.of(context).primaryColor,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              PlatformMarketSelector(
-                  controller: controller,
-                  onChanged: () => controller.loadSupportIssues()),
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              if (failure != null && issues != null) ...[
-                PlatformAdminFailureBanner(failure: failure),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-              ],
-              if (refusal != null && issues != null) ...[
-                PlatformAdminFailureBanner(failure: refusal),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-              ],
-              ..._body(context, controller, failure, issues),
-            ],
-          ),
-            );
-          },
-        );
-      },
+  Widget _page(BuildContext context, PlatformAdminController controller,
+      PlatformAdminOperationsController? operations) {
+    final List<PlatformSupportIssueModel>? issues = controller.supportIssues;
+
+    return PlatformWatchedPage(
+      controller: controller,
+      load: controller.loadSupportIssues,
+      isRead: issues != null,
+      failure: controller.supportIssuesFailure,
+      refusals: <PlatformAdminFailure>[
+        if (issues != null && operations?.refusal != null) operations!.refusal!,
+      ],
+      chooseOneMarket: controller.supportIssuesNeedOneMarket
+          ? getTranslated('platform_admin_support_issues_choose_market', context)
+          : null,
+      children: <Widget>[
+        if (issues != null && issues.isEmpty)
+          PlatformAdminEmpty(
+              scene: LavkooScene.chat,
+              text: getTranslated('platform_admin_no_support_issues', context)!)
+        else if (issues != null) ...<Widget>[
+          _Counter(waiting: controller.supportIssuesTotal),
+          const SizedBox(height: 16),
+          for (final PlatformSupportIssueModel issue in issues)
+            PlatformSupportTicket(
+              issue: issue,
+              isBusy: controller.assigningIssueId == issue.id,
+              onAssign: controller.assigningIssueId == null
+                  ? () => _assign(context, controller, issue)
+                  : null,
+              onOpenOrClose: _openOrCloseOf(context, controller, issue),
+            ),
+        ],
+        if (controller.supportIssuesHaveMore)
+          PlatformMoreWidget(
+              isLoading: controller.isLoadingMoreSupportIssues,
+              onMore: controller.loadMoreSupportIssues,
+              words: getTranslated('see_more', context)),
+      ],
     );
   }
 
-  List<Widget> _body(
-    BuildContext context,
-    PlatformAdminController controller,
-    PlatformAdminFailure? failure,
-    List<PlatformSupportIssueModel>? issues,
-  ) {
-    if (controller.supportIssuesNeedOneMarket) {
-      return [
-        PlatformAdminEmpty(text: getTranslated(
-                'platform_admin_support_issues_choose_market', context)!),
-      ];
-    }
-
-    if (issues == null && failure != null) {
-      return [
-        SizedBox(
-          height: 320,
-          child: PlatformAdminFailureView(
-            failure: failure,
-            onRetry: () => controller.loadSupportIssues(force: true),
-            onBackToAllMarkets: () {
-              controller.selectMarket(PlatformMarketCode.all);
-              controller.loadSupportIssues();
-            },
-          ),
-        ),
-      ];
-    }
-
-    if (issues == null) {
-      return const [SizedBox(height: 320, child: PlatformAdminLoader())];
-    }
-
-    if (issues.isEmpty) {
-      return [
-        PlatformAdminEmpty(text: getTranslated('platform_admin_no_support_issues', context)!),
-      ];
-    }
-
-    return [
-      Padding(
-        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        child: Text(
-          '${getTranslated('platform_admin_support_issues_waiting', context)!}: ${controller.supportIssuesTotal}',
-          style: robotoMedium.copyWith(fontSize: 13.5),
-        ),
-      ),
-      for (final PlatformSupportIssueModel issue in issues)
-        Padding(
-          padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-          child: _SupportIssueTile(
-            issue: issue,
-            busy: controller.assigningIssueId == issue.id,
-            onAssign: controller.assigningIssueId == null
-                ? () => _assign(context, controller, issue)
-                : null,
-            onOpenOrClose: _openOrCloseOf(context, controller, issue),
-          ),
-        ),
-      if (controller.supportIssuesHaveMore)
-        Center(
-          child: controller.isLoadingMoreSupportIssues
-              ? const Padding(
-                  padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(strokeWidth: 2)),
-                )
-              : TextButton(
-                  onPressed: controller.loadMoreSupportIssues,
-                  child: Text(getTranslated('see_more', context)!),
-                ),
-        ),
-    ];
-  }
-
-  static PlatformAdminOperationsController? _operationsOf(BuildContext context) =>
+  static PlatformAdminOperationsController? _operationsOf(
+          BuildContext context) =>
       context.read<PlatformAdminParts?>()?.operations;
 
   /// Closing an issue or opening it again, where this operator may: the two states the panel's own switch has. An issue
   /// in a state the app has not heard of is left as it is.
-  VoidCallback? _openOrCloseOf(
-      BuildContext context, PlatformAdminController controller, PlatformSupportIssueModel issue) {
-    final PlatformAdminOperationsController? operations = _operationsOf(context);
+  VoidCallback? _openOrCloseOf(BuildContext context,
+      PlatformAdminController controller, PlatformSupportIssueModel issue) {
+    final PlatformAdminOperationsController? operations =
+        _operationsOf(context);
     if (operations == null ||
         !operations.may(PlatformCapability.supportStatus) ||
-        !(_isWaiting(issue) || issue.status == 'close') ||
+        !(PlatformSupportTicket.waits(issue) || issue.status == 'close') ||
         operations.isWriting ||
         controller.assigningIssueId != null) {
       return null;
     }
 
-    final bool isOpen = _isWaiting(issue);
+    final bool isOpen = PlatformSupportTicket.waits(issue);
     return () => carryOutPlatformAct(
           context,
           part: operations,
-          title: getTranslated(isOpen ? 'platform_admin_close_issue' : 'platform_admin_open_issue_again', context)!,
+          title: getTranslated(
+              isOpen
+                  ? 'platform_admin_close_issue'
+                  : 'platform_admin_open_issue_again',
+              context)!,
           question:
               '${getTranslated(isOpen ? 'platform_admin_close_issue_question' : 'platform_admin_open_issue_again_question', context)!}\n${getTranslated('platform_admin_support_issue', context)!} #${issue.id}',
-          act: () => operations.openOrCloseSupportIssue(issue.id, isOpen: !isOpen),
+          act: () =>
+              operations.openOrCloseSupportIssue(issue.id, isOpen: !isOpen),
           done: getTranslated('platform_admin_saved', context)!,
         );
   }
 
-  /// Asks which employee is to take the issue, assigns it, and -- where the
-  /// server asked for the second factor again -- offers the same dialog the
-  /// export offers and asks once more with what was typed.
+  /// Asks which employee is to take the issue and gives it to him. Where the server asks for the second factor again, the same
+  /// lock stands before it as before an export.
   Future<void> _assign(
     BuildContext context,
     PlatformAdminController controller,
     PlatformSupportIssueModel issue,
-  ) async {
-    final int? assignee = await _askWhichEmployee(context, issue);
-    if (assignee == null || !context.mounted) return;
-
-    await withAFreshProof(
+  ) =>
+      showLavkooSheet<void>(
         context,
-        controller,
-        () => controller.assignSupportIssue(
-            issueId: issue.id, assigneeId: assignee));
-  }
-
-  /// The employee an issue is to be given to, by the id the platform knows them
-  /// by, or null where the operator closed the dialog.
-  ///
-  /// A number and nothing else: the server refuses anything that is not the id of
-  /// a row with a 422 naming the field, and the keyboard is asked for digits so
-  /// that the refusal is the server's answer to a real mistake rather than to a
-  /// stray character.
-  Future<int?> _askWhichEmployee(
-      BuildContext context, PlatformSupportIssueModel issue) {
-    String typed = '';
-
-    return showDialog<int>(
-      context: context,
-      builder: (BuildContext dialogContext) => AlertDialog(
-        scrollable: true,
-        title: Text(getTranslated(
-            'platform_admin_assign_support_issue', dialogContext)!),
-        content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${getTranslated('platform_admin_support_issue', dialogContext)!} #${issue.id}'
-                ' · ${PlatformAdminTexts.marketName(dialogContext, issue.market)}',
-                style:
-                    robotoRegular.copyWith(fontSize: 13.5),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              TextField(
-                onChanged: (String value) => typed = value,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                inputFormatters: <TextInputFormatter>[
-                  FilteringTextInputFormatter.digitsOnly
-                ],
-                decoration: InputDecoration(
-                  labelText: getTranslated(
-                      'platform_admin_assignee_id', dialogContext)!,
-                ),
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              Text(
-                getTranslated(
-                    'platform_admin_assignee_id_hint', dialogContext)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5,
-                    color: Theme.of(dialogContext).hintColor),
-              ),
-            ]),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(getTranslated('cancel', dialogContext)!),
-          ),
-          TextButton(
-            onPressed: () {
-              final int? given = int.tryParse(typed.trim());
-              Navigator.of(dialogContext)
-                  .pop(given != null && given > 0 ? given : null);
-            },
-            child: Text(getTranslated('platform_admin_assign', dialogContext)!),
-          ),
-        ],
-      ),
-    );
-  }
+        (_) => PlatformAssigneeSheet(
+          issue: issue,
+          onChosen: (int assignee) => withAFreshProof(
+              context,
+              controller,
+              () => controller.assignSupportIssue(
+                  issueId: issue.id, assigneeId: assignee),
+              title:
+                  getTranslated('platform_admin_assign_support_issue', context)),
+        ),
+      );
 }
 
-/// Whether an issue still waits: one nobody has looked at yet, or one that was opened.
-bool _isWaiting(PlatformSupportIssueModel issue) => issue.status == 'open' || issue.status == 'pending';
+/// The board over the counter: how many numbers were drawn.
+class _Counter extends StatelessWidget {
+  const _Counter({required this.waiting});
 
-/// One support issue: what kind it is, how long it has waited, and who has it.
-class _SupportIssueTile extends StatelessWidget {
-  final PlatformSupportIssueModel issue;
-  final bool busy;
-  final VoidCallback? onAssign;
-  final VoidCallback? onOpenOrClose;
-
-  const _SupportIssueTile(
-      {required this.issue, required this.busy, this.onAssign, this.onOpenOrClose});
+  final int waiting;
 
   @override
-  Widget build(BuildContext context) {
-    final DateTime? raised = issue.createdAt;
-    final int? assignedTo = issue.assignedTo;
-    final bool isOpen = _isWaiting(issue);
+  Widget build(BuildContext context) => LavkooStageWidget(
+        margin: EdgeInsets.zero,
+        child: Builder(builder: (BuildContext context) {
+          final LavkooPalette palette = LavkooPalette.of(context);
 
-    return PlatformAdminPanel(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(
-              issue.subject ?? '#${issue.id}',
-              style:
-                  robotoMedium.copyWith(fontSize: 15),
+          return Row(children: <Widget>[
+            const LavkooSceneWidget(LavkooScene.chat, size: 74),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    LavkooFigureText('$waiting', size: 44, weight: 200),
+                    Text(
+                        getTranslated(
+                            'platform_admin_support_issues_waiting', context)!,
+                        style: LavkooType.label
+                            .copyWith(height: 1.4, color: palette.secondText)),
+                  ]),
             ),
-          ),
-          PlatformAdminTag(
-            label: PlatformAdminTexts.marketName(context, issue.market),
-            color: Theme.of(context).hintColor,
-          ),
-        ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Wrap(
-            spacing: Dimensions.paddingSizeExtraSmall,
-            runSpacing: Dimensions.paddingSizeExtraSmall,
-            children: [
-              // Status and type are the server's own words and this app reads neither,
-              // so neither is coloured as though it had been judged. The priority goes
-              // through the alert tile's reader, which colours the three severities it
-              // knows and leaves every other word at the quiet default -- the app must
-              // not invent an urgency out of a word it has never seen.
-              if (issue.status != null)
-                PlatformAdminTag(
-                    label: PlatformServerWords.issueStatus(context, issue.status!),
-                    color: Theme.of(context).primaryColor),
-              if (issue.priority != null)
-                PlatformAdminTag(
-                  label: PlatformServerWords.issuePriority(context, issue.priority!),
-                  color: PlatformSeverityStyle.color(context, issue.priority!),
-                ),
-              if (issue.type != null)
-                PlatformAdminTag(
-                    label: PlatformServerWords.issueType(context, issue.type!), color: Theme.of(context).hintColor),
-            ]),
-        if (raised != null) ...[
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Text(
-            PlatformAdminTexts.moment(raised),
-            style: robotoRegular.copyWith(
-                fontSize: 13.5,
-                color: Theme.of(context).hintColor),
-          ),
-        ],
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        Row(children: [
-          Expanded(
-            child: Text(
-              assignedTo == null
-                  ? getTranslated(
-                      'platform_admin_support_issue_unassigned', context)!
-                  : '${getTranslated('platform_admin_support_issue_assigned_to', context)!} #$assignedTo',
-              style: robotoRegular.copyWith(fontSize: 13.5),
-            ),
-          ),
-          if (busy)
-            const SizedBox(
-                height: 18,
-                width: 18,
-                child: CircularProgressIndicator(strokeWidth: 2))
-          else
-            TextButton(
-              style: platformActionStyle(context),
-                    onPressed: onAssign,
-              child: Text(getTranslated(
-                assignedTo == null
-                    ? 'platform_admin_assign'
-                    : 'platform_admin_reassign',
-                context,
-              )!),
-            ),
-        ]),
-        if (onOpenOrClose != null)
-          Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
-              onPressed: onOpenOrClose,
-              child: Text(getTranslated(
-                  isOpen ? 'platform_admin_close_issue' : 'platform_admin_open_issue_again',
-                  context)!),
-            ),
-          ),
-      ]),
-    );
-  }
+          ]);
+        }),
+      );
 }

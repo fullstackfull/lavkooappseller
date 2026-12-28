@@ -36,6 +36,9 @@ class LavkooGateWidget extends StatelessWidget {
   final Widget child;
 
   static const double height = 156;
+
+  /// Lower before the door of the platform, whose form is the longest.
+  static const double _low = 100;
   static const double _bar = 64;
   static const double _plate = 38;
 
@@ -68,7 +71,8 @@ class LavkooGateWidget extends StatelessWidget {
     final double above = MediaQuery.paddingOf(context).top +
         _bar +
         (plate == null ? 0 : _plate);
-    final double head = above + (height - _in) * open;
+    final double stands = plate == null ? height : _low;
+    final double head = above + (stands - _in) * open;
 
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints room) => Stack(children: <
@@ -84,7 +88,7 @@ class LavkooGateWidget extends StatelessWidget {
               top: above,
               left: 0,
               right: 0,
-              height: height * open,
+              height: stands * open,
               child: ExcludeSemantics(
                 child: Opacity(
                     opacity: open,

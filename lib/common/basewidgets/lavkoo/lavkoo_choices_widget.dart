@@ -13,6 +13,8 @@ class LavkooChoicesWidget<T> extends StatefulWidget {
     this.counts = const <Never, int>{},
     this.padding = const EdgeInsets.symmetric(horizontal: 20),
     this.clipBehavior = Clip.hardEdge,
+    this.spacing = 7,
+    this.drawnAs,
   });
 
   /// Each choice and the words it is offered with.
@@ -26,13 +28,18 @@ class LavkooChoicesWidget<T> extends StatefulWidget {
 
   /// [Clip.none] for a row inside the margins of a page, which then runs out to the edges of the screen.
   final Clip clipBehavior;
+  final double spacing;
+
+  /// Another look for a choice than the chip: a market as a door with its flag. It hears the touch itself.
+  final Widget Function(T choice, String words, {required bool isChosen, required VoidCallback onTap})? drawnAs;
 
   @override
   State<LavkooChoicesWidget<T>> createState() => _LavkooChoicesWidgetState<T>();
 }
 
 class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
-  final GlobalKey _chosen = GlobalKey();
+  /// Where each choice stands, so that a light goes out in one while it goes on in the next.
+  final Map<T, GlobalKey> _places = <T, GlobalKey>{};
 
   @override
   void initState() {
@@ -52,7 +59,7 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
 
   void _bringIntoSight({bool isAtOnce = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final BuildContext? chip = _chosen.currentContext;
+      final BuildContext? chip = _places[widget.chosen]?.currentContext;
       if (!mounted || chip == null) return;
       final ScrollableState? row = Scrollable.maybeOf(chip);
       final RenderObject? box = chip.findRenderObject();
@@ -72,16 +79,30 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
       scrollDirection: Axis.horizontal,
       padding: widget.padding,
       clipBehavior: widget.clipBehavior,
-      child: Row(spacing: 7, children: <Widget>[
-        for (final MapEntry<T, String> choice in widget.choices.entries)
-          LavkooChipWidget(
-            key: choice.key == widget.chosen ? _chosen : null,
-            label: choice.value,
-            count: widget.counts[choice.key],
-            isChosen: choice.key == widget.chosen,
-            onTap: () => widget.onChosen(choice.key),
-          ),
-      ]),
+      child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: widget.spacing,
+          children: <Widget>[
+            for (final MapEntry<T, String> choice in widget.choices.entries)
+              KeyedSubtree(
+                key: _places.putIfAbsent(choice.key, GlobalKey.new),
+                child: _drawn(choice.key, choice.value),
+              ),
+          ]),
     );
+  }
+
+  Widget _drawn(T choice, String words) {
+    final bool isChosen = choice == widget.chosen;
+    void choose() => widget.onChosen(choice);
+
+    return widget.drawnAs
+            ?.call(choice, words, isChosen: isChosen, onTap: choose) ??
+        LavkooChipWidget(
+          label: words,
+          count: widget.counts[choice],
+          isChosen: isChosen,
+          onTap: choose,
+        );
   }
 }

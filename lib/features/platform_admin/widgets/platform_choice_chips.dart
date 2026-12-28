@@ -18,17 +18,29 @@ class PlatformChipRow<T> extends StatelessWidget {
   final T? selected;
   final ValueChanged<T> onSelected;
 
-  const PlatformChipRow({super.key, required this.options, required this.selected, required this.onSelected});
+  /// Draws a choice as something else than a pill. The tap and the word for a screen reader stay with the row.
+  final Widget Function(PlatformChipOption<T> option, bool isChosen)? drawnAs;
+
+  /// Lays the choices out otherwise than one after the other.
+  final Widget Function(List<Widget> choices)? laidOut;
+
+  const PlatformChipRow(
+      {super.key,
+      required this.options,
+      required this.selected,
+      required this.onSelected,
+      this.drawnAs,
+      this.laidOut});
 
   @override
   Widget build(BuildContext context) {
     final List<Widget> chips = options.map((PlatformChipOption<T> option) => _chip(context, option)).toList();
 
-    return Wrap(spacing: 7, runSpacing: 7, children: chips);
+    return laidOut?.call(chips) ??
+        Wrap(spacing: 7, runSpacing: 7, children: chips);
   }
 
   Widget _chip(BuildContext context, PlatformChipOption<T> option) {
-    final LavkooPalette palette = LavkooPalette.of(context);
     final bool isSelected = option.value == selected;
 
     return Semantics(
@@ -39,8 +51,18 @@ class PlatformChipRow<T> extends StatelessWidget {
           if (!isSelected) LavkooHaptics.selection();
           onSelected(option.value);
         },
-        borderRadius: BorderRadius.circular(LavkooShape.button),
-        child: AnimatedContainer(
+        borderRadius: BorderRadius.circular(
+            drawnAs == null ? LavkooShape.button : LavkooShape.photo),
+        child: drawnAs?.call(option, isSelected) ??
+            _pill(context, option.label, isSelected),
+      ),
+    );
+  }
+
+  Widget _pill(BuildContext context, String label, bool isSelected) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return AnimatedContainer(
           duration: LavkooMotion.of(context).duration,
           curve: LavkooMotion.curve,
           constraints: const BoxConstraints(minHeight: 44),
@@ -53,13 +75,11 @@ class PlatformChipRow<T> extends StatelessWidget {
             widthFactor: 1,
             heightFactor: 1,
             child: Text(
-              option.label,
+              label,
               style: LavkooType.words(14.5, FontWeight.w700, isSelected ? palette.surface : palette.secondText)
                   .copyWith(height: 1.3),
             ),
           ),
-        ),
-      ),
-    );
+        );
   }
 }

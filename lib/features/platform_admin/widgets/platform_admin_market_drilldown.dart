@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_selector.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_watched_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Reads one more page of a drill-down.
 typedef PlatformDrilldownLoad = Future<void> Function({bool force});
@@ -87,6 +89,9 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   /// a drill-down that is not a list.
   final PlatformAlertPlace? place;
 
+  /// What an empty list shows of the thing it is a list of.
+  final LavkooScene emptyScene;
+
   /// The rows themselves, each already built by the screen that owns them.
   final List<Widget> rows;
 
@@ -108,6 +113,7 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
     this.place,
     this.window,
     this.generatedAt,
+    this.emptyScene = LavkooScene.shelf,
   });
 
   PlatformListNarrowing? get _narrowing =>
@@ -117,37 +123,32 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   Widget build(BuildContext context) {
     final PlatformAdminFailure? failure = this.failure;
     final PlatformListNarrowing? narrowing = _narrowing;
+    final LavkooPalette palette = LavkooPalette.of(context);
 
     return RefreshIndicator(
       onRefresh: () => onLoad(force: true),
-      color: Theme.of(context).cardColor,
-      backgroundColor: Theme.of(context).primaryColor,
+      color: palette.onPrimary,
+      backgroundColor: palette.primary,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-        children: [
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+        children: <Widget>[
           PlatformMarketSelector(
               controller: controller, onChanged: () => onLoad()),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-          if (narrowing != null) ...[
-            PlatformAdminNote(
-              text: PlatformAdminTexts.narrowing(context, narrowing),
-              icon: Icons.filter_alt_outlined,
+          const SizedBox(height: 16),
+          if (narrowing != null) ...<Widget>[
+            _OnlyWhatTheAlertCounted(
+              words: PlatformAdminTexts.narrowing(context, narrowing),
+              onShowAll: () {
+                controller.showAll(place!);
+                onLoad();
+              },
             ),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                onPressed: () {
-                  controller.showAll(place!);
-                  onLoad();
-                },
-                child: Text(getTranslated('show_all', context)!),
-              ),
-            ),
+            const SizedBox(height: 14),
           ],
-          if (failure != null && hasList) ...[
+          if (failure != null && hasList) ...<Widget>[
             PlatformAdminFailureBanner(failure: failure),
-            const SizedBox(height: Dimensions.paddingSizeSmall),
+            const SizedBox(height: 14),
           ],
           ..._body(context, failure),
         ],
@@ -156,70 +157,74 @@ class PlatformAdminMarketDrilldown extends StatelessWidget {
   }
 
   List<Widget> _body(BuildContext context, PlatformAdminFailure? failure) {
-    if (needOneMarket) return [_sentence(context, chooseOneMarket)];
-
-    if (!hasList && failure != null) {
-      return [
-        SizedBox(
-          height: 320,
-          child: PlatformAdminFailureView(
-            failure: failure,
-            onRetry: () => onLoad(force: true),
-            onBackToAllMarkets: () {
-              controller.selectMarket(PlatformMarketCode.all);
-              onLoad();
-            },
-          ),
-        ),
+    if (needOneMarket) {
+      return <Widget>[
+        PlatformAdminEmpty(scene: LavkooScene.door, text: chooseOneMarket)
       ];
     }
-    if (!hasList) {
-      return const [SizedBox(height: 320, child: PlatformAdminLoader())];
-    }
+    if (!hasList) return <Widget>[_notHere(failure)];
 
-    final String? note = this.note;
-    final Widget? header = this.header;
     final String? nothingHere = _narrowing == null
         ? this.nothingHere
         : getTranslated('platform_admin_nothing_behind_the_alert', context);
-    final VoidCallback? onLoadMore = this.onLoadMore;
 
-    return [
+    return <Widget>[
+      if (header != null) ...<Widget>[header!, const SizedBox(height: 16)],
       _Provenance(window: window, generatedAt: generatedAt),
-      if (header != null) ...[
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        header,
+      if (note != null) ...<Widget>[
+        const SizedBox(height: 4),
+        PlatformFigureNote(text: note!),
       ],
-      if (note != null) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        PlatformFigureNote(text: note),
-      ],
-      const SizedBox(height: Dimensions.paddingSizeSmall),
-      if (rows.isEmpty && nothingHere != null) _sentence(context, nothingHere),
+      const SizedBox(height: 14),
+      if (rows.isEmpty && nothingHere != null)
+        PlatformAdminEmpty(scene: emptyScene, text: nothingHere),
       ...rows,
       if (haveMore && onLoadMore != null)
-        Center(
-          child: loadingMore
-              ? const Padding(
-                  padding: EdgeInsets.all(Dimensions.paddingSizeDefault),
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : TextButton(
-                  onPressed: onLoadMore,
-                  child: Text(
-                      getTranslated('platform_admin_load_more', context)!)),
-        ),
-      const SizedBox(height: Dimensions.paddingSizeLarge),
+        PlatformMoreWidget(isLoading: loadingMore, onMore: onLoadMore!),
+      const SizedBox(height: 20),
     ];
   }
 
-  Widget _sentence(BuildContext context, String words) => PlatformAdminEmpty(text: words);
+  Widget _notHere(PlatformAdminFailure? failure) => SizedBox(
+        height: 340,
+        child: failure == null
+            ? const PlatformAdminLoader()
+            : PlatformAdminFailureView(
+                failure: failure,
+                onRetry: () => onLoad(force: true),
+                onBackToAllMarkets: () {
+                  controller.selectMarket(PlatformMarketCode.all);
+                  onLoad();
+                },
+              ),
+      );
 }
 
-/// Which days the list covers, and when it was worked out.
+/// Says over a list that it shows only what an alert counted, and opens the rest of it.
+class _OnlyWhatTheAlertCounted extends StatelessWidget {
+  const _OnlyWhatTheAlertCounted(
+      {required this.words, required this.onShowAll});
+
+  final String words;
+  final VoidCallback onShowAll;
+
+  @override
+  Widget build(BuildContext context) => LavkooNoticeWidget(
+        icon: Icons.filter_alt_outlined,
+        color: LavkooPalette.of(context).warning,
+        margin: EdgeInsets.zero,
+        action: TextButton(
+          onPressed: onShowAll,
+          child: Text(getTranslated('show_all', context)!),
+        ),
+        child: Text(words),
+      );
+}
+
+/// Which days the list covers, and how old it is.
 ///
-/// There is no live-or-saved word here as there is on the overview: these
-/// answers carry no freshness of their own, so the screen says only what it was
-/// told. An answer with no window of its own says nothing about days.
+/// There is no lamp here as there is on the overview: these answers carry no freshness of their own, so the screen says only
+/// what it was told. An answer with no window of its own says nothing about days.
 class _Provenance extends StatelessWidget {
   final PlatformWindowModel? window;
   final DateTime? generatedAt;
@@ -229,18 +234,19 @@ class _Provenance extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PlatformWindowModel? window = this.window;
-    final DateTime? generatedAt = this.generatedAt;
-    final TextStyle style = robotoRegular.copyWith(
-        fontSize: 13.5, color: Theme.of(context).hintColor);
+    final TextStyle style = LavkooType.note
+        .copyWith(height: 1.5, color: LavkooPalette.of(context).mutedText);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (window != null)
-        Text(PlatformAdminTexts.windowSummary(context, window), style: style),
-      if (window != null && window.clamped)
-        Text(getTranslated('platform_admin_window_cut', context)!,
-            style: style),
-      if (generatedAt != null)
-        Text(PlatformAdminTexts.updatedAt(context, generatedAt), style: style),
-    ]);
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (window != null)
+            Text(PlatformAdminTexts.windowSummary(context, window),
+                style: style),
+          if (window != null && window.clamped)
+            Text(getTranslated('platform_admin_window_cut', context)!,
+                style: style),
+          if (generatedAt != null) PlatformAgeWidget(at: generatedAt),
+        ]);
   }
 }

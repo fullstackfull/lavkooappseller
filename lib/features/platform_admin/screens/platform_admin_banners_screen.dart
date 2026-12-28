@@ -10,11 +10,13 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_hung_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_page_map.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The banners of one market: showing and hiding one, writing its words, changing its pictures, and a new one that begins hidden.
 class PlatformAdminBannersScreen extends StatefulWidget {
@@ -89,21 +91,19 @@ class _PlatformAdminBannersScreenState
             chooseOneMarket:
                 getTranslated('platform_admin_banners_one_market', context)!,
             nothingHere: getTranslated('platform_admin_no_banners', context)!,
-            above: <Widget>[
-              if (_part.may(PlatformCapability.bannerDrafts) &&
-                  _part.places.isNotEmpty) ...<Widget>[
-                FilledButton.icon(
-                  onPressed: () {
-                    _part.forgetRefusal();
-                    setState(() => _isAdding = true);
-                  },
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(
-                      getTranslated('platform_admin_new_banner', context)!),
-                ),
-                const SizedBox(height: 12),
-              ],
-            ],
+            gap: 26,
+            foot: _part.may(PlatformCapability.bannerDrafts) &&
+                    _part.places.isNotEmpty
+                ? PlatformFormFoot(
+                    text: getTranslated('platform_admin_new_banner', context)!,
+                    icon: Icons.add_rounded,
+                    isBusy: false,
+                    onPressed: () {
+                      _part.forgetRefusal();
+                      setState(() => _isAdding = true);
+                    },
+                  )
+                : null,
             tileOf: (PlatformBannerModel banner) => _BannerTile(
               banner: banner,
               isBusy: _part.isWriting,
@@ -125,6 +125,7 @@ class _PlatformAdminBannersScreenState
       );
 }
 
+/// A banner where it hangs: its picture under its lamp, and the page of the shop with its place lit beside its name.
 class _BannerTile extends StatelessWidget {
   final PlatformBannerModel banner;
   final bool isBusy;
@@ -140,83 +141,96 @@ class _BannerTile extends StatelessWidget {
       this.onShowOrHide});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            PlatformHungPicture(
+              isLit: banner.isShown,
+              picture: _onTheWall(banner.picture),
+              subTitle: banner.subTitle,
+              buttonText: banner.buttonText,
+            ),
+            const SizedBox(height: 14),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              PlatformPageMap(place: banner.place),
+              const SizedBox(width: 14),
+              Expanded(child: _words(context)),
+            ]),
+          ]);
+
+  Widget _words(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final String place = PlatformAdminTexts.bannerPlace(context, banner.place);
 
-    return PlatformAdminPanel(
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            PlatformPicture(
-                address: banner.picture, size: 120, width: double.infinity),
-            const SizedBox(height: 12),
-            Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: <Widget>[
-                  Text(banner.title ?? place,
-                      style: robotoBold.copyWith(
-                          fontSize: 15, color: palette.text)),
-                  PlatformAdminTag(
-                    label:
-                        PlatformAdminTexts.shownOrHidden(context, banner.state),
-                    color: banner.isShown ? palette.success : palette.mutedText,
-                  ),
-                ]),
-            if (banner.title != null)
-              Text(place,
-                  style: robotoRegular.copyWith(
-                      fontSize: 13.5, height: 1.6, color: palette.mutedText)),
-            if (banner.subTitle != null)
-              Text(banner.subTitle!,
-                  style: robotoRegular.copyWith(
-                      fontSize: 13.5, height: 1.6, color: palette.mutedText)),
-            if (!banner.mayChange)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                    getTranslated('platform_admin_banner_elsewhere', context)!,
-                    style: robotoRegular.copyWith(
-                        fontSize: 13, height: 1.5, color: palette.warning)),
-              ),
-            if (onWrite != null ||
-                onChangePicture != null ||
-                onShowOrHide != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                  if (onWrite != null)
-                    TextButton(
-                      style: platformActionStyle(context),
-                      onPressed: isBusy ? null : onWrite,
-                      child: Text(
-                          getTranslated('platform_admin_edit_words', context)!),
-                    ),
-                  if (onChangePicture != null)
-                    TextButton(
-                      style: platformActionStyle(context),
-                      onPressed: isBusy ? null : onChangePicture,
-                      child: Text(getTranslated(
-                          'platform_admin_change_picture', context)!),
-                    ),
-                  if (onShowOrHide != null)
-                    TextButton(
-                      style: platformActionStyle(context),
-                      onPressed: isBusy ? null : onShowOrHide,
-                      child: Text(getTranslated(
-                          banner.isShown
-                              ? 'platform_admin_hide_banner'
-                              : 'platform_admin_show_banner',
-                          context)!),
-                    ),
-                ]),
-              ),
-          ]),
-    );
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(banner.title ?? place,
+              style: LavkooType.words(16, FontWeight.w800, palette.text)),
+          Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                if (banner.title != null)
+                  Text(place,
+                      style:
+                          LavkooType.note.copyWith(color: palette.secondText)),
+                PlatformAdminTag(
+                  label: PlatformAdminTexts.shownOrHidden(context, banner.state),
+                  color: banner.isShown ? palette.success : palette.mutedText,
+                ),
+              ]),
+          if (!banner.mayChange)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                  getTranslated('platform_admin_banner_elsewhere', context)!,
+                  style: LavkooType.note.copyWith(color: palette.warning)),
+            ),
+          if (onWrite != null || onChangePicture != null || onShowOrHide != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                if (onShowOrHide != null)
+                  _act(
+                      context,
+                      banner.isShown
+                          ? 'platform_admin_hide_banner'
+                          : 'platform_admin_show_banner',
+                      banner.isShown
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      onShowOrHide),
+                if (onWrite != null)
+                  _act(context, 'platform_admin_edit_words',
+                      Icons.edit_outlined, onWrite),
+                if (onChangePicture != null)
+                  _act(context, 'platform_admin_change_picture',
+                      Icons.photo_library_outlined, onChangePicture),
+              ]),
+            ),
+        ]);
   }
+
+  Widget _act(BuildContext context, String key, IconData icon,
+          VoidCallback? act) =>
+      TextButton.icon(
+        style: platformActionStyle(context),
+        onPressed: isBusy ? null : act,
+        icon: Icon(icon, size: 18),
+        label: Text(getTranslated(key, context)!),
+      );
 }
+
+/// The picture as it fills its frame: the one just chosen, else the one the server has.
+Widget _onTheWall(String? address, [PlatformPickedPicture? picked]) =>
+    picked != null
+        ? Image.memory(picked.bytes, fit: BoxFit.cover)
+        : PlatformPicture(
+            address: address,
+            size: double.infinity,
+            width: double.infinity,
+            isBare: true);
 
 /// The three words a banner has, as fields.
 class _BannerWords {
@@ -326,9 +340,15 @@ class _BannerWordsPageState extends State<_BannerWordsPage> {
           PlatformAdminFailureBanner(failure: refusal),
           const SizedBox(height: 14)
         ],
-        PlatformPicture(
-            address: widget.banner.picture, size: 140, width: double.infinity),
-        const SizedBox(height: 16),
+        PlatformHungPicture(
+          isLit: widget.banner.isShown || _isChanged,
+          picture: _onTheWall(widget.banner.picture),
+          title: _words.title.text,
+          subTitle: _words.subTitle.text,
+          buttonText: _words.buttonText.text,
+          height: 190,
+        ),
+        const SizedBox(height: 22),
         ..._words.fields(context,
             refused: refusal?.fields ?? const <String>[],
             onChanged: () => setState(() {})),
@@ -385,7 +405,7 @@ class _BannerPicturesPageState extends State<_BannerPicturesPage> {
 
     return PlatformInsidePage(
       title: getTranslated('platform_admin_change_picture', context)!,
-      note: banner.title == null ? place : '${banner.title} \u00b7 $place',
+      note: listed(context, <String?>[banner.title, place]),
       onBack: widget.onBack,
       hasUnsaved: _isChanged,
       foot: PlatformFormFoot(
@@ -400,6 +420,7 @@ class _BannerPicturesPageState extends State<_BannerPicturesPage> {
         ],
         PlatformPictureField(
           name: getTranslated('platform_admin_banner_picture', context)!,
+          screen: PlatformScreen.wide,
           address: banner.picture,
           picked: _picture,
           fits: widget.part.fits(banner.place, field: 'picture'),
@@ -411,6 +432,7 @@ class _BannerPicturesPageState extends State<_BannerPicturesPage> {
         ),
         PlatformPictureField(
           name: getTranslated('platform_admin_banner_mobile_picture', context)!,
+          screen: PlatformScreen.phone,
           address: banner.mobilePicture,
           note: banner.mobilePicture == null
               ? getTranslated('platform_admin_phones_see_the_other', context)
@@ -507,13 +529,21 @@ class _NewBannerPageState extends State<_NewBannerPage> {
         onPressed: _isComplete ? _save : null,
       ),
       children: <Widget>[
-        PlatformAdminNote(
-            text: getTranslated('platform_admin_new_banner_note', context)!),
-        const SizedBox(height: 14),
         if (refusal != null) ...<Widget>[
           PlatformAdminFailureBanner(failure: refusal),
           const SizedBox(height: 14)
         ],
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          PlatformPageMap(
+            place: _place,
+            width: 96,
+            picture: _picture == null ? null : _onTheWall(null, _picture),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
         LavkooSelectWidget<String>(
           label: getTranslated('platform_admin_banner_place', context)!,
           isRequired: true,
@@ -524,10 +554,18 @@ class _NewBannerPageState extends State<_NewBannerPage> {
           chosen: _place,
           onChosen: (String place) => setState(() => _place = place),
         ),
-        const SizedBox(height: 16),
+                  const SizedBox(height: 14),
+                  Text(getTranslated('platform_admin_new_banner_note', context)!,
+                      style: LavkooType.note.copyWith(
+                          color: LavkooPalette.of(context).secondText)),
+                ]),
+          ),
+        ]),
+        const SizedBox(height: 20),
         PlatformPictureField(
           name: getTranslated('platform_admin_banner_picture', context)!,
           isRequired: true,
+          screen: PlatformScreen.wide,
           picked: _picture,
           fits: widget.part.fits(_place, field: 'picture'),
           error: PlatformAdminTexts.fieldError(context, refused, 'picture'),
@@ -538,6 +576,7 @@ class _NewBannerPageState extends State<_NewBannerPage> {
         PlatformPictureField(
           name: getTranslated('platform_admin_banner_mobile_picture', context)!,
           note: getTranslated('optional', context),
+          screen: PlatformScreen.phone,
           picked: _mobilePicture,
           fits: widget.part.fits(_place, field: 'mobile_picture'),
           error:

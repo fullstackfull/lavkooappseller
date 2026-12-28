@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_return_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// One market's refund requests, newest first: the list behind the returns
 /// figures on its card.
@@ -36,11 +36,12 @@ class PlatformAdminReturnsScreen extends StatelessWidget {
           chooseOneMarket:
               getTranslated('platform_admin_returns_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_returns', context)!,
+          emptyScene: LavkooScene.parcel,
           rows: <Widget>[
             for (final PlatformReturnModel request in controller.returns)
               Padding(
                 padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    const EdgeInsets.only(bottom: 12),
                 child: PlatformReturnTile(request: request),
               ),
           ],

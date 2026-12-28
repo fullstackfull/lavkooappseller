@@ -1,21 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_code_field.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_second_factor_formatters.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The second step of the platform admin's sign-in: the code of an authenticator app, or one of the recovery codes.
 ///
@@ -36,6 +36,9 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
   late final PlatformAdminController _controller;
   late PlatformAdminMfaMethod _method;
   Timer? _timer;
+
+  /// What is wrong with the shape of what was typed, before it was sent anywhere.
+  String? _fault;
 
   @override
   void initState() {
@@ -89,52 +92,67 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
           final bool canSwitch = controller.secondFactorMethods.length == PlatformAdminMfaMethod.values.length;
 
           return LavkooGateWidget(
+            plate: getTranslated('platform_admin_title', context),
+            standing: const LavkooSceneWidget(LavkooScene.lock,
+                size: LavkooGateWidget.height),
             title: getTranslated('platform_admin_mfa_title', context)!,
             note: _usingRecoveryCode
                 ? getTranslated('platform_admin_mfa_subtitle_recovery', context)
                 : getTranslated('platform_admin_mfa_subtitle_totp', context),
             onBack: _controller.cancelSecondFactor,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (failure != null) ...[
-                PlatformAdminFailureBanner(
-                  failure: failure,
-                  message: PlatformAdminTexts.secondFactorFailure(context, failure,
-                      triesLeft: controller.secondFactorTriesLeft),
-                ),
-                const SizedBox(height: Dimensions.paddingSizeDefault),
-              ],
-              _codeField(context),
-              const SizedBox(height: Dimensions.paddingSizeExtraLarge),
-              CustomButtonWidget(
-                backgroundColor: waiting ? Theme.of(context).hintColor : Theme.of(context).primaryColor,
-                btnTxt: getTranslated('platform_admin_mfa_verify_button', context),
-                isLoading: controller.isVerifyingSecondFactor,
-                onTap: waiting ? null : _submit,
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-              if (canSwitch)
-                Center(
-                  child: TextButton(
-                    onPressed: controller.isVerifyingSecondFactor ? null : _switchMethod,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  PlatformCodeField(
+                    controller: _code,
+                    focusNode: _codeFocus,
+                    isRecoveryCode: _usingRecoveryCode,
+                    fault: _fault ??
+                        (failure == null
+                            ? null
+                            : PlatformAdminTexts.secondFactorFailure(
+                                context, failure,
+                                triesLeft: controller.secondFactorTriesLeft)),
+                    field: _codeField(context),
+                  ),
+                  const SizedBox(height: 26),
+                  CustomButtonWidget(
+                    backgroundColor: waiting
+                        ? LavkooPalette.of(context).mutedText
+                        : LavkooPalette.of(context).primary,
+                    btnTxt: getTranslated(
+                        'platform_admin_mfa_verify_button', context),
+                    isLoading: controller.isVerifyingSecondFactor,
+                    onTap: waiting ? null : _submit,
+                  ),
+                  const SizedBox(height: 14),
+                  if (canSwitch)
+                    TextButton(
+                      onPressed: controller.isVerifyingSecondFactor
+                          ? null
+                          : _switchMethod,
+                      child: Text(
+                        _usingRecoveryCode
+                            ? getTranslated(
+                                'platform_admin_mfa_use_code', context)!
+                            : getTranslated(
+                                'platform_admin_mfa_use_recovery', context)!,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                        foregroundColor: LavkooPalette.of(context).secondText),
+                    onPressed: controller.isVerifyingSecondFactor
+                        ? null
+                        : controller.cancelSecondFactor,
                     child: Text(
-                      _usingRecoveryCode
-                          ? getTranslated('platform_admin_mfa_use_code', context)!
-                          : getTranslated('platform_admin_mfa_use_recovery', context)!,
+                      getTranslated(
+                          'platform_admin_mfa_back_to_sign_in', context)!,
                       textAlign: TextAlign.center,
                     ),
                   ),
-                ),
-              Center(
-                child: TextButton(
-                  onPressed: controller.isVerifyingSecondFactor ? null : controller.cancelSecondFactor,
-                  child: Text(
-                    getTranslated('platform_admin_mfa_back_to_sign_in', context)!,
-                    textAlign: TextAlign.center,
-                    style: robotoRegular.copyWith(color: Theme.of(context).hintColor),
-                  ),
-                ),
-              ),
-            ]),
+                ]),
           );
         },
       ),
@@ -145,28 +163,39 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
     return CustomTextFieldWidget(
       key: ValueKey<PlatformAdminMfaMethod>(_method),
       border: true,
-      prefixIcon: _usingRecoveryCode ? Icons.vpn_key_outlined : Icons.pin_outlined,
+      prefixIcon: _usingRecoveryCode ? Icons.vpn_key_outlined : null,
       hintText: _usingRecoveryCode
-          ? getTranslated('platform_admin_mfa_recovery_hint', context)
+          ? 'abcde-fghij'
           : getTranslated('platform_admin_mfa_code_hint', context),
       focusNode: _codeFocus,
       controller: _code,
-      textInputType: _usingRecoveryCode ? TextInputType.text : TextInputType.number,
+      textInputType:
+          _usingRecoveryCode ? TextInputType.text : TextInputType.number,
       textInputAction: TextInputAction.done,
       inputFormatters: <TextInputFormatter>[
-        _usingRecoveryCode ? platformRecoveryCodeInputFormatter : const PlatformCodeInputFormatter(),
+        _usingRecoveryCode
+            ? platformRecoveryCodeInputFormatter
+            : const PlatformCodeInputFormatter(),
       ],
-      maxSize: _usingRecoveryCode ? platformRecoveryCodeMaxLength : PlatformSecondFactorInput.codeLength,
+      maxSize: _usingRecoveryCode
+          ? platformRecoveryCodeMaxLength
+          : PlatformSecondFactorInput.codeLength,
       autocorrect: false,
       enableSuggestions: false,
       enableIMEPersonalizedLearning: false,
+      onChanged: (_) => _forgetTheFault(),
       onFieldSubmit: (_) => _submit(),
     );
+  }
+
+  void _forgetTheFault() {
+    if (_fault != null) setState(() => _fault = null);
   }
 
   void _switchMethod() {
     setState(() {
       _method = _usingRecoveryCode ? PlatformAdminMfaMethod.totp : PlatformAdminMfaMethod.recoveryCode;
+      _fault = null;
       _code.clear();
     });
   }
@@ -177,13 +206,10 @@ class _PlatformAdminSecondFactorScreenState extends State<PlatformAdminSecondFac
         : PlatformSecondFactorInput.code(_code.text);
 
     if (value == null) {
-      showCustomSnackBarWidget(
-        _usingRecoveryCode
-            ? getTranslated('platform_admin_mfa_enter_recovery', context)
-            : getTranslated('platform_admin_mfa_enter_code', context),
-        context,
-        sanckBarType: SnackBarType.warning,
-      );
+      LavkooHaptics.warning();
+      setState(() => _fault = _usingRecoveryCode
+          ? getTranslated('platform_admin_mfa_enter_recovery', context)
+          : getTranslated('platform_admin_mfa_enter_code', context));
       return;
     }
 

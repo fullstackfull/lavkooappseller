@@ -5,7 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spark_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_code_disc.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -67,7 +67,7 @@ class _Market extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 16, 12),
               child: Row(children: <Widget>[
-                PlatformCodeDisc(market.market, isOpen: isOpen, size: 42),
+                PlatformDoorway.of(market.market, isLit: isOpen, width: 36),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

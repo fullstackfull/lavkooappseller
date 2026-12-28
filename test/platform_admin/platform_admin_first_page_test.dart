@@ -89,7 +89,7 @@ void main() {
     testWidgets('names the days once', (WidgetTester tester) async {
       await open(tester);
 
-      expect(find.textContaining('17 Nov 2026 · 7 days'), findsNothing);
+      expect(find.textContaining('17 Nov 2026, 7 days'), findsNothing);
       expect(find.textContaining('Updated'), findsOneWidget);
     });
   });
@@ -245,7 +245,7 @@ void main() {
       expect(find.byType(PlatformTrendsStage), findsNothing);
       expect(find.byType(PlatformMarketRows), findsNothing);
       expect(find.byType(PlatformMarketCard), findsWidgets);
-      expect(find.textContaining('17 Nov 2026 · 7 days'), findsOneWidget);
+      expect(find.textContaining('17 Nov 2026, 7 days'), findsOneWidget);
 
       await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await ManagementShell.settle(tester);

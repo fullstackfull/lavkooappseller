@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
@@ -11,7 +12,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_step_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// One market's orders, newest first: the list behind the counts on its card.
 ///
@@ -53,19 +53,21 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
           header: controller.narrowingOf(PlatformAlertPlace.orders) == null
               ? PlatformAdminExportPanel(controller: controller)
               : null,
-          rows: <Widget>[
-            for (final PlatformOrderModel order in controller.orders)
-              Padding(
-                padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                child: PlatformOrderTile(
-                  order: order,
-                  onMove: (operations?.may(PlatformCapability.orderSteps) ?? false) && !_ended.contains(order.status)
-                      ? () => showPlatformOrderSteps(context, part: operations!, orderId: order.id)
-                      : null,
-                ),
-              ),
-          ],
+          emptyScene: LavkooScene.parcelOpen,
+          rows: platformOrdersByDay(
+            context,
+            controller.orders,
+            (PlatformOrderModel order, bool isLast) => PlatformOrderTile(
+              order: order,
+              isLast: isLast,
+              onMove: (operations?.may(PlatformCapability.orderSteps) ??
+                          false) &&
+                      !_ended.contains(order.status)
+                  ? () => showPlatformOrderSteps(context,
+                      part: operations!, orderId: order.id)
+                  : null,
+            ),
+          ),
         );
       },
     );
