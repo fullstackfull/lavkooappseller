@@ -85,8 +85,9 @@ class _SalesSheetWidgetState extends State<SalesSheetWidget> {
                 why: getTranslated(whyUnread, context),
                 again: () => controller.readOver(_over))
           else
+            // As tall as what they wait for, so that the sheet stands still when another period is chosen.
             const LavkooBonesWidget(
-                height: 150, count: 2, padding: EdgeInsets.zero),
+                height: 200, count: 3, padding: EdgeInsets.zero),
         ],
       ),
     );

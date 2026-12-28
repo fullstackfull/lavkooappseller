@@ -270,7 +270,7 @@ void main() {
 
       expect(find.byType(PlatformHealthCard), findsNothing);
       expect(find.byType(PlatformAdminFailureView), findsOneWidget);
-      expect(find.byType(ElevatedButton), findsWidgets, reason: 'the failure view offers a retry');
+      expect(find.byType(FilledButton), findsWidgets, reason: 'the failure view offers a retry');
     });
   });
 
