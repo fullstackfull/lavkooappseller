@@ -79,7 +79,8 @@
   "warning_amber_rounded",
   "warning_amber_outlined",
   "warning_rounded",
-  "warning_amber"
+  "warning_amber",
+  "report_problem_outlined"
  ],
  "eye": [
   "visibility",
@@ -132,7 +133,8 @@
  "calendar": [
   "calendar_today",
   "calendar_today_outlined",
-  "calendar_today_rounded"
+  "calendar_today_rounded",
+  "event_rounded"
  ],
  "calendar-days": [
   "calendar_month_rounded",
@@ -164,11 +166,13 @@
  ],
  "arrow-up": [
   "arrow_upward",
-  "arrow_upward_rounded"
+  "arrow_upward_rounded",
+  "north_rounded"
  ],
  "arrow-down": [
   "arrow_downward",
-  "arrow_downward_rounded"
+  "arrow_downward_rounded",
+  "south_rounded"
  ],
  "arrow-up-right": [
   "north_east_rounded",
@@ -247,7 +251,8 @@
   "search_off_outlined"
  ],
  "zoom-in": [
-  "zoom_in"
+  "zoom_in",
+  "zoom_in_rounded"
  ],
  "user-round": [
   "person",
@@ -380,7 +385,8 @@
   "error_rounded"
  ],
  "octagon-alert": [
-  "report_gmailerrorred_outlined"
+  "report_gmailerrorred_outlined",
+  "report_outlined"
  ],
  "check": [
   "check",
@@ -471,7 +477,8 @@
  ],
  "list-checks": [
   "checklist_rounded",
-  "playlist_add_check_rounded"
+  "playlist_add_check_rounded",
+  "rule_rounded"
  ],
  "image-plus": [
   "add_photo_alternate_outlined",
@@ -666,14 +673,17 @@
   "document_scanner_outlined"
  ],
  "qr-code": [
-  "qr_code_2_rounded"
+  "qr_code_2_rounded",
+  "qr_code_rounded"
  ],
  "smartphone": [
   "phone_android_outlined",
-  "smartphone_rounded"
+  "smartphone_rounded",
+  "phone_iphone_rounded"
  ],
  "monitor-smartphone": [
-  "devices_other_outlined"
+  "devices_other_outlined",
+  "devices_rounded"
  ],
  "heart-pulse": [
   "monitor_heart_outlined"
@@ -795,7 +805,8 @@
  ],
  "headset": [
   "support_agent_outlined",
-  "support_agent_rounded"
+  "support_agent_rounded",
+  "headset_mic_outlined"
  ],
  "send": [
   "send",
@@ -896,7 +907,8 @@
   "contrast_rounded"
  ],
  "shapes": [
-  "category_outlined"
+  "category_outlined",
+  "widgets_outlined"
  ],
  "dices": [
   "casino_outlined"
@@ -947,5 +959,86 @@
  "house": [
   "home_outlined",
   "home_rounded"
+ ],
+ "door-open": [
+  "meeting_room_outlined"
+ ],
+ "arrow-up-down": [
+  "swap_vert_rounded"
+ ],
+ "fingerprint-pattern": [
+  "fingerprint_rounded"
+ ],
+ "log-in": [
+  "login_rounded"
+ ],
+ "link": [
+  "link_rounded"
+ ],
+ "unlink": [
+  "link_off_rounded"
+ ],
+ "gift": [
+  "card_giftcard_rounded"
+ ],
+ "credit-card": [
+  "credit_card_rounded"
+ ],
+ "piggy-bank": [
+  "savings_outlined"
+ ],
+ "chart-pie": [
+  "pie_chart_outline_rounded"
+ ],
+ "plane-takeoff": [
+  "flight_takeoff_rounded"
+ ],
+ "locate-fixed": [
+  "my_location_rounded"
+ ],
+ "route": [
+  "route_outlined"
+ ],
+ "scale": [
+  "scale_outlined"
+ ],
+ "ruler": [
+  "straighten_rounded"
+ ],
+ "archive": [
+  "archive_outlined"
+ ],
+ "archive-restore": [
+  "unarchive_outlined"
+ ],
+ "droplet": [
+  "water_drop_outlined"
+ ],
+ "flower-2": [
+  "spa_outlined"
+ ],
+ "star-half": [
+  "star_half_rounded"
+ ],
+ "wrench": [
+  "build_outlined"
+ ],
+ "brush": [
+  "brush_outlined"
+ ],
+ "thumbs-up": [
+  "thumb_up_outlined"
+ ],
+ "bookmark": [
+  "bookmark_border_rounded"
+ ],
+ "mic": [
+  "mic_none_rounded"
+ ],
+ "video": [
+  "videocam_outlined"
+ ],
+ "square": [
+  "stop_rounded"
  ]
 }
