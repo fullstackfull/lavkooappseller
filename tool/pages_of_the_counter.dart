@@ -385,8 +385,9 @@ Widget _withAProduct(Widget Function(Product product) sheet) => _Over(
 Future<Product> _productOfTheShop(BuildContext context) async {
   final ProductController goods = context.read<ProductController>();
   final String seller = '${context.read<ProfileController>().userId}';
-  for (int page = 1; page < 20; page++) {
-    await goods.getSellerProductList(seller, page, 'ar', '');
+  // Twice round: a server that is busy may leave out a page the first time.
+  for (int page = 1; page <= 40; page++) {
+    await goods.getSellerProductList(seller, (page - 1) % 20 + 1, 'ar', '');
     for (final Product product
         in goods.sellerProductModel?.products ?? <Product>[]) {
       if (product.id == _product) return product;
