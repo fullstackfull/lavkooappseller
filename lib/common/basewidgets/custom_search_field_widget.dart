@@ -1,8 +1,7 @@
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 class CustomSearchFieldWidget extends StatefulWidget {
   final TextEditingController? controller;
@@ -33,6 +32,10 @@ class CustomSearchFieldWidget extends StatefulWidget {
 }
 
 class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
+  static OutlineInputBorder _line(Color color, [double width = 1]) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(LavkooShape.touch / 2),
+      borderSide: BorderSide(color: color, width: width));
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
@@ -42,17 +45,20 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
         child: TextField(
           controller: widget.controller,
           textInputAction: TextInputAction.search,
-          style: robotoRegular.copyWith(fontSize: 14.5, color: palette.text),
+          style: LavkooType.note.copyWith(color: palette.text),
           decoration: InputDecoration(
             hintText: widget.hint,
             hintMaxLines: 1,
             isDense: true,
-            fillColor: palette.surface,
+            fillColor: palette.fill,
+            border: _line(palette.border),
+            enabledBorder: _line(palette.border),
+            focusedBorder: _line(palette.accent, 1.5),
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             prefixIcon: IconButton(
               tooltip: getTranslated('search', context),
               onPressed: () => widget.iconPressed(),
-              icon: Icon(Icons.search_rounded, color: palette.primary, size: 22),
+              icon: Icon(Icons.search_rounded, color: palette.mutedText, size: 21),
             ),
             suffixIcon: widget.onClear == null ? null : IconButton(
               tooltip: getTranslated('clear', context),
@@ -66,9 +72,10 @@ class _CustomSearchFieldWidgetState extends State<CustomSearchFieldWidget> {
       ),
       if (widget.isFilter) Padding(
         padding: const EdgeInsetsDirectional.only(start: 10),
-        child: LavkooIconButtonWidget(
+        child: LavkooRoundButtonWidget(
           icon: Icons.tune_rounded,
           label: getTranslated('filter_data', context) ?? '',
+          size: LavkooShape.touch,
           onTap: widget.filterAction as void Function()?,
         ),
       ),

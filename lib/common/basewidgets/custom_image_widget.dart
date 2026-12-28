@@ -12,11 +12,14 @@ class CustomImageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Widget standIn = Image.asset(placeholder?? Images.placeholderImage, height: height, width: width, fit: BoxFit.cover);
+    if (image.isEmpty) return standIn;
+
     return CachedNetworkImage(
-      placeholder: (context, url) => Image.asset(placeholder?? Images.placeholderImage, height: height, width: width, fit: BoxFit.cover),
+      placeholder: (context, url) => standIn,
       imageUrl: image, fit: fit,
       height: height,width: width,
-      errorWidget: (c, o, s) => Image.asset(placeholder?? Images.placeholderImage, height: height, width: width, fit: BoxFit.cover),
+      errorWidget: (c, o, s) => standIn,
     );
   }
 }
