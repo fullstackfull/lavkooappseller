@@ -222,7 +222,7 @@ class _Place extends StatelessWidget {
               ]);
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
+              padding: const EdgeInsets.symmetric(horizontal: 1),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

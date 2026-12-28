@@ -95,7 +95,7 @@ class _Head extends StatelessWidget {
           padding: EdgeInsets.only(top: hasMenu ? 8 : 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text(title.isEmpty ? getTranslated('coupon_title', context)! : title,
-                maxLines: 2,
+                maxLines: LavkooLetters.areLarge(context) ? 4 : 2,
                 overflow: TextOverflow.ellipsis,
                 style: LavkooType.words(15, FontWeight.w800, title.isEmpty ? palette.mutedText : palette.text)),
             if (life != CouponLife.running)

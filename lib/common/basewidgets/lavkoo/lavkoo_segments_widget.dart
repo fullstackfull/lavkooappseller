@@ -84,19 +84,22 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
     widget.onChosen(segment);
   }
 
-  /// What part of the width each segment has. All the same, until the letters are so large that a long word would
-  /// be written smaller than the short one beside it.
-  List<double> _sharesOf(BuildContext context) {
-    final Iterable<String> words = widget.segments.values;
-    if (!LavkooLetters.areLarge(context)) {
-      return List<double>.filled(words.length, 1 / words.length);
-    }
+  /// The edges of the page and of the track, which no segment has.
+  static const double _edges = 40;
 
+  /// What part of the width each segment has. All the same, unless a long word would then be written smaller than the
+  /// short one beside it.
+  List<double> _sharesOf(BuildContext context) {
     final List<double> widths = <double>[
-      for (final String word in words)
+      for (final String word in widget.segments.values)
         LavkooLetters.widestLine(context, <String>[word], LavkooType.label) +
             _Segment.beside * 2,
     ];
+    final double share =
+        (MediaQuery.sizeOf(context).width - _edges) / widths.length;
+    if (widths.every((double wide) => wide <= share)) {
+      return List<double>.filled(widths.length, 1 / widths.length);
+    }
     final double whole =
         widths.fold(0, (double sum, double wide) => sum + wide);
 

@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/awning_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/helper/door_of_the_shop.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/door_sign_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
@@ -178,7 +179,7 @@ class ShopFrontWidget extends StatelessWidget {
                           name.trim().isEmpty
                               ? getTranslated('shop_name', context)!
                               : name,
-                          maxLines: 2,
+                          maxLines: LavkooLetters.areLarge(context) ? 3 : 2,
                           style: LavkooType.words(
                                   20,
                                   FontWeight.w800,

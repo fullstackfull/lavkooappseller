@@ -80,6 +80,9 @@ class LavkooBusyButtonWidget extends StatelessWidget {
                       child: Text(text,
                           textAlign: TextAlign.center,
                           maxLines: LavkooLetters.areLarge(context) ? 2 : 1,
+                          style: LavkooLetters.areLarge(context)
+                              ? const TextStyle(height: 1.1)
+                              : null,
                           overflow: TextOverflow.ellipsis)),
                 ]),
     );

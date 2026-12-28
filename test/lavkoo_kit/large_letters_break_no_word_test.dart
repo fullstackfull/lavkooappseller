@@ -53,8 +53,7 @@ void main() {
         .toList();
   }
 
-  testWidgets(
-      'a long choice has more of the width only where letters are large',
+  testWidgets('a long choice has more of the width only where it needs it',
       (WidgetTester tester) async {
     final List<double> usual = await widths(tester, 1);
     expect(usual.first, usual.last);
