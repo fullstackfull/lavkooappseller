@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/coupon/widgets/coupon_worth_widget
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A coupon as it is handed out: what it takes off shines while the coupon works, its days are a thread,
@@ -118,11 +119,19 @@ class _Foot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
-      Flexible(child: CouponCodeWidget(code: coupon.code ?? '')),
-      if (coupon.mayChange != false) ...<Widget>[
-        const SizedBox(width: 8),
-        Semantics(
+    final Widget code = CouponCodeWidget(code: coupon.code ?? '');
+    final Widget? onOff = coupon.mayChange == false ? null : _switch(context);
+    if (LavkooLetters.areLarge(context)) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 10, children: <Widget>[code, if (onOff != null) onOff]);
+    }
+
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, spacing: 8, children: <Widget>[
+      Flexible(child: code),
+      if (onOff != null) onOff,
+    ]);
+  }
+
+  Widget _switch(BuildContext context) => Semantics(
           label: '${getTranslated('statuss', context)}: ${getTranslated(coupon.status == 1 ? 'active' : 'inactive', context)}',
           child: LavkooSwitchWidget(
             isOn: coupon.status == 1,
@@ -130,10 +139,7 @@ class _Foot extends StatelessWidget {
                 ? _sayItIsThePlatforms(context)
                 : Provider.of<CouponController>(context, listen: false).updateCouponStatus(context, coupon.id, isActive ? 1 : 0, index),
           ),
-        ),
-      ],
-    ]);
-  }
+        );
 }
 
 /// What can be done with a coupon of the shop; one of the platform says why it cannot.

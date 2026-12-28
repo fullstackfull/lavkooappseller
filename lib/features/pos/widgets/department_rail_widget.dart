@@ -88,7 +88,7 @@ class DepartmentWidget extends StatelessWidget {
       child: LavkooPressWidget(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 6, 6, 8),
+          padding: const EdgeInsets.fromLTRB(2, 6, 2, 8),
           child: Column(children: <Widget>[
             AnimatedContainer(
               duration: duration,

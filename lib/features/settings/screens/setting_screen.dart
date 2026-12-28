@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/models/language_model.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// How delivery is charged in the shop, and the language the app speaks.
@@ -102,30 +103,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         .copyWith(height: 1.55, color: palette.secondText)),
               ),
             const SizedBox(height: 18),
-            Row(spacing: 10, children: <Widget>[
-              Expanded(
-                flex: 4,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(padding: _buttonPadding),
-                  onPressed: () => showLavkooSheet<void>(
-                      context, (_) => const ChooseShippingDialogWidget()),
-                  child: Text(getTranslated('shipping_setting', context)!),
-                ),
-              ),
-              Expanded(
-                flex: 5,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(padding: _buttonPadding),
-                  onPressed: () => _open(const ShippingMainScreen()),
-                  child: Text(getTranslated('shipping_costs', context)!),
-                ),
-              ),
-            ]),
+            if (LavkooLetters.areLarge(context))
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: <Widget>[_toTheCharges(), _toAnotherWay()],
+              )
+            else
+              Row(spacing: 10, children: <Widget>[
+                Expanded(flex: 4, child: _toAnotherWay()),
+                Expanded(flex: 5, child: _toTheCharges()),
+              ]),
           ],
         );
       }),
     );
   }
+
+  Widget _toAnotherWay() => OutlinedButton(
+        style: OutlinedButton.styleFrom(padding: _buttonPadding),
+        onPressed: () => showLavkooSheet<void>(
+            context, (_) => const ChooseShippingDialogWidget()),
+        child: Text(getTranslated('shipping_setting', context)!),
+      );
+
+  Widget _toTheCharges() => FilledButton(
+        style: FilledButton.styleFrom(padding: _buttonPadding),
+        onPressed: () => _open(const ShippingMainScreen()),
+        child: Text(getTranslated('shipping_costs', context)!),
+      );
 
   /// Every language in its own letters, the one that is spoken large.
   Widget _languages() {
@@ -135,27 +141,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return LavkooPaperWidget(
       onTap: _openLanguages,
       padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
-      child: Row(children: <Widget>[
-        Expanded(
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: 18,
-            runSpacing: 4,
-            children: <Widget>[
-              for (final LanguageModel language
-                  in context.watch<LocalizationController>().languages)
-                Text(language.languageName ?? '',
-                    style: language.languageCode == spoken
-                        ? LavkooType.words(25, FontWeight.w800, palette.text)
-                        : LavkooType.words(
-                            16, FontWeight.w500, palette.mutedText)),
-            ],
-          ),
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 10,
+          children: <Widget>[
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 18,
+              runSpacing: 4,
+              children: <Widget>[
+                for (final LanguageModel language
+                    in context.watch<LocalizationController>().languages)
+                  Text(language.languageName ?? '',
+                      style: language.languageCode == spoken
+                          ? LavkooType.words(25, FontWeight.w800, palette.text)
+                          : LavkooType.words(
+                              16, FontWeight.w500, palette.mutedText)),
+              ],
+            ),
+            Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              Flexible(
+                child: Text(getTranslated('choose_language', context)!,
+                    style: LavkooType.label.copyWith(color: palette.primary)),
+              ),
+              Icon(Icons.chevron_right_rounded, size: 22, color: palette.primary),
+            ]),
+          ],
         ),
-        Text(getTranslated('choose_language', context)!,
-            style: LavkooType.label.copyWith(color: palette.primary)),
-        Icon(Icons.chevron_right_rounded, size: 22, color: palette.primary),
-      ]),
+      ),
     );
   }
 }

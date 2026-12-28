@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.da
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One line of the bill, read like the line of a receipt: how many, what, and what they come to. The line that is touched
@@ -59,7 +60,7 @@ class ItemCartWidget extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 9),
             child: Row(spacing: 12, children: <Widget>[
               _picture(palette),
-              Expanded(child: _words(palette)),
+              Expanded(child: _words(context, palette)),
               _worth(context),
             ]),
           ),
@@ -98,10 +99,12 @@ class ItemCartWidget extends StatelessWidget {
         ],
       );
 
-  Widget _words(LavkooPalette palette) => Column(
+  Widget _words(BuildContext context, LavkooPalette palette) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          LavkooProductNameWidget(name: line.product?.name),
+          LavkooProductNameWidget(
+              name: line.product?.name,
+              maxLines: LavkooLetters.areLarge(context) ? 4 : 2),
           if (line.kind != null)
             LavkooNameText(line.kind!,
                 maxLines: 1,

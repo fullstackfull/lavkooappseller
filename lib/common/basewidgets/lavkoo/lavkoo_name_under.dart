@@ -1,7 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 
 /// How names are set under places that stand side by side.
 enum LavkooNamesUnder {
@@ -20,21 +19,13 @@ enum LavkooNamesUnder {
     required TextStyle style,
     required double place,
   }) {
-    double widestWord = 0;
-    double widestName = 0;
-    for (final String name in names) {
-      final TextPainter written = TextPainter(
-        text: TextSpan(text: name, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-      )..layout();
-      widestWord = math.max(widestWord, written.minIntrinsicWidth);
-      widestName = math.max(widestName, written.width);
-      written.dispose();
+    if (LavkooLetters.widestWord(context, names, style) <= place - 4) {
+      return own;
     }
 
-    if (widestWord <= place - 4) return own;
-    return widestName <= _roomInTurn(place) ? inTurn : nowhere;
+    return LavkooLetters.widestLine(context, names, style) <= _roomInTurn(place)
+        ? inTurn
+        : nowhere;
   }
 
   static double _roomInTurn(double place) => place * 2 - 8;

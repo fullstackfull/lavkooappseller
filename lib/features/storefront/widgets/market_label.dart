@@ -7,10 +7,10 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// The market the seller works in, by its flag and its everyday name, for the title area of the screens that show money. Its text
-/// grows with the text size of the phone only up to one and three tenths, as the title of an app bar does, so that on a narrow phone
-/// it never takes the room of the title.
+/// grows with the text size of the phone only by a tenth, so that on a narrow phone the name stands there whole and never takes the
+/// room of the title.
 class MarketLabel extends StatelessWidget {
-  static const double _maxTextScaleFactor = 1.3;
+  static const double _maxTextScaleFactor = 1.1;
 
   /// The most of the width of the phone it takes.
   static const double _part = .4;

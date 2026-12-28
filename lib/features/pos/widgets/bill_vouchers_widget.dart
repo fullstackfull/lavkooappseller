@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/pos/widgets/coupon_apply_widget.da
 import 'package:syriacosmeticsmanger/features/pos/widgets/extra_discount_and_coupon_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The coupon and the discount of a bill, as two small tickets that lie on it: empty until they are used, then with what
@@ -41,43 +42,44 @@ class BillVouchersWidget extends StatelessWidget {
         amount > 0 ? '-${PriceConverter.convertPrice(context, amount)}' : null;
     final String? coupon = takenOff(sum.coupon);
     final String? discount = takenOff(sum.extraDiscount);
+    final Widget ofCoupon = _Voucher(
+      icon: Icons.sell_outlined,
+      name: getTranslated('coupon', context)!,
+      worth: coupon,
+      onTap: () => showLavkooSheet<void>(
+          context,
+          (_) => CouponDialogWidget(
+              extraDiscountAmount: sum.extraDiscount,
+              productDiscountAmount: sum.productDiscount,
+              given: coupon)),
+    );
+    final Widget ofDiscount = _Voucher(
+      icon: Icons.percent_rounded,
+      name: getTranslated('extra_discount', context)!,
+      worth: discount,
+      onTap: () => showLavkooSheet<void>(
+          context,
+          (_) => ExtraDiscountAndCouponDialogWidget(
+                payable: sum.beforeTheExtraDiscount,
+                withTheDiscount: (double written, String? type) =>
+                    _withTheDiscount(context, written, type),
+                given: discount,
+                onTakeOff: () => till
+                  ..setExtraDiscountAmount(0)
+                  ..getTaxAmount(),
+              )),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        Row(spacing: 10, children: <Widget>[
-          Expanded(
-            child: _Voucher(
-              icon: Icons.sell_outlined,
-              name: getTranslated('coupon', context)!,
-              worth: coupon,
-              onTap: () => showLavkooSheet<void>(
-                  context,
-                  (_) => CouponDialogWidget(
-                      extraDiscountAmount: sum.extraDiscount,
-                      productDiscountAmount: sum.productDiscount,
-                      given: coupon)),
-            ),
-          ),
-          Expanded(
-            child: _Voucher(
-              icon: Icons.percent_rounded,
-              name: getTranslated('extra_discount', context)!,
-              worth: discount,
-              onTap: () => showLavkooSheet<void>(
-                  context,
-                  (_) => ExtraDiscountAndCouponDialogWidget(
-                        payable: sum.beforeTheExtraDiscount,
-                        withTheDiscount: (double written, String? type) =>
-                            _withTheDiscount(context, written, type),
-                        given: discount,
-                        onTakeOff: () => till
-                          ..setExtraDiscountAmount(0)
-                          ..getTaxAmount(),
-                      )),
-            ),
-          ),
-        ]),
+        if (LavkooLetters.areLarge(context))
+          Column(spacing: 10, children: <Widget>[ofCoupon, ofDiscount])
+        else
+          Row(spacing: 10, children: <Widget>[
+            Expanded(child: ofCoupon),
+            Expanded(child: ofDiscount),
+          ]),
         LavkooGrowWidget(
           child: till.hasLostItsDiscounts
               ? Padding(

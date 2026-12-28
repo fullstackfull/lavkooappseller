@@ -1,7 +1,9 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
@@ -82,11 +84,31 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
     widget.onChosen(segment);
   }
 
+  /// What part of the width each segment has. All the same, until the letters are so large that a long word would
+  /// be written smaller than the short one beside it.
+  List<double> _sharesOf(BuildContext context) {
+    final Iterable<String> words = widget.segments.values;
+    if (!LavkooLetters.areLarge(context)) {
+      return List<double>.filled(words.length, 1 / words.length);
+    }
+
+    final List<double> widths = <double>[
+      for (final String word in words)
+        LavkooLetters.widestLine(context, <String>[word], LavkooType.label) +
+            _Segment.beside * 2,
+    ];
+    final double whole =
+        widths.fold(0, (double sum, double wide) => sum + wide);
+
+    return <double>[for (final double wide in widths) wide / whole];
+  }
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final LavkooLight light = LavkooLight.of(context);
     final bool isOneLit = _placeOf(widget) != null;
+    final List<double> shares = _sharesOf(context);
 
     final Widget track = Container(
       height: widget.height,
@@ -97,7 +119,7 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
       child: CustomPaint(
         painter: _Pill(
           at: _pill,
-          segments: isOneLit ? widget.segments.length : 0,
+          shares: isOneLit ? shares : const <double>[],
           light: light,
           isRtl: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -105,6 +127,7 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
           for (final (int index, MapEntry<T, String> segment)
               in widget.segments.entries.indexed)
             Expanded(
+              flex: (shares[index] * 1000).round(),
               child: _Segment(
                 word: segment.value,
                 index: index,
@@ -142,6 +165,9 @@ class _Segment extends StatelessWidget {
   final Color lit;
   final VoidCallback onTap;
 
+  /// The room on either side of a word.
+  static const double beside = 9;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -153,7 +179,7 @@ class _Segment extends StatelessWidget {
         customBorder: const StadiumBorder(),
         highlightColor: Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 9),
+          padding: const EdgeInsets.symmetric(horizontal: beside),
           child: Center(
             child: AnimatedBuilder(
               animation: pill,
@@ -176,23 +202,32 @@ class _Segment extends StatelessWidget {
 class _Pill extends CustomPainter {
   _Pill({
     required this.at,
-    required this.segments,
+    required this.shares,
     required this.light,
     required this.isRtl,
   }) : super(repaint: at);
 
   final AnimationController at;
-  final int segments;
+
+  /// The part of the width of each segment, none where none is lit.
+  final List<double> shares;
   final LavkooLight light;
   final bool isRtl;
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (segments == 0) return;
-    final double wide = size.width / segments;
+    if (shares.isEmpty) return;
+    final int last = shares.length - 1;
+    final int before =
+        at.value.floor().clamp(0, last > 0 ? last - 1 : 0).toInt();
+    final int after = last > 0 ? before + 1 : 0;
+    final double between = at.value - before;
+    final double wide =
+        size.width * lerpDouble(shares[before], shares[after], between)!;
     final double haste =
         at.isAnimating ? (at.velocity.abs() / 16).clamp(0, 1) : 0;
-    final double along = wide * (at.value + .5);
+    final double along =
+        size.width * lerpDouble(_middleOf(before), _middleOf(after), between)!;
     final Rect box = Rect.fromCenter(
         center: Offset(isRtl ? size.width - along : along, size.height / 2),
         width: wide,
@@ -209,7 +244,15 @@ class _Pill extends CustomPainter {
             ..color = light.lampEdge);
   }
 
+  double _middleOf(int segment) =>
+      shares
+          .take(segment)
+          .fold(0.0, (double sum, double share) => sum + share) +
+      shares[segment] / 2;
+
   @override
   bool shouldRepaint(_Pill old) =>
-      old.segments != segments || old.light != light || old.isRtl != isRtl;
+      !listEquals(old.shares, shares) ||
+      old.light != light ||
+      old.isRtl != isRtl;
 }

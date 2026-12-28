@@ -335,6 +335,10 @@ row: `LavkooFairLineWidget(words: ..., figure: ...)` (words and a figure on one 
 needs), `LavkooUnderPlaces` (things under places of unequal width, each near its own), `LavkooNamesUnder` with
 `LavkooNameUnder` (names under marks that do not fit beside each other).
 
+The app writes as large as the phone does, up to one and three tenths. Where `LavkooLetters.areLarge(context)` says so, what stood
+side by side stands under each other and one line may become two; `LavkooLetters.widestWord(...)` tells how wide a place has to be
+so that no word is broken.
+
 ## In the platform's mode
 
 The same kit, with less light and more figures. What is different in `lib/features/platform_admin/`:

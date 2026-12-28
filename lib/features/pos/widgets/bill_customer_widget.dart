@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_customer_id.
 import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 
@@ -52,7 +53,7 @@ class BillCustomerWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     LavkooNameText(name,
-                        maxLines: 1,
+                        maxLines: LavkooLetters.areLarge(context) ? 2 : 1,
                         style: LavkooType.title.copyWith(color: palette.text)),
                     if (hasPhone)
                       Text(phone,

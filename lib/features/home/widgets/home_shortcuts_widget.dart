@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/screens/analytics_sc
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What a seller does many times a day, one touch from home. A role that may not use a screen is not
@@ -23,7 +24,16 @@ class HomeShortcutsWidget extends StatelessWidget {
 
   final ValueChanged<int>? onSelectTab;
 
-  static const int _aRow = 4;
+  /// How many stand side by side: a word that would break asks for a wider place.
+  static int _aRow(
+          BuildContext context, List<_Shortcut> shortcuts, double room) =>
+      LavkooLetters.widestWord(
+                  context,
+                  shortcuts.map((_Shortcut shortcut) => shortcut.label ?? ''),
+                  LavkooType.small) <=
+              room / 4 - 2
+          ? 4
+          : 3;
 
   @override
   Widget build(BuildContext context) {
@@ -49,7 +59,7 @@ class HomeShortcutsWidget extends StatelessWidget {
     void open(Widget page) => Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => page));
 
-    final List<Widget> shortcuts = <Widget>[
+    final List<_Shortcut> shortcuts = <_Shortcut>[
       if (scope.allows(SellerScreen.addProduct))
         _Shortcut(
             icon: Icons.add_rounded,
@@ -100,7 +110,10 @@ class HomeShortcutsWidget extends StatelessWidget {
           runSpacing: 14,
           children: <Widget>[
             for (final Widget shortcut in shortcuts)
-              SizedBox(width: room.maxWidth / _aRow, child: shortcut),
+              SizedBox(
+                  width:
+                      room.maxWidth / _aRow(context, shortcuts, room.maxWidth),
+                  child: shortcut),
           ],
         ),
       ),

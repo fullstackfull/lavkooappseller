@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The head of a page: its name, before it the way back, or the mark of the house on a page one does not come back from, and after it
@@ -65,12 +66,14 @@ class LavkooPageBarWidget extends StatelessWidget
       );
 }
 
-/// One line where it fits, and two smaller ones where it does not: a name between two buttons is not cut.
+/// One line where it fits, and two smaller ones where it does not: a name between two buttons is not cut, and no word of it is broken.
 class _PageName extends StatelessWidget {
   const _PageName(this.name, {required this.style});
 
   final String name;
   final TextStyle style;
+
+  static const double _onTwoLines = 15.5;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -83,13 +86,22 @@ class _PageName extends StatelessWidget {
           )..layout(maxWidth: room.maxWidth);
           final bool fits = !line.didExceedMaxLines;
           line.dispose();
+          final TextStyle small =
+              style.copyWith(fontSize: _onTwoLines, height: 1.25);
+          final double word =
+              LavkooLetters.widestWord(context, <String>[name], small);
 
           return Text(
             name,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: fits ? null : TextAlign.center,
-            style: fits ? style : style.copyWith(fontSize: 15.5, height: 1.25),
+            style: fits
+                ? style
+                : word <= room.maxWidth
+                    ? small
+                    : small.copyWith(
+                        fontSize: _onTwoLines * room.maxWidth / word * .98),
           );
         },
       );
