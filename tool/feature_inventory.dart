@@ -303,6 +303,36 @@ const Map<String, String> _saidOtherwise = <String, String>{
       'total_vat_amount',
   // The button of a question says itself what it does.
   'security/word/confirm': 'remove_person',
+  'menu/word/no': 'stay',
+  'menu/word/yes': 'delete_account',
+  // Why an account could not be closed is said in the sheet that asks, no longer in a dialog over it.
+  'menu/word/warning': 'your_account_was_not_deleted',
+  'menu/sheet/DeleteAccountWarningDialogWidget':
+      'SignOutConfirmationDialogWidget',
+  // The rules of a password stand beside its lock while one types.
+  'profile/word/password_be_at_least': 'enter_valid_password',
+  // Every failed way in was told as "not verified yet"; each is told for what it is now.
+  'auth/word/account_not_verified_yet': 'your_account_is_in_review_process',
+  // Each field of the door carries its name above it; the invented people of its hints are gone.
+  'auth/word/ENTER_YOUR_EMAIL': 'enter_email_address',
+  'auth/word/enter_your_password': 'password',
+  'auth/word/email_hint': 'email',
+  'auth/word/password_hint': 'password',
+  'auth/word/first_name_hint': 'first_name',
+  'auth/word/last_name_hint': 'last_name',
+  'auth/word/mobile_hint': 'phone',
+  'auth/word/number_hint': 'phone',
+  'auth/word/store_name_hint': 'shop_name',
+  'auth/word/address_hint': 'shop_address',
+  'auth/word/seller_information': 'who_opens_the_shop',
+  'auth/word/taxpayer_identification_number': 'tax_papers',
+  'auth/word/submit': 'send_the_application',
+  // The stamped paper says that the request was sent, without a message over it that says the same.
+  'auth/word/you_are_successfully_registered': 'shop_register_message1',
+  // After the message to the address of e-mail the page itself says where to look, no longer a dialog.
+  'auth/word/sent': 'look_into_your_mail',
+  'auth/action/animateTo': 'setIndexForTabBar',
+  'update/word/update': 'update_to_go_on',
   // While something is on its way the button shows the two rings and says nothing.
   'security/word/saving': 'save',
   // The titles of the pages of the three ways, which are one page now.
@@ -363,6 +393,11 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     // The square an entry of the menu was drawn as; every entry is checked by its word and its page.
     (kind == 'sheet' && name == 'CustomBottomSheetWidget') ||
     (kind == 'action' && (name == 'forward' || name == 'drive')) ||
+    // The dialog that said "sent" is the page itself now, and the countries of the dial codes stand in a sheet of the house instead of
+    // the one of their package.
+    (feature == 'auth' &&
+        kind == 'sheet' &&
+        const <String>{'MyDialogWidget', 'SelectionDialog'}.contains(name)) ||
     // The frames a question or a photograph was drawn in, sheets now; the question itself is checked by its words.
     (kind == 'sheet' &&
         const <String>{

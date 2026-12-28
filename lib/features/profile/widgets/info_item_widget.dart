@@ -1,12 +1,11 @@
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// What the shop holds and what it brought in so far.
+/// What the shop brought in so far, and under it what it holds and how much was asked of it.
 class InfoItemWidget extends StatelessWidget {
   const InfoItemWidget({super.key, required this.seller});
 
@@ -14,40 +13,46 @@ class InfoItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LavkooCardWidget(
-      padding: EdgeInsets.zero,
-      child: IntrinsicHeight(
-        child: Row(children: <Widget>[
-          _figure(context, 'products', '${seller.productCount ?? 0}'),
-          const VerticalDivider(width: 1, indent: 14, endIndent: 14),
-          _figure(context, 'orders', '${seller.ordersCount ?? 0}'),
-          const VerticalDivider(width: 1, indent: 14, endIndent: 14),
-          _figure(context, 'earned',
-              seller.wallet == null
-                  ? '—'
-                  : PriceConverter.amountOfBalance(context, seller.wallet!.totalEarning ?? 0, seller.wallet!.currencies)),
-        ]),
-      ),
-    );
-  }
-
-  Widget _figure(BuildContext context, String name, String value) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
-        child: Column(children: <Widget>[
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value, maxLines: 1, style: robotoBold.copyWith(fontSize: 18, height: 1.3, color: palette.text)),
-          ),
-          const SizedBox(height: 2),
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Divider(height: 1, color: palette.border),
+          const SizedBox(height: 16),
+          _figure(
+              context,
+              'earned',
+              seller.wallet == null
+                  ? '—'
+                  : PriceConverter.amountOfBalance(
+                      context,
+                      seller.wallet!.totalEarning ?? 0,
+                      seller.wallet!.currencies),
+              size: 32),
+          const SizedBox(height: 14),
+          Row(children: <Widget>[
+            Expanded(
+                child: _figure(
+                    context, 'products', '${seller.productCount ?? 0}')),
+            Expanded(
+                child:
+                    _figure(context, 'orders', '${seller.ordersCount ?? 0}')),
+          ]),
+        ]);
+  }
+
+  Widget _figure(BuildContext context, String name, String value,
+      {double size = 24}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
           Text(getTranslated(name, context)!,
-              textAlign: TextAlign.center,
-              style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-        ]),
-      ),
-    );
+              style: LavkooType.note
+                  .copyWith(fontSize: 13, color: palette.mutedText)),
+          LavkooFigureText(value, size: size, color: palette.text),
+        ]);
   }
 }

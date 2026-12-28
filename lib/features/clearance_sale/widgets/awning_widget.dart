@@ -90,7 +90,7 @@ class _Awning extends CustomPainter {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: <Color>[
-              shade.withValues(alpha: .7 * out),
+              shade.withValues(alpha: .42 * out),
               shade.withValues(alpha: 0)
             ],
           ).createShader(shaded));

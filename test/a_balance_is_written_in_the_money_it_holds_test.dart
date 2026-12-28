@@ -46,7 +46,7 @@ void main() {
 
   Iterable<String> written(WidgetTester tester) => tester
       .widgetList<Text>(find.byType(Text))
-      .map((Text text) => (text.data ?? '')
+      .map((Text text) => (text.data ?? text.textSpan?.toPlainText() ?? '')
           .replaceAll(RegExp('[\u2066-\u2069\u200e\u200f\u00a0]'), ' ')
           .trim());
 

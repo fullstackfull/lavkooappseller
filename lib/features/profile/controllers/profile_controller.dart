@@ -80,7 +80,8 @@ class ProfileController with ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateUserInfo(ProfileInfoModel updateUserModel,
+  /// Whether the server took it. What is known on the phone is changed only then.
+  Future<bool> updateUserInfo(ProfileInfoModel updateUserModel,
       ProfileBody seller, File? file, String token, String password) async {
     _isLoading = true;
     notifyListeners();
@@ -89,14 +90,18 @@ class ProfileController with ChangeNotifier {
         .updateProfile(updateUserModel, seller, file, token, password);
     final String body = await response.stream.bytesToString();
     _isLoading = false;
+    final bool isTaken = response.statusCode == 200;
 
-    if (response.statusCode == 200) {
+    if (isTaken) {
       // A password change ends every other session, this one included. The
       // server hands back the replacement token in the same response; adopting
       // it before the next call is what keeps the seller signed in.
       await _adoptRotatedToken(body);
 
-      _userInfoModel = updateUserModel;
+      _userInfoModel
+        ?..fName = updateUserModel.fName
+        ..lName = updateUserModel.lName
+        ..phone = updateUserModel.phone;
       getSellerInfo();
       showCustomSnackBarWidget(
           getTranslated('updated_successfully', Get.context!) ?? "",
@@ -106,6 +111,7 @@ class ProfileController with ChangeNotifier {
       ApiChecker.checkUpload(response.statusCode, body);
     }
     notifyListeners();
+    return isTaken;
   }
 
   /// Older builds of the API answer with a bare string and no token; a body we

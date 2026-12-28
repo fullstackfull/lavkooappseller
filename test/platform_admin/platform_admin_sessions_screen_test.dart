@@ -224,19 +224,19 @@ void main() {
   group('signing out', () {
     testWidgets('is a button of its own, and says what it does', (WidgetTester tester) async {
       await pumpSessions(tester);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
 
-      expect(find.text('Logout'), findsOneWidget);
+      expect(find.text('Sign out'), findsOneWidget);
       expect(find.text('Sign out of platform admin on this phone'), findsOneWidget);
     });
 
     testWidgets('signs out here, and tells the server', (WidgetTester tester) async {
       await pumpSessions(tester);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
 
-      await tester.ensureVisible(find.text('Logout'));
+      await tester.ensureVisible(find.text('Sign out'));
       await tester.pump();
-      await tester.tap(find.text('Logout'));
+      await tester.tap(find.text('Sign out'));
       await tester.pump();
 
       expect(controller.stage, PlatformAdminStage.signedOut);

@@ -201,8 +201,8 @@ void main() {
       expect(find.byType(LavkooNavBarWidget), findsNothing);
       expect(inTitle('Sessions'), findsOneWidget);
       expect(signOutInTheBar(), findsNothing);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Logout'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Sign out'), findsOneWidget);
     });
 
     testWidgets('no part says so, asks for nothing and still lets the admin out', (WidgetTester tester) async {
