@@ -19,6 +19,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -134,7 +135,8 @@ class _SoldState extends State<_Sold> {
       children: <Widget>[
         LavkooStageNameWidget(getTranslated('sales', context)!,
             note: Counted.orders.inWords(context, sale.orders)),
-        LavkooCountWidget(sale.sold ?? '', markColor: palette.warning),
+        LavkooCountWidget(PlatformAdminTexts.codeFirst(sale.sold ?? ''),
+            markColor: palette.warning),
         const SizedBox(height: 10),
         Row(children: <Widget>[
           Expanded(child: _Against(sale.change)),
@@ -153,10 +155,12 @@ class _SoldState extends State<_Sold> {
         ],
         const SizedBox(height: 14),
         if (average != null)
-          _Beside(getTranslated('average_order', context)!, average),
+          _Beside(getTranslated('average_order', context)!,
+              PlatformAdminTexts.codeFirst(average)),
         if (back != null) ...<Widget>[
           const SizedBox(height: 8),
-          _Beside(getTranslated('refunded', context)!, back,
+          _Beside(getTranslated('refunded', context)!,
+              PlatformAdminTexts.codeFirst(back),
               ink: palette.error),
         ],
       ],

@@ -88,8 +88,8 @@ void main() {
           tester, ManagementShell.button('Change the price'));
 
       expect(find.byType(PlatformChangesWidget), findsOneWidget);
-      expect(inDialog('5.000 KWD'), findsOneWidget);
-      expect(inDialog('4.250 KWD'), findsOneWidget);
+      expect(inDialog('KWD 5.000'), findsOneWidget);
+      expect(inDialog('KWD 4.250'), findsOneWidget);
       expect(shell.writes, isEmpty, reason: 'nothing is written before a yes');
       await ManagementShell.agree(tester);
 
@@ -177,7 +177,7 @@ void main() {
       await typePrice(tester, '4.25');
       await ManagementShell.press(
           tester, ManagementShell.button('Change the price'));
-      expect(inDialog('6.000 KWD'), findsOneWidget);
+      expect(inDialog('KWD 6.000'), findsOneWidget);
     });
 
     testWidgets('asks for a second factor proved a moment ago, and goes on',

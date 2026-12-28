@@ -88,8 +88,9 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
 
   static String _day(DateTime day) => day.toIso8601String().split('T').first;
 
-  String _worth(String discount, {required bool isPercentage}) =>
-      isPercentage ? '$discount%' : '$discount ${_seen!.currency}';
+  String _worth(String discount, {required bool isPercentage}) => isPercentage
+      ? '$discount%'
+      : PlatformAdminTexts.money(discount, _seen!.currency);
 
   /// What the ticket shows while it is written. A new coupon's money is named by its market, not by this form.
   String get _worthAsTyped {

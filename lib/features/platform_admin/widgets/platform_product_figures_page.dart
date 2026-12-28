@@ -157,7 +157,8 @@ class _PriceFormState extends State<_PriceForm> {
         },
       );
 
-  String _inMoney(String amount) => '$amount ${widget.figures.currency}';
+  String _inMoney(String amount) =>
+      PlatformAdminTexts.money(amount, widget.figures.currency);
 
   String _discountText(String amount, String type) =>
       type == PlatformProductFigures.percent ? '$amount%' : _inMoney(amount);

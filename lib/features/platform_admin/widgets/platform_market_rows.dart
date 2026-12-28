@@ -84,7 +84,8 @@ class _Market extends StatelessWidget {
                             padding: const EdgeInsets.only(top: 1),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: LavkooFigureText(sale.sold!,
+                              child: LavkooFigureText(
+                                  PlatformAdminTexts.codeFirst(sale.sold!),
                                   size: 14.5,
                                   weight: 450,
                                   color: palette.secondText,

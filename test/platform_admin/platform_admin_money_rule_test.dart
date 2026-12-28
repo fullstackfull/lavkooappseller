@@ -123,7 +123,7 @@ void main() {
 
       expect(
           texts.where((String text) => RegExp(r'\d[.,]\d').hasMatch(text)).map((String text) => text.replaceAll(RegExp('[\u2066\u2069]'), '')),
-          <String>['1,234,567.89 SAR', '90.125 KWD', '10.00 SAR']);
+          <String>['SAR 1,234,567.89', 'KWD 90.125', 'SAR 10.00']);
       expect(texts.where((String text) => text.contains('4242424')), isEmpty,
           reason: 'a member the app does not know is not shown');
     });

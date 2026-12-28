@@ -102,14 +102,14 @@ void main() {
 
       expect(inTheStage(find.text('Sales')), findsOneWidget);
       expect(textsOf(tester, find.byType(PlatformTrendsStage)),
-          contains('412.35SAR'));
+          contains('SAR 412.35'));
 
       await ManagementShell.press(tester, inTheStage(find.text('KWD')));
 
       final List<String> stage =
           textsOf(tester, find.byType(PlatformTrendsStage));
-      expect(stage, contains('34.36KWD'));
-      expect(stage, isNot(contains('412.35SAR')));
+      expect(stage, contains('KWD 34.36'));
+      expect(stage, isNot(contains('SAR 412.35')));
     });
 
     testWidgets('without an order draws no empty chart',

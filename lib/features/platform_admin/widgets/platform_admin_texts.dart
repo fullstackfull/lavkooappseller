@@ -27,14 +27,20 @@ import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 /// translated title, because the count of what is wrong is only in it. Every key
 /// is written out where it is used, so that the translation check can see it.
 abstract final class PlatformAdminTexts {
-  /// An amount digit for digit as the server wrote it, with its thousands set apart and its [currency] beside it. It is
+  /// An amount digit for digit as the server wrote it, with its thousands set apart and its [currency] before it. It is
   /// never worked with.
   static String money(String amount, [String? currency]) {
     final String written = amount.replaceFirstMapped(
         RegExp(r'\d+'), (Match whole) => whole[0]!.replaceAll(RegExp(r'\B(?=(\d{3})+$)'), ','));
 
-    return currency == null ? written : '$written $currency';
+    return currency == null ? written : '$currency $written';
   }
+
+  static final RegExp _codeBehind = RegExp(r'^([-\u2212]?[\d,.]+)\s*([A-Z]{3})$');
+
+  /// An amount the server wrote together with its currency, digit for digit, with the code before it as everywhere in the app.
+  static String codeFirst(String amount) =>
+      amount.replaceFirstMapped(_codeBehind, (Match parts) => '${parts[2]} ${parts[1]}');
 
   /// A moment, in the zone of the phone, as the rest of the app writes one.
   static String moment(DateTime moment) => DateConverter.formatTimeDateShort(moment);
