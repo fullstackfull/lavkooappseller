@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_texture.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_under_places.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
@@ -63,13 +64,17 @@ class LavkooLevelsWidget extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 4),
-      Row(children: <Widget>[
-        for (final (int index, LavkooLevelPart part) in parts.indexed)
-          Expanded(
-            flex: index == 0 ? 8 : 6,
-            child: _Part(part: part, isFirst: index == 0),
-          ),
-      ]),
+      LavkooUnderPlaces(
+        middles: (double width) => <double>[
+          for (final (double start, double wide)
+              in _Levels.placesOf(parts, Size(width, height)))
+            start + wide / 2,
+        ],
+        children: <Widget>[
+          for (final (int index, LavkooLevelPart part) in parts.indexed)
+            _Part(part: part, isFirst: index == 0),
+        ],
+      ),
     ]);
   }
 }
@@ -109,20 +114,25 @@ class _Part extends StatelessWidget {
                   },
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-              child: Column(
-                crossAxisAlignment:
-                    isFirst ? CrossAxisAlignment.start : CrossAxisAlignment.end,
-                children: <Widget>[
-                  LavkooCountWidget(part.figure,
-                      size: 26,
-                      align: isFirst
-                          ? AlignmentDirectional.centerStart
-                          : AlignmentDirectional.centerEnd),
-                  Text(part.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LavkooType.label.copyWith(color: ink)),
-                ],
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: LavkooShape.touch),
+                child: Column(
+                  crossAxisAlignment: isFirst
+                      ? CrossAxisAlignment.start
+                      : CrossAxisAlignment.center,
+                  children: <Widget>[
+                    LavkooCountWidget(part.figure,
+                        size: 26,
+                        align: isFirst
+                            ? AlignmentDirectional.centerStart
+                            : AlignmentDirectional.center),
+                    Text(part.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: isFirst ? null : TextAlign.center,
+                        style: LavkooType.label.copyWith(color: ink)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -148,6 +158,29 @@ class _Levels extends CustomPainter {
   final LavkooGrowth growth;
 
   static const double _gap = 4;
+  static const double _rim = 5;
+
+  /// Where each part begins and how wide it is, from the start of the bar. One without a product has no width.
+  static List<(double, double)> placesOf(
+      List<LavkooLevelPart> parts, Size size) {
+    final int whole =
+        parts.fold(0, (int sum, LavkooLevelPart part) => sum + part.count);
+    final int shown =
+        parts.where((LavkooLevelPart part) => part.count > 0).length;
+    final double least = (size.height - _rim * 2) * .72;
+    final double free =
+        size.width - _rim * 2 - _gap * (shown - 1) - least * shown;
+
+    final List<(double, double)> places = <(double, double)>[];
+    double along = _rim;
+    for (final LavkooLevelPart part in parts) {
+      final double wide =
+          part.count == 0 ? 0 : least + free * part.count / whole;
+      places.add((along, wide));
+      if (wide > 0) along += wide + _gap;
+    }
+    return places;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -162,27 +195,16 @@ class _Levels extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..color = palette.border);
 
-    final List<LavkooLevelPart> shown =
-        parts.where((LavkooLevelPart part) => part.count > 0).toList();
-    final int whole =
-        shown.fold(0, (int sum, LavkooLevelPart part) => sum + part.count);
-    if (whole == 0) return;
-    final Rect hollow = box.deflate(5);
-    final double least = hollow.height * .72;
-    final double free =
-        hollow.width - _gap * (shown.length - 1) - least * shown.length;
-
-    double along = 0;
-    for (final (int index, LavkooLevelPart part) in shown.indexed) {
-      final double width =
-          (least + free * part.count / whole) * growth.of(index * 4);
-      final double left =
-          isRtl ? hollow.right - along - width : hollow.left + along;
+    final Rect hollow = box.deflate(_rim);
+    for (final (int index, (double start, double wide))
+        in placesOf(parts, size).indexed) {
+      if (wide <= 0) continue;
+      final double grown = wide * growth.of(index * 4);
       _part(
           canvas,
-          Rect.fromLTWH(left, hollow.top, math.max(width, 0), hollow.height),
-          part.level);
-      along += least + free * part.count / whole + _gap;
+          Rect.fromLTWH(isRtl ? size.width - start - grown : start, hollow.top,
+              math.max(grown, 0), hollow.height),
+          parts[index].level);
     }
   }
 
