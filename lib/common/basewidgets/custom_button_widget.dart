@@ -13,7 +13,6 @@ class CustomButtonWidget extends StatelessWidget {
   final Color? fontColor;
   final Color? borderColor;
   final double? buttonHeight;
-  final double? textSize;
   final bool isLoading;
   final TextStyle? textStyle;
 
@@ -25,7 +24,6 @@ class CustomButtonWidget extends StatelessWidget {
     this.fontColor,
     this.borderColor,
     this.buttonHeight = LavkooShape.touch,
-    this.textSize = Dimensions.fontSizeDefault,
     this.isLoading = false, this.textStyle,
   });
 
@@ -56,7 +54,7 @@ class CustomButtonWidget extends StatelessWidget {
           maxLines: 2,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: (textStyle ?? TextStyle(fontSize: textSize)).copyWith(height: 1.15),
+          style: (textStyle ?? const TextStyle()).copyWith(height: 1.15),
         ),
       ),
     );

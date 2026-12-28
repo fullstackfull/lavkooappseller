@@ -140,7 +140,7 @@ import 'pages_of_the_till.dart';
 /// `ONLY=home,orders` draws those pages alone.
 /// `SELLER_EMAIL` and `SELLER_PASSWORD` sign in as somebody else than the shop of a served world, to see the pages with the figures of a full test shop.
 /// `TALL=2400` draws a longer screen, to see a whole page at once, and `WIDTH=360` a narrower phone.
-/// `STILL=1` draws them as somebody sees them who asked their phone for less movement.
+/// `STILL=1` draws them as somebody sees them who asked their phone for less movement, `LETTERS=1.3` with larger letters.
 /// `ANSWERS=/some/folder` lets some requests be answered by files, see [AnswersFromAFolder].
 final Size _phone = Size(double.parse(Platform.environment['WIDTH'] ?? '392'),
     double.parse(Platform.environment['TALL'] ?? '850'));
@@ -198,7 +198,12 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'stock-report': () => const StockReportScreen(),
   'money-control': () => const FinanceControlScreen(),
   'bank': () => const BankInfoScreen(),
-  'bank-edit': () => BankEditingScreen(sellerModel: ProfileInfoModel()),
+  'bank-edit': () => BankEditingScreen(
+      sellerModel: ProfileInfoModel(
+          bankName: 'Example Bank',
+          branch: 'Riyadh',
+          holderName: 'World',
+          accountNo: '1234567890')),
   'shop-payment': () => const ShopScreen(tabIndex: 1),
   'shop-other': () => const ShopScreen(tabIndex: 2),
   'shop-edit': () => const ShopUpdateScreen(),
@@ -311,6 +316,11 @@ void main() {
           const FakeAccessibilityFeatures(disableAnimations: true);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
     }
+    if (_asked['LETTERS'] case final String letters) {
+      tester.platformDispatcher.textScaleFactorTestValue =
+          double.parse(letters);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    }
     // ignore: invalid_use_of_visible_for_testing_member
     SharedPreferences.setMockInitialValues(<String, Object>{
       AppConstants.theme: _asked['LOOK'] == 'dark',
@@ -418,7 +428,7 @@ void main() {
     for (final MapEntry<String, Widget Function()> page in _pages.entries) {
       await painter.open(page.key, page.value());
     }
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  }, timeout: const Timeout(Duration(minutes: 25)));
 }
 
 class _APainter {

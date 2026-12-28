@@ -249,6 +249,7 @@ written beside it.
 | `LavkooStepperWidget` | how many pieces of a line: a bill, a basket, an order that is corrected | `LavkooStepperWidget(quantity: 2, most: left, onChanged: keep)`; `least: 0` where the last one may go |
 | `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)`; with a button in `trailing` say `isFigureUnderTheWords: true`, so the name keeps its width |
 | `LavkooPhotoWidget` | a photograph; it travels to the page it opens. With a size and no journey it is read into memory at twice its room (`CustomImageWidget.readAt`), never at the size of its file | `LavkooPhotoWidget.arched(url: url, travels: 'product-$id')` |
+| `LavkooNoPhotoWidget` | where there is no photograph, or none yet; `LavkooPhotoWidget` and `CustomImageWidget` show it by themselves | `LavkooNoPhotoWidget(width: 58, height: 58)` |
 | `showLavkooPhotos` | photographs, large | `showLavkooPhotos(context, urls, at: 2)` |
 | `LavkooFaceWidget` | a person or a shop | `LavkooFaceWidget(name: name, address: url)` |
 | `LavkooBubbleWidget` | a message of a talk | `LavkooBubbleWidget(isMine: true, when: '14:20', child: Text(...))` |
@@ -338,7 +339,7 @@ needs), `LavkooUnderPlaces` (things under places of unequal width, each near its
 
 The same kit, with less light and more figures. What is different in `lib/features/platform_admin/`:
 
-* An amount is shown exactly as the server wrote it. Nothing there formats, adds or converts money, and nothing there reads the shop's `PriceConverter` (`test/platform_admin/platform_admin_money_rule_test.dart`).
+* An amount is shown digit for digit as the server wrote it, with the code of its currency before it as everywhere in the app (`PlatformAdminTexts.money`, `.codeFirst`). Nothing there rounds, adds or converts money, and nothing there reads the shop's `PriceConverter` (`test/platform_admin/platform_admin_money_rule_test.dart`).
 * Over several markets only counts are put together, never amounts: markets sell in different currencies.
 * A page imports from its own folder, the kit, the theme and the few helpers that `test/platform_admin/platform_admin_source_rules_test.dart` names, and from no other feature.
 * An approval stays what it is: two people, a reason, a fresh code. Its page may look different, its steps may not.
@@ -370,7 +371,7 @@ LOOK=dark LANGUAGE=ar WIDE=360 TALL=740 PICTURES=build/platform \
   flutter test tool/draw_the_platform_admin_test.dart
 ```
 
-`STILL=1` draws with reduced motion. `ANSWERS=folder` answers the app from files instead: a file named after
+`STILL=1` draws with reduced motion, `LETTERS=1.3` with larger letters. `ANSWERS=folder` answers the app from files instead: a file named after
 the address holds the answer, one that ends in `.404` or `.500` refuses it, one that ends in `.never` keeps
 the page waiting (`tool/answers_from_a_folder.dart`).
 

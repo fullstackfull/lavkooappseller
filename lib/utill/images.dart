@@ -1,5 +1,4 @@
 class Images {
-  static const String placeholderImage = 'assets/images/placeholder.jpg';
   static const String toolbarBackground = 'assets/images/toolbar_background.jpg';
   static const String onBoardingOne = 'assets/images/onboarding_image_one.png';
   static const String onBoardingTwo = 'assets/images/onboarding_image_two.png';

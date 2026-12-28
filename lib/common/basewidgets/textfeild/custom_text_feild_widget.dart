@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.da
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 extension EmailValidator on String {
   bool isValidEmail() {
@@ -39,8 +38,6 @@ class CustomTextFieldWidget extends StatefulWidget {
   final bool isPassword;
   final Function(String text)? onChanged;
   final Function(String text)? onFieldSubmit;
-  final String? prefixIconImage;
-  final String? suffixIconImage;
   final bool isPos;
   final int? maxSize;
   final bool variant;
@@ -82,8 +79,6 @@ class CustomTextFieldWidget extends StatefulWidget {
         this.onChanged,
         this.onFieldSubmit,
         this.idDate = false,
-        this.prefixIconImage,
-        this.suffixIconImage,
         this.isPassword = false,
         this.isPos = false,
         this.maxSize,
@@ -208,15 +203,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
           suffixIconConstraints:  BoxConstraints(minWidth:widget.variant ? 5 : widget.isPos ? 0 : 40,
               minHeight:widget.variant ? 5 : 20),
 
-          suffixIcon: widget.suffixIconImage != null ?
-          Padding(padding: EdgeInsets.fromLTRB(
-              Provider.of<LocalizationController>(context, listen: false).isLtr ? 0 : Dimensions.paddingSizeSmall, 0,
-              Provider.of<LocalizationController>(context, listen: false).isLtr ? Dimensions.paddingSizeSmall : 0, 0),
-              child: Container(padding: const EdgeInsets.all(Dimensions.paddingSizeSmall+3),
-                  child: Image.asset(widget.suffixIconImage!, width: 20, height: 20))
-          ) :
-
-          widget.isPassword? IconButton(onPressed: _toggle,
+          suffixIcon: widget.isPassword? IconButton(onPressed: _toggle,
               tooltip: getTranslated(_obscureText ? 'show_password' : 'hide_password', context),
               icon: Icon(_obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 21, color: palette.mutedText)):const SizedBox.shrink(),
           hintText: widget.hintText ?? '',
