@@ -116,12 +116,32 @@ const Map<String, String> movedTo = <String, String>{
   'addProduct/action/setVisibility': 'dashboard',
   'shared/action/setVisibility': 'dashboard',
   'shared/action/isShowCookies': 'product',
+  // The first page tells where all orders stand on one road and leads to their list, from where a single
+  // order is opened.
+  'home/page/OrderDetailsScreen': 'order',
+  // The filter of the orders carried the price range of the products' filter along and never showed it.
+  'order_details/action/initFilterData': 'product',
+  'order_details/action/setPriceRange': 'product',
+  'order_details/field/maxPriceController': 'product',
+  'order_details/field/minPriceController': 'product',
+  // Who takes an order to the customer, and what is still missing about them, is asked by the part of the
+  // orders that stands in the sheet which sets an order up.
+  'order_details/word/please_enter_delivery_incentive': 'order',
+  'order_details/word/please_enter_delivery_service_name': 'order',
+  'order_details/word/please_select_delivery_man': 'order',
+  'order_details/word/third_party_delivery_service': 'order',
+  // Its fields are filled in at once and not emptied first.
+  'order_details/action/clear': 'shared',
+  // The head of every sheet closes it, and the one that did something offers to close.
+  'order_details/word/close': 'shared',
+  'order_details/page/NoDataScreen': 'shared',
 };
 
-/// What the calendars of the app said by themselves. One sheet of the kit asks for days and hours now, with
-/// its own words for choosing and for leaving. The box that asked for a vacation was opened from nowhere:
+/// What the calendars of the app said and kept by themselves. One sheet of the kit asks for days and hours now,
+/// with its own words for choosing and for leaving. The box that asked for a vacation was opened from nowhere:
 /// its days and its note stand on the page of the vacation.
 const Set<String> _saidByCalendars = <String>{
+  'order/action/selectDate',
   'restock/word/ok',
   'shared/word/ok',
   'shop/sheet/VacationDialogWidget',
@@ -202,8 +222,51 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     // The square an entry of the menu was drawn as; every entry is checked by its word and its page.
     (kind == 'sheet' && name == 'CustomBottomSheetWidget') ||
     (kind == 'action' && (name == 'forward' || name == 'drive')) ||
-    // The frame a question was drawn in, a sheet now; the question itself is checked by its words.
-    (kind == 'sheet' && name == 'AlertDialog') ||
+    // The frames a question or a photograph was drawn in, sheets now; the question itself is checked by its words.
+    (kind == 'sheet' &&
+        const <String>{
+          'AlertDialog',
+          'ConfirmationDialogWidget',
+          'CustomConfirmationDialogWidget',
+          'ImageDialogWidget',
+        }.contains(name)) ||
+    // Whether an order is paid was kept a second time, as a number that nothing read.
+    (name == 'setPaymentMethodIndex' &&
+        isStillThere(now, feature, kind, 'paymentStatus')) ||
+    // The sheet says "set up the order"; where it is asked for and where it opens is one deed.
+    (feature == 'order_details' &&
+        name == 'order_setup' &&
+        isStillThere(now, feature, kind, 'set_up_the_order')) ||
+    // An edit stands on the road of what happened to the order with its day under it, which needs no name there.
+    (feature == 'order_details' &&
+        name == 'date' &&
+        isStillThere(now, feature, kind, 'edit_log')) ||
+    // The number of a parcel may come later, as on the web; the field says so instead of asking for it.
+    (feature == 'order_details' &&
+        name == 'please_enter_tracking_id' &&
+        isStillThere(now, 'order', kind, 'tracking_number_can_wait')) ||
+    // The number of the order stands on the button that opens it, and how many pieces come back under the
+    // name every page has for it.
+    (feature == 'refund' &&
+        name == 'order_id_small' &&
+        isStillThere(now, feature, kind, 'order')) ||
+    (feature == 'refund' &&
+        name == 'qty' &&
+        isStillThere(now, feature, kind, 'quantity')) ||
+    // Whether days were chosen was kept a second time beside the days, and set even when none were.
+    (feature == 'refund' &&
+        const <String>{'setFilterActive', 'setInitialResetButton'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'getRefundList')) ||
+    // The page listened to its own row of tabs, and emptied a field that is gone with its sheet.
+    (feature == 'refund' &&
+        const <String>{'addListener', 'removeListener', 'clear'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'setIndex')) ||
+    // A sheet is left by its cross, by pulling it down or by touching beside it.
+    (feature == 'returns' &&
+        name == 'cancel' &&
+        isStillThere(now, feature, kind, 'reject_return')) ||
     // One card shows the account of the shop and of its riders, with one name for whose it is.
     (feature == 'bank_info' &&
         name == 'ac_holder' &&

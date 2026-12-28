@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
@@ -41,10 +40,6 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   bool assigning = false;
   final int _offset = 1;
   int get offset => _offset;
-  DateTime? _startDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
-  DateTime? get startDate => _startDate;
-  DateFormat get dateFormat => _dateFormat;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -99,9 +94,7 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
       _paymentStatus = _orderModel!.orders!.isNotEmpty ? _orderModel!.orders!.last.paymentStatus : null;
 
-      if(filter != null && ValidationHelper.canOrderFilter(filter)) {
-        _isFilterActive = true;
-      }
+      _isFilterActive = filter != null && ValidationHelper.canOrderFilter(filter);
     } else {
       wasNotRead(apiResponse);
     }
@@ -109,6 +102,10 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
 
+
+  /// The list as it is now, after one of its orders was moved on. What is shown stays until the answer comes.
+  Future<void> readAgain() =>
+      getOrderList(Get.context!, 1, _orderType, filterModel, reload: false);
 
   /// Forgets the list of the shop that was signed in, so that the next one to sign in on this phone is asked for its own.
   void forgetOrders() {
@@ -133,20 +130,6 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
     if(notify) {
       notifyListeners();
     }
-  }
-
-
-  Future <void> selectDate(BuildContext context, {DateTime? dateTime})async {
-    await pickLavkooDay(
-      context,
-      day: dateTime ?? DateTime.now(),
-      first: DateTime(2022),
-      last: DateTime(2030),
-    ).then((date) {
-      if (date == null) return;
-      _startDate = date;
-      notifyListeners();
-    });
   }
 
 
@@ -178,7 +161,6 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
   DateTime? get startDateFilter => _startDateFilter;
   DateTime? get endDateFilter => _endDateFilter;
-  DateFormat get dateFormatFilter => _dateFormat;
 
   void selectFilterDate(String type, BuildContext context){
     pickLavkooDay(

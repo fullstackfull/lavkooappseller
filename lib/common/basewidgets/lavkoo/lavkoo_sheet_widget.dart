@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_shell.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -11,6 +12,7 @@ class LavkooSheetWidget extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions = const <Widget>[],
+    this.above,
     this.padding = const EdgeInsets.fromLTRB(20, 0, 20, 20),
   });
 
@@ -19,6 +21,10 @@ class LavkooSheetWidget extends StatelessWidget {
 
   /// Side by side at its foot, sharing the width.
   final List<Widget> actions;
+
+  /// Over the actions, and as steady as they are: a sum that changes with what is chosen, or why the
+  /// button does nothing yet.
+  final Widget? above;
   final EdgeInsets padding;
 
   @override
@@ -36,7 +42,7 @@ class LavkooSheetWidget extends StatelessWidget {
         ),
       ),
       if (actions.isNotEmpty)
-        _Actions(actions: actions)
+        _Actions(actions: actions, above: above)
       else
         SizedBox(height: MediaQuery.paddingOf(context).bottom),
     ]);
@@ -48,9 +54,10 @@ class LavkooSheetWidget extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.actions});
+  const _Actions({required this.actions, required this.above});
 
   final List<Widget> actions;
+  final Widget? above;
 
   @override
   Widget build(BuildContext context) {
@@ -61,9 +68,21 @@ class _Actions extends StatelessWidget {
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-        child: Row(spacing: 10, children: <Widget>[
-          for (final Widget action in actions) Expanded(child: action),
-        ]),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            LavkooGrowWidget(
+              child: above == null
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(bottom: 10), child: above),
+            ),
+            Row(spacing: 10, children: <Widget>[
+              for (final Widget action in actions) Expanded(child: action),
+            ]),
+          ],
+        ),
       ),
     );
   }

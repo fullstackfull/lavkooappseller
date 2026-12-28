@@ -1,277 +1,211 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_screen.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-class PaymentStatusWidget extends StatefulWidget {
-  final Order? orderModel;
-  final OrderController? order;
-  final OrderDetailsModel? orderDetailsModel;
-  const PaymentStatusWidget({super.key, this.orderModel, this.order, this.orderDetailsModel});
+/// The papers of the payment: what the customer wrote about a transfer they made, and what was paid or
+/// given back after an edit. Nothing for an order that has neither.
+class PaymentStatusWidget extends StatelessWidget {
+  const PaymentStatusWidget({super.key, required this.line});
 
-  @override
-  State<PaymentStatusWidget> createState() => _PaymentStatusWidgetState();
-}
-
-class _PaymentStatusWidgetState extends State<PaymentStatusWidget> {
-  bool showWholeInfo = false;
+  /// Any line of the order: each carries the payments of the whole.
+  final OrderDetailsModel line;
 
   @override
   Widget build(BuildContext context) {
+    final Order order = line.order!;
+    final OfflinePayments? transfer = order.offlinePayments;
+    final List<EditOrderPaymentHistoryModel> afterEdits =
+        line.editOrderPaymentHistory ?? const <EditOrderPaymentHistoryModel>[];
+    if (transfer == null && afterEdits.isEmpty) return const SizedBox.shrink();
 
-    return  Consumer<OrderDetailsController>(
-       builder: (context, orderDetailsController, child) {
-
-        return LavkooGroupWidget(
-          title: getTranslated('payment', context)!,
-          child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  LavkooFactWidget(
-                    name: getTranslated('payment_method', context)!,
-                    value: getTranslated(widget.orderModel!.paymentMethod, context)!,
-                  ),
-                  LavkooFactWidget(
-                    name: getTranslated('order_amount', context)!,
-                    value: PriceConverter.convertPrice(context, orderDetailsController.orderDetails![0].order!.initOrderAmount),
-                  ),
-                  LavkooFactWidget(
-                    name: getTranslated('payment_status', context)!,
-                    valueWidget: LavkooPillWidget(
-                      text: getTranslated(widget.orderModel!.paymentStatus, context)!,
-                      color: widget.orderModel!.paymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning,
-                    ),
-                  ),
-
-                  if(widget.orderModel?.offlinePayments != null)...[
-                    Container(
-                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                      decoration: BoxDecoration(color: LavkooPalette.of(context).surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.inner)),
-                      child: Column(
-                        children: [
-                          Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                              Text('${getTranslated('customer_payment_info', context)}',style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                            ],),
-                          ),
-
-                          ListView.builder(
-                              shrinkWrap: true,
-                              itemCount: widget.orderModel?.offlinePayments?.infoKey?.length,
-                              padding: EdgeInsets.zero,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemBuilder: (context, index){
-                                String key = widget.orderModel?.offlinePayments?.infoKey?[index];
-                                String fittedKey = key.replaceAll('_', ' ');
-                                return fittedKey != 'method id' ?
-                                PaymentItemCard(leftValue: fittedKey.capitalize(),rightValue: '${widget.orderModel?.offlinePayments?.infoValue?[index]}')
-                                    : const SizedBox();
-                              }
-                          ),
-                        ],
-                      ),
-                    ),
-
-
-                    if(widget.orderModel!.paymentStatus != 'paid' && widget.orderModel!.paymentMethod == 'offline_payment')...[
-                      const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                      LavkooNoticeWidget(icon: Icons.info_outline_rounded, margin: EdgeInsets.zero, child: Text(getTranslated('this_payment_has_not_been_verified_yet', context)!))
-                    ]
-                  ],
-
-                  if(widget.orderDetailsModel?.editOrderPaymentHistory != null && widget.orderDetailsModel!.editOrderPaymentHistory!.isNotEmpty)...[
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    Text(
-                        '${getTranslated('another_payment_info', context)} : ',
-                        style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color, fontSize: Dimensions.fontSizeLarge)
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-
-                    ListView.builder(
-                        shrinkWrap: true,
-                        itemCount: widget.orderDetailsModel?.editOrderPaymentHistory?.length,
-                        padding: EdgeInsets.zero,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemBuilder: (context, index){
-                          final paymentHistory = widget.orderDetailsModel!.editOrderPaymentHistory![index];
-                          return Padding(
-                              padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                              child: Column(
-                                children: [
-
-                                  if(paymentHistory.orderDueAmount != null && paymentHistory.orderDueAmount! > 0)
-                                    Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                      Text(
-                                          paymentHistory.orderDuePaymentStatus =='unpaid' ?
-                                          '${getTranslated('due', context)} '
-                                          : '${getTranslated('pay_by', context)} ',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-
-
-                                      if(paymentHistory.orderDuePaymentMethod != null)
-                                        Text('(${getTranslated(paymentHistory.orderDuePaymentMethod!, context)!}) : ',
-                                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                        ),
-
-
-                                      Text(
-                                          PriceConverter.convertPrice(context, paymentHistory.orderDueAmount!),
-                                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-
-                                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderDuePaymentStatus, context)!, color: paymentHistory.orderDuePaymentStatus == 'paid' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
-                                    ],),
-
-
-
-                                  if(paymentHistory.orderDuePaymentInfo != null)...[
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    Container(
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                      decoration: BoxDecoration(color: LavkooPalette.of(context).surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.inner)),
-                                      child: Column(
-                                        children: [
-                                          Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                                              Text('${getTranslated('receiving_account_details', context)}',style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                                            ],),
-                                          ),
-
-                                          ListView.builder(
-                                              shrinkWrap: true,
-                                              itemCount: paymentHistory.orderDuePaymentInfo?.infoKey?.length,
-                                              padding: EdgeInsets.zero,
-                                              physics: const NeverScrollableScrollPhysics(),
-                                              itemBuilder: (context, index){
-                                                String key = paymentHistory.orderDuePaymentInfo?.infoKey?[index];
-                                                String fittedKey = key.replaceAll('_', ' ');
-                                                return fittedKey != 'method id' ?
-                                                PaymentItemCard(leftValue: fittedKey.capitalize(),rightValue: '${paymentHistory.orderDuePaymentInfo?.infoValue?[index]}')
-                                                    : const SizedBox();
-                                              }
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-
-
-
-                                    if(paymentHistory.orderDuePaymentMethod  == 'offline_payment' && paymentHistory.orderDuePaymentStatus != 'paid')...[
-                                      const SizedBox(height: Dimensions.paddingSizeSmall),
-                                      LavkooNoticeWidget(icon: Icons.info_outline_rounded, margin: EdgeInsets.zero, child: Text(getTranslated('this_payment_has_not_been_verified_yet', context)!))
-                                    ]
-
-                                  ],
-
-
-                                  if(paymentHistory.orderReturnAmount != null && paymentHistory.orderReturnAmount! > 0)
-                                    Row(mainAxisAlignment: MainAxisAlignment.start, children: [
-                                      Text(
-                                          paymentHistory.orderReturnPaymentStatus =='paid' ?
-                                          '${getTranslated('paid_by', context)} ' : '${getTranslated('pay_by', context)} ',
-                                          style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-
-
-                                      if(paymentHistory.orderReturnPaymentMethod != null)
-                                        Text('(${getTranslated(paymentHistory.orderReturnPaymentMethod!, context)!}) : ',
-                                            style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                        ),
-
-
-                                      Text(
-                                          PriceConverter.convertPrice(context, paymentHistory.orderReturnAmount!),
-                                          style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)
-                                      ),
-                                      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-
-                                      LavkooPillWidget(text: getTranslated(paymentHistory.orderReturnPaymentStatus, context)!, color: paymentHistory.orderReturnPaymentStatus == 'returned' ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning),
-
-                                    ],),
-
-
-                                  if(paymentHistory.orderReturnPaymentInfo != null)...[
-                                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                                    Container(
-                                      padding: const EdgeInsets.all(Dimensions.paddingSizeSmall),
-                                      decoration: BoxDecoration(color: LavkooPalette.of(context).surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.inner)),
-                                      child: Column(
-                                        children: [
-                                          Padding(padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-                                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,children: [
-                                              Text('${getTranslated('sending_account_details', context)}',style: robotoMedium.copyWith(color: Theme.of(context).textTheme.bodyLarge!.color)),
-                                            ],),
-                                          ),
-
-                                          ListView.builder(
-                                              shrinkWrap: true,
-                                              itemCount: paymentHistory.orderReturnPaymentInfo?.infoKey?.length,
-                                              padding: EdgeInsets.zero,
-                                              physics: const NeverScrollableScrollPhysics(),
-                                              itemBuilder: (context, index){
-                                                String key = paymentHistory.orderReturnPaymentInfo?.infoKey?[index];
-                                                String fittedKey = key.replaceAll('_', ' ');
-                                                return fittedKey != 'method id' ?
-                                                PaymentItemCard(leftValue: fittedKey.capitalize(),rightValue: '${paymentHistory.orderReturnPaymentInfo?.infoValue?[index]}')
-                                                    : const SizedBox();
-                                              }
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-
-
-
-
-
-
-                                ],
-                              )
-                          );
-                        }),
-                  ],
-                ],
-              ),
-        );
-      }
-    );
-  }
-}
-
-class PaymentItemCard extends StatelessWidget {
-  final String leftValue;
-  final String rightValue;
-  const PaymentItemCard({super.key, required this.leftValue, required this.rightValue});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeExtraSmall),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('$leftValue  : ', style: robotoRegular.copyWith(color: Theme.of(context).textTheme.titleMedium?.color)),
-        Expanded(child: Text(rightValue,style: robotoMedium.copyWith(color: Theme.of(context).hintColor, fontSize: Dimensions.fontSizeDefault),)),
-      ],
+    return LavkooGroupWidget(
+      title: getTranslated('payment', context)!,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (transfer != null)
+            _Written(
+              title: getTranslated('customer_payment_info', context)!,
+              names: transfer.infoKey,
+              values: transfer.infoValue,
+              isChecked: order.paymentStatus == 'paid' ||
+                  order.paymentMethod != 'offline_payment',
+            ),
+          if (transfer != null && afterEdits.isNotEmpty)
+            const LavkooDottedLineWidget(height: 29),
+          if (afterEdits.isNotEmpty)
+            Text(getTranslated('another_payment_info', context)!,
+                style: LavkooType.label
+                    .copyWith(color: LavkooPalette.of(context).text)),
+          for (final EditOrderPaymentHistoryModel payment in afterEdits)
+            _AfterAnEdit(payment: payment),
+        ],
       ),
     );
   }
 }
 
+/// A difference that was collected or given back, how, and whether it is settled.
+class _AfterAnEdit extends StatelessWidget {
+  const _AfterAnEdit({required this.payment});
+
+  final EditOrderPaymentHistoryModel payment;
+
+  @override
+  Widget build(BuildContext context) {
+    final double due = payment.orderDueAmount ?? 0;
+    final double returned = payment.orderReturnAmount ?? 0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (due > 0)
+          _Slip(
+            name: payment.orderDuePaymentStatus == 'unpaid' ? 'due' : 'pay_by',
+            method: payment.orderDuePaymentMethod,
+            amount: due,
+            status: payment.orderDuePaymentStatus,
+            isSettled: payment.orderDuePaymentStatus == 'paid',
+          ),
+        if (payment.orderDuePaymentInfo != null)
+          _Written(
+            title: getTranslated('receiving_account_details', context)!,
+            names: payment.orderDuePaymentInfo!.infoKey,
+            values: payment.orderDuePaymentInfo!.infoValue,
+            isChecked: payment.orderDuePaymentMethod != 'offline_payment' ||
+                payment.orderDuePaymentStatus == 'paid',
+          ),
+        if (returned > 0)
+          _Slip(
+            name:
+                payment.orderReturnPaymentStatus == 'paid' ? 'paid_by' : 'pay_by',
+            method: payment.orderReturnPaymentMethod,
+            amount: returned,
+            status: payment.orderReturnPaymentStatus,
+            isSettled: payment.orderReturnPaymentStatus == 'returned',
+          ),
+        if (payment.orderReturnPaymentInfo != null)
+          _Written(
+            title: getTranslated('sending_account_details', context)!,
+            names: payment.orderReturnPaymentInfo!.infoKey,
+            values: payment.orderReturnPaymentInfo!.infoValue,
+          ),
+      ],
+    );
+  }
+}
+
+class _Slip extends StatelessWidget {
+  const _Slip({
+    required this.name,
+    required this.method,
+    required this.amount,
+    required this.status,
+    required this.isSettled,
+  });
+
+  final String name;
+  final String? method;
+  final double amount;
+  final String? status;
+  final bool isSettled;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: LavkooFairLineWidget(
+        words: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(
+                <String?>[
+                  getTranslated(name, context),
+                  if (method != null) getTranslated(method, context),
+                ].nonNulls.join(' '),
+                style: LavkooType.note.copyWith(color: palette.text)),
+            Text(getTranslated(status ?? '', context) ?? '',
+                style: LavkooType.small.copyWith(
+                    color: isSettled ? palette.success : palette.warning)),
+          ],
+        ),
+        figure: LavkooFigureText(PriceConverter.convertPrice(context, amount),
+            size: 21, color: palette.text),
+      ),
+    );
+  }
+}
+
+/// What somebody filled in about a transfer, name by name.
+class _Written extends StatelessWidget {
+  const _Written({
+    required this.title,
+    required this.names,
+    required this.values,
+    this.isChecked = true,
+  });
+
+  final String title;
+  final List<dynamic>? names;
+  final List<dynamic>? values;
+  final bool isChecked;
+
+  /// The number of the way it was paid means nothing to a reader.
+  static const String _notToBeRead = 'method id';
+
+  /// The platform names its fields itself; the usual ones have a word in both languages.
+  String _inWords(BuildContext context, String name) {
+    final String words = getTranslated(name, context) ?? name;
+    return words == name ? name.replaceAll('_', ' ').toCapitalized() : words;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<dynamic> given = values ?? const <dynamic>[];
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+      decoration: BoxDecoration(
+          color: palette.fill,
+          borderRadius: BorderRadius.circular(LavkooShape.input)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title,
+              style: LavkooType.label.copyWith(color: palette.secondText)),
+          const SizedBox(height: 4),
+          for (final (int index, dynamic name)
+              in (names ?? const <dynamic>[]).indexed)
+            if (index < given.length &&
+                '$name'.replaceAll('_', ' ') != _notToBeRead)
+              LavkooFactWidget(
+                name: _inWords(context, '$name'),
+                valueWidget: Text('${given[index]}',
+                    textAlign: TextAlign.end,
+                    style: LavkooType.label.copyWith(color: palette.text)),
+              ),
+          if (!isChecked)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 4),
+              child: Text(
+                  getTranslated(
+                      'this_payment_has_not_been_verified_yet', context)!,
+                  style: LavkooType.note.copyWith(color: palette.warning)),
+            ),
+        ],
+      ),
+    );
+  }
+}

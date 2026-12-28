@@ -127,11 +127,15 @@ class _LavkooCountWidgetState extends State<LavkooCountWidget>
   }
 }
 
-final RegExp _parts = RegExp(r'^([^\d-]*)(-?[\d,]+)((?:\.\d+)?)(.*)$');
+final RegExp _parts = RegExp(r'^([^\d+−-]*)([-+−]?[\d,]+)((?:\.\d+)?)(.*)$');
 
-/// A sign that stands before the currency and not at the digits: "− SAR 20.00".
-final RegExp _signFirst =
-    RegExp(r'^([\u2066\u200E]*[-+−]\s?)([A-Za-z$€£₺].*)$');
+/// A sign that was put in front of a finished amount stands before its currency.
+final RegExp _signInFront =
+    RegExp(r'^([-+−])\s?([\u2066\u200E]*[^\d\s-]{1,4}\s?)(?=\d)');
+
+/// "- SAR 4.53" with the sign at the number it belongs to: "SAR -4.53".
+String _withItsSign(String text) => text.replaceFirstMapped(
+    _signInFront, (Match found) => '${found[2]}${found[1]}');
 
 /// The finished [text] of a figure, with its fraction and its currency set smaller than its whole part.
 TextSpan lavkooFigureSpan(
@@ -142,16 +146,7 @@ TextSpan lavkooFigureSpan(
   Color? markColor,
 }) {
   final TextStyle whole = LavkooType.figure(size, weight: weight, color: color);
-  final Match? signed = _signFirst.firstMatch(text);
-  if (signed != null) {
-    return TextSpan(children: <InlineSpan>[
-      TextSpan(text: signed[1], style: whole),
-      lavkooFigureSpan(signed[2]!,
-          size: size, weight: weight, color: color, markColor: markColor),
-    ]);
-  }
-
-  final Match? parts = _parts.firstMatch(text);
+  final Match? parts = _parts.firstMatch(_withItsSign(text));
   if (parts == null) return TextSpan(text: text, style: whole);
 
   final TextStyle small = whole.copyWith(

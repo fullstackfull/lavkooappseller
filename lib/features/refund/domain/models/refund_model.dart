@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 class RefundModel {
   int? id;
@@ -52,7 +53,7 @@ class RefundModel {
     orderDetailsId = json['order_details_id'];
     customerId = json['customer_id'];
     status = json['status'];
-    amount = json['amount'].toDouble();
+    amount = doubleOf(json['amount']);
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];
@@ -170,8 +171,8 @@ class Product {
     attributes = json['attributes'];
     choiceOptions = json['choice_options'];
     variation = json['variation'];
-    unitPrice = json['unit_price'].toDouble();
-    discount = json['discount'].toDouble();
+    unitPrice = doubleOf(json['unit_price']);
+    discount = doubleOf(json['discount']);
     discountType = json['discount_type'];
     thumbnailFullUrl = json['thumbnail_full_url'] != null
       ? ImageFullUrl.fromJson(json['thumbnail_full_url'])

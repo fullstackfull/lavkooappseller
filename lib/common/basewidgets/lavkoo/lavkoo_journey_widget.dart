@@ -185,19 +185,25 @@ class _LavkooJourneyWidgetState extends State<LavkooJourneyWidget>
   Widget _under(BuildContext context, List<LavkooStep> steps) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Column(children: <Widget>[
-      for (final (int index, LavkooStep step) in steps.indexed)
-        LavkooWaysideWidget(
-          markSize: _Niche.width,
-          mark: _niche(index, step),
-          on: index == steps.length - 1
-              ? LavkooRoadOn.ends
-              : index < widget.at
-                  ? LavkooRoadOn.travelled
-                  : LavkooRoadOn.ahead,
-          child: Text(step.name, style: _nameOf(index, palette)),
-        ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        for (final (int index, LavkooStep step) in steps.indexed)
+          LavkooWaysideWidget(
+            markSize: _Niche.width,
+            mark: _niche(index, step),
+            on: index == steps.length - 1
+                ? LavkooRoadOn.ends
+                : index < widget.at
+                    ? LavkooRoadOn.travelled
+                    : LavkooRoadOn.ahead,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(step.name, style: _nameOf(index, palette)),
+            ),
+          ),
+      ],
+    );
   }
 
   TextStyle _nameOf(int index, LavkooPalette palette) => _isWhereItLeft(index)

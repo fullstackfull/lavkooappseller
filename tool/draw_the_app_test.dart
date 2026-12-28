@@ -100,7 +100,6 @@ import 'package:syriacosmeticsmanger/features/home/widgets/sales_sheet_widget.da
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
-import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
@@ -140,6 +139,7 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import '../test/served_world/a_phone_of_the_tests.dart';
 import '../test/served_world/served_world.dart';
 import 'answers_from_a_folder.dart';
+import 'pages_of_the_counter.dart';
 
 /// Draws the pages of the whole app, in the look and the language asked for, for somebody who has to approve how it looks.
 ///
@@ -187,7 +187,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
           title: 'سياسة الاسترجاع',
           description:
               '<h3>المدة</h3><p>يمكن طلب الاسترجاع خلال المدة المحددة في الطلب.</p><h3>الحالة</h3><p>يُقبل المنتج بحالته الأصلية ومع عبوته.</p>')),
-  'order-details': () => const OrderDetailsScreen(orderId: 1105),
   'orders-filter': () => _sheet(const OrderListFilterBottomSheet()),
   'products-filter': () => _sheet(const ProductFilterBottomSheet()),
   'product-actions': () =>
@@ -358,6 +357,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
       onNoPressed: () {})),
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
+  ...pagesOfTheCounter,
 };
 
 final DeliveryMan _rider = DeliveryMan(

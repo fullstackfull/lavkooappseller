@@ -153,7 +153,7 @@ class _Segment extends StatelessWidget {
         customBorder: const StadiumBorder(),
         highlightColor: Colors.transparent,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 9),
           child: Center(
             child: AnimatedBuilder(
               animation: pill,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -12,6 +13,7 @@ class LavkooTapFieldWidget extends StatelessWidget {
     this.placeholder,
     this.icon = Icons.keyboard_arrow_down_rounded,
     this.isRequired = false,
+    this.isNamedAbove = false,
   });
 
   /// Already in the words of the reader, as are [value] and [placeholder].
@@ -22,13 +24,26 @@ class LavkooTapFieldWidget extends StatelessWidget {
   final IconData icon;
   final bool isRequired;
 
+  /// Under its name like a [LavkooFieldWidget], for a form that holds both.
+  final bool isNamedAbove;
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final bool isEmpty = value == null || value!.isEmpty;
 
+    return isNamedAbove
+        ? LavkooFieldWidget(
+            name: label,
+            isRequired: isRequired,
+            child: _field(palette, isEmpty))
+        : _field(palette, isEmpty);
+  }
+
+  Widget _field(LavkooPalette palette, bool isEmpty) {
     return Semantics(
       button: true,
+      label: isNamedAbove ? label : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(LavkooShape.input),
         onTap: onTap,
@@ -40,11 +55,14 @@ class LavkooTapFieldWidget extends StatelessWidget {
             suffixIconConstraints:
                 const BoxConstraints(minWidth: 44, minHeight: 24),
             suffixIcon: Icon(icon, size: 22, color: palette.mutedText),
-            label: Text.rich(TextSpan(children: <InlineSpan>[
-              TextSpan(text: label),
-              if (isRequired)
-                TextSpan(text: ' *', style: TextStyle(color: palette.warning)),
-            ])),
+            label: isNamedAbove
+                ? null
+                : Text.rich(TextSpan(children: <InlineSpan>[
+                    TextSpan(text: label),
+                    if (isRequired)
+                      TextSpan(
+                          text: ' *', style: TextStyle(color: palette.warning)),
+                  ])),
           ),
           child: Text(isEmpty ? placeholder ?? '' : value!,
               maxLines: 1,

@@ -1,4 +1,5 @@
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 class RefundDetailsModel {
   double? productPrice;
@@ -18,6 +19,9 @@ class RefundDetailsModel {
   DeliverymanDetails? deliverymanDetails;
   double? referralDiscount;
 
+  /// What the shop took off at its till, as a share of this line.
+  double? cashierDiscount;
+
   RefundDetailsModel(
       {this.productPrice,
         this.quntity,
@@ -29,16 +33,17 @@ class RefundDetailsModel {
         this.refundRequest,
         this.deliverymanDetails,
         this.referralDiscount,
+        this.cashierDiscount,
       });
 
   RefundDetailsModel.fromJson(Map<String, dynamic> json) {
-    productPrice = json['product_price'].toDouble();
+    productPrice = doubleOf(json['product_price']);
     quntity = json['quntity'];
-    productTotalDiscount = json['product_total_discount'].toDouble();
-    productTotalTax = json['product_total_tax'].toDouble();
-    subtotal = json['subtotal'].toDouble();
-    couponDiscount = json['coupon_discount'].toDouble();
-    refundAmount = json['refund_amount'].toDouble();
+    productTotalDiscount = doubleOf(json['product_total_discount']);
+    productTotalTax = doubleOf(json['product_total_tax']);
+    subtotal = doubleOf(json['subtotal']);
+    couponDiscount = doubleOf(json['coupon_discount']);
+    refundAmount = doubleOf(json['refund_amount']);
     if (json['refund_request'] != null) {
       refundRequest = <RefundRequest>[];
       json['refund_request'].forEach((v) {
@@ -52,6 +57,7 @@ class RefundDetailsModel {
     referralDiscount = (json['referral_discount'] != null)
         ? double.tryParse(json['referral_discount'].toString()) ?? 0.0
         : null;
+    cashierDiscount = double.tryParse('${json['cashier_discount']}');
 
   }
 
@@ -116,7 +122,7 @@ class RefundRequest {
     orderDetailsId = json['order_details_id'];
     customerId = json['customer_id'];
     status = json['status'];
-    amount = json['amount'].toDouble();
+    amount = doubleOf(json['amount']);
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];

@@ -77,6 +77,15 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
     _controller.addListener(_onScroll);
   }
 
+  /// A list that was read again from its first page has the pages after it still before it.
+  @override
+  void didUpdateWidget(LazyPaginatedListView old) {
+    super.didUpdateWidget(old);
+    if (_currentPage < (old.offset ?? 1)) {
+      _requestedPages.removeWhere((int page) => page > _currentPage);
+    }
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_onScroll);
@@ -101,6 +110,9 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
     final double trigger = _controller.position.maxScrollExtent - 240;
     if (_controller.position.pixels >= trigger) {
       _paginate();
+    } else {
+      // A page that did not come is asked for again when the finger comes back to the end, and not before.
+      _requestedPages.remove(_currentPage + 1);
     }
   }
 
