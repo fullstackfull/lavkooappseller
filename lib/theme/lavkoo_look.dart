@@ -309,6 +309,14 @@ abstract final class LavkooType {
     );
   }
 
+  /// A price that no longer counts. In the letters of the figures, since the line through a word is as
+  /// thin as a hair in the Arabic ones and nobody sees it.
+  static TextStyle struck(double size, Color color) =>
+      figure(size, weight: 500, color: color).copyWith(
+          height: 1.4,
+          decoration: TextDecoration.lineThrough,
+          decorationColor: color);
+
   /// Words in the letters of the language being read, never set apart or drawn together.
   static TextStyle words(double size, FontWeight weight, [Color? color]) =>
       TextStyle(

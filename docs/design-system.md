@@ -174,6 +174,10 @@ Never while a page scrolls.
 | `LavkooPaneWidget` | the pane under all of these, for an outline of its own | `LavkooPaneWidget(cut: const LavkooCut(buttons: 2), child: ...)`, `outline: const LavkooReceiptBorder()` |
 | `LavkooNightPanelWidget` | a stage inside a sheet or a card | `LavkooNightPanelWidget(child: ...)` |
 | `LavkooGroupWidget`, `LavkooFactWidget` | facts under one heading | `LavkooGroupWidget(title: 'Payment', child: Column(children: <Widget>[LavkooFactWidget(name: 'Paid by', value: 'Card')]))` |
+| `LavkooTwoInARowWidget` | small facts side by side, two in a row, one under the other where the writing is enlarged | `LavkooTwoInARowWidget(children: <Widget>[available, pending, reserved, paid])` |
+| `LavkooLeavesWidget` | the two days a time lies between, as two leaves of a calendar | `LavkooLeavesWidget(from: from, to: to, onFrom: pickFrom, onTo: pickTo, toFault: fault)` |
+| `LavkooLifeWidget` | how much of the time between two days is gone, as a thread with a bead on today | `LavkooLifeWidget(from: from, to: to, isQuiet: !works)` |
+| `LavkooOffFieldWidget` | how much comes off a price, in per cent or in money, typed as large as it will stand on the ticket | `LavkooOffFieldWidget(controller: amount, currencyMark: mark, isPercent: isPercent, onPercent: turn, fault: fault)` |
 | `LavkooRowsWidget`, `LavkooRowWidget` | rows that lead somewhere, in one card | `LavkooRowsWidget(title: 'Shop', children: <Widget>[LavkooRowWidget(icon: Icons.storefront_outlined, title: 'Details', onTap: open)])` |
 | `LavkooNoticeWidget` | something to know before going on | `LavkooNoticeWidget(icon: Icons.info_outline_rounded, title: 'Shop is closed', child: Text(...))` |
 | `LavkooReceiptWidget`, `LavkooDottedLineWidget` | sums that belong together, on torn paper | `LavkooReceiptWidget(lines: <Widget>[LavkooFactWidget(...)], total: LavkooFactWidget(..., isStrong: true))` |
@@ -188,7 +192,7 @@ A figure is a finished text: an amount comes from `PriceConverter` or from the s
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooCountWidget` | the figure that leads; it rolls and ends on exactly this text | `LavkooCountWidget(amount, size: 58)`, `isUnderFinger: true` while a chart is read |
-| `LavkooFigureText` | any other figure that stands still | `LavkooFigureText('1,204', size: 20)`; `lavkooFigureSpan('1,204', size: 17)` inside a sentence |
+| `LavkooFigureText` | any other figure that stands still; a sign before the amount (`− SAR 20.00`) belongs to the figure | `LavkooFigureText('1,204', size: 20)`; `lavkooFigureSpan('1,204', size: 17)` inside a sentence |
 | `LavkooDeltaWidget` | the change against the period before | `LavkooDeltaWidget.percent(change: 12.4, against: 'vs. yesterday')`, `isLessBetter: true` for returns |
 | `LavkooMainFigureWidget` | a figure with its name over it | `LavkooMainFigureWidget(name: 'Balance', value: amount)`; amounts of several currencies are joined with a line break and stand under each other |
 | `LavkooFiguresWidget` | two to six figures of equal weight | `LavkooFiguresWidget(figures: <LavkooFigure>[LavkooFigure(name: 'Orders', value: '184')])` |

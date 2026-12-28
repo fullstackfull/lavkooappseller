@@ -33,9 +33,14 @@ import 'pos_scan/support/harness.dart';
 /// The two lists below are what was looked at: each entry says what the number is, so that a new one is looked at as well.
 const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/seller_center/screens/scorecard_screen.dart': <String, String>{
-    'scorecard.ordersTotal': _count,
     'amount': _count,
   },
+  'lib/features/seller_center/widgets/standing_stage_widget.dart':
+      <String, String>{'scorecard.ordersTotal': _count},
+  'lib/features/seller_center/widgets/look_to_order_widget.dart':
+      <String, String>{'amount': _count},
+  'lib/features/seller_center/widgets/most_viewed_widget.dart':
+      <String, String>{'amount': _count},
   'lib/features/seller_center/screens/analytics_screen.dart': <String, String>{
     'amount': _count,
   },
@@ -58,11 +63,10 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
     'job.total': _count,
   },
-  'lib/features/finance_control/screens/finance_control_screen.dart':
-      <String, String>{
-    'policy.productsWithACost': _count,
-    'policy.productsTotal': _count,
-    'policy.minPrice?': _box,
+  'lib/features/finance_control/widgets/price_floor_part_widget.dart':
+      <String, String>{'widget.policy.minPrice?': _box},
+  'lib/features/statement/widgets/statement_line_widget.dart': <String, String>{
+    'amount': 'written by PriceConverter, after the sign the line gives it',
   },
   'lib/features/reports/screens/order_report_screen.dart': <String, String>{
     'report.total': _count,
@@ -70,21 +74,15 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/reports/screens/product_report_screen.dart': <String, String>{
     'report.listedTotal': _count,
   },
+  'lib/features/reports/widgets/report_end_widget.dart': <String, String>{
+    'total': _count,
+  },
   'lib/features/product_details/widgets/product_details_widget.dart':
       <String, String>{'discount.amount': 'a discount in per cent'},
   'lib/features/ai/controllers/ai_controller.dart': <String, String>{
     '_pricingModel?.data?.unitPrice': _box,
     '_pricingModel?.data?.discountAmount': _box,
     '_pricingModel?.data?.shippingCost': _box,
-  },
-  'lib/features/clearance_sale/controllers/clearance_sale_controller.dart':
-      <String, String>{
-    '_clearanceConfigModel!.discountAmount': _box,
-    '_clearanceConfigModel?.discountAmount ?? 0': _box,
-  },
-  'lib/features/coupon/screens/add_new_coupon_screen.dart': <String, String>{
-    'widget.coupons!.discount':
-        'a discount in per cent; an amount is written beside it by PriceConverter',
   },
   'lib/features/shop/screens/other_setup_screen.dart': <String, String>{
     'profileController.userInfoModel?.minimumOrderAmount?': _box,
@@ -121,8 +119,12 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     'a change in per cent'
   ),
   'lib/features/seller_center/screens/scorecard_screen.dart': (
-    5,
+    2,
     'ratings and rates in per cent'
+  ),
+  'lib/features/seller_center/widgets/standing_stage_widget.dart': (
+    1,
+    'a rating'
   ),
   'lib/features/seller_center/screens/analytics_screen.dart': (
     1,
@@ -154,9 +156,9 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     'a rating'
   ),
   'lib/features/home/widgets/well_rated_widget.dart': (1, 'a rating'),
-  'lib/features/reports/widgets/report_widgets.dart': (
-    1,
-    'the scale beside the chart; the amount under the finger is written by PriceConverter'
+  'lib/features/reports/widgets/sellers_podium_widget.dart': (
+    2,
+    'quantities of products'
   ),
   'lib/features/shop/widgets/shop_information_widget.dart': (
     2,
@@ -167,7 +169,7 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     'a rating and a count of sales'
   ),
   'lib/features/reports/screens/product_report_screen.dart': (
-    5,
+    2,
     'quantities of products'
   ),
   'lib/features/action_center/widgets/action_center_widgets.dart': (

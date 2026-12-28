@@ -9,8 +9,11 @@ abstract final class DayNames {
       ? moment.toLocal()
       : DateTime.tryParse('${moment ?? ''}')?.toLocal();
 
-  static String _language(BuildContext context) =>
-      Localizations.localeOf(context).languageCode;
+  /// English under the name by which its words are at hand before the languages of the app have been read.
+  static String _language(BuildContext context) {
+    final String language = Localizations.localeOf(context).languageCode;
+    return language == 'en' ? 'en_US' : language;
+  }
 
   static String day(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
@@ -22,6 +25,12 @@ abstract final class DayNames {
   /// The day by its name and its date, for the head of a page and for a day of a chart.
   static String named(BuildContext context, DateTime day) =>
       DateFormat('EEEE d MMMM', _language(context)).format(day);
+
+  static String weekday(BuildContext context, DateTime day) =>
+      DateFormat('EEEE', _language(context)).format(day);
+
+  static String month(BuildContext context, DateTime day) =>
+      DateFormat.yMMMM(_language(context)).format(day);
 
   static String hour(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);

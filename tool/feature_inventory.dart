@@ -79,6 +79,19 @@ const Map<String, String> movedTo = <String, String>{
   'order_edit/word/order': 'order_details',
   // Its buttons speak of the order; a cart is what the till has.
   'order_edit/word/update_cart': 'pos',
+  // A withdrawal and a payout are taken back after a question of the kit, LavkooAskWidget, which has the
+  // button that leaves everything as it is.
+  'transaction/word/cancel': 'shared',
+  'transaction/sheet/ConfirmationDialogWidget': 'shared',
+  'seller_center/sheet/ConfirmationDialogWidget': 'shared',
+  // The page of the taxes held one line, which led to the report. The menu opens the report itself.
+  'menu/page/VatManagementScreen': 'vat_management',
+  // The two days a time lies between are asked for by the leaves of a calendar, LavkooLeavesWidget.
+  'coupon/word/select_date': 'shared',
+  'vat_management/word/start_date': 'shared',
+  'vat_management/word/end_date': 'shared',
+  // The report of the taxes held a controller of its scrolling; it hears the end of the list itself now.
+  'vat_management/action/dispose': 'shared',
   // The labels are shown, not generated; the word stays with the assistant that writes texts.
   'barcode/word/generate': 'ai',
   // The stock of a product and of its choices is written in one sheet, which restock owns.
@@ -147,8 +160,31 @@ final RegExp _member = RegExp(r'\.([a-z]\w*)\b');
 /// list or a function; it is still said as long as the feature names it.
 final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
+/// What one word said is said by another word of the same feature.
+const Map<String, String> _saidOtherwise = <String, String>{
+  // How often one customer may use a coupon stands among the terms of the whole coupon.
+  'coupon/word/limit_for': 'user_limit',
+  'coupon/word/user': 'user_limit',
+  // The figure is typed as large as it stands on the ticket, and a nought is its hint.
+  'coupon/word/discount_amount_hint': 'discount_amount',
+  'coupon/word/limit_user_hint': 'limit_for_same_user',
+  // Whether an order was paid is the stamp on its receipt.
+  'vat_management/word/payment': 'unpaid',
+  // The two lines of the page that led to the report, which the menu opens itself now.
+  'vat_management/word/reports': 'vat_report',
+  'vat_management/word/see_vat_collected_and_applied_on_transactions':
+      'total_vat_amount',
+};
+
+bool _isSaidOtherwise(
+    Inventory now, String feature, String kind, String name) {
+  final String? other = _saidOtherwise['$feature/$kind/$name'];
+  return other != null && isStillThere(now, feature, kind, other);
+}
+
 /// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
+    _isSaidOtherwise(now, feature, kind, name) ||
     // The search of the held bills was a list of its own that had to look up the place of each; they are
     // narrowed where they stand now, so the place is known.
     (kind == 'action' && name == 'getCartIndexByUserId') ||
@@ -180,6 +216,24 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
             false)) ||
     (_saidByCalendars.contains('$feature/$kind/$name') &&
         (now['shared']?['literal']?.contains('which_days') ?? false)) ||
+    // That a shop has no way to be paid yet was said in three pieces, the last of them the word "page". It is
+    // one sentence with a button now. The search of the withdrawals was declared and never drawn.
+    (feature == 'shared' && kind == 'word' && name == 'page') ||
+    (feature == 'transaction' && kind == 'field' && name == 'searchController') ||
+    // What is wrong with the amount of a withdrawal stands beside the amount, and names the least one.
+    (feature == 'shared' &&
+        const <String>{
+          'please_enter_amount',
+          'withdraw_amount_should_be_grater_then'
+        }.contains(name) &&
+        isStillThere(now, feature, kind, 'enter_balance') &&
+        isStillThere(now, feature, kind, 'minimum_amount')) ||
+    // The page of the taxes held one line, which led to the report; the menu opens the report itself. The
+    // page of the expenses was a frame with the words "need design" that nothing opened.
+    (feature == 'vat_management' &&
+        const <String>{'VatManagementScreen', 'ExpenseReportScreen'}
+            .contains(name) &&
+        (now['menu']?['page']?.contains('VatReportScreen') ?? false)) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them.
     (feature == 'settings' &&
         kind == 'word' &&

@@ -32,4 +32,19 @@ abstract final class LavkooTexture {
       }
     }
   }
+
+  /// The outline of what is not there yet: a line of short strokes.
+  static void broken(Canvas canvas, Path outline, Color colour,
+      {double stroke = 6, double gap = 5}) {
+    final Paint paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round
+      ..color = colour;
+    for (final ui.PathMetric part in outline.computeMetrics()) {
+      for (double at = 0; at < part.length; at += stroke + gap) {
+        canvas.drawPath(part.extractPath(at, at + stroke), paint);
+      }
+    }
+  }
 }

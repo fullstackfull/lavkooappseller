@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_list_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_account_model.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_list_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Ask for a payout against the withdrawable balance. The amount is checked
@@ -55,75 +57,34 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
       // keeps a refused ceiling from ever reading as an amount (K-04.2).
       PriceConverter.convertPriceWithoutSymbolForWithdraw(context, widget.payouts.withdrawable ?? 0);
 
+  /// Why the last try was not sent, said beside the field it is about.
+  String? _missing;
+  bool _isAboutTheBalance = false;
+
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Consumer<SellerCenterController>(builder: (context, sellerCenter, _) {
+    return Consumer<SellerCenterController>(builder: (BuildContext context, SellerCenterController sellerCenter, _) {
       return LavkooSheetWidget(
         title: getTranslated('request_payout', context)!,
-        actions: [
+        actions: <Widget>[
           CustomButtonWidget(
             isLoading: sellerCenter.isSubmitting,
             btnTxt: getTranslated('request_payout', context),
             onTap: () => _request(context, sellerCenter),
           ),
         ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (widget.payouts.choosesAnAccount)
-            LavkooFieldWidget(
-              name: getTranslated('balance_to_be_paid_from', context)!,
-              child: LavkooListFieldWidget<PayoutAccountModel>(
-                choices: <PayoutAccountModel, String>{
-                  for (final PayoutAccountModel account in widget.payouts.askableAccounts)
-                    account: [account.ceilingWithCurrency, account.nameIn(context)]
-                        .where((part) => part.isNotEmpty)
-                        .join(' · '),
-                },
-                chosen: _account,
-                hint: getTranslated('choose_the_balance_to_be_paid_from', context),
-                // An amount typed for one currency is not one of another.
-                onChosen: (account) => setState(() {
-                  _account = account;
-                  _amountController.clear();
-                }),
-              ),
-            )
-          else
-            LavkooFactWidget(
-              name: getTranslated('withdrawable_balance', context)!,
-              value: PriceConverter.convertPriceForWithdraw(context, widget.payouts.withdrawable ?? 0),
-              isStrong: true,
-            ),
-          if (!widget.payouts.choosesAnAccount) const SizedBox(height: 14),
-          LavkooFieldWidget(
-            name: getTranslated('amount', context)!,
-            margin: EdgeInsets.zero,
-            child: TextField(
-              controller: _amountController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              style: robotoBold.copyWith(fontSize: 22, color: palette.text),
-              inputFormatters: _account != null
-                  ? [MoneyInputFormatter(decimals: _account!.money.decimals)]
-                  : MarketMoney.inputFormatters(
-                      outsideMarket: [MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))]),
-              decoration: InputDecoration(
-                suffixIcon: TextButton(
-                  onPressed: () => _amountController.text = _withdrawableInLocalCurrency(context),
-                  child: Text(getTranslated('max', context)!),
-                ),
-              ),
-            ),
-          ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          if (widget.payouts.choosesAnAccount) _balances(context),
+          _amount(context),
           if (widget.payouts.payoutCurrencies.isNotEmpty)
             LavkooFieldWidget(
               name: getTranslated('payout_currency', context)!,
-              margin: const EdgeInsets.only(top: 16),
+              margin: const EdgeInsets.only(top: 20),
               child: LavkooListFieldWidget<String>(
                 choices: <String, String>{for (final String code in widget.payouts.payoutCurrencies) code: code},
                 chosen: _payoutCurrency,
                 hint: getTranslated('default', context),
-                onChosen: (value) => setState(() => _payoutCurrency = value),
+                onChosen: (String? value) => setState(() => _payoutCurrency = value),
               ),
             ),
         ]),
@@ -131,10 +92,111 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
     });
   }
 
+  Widget _balances(BuildContext context) {
+    return LavkooFieldWidget(
+      name: getTranslated('balance_to_be_paid_from', context)!,
+      margin: const EdgeInsets.only(bottom: 20),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        LavkooListFieldWidget<PayoutAccountModel>(
+          choices: <PayoutAccountModel, String>{
+            for (final PayoutAccountModel account in widget.payouts.askableAccounts)
+              account: <String>[lavkooApart(account.ceilingWithCurrency), account.nameIn(context)]
+                  .where((String part) => part.isNotEmpty)
+                  .join('  '),
+          },
+          chosen: _account,
+          hint: getTranslated('choose_the_balance_to_be_paid_from', context),
+          // An amount typed for one currency is not one of another.
+          onChosen: (PayoutAccountModel? account) => setState(() {
+            _account = account;
+            _missing = null;
+            _amountController.clear();
+          }),
+        ),
+        if (_missing != null && _isAboutTheBalance) _why(context),
+      ]),
+    );
+  }
+
+  Widget _why(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(_missing!,
+            style: LavkooType.note
+                .copyWith(fontWeight: FontWeight.w700, color: LavkooPalette.of(context).error)),
+      );
+
+  /// The amount is written where a cheque has it: large, over a line, with the most there is beside it.
+  Widget _amount(BuildContext context) {
+    return LavkooNightPanelWidget(
+      margin: EdgeInsets.zero,
+      child: Builder(builder: (BuildContext context) {
+        final LavkooPalette palette = LavkooPalette.of(context);
+
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          Text(getTranslated('amount', context)!, style: LavkooType.label.copyWith(color: palette.text)),
+          TextField(
+            controller: _amountController,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            textDirection: TextDirection.ltr,
+            textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+            cursorColor: palette.accent,
+            style: LavkooType.figure(38, color: palette.text),
+            onChanged: (_) {
+              if (_missing != null) setState(() => _missing = null);
+            },
+            inputFormatters: _account != null
+                ? <TextInputFormatter>[MoneyInputFormatter(decimals: _account!.money.decimals)]
+                : MarketMoney.inputFormatters(outsideMarket: [
+                    MoneyInputFormatter(decimals: PriceConverter.decimalsToType(context))
+                  ]),
+            decoration: InputDecoration(
+              filled: false,
+              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: palette.strongBorder)),
+              focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: palette.accent, width: 1.6)),
+              suffixIcon: TextButton(
+                style: TextButton.styleFrom(
+                    foregroundColor: palette.accent, minimumSize: const Size(LavkooShape.touch, LavkooShape.touch)),
+                onPressed: () => setState(() {
+                  _missing = null;
+                  _amountController.text = _withdrawableInLocalCurrency(context);
+                }),
+                child: Text(getTranslated('max', context)!),
+              ),
+            ),
+          ),
+          if (_missing != null && !_isAboutTheBalance)
+            _why(context)
+          else if (!widget.payouts.choosesAnAccount)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Text.rich(
+                TextSpan(
+                  text: '${getTranslated('withdrawable_balance', context)}  ',
+                  children: <InlineSpan>[
+                    lavkooFigureSpan(PriceConverter.convertPriceForWithdraw(context, widget.payouts.withdrawable ?? 0),
+                        size: 16, color: palette.text, markColor: palette.accent),
+                  ],
+                ),
+                style: LavkooType.note.copyWith(color: palette.secondText),
+              ),
+            ),
+        ]);
+      }),
+    );
+  }
+
+  void _stopAt(BuildContext context, String word, {bool isAboutTheBalance = false}) {
+    LavkooHaptics.warning();
+    setState(() {
+      _missing = getTranslated(word, context) ?? word;
+      _isAboutTheBalance = isAboutTheBalance;
+    });
+  }
+
   Future<void> _request(BuildContext context, SellerCenterController sellerCenter) async {
     if (widget.payouts.choosesAnAccount && _account == null) {
-      showCustomSnackBarWidget(
-          getTranslated('choose_the_balance_to_be_paid_from', context), context);
+      _stopAt(context, 'choose_the_balance_to_be_paid_from', isAboutTheBalance: true);
       return;
     }
     // The seller reads and types in the store's display currency,
@@ -142,14 +204,13 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
     // to the ledger's base currency before it is sent.
     final double? localAmount = double.tryParse(_amountController.text.trim());
     if (localAmount == null || localAmount <= 0) {
-      showCustomSnackBarWidget(getTranslated('enter_a_valid_amount', context), context);
+      _stopAt(context, 'enter_a_valid_amount');
       return;
     }
     final double localWithdrawable =
         double.tryParse(_withdrawableInLocalCurrency(context)) ?? 0;
     if (localAmount > localWithdrawable) {
-      showCustomSnackBarWidget(
-          getTranslated('amount_exceeds_withdrawable_balance', context), context);
+      _stopAt(context, 'amount_exceeds_withdrawable_balance');
       return;
     }
     final bool requested = await sellerCenter.requestPayout(
