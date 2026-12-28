@@ -53,7 +53,7 @@ Every part of a page has four states, and none of them is a blank or a zero that
 |---|---|
 | Waiting, a part of the page | `LavkooBonesWidget(of: LavkooBones.row, count: 4)`: `pane`, `row`, `niches` or `stage`, whatever comes |
 | Waiting, the whole page | `LavkooRingsWidget()` in the middle |
-| Refused or not reached | `LavkooUnreadWidget(why: controller.whyNotRead(), again: load, waiting: bones)`; `.line(...)` for one part of a page whose other parts were read |
+| Refused or not reached | `LavkooUnreadWidget(why: controller.whyNotRead(), again: load, waiting: bones)`; `.line(...)` for one part of a page whose other parts were read. Who may never read it sees the lock and who can change that, and no second try: `lib/helper/refused_for_good.dart` knows those answers |
 | Nothing there | `LavkooEmptyWidget(scene: LavkooScene.shelf, title: ..., note: ..., action: ...)` |
 
 A controller tells why something could not be read with `with TellsWhatWasNotRead`:
@@ -369,6 +369,10 @@ LOOK=dark LANGUAGE=ar WIDTH=360 TALL=740 ONLY=home,orders PICTURES=build/picture
 # Pages of the platform, over the answers its tests are given:
 LOOK=dark LANGUAGE=ar WIDE=360 TALL=740 PICTURES=build/platform \
   flutter test tool/draw_the_platform_admin_test.dart
+
+# The players of a product's own files, with small files of any kind in one folder.
+PICTURES=build/players FILES=/a/folder/of/files \
+  flutter test tool/draw_the_players_test.dart
 ```
 
 `STILL=1` draws with reduced motion, `LETTERS=1.3` with larger letters. `ANSWERS=folder` answers the app from files instead: a file named after

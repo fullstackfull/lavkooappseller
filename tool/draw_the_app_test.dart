@@ -231,7 +231,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'rider-withdraws': () => const DeliveryManWithdrawScreen(),
   'rider-withdraw': () => WithdrawDetailsScreen(
       withdraw: Withdraws(
-          id: 7,
+          id: int.parse(_asked['RIDER_WITHDRAW'] ?? '7'),
           amount: 80,
           approved: 0,
           createdAt: '2026-12-17T12:00:00.000000Z'),
@@ -618,11 +618,11 @@ class _RiderTabState extends State<_RiderTab> {
   void initState() {
     super.initState();
     Provider.of<DeliveryManController>(context, listen: false)
-      ..getDeliveryManDetails(1)
-      ..getDeliveryManOrderList(context, 1, 1, reload: false)
-      ..getDeliveryManEarningList(context, 1, 1)
-      ..getDeliveryManReviewList(context, 1, 1)
-      ..getDeliveryCollectedCashList(context, 1, 1);
+      ..getDeliveryManDetails(_rider.id)
+      ..getDeliveryManOrderList(context, 1, _rider.id, reload: false)
+      ..getDeliveryManEarningList(context, 1, _rider.id)
+      ..getDeliveryManReviewList(context, 1, _rider.id)
+      ..getDeliveryCollectedCashList(context, _rider.id, 1);
   }
 
   @override
