@@ -12,7 +12,7 @@ class ShippingModel {
     title = json['title'];
     duration = json['duration'];
     cost = double.parse(json['cost'].toString());
-    status = json['status'] ? 1 : 0;
+    status = json['status'] == true || json['status'] == 1 ? 1 : 0;
   }
 
   Map<String, dynamic> toJson() {

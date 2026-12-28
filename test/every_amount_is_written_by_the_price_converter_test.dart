@@ -139,10 +139,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     2,
     'quantities of products'
   ),
-  'lib/features/action_center/widgets/action_center_widgets.dart': (
-    4,
-    'hours, a score and a stock'
-  ),
   'lib/features/product_details/widgets/product_facts_widget.dart': (
     1,
     'a tax in per cent'

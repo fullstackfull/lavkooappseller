@@ -1,106 +1,151 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
-
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/main.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
+import 'package:syriacosmeticsmanger/features/shipping/domain/way_of_charging.dart';
+import 'package:syriacosmeticsmanger/features/shipping/widgets/way_of_charging_picture.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// How the shop charges for delivery: one way at a time, each with what it means.
+/// How the shop charges for delivery: the three ways, each drawn and in a sentence, one of them lit.
 class ChooseShippingDialogWidget extends StatefulWidget {
-  const ChooseShippingDialogWidget({super.key});
+  const ChooseShippingDialogWidget({super.key, this.first});
+
+  /// The way that is lit when it opens, instead of the one in use.
+  final WayOfCharging? first;
 
   @override
-  State<ChooseShippingDialogWidget> createState() => _ChooseShippingDialogWidgetState();
+  State<ChooseShippingDialogWidget> createState() =>
+      _ChooseShippingDialogWidgetState();
 }
 
-class _ChooseShippingDialogWidgetState extends State<ChooseShippingDialogWidget> {
+class _ChooseShippingDialogWidgetState
+    extends State<ChooseShippingDialogWidget> {
+  late WayOfCharging? _chosen = widget.first;
+  String? _refusal;
+
   @override
   void initState() {
-    Provider.of<ShippingController>(context, listen: false).getSelectedShippingMethodType(context);
     super.initState();
+    context.read<ShippingController>().getSelectedShippingMethodType(context);
+  }
+
+  Future<void> _save(WayOfCharging way) async {
+    setState(() => _refusal = null);
+    final SplashController splash = context.read<SplashController>();
+    final String? refusal =
+        await context.read<ShippingController>().setShippingMethodType(way);
+    if (!mounted) return;
+    if (refusal != null) return setState(() => _refusal = refusal);
+
+    splash.initConfig();
+    Navigator.pop(context);
+    showCustomSnackBarWidget(
+        getTranslated('shipping_method_updated_successfully', context), context,
+        isError: false);
   }
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final ShippingController shipping = context.watch<ShippingController>();
+    final WayOfCharging? inUse = shipping.wayInUse;
+    final WayOfCharging? chosen = _chosen ?? inUse;
 
-    return Consumer2<ShippingController, SplashController>(builder: (context, shippingProvider, splash, _) {
-      return LavkooSheetWidget(
-        title: getTranslated('choose_shipping', context)!,
-        actions: [
-          CustomButtonWidget(
-            btnTxt: getTranslated('cancel', context),
-            backgroundColor: palette.surfaceAlt,
-            fontColor: palette.text,
-            onTap: () => Navigator.pop(context),
-          ),
-          CustomButtonWidget(btnTxt: getTranslated('update', context), onTap: () => _save(shippingProvider)),
-        ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return LavkooSheetWidget(
+      title: getTranslated('choose_shipping', context)!,
+      above: _refusal == null
+          ? null
+          : Text(_refusal!,
+              style: LavkooType.note.copyWith(color: palette.error)),
+      actions: <Widget>[
+        OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(getTranslated('cancel', context)!)),
+        LavkooBusyButtonWidget(
+          text: getTranslated('charge_this_way', context)!,
+          isBusy: shipping.isLoading,
+          onPressed: chosen == null || chosen == inUse
+              ? null
+              : () => _save(chosen),
+        ),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
           Text(getTranslated('select_shipping_method', context)!,
-              style: robotoRegular.copyWith(fontSize: 14, height: 1.5, color: palette.mutedText)),
+              style: LavkooType.note
+                  .copyWith(height: 1.5, color: palette.secondText)),
           const SizedBox(height: 16),
-          for (final (int index, String? way) in splash.shippingTypeList.indexed)
-            _way(context, shippingProvider, index, way ?? ''),
-        ]),
-      );
-    });
+          for (final WayOfCharging way in WayOfCharging.values)
+            _Way(
+              way: way,
+              isChosen: way == chosen,
+              isInUse: way == inUse,
+              onTap: () => setState(() => _chosen = way),
+            ),
+        ],
+      ),
+    );
   }
+}
 
-  Widget _way(BuildContext context, ShippingController shippingProvider, int index, String way) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final bool isChosen = shippingProvider.shippingIndex == index;
+class _Way extends StatelessWidget {
+  const _Way(
+      {required this.way,
+      required this.isChosen,
+      required this.isInUse,
+      required this.onTap});
+
+  final WayOfCharging way;
+  final bool isChosen;
+  final bool isInUse;
+  final VoidCallback onTap;
+
+  static const EdgeInsets _margin = EdgeInsets.only(bottom: 12);
+  static const EdgeInsets _padding = EdgeInsets.fromLTRB(16, 14, 16, 14);
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget said = Builder(builder: _said);
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
       checked: isChosen,
-      child: LavkooCardWidget(
-        margin: const EdgeInsets.only(bottom: 10),
-        borderColor: isChosen ? palette.primary : null,
-        onTap: () => shippingProvider.setShippingType(index),
-        child: Row(children: [
-          Icon(isChosen ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              size: 22, color: isChosen ? palette.primary : palette.mutedText),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(getTranslated(way, context) ?? way,
-                  style: robotoBold.copyWith(fontSize: 15.5, color: palette.text)),
-              if (_means.containsKey(way))
-                Text(getTranslated(_means[way], context)!,
-                    style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText)),
-            ]),
-          ),
-        ]),
-      ),
+      child: isChosen
+          ? LavkooStageWidget(
+              margin: _margin, padding: _padding, onTap: onTap, child: said)
+          : LavkooPaneWidget(
+              margin: _margin, padding: _padding, onTap: onTap, child: said),
     );
   }
 
-  static const Map<String, String> _means = <String, String>{
-    'order_wise': 'order_wise_means',
-    'product_wise': 'product_wise_means',
-    'category_wise': 'category_wise_means',
-  };
+  Widget _said(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-  void _save(ShippingController shippingProvider) {
-    final String? type = switch (shippingProvider.shippingIndex) {
-      0 => 'order_wise',
-      1 => 'product_wise',
-      2 => 'category_wise',
-      _ => null,
-    };
-
-    shippingProvider.setShippingMethodType(context, type).then((value) {
-      if (value.response?.statusCode == 200) {
-        Provider.of<SplashController>(Get.context!, listen: false).initConfig();
-        Navigator.pop(Get.context!);
-      }
-    });
+    return Row(spacing: 16, children: <Widget>[
+      WayOfChargingPicture(way: way, width: 104, isLit: isChosen),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: <Widget>[
+            Text(getTranslated(way.wire, context)!,
+                style: LavkooType.title.copyWith(color: palette.text)),
+            Text(getTranslated(way.means, context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.5, color: palette.secondText)),
+            if (isInUse)
+              Text(getTranslated('this_is_how_it_is_now', context)!,
+                  style: LavkooType.small.copyWith(color: palette.warning)),
+          ],
+        ),
+      ),
+    ]);
   }
 }

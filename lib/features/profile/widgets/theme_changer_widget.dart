@@ -3,14 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/screens/bank_info_screen.dart';
 import 'package:syriacosmeticsmanger/features/menu/widgets/sign_out_confirmation_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.dart';
-import 'package:syriacosmeticsmanger/features/shipping/screens/category_wise_shipping_screen.dart';
-import 'package:syriacosmeticsmanger/features/shipping/widgets/product_wise_shipping_widget.dart';
+import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_row_widget.dart';
 
@@ -34,13 +31,7 @@ class ThemeChangerWidget extends StatelessWidget {
           icon: Icons.local_shipping_outlined,
           title: getTranslated('shipping_method', context)!,
           onTap: () {
-            if(Provider.of<ShippingController>(context, listen: false).selectedShippingType == "category_wise"){
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CategoryWiseShippingScreen()));
-            }else if(Provider.of<ShippingController>(context, listen: false).selectedShippingType == "order_wise"){
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const OrderWiseShippingScreen()));
-            }else{
-              Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ProductWiseShippingWidget()));
-            }
+            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ShippingMainScreen()));
           },
         ),
         LavkooRowWidget(
