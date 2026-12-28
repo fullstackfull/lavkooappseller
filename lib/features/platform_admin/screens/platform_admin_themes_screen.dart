@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_themes_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -12,16 +13,16 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ch
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_fields.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_parts_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_picture_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_publication_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_sample.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_starts_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_studio.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The theme of each market, its first draft where it has none, and light work on a draft (F-037). What customers see
 /// changes on one page only, the one a draft is published from (F-048). An earlier version comes back as a draft.
@@ -71,12 +72,12 @@ class _MarketThemes extends StatelessWidget {
                 <Widget>[
               if (themes.isEmpty)
                 PlatformAdminEmpty(
-                    icon: Icons.palette_outlined,
+                    scene: LavkooScene.door,
                     text: getTranslated('platform_admin_no_themes', context)!),
               for (final PlatformMarketTheme theme in themes)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _ThemeTile(
+                  padding: const EdgeInsets.only(bottom: 28),
+                  child: PlatformThemeOfAMarket(
                       theme: theme,
                       onOpen: theme.canBeEdited
                           ? () => part.openMarket(theme.market)
@@ -91,59 +92,6 @@ class _MarketThemes extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _ThemeTile extends StatelessWidget {
-  final PlatformMarketTheme theme;
-  final VoidCallback? onOpen;
-  final VoidCallback? onStart;
-
-  const _ThemeTile(
-      {required this.theme, required this.onOpen, required this.onStart});
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return PlatformRowWidget(
-      icon: Icons.palette_outlined,
-      title: PlatformAdminTexts.marketName(context, theme.market),
-      tags: <Widget>[
-        if (theme.draft != null)
-          PlatformAdminTag(
-              label: getTranslated('platform_admin_draft', context)!,
-              color: palette.warning),
-      ],
-      facts: <String>[
-        if (theme.name != null) theme.name!,
-        if (!theme.isOwn)
-          getTranslated('platform_admin_theme_is_shared', context)!,
-        if (theme.published != null)
-          '${getTranslated('platform_admin_theme_published', context)!}: ${PlatformAdminTexts.themeVersion(context, theme.published!.label)}',
-        if (!theme.canBeEdited)
-          getTranslated(
-              onStart == null
-                  ? 'platform_admin_theme_at_the_panel'
-                  : 'platform_admin_theme_can_be_started',
-              context)!,
-      ],
-      below: <Widget>[
-        if (onOpen ?? onStart case final VoidCallback go)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton(
-              style: platformActionStyle(context),
-              onPressed: go,
-              child: Text(getTranslated(
-                  onOpen == null
-                      ? 'platform_admin_give_it_a_design'
-                      : 'platform_admin_open_theme',
-                  context)!),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -433,7 +381,7 @@ class _DraftPageState extends State<_DraftPage> {
   String _notBrought(BuildContext context, PlatformThemeStarted started) =>
       <String>[
         getTranslated('platform_admin_design_not_whole', context)!,
-        if (started.leftOut.isNotEmpty) started.leftOut.join(' \u00b7 '),
+        if (started.leftOut.isNotEmpty) listed(context, started.leftOut),
         for (final (String name, int count) in <(String, int)>[
           ('products', started.products),
           ('platform_admin_pictures', started.pictures),
@@ -445,7 +393,7 @@ class _DraftPageState extends State<_DraftPage> {
   Widget _noDraft(BuildContext context) =>
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
         PlatformAdminEmpty(
-          icon: Icons.edit_note_rounded,
+          scene: LavkooScene.parcelOpen,
           text: getTranslated('platform_admin_theme_no_draft', context)!,
         ),
         if (_part.may(PlatformCapability.themeDrafts))
@@ -466,61 +414,56 @@ class _DraftPageState extends State<_DraftPage> {
     final bool mayStep = _part.may(PlatformCapability.themeDrafts) &&
         !_part.isWriting &&
         !_isRearranged(draft);
+    final bool mayPublish = _part.may(PlatformCapability.themePublication) ||
+        _part.may(PlatformCapability.themeVersions);
 
-    return PlatformAdminPanel(
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(getTranslated('platform_admin_theme_draft_note', context)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5,
-                    height: 1.55,
-                    color: LavkooPalette.of(context).mutedText)),
-            const SizedBox(height: 10),
-            Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-              _Action(
-                icon: Icons.visibility_outlined,
-                text: getTranslated('platform_admin_look_at_draft', context)!,
-                onPressed: _part.isWriting ? null : _part.openPreview,
-              ),
-              _Action(
-                icon: Icons.palette_outlined,
-                text: getTranslated('platform_admin_theme_look', context)!,
-                onPressed: widget.onOpenLook,
-              ),
-              _Action(
-                icon: Icons.history_rounded,
-                text: getTranslated('platform_admin_theme_versions', context)!,
-                onPressed: widget.onOpenVersions,
-              ),
-              if (_part.may(PlatformCapability.themePublication) ||
-                  _part.may(PlatformCapability.themeVersions))
-                _Action(
-                  icon: Icons.publish_rounded,
-                  text:
-                      getTranslated('platform_admin_publish_or_keep', context)!,
-                  onPressed: _part.isWriting || _isRearranged(draft)
-                      ? null
-                      : widget.onOpenPublication,
-                ),
-              if (_part.may(PlatformCapability.themeDrafts)) ...<Widget>[
-                _Action(
-                  icon: Icons.undo_rounded,
-                  text: getTranslated('platform_admin_undo_step', context)!,
-                  onPressed: mayStep && draft.stamp.undo > 0
-                      ? () => _step(PlatformThemeStep.undo)
-                      : null,
-                ),
-                _Action(
-                  icon: Icons.redo_rounded,
-                  text: getTranslated('platform_admin_redo_step', context)!,
-                  onPressed: mayStep && draft.stamp.redo > 0
-                      ? () => _step(PlatformThemeStep.redo)
-                      : null,
-                ),
-              ],
-            ]),
-          ]),
+    return PlatformThemeStudio(
+      sections: draft.page == _part.page
+          ? _sectionsOf(draft)
+          : const <PlatformThemeSectionRow>[],
+      tools: <PlatformThemeTool>[
+        (
+          icon: Icons.visibility_outlined,
+          name: getTranslated('platform_admin_look_at_draft', context)!,
+          onPressed: _part.isWriting ? null : _part.openPreview,
+        ),
+        (
+          icon: Icons.palette_outlined,
+          name: getTranslated('platform_admin_theme_look', context)!,
+          onPressed: widget.onOpenLook,
+        ),
+        (
+          icon: Icons.history_rounded,
+          name: getTranslated('platform_admin_theme_versions', context)!,
+          onPressed: widget.onOpenVersions,
+        ),
+        if (mayPublish)
+          (
+            icon: Icons.publish_rounded,
+            name: getTranslated('platform_admin_publish_or_keep', context)!,
+            onPressed: _part.isWriting || _isRearranged(draft)
+                ? null
+                : widget.onOpenPublication,
+          ),
+      ],
+      steps: <PlatformThemeTool>[
+        if (_part.may(PlatformCapability.themeDrafts)) ...<PlatformThemeTool>[
+          (
+            icon: Icons.undo_rounded,
+            name: getTranslated('platform_admin_undo_step', context)!,
+            onPressed: mayStep && draft.stamp.undo > 0
+                ? () => _step(PlatformThemeStep.undo)
+                : null,
+          ),
+          (
+            icon: Icons.redo_rounded,
+            name: getTranslated('platform_admin_redo_step', context)!,
+            onPressed: mayStep && draft.stamp.redo > 0
+                ? () => _step(PlatformThemeStep.redo)
+                : null,
+          ),
+        ],
+      ],
     );
   }
 
@@ -530,7 +473,7 @@ class _DraftPageState extends State<_DraftPage> {
         _part.may(PlatformCapability.themeArrangement) && !_part.isWriting;
     if (sections.isEmpty) {
       return PlatformAdminEmpty(
-          icon: Icons.view_agenda_outlined,
+          scene: LavkooScene.parcelOpen,
           text: getTranslated('platform_admin_page_has_no_sections', context)!);
     }
 
@@ -544,7 +487,7 @@ class _DraftPageState extends State<_DraftPage> {
       itemBuilder: (BuildContext context, int index) => Padding(
         key: ValueKey<int>(sections[index].id),
         padding: const EdgeInsets.only(bottom: 10),
-        child: _SectionTile(
+        child: PlatformSectionSheet(
           section: sections[index],
           index: index,
           onOpen: () => widget.onOpenSection(sections[index].id),
@@ -560,134 +503,6 @@ class _DraftPageState extends State<_DraftPage> {
           mayArrange: mayArrange,
         ),
       ),
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  final IconData icon;
-  final String text;
-  final VoidCallback? onPressed;
-
-  const _Action(
-      {required this.icon, required this.text, required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) => TextButton.icon(
-        style: platformActionStyle(context),
-        onPressed: onPressed,
-        icon: Icon(icon, size: 18),
-        label: Text(text),
-      );
-}
-
-class _SectionTile extends StatelessWidget {
-  final PlatformThemeSectionRow section;
-  final int index;
-  final bool mayArrange;
-  final VoidCallback onOpen;
-  final VoidCallback? onUp;
-  final VoidCallback? onDown;
-  final VoidCallback? onShowOrHide;
-
-  const _SectionTile({
-    required this.section,
-    required this.index,
-    required this.mayArrange,
-    required this.onOpen,
-    required this.onUp,
-    required this.onDown,
-    required this.onShowOrHide,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return PlatformAdminPanel(
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            InkWell(
-              onTap: onOpen,
-              child: Row(children: <Widget>[
-                PlatformPicture(address: section.picture, size: 48),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(section.label,
-                            style: robotoBold.copyWith(
-                                fontSize: 15, color: palette.text)),
-                        const SizedBox(height: 4),
-                        Wrap(spacing: 8, runSpacing: 4, children: <Widget>[
-                          PlatformAdminTag(
-                            label: PlatformAdminTexts.shownOrHidden(context,
-                                section.isVisible ? 'visible' : 'hidden'),
-                            color: section.isVisible
-                                ? palette.success
-                                : palette.mutedText,
-                          ),
-                          if (section.isScheduled)
-                            PlatformAdminTag(
-                                label: getTranslated(
-                                    'platform_admin_section_scheduled',
-                                    context)!,
-                                color: palette.warning),
-                        ]),
-                      ]),
-                ),
-                if (mayArrange)
-                  ReorderableDragStartListener(
-                    index: index,
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Icon(Icons.drag_indicator_rounded,
-                          color: palette.mutedText,
-                          semanticLabel: getTranslated(
-                              'platform_admin_drag_section', context)),
-                    ),
-                  ),
-              ]),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 4,
-                children: <Widget>[
-                  TextButton(
-                    style: platformActionStyle(context),
-                    onPressed: onOpen,
-                    child: Text(
-                        getTranslated('platform_admin_open_section', context)!),
-                  ),
-                  if (mayArrange) ...<Widget>[
-                    IconButton(
-                      tooltip: getTranslated('platform_admin_move_up', context),
-                      onPressed: onUp,
-                      icon: const Icon(Icons.arrow_upward_rounded),
-                    ),
-                    IconButton(
-                      tooltip:
-                          getTranslated('platform_admin_move_down', context),
-                      onPressed: onDown,
-                      icon: const Icon(Icons.arrow_downward_rounded),
-                    ),
-                    IconButton(
-                      tooltip: getTranslated(
-                          section.isVisible
-                              ? 'platform_admin_hide_section'
-                              : 'platform_admin_show_section',
-                          context),
-                      onPressed: onShowOrHide,
-                      icon: Icon(section.isVisible
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined),
-                    ),
-                  ],
-                ]),
-          ]),
     );
   }
 }
@@ -803,6 +618,21 @@ class _SectionPageState extends State<_SectionPage> {
                       'platform_admin_card_of_a_banner', context)!),
               const SizedBox(height: 12),
             ],
+            if (widget.cardId == null && section.cards.isNotEmpty) ...<Widget>[
+              PlatformCardFilm(
+                cards: section.cards,
+                onOpen: hasChanges
+                    ? null
+                    : (PlatformThemeCard card) => widget.onOpenCard(card.id),
+                onShowOrHide:
+                    _part.may(PlatformCapability.themeArrangement) &&
+                            !_part.isWriting &&
+                            !hasChanges
+                        ? _showOrHideCard
+                        : null,
+              ),
+              const SizedBox(height: 24),
+            ],
             PlatformThemeFields(
               fields: card?.fields ?? section.fields,
               edits: _edits,
@@ -812,82 +642,15 @@ class _SectionPageState extends State<_SectionPage> {
                   choosePlatformThemePicture(context, _part, fits: field.fits),
               onChanged: () => setState(() {}),
             ),
-            if (widget.cardId == null) ...<Widget>[
-              for (final PlatformThemeCard card in section.cards)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _CardTile(
-                    card: card,
-                    onOpen:
-                        hasChanges ? null : () => widget.onOpenCard(card.id),
-                    onShowOrHide:
-                        _part.may(PlatformCapability.themeArrangement) &&
-                                !_part.isWriting &&
-                                !hasChanges
-                            ? () => _showOrHideCard(card)
-                            : null,
-                  ),
-                ),
+            if (widget.cardId == null)
               if (section.onlyOnTheWeb > 0)
                 PlatformAdminNote(
                   text:
                       '${getTranslated('platform_admin_only_on_the_web', context)!}: ${section.onlyOnTheWeb}',
                 ),
-            ],
           ],
         ),
       ],
-    );
-  }
-}
-
-class _CardTile extends StatelessWidget {
-  final PlatformThemeCard card;
-  final VoidCallback? onOpen;
-  final VoidCallback? onShowOrHide;
-
-  const _CardTile(
-      {required this.card, required this.onOpen, required this.onShowOrHide});
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return PlatformAdminPanel(
-      child: Row(children: <Widget>[
-        PlatformPicture(address: card.picture, size: 48),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(card.label,
-                    style: robotoBold.copyWith(
-                        fontSize: 14.5, color: palette.text)),
-                Text(
-                    PlatformAdminTexts.shownOrHidden(
-                        context, card.isVisible ? 'visible' : 'hidden'),
-                    style: robotoRegular.copyWith(
-                        fontSize: 13, color: palette.mutedText)),
-              ]),
-        ),
-        IconButton(
-          tooltip: getTranslated(
-              card.isVisible
-                  ? 'platform_admin_hide_card'
-                  : 'platform_admin_show_card',
-              context),
-          onPressed: onShowOrHide,
-          icon: Icon(card.isVisible
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined),
-        ),
-        IconButton(
-          tooltip: getTranslated('platform_admin_open_card', context),
-          onPressed: onOpen,
-          icon: const Icon(Icons.edit_outlined),
-        ),
-      ]),
     );
   }
 }
@@ -957,6 +720,16 @@ class _LookPageState extends State<_LookPage> {
     if (isDone && mounted) _startOver();
   }
 
+  /// The colour of one part of the page as it stands on the form now.
+  String? _colourOf(PlatformThemeLookGroup group, String part) {
+    for (final PlatformThemeField field in group.fields) {
+      if (field.key == part) {
+        return '${_editsOf(group.key).valueOf(field.key, field.value) ?? ''}';
+      }
+    }
+    return null;
+  }
+
   static List<String> _brandOf(PlatformThemeLook look) => <String>{
         for (final PlatformThemeLookGroup group in look.groups)
           for (final PlatformThemeField field in group.fields)
@@ -1009,7 +782,14 @@ class _LookPageState extends State<_LookPage> {
                 ],
                 onSelected: (String key) => setState(() => _group = key),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
+              if (group != null &&
+                  group.fields.any((PlatformThemeField field) =>
+                      field.key == 'background')) ...<Widget>[
+                PlatformThemeSample(
+                    colourOf: (String part) => _colourOf(group, part)),
+                const SizedBox(height: 22),
+              ],
               if (group != null)
                 PlatformThemeFields(
                   key: ValueKey<String>(group.key),
@@ -1073,8 +853,6 @@ class _VersionsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
     return PlatformInsidePage(
       title: getTranslated('platform_admin_theme_versions', context)!,
       note: PlatformAdminTexts.marketName(context, market),
@@ -1096,52 +874,18 @@ class _VersionsPage extends StatelessWidget {
           builder:
               (BuildContext context, List<PlatformThemeVersion> versions) =>
                   <Widget>[
-            for (final PlatformThemeVersion version in versions)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: PlatformRowWidget(
-                  icon: Icons.layers_outlined,
-                  title:
-                      PlatformAdminTexts.themeVersion(context, version.label),
-                  tags: <Widget>[
-                    PlatformAdminTag(
-                      label: PlatformAdminTexts.versionState(
-                          context, version.state),
-                      color: switch (version.state) {
-                        PlatformThemeVersion.published => palette.success,
-                        PlatformThemeVersion.draft => palette.warning,
-                        _ => palette.mutedText,
-                      },
-                    ),
-                  ],
-                  facts: <String>[
-                    if (version.publishedAt ?? version.createdAt
-                        case final DateTime at)
-                      PlatformAdminTexts.moment(at),
-                  ],
-                  below: <Widget>[
-                    Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                      _Action(
-                        icon: Icons.visibility_outlined,
-                        text: getTranslated(
-                            'platform_admin_look_at_version', context)!,
-                        onPressed: part.isWriting
-                            ? null
-                            : () => part.openPreview(version: version.id),
-                      ),
-                      if (version.id != part.draftSeen &&
-                          part.may(PlatformCapability.themeRestoration))
-                        _Action(
-                          icon: Icons.settings_backup_restore_rounded,
-                          text: getTranslated(
-                              'platform_admin_restore_version', context)!,
-                          onPressed: part.isWriting
-                              ? null
-                              : () => _restore(context, version),
-                        ),
-                    ]),
-                  ],
-                ),
+            for (final (int index, PlatformThemeVersion version)
+                in versions.indexed)
+              PlatformVersionStop(
+                version: version,
+                isLast: index == versions.length - 1,
+                onLook: part.isWriting
+                    ? null
+                    : () => part.openPreview(version: version.id),
+                mayRestore: version.id != part.draftSeen &&
+                    part.may(PlatformCapability.themeRestoration),
+                onRestore:
+                    part.isWriting ? null : () => _restore(context, version),
               ),
           ],
         ),

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_parts_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 
@@ -165,7 +165,7 @@ void main() {
       expect(shell.sent('GET /theme-starts').single.uri.queryParameters,
           <String, String>{'market': 'QA'});
       expect(find.text('LAVKOO Beauty House'), findsOneWidget);
-      expect(find.text('Pages: 18 · Sections: 120'), findsOneWidget);
+      expect(find.text('Pages: 18, Sections: 120'), findsOneWidget);
       expect(
           find.byWidgetPredicate((Widget widget) =>
               widget is PlatformPicture &&
@@ -243,7 +243,7 @@ void main() {
           find.descendant(
               of: find.ancestor(
                   of: find.text('Editorial banner'),
-                  matching: find.byType(PlatformAdminPanel)),
+                  matching: find.byType(PlatformReadyPart)),
               matching: find.text('Add to the draft')));
       await ManagementShell.agree(tester);
 
@@ -383,14 +383,14 @@ void main() {
                 data['markets'] = <Object?>['SA', 'AE'])
       ]);
       await openPublication(tester, shell: shell);
-      expect(find.text('Saudi Arabia · UAE'), findsOneWidget);
+      expect(find.text('Saudi Arabia, UAE'), findsOneWidget);
 
       await ManagementShell.press(
           tester, ManagementShell.button('Publish the theme'));
       expect(
           find.descendant(
               of: find.byType(Dialog),
-              matching: find.textContaining('Saudi Arabia · UAE')),
+              matching: find.textContaining('Saudi Arabia, UAE')),
           findsOneWidget);
     });
 
@@ -774,9 +774,9 @@ void main() {
           reason: 'a type this app cannot draw is left to the panel');
 
       final PlatformTextField arabic = tester.widget<PlatformTextField>(
-          ManagementShell.fieldNamed('Title · Arabic'));
+          ManagementShell.fieldNamed('Title (Arabic)'));
       expect(arabic.direction, TextDirection.rtl);
-      await ManagementShell.type(tester, 'Title · Arabic', 'إشراقة');
+      await ManagementShell.type(tester, 'Title (Arabic)', 'إشراقة');
       await ManagementShell.press(
           tester, ManagementShell.button('Save to the draft'));
       await ManagementShell.agree(tester);
