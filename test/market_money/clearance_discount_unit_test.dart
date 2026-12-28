@@ -234,11 +234,14 @@ Future<void> _settle(WidgetTester tester) async {
 Finder _rowOf(String name) => find.ancestor(
     of: find.text(name), matching: find.byType(ClearanceProductWidget));
 
+/// What [text] says; an amount is drawn in parts, its currency smaller than its figure.
+String _wordsOf(Text text) => text.data ?? text.textSpan!.toPlainText();
+
 /// Every amount of money written in [part], in the order it stands there.
 List<String> _amountsIn(Finder part) => find
     .descendant(of: part, matching: find.byType(Text))
     .evaluate()
-    .map((Element element) => (element.widget as Text).data ?? '')
+    .map((Element element) => _wordsOf(element.widget as Text))
     .where((String text) => RegExp(r'^(SR|[A-Z]{3} )[\d,.]+$').hasMatch(text))
     .toList();
 

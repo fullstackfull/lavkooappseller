@@ -131,16 +131,19 @@ class _BelowTheSlot extends CustomClipper<Rect> {
 
 /// Where a paper is folded or a sum is drawn.
 class LavkooDottedLineWidget extends StatelessWidget {
-  const LavkooDottedLineWidget({super.key, this.height = 21});
+  const LavkooDottedLineWidget({super.key, this.height = 21, this.color});
 
   final double height;
+
+  /// For a paper that is printed, in the ink of its letters.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => SizedBox(
         height: height,
         width: double.infinity,
-        child:
-            CustomPaint(painter: _Dots(LavkooPalette.of(context).strongBorder)),
+        child: CustomPaint(
+            painter: _Dots(color ?? LavkooPalette.of(context).strongBorder)),
       );
 }
 
