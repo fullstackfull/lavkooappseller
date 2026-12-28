@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
@@ -35,6 +34,9 @@ class BankEditingScreenState extends State<BankEditingScreen> {
 
   late final List<TextEditingController> _fields = <TextEditingController>[_holderNameController, _bankNameController, _branchController, _accountController];
 
+  /// Why it was not kept, said over the button.
+  String? _said;
+
   @override
   void dispose() {
     for (final TextEditingController field in _fields) {
@@ -53,16 +55,19 @@ class BankEditingScreenState extends State<BankEditingScreen> {
       return;
     }
     final BankInfoController bankInfo = Provider.of<BankInfoController>(context, listen: false);
-    final ProfileInfoModel changed = bankInfo.bankInfoOrEmpty;
-    if (_saysWhatIsKnown(changed)) {
-      showCustomSnackBarWidget(getTranslated('change_something', context), context);
-      return;
+    final ProfileInfoModel known = bankInfo.bankInfoOrEmpty;
+    if (_saysWhatIsKnown(known)) {
+      return setState(() => _said = getTranslated('change_something', context));
     }
+    setState(() => _said = null);
 
-    changed.bankName = _bankNameController.text;
-    changed.branch = _branchController.text;
-    changed.holderName = _holderNameController.text;
-    changed.accountNo = _accountController.text;
+    final ProfileInfoModel changed = ProfileInfoModel(
+      phone: known.phone,
+      bankName: _bankNameController.text,
+      branch: _branchController.text,
+      holderName: _holderNameController.text,
+      accountNo: _accountController.text,
+    );
     final ProfileInfoModel seller = Provider.of<ProfileController>(context, listen: false).userInfoModel!;
 
     final ResponseModel? response = await bankInfo.updateBankInfo(context, changed, ProfileBody(
@@ -70,10 +75,11 @@ class BankEditingScreenState extends State<BankEditingScreen> {
       bankName: _bankNameController.text, branch: _branchController.text, accountNo: _accountController.text, holderName: _holderNameController.text,
     ), Provider.of<AuthController>(context, listen: false).getUserToken());
 
+    if (!mounted) return;
     if (response!.isSuccess) {
-      Navigator.pop(Get.context!);
+      Navigator.pop(context);
     } else {
-      showCustomSnackBarWidget(response.message, Get.context!);
+      setState(() => _said = response.message);
     }
   }
 
@@ -87,7 +93,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
           ListenableBuilder(
             listenable: Listenable.merge(_fields),
             builder: (_, __) => BankInfoWidget(
-                name: _holderNameController.text, bank: _bankNameController.text, branch: _branchController.text, accountNo: _accountController.text),
+                name: _holderNameController.text, bank: _bankNameController.text, branch: _branchController.text, accountNo: _accountController.text, isBeingWritten: true),
           ),
           const SizedBox(height: 28),
           _field('holder_name', _holderNameController, missing: 'enter_holder_name'),
@@ -97,6 +103,9 @@ class BankEditingScreenState extends State<BankEditingScreen> {
         ]),
       ),
       bottomNavigationBar: LavkooBottomBarWidget(children: <Widget>[
+        if (_said case final String said)
+          LavkooNoticeWidget(
+              icon: Icons.error_outline_rounded, margin: const EdgeInsets.only(bottom: 12), child: Text(said)),
         LavkooBusyButtonWidget(
           isBusy: Provider.of<BankInfoController>(context).isLoading,
           onPressed: _updateUserAccount,

@@ -45,6 +45,13 @@ class BankInfoController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     ResponseModel responseModel = await bankInfoServiceInterface.updateBank(updateUserModel, seller, token);
+    if (responseModel.isSuccess) {
+      _bankInfo = bankInfoOrEmpty
+        ..bankName = updateUserModel.bankName
+        ..branch = updateUserModel.branch
+        ..holderName = updateUserModel.holderName
+        ..accountNo = updateUserModel.accountNo;
+    }
     _isLoading = false;
     notifyListeners();
     return responseModel;

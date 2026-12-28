@@ -150,8 +150,8 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         : PriceConverter.convertPrice(context, request.amount);
   }
 
-  /// Every bucket the ledger reports, including the ones it returns as negatives (money held for a request,
-  /// money already paid out): they sum to the total, so none can be left out.
+  /// Every bucket the ledger reports. What is held for a request and what was paid out arrive as sums taken off, with a
+  /// minus; their names say that already, so they are written without it.
   ///
   /// Two currencies have no combined buckets, so each currency's own are shown. A figure in a currency that
   /// is named is written as it came rather than converted: these are different kinds of money. The refusal
@@ -162,8 +162,8 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         _ledger(null, <String, double?>{
           'available': payouts.available,
           'pending': payouts.pending,
-          'on_hold': payouts.reserved,
-          'already_paid_out': payouts.paid,
+          'on_hold': payouts.reserved?.abs(),
+          'already_paid_out': payouts.paid?.abs(),
           'total_balance': payouts.balance,
         }, (double amount) => PriceConverter.convertPrice(context, amount)),
       ];
@@ -174,8 +174,8 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         _ledger(group.currencyCode, <String, double?>{
           'available': group['available'],
           'pending': group['pending'],
-          'on_hold': group['reserved'],
-          'already_paid_out': group['paid'],
+          'on_hold': group['reserved']?.abs(),
+          'already_paid_out': group['paid']?.abs(),
           'total_balance': group['balance'],
         }, (double amount) => PriceConverter.amountOfCurrency(context, amount, group.currencyCode)),
     ];
@@ -242,10 +242,23 @@ class _WithdrawableStage extends StatelessWidget {
             // the ledger allows.
             LavkooCountWidget(PriceConverter.convertPriceForWithdraw(context, payouts.withdrawable ?? 0),
                 markColor: palette.accent),
+          if ((payouts.withdrawable ?? 0) < 0 && !payouts.totalsRefused) const _BelowZero(),
         ]);
       }),
     );
   }
+}
+
+/// Why there can be less than nothing to withdraw, and what becomes of it.
+class _BelowZero extends StatelessWidget {
+  const _BelowZero();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(getTranslated('withdrawable_below_zero', context)!,
+            style: LavkooType.note.copyWith(height: 1.55, color: LavkooPalette.of(context).secondText)),
+      );
 }
 
 /// One balance of a shop that has several: what may be asked from it, and what stands in the way.
@@ -272,6 +285,7 @@ class _AccountWidget extends StatelessWidget {
           figure: LavkooFigureText(account.ceilingWithCurrency,
               size: 27, color: palette.text, markColor: palette.accent),
         ),
+        if (account.withdrawable < 0) const _BelowZero(),
         ...reasons,
       ]),
     );

@@ -7,7 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/clearance_config_model.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/awning_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/awning_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/day_hours_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';

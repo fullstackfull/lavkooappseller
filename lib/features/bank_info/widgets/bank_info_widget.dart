@@ -1,18 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The account the shop is paid into, drawn as the card of its bank: the number large, under it whose it
-/// is and at which branch. What has not been given yet is an empty line that says so.
-class BankInfoWidget extends StatelessWidget {
+/// is and at which branch. What has not been given yet is an empty line that says so. Of the number only the end is seen until
+/// the eye beside it is touched.
+class BankInfoWidget extends StatefulWidget {
   final String? name;
   final String? bank;
   final String? branch;
   final String? accountNo;
 
-  const BankInfoWidget({super.key, this.name, this.bank, this.branch, this.accountNo});
+  /// The number is being written on this page, and is read while it is written.
+  final bool isBeingWritten;
+
+  const BankInfoWidget(
+      {super.key, this.name, this.bank, this.branch, this.accountNo, this.isBeingWritten = false});
+
+  @override
+  State<BankInfoWidget> createState() => _BankInfoWidgetState();
+}
+
+class _BankInfoWidgetState extends State<BankInfoWidget> {
+  static const int _shownDigits = 4;
+
+  bool _isOpen = false;
 
   @override
   Widget build(BuildContext context) {
@@ -28,10 +43,10 @@ class BankInfoWidget extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             Text(getTranslated('bank', context)!, style: LavkooType.note.copyWith(color: palette.secondText)),
             const SizedBox(height: 2),
-            Text(_given(context, bank),
-                style: LavkooType.words(20, FontWeight.w800, _isGiven(bank) ? palette.text : palette.mutedText)),
+            Text(_given(context, widget.bank),
+                style: LavkooType.words(20, FontWeight.w800, _isGiven(widget.bank) ? palette.text : palette.mutedText)),
             const SizedBox(height: 4),
-            Text(_given(context, branch), style: LavkooType.note.copyWith(color: palette.secondText)),
+            Text(_given(context, widget.branch), style: LavkooType.note.copyWith(color: palette.secondText)),
             const SizedBox(height: 40),
             Text(getTranslated('account_number', context)!,
                 style: LavkooType.note.copyWith(color: palette.secondText)),
@@ -41,9 +56,9 @@ class BankInfoWidget extends StatelessWidget {
             Text(getTranslated('account_holder', context)!,
                 style: LavkooType.note.copyWith(color: palette.secondText)),
             const SizedBox(height: 2),
-            _isGiven(name)
-                ? LavkooNameText(name!, style: LavkooType.label.copyWith(fontSize: 16, color: palette.text))
-                : Text(_given(context, name), style: LavkooType.note.copyWith(color: palette.mutedText)),
+            _isGiven(widget.name)
+                ? LavkooNameText(widget.name!, style: LavkooType.label.copyWith(fontSize: 16, color: palette.text))
+                : Text(_given(context, widget.name), style: LavkooType.note.copyWith(color: palette.mutedText)),
           ]),
         );
       }),
@@ -57,20 +72,35 @@ class BankInfoWidget extends StatelessWidget {
 
   Widget _number(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    if (!_isGiven(accountNo)) {
-      return Text(_given(context, accountNo), style: LavkooType.title.copyWith(color: palette.mutedText));
+    final String number = (widget.accountNo ?? '').trim();
+    if (number.isEmpty) {
+      return Text(_given(context, null), style: LavkooType.title.copyWith(color: palette.mutedText));
     }
+    final bool canBeHidden = !widget.isBeingWritten && number.length > _shownDigits;
+    final String shown =
+        canBeHidden && !_isOpen ? '•••• ${number.substring(number.length - _shownDigits)}' : number;
 
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(accountNo!,
-            textDirection: TextDirection.ltr,
-            maxLines: 1,
-            style: LavkooType.figure(26, weight: 400, color: palette.text).copyWith(letterSpacing: 1.6)),
+    return Row(children: <Widget>[
+      Expanded(
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(shown,
+                textDirection: TextDirection.ltr,
+                maxLines: 1,
+                style: LavkooType.figure(26, weight: 400, color: palette.text).copyWith(letterSpacing: 1.6)),
+          ),
+        ),
       ),
-    );
+      if (canBeHidden)
+        LavkooRoundButtonWidget(
+          icon: _isOpen ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+          label: getTranslated(_isOpen ? 'hide_the_number' : 'show_the_number', context)!,
+          size: LavkooShape.touch,
+          onTap: () => setState(() => _isOpen = !_isOpen),
+        ),
+    ]);
   }
 }
 
