@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:firebase_core/firebase_core.dart';
@@ -608,6 +609,35 @@ class _APainter {
     File('${_asked['PICTURES'] ?? 'build/pictures'}/$name.png')
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
+    _tellWhatIsHardToRead(name, view);
+  }
+
+  /// Names what a picture is easily looked at without seeing: words that were shortened, and letters too small.
+  void _tellWhatIsHardToRead(String name, RenderView view) {
+    final Set<String> found = <String>{};
+    void look(RenderObject object) {
+      if (object is RenderParagraph) {
+        final String words =
+            object.text.toPlainText(includePlaceholders: false).trim();
+        if (object.didExceedMaxLines) found.add('CUT $name: $words');
+        final double size = _smallestLetter(object.text);
+        if (size < 11) found.add('SMALL $name: $words ($size)');
+      }
+      object.visitChildrenForSemantics(look);
+    }
+
+    look(view);
+    found.forEach(debugPrint);
+  }
+
+  double _smallestLetter(InlineSpan span, [double inherited = 14]) {
+    if (span is! TextSpan) return double.infinity;
+    final double size = span.style?.fontSize ?? inherited;
+    return <double>[
+      if (span.text?.trim().isNotEmpty ?? false) size,
+      for (final InlineSpan part in span.children ?? const <InlineSpan>[])
+        _smallestLetter(part, size),
+    ].fold(double.infinity, math.min);
   }
 }
 

@@ -28,7 +28,8 @@ import '../test/platform_admin/support/markets_over_time.dart';
 ///
 ///     LOOK=dark LANGUAGE=en PICTURES=/some/folder flutter test tool/draw_the_platform_admin_test.dart
 ///
-/// `TALL=2400` draws a longer screen, to see a whole page at once, and `WIDE=360` a narrower one.
+/// `TALL=2400` draws a longer screen, to see a whole page at once, and `WIDE=360` a narrower one. `STILL=1` draws the first
+/// moment of a phone that asks for no movement: all of the page must be there.
 final Map<String, String> _asked = Platform.environment;
 
 /// The test engine draws every letter as a box until the app's own fonts are given to it.
@@ -68,9 +69,11 @@ void main() {
   final Size phone = Size(double.parse(_asked['WIDE'] ?? '392'),
       double.parse(_asked['TALL'] ?? '850'));
 
+  final bool isStill = _asked['STILL'] == '1';
+
   Future<void> settle(WidgetTester tester) async {
     for (int frame = 0; frame < 10; frame++) {
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(Duration(milliseconds: isStill ? 1 : 100));
     }
   }
 
@@ -182,6 +185,11 @@ void main() {
         ..holdBack('GET /figures');
     }
     LavkooType.readIn(locale.languageCode);
+    if (isStill) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+    }
     PlatformAdminHarness.useScreen(tester, phone);
     await tester.pumpWidget(await _app(tester,
         home: const PlatformAdminHomeScreen(),
