@@ -100,7 +100,7 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
         LavkooListFieldWidget<PayoutAccountModel>(
           choices: <PayoutAccountModel, String>{
             for (final PayoutAccountModel account in widget.payouts.askableAccounts)
-              account: <String>[lavkooApart(account.ceilingWithCurrency), account.nameIn(context)]
+              account: <String>[lavkooApart(account.ceilingIn(context)), account.nameIn(context)]
                   .where((String part) => part.isNotEmpty)
                   .join('  '),
           },

@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_c
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/analytics_models.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/look_to_order_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/most_viewed_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -166,7 +167,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         Text(getTranslated(name, context)!,
             style: LavkooType.label.copyWith(color: palette.secondText)),
-        LavkooCountWidget('$amount', size: size),
+        LavkooCountWidget(amount.grouped, size: size),
       ]),
     );
   }

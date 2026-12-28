@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_history_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/order_history_log_model.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -25,12 +26,13 @@ class _OrderChangeLogWidgetState extends State<OrderChangeLogWidget> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      context
-          .read<DeliveryManController>()
-          .getDeliveryManOrderHistoryLogList(context, widget.orderId);
+      if (mounted) _read();
     });
   }
+
+  Future<void> _read() => context
+      .read<DeliveryManController>()
+      .getDeliveryManOrderHistoryLogList(context, widget.orderId);
 
   @override
   Widget build(BuildContext context) => LavkooSheetWidget(
@@ -39,9 +41,12 @@ class _OrderChangeLogWidgetState extends State<OrderChangeLogWidget> {
         child: Consumer<DeliveryManController>(
           builder: (BuildContext context, DeliveryManController riders, _) {
             final List<OrderHistoryLogModel>? steps = riders.changeLogList;
-            if (steps == null || riders.isLoading) {
-              return const LavkooBonesWidget(
-                  height: 56, count: 4, padding: EdgeInsets.zero);
+            if (steps == null) {
+              return LavkooUnreadWidget(
+                  why: riders.whyNotRead('log'),
+                  again: _read,
+                  waiting: const LavkooBonesWidget(
+                      height: 56, count: 4, padding: EdgeInsets.zero));
             }
             if (steps.isEmpty) {
               return LavkooEmptyWidget(

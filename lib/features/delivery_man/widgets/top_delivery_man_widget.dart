@@ -11,7 +11,8 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A delivery man under the podium: his place, his face, his stars and how many orders he delivered.
 class TopDeliveryManWidget extends StatelessWidget {
-  const TopDeliveryManWidget({super.key, this.deliveryMan, required this.place});
+  const TopDeliveryManWidget(
+      {super.key, this.deliveryMan, required this.place});
 
   final DeliveryMan? deliveryMan;
 
@@ -32,8 +33,8 @@ class TopDeliveryManWidget extends StatelessWidget {
             width: 30,
             child: Text('$place',
                 textAlign: TextAlign.center,
-                style:
-                    LavkooType.figure(20, weight: 300, color: palette.mutedText)),
+                style: LavkooType.figure(20,
+                    weight: 300, color: palette.mutedText)),
           ),
           const SizedBox(width: 10),
           LavkooFaceWidget(

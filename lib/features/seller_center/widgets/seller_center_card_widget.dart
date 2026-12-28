@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller
 import 'package:syriacosmeticsmanger/features/seller_center/screens/scorecard_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/tier_badge_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -209,7 +210,7 @@ class _Waiting extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: Row(children: <Widget>[
-            LavkooFigureText('$count', size: 22, color: palette.warning),
+            LavkooFigureText(count.grouped, size: 22, color: palette.warning),
             const SizedBox(width: 12),
             Expanded(
               child: Text(label ?? '',

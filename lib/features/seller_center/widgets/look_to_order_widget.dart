@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grown.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/analytics_models.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -53,7 +54,7 @@ class LookToOrderWidget extends StatelessWidget {
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            LavkooFigureText('$amount',
+                            LavkooFigureText(amount.grouped,
                                 size: 24, color: palette.text),
                             Text(getTranslated(name, context)!,
                                 style: LavkooType.note

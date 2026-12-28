@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/rate_tubes_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/standing_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -187,7 +188,7 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
                   child: Text(getTranslated(name, context)!,
                       style: LavkooType.label.copyWith(color: palette.text)),
                 ),
-                LavkooFigureText('$amount', size: 22, color: palette.text),
+                LavkooFigureText(amount.grouped, size: 22, color: palette.text),
               ]),
             ),
         ]),
@@ -205,7 +206,7 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
         icon: Icons.gavel_rounded,
         title: getTranslated('moderation_strikes', context)!,
         color: hasStrikes ? palette.error : null,
-        trailing: LavkooFigureText('${scorecard.moderationStrikes}',
+        trailing: LavkooFigureText(scorecard.moderationStrikes.grouped,
             size: 22, color: hasStrikes ? palette.error : palette.text),
       ),
       LavkooRowWidget(

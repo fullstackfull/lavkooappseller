@@ -275,8 +275,8 @@ String _unitOf(WidgetTester tester, Finder field) {
 
 /// Chooses [unit] for the box of a discount.
 Future<void> _choose(WidgetTester tester, Finder field, String unit) async {
-  await tester.tap(
-      find.descendant(of: _unitsIn(field), matching: find.text(unit)));
+  await tester
+      .tap(find.descendant(of: _unitsIn(field), matching: find.text(unit)));
   await _settle(tester);
 }
 

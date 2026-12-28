@@ -62,7 +62,7 @@ class PaperFrameWidget extends StatelessWidget {
                 style: LavkooType.note.copyWith(
                     color: Colors.white,
                     shadows: const <Shadow>[
-                      Shadow(blurRadius: 8, color: Colors.black87)
+                      Shadow(blurRadius: 8, color: Color(0xDD000000))
                     ])),
           ),
         ],

@@ -22,7 +22,6 @@ import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/money_flacon_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/payout_cheque_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/request_payout_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -65,7 +64,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         bottomNavigationBar: payouts == null
             ? null
             : LavkooBottomBarWidget(children: <Widget>[
-                ElevatedButton(
+                FilledButton(
                   onPressed: !_canRequest(payouts)
                       ? null
                       : () => showLavkooSheet<void>(context, (_) => RequestPayoutSheetWidget(payouts: payouts)),
@@ -146,7 +145,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
     final String currency = request.currency ?? '';
 
     return payouts.choosesAnAccount && currency.isNotEmpty
-        ? MarketMoney.forCurrency(currency).amountWithCurrency(request.amount, markOnRight: true)
+        ? PriceConverter.amountOfBalance(context, request.amount, <String>[currency])
         : PriceConverter.convertPrice(context, request.amount);
   }
 
@@ -282,7 +281,7 @@ class _AccountWidget extends StatelessWidget {
         LavkooFairLineWidget(
           words: Text(getTranslated('withdrawable_balance', context)!,
               style: LavkooType.note.copyWith(color: palette.mutedText)),
-          figure: LavkooFigureText(account.ceilingWithCurrency,
+          figure: LavkooFigureText(account.ceilingIn(context),
               size: 27, color: palette.text, markColor: palette.accent),
         ),
         if (account.withdrawable < 0) const _BelowZero(),

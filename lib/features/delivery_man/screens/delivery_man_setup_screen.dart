@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_team_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/screens/emergency_contact_screen.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// The page of those who deliver: the team on the road, what waits for an answer, and the ways to the
@@ -71,7 +72,7 @@ class _DeliveryManSetupScreenState extends State<DeliveryManSetupScreen> {
             if (waiting > 0)
               LavkooWaitingWidget(
                 margin: const EdgeInsets.only(top: 14),
-                figure: '$waiting',
+                figure: waiting.grouped,
                 words: getTranslated(
                     waiting == 1 ? 'one_withdraw_waits' : 'withdraws_wait',
                     context)!,

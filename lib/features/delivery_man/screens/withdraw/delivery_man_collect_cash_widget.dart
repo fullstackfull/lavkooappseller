@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
@@ -191,10 +192,11 @@ class CollectedCashFromDeliveryManDialogState
   }
 
   Widget _suggestion(String name, String sum, {bool isAll = false}) =>
-      ActionChip(
-        avatar: isAll ? const Icon(Icons.payments_outlined, size: 18) : null,
-        label: Text(name),
-        onPressed: () => _write(sum),
+      LavkooChipWidget(
+        icon: isAll ? Icons.payments_outlined : null,
+        label: name,
+        isChosen: null,
+        onTap: () => _write(sum),
       );
 }
 

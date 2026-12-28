@@ -332,9 +332,18 @@ class DeliveryManController extends ChangeNotifier with TellsWhatWasNotRead {
   Future<void> getDeliveryManOrderHistoryLogList(
       BuildContext context, int? orderId) async {
     _isLoading = true;
-    _changeLogList = [];
-    _changeLogList =
+    _changeLogList = null;
+    readsAgain('log');
+    final ApiResponse answer =
         await deliveryServiceInterface.getDeliverymanOrderHistoryLog(orderId);
+    if (answer.response?.statusCode == 200) {
+      _changeLogList = <OrderHistoryLogModel>[
+        for (final dynamic step in answer.response!.data)
+          OrderHistoryLogModel.fromJson(step),
+      ];
+    } else {
+      wasNotRead(answer, 'log');
+    }
     _isLoading = false;
     notifyListeners();
   }

@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_body.dart';
 
@@ -17,7 +18,7 @@ abstract class DeliveryServiceInterface {
   Future<dynamic> collectCashFromDeliveryMan(int? deliveryManId, String amount,
       {String? currencyCode});
   Future<dynamic> deleteDeliveryMan(int? deliveryManId);
-  Future<dynamic> getDeliverymanOrderHistoryLog(int? orderId);
+  Future<ApiResponse> getDeliverymanOrderHistoryLog(int? orderId);
   Future<dynamic> addNewDeliveryMan(XFile? profileImage,
       List<XFile?> identityImage, DeliveryManBody deliveryManBody, String token,
       {bool isUpdate = false});
