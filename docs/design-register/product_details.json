@@ -22,7 +22,7 @@
     "holds": {},
     "old look": {},
     "state": "composed",
-    "composed": "The sound as a wave that lights up as far as it was heard and is moved with a finger, the lit button that waits, plays and stops under it; a sound that breaks off says so with the candle."
+    "composed": "The sound as a wave whose length is known before it is played, lit as far as it was heard and moved with a finger; the lit button stands between the two times and goes on where it was stopped, and a sound that cannot be played says what can be done and offers a second try."
   },
   "lib/features/product_details/widgets/download_preview_file.dart#DownloadPreview": {
     "family": "product_details",
@@ -35,10 +35,15 @@
   "lib/features/product_details/widgets/pdf_preview_flutter.dart#PdfPreview": {
     "family": "product_details",
     "kind": "sheet",
-    "holds": {},
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "_PageSheet"
+      ]
+    },
     "old look": {},
     "state": "composed",
-    "composed": "The pages of the document in their own frame over the page of the product, the page that is read counted under them; one that cannot be read says so with the candle."
+    "composed": "The pages of the document in their own frame, turned by the two buttons under them or by a touch on their number, which opens the wheel of the pages; a locked one asks for its password, and one that cannot be read says so and offers a second try."
   },
   "lib/features/product_details/widgets/video_preview.dart#FullScreenVideoPlayer": {
     "family": "product_details",

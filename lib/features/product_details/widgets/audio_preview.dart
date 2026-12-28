@@ -3,11 +3,10 @@ import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/file_not_shown_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/playing_time.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -29,8 +28,8 @@ class _AudioPreviewState extends State<AudioPreview> {
 
   bool _isPlaying = false;
 
-  /// Asked for, and nothing of it is there to be heard yet.
-  bool _isOnItsWay = false;
+  /// It is being fetched, and nothing of it can be heard yet.
+  bool _isOnItsWay = true;
   bool _cannotBePlayed = false;
   Duration _whole = Duration.zero;
   Duration _at = Duration.zero;
@@ -45,6 +44,26 @@ class _AudioPreviewState extends State<AudioPreview> {
       _hear(_player.onPositionChanged, (Duration at) => _at = at),
       _hear(_player.onPlayerComplete, (_) => _at = Duration.zero),
     ];
+    _open();
+  }
+
+  /// Fetched when the sheet opens, so that its length is known and the wave can be touched before it is played.
+  Future<void> _open() async {
+    try {
+      await _player.setReleaseMode(ReleaseMode.stop);
+      await _player.setSourceUrl(widget.url);
+    } on Exception {
+      _cannotBePlayed = true;
+    }
+    if (mounted) setState(() => _isOnItsWay = false);
+  }
+
+  void _tryAgain() {
+    setState(() {
+      _cannotBePlayed = false;
+      _isOnItsWay = true;
+    });
+    _open();
   }
 
   /// A sound that breaks off tells so to everybody who listens.
@@ -62,14 +81,11 @@ class _AudioPreviewState extends State<AudioPreview> {
   }
 
   Future<void> _playOrPause() async {
-    if (_isPlaying) return _player.pause();
-    setState(() => _isOnItsWay = true);
     try {
-      await _player.play(UrlSource(widget.url));
+      await (_isPlaying ? _player.pause() : _player.resume());
     } on Exception {
-      _cannotBePlayed = true;
+      if (mounted) setState(() => _cannotBePlayed = true);
     }
-    if (mounted) setState(() => _isOnItsWay = false);
   }
 
   void _goTo(double part) {
@@ -95,9 +111,9 @@ class _AudioPreviewState extends State<AudioPreview> {
     return LavkooSheetWidget(
       title: widget.fileName,
       child: _cannotBePlayed
-          ? LavkooEmptyWidget(
-              scene: LavkooScene.candleOut,
-              title: getTranslated('sound_cannot_be_played', context)!)
+          ? FileNotShownWidget(
+              getTranslated('sound_cannot_be_played', context)!,
+              again: _tryAgain)
           : _wave(palette),
     );
   }
@@ -119,36 +135,42 @@ class _AudioPreviewState extends State<AudioPreview> {
               onHorizontalDragUpdate: (DragUpdateDetails touch) =>
                   _goTo(touch.localPosition.dx / room.maxWidth),
               child: CustomPaint(
-                size: Size(room.maxWidth, 96),
+                size: Size(room.maxWidth, 112),
                 painter: _Wave(
                     seed: widget.url.hashCode,
                     heard: _part,
                     lit: palette.accent,
-                    quiet: palette.strongFill),
+                    quiet: palette.rest),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         Directionality(
           textDirection: TextDirection.ltr,
           child: Row(children: <Widget>[
-            LavkooFigureText(playingTime(_at),
-                size: 17, color: palette.text, weight: 500),
-            const Spacer(),
-            if (_whole > Duration.zero)
-              LavkooFigureText(playingTime(_whole),
-                  size: 17, color: palette.mutedText, weight: 500),
+            Expanded(
+              child: LavkooFigureText(playingTime(_at),
+                  size: 20, color: palette.text, weight: 400),
+            ),
+            LavkooRoundButtonWidget(
+              icon: _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+              label: getTranslated(_isPlaying ? 'pause' : 'play', context)!,
+              look: LavkooRoundLook.lamp,
+              size: 72,
+              isBusy: _isOnItsWay,
+              onTap: _playOrPause,
+            ),
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: _whole > Duration.zero
+                    ? LavkooFigureText(playingTime(_whole),
+                        size: 20, color: palette.mutedText, weight: 400)
+                    : null,
+              ),
+            ),
           ]),
-        ),
-        const SizedBox(height: 6),
-        LavkooRoundButtonWidget(
-          icon: _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-          label: getTranslated(_isPlaying ? 'pause' : 'play', context)!,
-          look: LavkooRoundLook.lamp,
-          size: 72,
-          isBusy: _isOnItsWay,
-          onTap: _playOrPause,
         ),
         const SizedBox(height: 8),
       ]);

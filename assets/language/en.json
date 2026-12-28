@@ -3910,5 +3910,13 @@
   "bank_transfer": "Bank transfer",
   "bank_code": "Bank code",
   "account_type": "Account type",
-  "refund_was_not_found": "This refund request was not found"
+  "refund_was_not_found": "This refund request was not found",
+  "why_a_file_is_not_shown": "Check your connection and try again. If it stays like this, upload the file again on the page where the product is edited.",
+  "previous_page": "Previous page",
+  "next_page": "Next page",
+  "go_to_page": "Go to a page",
+  "open_the_page": "Open the page",
+  "document_is_locked": "This document is locked with a password",
+  "document_password_is_wrong": "This password is not right",
+  "open_the_document": "Open the document"
 }

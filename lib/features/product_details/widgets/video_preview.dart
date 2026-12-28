@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/file_not_shown_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/playing_line_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -23,26 +22,33 @@ class VideoPreview extends StatefulWidget {
 }
 
 class _VideoPreviewState extends State<VideoPreview> {
-  late final VideoPlayerController _film = VideoPlayerController.networkUrl(
-    Uri.parse(widget.url),
-    videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
-  );
-  bool _cannotBeShown = false;
+  late VideoPlayerController _film;
+  bool _couldNotBeOpened = false;
 
   @override
   void initState() {
     super.initState();
-    _film.setLooping(true);
     _open();
   }
 
   Future<void> _open() async {
+    final VideoPlayerController film = _film = VideoPlayerController.networkUrl(
+      Uri.parse(widget.url),
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    )..setLooping(true);
     try {
-      await _film.initialize();
+      await film.initialize();
     } on Exception {
-      _cannotBeShown = true;
+      if (mounted && film == _film) setState(() => _couldNotBeOpened = true);
     }
-    if (mounted) setState(() {});
+  }
+
+  void _tryAgain() {
+    _film.dispose();
+    setState(() {
+      _couldNotBeOpened = false;
+      _open();
+    });
   }
 
   @override
@@ -60,30 +66,34 @@ class _VideoPreviewState extends State<VideoPreview> {
   @override
   Widget build(BuildContext context) => LavkooSheetWidget(
         title: widget.fileName,
-        child: _cannotBeShown
-            ? LavkooEmptyWidget(
-                scene: LavkooScene.candleOut,
-                title: getTranslated('film_cannot_be_shown', context)!)
-            : ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: _film,
-                builder: (BuildContext context, VideoPlayerValue now, _) =>
-                    Column(children: <Widget>[
-                  _Frame(film: _film, now: now),
-                  const SizedBox(height: 10),
-                  PlayingLineWidget(
-                    at: now.position,
-                    whole: now.duration,
-                    goTo: _film.seekTo,
-                    palette: LavkooPalette.of(context),
-                    end: LavkooRoundButtonWidget(
-                      icon: Icons.fullscreen_rounded,
-                      label: getTranslated('full_screen', context)!,
-                      onTap: now.isInitialized ? _fillTheScreen : null,
-                    ),
-                  ),
-                ]),
-              ),
+        child: ValueListenableBuilder<VideoPlayerValue>(
+          valueListenable: _film,
+          // One that breaks off while it plays tells so itself.
+          builder: (BuildContext context, VideoPlayerValue now, _) =>
+              _couldNotBeOpened || now.hasError
+                  ? FileNotShownWidget(
+                      getTranslated('film_cannot_be_shown', context)!,
+                      again: _tryAgain)
+                  : _playing(context, now),
+        ),
       );
+
+  Widget _playing(BuildContext context, VideoPlayerValue now) =>
+      Column(children: <Widget>[
+        _Frame(film: _film, now: now),
+        const SizedBox(height: 10),
+        PlayingLineWidget(
+          at: now.position,
+          whole: now.duration,
+          goTo: _film.seekTo,
+          palette: LavkooPalette.of(context),
+          end: LavkooRoundButtonWidget(
+            icon: Icons.fullscreen_rounded,
+            label: getTranslated('full_screen', context)!,
+            onTap: now.isInitialized ? _fillTheScreen : null,
+          ),
+        ),
+      ]);
 }
 
 /// The film at its own shape. One that stands upright stays low enough for its line to be seen under it.
@@ -163,6 +173,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
   @override
   void initState() {
     super.initState();
+    _film.addListener(_goBackWhenItBreaksOff);
     if (_film.value.aspectRatio > 1) {
       SystemChrome.setPreferredOrientations(const <DeviceOrientation>[
         DeviceOrientation.landscapeLeft,
@@ -171,8 +182,14 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
     }
   }
 
+  /// The sheet under it says what happened and offers a second try.
+  void _goBackWhenItBreaksOff() {
+    if (_film.value.hasError) Navigator.pop(context);
+  }
+
   @override
   void dispose() {
+    _film.removeListener(_goBackWhenItBreaksOff);
     SystemChrome.setPreferredOrientations(const <DeviceOrientation>[]);
     super.dispose();
   }

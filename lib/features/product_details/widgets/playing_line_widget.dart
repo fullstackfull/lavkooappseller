@@ -67,8 +67,9 @@ class PlayingLineWidget extends StatelessWidget {
             ),
           ),
         ),
-        LavkooFigureText(playingTime(whole),
-            size: 16, color: palette.mutedText, weight: 500),
+        if (isKnown)
+          LavkooFigureText(playingTime(whole),
+              size: 16, color: palette.mutedText, weight: 500),
         if (end != null) ...<Widget>[const SizedBox(width: 8), end!],
       ]),
     );

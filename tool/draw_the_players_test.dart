@@ -24,14 +24,14 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_theme.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 /// Draws what opens a sound, a film, a document and a file nobody can show here: waiting, standing, running and refused, by
-/// day and by night, in both languages. FILES is a folder with a `film.mp4`, a `sound.mp3` and a `paper.pdf`, and with
-/// `film.png`, one picture of the film; they are read from it over this machine's own address, and `ffprobe` and `pdfinfo`
+/// day and by night, in both languages. FILES is a folder with a `film.mp4`, a `sound.mp3`, a `paper.pdf` and a
+/// `locked.pdf` that opens with a password, and with `film.png`, one picture of the film; they are read from it over this machine's own address, and `ffprobe` and `pdfinfo`
 /// say how long and how large they are, as the phone would. The viewer of the document asks for no page in a test, so its
-/// pages stay white.
+/// pages stay white, and it draws the bar of a desk at their edge that no phone shows.
 ///
 ///     FILES=/some/folder PICTURES=/some/folder flutter test tool/draw_the_players_test.dart
 ///
-/// `LETTERS=1.3` draws larger letters, `STILL=1` less movement, `WIDTH` and `TALL` another phone.
+/// `ONLY=paper` draws those pages alone, `LETTERS=1.3` draws larger letters, `STILL=1` less movement, `WIDTH` and `TALL` another phone.
 void main() {
   final Map<String, String> asked = Platform.environment;
   final String files = asked['FILES']!;
@@ -85,10 +85,7 @@ void main() {
       'sound.mp3',
       (WidgetTester tester) => press(tester, Icons.play_arrow_rounded)
     ),
-    'sound-refused': (
-      'gone.mp3',
-      (WidgetTester tester) => press(tester, Icons.play_arrow_rounded)
-    ),
+    'sound-refused': ('gone.mp3', null),
     'film': ('film.mp4', null),
     'film-waiting': ('slow.mp4', null),
     'film-running': (
@@ -109,6 +106,30 @@ void main() {
       }
     ),
     'paper': ('paper.pdf', null),
+    'paper-last': (
+      'paper.pdf',
+      (WidgetTester tester) async {
+        await press(tester, Icons.keyboard_arrow_down_rounded);
+        await press(tester, Icons.keyboard_arrow_down_rounded);
+      }
+    ),
+    'paper-choosing': (
+      'paper.pdf',
+      (WidgetTester tester) async {
+        await tester.tap(find.byType(TextButton));
+        await _wait(tester, 4);
+      }
+    ),
+    'paper-locked': ('locked.pdf', null),
+    'paper-wrong-password': (
+      'locked.pdf',
+      (WidgetTester tester) async {
+        await tester.enterText(find.byType(EditableText), 'rose');
+        await tester.pump();
+        await tester.tap(find.byType(FilledButton));
+        await _wait(tester, 10);
+      }
+    ),
     'paper-waiting': ('slow.pdf', null),
     'paper-refused': ('gone.pdf', null),
     'file': ('Rose-cream-guide.zip', null),
@@ -119,6 +140,7 @@ void main() {
     for (final String language in const <String>['ar', 'en']) {
       if (asked['LANGUAGE'] != null && asked['LANGUAGE'] != language) continue;
       for (final MapEntry(key: page, value: (file, act)) in pages.entries) {
+        if (asked['ONLY'] != null && !page.contains(asked['ONLY']!)) continue;
         testWidgets('$page ${light.name} $language',
             (WidgetTester tester) async {
           tester.view
@@ -288,6 +310,10 @@ class _Sounds extends AudioplayersPlatformInterface {
   final StreamController<AudioEvent> _told =
       StreamController<AudioEvent>.broadcast();
   int _length = 0;
+  bool _isPlaying = false;
+
+  @override
+  Future<void> resume(String playerId) async => _isPlaying = true;
 
   @override
   Stream<AudioEvent> getEventStream(String playerId) => _told.stream;
@@ -312,7 +338,8 @@ class _Sounds extends AudioplayersPlatformInterface {
   Future<int?> getDuration(String playerId) async => _length;
 
   @override
-  Future<int?> getCurrentPosition(String playerId) async => _length * 2 ~/ 5;
+  Future<int?> getCurrentPosition(String playerId) async =>
+      _isPlaying ? _length * 2 ~/ 5 : 0;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();

@@ -55,10 +55,19 @@ class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
     return isDone;
   }
 
-  void previewDownload({required String url, required String fileName, bool isIos = false}) async {
+  Future<void> previewDownload({required String url, required String fileName, bool isIos = false}) async {
     _isDownloadLoading = true;
     notifyListeners();
+    try {
+      await _bringToThePhone(url: url, fileName: fileName, isIos: isIos);
+    } on Exception {
+      showCustomSnackBarWidget(getTranslated('product_download_failed', Get.context!), Get.context!);
+    }
+    _isDownloadLoading = false;
+    notifyListeners();
+  }
 
+  Future<void> _bringToThePhone({required String url, required String fileName, required bool isIos}) async {
     var status = await Permission.storage.status;
     if (!status.isGranted) {
       await Permission.storage.request();
@@ -91,19 +100,14 @@ class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
 
         if (fileExists) {
           ScaffoldMessenger.of(Get.context!).showSnackBar(SnackBar(content: Text(getTranslated('file_already_downloaded', Get.context!) ?? '')));
-          _isDownloadLoading = false;
         } else {
           apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
             savedFile.writeAsBytes(downloadData);
           });
           showCustomSnackBarWidget(getTranslated('product_downloaded_successfully', Get.context!), Get.context!, isError: false);
-
-          _isDownloadLoading = false;
           Navigator.of(Get.context!).pop();
         }
       } else {
-        _isDownloadLoading = false;
-
         showCustomSnackBarWidget(getTranslated('product_download_failed', Get.context!), Get.context!);
         Navigator.of(Get.context!).pop();
       }
@@ -145,8 +149,6 @@ class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
           Navigator.of(Get.context!).pop();
         }
       }
-      _isDownloadLoading = false;
     }
-    notifyListeners();
   }
 }

@@ -3910,5 +3910,13 @@
   "bank_transfer": "تحويل بنكي",
   "bank_code": "رمز البنك",
   "account_type": "نوع الحساب",
-  "refund_was_not_found": "طلب الاسترداد غير موجود"
+  "refund_was_not_found": "طلب الاسترداد غير موجود",
+  "why_a_file_is_not_shown": "تحقّق من اتصالك ثم حاول مرة أخرى. إن بقي الأمر كذلك فارفع الملف من جديد من صفحة تعديل المنتج.",
+  "previous_page": "الصفحة السابقة",
+  "next_page": "الصفحة التالية",
+  "go_to_page": "الانتقال إلى صفحة",
+  "open_the_page": "افتح الصفحة",
+  "document_is_locked": "هذا الملف محمي بكلمة مرور",
+  "document_password_is_wrong": "كلمة المرور غير صحيحة",
+  "open_the_document": "افتح الملف"
 }
