@@ -1,6 +1,6 @@
+import 'dart:typed_data';
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:http/http.dart' as http;
 import 'package:dio/dio.dart';
@@ -126,9 +126,6 @@ class AddProductRepository implements AddProductRepositoryInterface {
         Uri.parse(
           '${dioClient!.baseUrl}${AppConstants.uploadProductImageUri}',
         ));
-    if (kDebugMode) {
-      print('==image is exist or not=${imageForUpload.image?.path}');
-    }
     request.headers.addAll(dioClient!.multipartHeaders(
         token: Provider.of<AuthController>(context, listen: false)
             .getUserToken()));
@@ -145,16 +142,9 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'colors_active': colorActivate.toString()
     });
     request.fields.addAll(fields);
-    if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
-    }
-
     http.StreamedResponse response = await Upload.send(request);
     if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
-    }
 
     try {
       // A rejected upload used to be wrapped as a success carrying a 401, so
@@ -299,7 +289,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'meta_image': metaImage,
       'current_stock': product.currentStock,
       'shipping_cost': product.shippingCost,
-      'multiply_qty': product.multiplyWithQuantity,
+      'multiplyQTY': product.multiplyWithQuantity,
       'code': product.code,
       'minimum_order_qty': product.minimumOrderQty,
       'product_type': product.productType,
@@ -403,9 +393,6 @@ class AddProductRepository implements AddProductRepositoryInterface {
       isDigitalVariationActive: isDigitalVariationActive,
     );
 
-    debugPrint("===1234===>>$requestData");
-    debugPrint("===1234===>>${product.unitPrice}");
-
     if (product.productType == 'digital') {
       try {
         List<MultipartWithKey> multiPartFiles =
@@ -485,20 +472,9 @@ class AddProductRepository implements AddProductRepositoryInterface {
       request.files.add(part);
     }
 
-    Map<String, String> fields = {};
-    fields.addAll(<String, String>{});
-
-    request.fields.addAll(fields);
-    if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
-    }
-
     http.StreamedResponse response = await Upload.send(request);
     if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
-    }
 
     try {
       return ApiResponse.withSuccess(Response(
@@ -506,40 +482,6 @@ class AddProductRepository implements AddProductRepositoryInterface {
           requestOptions: RequestOptions(path: ''),
           statusMessage: response.reasonPhrase,
           data: res.body));
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
-  Future<ApiResponse> updateProductQuantity(
-      int? productId, int currentStock, List<Variation> variation) async {
-    try {
-      final response =
-          await dioClient!.post(AppConstants.updateProductQuantity, data: {
-        "product_id": productId,
-        "current_stock": currentStock,
-        "variation": variation,
-        "_method": "put"
-      });
-      return ApiResponse.withSuccess(response);
-    } catch (e) {
-      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
-    }
-  }
-
-  @override
-  Future<ApiResponse> updateRestockProductQuantity(
-      int? productId, int currentStock, List<Variation> variation) async {
-    try {
-      final response = await dioClient!
-          .post(AppConstants.restockUpdateProductQuantity, data: {
-        "product_id": productId,
-        "current_stock": currentStock,
-        "variation": jsonEncode(variation),
-        // "_method":"put"
-      });
-      return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }

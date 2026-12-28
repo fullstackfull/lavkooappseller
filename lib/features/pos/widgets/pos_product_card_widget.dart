@@ -65,7 +65,7 @@ class POSProductWidget extends StatelessWidget {
   Widget _remark(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final (String, Color)? remark = productModel.isSoldOut
-        ? ('stock_out', palette.error)
+        ? ('stock_out', palette.warning)
         : ProductPrice.discountOf(productModel).isClearance
             ? ('clearance_sale', palette.warning)
             : productModel.isDigital

@@ -215,16 +215,16 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
         context.watch<DigitalProductController>();
 
     return <Widget>[
-      if (files.publishingHouseList?.isNotEmpty ?? false)
+      if (files.publishingHouseList.isNotEmpty)
         _part('publisher', <Widget>[
-          for (final house in files.publishingHouseList!)
+          for (final house in files.publishingHouseList)
             if (house.id != null)
               _chip(house.name, _publishers.contains(house.id),
                   () => _toggle(_publishers, house.id!)),
         ]),
-      if (files.authorsList?.isNotEmpty ?? false)
+      if (files.authorsList.isNotEmpty)
         _part('author', <Widget>[
-          for (final author in files.authorsList!)
+          for (final author in files.authorsList)
             if (author.id != null)
               _chip(author.name, _authors.contains(author.id),
                   () => _toggle(_authors, author.id!)),

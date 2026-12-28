@@ -232,11 +232,9 @@ class _RackLine extends StatelessWidget {
             ? getTranslated('out_of_stock', context)!
             : '${getTranslated('current_stock', context)}: ${choice.stock}',
         style: LavkooType.small.copyWith(
-            color: _isGone
-                ? palette.error
-                : taken >= choice.stock
-                    ? palette.warning
-                    : palette.mutedText));
+            color: _isGone || taken >= choice.stock
+                ? palette.warning
+                : palette.mutedText));
   }
 
   Widget _look(BuildContext context) => SizedBox.square(

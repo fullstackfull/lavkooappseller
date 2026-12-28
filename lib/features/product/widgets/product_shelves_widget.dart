@@ -243,8 +243,7 @@ class _Add extends StatelessWidget {
         child: FloatingActionButton.extended(
           heroTag: null,
           onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => const AddProductTabView(
-                  product: null, addProduct: null, fromHome: false))),
+              builder: (_) => const AddProductTabView())),
           icon: const Icon(Icons.add_rounded),
           label: Text(getTranslated('add_new', context)!),
         ),

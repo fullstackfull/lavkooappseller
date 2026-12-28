@@ -1,48 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/discount_text_field_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/add_product_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/repository/add_product_repository.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_product_service.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/controllers/product_draft.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/variant_type_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_next_screen.dart';
-import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
-import 'package:syriacosmeticsmanger/features/ai/domain/services/ai_service_interface.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/widgets/figure_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/services/category_service_interface.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 
-import '../flows/support/flow_harness.dart';
-import '../flows/support/scripted_adapter.dart';
-import '../flows/support/unused_services.dart';
+import '../product_form/the_form_of_a_product.dart';
 import 'support/money_store.dart';
-
-class _UnusedAiService implements AiServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
-
-class _UnusedCategoryService implements CategoryServiceInterface {
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnimplementedError('${invocation.memberName}');
-}
 
 /// A shop with its amounts in dollars that shows them in riyals, at 3.75 to the dollar.
 final Map<String, dynamic> _shop = moneyStoreConfig(
@@ -113,89 +81,45 @@ typedef _Form = ({
 
 Future<_Form> _open(WidgetTester tester, Product? product,
     {MarketScope? market}) async {
-  FlowHarness.useScreen(tester, size: const Size(1200, 3000));
   MarketMoney.lookUpWith(
       market == null ? null : () => MarketMoney.forScope(market));
 
-  final DioClient client = await FlowHarness.client(ScriptedAdapter(
-      (RecordedRequest request) => ScriptedAnswer.json(
-          request.path == '/api/v1/attributes'
-              ? <Object?>[
-                  <String, Object?>{'id': 1, 'name': 'Size'},
-                ]
-              : <String, Object?>{
-                  'images_full_url': <Object?>[],
-                  'color_images_full_url': <Object?>[]
-                })));
-  final SharedPreferences preferences = await SharedPreferences.getInstance();
-  final AddProductService service = AddProductService(
-      shopRepoInterface: AddProductRepository(dioClient: client));
-  final AddProductController form =
-      AddProductController(shopServiceInterface: service);
-  final VariationController sizes =
-      VariationController(addProductServiceInterface: service);
-  final SplashController splash =
-      await loadedSplashController(config: _shop, shownCurrencyCode: 'SAR');
-
-  await splash.getColorList();
-
-  await FlowHarness
-      .pump(tester, providers: <ChangeNotifierProvider<ChangeNotifier>>[
-    ChangeNotifierProvider<AddProductController>.value(value: form),
-    ChangeNotifierProvider<AddProductImageController>(
-        create: (_) =>
-            AddProductImageController(shopServiceInterface: service)),
-    ChangeNotifierProvider<AddProductTaxController>(
-        create: (_) =>
-            AddProductTaxController(addProductServiceInterface: service)),
-    ChangeNotifierProvider<DigitalProductController>(
-        create: (_) =>
-            DigitalProductController(addProductServiceInterface: service)),
-    ChangeNotifierProvider<VariationController>.value(value: sizes),
-    ChangeNotifierProvider<SplashController>.value(value: splash),
-    ChangeNotifierProvider<AiController>(
-        create: (_) => AiController(aiServiceInterface: _UnusedAiService())),
-    ChangeNotifierProvider<CategoryController>(create: (_) => _NoCategories()),
-    ChangeNotifierProvider<AuthController>(
-        create: (_) =>
-            AuthController(authServiceInterface: UnusedAuthService())),
-    ChangeNotifierProvider<ThemeController>(
-        create: (_) => ThemeController(sharedPreferences: preferences)),
-    ChangeNotifierProvider<LocalizationController>(
-        create: (_) => LocalizationController(sharedPreferences: preferences)),
-  ]);
-  await tester
-      .runAsync(() => sizes.getAttributeList(Get.context!, product, 'en'));
-  sizes.generateVariantTypes(Get.context!, product);
-
-  navigatorKey.currentState!.push(MaterialPageRoute<void>(
-      builder: (_) => AddProductNextScreen(
-          product: product,
-          addProduct: AddProductModel(),
-          onTabChanged: (_) {})));
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 2));
-
-  final ProductDiscountTextFieldWidget discount =
-      tester.widget(find.byType(ProductDiscountTextFieldWidget));
+  final FormOfAProduct it = await FormOfAProduct.open(tester,
+      product: product,
+      shop: _shop,
+      page: (ProductDraft draft) => AddProductNextScreen(draft: draft));
+  final List<VariantTypeModel> sizes = it.draft.kinds.variantTypeList;
 
   return (
-    price: form.unitPriceController.text,
-    discount: discount.controller!.text,
-    shipping: form.shippingCostController.text,
-    sizes: sizes.variantTypeList.map((size) => size.controller.text).toList(),
-    pieces:
-        sizes.variantTypeList.map((size) => size.qtyController.text).toList(),
-    sent: sizes.processVariantData(Get.context!),
-    unit: discount.currencyMark,
+    price: it.draft.form.unitPriceController.text,
+    discount: it.draft.form.discountController.text,
+    shipping: it.draft.form.shippingCostController.text,
+    sizes: <String>[
+      for (final VariantTypeModel size in sizes) size.controller.text
+    ],
+    pieces: <String>[
+      for (final VariantTypeModel size in sizes) size.qtyController.text
+    ],
+    sent: it.draft.kinds.processVariantData(Get.context!),
+    unit: await _moneyOfADiscount(tester, it.draft),
   );
 }
 
-class _NoCategories extends CategoryController {
-  _NoCategories() : super(categoryServiceInterface: _UnusedCategoryService());
+/// What stands beside the field of a discount that is an amount.
+Future<String> _moneyOfADiscount(
+    WidgetTester tester, ProductDraft draft) async {
+  draft.form.setDiscountTypeIndex(1, true);
+  await tester.pump();
 
-  @override
-  List<CategoryModel> get categoryList => <CategoryModel>[];
+  final Finder field = find.byWidgetPredicate((Widget it) =>
+      it is FigureFieldWidget &&
+      it.controller == draft.form.discountController);
+  final Finder line =
+      find.ancestor(of: field, matching: find.byType(Row)).first;
+
+  return tester
+      .widget<Text>(find.descendant(of: line, matching: find.byType(Text)).last)
+      .data!;
 }
 
 /// The form of a product is filled in with the amounts of ONE product, in the money the server names beside them, whichever market the phone works in: what

@@ -135,6 +135,12 @@ void main() {
       expect(seller(stock: 0).daysTheStockLasts, 0);
     });
 
+    test('and from what stands on the shelf now, where it was filled since',
+        () {
+      expect(seller(stock: 0).daysThatLast(50), 20);
+      expect(seller(stock: 25).daysThatLast(null), isNull);
+    });
+
     test('and nothing is said of what has no stock or was not sold', () {
       expect(seller().daysTheStockLasts, isNull);
       expect(seller(stock: 25, units: 0).daysTheStockLasts, isNull);

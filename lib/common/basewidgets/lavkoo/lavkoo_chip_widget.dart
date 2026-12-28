@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spoken.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
@@ -76,7 +77,7 @@ class LavkooChipWidget extends StatelessWidget {
                   const SizedBox(width: 7),
                 ],
                 Flexible(
-                  child: Text(label,
+                  child: LavkooNameText(label,
                       style: LavkooType.words(14.5, FontWeight.w700, ink)),
                 ),
                 if (isCounted) ...<Widget>[

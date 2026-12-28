@@ -6,6 +6,8 @@ import 'dart:ui' as ui;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/business_pages_model.dart';
 import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
@@ -43,6 +45,7 @@ import 'package:syriacosmeticsmanger/features/chat/domain/models/chat_model.dart
 import 'package:syriacosmeticsmanger/features/chat/screens/chat_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -165,9 +168,8 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'refunds': () => const RefundScreen(fromNotification: false),
   'coupons': () => const CouponListScreen(),
   'coupon-form': () => const AddNewCouponScreen(),
-  'top-selling': () => const ProductListScreen(title: 'top_selling_products'),
-  'most-popular': () =>
-      const ProductListScreen(isPopular: true, title: 'most_popular_products'),
+  'top-selling': () => const ProductListScreen(),
+  'most-popular': () => const ProductListScreen(isPopular: true),
   'returns': () => const ReturnsScreen(),
   'restock': () => const RestockListScreen(),
   'clearance-sale': () => const ClearanceSaleScreen(),
@@ -324,6 +326,11 @@ void main() {
     final String? answers = _asked['ANSWERS'];
     if (answers != null) {
       sl<DioClient>().dio!.interceptors.insert(0, AnswersFromAFolder(answers));
+      if (File('$answers/config.json').existsSync()) {
+        await navigatorKey.currentContext!
+            .read<SplashController>()
+            .initConfig();
+      }
     }
     await painter.wait(1500);
     await painter.keep('login');
@@ -463,8 +470,9 @@ class _APainter {
     if (!wants(name)) return;
     _page = name;
     final NavigatorState navigator = navigatorKey.currentState!;
-    navigator.push<void>(
-        MaterialPageRoute<void>(builder: (BuildContext context) => page));
+    final MaterialPageRoute<void> opened =
+        MaterialPageRoute<void>(builder: (BuildContext context) => page);
+    navigator.push<void>(opened);
     await wait(2600);
     for (final String word in touchedOnThePagesOfTheCounter[name] ??
         touchedOnThePagesOfTheTill[name] ??
@@ -472,15 +480,30 @@ class _APainter {
       await _touch(word);
     }
     await keep(name);
-    navigator.pop();
+    navigator
+      ..popUntil((Route<dynamic> above) => above == opened)
+      ..pop();
     await wait(500);
   }
 
+  /// [word] is a key of the languages, or several that stand on a button with colons between them. A round button, which
+  /// only says its words to who cannot see it, is touched with `button ` before them.
   Future<void> _touch(String word) async {
-    final Finder words =
-        find.text(getTranslated(word, navigatorKey.currentContext!)!);
-    await waitFor(words);
-    await tester.tap(words.last);
+    const String round = 'button ';
+    final String words = word
+        .replaceFirst(round, '')
+        .split(': ')
+        .map(
+            (String part) => getTranslated(part, navigatorKey.currentContext!)!)
+        .join(': ');
+    final Finder wanted = word.startsWith(round)
+        ? find.byWidgetPredicate((Widget widget) =>
+            widget is LavkooRoundButtonWidget && widget.label == words)
+        : find.text(words);
+    await waitFor(wanted);
+    await tester.ensureVisible(wanted.last);
+    await wait(300);
+    await tester.tap(wanted.last);
     await wait(2600);
   }
 
@@ -496,6 +519,16 @@ class _APainter {
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());
     _tellWhatIsHardToRead(name, view);
+    await _tellWhatNeverRests(name);
+  }
+
+  /// Names a page that still moves five seconds after it was opened: one that is only looked at should draw nothing.
+  Future<void> _tellWhatNeverRests(String name) async {
+    int moving() => SchedulerBinding.instance.transientCallbackCount;
+    for (int past = 0; past < 2400 && moving() > 0; past += 100) {
+      await wait(100);
+    }
+    if (moving() > 0) debugPrint('MOVES $name: ${moving()}');
   }
 
   /// Names what a picture is easily looked at without seeing: words that were shortened, and letters too small.

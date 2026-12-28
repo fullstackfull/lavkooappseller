@@ -265,8 +265,7 @@ class _Left extends StatelessWidget {
     final Color ink =
         switch (LavkooVesselWidget.stateOf(left, _fewOf(context))) {
       LavkooLevel.plenty => palette.text,
-      LavkooLevel.low => palette.warning,
-      LavkooLevel.gone => palette.error,
+      LavkooLevel.low || LavkooLevel.gone => palette.warning,
     };
 
     return Semantics(

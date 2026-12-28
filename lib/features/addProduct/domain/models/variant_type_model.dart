@@ -7,5 +7,9 @@ class VariantTypeModel {
   FocusNode node;
   FocusNode? qtyNode;
   String? sku;
-  VariantTypeModel({required this.variantType,required this.controller, required this.node, required this.qtyController, this.qtyNode, this.sku});
+
+  /// Its options as they were written, where [variantType] is the key the server knows it by.
+  final List<String> options;
+
+  VariantTypeModel({required this.variantType,required this.controller, required this.node, required this.qtyController, this.qtyNode, this.sku, this.options = const <String>[]});
 }

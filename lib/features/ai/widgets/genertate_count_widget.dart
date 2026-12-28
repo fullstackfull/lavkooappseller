@@ -1,24 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart' show Get;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
+import 'package:syriacosmeticsmanger/features/ai/widgets/helper_pen_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// How often the helper may still be asked.
 class GeneratesLeftCount extends StatelessWidget {
   const GeneratesLeftCount({super.key});
 
   @override
   Widget build(BuildContext context) {
-    if (Provider.of<SplashController>(Get.context!, listen: false).configModel?.isAiFeatureActive != 1) return const SizedBox();
+    if (!HelperPenWidget.isOffered(context)) return const SizedBox.shrink();
+    final int? left =
+        context.select<AiController, int?>((AiController helper) => helper.genLimit);
 
-    return Consumer<AiController>(
-      builder: (context, aiController, _) => LavkooPillWidget(
-        text: '${aiController.genLimit} ${getTranslated('generates_left', context) ?? ''}',
-        color: LavkooPalette.of(context).primary,
-      ),
-    );
+    return left == null
+        ? const SizedBox.shrink()
+        : Center(
+            child: LavkooPillWidget(
+              text: '${getTranslated('generates_left', context)}: $left',
+              color: LavkooPalette.of(context).primary,
+            ),
+          );
   }
 }

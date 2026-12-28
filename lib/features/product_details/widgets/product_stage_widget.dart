@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_vessel_wid
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/stock_lasts_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_gallery_widget.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
@@ -53,6 +54,10 @@ class ProductStageWidget extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
                 child: _facts(context),
               ),
+              if (_isPhysical)
+                StockLastsWidget(
+                    product: product,
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16)),
               if (product.requestStatus == _approved) _light(context),
             ],
           ),

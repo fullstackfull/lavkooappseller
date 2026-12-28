@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -102,15 +101,13 @@ class AiRepository implements AiRepositoryInterface {
 
 
   @override
-  Future<ApiResponse?> generatePricing({required String title, required String langCode}) async {
-    debugPrint('title: $title, langCode: $langCode');
-
+  Future<ApiResponse?> generatePricing({required String title, required String description}) async {
     try {
       final response = await dioClient?.post(
           AppConstants.productPricingGenerate,
           data: {
             'name' : title,
-            'description' : langCode
+            'description' : description
           }
       );
       return ApiResponse.withSuccess(response!);

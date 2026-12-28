@@ -134,8 +134,7 @@ String _wordOf(LavkooLevel state) => switch (state) {
 
 Color _colourOf(LavkooLevel state, LavkooPalette palette) => switch (state) {
       LavkooLevel.plenty => palette.success,
-      LavkooLevel.low => palette.warning,
-      LavkooLevel.gone => palette.error,
+      LavkooLevel.low || LavkooLevel.gone => palette.warning,
     };
 
 /// A bottle that stands for all products in one state, with how many they are.

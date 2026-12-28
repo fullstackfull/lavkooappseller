@@ -58,11 +58,36 @@ const Map<String, String> movedTo = <String, String>{
   // The days a list is narrowed to are chosen and cleared in LavkooDaysWidget.
   'statement/word/any_date': 'shared',
   'shop/word/click_to_add': 'shared',
+  'addProduct/word/click_to_add': 'shared',
   'transaction/word/clear_filter': 'shared',
   // LavkooSheetWidget has the head of a sheet.
   'transaction/sheet/BottomSheetTopBarWidget': 'shared',
-  // The button that has the assistant write a part of the product form stands beside the assistant.
+  // The button that has the assistant write a part of the product form stands beside the assistant, which is
+  // also asked from there to begin the whole form.
   'addProduct/word/generating': 'ai',
+  'addProduct/sheet/AiGeneratorBottomSheet': 'ai',
+  'addProduct/word/tap_next_to_automatically_generate': 'ai',
+  // Its suggestions stand on a slip in the chapter they belong to and are written into the form from there.
+  'ai/action/addAiAttribute': 'addProduct',
+  'ai/action/addAiColorVariation': 'addProduct',
+  'ai/action/setAIProductVatTax': 'addProduct',
+  'ai/action/setDiscountTypeIndex': 'addProduct',
+  'ai/action/toggleMultiply': 'addProduct',
+  'ai/action/updateMetaSeoInfo': 'addProduct',
+  // Its keywords are written in the same field as the tags of a product.
+  'ai/word/add': 'addProduct',
+  // How many there are is corrected from the sheet of the stock, and the lists of the goods that run out and of
+  // those that are asked for are read again from there.
+  'addProduct/word/quantity_updated_successfully': 'restock',
+  'addProduct/action/getRestockProductList': 'restock',
+  'addProduct/action/getStockOutProductList': 'restock',
+  // The options of a product and what each kind costs were written in a part that only its form used.
+  'shared/word/price': 'addProduct',
+  'shared/word/variation_wise_price': 'addProduct',
+  'shared/action/addVariant': 'addProduct',
+  'shared/action/calculateVariationQuantity': 'addProduct',
+  'shared/action/removeVariant': 'addProduct',
+  'shared/action/toggleAttribute': 'addProduct',
   // The list of coupons listened to its own scrolling to take the add button off the last coupon. The
   // button has a bar of its own now, and only the shared paged list still has to listen.
   'coupon/action/addListener': 'shared',
@@ -79,8 +104,6 @@ const Map<String, String> movedTo = <String, String>{
   'order_edit/word/order': 'order_details',
   // Its buttons speak of the order; a cart is what the till has.
   'order_edit/word/update_cart': 'pos',
-  // The labels are shown, not generated; the word stays with the assistant that writes texts.
-  'barcode/word/generate': 'ai',
   // The stock of a product and of its choices is written in one sheet, which restock owns.
   'product/action/calculateVariationQuantity': 'restock',
   // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.
@@ -249,6 +272,80 @@ const Set<String> _keptByTheBill = <String>{
 };
 
 typedef Inventory = Map<String, Map<String, Set<String>>>;
+
+/// What the form of a product said around its fields while it was three long pages: the names of their parts and what each
+/// was for, the buttons under them, and the lists something was picked from. It has five chapters now, each with a name
+/// and a sentence of its own, a button that says where it leads, and chips and tiles in place of the lists.
+const Set<String> _saidAroundTheForm = <String>{
+  'NoDataScreen',
+  'attribute',
+  'basic_info',
+  'colour_wise_images',
+  'delivery_type',
+  'enter_a_variant_name',
+  'extension_already_exists',
+  'file_upload',
+  'filetype_already_exists',
+  'general_info',
+  'general_setup',
+  'go_back',
+  'here_you_can_set_up_the_foundational_details',
+  'here_you_can_setup_the_price',
+  'here_you_can_setup_the_product',
+  'maximum_image_size',
+  'no_category_found',
+  'no_variant_added_yet',
+  'price_s',
+  'select_attribute',
+  'select_file_type',
+  'select_unit',
+  'seo',
+  'statuss',
+  'submit',
+  'update',
+  'variant_already_exist',
+  'variation_wise_file_upload',
+};
+
+/// What the pages of that form did for its controllers by hand: they emptied and filled them one by one when they opened,
+/// checked each page before the next one, turned the tabs and copied what was typed. One draft holds the whole product
+/// from the first chapter to the server, and says of every field what is missing in it. The last four are fields that
+/// nobody could write in.
+const Set<String> _keptByTheDraft = <String>{
+  'animateTo',
+  'generateVariantTypes',
+  'getTitleAndDescriptionList',
+  'hasAttribute',
+  'initColorCode',
+  'initUpload',
+  'jumpTo',
+  'resetDiscountTypeIndex',
+  'resetMetaSeoInfo',
+  'setAttribute',
+  'setDescription',
+  'setNextProductNextScreen',
+  'setSelectedPageIndex',
+  'setStringImage',
+  'setTaxTypeIndex',
+  'setTitle',
+  'shouldShowUploadFile',
+  'validateGeneralInfo',
+  'validateVariations',
+  '_colorVariationController',
+  '_discountController',
+  '_taxController',
+  '_youtubeLinkController',
+};
+
+/// How the assistant was made to write into the form by itself, page after page. It puts what it suggests beside what is
+/// there and waits for a yes.
+const Set<String> _writtenWithoutAsking = <String>{
+  'ai_is_generating_product_details',
+  'generateAddProductPageSetup',
+  'generateAndSetDataFromImage',
+  'generateAndSetOtherData',
+  'tap_next_to_automatically_generate',
+};
 
 final Map<String, List<RegExp>> _kinds = <String, List<RegExp>>{
   'word': <RegExp>[
@@ -475,6 +572,26 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     (feature == 'pos' &&
         name == 'extra_discount_exceeds' &&
         isStillThere(now, feature, kind, 'coupon_took_the_discount_back')) ||
+    (const <String>{'addProduct', 'shared'}.contains(feature) &&
+        _saidAroundTheForm.contains(name) &&
+        isStillThere(now, 'addProduct', 'word', 'chapter_basics_note') &&
+        isStillThere(now, 'addProduct', 'word', 'it_is_there_already')) ||
+    (const <String>{'addProduct', 'shared'}.contains(feature) &&
+        _keptByTheDraft.contains(name) &&
+        isStillThere(now, 'addProduct', 'action', 'whatIsMissing')) ||
+    (const <String>{'addProduct', 'ai'}.contains(feature) &&
+        _writtenWithoutAsking.contains(name) &&
+        isStillThere(now, 'ai', 'word', 'take_it_over')) ||
+    // Praise and encouragement around the question which product it is.
+    (feature == 'ai' &&
+        const <String>{'great', 'feel_free_to_describe_it_your_own_way'}
+            .contains(name) &&
+        isStillThere(now, feature, kind,
+            'now_tell_me_which_product_you_want_to_create_just_type_it_simply_like')) ||
+    // The labels are shown, not generated.
+    (feature == 'barcode' &&
+        name == 'generate' &&
+        isStillThere(now, feature, kind, 'labels_count')) ||
     // The question before a sale is thrown away is answered by what it does, not by yes and no.
     (feature == 'pos' &&
         const <String>{'yes', 'no'}.contains(name) &&

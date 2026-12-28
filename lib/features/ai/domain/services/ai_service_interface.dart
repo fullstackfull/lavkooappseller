@@ -12,7 +12,7 @@ abstract class AiServiceInterface {
 
   Future<dynamic> generateFromImage({required XFile image});
 
-  Future<dynamic> generatePricing({required String title, required String langCode});
+  Future<dynamic> generatePricing({required String title, required String description});
 
   Future<dynamic> generateVariationData({required String title,  required String description});
 

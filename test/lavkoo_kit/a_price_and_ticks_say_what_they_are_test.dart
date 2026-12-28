@@ -11,7 +11,7 @@ void main() {
     await showPart(
         tester,
         const LavkooPriceWidget(
-            now: 'SAR 76.00', before: 'SAR 80.00', off: '-5 %'));
+            now: 'SAR 76.00', before: 'SAR 80.00', off: '-5%'));
 
     final Text before = tester.widget<Text>(find.text('SAR 80.00'));
     expect(before.style!.decoration, TextDecoration.lineThrough);

@@ -189,7 +189,7 @@ class PriceConverter {
 
   static String percentageCalculation(BuildContext context, double? price,
       double? discount, String? discountType) {
-    return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount == discount?.roundToDouble() ? discount?.toInt() : discount} %' : convertPrice(context, discount)}';
+    return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount == discount?.roundToDouble() ? discount?.toInt() : discount}%' : convertPrice(context, discount)}';
   }
 
   static String discountCalculationWithOutSymbol(
@@ -242,11 +242,13 @@ class PriceConverter {
         .symbol!;
   }
 
-  static String getUnitCurrency(BuildContext context, double? price) {
+  /// [price] as it was typed, in [money] or in the money the app writes: at no rate, but with its mark.
+  static String getUnitCurrency(BuildContext context, double? price,
+      {ProductMoney? money}) {
     final splashProvider =
         Provider.of<SplashController>(context, listen: false);
 
-    final market = MarketMoney.current();
+    final market = money == null ? MarketMoney.current() : money.market;
     if (market != null) {
       return market.amountWithCurrency(price!,
           markOnRight: _isTheMarkOnTheRight(splashProvider));

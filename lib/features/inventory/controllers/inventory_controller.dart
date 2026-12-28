@@ -163,10 +163,7 @@ class InventoryController with ChangeNotifier, TellsWhatWasNotRead {
       await getMovements();
       await getOverview();
     } else if (response is ApiResponse) {
-      refusal = _refusalFrom(response) ?? response.error?.toString();
-      // Reported by the caller, so ApiChecker is not also asked to shout about
-      // an outcome the screen is already explaining.
-      if (refusal == null) ApiChecker.checkApi(response);
+      refusal = _refusalFrom(response) ?? ApiChecker.reasonOf(response);
     }
 
     _isAdjusting = false;

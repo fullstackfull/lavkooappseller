@@ -149,8 +149,8 @@ class _FileOfDigitalGoodsWidgetState extends State<FileOfDigitalGoodsWidget> {
             ?.systemGeneralFileUploadMaxSize
             ?.toDouble() ??
         AppConstants.fileImageMaxLimit.toDouble();
-    final PlatformFile? picked =
-        (await FilePicker.platform.pickFiles())?.files.single;
+    final FilePickerResult? answer = await FilePicker.platform.pickFiles();
+    final PlatformFile? picked = answer?.files.single;
     if (picked == null || !mounted) return;
 
     final Set<String> refused = <String>{

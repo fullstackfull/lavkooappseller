@@ -21,7 +21,7 @@ class LavkooPriceWidget extends StatelessWidget {
   final String now;
   final String? before;
 
-  /// "-5 %", or the amount that was taken off.
+  /// "-5%", or the amount that was taken off.
   final String? off;
   final double size;
 

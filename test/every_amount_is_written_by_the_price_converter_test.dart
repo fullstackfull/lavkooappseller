@@ -70,11 +70,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/reports/screens/product_report_screen.dart': <String, String>{
     'report.listedTotal': _count,
   },
-  'lib/features/ai/controllers/ai_controller.dart': <String, String>{
-    '_pricingModel?.data?.unitPrice': _box,
-    '_pricingModel?.data?.discountAmount': _box,
-    '_pricingModel?.data?.shippingCost': _box,
-  },
   'lib/features/clearance_sale/controllers/clearance_sale_controller.dart':
       <String, String>{
     '_clearanceConfigModel!.discountAmount': _box,
@@ -93,9 +88,9 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
     '.userInfoModel!.freeOverDeliveryAmount': _box,
   },
   'lib/features/addProduct/controllers/variation_controller.dart':
-      <String, String>{'gVariation.price': _box},
+      <String, String>{"suggestion.price ?? ''": _box},
   'lib/features/addProduct/controllers/digital_product_controller.dart':
-      <String, String>{'editProduct.digitalVariation![j].price': _box},
+      <String, String>{'product.digitalVariation![j].price': _box},
 };
 
 const String _count = 'a count, not money';
