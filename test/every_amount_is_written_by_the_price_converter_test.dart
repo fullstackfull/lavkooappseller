@@ -56,10 +56,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
       <String, String>{'orders.total': _count},
   'lib/features/platform_admin/widgets/platform_report_card.dart':
       <String, String>{'orders.total': _count},
-  'lib/features/automation/widgets/automation_widgets.dart': <String, String>{
-    'discount == discount.roundToDouble() ? discount.toInt() : discount':
-        'a percentage, not money',
-  },
   'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
     'job.total': _count,
   },
@@ -130,7 +126,10 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'a rate in per cent'
   ),
-  'lib/features/review/widgets/review_widget.dart': (1, 'a rating'),
+  'lib/features/review/widgets/stars_wall_widget.dart': (
+    1,
+    'the average of the ratings'
+  ),
   'lib/features/delivery_man/widgets/delivery_man_card_widget.dart': (
     2,
     'a rating and a count of orders'
