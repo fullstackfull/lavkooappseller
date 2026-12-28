@@ -9,7 +9,8 @@
       "colours of the old theme": 1,
       "none of the new parts": 1
     },
-    "state": "waits"
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
   "lib/features/vat_management/screens/vat_management_screen.dart#VatManagementScreen": {
     "family": "vat_management",

@@ -22,7 +22,8 @@
     "old look": {
       "old letters": 4
     },
-    "state": "waits"
+    "state": "apart",
+    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
   },
   "lib/features/review/screens/review_reply_widget.dart#ReviewReplyScreen": {
     "family": "review",
