@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/business_pages_model.dart';
@@ -474,6 +475,7 @@ class _APainter {
         MaterialPageRoute<void>(builder: (BuildContext context) => page);
     navigator.push<void>(opened);
     await wait(2600);
+    await _waitForTheAnswer();
     for (final String word in touchedOnThePagesOfTheCounter[name] ??
         touchedOnThePagesOfTheTill[name] ??
         const <String>[]) {
@@ -484,6 +486,16 @@ class _APainter {
       ..popUntil((Route<dynamic> above) => above == opened)
       ..pop();
     await wait(500);
+  }
+
+  /// A server that is busy answers late: as long as a page shows only its bones, there is nothing to look at.
+  Future<void> _waitForTheAnswer() async {
+    final Finder bones = find.byType(LavkooBonesWidget);
+    if (bones.evaluate().isEmpty) return;
+    for (int past = 0; past < 100 && bones.evaluate().isNotEmpty; past++) {
+      await wait(100);
+    }
+    await wait(1200);
   }
 
   /// [word] is a key of the languages, or several that stand on a button with colons between them. A round button, which
@@ -501,10 +513,26 @@ class _APainter {
             widget is LavkooRoundButtonWidget && widget.label == words)
         : find.text(words);
     await waitFor(wanted);
+    await _waitUntilItMayBePressed(wanted.last);
     await tester.ensureVisible(wanted.last);
     await wait(300);
     await tester.tap(wanted.last);
     await wait(2600);
+  }
+
+  Future<void> _waitUntilItMayBePressed(Finder words) async {
+    final Finder button = find.ancestor(
+        of: words,
+        matching: find
+            .byWidgetPredicate((Widget above) => above is ButtonStyleButton));
+    for (int past = 0; past < 60; past++) {
+      if (button.evaluate().isEmpty) return;
+      if (button.evaluate().first.widget case final ButtonStyleButton pressed
+          when pressed.enabled) {
+        return;
+      }
+      await wait(100);
+    }
   }
 
   Future<void> keep(String name) async {

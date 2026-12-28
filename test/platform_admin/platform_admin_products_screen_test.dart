@@ -255,7 +255,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpProducts(tester, market: 'SA');
 
-      expect(inTile(emptyShelf, find.text('Out of Stock')), findsOneWidget);
+      expect(inTile(emptyShelf, find.text('Out of stock')), findsOneWidget);
       expect(inTile(oversold, find.text('Sold beyond stock')), findsOneWidget);
     });
 
@@ -271,7 +271,7 @@ void main() {
       expect(inTile(nearlyOut, find.text('Low stock')), findsOneWidget);
       for (final String word in <String>[
         'Low stock',
-        'Out of Stock',
+        'Out of stock',
         'Sold beyond stock'
       ]) {
         expect(inTile(wellStocked, find.text(word)), findsNothing,

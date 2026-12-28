@@ -316,7 +316,7 @@ void main() {
           valueOf('Discount of a set'),
           valueOf('Paid by the platform'),
           valueOf('Paid by your shop'),
-          valueOf('Coupon Discount'),
+          valueOf('Coupon discount'),
           valueOf('Paid by the platform', at: 1),
         ].map((String amount) => amount.replaceAll(RegExp(r'[^0-9.]'), '')),
         <String>['20.00', '12.00', '8.00', '15.00', '15.00']);

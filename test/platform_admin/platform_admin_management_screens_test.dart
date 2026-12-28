@@ -280,7 +280,7 @@ void main() {
           tester, ManagementShell.button('Choose a picture'));
       await ManagementShell.type(tester, 'Name · English', 'Amber mist');
       await ManagementShell.type(tester, 'Product code', 'AMBER1');
-      await ManagementShell.press(tester, find.text('Select Category'));
+      await ManagementShell.press(tester, find.text('Select category'));
       await ManagementShell.press(tester, find.text('Serums'));
       await ManagementShell.press(tester, save());
       await ManagementShell.agree(tester);
@@ -541,7 +541,7 @@ void main() {
       await ManagementShell.press(
           tester, ManagementShell.button('New coupon draft'));
       await ManagementShell.type(tester, 'Name of the coupon', 'Eid');
-      await ManagementShell.type(tester, 'Coupon Code', 'EID10');
+      await ManagementShell.type(tester, 'Coupon code', 'EID10');
       await ManagementShell.type(tester, 'Discount', '10');
       await ManagementShell.type(tester, 'Minimum Purchase', '5.250');
       expect(

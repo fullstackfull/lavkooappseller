@@ -153,10 +153,10 @@ void main() {
     final List<String> words = read(tester);
     String after(String word) => words[words.indexOf(word) + 1];
     expect(after('Rosewood'), '2 × 60.00');
-    expect(after('Sub Total'), '120.00');
-    expect(after('Product Discount'), '- 15.00');
-    expect(after('Coupon Discount'), '- 5.00');
-    expect(after('Extra Discount'), '- 5.00',
+    expect(after('Subtotal'), '120.00');
+    expect(after('Product discount'), '- 15.00');
+    expect(after('Coupon discount'), '- 5.00');
+    expect(after('Extra discount'), '- 5.00',
         reason: 'five percent of the hundred that is left');
     expect(after('Tax'), '15.00');
     expect(after('Total'), contains('104.00'));

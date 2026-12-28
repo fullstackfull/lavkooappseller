@@ -85,7 +85,7 @@ class _EditProductScreenState extends State<EditProductScreen> {
       isChanged: edit.isChanged,
       child: Scaffold(
       appBar: CustomAppBarWidget(
-          title: '${getTranslated('edit_order', context)} #$_orderId',
+          title: '${getTranslated('edit_order', context)} $_orderId',
           onBackPressed: _leave),
       body: AmountsInWidget(
         currencyCode: _order?.currencyCode,

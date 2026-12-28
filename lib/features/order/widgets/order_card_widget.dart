@@ -90,7 +90,9 @@ class _UnderWay extends StatelessWidget {
     final bool isOutOfItsHands =
         step == null && OrderStep.isDeliveredByThePlatform(order);
     final bool hasMoreToSay = step != null || isOutOfItsHands;
-    final Widget goods = LavkooPhotoStackWidget(urls: order.photos, size: 46);
+    // Beside the name of the customer there is room for fewer of them.
+    final Widget goods = LavkooPhotoStackWidget(
+        urls: order.photos, shown: hasMoreToSay ? 3 : 2, size: 46);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),

@@ -44,7 +44,9 @@ class OrderBarWidget extends StatelessWidget implements PreferredSizeWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: NavigationToolbar(
+          // As wide as the button only: what is left belongs to the number.
           leading: Center(
+            widthFactor: 1,
             child: LavkooRoundButtonWidget(
               icon: Icons.arrow_back_ios,
               label: MaterialLocalizations.of(context).backButtonTooltip,
