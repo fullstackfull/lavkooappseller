@@ -48,7 +48,11 @@ class LavkooPhotoWidget extends StatelessWidget {
             color: isNight ? const Color(0x2904140D) : Colors.transparent),
         child: ColoredBox(
           color: LavkooPalette.of(context).surfaceAlt,
-          child: CustomImageWidget(image: url, width: width, height: height),
+          child: CustomImageWidget(
+              image: url,
+              width: width,
+              height: height,
+              isReadWhole: travels != null),
         ),
       ),
     );
