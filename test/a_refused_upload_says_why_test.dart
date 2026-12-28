@@ -17,6 +17,9 @@ import 'support/a_page_with_words.dart';
 
 const String _reason = 'هذا الإجراء يشمل كل أسواق المتجر، وحسابك لا يشملها';
 
+/// How the app says it: it knows the code of this refusal and has words of its own for it.
+const String _said = 'حسابك لا يشمل كل الأسواق التي يحتاجها هذا الإجراء';
+
 http.StreamedResponse _refused() => http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(jsonEncode(<String, Object>{
         'errors': <Object>[
@@ -60,7 +63,7 @@ void main() {
             as ResponseModel) as ResponseModel;
 
     expect(answer.isSuccess, isFalse);
-    expect(answer.message, _reason);
+    expect(answer.message, _said);
   });
 
   testWidgets(
@@ -91,7 +94,7 @@ void main() {
             .updateUserInfo(ProfileInfoModel(), ProfileBody(), null, 't', ''));
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text(_reason), findsOneWidget);
+    expect(find.text(_said), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
     await tester.pumpAndSettle();
   });

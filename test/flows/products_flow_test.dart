@@ -266,12 +266,12 @@ void main() {
     });
 
     group('a refusal', () {
-      testWidgets('is shown in the server\'s words and leaves the list without a page', (WidgetTester tester) async {
+      testWidgets('is shown in words and leaves the list without a page', (WidgetTester tester) async {
         final _ProductsFlow flow = await _ProductsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
 
         await flow.loadPage(tester);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.products.sellerProductModel, isNull);
         expect(flow.products.isLoading, isFalse);
       });
@@ -288,7 +288,7 @@ void main() {
         await flow.loadPage(tester);
         await flow.loadPage(tester, offset: 2);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.products.sellerProductModel!.products!.map((product) => product.id), <int?>[7]);
       });
     });
@@ -371,7 +371,7 @@ void main() {
 
       await flow.sayYes(tester);
 
-      expect(find.text(permissionRefusalText), findsOneWidget);
+      expect(find.text(permissionRefusalShown), findsOneWidget);
       expect(find.text(_enDeleted), findsNothing);
       expect(find.byType(DeleteProductSheetWidget), findsOneWidget);
     });
@@ -489,7 +489,7 @@ void main() {
       expect(flow.details.productDetails!.status, 1);
     });
 
-    testWidgets('that cannot be reached for the product details is shown in the server\'s words',
+    testWidgets('that cannot be reached for the product details is shown in words',
         (WidgetTester tester) async {
       final _ProductsFlow flow = await _ProductsFlow.pump(
           tester, ScriptedAdapter.always(errorsRefusal('product', 'Product not found.', status: 404)));

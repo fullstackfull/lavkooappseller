@@ -101,6 +101,9 @@ const Map<String, String> movedTo = <String, String>{
   'shared/action/calculateVariationQuantity': 'addProduct',
   'shared/action/removeVariant': 'addProduct',
   'shared/action/toggleAttribute': 'addProduct',
+  // The list of products listened to its own scrolling to take the add button off its last row. The button stands at the head of
+  // the list now and covers none of them; the shared paged list hears where the list ends.
+  'product/action/addListener': 'shared',
   // The list of coupons listened to its own scrolling to take the add button off the last coupon. The
   // button has a bar of its own now, and only the shared paged list still has to listen.
   'coupon/action/addListener': 'shared',

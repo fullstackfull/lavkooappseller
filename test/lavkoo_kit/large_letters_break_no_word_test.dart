@@ -41,7 +41,7 @@ void main() {
         tester,
         Scaffold(
           body: LavkooSegmentsWidget<int>(
-            segments: const <int, String>{0: 'Shop', 1: 'Payment information'},
+            segments: const <int, String>{0: 'Shop', 1: 'Questions'},
             chosen: 0,
             onChosen: (_) {},
           ),

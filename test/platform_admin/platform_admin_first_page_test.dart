@@ -71,7 +71,7 @@ void main() {
       final List<String> rows =
           textsOf(tester, find.byType(PlatformMarketRows));
       expect(rows, containsAll(<String>['Kuwait', 'Syria']));
-      expect(rows.where((String text) => text.endsWith('KWD')), hasLength(2),
+      expect(rows.where((String text) => text.startsWith('KWD')), hasLength(2),
           reason: 'one of Kuwait, and one of Saudi Arabia beside its riyals');
 
       shell.adapter.requests.clear();

@@ -379,14 +379,14 @@ void main() {
 
     group('a refusal', () {
       testWidgets(
-          'is shown in the server\'s words and leaves the list without a page',
+          'is shown in words and leaves the list without a page',
           (WidgetTester tester) async {
         final _OrdersFlow flow = await _OrdersFlow.pump(
             tester, ScriptedAdapter.always(permissionRefusal()));
 
         await flow.loadList(tester);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.orders.orderModel, isNull);
         expect(flow.adapter.requests, hasLength(1));
       });
@@ -407,7 +407,7 @@ void main() {
         await flow.loadList(tester);
         await flow.loadList(tester, offset: 2, reload: false);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.orders.orderModel!.orders!.map((order) => order.id),
             <int?>[1001]);
         expect(flow.orders.orderModel!.offset, 1);

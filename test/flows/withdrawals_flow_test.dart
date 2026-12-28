@@ -299,14 +299,11 @@ void main() {
       });
     }
 
-    // DEFECT K-16.4-D2, written down as the app behaves today rather than as it should. `updateBalance` shows the error
-    // handler's key as it came, because it calls showToast with `apiResponse.error.toString()` instead of going through
-    // ApiChecker, which is where every other screen gets its words. The payout screen on the same failure shows "No
-    // internet connection", a few hundred lines below in this file, so the contrast is held by a passing test either
-    // way. This is the transport half only: the same line throws outright on a refusal whose status the handler does
-    // not name (D7 below), and never reaches ApiChecker on a 401 (D12 below).
+    // DEFECT K-16.4-D2 was here: `updateBalance` showed the error handler's key as it came. The wallet says it in words
+    // now, as the payout screen does on the same failure. The same line still throws outright on a refusal whose status
+    // the handler does not name (D7 below), and never reaches ApiChecker on a 401 (D12 below).
     testWidgets(
-        'that fails in transport shows the seller the error handler\'s key, which is a defect',
+        'that fails in transport is told to the seller in words',
         (WidgetTester tester) async {
       final _WithdrawFlow flow = await _WithdrawFlow.pump(
           tester, _walletServer(<ScriptedAnswer>[ScriptedAnswer.offline()]));
@@ -314,9 +311,8 @@ void main() {
 
       await flow.withdraw(tester);
 
-      expect(toasts, <String>['no_internet_connection'],
-          reason:
-              'what the seller reads today. It should be ["$_enNoInternet"], as the payout screen shows it');
+      expect(toasts, <String>[_enNoInternet],
+          reason: 'as the payout screen shows it');
       expect(FlowHarness.screenIsOpen(tester), isTrue);
       expect(flow.wallet.isLoading, isFalse);
     });
@@ -406,7 +402,7 @@ void main() {
     });
 
     // DEFECT K-16.4-D12, the session half of D2. Because the wallet answers a refusal itself instead of handing it to
-    // ApiChecker, a 401 never reaches the one place that signs a seller out: the seller reads the error handler's key
+    // ApiChecker, a 401 never reaches the one place that signs a seller out: the seller is told
     // and is left on the sheet holding a token the API will refuse again. The order list, a few hundred lines away in
     // orders_flow_test.dart, signs out on the same answer, so the contrast is held by passing tests either way.
     testWidgets(
@@ -419,9 +415,9 @@ void main() {
 
       await flow.withdraw(tester);
 
-      expect(toasts, <String>['unauthorized'],
+      expect(toasts, <String>['Your session has ended. Sign in again.'],
           reason:
-              'what the seller reads today: the error handler\'s key, untranslated. '
+              'what the seller reads today, and nothing more happens. '
               'They should be signed out, as the order list signs them out on the same answer');
       expect(flow.auth.sessionsWiped, 0,
           reason: 'what the device still holds today. It should be 1');
@@ -721,7 +717,7 @@ void main() {
     });
 
     testWidgets(
-        'that is refused is shown in the server\'s words and leaves the list empty',
+        'that is refused is shown in words and leaves the list empty',
         (WidgetTester tester) async {
       final _WithdrawFlow flow = await _WithdrawFlow.pump(
           tester, ScriptedAdapter.always(permissionRefusal()));
@@ -731,7 +727,7 @@ void main() {
           () => flow.transactions
               .getTransactionList(Get.context!, 'all', '', ''));
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.transactions.transactionList, isNull);
       expect(flow.transactions.isLoading, isFalse);
     });
@@ -811,7 +807,7 @@ void main() {
     });
 
     testWidgets(
-        'that are refused are shown in the server\'s words and leave the screen as it was',
+        'that are refused are shown in words and leave the screen as it was',
         (WidgetTester tester) async {
       final _WithdrawFlow flow = await _WithdrawFlow.pump(
         tester,
@@ -824,7 +820,7 @@ void main() {
 
       await FlowHarness.call(tester, flow.payouts.getPayouts);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.payouts.payouts!.withdrawable, 598);
     });
 
@@ -913,7 +909,7 @@ void main() {
       });
 
       testWidgets(
-          'that was accepted is told to the seller in the server\'s words, and the list and the overview are read again',
+          'that was accepted is told to the seller in words, and the list and the overview are read again',
           (WidgetTester tester) async {
         final _WithdrawFlow flow = await _WithdrawFlow.pump(tester, ledger());
 
@@ -967,7 +963,7 @@ void main() {
         expect(FlowHarness.shown(tester), <String>[_enKycRequired]);
       });
 
-      testWidgets('that fails validation is shown in the server\'s words',
+      testWidgets('that fails validation is shown in words',
           (WidgetTester tester) async {
         final _WithdrawFlow flow = await _WithdrawFlow.pump(
           tester,

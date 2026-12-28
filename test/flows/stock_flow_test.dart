@@ -254,7 +254,7 @@ void main() {
     });
 
     testWidgets(
-        'that is refused is shown in the server\'s words, throws nothing, and can be asked for again',
+        'that is refused is shown in words, throws nothing, and can be asked for again',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
         tester,
@@ -267,7 +267,7 @@ void main() {
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(1, 'en'));
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.products.stockOutProductList, isNull);
 
       await FlowHarness.dismissToast(tester);
@@ -650,7 +650,7 @@ void main() {
     });
 
     testWidgets(
-        'that fail to load are told on the page in the server\'s own words, and are not waited for',
+        'that fail to load are told on the page, and are not waited for',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
           tester, ScriptedAdapter.always(permissionRefusal()));
@@ -659,7 +659,7 @@ void main() {
       await FlowHarness.call(
           tester, () => flow.restock.getRestockProductList(1));
 
-      expect(flow.restock.whyNotRead(), permissionRefusalText);
+      expect(flow.restock.whyNotRead(), permissionRefusalShown);
       expect(flow.restock.isLoading, isFalse);
       expect(flow.adapter.requests, hasLength(1));
     });
@@ -707,7 +707,7 @@ void main() {
     });
 
     testWidgets(
-        'that is refused is shown in the server\'s words and leaves the ledger as it was',
+        'that is refused is shown in words and leaves the ledger as it was',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
         tester,
@@ -720,7 +720,7 @@ void main() {
 
       await FlowHarness.call(tester, flow.inventory.getOverview);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.inventory.overview!.unitsOnHand, 600);
       expect(flow.inventory.isLoading, isFalse);
     });
@@ -1277,7 +1277,7 @@ void main() {
           tester, () => flow.bulk.submitStockUpdate(mode: 'set', value: 25));
 
       expect(refused, isNull);
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.bulk.job, isNull);
       expect(flow.bulk.isSubmitting, isFalse,
           reason: 'the button the seller pressed is usable again');

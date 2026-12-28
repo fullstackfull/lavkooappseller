@@ -1,8 +1,11 @@
 import 'scripted_adapter.dart';
 
-/// The words of the refusals below, as the server writes them. They are not keys of the app's language files, so the
-/// app can only show them by passing them through.
+/// What the server writes to a staff member whose role does not reach a route.
 const String permissionRefusalText = 'Your role does not allow this action.';
+
+/// How the reader is told of it: the app knows the code of this refusal and says it in the reader's language. The
+/// other refusals of these tests are not known to it, and it passes their words on as they are.
+const String permissionRefusalShown = 'Your role in the shop does not allow this';
 
 /// What the seller middleware answers a staff member whose role does not reach a route.
 ScriptedAnswer permissionRefusal([String message = permissionRefusalText]) => errorsRefusal('permission', message);
