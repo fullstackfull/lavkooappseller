@@ -1,0 +1,56 @@
+{
+  "lib/features/vat_management/screens/expense_report_screen.dart#ExpenseReportScreen": {
+    "family": "vat_management",
+    "kind": "page",
+    "opened": false,
+    "holds": {},
+    "old look": {
+      "old letters": 1,
+      "colours of the old theme": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/vat_management/screens/vat_management_screen.dart#VatManagementScreen": {
+    "family": "vat_management",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/vat_management/screens/vat_report_screen.dart#VatReportScreen": {
+    "family": "vat_management",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "OrderListCardWidget.build",
+        "VatFilterBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/vat_management/widgets/order_list_card_widget.dart#OrderListCardWidget.build": {
+    "family": "vat_management",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 6
+    },
+    "state": "waits"
+  },
+  "lib/features/vat_management/widgets/vat_filter_bottomsheet.dart#VatFilterBottomSheet": {
+    "family": "vat_management",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

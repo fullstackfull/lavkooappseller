@@ -1,0 +1,58 @@
+{
+  "lib/features/refund/screens/refund_details_screen.dart#RefundDetailsScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 16,
+      "lists": 2,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog",
+        "ConfirmationDialogWidget",
+        "ImageDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 12,
+      "colours of the old theme": 3,
+      "picture files": 1,
+      "plain waiting": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/refund/screens/refund_screen.dart#RefundScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "VatFilterBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 7,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/refund/widgets/change_log_widget.dart#ChangeLogWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/refund/widgets/image_diaglog_widget.dart#ImageDialogWidget": {
+    "family": "refund",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

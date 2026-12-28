@@ -1,0 +1,177 @@
+{
+  "lib/features/delivery_man/screens/add_new_delivery_man_screen.dart#AddNewDeliveryManScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "fields": 16,
+      "lists": 1,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 6,
+      "colours of the old theme": 3,
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/collect_cash_from_delivery_man_screen.dart#CollectedCashFromDeliveryManScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_details_screen.dart#DeliveryManDetailsScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 8
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_earning_view_all_screen.dart#DeliveryManEarningViewAllScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_list_screen.dart#DeliveryManListScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_order_history_screen.dart#DeliveryManOrderListScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "OrderChangeLogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_overview_screen.dart#DeliveryManOverViewScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CollectedCashFromDeliveryManDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 8
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/delivery_man_setup_screen.dart#DeliveryManSetupScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/top_delivery_man_screen.dart#TopDeliveryMAnScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 4,
+      "old sizes": 3,
+      "colours of the old theme": 1,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/withdraw/delivery_man_collect_cash_widget.dart#CollectedCashFromDeliveryManDialog": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "old letters": 3,
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_approve_deny_widget.dart#ApproveAndDenyWidget": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_details_screen.dart#WithdrawDetailsScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ApproveAndDenyWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 7
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_list.dart#WithdrawListView": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_screen.dart#DeliveryManWithdrawScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/delivery_man/widgets/order_change_log_widget.dart#OrderChangeLogWidget": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  }
+}

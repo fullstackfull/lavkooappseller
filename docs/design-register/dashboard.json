@@ -1,0 +1,24 @@
+{
+  "lib/features/dashboard/screens/dashboard_screen.dart#DashboardScreen": {
+    "family": "dashboard",
+    "kind": "frame",
+    "holds": {
+      "opens": [
+        "ConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 1,
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#SetupStepsSheetWidget": {
+    "family": "dashboard",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A bar of what is done stands over the five steps as rows, in place of the button that floated over every page."
+  }
+}

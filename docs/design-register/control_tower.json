@@ -1,0 +1,18 @@
+{
+  "lib/features/control_tower/screens/control_tower_screen.dart#ControlTowerScreen": {
+    "family": "control_tower",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "InsightActionHandler._showRejection"
+      ]
+    },
+    "old look": {
+      "old letters": 9,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  }
+}

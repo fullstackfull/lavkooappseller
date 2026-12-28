@@ -1,0 +1,49 @@
+{
+  "lib/features/reports/screens/order_report_screen.dart#OrderReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 2
+    },
+    "old look": {
+      "old letters": 6,
+      "old sizes": 1,
+      "colours of the old theme": 1,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/reports/screens/product_report_screen.dart#ProductReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 1
+    },
+    "old look": {
+      "old letters": 7,
+      "old sizes": 1,
+      "colours of the old theme": 1,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/reports/screens/stock_report_screen.dart#StockReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 5,
+      "old sizes": 1,
+      "colours of the old theme": 1,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "lib/features/product/screens/most_popular_product_screen.dart#MostPopularProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "old sizes": 7,
+      "colours of the old theme": 1,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/product/screens/product_list_screen.dart#ProductListMenuScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "ProductFilterBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 4,
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/product/screens/product_list_view_screen.dart#ProductListScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/product/screens/stock_out_product_screen.dart#StockOutProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "LimitedStockQuantityUpdateDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "colours of the old theme": 1,
+      "picture files": 1,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/product/screens/top_selling_product_screen.dart#TopSellingProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 9,
+      "old sizes": 7
+    },
+    "state": "waits"
+  },
+  "lib/features/product/widgets/limited_stock_product_update_dialog.dart#LimitedStockQuantityUpdateDialogWidget": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 7
+    },
+    "state": "waits"
+  },
+  "lib/features/product/widgets/product_actions_widget.dart#ProductActionsWidget": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "ConfirmationDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph and the name lead, three acts are panes, and deleting stands apart from them in a rose outline."
+  },
+  "lib/features/product/widgets/product_filter_bottomsheet_widget.dart#ProductFilterBottomSheet": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 4,
+      "plain controls": 2
+    },
+    "state": "waits"
+  }
+}

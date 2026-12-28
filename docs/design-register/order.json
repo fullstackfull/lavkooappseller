@@ -1,0 +1,66 @@
+{
+  "lib/features/order/screens/edit_address_screen.dart#EditAddressScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "fields": 5,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 4,
+      "old sizes": 1,
+      "colours of the old theme": 14,
+      "picture files": 1,
+      "plain waiting": 2,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order/screens/order_screen.dart#OrderScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "OrderListFilterBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "old sizes": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order/screens/select_location_screen.dart#SelectLocationScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "LocationSearchDialogWidget"
+      ]
+    },
+    "old look": {
+      "colours of the old theme": 3,
+      "picture files": 1,
+      "plain waiting": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
+    "family": "order",
+    "kind": "dialog",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "old letters": 1,
+      "old sizes": 3,
+      "colours of the old theme": 8,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

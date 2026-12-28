@@ -1,0 +1,50 @@
+{
+  "lib/features/platform_offers/screens/platform_offers_history_screen.dart#PlatformOffersHistoryScreen": {
+    "family": "platform_offers",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_offers/screens/platform_offers_screen.dart#PlatformOffersScreen": {
+    "family": "platform_offers",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 1,
+      "opens": [
+        "AgreeBeforehandSheetWidget",
+        "PlatformOffersScreen._agree"
+      ]
+    },
+    "old look": {
+      "old letters": 7
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_offers/screens/platform_offers_screen.dart#PlatformOffersScreen._agree": {
+    "family": "platform_offers",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_offers/widgets/agree_beforehand_sheet_widget.dart#AgreeBeforehandSheetWidget": {
+    "family": "platform_offers",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {
+      "old letters": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  }
+}

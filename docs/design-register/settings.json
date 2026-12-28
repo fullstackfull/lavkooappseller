@@ -1,0 +1,47 @@
+{
+  "lib/features/settings/screens/order_wise_shipping_add_screen.dart#OrderWiseShippingAddScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "fields": 6
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/settings/screens/order_wise_shipping_list_screen.dart#OrderWiseShippingScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 4,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/settings/screens/setting_screen.dart#SettingsScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/settings/widgets/choose_shipping_dialog_widget.dart#ChooseShippingDialogWidget": {
+    "family": "settings",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  }
+}

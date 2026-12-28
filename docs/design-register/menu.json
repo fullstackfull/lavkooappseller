@@ -1,0 +1,42 @@
+{
+  "lib/features/menu/screens/more_screen.dart#MoreScreen": {
+    "family": "menu",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "MarketPickerSheet",
+        "SignOutConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 8
+    },
+    "state": "waits"
+  },
+  "lib/features/menu/widgets/delete_account_warning_dialog.dart#DeleteAccountWarningDialogWidget": {
+    "family": "menu",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "old letters": 2,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/menu/widgets/sign_out_confirmation_dialog_widget.dart#SignOutConfirmationDialogWidget": {
+    "family": "menu",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "DeleteAccountWarningDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 1
+    },
+    "state": "waits"
+  }
+}

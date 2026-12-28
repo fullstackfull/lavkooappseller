@@ -1,0 +1,33 @@
+{
+  "lib/features/profile/screens/profile_screen.dart#ProfileScreen": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "fields": 12,
+      "lists": 1,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "colours of the old theme": 3,
+      "picture files": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/profile/screens/profile_view_screen.dart#ProfileScreenView": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "SignOutConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 6
+    },
+    "state": "waits"
+  }
+}

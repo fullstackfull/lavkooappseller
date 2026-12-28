@@ -1,0 +1,52 @@
+{
+  "lib/features/automation/screens/automation_rule_form_screen.dart#AutomationRuleFormScreen": {
+    "family": "automation",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "AutomationRuleFormScreen._confirmDelete"
+      ]
+    },
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/automation/screens/automation_rule_form_screen.dart#AutomationRuleFormScreen._confirmDelete": {
+    "family": "automation",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "old letters": 1,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/automation/screens/automation_screen.dart#AutomationScreen": {
+    "family": "automation",
+    "kind": "page",
+    "holds": {
+      "lists": 3,
+      "opens": [
+        "AutomationScreen._showPreview"
+      ]
+    },
+    "old look": {
+      "old letters": 10,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/automation/screens/automation_screen.dart#AutomationScreen._showPreview": {
+    "family": "automation",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 5
+    },
+    "state": "waits"
+  }
+}

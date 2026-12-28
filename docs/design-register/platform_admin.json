@@ -1,0 +1,998 @@
+{
+  "lib/features/platform_admin/screens/platform_admin_alerts_screen.dart#PlatformAdminAlertsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminAlertsScreen._choose",
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 15,
+      "colours of the old theme": 20,
+      "plain waiting": 6,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_alerts_screen.dart#PlatformAdminAlertsScreen._choose": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_audit_screen.dart#PlatformAdminAuditScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 9,
+      "plain waiting": 2,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#PlatformAdminBannersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 10,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_BannerPicturesPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "colours of the old theme": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_BannerWordsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_NewBannerPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart#PlatformAdminCampaignDraftsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart#_NewCampaignPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_configuration_screen.dart#PlatformAdminConfigurationScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 10,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart#PlatformAdminCouponDraftsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_coupons_screen.dart#PlatformAdminCouponsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_health_screen.dart#PlatformAdminHealthScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 15,
+      "colours of the old theme": 14,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_home_screen.dart#PlatformAdminHomeScreen": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminHomeScreen._chooseAPart"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "colours of the old theme": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_home_screen.dart#PlatformAdminHomeScreen._chooseAPart": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_inventory_screen.dart#PlatformAdminInventoryScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 9,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_logistics_screen.dart#PlatformAdminLogisticsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 9,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_market_notes_screen.dart#PlatformAdminMarketNotesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "old sizes": 1,
+      "colours of the old theme": 4,
+      "plain waiting": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_market_settings_screen.dart#PlatformAdminMarketSettingsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 7,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#PlatformAdminOffersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#_OfferForm": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 6,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#_OfferPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 13,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_orders_screen.dart#PlatformAdminOrdersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "_OrderSteps"
+      ]
+    },
+    "old look": {
+      "old letters": 11,
+      "colours of the old theme": 12,
+      "plain waiting": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_overview_screen.dart#PlatformAdminOverviewScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 4,
+      "opens": [
+        "_openTheDays"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "colours of the old theme": 7,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#PlatformAdminOwnProductsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#_NewProductPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#_ProductPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 7,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#PlatformAdminProductSetsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#_SetForm": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#_SetPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_products_screen.dart#PlatformAdminProductsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 10,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_readiness_screen.dart#PlatformAdminReadinessScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 7,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_report_screen.dart#PlatformAdminReportScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 11,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_returns_screen.dart#PlatformAdminReturnsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 11,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart#PlatformAdminSecondFactorScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart#PlatformAdminSellerTaskApprovalsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 12,
+      "old sizes": 3,
+      "colours of the old theme": 13,
+      "plain waiting": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_sellers_screen.dart#PlatformAdminSellersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 10,
+      "colours of the old theme": 11,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_sessions_screen.dart#PlatformAdminSessionsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 12,
+      "colours of the old theme": 18,
+      "plain waiting": 3,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_shell_screen.dart#PlatformAdminShellScreen": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {},
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 3,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_sign_in_screen.dart#PlatformAdminSignInScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3
+    },
+    "ios": [
+      "TargetPlatform.iOS"
+    ],
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart#PlatformAdminStockReviewsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "PlatformAdminStockReviewsScreen._askWhichProduct"
+      ]
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 10,
+      "plain waiting": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart#PlatformAdminStockReviewsScreen._askWhichProduct": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "old letters": 1,
+      "colours of the old theme": 1,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_support_issues_screen.dart#PlatformAdminSupportIssuesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "PlatformAdminSupportIssuesScreen._askWhichEmployee",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 10,
+      "plain waiting": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_support_issues_screen.dart#PlatformAdminSupportIssuesScreen._askWhichEmployee": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 1,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#PlatformAdminThemesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_DraftPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 8,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_LookPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 4,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_ColourSheet",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 9,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_SectionPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 4,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_ColourSheet",
+        "_Pictures",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 11,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_VersionsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 7,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_act_flow.dart#_askAboutChanges": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart#PlatformAdminStepUpDialog": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 3,
+      "old sizes": 1,
+      "colours of the old theme": 3,
+      "plain waiting": 1,
+      "plain dialogs": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_coupon_form_page.dart#PlatformCouponFormPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 4,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_inside_page.dart#PlatformInsidePage": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CustomConfirmationDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_order_step_sheet.dart#_OrderSteps": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_product_details_page.dart#PlatformProductDetailsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "colours of the old theme": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_product_figures_page.dart#PlatformProductFiguresPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 10,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_theme_fields.dart#_ColourSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_theme_parts_page.dart#PlatformThemePartsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 6,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_theme_picture_sheet.dart#_Pictures": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 4,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_theme_publication_page.dart#PlatformThemePublicationPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 12,
+      "colours of the old theme": 4,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_theme_starts_page.dart#PlatformThemeStartsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "PlatformAdminStepUpDialog",
+        "_askAboutChanges"
+      ]
+    },
+    "old look": {
+      "old letters": 10,
+      "colours of the old theme": 6,
+      "plain waiting": 1,
+      "plain controls": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/platform_admin/widgets/platform_trends_stage.dart#_openTheDays": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "charts": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The orders day by day stand as a list with the same figures as the chart, so that no chart needs a finger."
+  }
+}

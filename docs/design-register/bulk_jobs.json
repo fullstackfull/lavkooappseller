@@ -1,0 +1,55 @@
+{
+  "lib/features/bulk_jobs/screens/bulk_edit_screen.dart#BulkEditScreen": {
+    "family": "bulk_jobs",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "_BulkOperationSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "plain waiting": 1,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/bulk_jobs/screens/bulk_edit_screen.dart#_BulkOperationSheet": {
+    "family": "bulk_jobs",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/bulk_jobs/screens/bulk_job_receipt_screen.dart#BulkJobReceiptScreen": {
+    "family": "bulk_jobs",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 8,
+      "plain waiting": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/bulk_jobs/screens/bulk_jobs_screen.dart#BulkJobsScreen": {
+    "family": "bulk_jobs",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 5,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  }
+}
