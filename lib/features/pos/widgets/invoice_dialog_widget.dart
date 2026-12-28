@@ -30,7 +30,8 @@ class InvoiceDialogWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    double fontSize = View.of(context).physicalSize.width > 1000 ? Dimensions.fontSizeExtraSmall : Dimensions.paddingSizeSmall;
+    // Of the slip that is printed, not of a page that is read on the phone.
+    const double fontSize = 10;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Dimensions.paddingSizeLarge),
       child: Column(

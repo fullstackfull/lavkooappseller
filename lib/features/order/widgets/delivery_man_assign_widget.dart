@@ -68,7 +68,7 @@ class _DeliveryManAssignWidgetState extends State<DeliveryManAssignWidget> {
 
           SizedBox(
             height: 45,
-            child: Container(padding: const EdgeInsets.symmetric(horizontal:Dimensions.fontSizeExtraSmall),
+            child: Container(padding: const EdgeInsets.symmetric(horizontal:Dimensions.paddingSizeSmall),
                 decoration: BoxDecoration(color: Theme.of(context).highlightColor,
                     border: Border.all(width: .5,color: Theme.of(context).hintColor.withValues(alpha:.5)),
                     borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),

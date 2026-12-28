@@ -115,7 +115,7 @@ class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWid
                       product.unitPrice,
                       product.clearanceSale != null ? product.clearanceSale?.discountAmount : product.discount,
                       product.clearanceSale != null ? product.clearanceSale?.discountType : product.discountType,
-                    ), style: robotoBold.copyWith(color: palette.onPrimary, fontSize: 11)),
+                    ), style: robotoBold.copyWith(color: palette.onPrimary, fontSize: 12)),
                 )),
             ]),
             const SizedBox(width: 12),

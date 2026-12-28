@@ -42,7 +42,7 @@ class MarketLabel extends StatelessWidget {
           child: Text(
             '${market.countryCode} · ${market.currencyCode}',
             textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTextScaleFactor),
-            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeSmall, color: LavkooPalette.of(context).primary),
+            style: robotoMedium.copyWith(fontSize: Dimensions.fontSizeExtraSmall, color: LavkooPalette.of(context).primary),
           ),
         );
       },

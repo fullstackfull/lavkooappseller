@@ -1,6 +1,6 @@
 class Dimensions {
-  static const double fontSizeExtraSmall = 10.0;
-  static const double fontSizeSmall = 12.0;
+  static const double fontSizeExtraSmall = 12.0;
+  static const double fontSizeSmall = 13.0;
   static const double fontSizeDefault = 14.0;
   static const double fontSizeLarge = 16.0;
   static const double fontSizeExtraLarge = 16.0;
