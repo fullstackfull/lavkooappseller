@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
@@ -70,10 +71,22 @@ class _DeliveryManOrderListScreenState
                     totalSize: round.totalSize,
                     offset: int.tryParse('${round.offset}'),
                     onPaginate: (int? page) => _read(page!),
-                    itemView: _days(context, round.orders!),
+                    itemView: _days(context, _newestFirst(round.orders!)),
                   ),
       ),
     );
+  }
+
+  /// The server lists his orders by the last one he was given, and a day that came back further down would stand
+  /// there twice.
+  List<Order> _newestFirst(List<Order> orders) {
+    DateTime dayOf(Order order) => _dayOf(order) ?? DateTime(0);
+    final List<Order> sorted = <Order>[...orders];
+    mergeSort(sorted,
+        compare: (Order one, Order other) =>
+            dayOf(other).compareTo(dayOf(one)));
+
+    return sorted;
   }
 
   Widget _days(BuildContext context, List<Order> orders) => Column(

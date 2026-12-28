@@ -159,6 +159,8 @@ ThemeData _make(Brightness brightness, String languageCode) {
           fontFamily: family,
           fontFamilyFallback: LavkooType.fallback),
       labelStyle: TextStyle(color: palette.mutedText),
+      floatingLabelStyle:
+          LavkooType.nameOnTheEdge.copyWith(color: palette.mutedText),
       border: LavkooShape.field(palette.strongBorder),
       enabledBorder: LavkooShape.field(palette.strongBorder),
       focusedBorder: LavkooShape.field(palette.accent, 1.6),

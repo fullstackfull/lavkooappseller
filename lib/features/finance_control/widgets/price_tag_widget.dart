@@ -13,7 +13,8 @@ InputDecoration writtenOnTheTag(BuildContext context, String label,
   return InputDecoration(
     labelText: getTranslated(label, context) ?? label,
     labelStyle: LavkooType.note.copyWith(color: palette.secondText),
-    floatingLabelStyle: LavkooType.label.copyWith(color: palette.secondText),
+    floatingLabelStyle:
+        LavkooType.nameOnTheEdge.copyWith(color: palette.secondText),
     helperText: note == null ? null : getTranslated(note, context),
     helperMaxLines: 3,
     helperStyle:

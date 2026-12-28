@@ -343,6 +343,9 @@ abstract final class LavkooType {
   /// The smallest words there are, for a name under a mark.
   static TextStyle get small => words(13, FontWeight.w700);
 
+  /// The name of a field on the edge of it. Flutter draws it at three quarters, so this is [small] once it is there.
+  static TextStyle get nameOnTheEdge => words(17.4, FontWeight.w600);
+
   /// A number on the axis of a chart, the smallest there is.
   static TextStyle get axis => figure(12, weight: 500);
 }

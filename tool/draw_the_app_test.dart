@@ -491,7 +491,7 @@ class _APainter {
     for (final String word in touchedOnThePagesOfTheCounter[name] ??
         touchedOnThePagesOfTheTill[name] ??
         const <String>[]) {
-      await _touch(word);
+      if (!await _touch(word)) break;
     }
     await keep(name);
     navigator
@@ -512,7 +512,8 @@ class _APainter {
 
   /// [word] is a key of the languages, or several that stand on a button with colons between them. A round button, which
   /// only says its words to who cannot see it, is touched with `button ` before them.
-  Future<void> _touch(String word) async {
+  /// The answer is whether the page has it: a product without choices has no chapter for them.
+  Future<bool> _touch(String word) async {
     const String round = 'button ';
     final String words = word
         .replaceFirst(round, '')
@@ -525,11 +526,17 @@ class _APainter {
             widget is LavkooRoundButtonWidget && widget.label == words)
         : find.text(words);
     await waitFor(wanted);
+    if (wanted.evaluate().isEmpty) {
+      debugPrint('WRONG $_page: no "$words" to touch');
+      return false;
+    }
     await _waitUntilItMayBePressed(wanted.last);
     await tester.ensureVisible(wanted.last);
     await wait(300);
     await tester.tap(wanted.last);
     await wait(2600);
+
+    return true;
   }
 
   Future<void> _waitUntilItMayBePressed(Finder words) async {
