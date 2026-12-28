@@ -140,8 +140,7 @@ void main() {
       'shop_and_account',
       'catalog_and_sales',
       'orders_and_operations',
-      'finance_and_reports',
-      'app_and_policies'
+      'finance_and_reports'
     ]) {
       expect(find.text(words[section] as String), findsOneWidget,
           reason: section);
@@ -224,8 +223,8 @@ void main() {
     expectEntriesFor(observer);
     expect(find.text(words['shop_and_account'] as String), findsOneWidget,
         reason: 'the profile and the language chooser stay');
-    expect(find.text(words['app_and_policies'] as String), findsOneWidget,
-        reason: 'and so does the way out of the app');
+    expect(find.text(words['app_and_policies'] as String), findsNothing,
+        reason: 'there is no page of policies here, so no name over nothing');
     for (final String section in <String>[
       'catalog_and_sales',
       'orders_and_operations'

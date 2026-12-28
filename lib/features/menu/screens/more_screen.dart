@@ -193,9 +193,9 @@ class _MoreScreenState extends State<MoreScreen> {
                   _drawer('finance_and_reports',
                       PurseOfWaysWidget(money: money, reports: reports)),
                 _drawer('shop_and_account', WindowOfWaysWidget(ways: shop)),
-                // The way out of the app stands under it, so it keeps its name with no way of its own.
-                _drawer(
-                    'app_and_policies', SmallPrintOfWaysWidget(ways: policies)),
+                if (policies.isNotEmpty)
+                  _drawer('app_and_policies',
+                      SmallPrintOfWaysWidget(ways: policies)),
                 const SizedBox(height: 20),
                 _wayOut(),
               ],
