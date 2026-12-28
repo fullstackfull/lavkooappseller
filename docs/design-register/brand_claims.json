@@ -1,0 +1,27 @@
+{
+  "lib/features/brand_claims/screens/brand_claims_screen.dart#BrandClaimsScreen": {
+    "family": "brand_claims",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "BrandClaimsScreen._openClaimSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/brand_claims/screens/brand_claims_screen.dart#BrandClaimsScreen._openClaimSheet": {
+    "family": "brand_claims",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 4
+    },
+    "state": "waits"
+  }
+}

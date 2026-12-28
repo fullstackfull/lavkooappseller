@@ -1,0 +1,13 @@
+{
+  "lib/features/update/screen/update_screen.dart#UpdateScreen": {
+    "family": "update",
+    "kind": "frame",
+    "holds": {},
+    "ios": [
+      "Platform.isAndroid",
+      "Platform.isIOS"
+    ],
+    "old look": {},
+    "state": "waits"
+  }
+}

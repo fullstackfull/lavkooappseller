@@ -1,0 +1,109 @@
+{
+  "lib/common/basewidgets/confirmation_dialog_widget.dart#ConfirmationDialogWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/common/basewidgets/custom_confirmation_dialog_widget.dart#CustomConfirmationDialogWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "old sizes": 2,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidgets/custom_edit_dialog_widget.dart#CustomEditDialogWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 5
+    },
+    "old look": {
+      "old letters": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidgets/custom_loader_widget.dart#CustomLoaderWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidgets/image_diaglog_widget.dart#ImageDialogWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "plain dialogs": 1
+    },
+    "state": "waits"
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_ask_widget.dart#LavkooAskWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A drawn scene, the question, the act and the way out: one sheet for everything that cannot be taken back."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart#LavkooNavBarWidget": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A glass bar with a word under every icon, counts in sand and one lamp that travels to the chosen place."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_select_widget.dart#_Options": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A long list to choose from is a sheet of the kit with a field that finds and a lit mark at what is chosen."
+  },
+  "lib/common/basewidgets/lavkoo/pick_lavkoo_days.dart#_DaysSheet": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One calendar of the app in its own language and light asks for a day or for days, felt in the hand."
+  },
+  "lib/common/basewidgets/lavkoo/pick_lavkoo_days.dart#_HourSheet": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One wheel of the app in its own language and light asks for an hour, felt in the hand."
+  },
+  "lib/common/basewidgets/lavkoo/show_lavkoo_photos.dart#_Photos": {
+    "family": "shared",
+    "kind": "dialog",
+    "opened": false,
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Photographs are shown large in a dark room, one beside the other, and are drawn apart with two fingers."
+  },
+  "lib/common/basewidgets/no_data_screen.dart#NoDataScreen": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "waits"
+  }
+}

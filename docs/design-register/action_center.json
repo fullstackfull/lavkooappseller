@@ -1,0 +1,23 @@
+{
+  "lib/features/action_center/screens/action_center_screen.dart#ActionCenterScreen": {
+    "family": "action_center",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "InsightActionHandler._showRejection"
+      ]
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/action_center/widgets/insight_action_handler.dart#InsightActionHandler._showRejection": {
+    "family": "action_center",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  }
+}

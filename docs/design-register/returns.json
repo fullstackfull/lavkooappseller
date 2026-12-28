@@ -1,0 +1,54 @@
+{
+  "lib/features/returns/screens/return_details_screen.dart#ReturnDetailsScreen": {
+    "family": "returns",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ReturnDetailsScreen._receive",
+        "_AskSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/returns/screens/return_details_screen.dart#ReturnDetailsScreen._receive": {
+    "family": "returns",
+    "kind": "dialog",
+    "holds": {
+      "opens": [
+        "_AskSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 2,
+      "plain dialogs": 1,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/returns/screens/return_details_screen.dart#_AskSheet": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/returns/screens/returns_screen.dart#ReturnsScreen": {
+    "family": "returns",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 2,
+      "colours of the old theme": 3
+    },
+    "state": "waits"
+  }
+}

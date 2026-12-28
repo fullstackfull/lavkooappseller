@@ -1,0 +1,33 @@
+{
+  "lib/features/transaction/screens/transaction_screen.dart#TransactionScreen": {
+    "family": "transaction",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ConfirmationDialogWidget",
+        "TransactionDetailsWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 3,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/transaction/widgets/transaction_details_widget.dart#TransactionDetailsWidget": {
+    "family": "transaction",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "ConfirmationDialogWidget",
+        "CustomEditDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 2,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  }
+}

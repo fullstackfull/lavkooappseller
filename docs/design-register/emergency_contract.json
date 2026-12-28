@@ -1,0 +1,31 @@
+{
+  "lib/features/emergency_contract/screens/emergency_contact_screen.dart#EmergencyContactScreen": {
+    "family": "emergency_contract",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/emergency_contract/widgets/add_emergency_contact_widget.dart#AddEmergencyContactWidget": {
+    "family": "emergency_contract",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4,
+      "opens": [
+        "CodePickerWidget.showCodePickerWidgetDialog"
+      ]
+    },
+    "old look": {
+      "old letters": 1,
+      "colours of the old theme": 3,
+      "picture files": 1
+    },
+    "state": "waits"
+  }
+}

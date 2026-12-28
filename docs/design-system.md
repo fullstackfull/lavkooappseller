@@ -7,6 +7,8 @@ doc comment differ, the comment is right and this page is a fault.
 * The parts: `lib/common/basewidgets/lavkoo/`, one small file for each.
 * Colours, letters, light, movement, page transitions: `lib/theme/`.
 * All parts on paper, without a server: `flutter test tool/draw_the_kit_test.dart` (see "Draw it").
+* Which screens are already composed from it, and which still wait: the [register](design-register/README.md). Whoever composes a
+  screen says so there with `dart run tool/design_register.dart composed`.
 
 ## The idea
 

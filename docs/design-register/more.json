@@ -1,0 +1,11 @@
+{
+  "lib/features/more/screens/html_view_screen.dart#HtmlViewScreen": {
+    "family": "more",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "waits"
+  }
+}

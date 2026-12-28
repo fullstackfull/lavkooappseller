@@ -1,0 +1,63 @@
+{
+  "lib/features/clearance_sale/screens/clearance_sale_screen.dart#ClearanceSaleScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 4,
+      "lists": 2,
+      "opens": [
+        "ClearanceProductUpdateWidget",
+        "DeleteConfirmationDialogWidget",
+        "ShowConfirmationBottomSheetWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 10,
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/clearance_sale/screens/clearance_search_product_screen.dart#ClearanceSearchProductScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 6,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/clearance_sale/widgets/clearance_product_update_widget.dart#ClearanceProductUpdateWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "old letters": 5,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/clearance_sale/widgets/delete_confiramation_dialog_widget.dart#DeleteConfirmationDialogWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/clearance_sale/widgets/show_confirmation_bottom_sheet_widget.dart#ShowConfirmationBottomSheetWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 1
+    },
+    "state": "waits"
+  }
+}

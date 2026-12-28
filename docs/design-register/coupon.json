@@ -1,0 +1,41 @@
+{
+  "lib/features/coupon/screens/add_new_coupon_screen.dart#AddNewCouponScreen": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "fields": 5,
+      "lists": 1
+    },
+    "old look": {
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/coupon/screens/coupon_list_screen.dart#CouponListScreen": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ConfirmationDialogWidget",
+        "CouponDetailsDialogWidget",
+        "CustomLoaderWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 7,
+      "plain waiting": 1,
+      "plain controls": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/coupon/widgets/coupon_details_dialog_widget.dart#CouponDetailsDialogWidget": {
+    "family": "coupon",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  }
+}

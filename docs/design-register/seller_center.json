@@ -1,0 +1,80 @@
+{
+  "lib/features/seller_center/screens/analytics_screen.dart#AnalyticsScreen": {
+    "family": "seller_center",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 5,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/seller_center/screens/payouts_screen.dart#PayoutsScreen": {
+    "family": "seller_center",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ConfirmationDialogWidget",
+        "RequestPayoutSheetWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 7,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/seller_center/screens/scorecard_screen.dart#ScorecardScreen": {
+    "family": "seller_center",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "charts": 1
+    },
+    "old look": {
+      "old letters": 6,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/seller_center/screens/verification_screen.dart#VerificationScreen": {
+    "family": "seller_center",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "SubmitDocumentSheetWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/seller_center/widgets/request_payout_sheet_widget.dart#RequestPayoutSheetWidget": {
+    "family": "seller_center",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4
+    },
+    "old look": {
+      "old letters": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/seller_center/widgets/submit_document_sheet_widget.dart#SubmitDocumentSheetWidget": {
+    "family": "seller_center",
+    "kind": "sheet",
+    "holds": {
+      "fields": 5
+    },
+    "old look": {
+      "old letters": 1
+    },
+    "state": "waits"
+  }
+}

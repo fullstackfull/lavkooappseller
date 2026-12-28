@@ -1,0 +1,62 @@
+{
+  "lib/features/addProduct/screens/add_product_next_screen.dart#AddProductNextScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "holds": {
+      "fields": 4,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 13,
+      "plain waiting": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/addProduct/screens/add_product_screen.dart#AddProductScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "holds": {
+      "fields": 5,
+      "lists": 2,
+      "opens": [
+        "AiGeneratorBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 11,
+      "plain waiting": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/addProduct/screens/add_product_seo_screen.dart#AddProductSeoScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "holds": {
+      "fields": 5
+    },
+    "old look": {
+      "old letters": 8,
+      "plain waiting": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/addProduct/screens/add_product_tab_view_screen.dart#AddProductTabView": {
+    "family": "addProduct",
+    "kind": "page",
+    "holds": {
+      "fields": 9,
+      "lists": 2,
+      "opens": [
+        "AiGeneratorBottomSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 19,
+      "plain waiting": 3,
+      "plain controls": 2
+    },
+    "state": "waits"
+  }
+}

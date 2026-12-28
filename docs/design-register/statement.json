@@ -1,0 +1,14 @@
+{
+  "lib/features/statement/screens/statement_screen.dart#StatementScreen": {
+    "family": "statement",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {
+      "old letters": 4,
+      "plain waiting": 1
+    },
+    "state": "waits"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "lib/features/maintenance/maintenance_screen.dart#MaintenanceScreen": {
+    "family": "maintenance",
+    "kind": "frame",
+    "holds": {},
+    "old look": {
+      "old letters": 2
+    },
+    "state": "waits"
+  }
+}

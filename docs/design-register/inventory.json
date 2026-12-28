@@ -1,0 +1,28 @@
+{
+  "lib/features/inventory/screens/inventory_screen.dart#InventoryScreen": {
+    "family": "inventory",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "StockAdjustSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 14
+    },
+    "state": "waits"
+  },
+  "lib/features/inventory/widgets/stock_adjust_sheet.dart#StockAdjustSheet": {
+    "family": "inventory",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {
+      "old letters": 2,
+      "plain controls": 1
+    },
+    "state": "waits"
+  }
+}

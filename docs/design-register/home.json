@@ -1,0 +1,32 @@
+{
+  "lib/features/home/screens/home_page_screen.dart#HomePageScreen": {
+    "family": "home",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 3,
+      "opens": [
+        "InsightActionHandler._showRejection",
+        "SalesSheetWidget",
+        "SetupStepsSheetWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 5,
+      "old sizes": 4,
+      "colours of the old theme": 1,
+      "plain waiting": 2
+    },
+    "state": "waits"
+  },
+  "lib/features/home/widgets/sales_sheet_widget.dart#SalesSheetWidget": {
+    "family": "home",
+    "kind": "sheet",
+    "holds": {
+      "charts": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The leading amount stands over a skyline of the days beside the period before, and a finger reads one day of it."
+  }
+}

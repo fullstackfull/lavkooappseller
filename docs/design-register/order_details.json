@@ -1,0 +1,59 @@
+{
+  "lib/features/order_details/screens/order_details_screen.dart#OrderDetailsScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "lists": 6,
+      "opens": [
+        "CustomConfirmationDialogWidget",
+        "ImageDialogWidget",
+        "OrderSetupBottomSheet",
+        "ShowOnMapDialogWidget"
+      ]
+    },
+    "old look": {
+      "old letters": 48,
+      "old sizes": 17,
+      "colours of the old theme": 25,
+      "plain waiting": 3,
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart#OrderListFilterBottomSheet": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "old letters": 1,
+      "colours of the old theme": 4,
+      "plain controls": 3
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/order_setup_bottom_sheet.dart#OrderSetupBottomSheet": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4
+    },
+    "old look": {
+      "old letters": 11,
+      "old sizes": 1,
+      "colours of the old theme": 18,
+      "plain controls": 4
+    },
+    "state": "waits"
+  },
+  "lib/features/order_details/widgets/show_on_map_dialog_widget.dart#ShowOnMapDialogWidget": {
+    "family": "order_details",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {
+      "colours of the old theme": 10,
+      "plain dialogs": 2,
+      "none of the new parts": 1
+    },
+    "state": "waits"
+  }
+}

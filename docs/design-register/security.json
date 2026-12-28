@@ -1,0 +1,61 @@
+{
+  "lib/features/security/screens/security_screen.dart#SecurityScreen": {
+    "family": "security",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "showKeySheet",
+        "showRoleSheet",
+        "showStaffSheet",
+        "showWebhookSheet"
+      ]
+    },
+    "old look": {
+      "old letters": 10
+    },
+    "state": "waits"
+  },
+  "lib/features/security/widgets/security_sheets.dart#showKeySheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/security/widgets/security_sheets.dart#showRoleSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "waits"
+  },
+  "lib/features/security/widgets/security_sheets.dart#showStaffSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {},
+    "state": "waits"
+  },
+  "lib/features/security/widgets/security_sheets.dart#showWebhookSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "waits"
+  }
+}

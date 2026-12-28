@@ -1,0 +1,14 @@
+{
+  "lib/features/barcode/screens/bar_code_generator_screen.dart#BarCodeGenerateScreen": {
+    "family": "barcode",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "old letters": 4
+    },
+    "state": "waits"
+  }
+}
