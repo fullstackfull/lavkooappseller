@@ -25,7 +25,7 @@ abstract final class RuleWords {
       <String>[
         if (settings['discount_value'] != null)
           '${getTranslated('setting_discount_value', context)}: ${_plain(settings['discount_value'])}'
-              '${settings['discount_type'] == 'percent' ? ' %' : ''}',
+              '${settings['discount_type'] == 'percent' ? '%' : ''}',
         if (settings['min_price_after_discount'] != null)
           '${getTranslated('setting_min_price_after_discount', context)}: '
               '${_plain(settings['min_price_after_discount'])}',

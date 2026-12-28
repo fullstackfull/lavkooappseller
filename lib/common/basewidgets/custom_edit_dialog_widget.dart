@@ -200,7 +200,7 @@ class CustomEditDialogWidgetState extends State<CustomEditDialogWidget> {
       Text.rich(
         TextSpan(
           text: '${getTranslated('balance_withdraw', context)}  ',
-          children: <InlineSpan>[lavkooFigureSpan(amount, size: 16, color: palette.text)],
+          children: <InlineSpan>[lavkooFigureSpan(amount, size: 17, color: palette.text)],
         ),
         style: LavkooType.note.copyWith(color: palette.secondText),
       ),

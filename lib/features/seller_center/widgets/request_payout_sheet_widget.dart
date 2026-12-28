@@ -175,7 +175,7 @@ class _RequestPayoutSheetWidgetState extends State<RequestPayoutSheetWidget> {
                   text: '${getTranslated('withdrawable_balance', context)}  ',
                   children: <InlineSpan>[
                     lavkooFigureSpan(PriceConverter.convertPriceForWithdraw(context, widget.payouts.withdrawable ?? 0),
-                        size: 16, color: palette.text, markColor: palette.accent),
+                        size: 17, color: palette.text, markColor: palette.accent),
                   ],
                 ),
                 style: LavkooType.note.copyWith(color: palette.secondText),
