@@ -6,7 +6,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The account the shop is paid into, drawn as the card of its bank: the number large, under it whose it
-/// is and at which branch. What has not been given yet is an empty line that says so. Of the number only the end is seen until
+/// is and at which branch. A line that has not been given yet says so, and a card without any of them says it once. Of the number only the end is seen until
 /// the eye beside it is touched.
 class BankInfoWidget extends StatefulWidget {
   final String? name;
@@ -35,6 +35,8 @@ class _BankInfoWidgetState extends State<BankInfoWidget> {
       margin: EdgeInsets.zero,
       child: Builder(builder: (BuildContext context) {
         final LavkooPalette palette = LavkooPalette.of(context);
+        final bool isAnythingGiven =
+            <String?>[widget.bank, widget.branch, widget.accountNo, widget.name].any(_isGiven);
 
         return CustomPaint(
           painter: _FacadePainter(
@@ -42,23 +44,34 @@ class _BankInfoWidgetState extends State<BankInfoWidget> {
               isLeftToRight: Directionality.of(context) == TextDirection.ltr),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             Text(getTranslated('bank', context)!, style: LavkooType.note.copyWith(color: palette.secondText)),
-            const SizedBox(height: 2),
-            Text(_given(context, widget.bank),
-                style: LavkooType.words(20, FontWeight.w800, _isGiven(widget.bank) ? palette.text : palette.mutedText)),
-            const SizedBox(height: 4),
-            Text(_given(context, widget.branch), style: LavkooType.note.copyWith(color: palette.secondText)),
-            const SizedBox(height: 40),
-            Text(getTranslated('account_number', context)!,
-                style: LavkooType.note.copyWith(color: palette.secondText)),
-            const SizedBox(height: 4),
-            _number(context),
-            const SizedBox(height: 20),
-            Text(getTranslated('account_holder', context)!,
-                style: LavkooType.note.copyWith(color: palette.secondText)),
-            const SizedBox(height: 2),
-            _isGiven(widget.name)
-                ? LavkooNameText(widget.name!, style: LavkooType.label.copyWith(fontSize: 16, color: palette.text))
-                : Text(_given(context, widget.name), style: LavkooType.note.copyWith(color: palette.mutedText)),
+            if (!isAnythingGiven && !widget.isBeingWritten)
+              // Three empty lines would say the same thing three times.
+              Container(
+                constraints: const BoxConstraints(minHeight: 92),
+                alignment: AlignmentDirectional.bottomStart,
+                padding: const EdgeInsetsDirectional.only(end: _FacadePainter._wide + 12),
+                child: Text(getTranslated('no_bank_account_yet', context)!,
+                    style: LavkooType.words(18, FontWeight.w800, palette.text)),
+              )
+            else ...<Widget>[
+              const SizedBox(height: 2),
+              Text(_given(context, widget.bank),
+                  style: LavkooType.words(20, FontWeight.w800, _isGiven(widget.bank) ? palette.text : palette.mutedText)),
+              const SizedBox(height: 4),
+              Text(_given(context, widget.branch), style: LavkooType.note.copyWith(color: palette.secondText)),
+              const SizedBox(height: 40),
+              Text(getTranslated('account_number', context)!,
+                  style: LavkooType.note.copyWith(color: palette.secondText)),
+              const SizedBox(height: 4),
+              _number(context),
+              const SizedBox(height: 20),
+              Text(getTranslated('account_holder', context)!,
+                  style: LavkooType.note.copyWith(color: palette.secondText)),
+              const SizedBox(height: 2),
+              _isGiven(widget.name)
+                  ? LavkooNameText(widget.name!, style: LavkooType.label.copyWith(fontSize: 16, color: palette.text))
+                  : Text(_given(context, widget.name), style: LavkooType.note.copyWith(color: palette.mutedText)),
+            ],
           ]),
         );
       }),

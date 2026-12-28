@@ -2899,6 +2899,7 @@
   "order_lines_few": "{count} بنود",
   "order_lines_many": "{count} بندًا",
   "order_lines_other": "{count} بند",
+  "no_bank_account_yet": "لم يُضَف حساب بنكي بعد",
   "not_given_yet": "لم يُضف بعد",
   "no_payment_info_note": "أضف الحساب الذي تريد أن تصلك إليه أرباح متجرك.",
   "edit_payment_info": "تعديل بيانات الدفع",
