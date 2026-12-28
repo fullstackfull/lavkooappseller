@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_second_factor_screen.dart';
@@ -19,13 +20,15 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import '../test/platform_admin/support/fake_service.dart';
 import '../test/platform_admin/support/harness.dart';
 import '../test/platform_admin/support/level_two.dart';
+import '../test/platform_admin/support/management_shell.dart';
+import '../test/platform_admin/support/markets_over_time.dart';
 
 /// Draws the pages of the platform's own shell for somebody who has to approve how they look. The figures are the ones its
 /// tests are answered with; no server is asked.
 ///
 ///     LOOK=dark LANGUAGE=en PICTURES=/some/folder flutter test tool/draw_the_platform_admin_test.dart
 ///
-/// `TALL=2400` draws a longer screen, to see a whole page at once.
+/// `TALL=2400` draws a longer screen, to see a whole page at once, and `WIDE=360` a narrower one.
 final Map<String, String> _asked = Platform.environment;
 
 /// The test engine draws every letter as a box until the app's own fonts are given to it.
@@ -62,7 +65,8 @@ void main() {
   final Locale locale = _asked['LANGUAGE'] == 'en'
       ? PlatformAdminHarness.english
       : PlatformAdminHarness.arabic;
-  final Size phone = Size(392, double.parse(_asked['TALL'] ?? '850'));
+  final Size phone = Size(double.parse(_asked['WIDE'] ?? '392'),
+      double.parse(_asked['TALL'] ?? '850'));
 
   Future<void> settle(WidgetTester tester) async {
     for (int frame = 0; frame < 10; frame++) {
@@ -70,7 +74,23 @@ void main() {
     }
   }
 
+  /// A test draws a shadow as a hard line; the picture wants the soft one of a phone.
+  Future<void> drawShadows(WidgetTester tester, {required bool areSoft}) async {
+    debugDisableShadows = !areSoft;
+    void paintAgain(RenderObject object) {
+      object.markNeedsPaint();
+      object.visitChildren(paintAgain);
+    }
+
+    paintAgain(tester.binding.renderViews.first);
+    await tester.pump();
+  }
+
   Future<void> keep(WidgetTester tester, String name) async {
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
+    await drawShadows(tester, areSoft: true);
     final OffsetLayer layer =
         tester.binding.renderViews.first.debugLayer! as OffsetLayer;
 
@@ -83,6 +103,7 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(bytes!.buffer.asUint8List());
     });
+    await drawShadows(tester, areSoft: false);
   }
 
   Future<PlatformAdminController> pump(WidgetTester tester, Widget page,
@@ -133,6 +154,76 @@ void main() {
     await settle(tester);
     await keep(tester, 'admin-second-factor');
     await tester.pumpWidget(const SizedBox());
+  });
+
+  /// The first page over the answers of a server that tells the days, does not know them, refuses them or has not answered.
+  Future<void> drawToday(WidgetTester tester, String name,
+      {String? market,
+      int days = 30,
+      int figures = 200,
+      bool isAnswered = true}) async {
+    final ManagementShell shell =
+        await ManagementShell.signIn(addedMarkets: <String>['EG', 'SY']);
+    final MarketsOverTime all = MarketsOverTime(
+        days: days, only: market, isArabic: locale.languageCode == 'ar');
+    shell.controller.selectMarket(market ?? PlatformMarketCode.all);
+    shell
+      ..answer('GET /markets', <ServerAnswer>[all.markets])
+      ..answer('GET /overview', <ServerAnswer>[all.overview])
+      ..answer('GET /figures', <ServerAnswer>[
+        if (figures == 200)
+          all.figures
+        else
+          (status: figures, body: <String, Object?>{'errors': <Object?>[]})
+      ]);
+    if (!isAnswered) {
+      shell
+        ..holdBack('GET /overview')
+        ..holdBack('GET /figures');
+    }
+    LavkooType.readIn(locale.languageCode);
+    PlatformAdminHarness.useScreen(tester, phone);
+    await tester.pumpWidget(await _app(tester,
+        home: const PlatformAdminHomeScreen(),
+        controller: shell.controller,
+        locale: locale,
+        darkTheme: _asked['LOOK'] == 'dark'));
+    await settle(tester);
+    await keep(tester, name);
+    await tester.pumpWidget(const SizedBox());
+  }
+
+  group('today', () {
+    testWidgets('the first page of all markets',
+        (WidgetTester tester) => drawToday(tester, 'admin-today-all'));
+    testWidgets(
+        'of all markets over a week',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-week', days: 7));
+    testWidgets(
+        'of one market',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-sa', market: 'SA'));
+    testWidgets(
+        'of a market with small amounts',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-kw', market: 'KW', days: 7));
+    testWidgets(
+        'of a market with large amounts',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-sy', market: 'SY'));
+    testWidgets(
+        'of a market with nothing in it',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-om', market: 'OM'));
+    testWidgets(
+        'before the days of the markets are known to the server',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-unknown', figures: 404));
+    testWidgets(
+        'while the server counts',
+        (WidgetTester tester) =>
+            drawToday(tester, 'admin-today-waiting', isAnswered: false));
   });
 
   testWidgets('the parts', (WidgetTester tester) async {
