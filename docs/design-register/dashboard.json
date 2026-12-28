@@ -2,16 +2,10 @@
   "lib/features/dashboard/screens/dashboard_screen.dart#DashboardScreen": {
     "family": "dashboard",
     "kind": "frame",
-    "holds": {
-      "opens": [
-        "ConfirmationDialogWidget"
-      ]
-    },
-    "old look": {
-      "colours of the old theme": 1,
-      "picture files": 1
-    },
-    "state": "waits"
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A floating bar of five named places, with one lamp that travels to the open one."
   },
   "lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#SetupStepsSheetWidget": {
     "family": "dashboard",

@@ -4,29 +4,24 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1,
+      "lists": 2,
       "opens": [
         "_BulkOperationSheet"
       ]
     },
-    "old look": {
-      "old letters": 5,
-      "plain waiting": 1,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The chosen products gather in a tray at the foot, with the two changes that can be made to them."
   },
   "lib/features/bulk_jobs/screens/bulk_edit_screen.dart#_BulkOperationSheet": {
     "family": "bulk_jobs",
     "kind": "sheet",
     "holds": {
-      "fields": 1
+      "fields": 2
     },
-    "old look": {
-      "old letters": 2,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The kinds of change are tiles, and the first products show what they will become before anything is sent."
   },
   "lib/features/bulk_jobs/screens/bulk_job_receipt_screen.dart#BulkJobReceiptScreen": {
     "family": "bulk_jobs",
@@ -34,22 +29,18 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old letters": 8,
-      "plain waiting": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "A ticket shows one vessel for each product that changed or did not, with the reasons below."
   },
   "lib/features/bulk_jobs/screens/bulk_jobs_screen.dart#BulkJobsScreen": {
     "family": "bulk_jobs",
     "kind": "page",
     "holds": {
-      "lists": 2
+      "lists": 1
     },
-    "old look": {
-      "old letters": 5,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The changes hang on one line by time, each with its row of vessels."
   }
 }

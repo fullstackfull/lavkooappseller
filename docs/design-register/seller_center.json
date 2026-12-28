@@ -3,13 +3,11 @@
     "family": "seller_center",
     "kind": "page",
     "holds": {
-      "lists": 2
+      "lists": 1
     },
-    "old look": {
-      "old letters": 5,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The way from a look to an order is one stream that narrows."
   },
   "lib/features/seller_center/screens/payouts_screen.dart#PayoutsScreen": {
     "family": "seller_center",
@@ -17,28 +15,23 @@
     "holds": {
       "lists": 1,
       "opens": [
-        "ConfirmationDialogWidget",
         "RequestPayoutSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 7,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Every account stands with what can be drawn and why, and the money that waits is told apart."
   },
   "lib/features/seller_center/screens/scorecard_screen.dart#ScorecardScreen": {
     "family": "seller_center",
     "kind": "page",
     "holds": {
-      "lists": 2,
-      "charts": 1
+      "lists": 1,
+      "charts": 2
     },
-    "old look": {
-      "old letters": 6,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The share that was kept is a dial beside the stamp of the shop, the rates are tubes."
   },
   "lib/features/seller_center/screens/verification_screen.dart#VerificationScreen": {
     "family": "seller_center",
@@ -50,21 +43,19 @@
         "SubmitDocumentSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 3
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The papers are pages of a passport with their stamp."
   },
   "lib/features/seller_center/widgets/request_payout_sheet_widget.dart#RequestPayoutSheetWidget": {
     "family": "seller_center",
     "kind": "sheet",
     "holds": {
-      "fields": 4
+      "fields": 3
     },
-    "old look": {
-      "old letters": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount can never be more than what is ready, which stands under it."
   },
   "lib/features/seller_center/widgets/submit_document_sheet_widget.dart#SubmitDocumentSheetWidget": {
     "family": "seller_center",
@@ -72,9 +63,8 @@
     "holds": {
       "fields": 5
     },
-    "old look": {
-      "old letters": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The paper is held in a frame, with the kind and the number under it."
   }
 }

@@ -2,12 +2,9 @@
   "lib/features/language/screens/change_language_screen.dart#ChooseLanguageScreen": {
     "family": "language",
     "kind": "page",
-    "holds": {
-      "lists": 1
-    },
-    "old look": {
-      "old letters": 3
-    },
-    "state": "waits"
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Each language is written in its own letters with one mark on the chosen one."
   }
 }

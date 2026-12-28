@@ -3,21 +3,16 @@
     "family": "home",
     "kind": "page",
     "holds": {
-      "lists": 1,
-      "charts": 3,
+      "charts": 4,
       "opens": [
-        "InsightActionHandler._showRejection",
+        "RefusedListingWidget",
         "SalesSheetWidget",
         "SetupStepsSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 5,
-      "old sizes": 4,
-      "colours of the old theme": 1,
-      "plain waiting": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The sales of the day lead with fourteen days behind them, what waits for a hand stands next, then the ways that are used most."
   },
   "lib/features/home/widgets/sales_sheet_widget.dart#SalesSheetWidget": {
     "family": "home",

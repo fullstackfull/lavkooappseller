@@ -4,10 +4,10 @@
     "kind": "frame",
     "holds": {},
     "ios": [
-      "Platform.isAndroid",
       "Platform.isIOS"
     ],
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "A drawing says that a newer app is needed and where it is."
   }
 }

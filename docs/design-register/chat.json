@@ -4,7 +4,7 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 5,
+      "lists": 3,
       "opens": [
         "CustomImagePickBottomSheet"
       ]
@@ -13,12 +13,9 @@
       "Platform.isAndroid",
       "TargetPlatform.iOS"
     ],
-    "old look": {
-      "old letters": 17,
-      "plain waiting": 2,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Messages stand by day with pictures in one frame and papers as leaves with their size."
   },
   "lib/features/chat/screens/inbox_screen.dart#InboxScreen": {
     "family": "chat",
@@ -27,10 +24,9 @@
       "fields": 1,
       "lists": 1
     },
-    "old look": {
-      "old letters": 7
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "People who wait for an answer stand first in a row, the talks below by day."
   },
   "lib/features/chat/screens/media_viewer_screen.dart#MediaViewerScreen": {
     "family": "chat",
@@ -39,20 +35,16 @@
     "ios": [
       "Platform.isAndroid"
     ],
-    "old look": {
-      "old letters": 2,
-      "colours by hand": 3,
-      "plain waiting": 2,
-      "plain controls": 1,
-      "none of the new parts": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "One picture fills the page, the others stand in a row to touch below it."
   },
   "lib/features/chat/widgets/custom_image_pick_bottom_sheet.dart#CustomImagePickBottomSheet": {
     "family": "chat",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The three ways to add something stand as three doors."
   }
 }

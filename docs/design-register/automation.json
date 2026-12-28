@@ -3,27 +3,12 @@
     "family": "automation",
     "kind": "page",
     "holds": {
-      "fields": 1,
-      "lists": 1,
-      "opens": [
-        "AutomationRuleFormScreen._confirmDelete"
-      ]
+      "fields": 7,
+      "lists": 1
     },
-    "old look": {
-      "old letters": 2
-    },
-    "state": "waits"
-  },
-  "lib/features/automation/screens/automation_rule_form_screen.dart#AutomationRuleFormScreen._confirmDelete": {
-    "family": "automation",
-    "kind": "dialog",
-    "holds": {},
-    "old look": {
-      "old letters": 1,
-      "plain dialogs": 1,
-      "none of the new parts": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "A rule reads as one sentence: when this happens, then do that, with each part to touch."
   },
   "lib/features/automation/screens/automation_screen.dart#AutomationScreen": {
     "family": "automation",
@@ -31,22 +16,18 @@
     "holds": {
       "lists": 3,
       "opens": [
-        "AutomationScreen._showPreview"
+        "_PreviewSheet"
       ]
     },
-    "old look": {
-      "old letters": 10,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Every rule stands as a sentence with its switch, and how often it has run."
   },
-  "lib/features/automation/screens/automation_screen.dart#AutomationScreen._showPreview": {
+  "lib/features/automation/screens/automation_screen.dart#_PreviewSheet": {
     "family": "automation",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "old letters": 5
-    },
+    "old look": {},
     "state": "waits"
   }
 }

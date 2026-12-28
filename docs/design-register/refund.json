@@ -3,21 +3,15 @@
     "family": "refund",
     "kind": "page",
     "holds": {
-      "fields": 16,
+      "fields": 3,
       "lists": 2,
       "opens": [
-        "CodePickerWidget.showCodePickerWidgetDialog",
-        "ConfirmationDialogWidget",
-        "ImageDialogWidget"
+        "_CountriesSheet"
       ]
     },
-    "old look": {
-      "old letters": 12,
-      "colours of the old theme": 3,
-      "picture files": 1,
-      "plain waiting": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The refund leads with amount and way, and what was said reads as a talk."
   },
   "lib/features/refund/screens/refund_screen.dart#RefundScreen": {
     "family": "refund",
@@ -25,14 +19,13 @@
     "holds": {
       "lists": 1,
       "opens": [
+        "RefundPeriodSheetWidget",
         "VatFilterBottomSheet"
       ]
     },
-    "old look": {
-      "old letters": 7,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Each request carries the words of the customer, the goods and the amount."
   },
   "lib/features/refund/widgets/change_log_widget.dart#ChangeLogWidget": {
     "family": "refund",
@@ -40,19 +33,26 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old letters": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "What happened hangs on one line of time with who did it."
   },
-  "lib/features/refund/widgets/image_diaglog_widget.dart#ImageDialogWidget": {
+  "lib/features/refund/widgets/refund_decision_sheet_widget.dart#RefundDecisionSheetWidget": {
     "family": "refund",
-    "kind": "dialog",
-    "holds": {},
-    "old look": {
-      "plain dialogs": 1,
-      "none of the new parts": 1
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
     },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The answer stands beside the goods and the amount it is about."
+  },
+  "lib/features/refund/widgets/refund_period_sheet_widget.dart#RefundPeriodSheetWidget": {
+    "family": "refund",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The period is chosen among names or as two days."
   }
 }

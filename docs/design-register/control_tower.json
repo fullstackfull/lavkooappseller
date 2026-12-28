@@ -5,14 +5,20 @@
     "holds": {
       "lists": 1,
       "opens": [
-        "InsightActionHandler._showRejection"
+        "IssueCardWidget._ask",
+        "RefusedListingWidget"
       ]
     },
-    "old look": {
-      "old letters": 9,
-      "plain waiting": 1,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The day so far stands beside yesterday, the parts of the shop are lamps that light where something is wrong."
+  },
+  "lib/features/control_tower/widgets/issue_card_widget.dart#IssueCardWidget._ask": {
+    "family": "control_tower",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The four answers to an open matter stand as four tiles."
   }
 }

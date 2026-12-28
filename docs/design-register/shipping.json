@@ -4,28 +4,25 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
     },
-    "old look": {
-      "old letters": 3,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Each department has its price in one line, kept together."
   },
   "lib/features/shipping/screens/shipping_main_screen.dart#ShippingMainScreen": {
     "family": "shipping",
     "kind": "page",
-    "holds": {},
-    "old look": {
-      "none of the new parts": 1
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
     },
-    "state": "waits"
-  },
-  "lib/features/shipping/widgets/product_wise_shipping_widget.dart#ProductWiseShippingWidget": {
-    "family": "shipping",
-    "kind": "page",
-    "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The three ways of charging stand with what is set for each."
   }
 }

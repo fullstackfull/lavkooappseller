@@ -7,11 +7,8 @@
       "Platform.isAndroid",
       "Platform.isIOS"
     ],
-    "old look": {
-      "old letters": 2,
-      "picture files": 1,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The sign of the house stands still until the shop is ready."
   }
 }

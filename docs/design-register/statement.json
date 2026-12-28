@@ -5,10 +5,8 @@
     "holds": {
       "lists": 2
     },
-    "old look": {
-      "old letters": 4,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "What is ready, waits and is held stand for one currency at a time above the lines of the account."
   }
 }

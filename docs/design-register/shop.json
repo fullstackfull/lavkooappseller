@@ -6,11 +6,9 @@
       "fields": 6,
       "lists": 1
     },
-    "old look": {
-      "old letters": 3,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of payment and its fields in one form."
   },
   "lib/features/shop/screens/other_setup_screen.dart#OtherSetupScreen": {
     "family": "shop",
@@ -21,34 +19,26 @@
       "opens": [
         "AudioPreview",
         "DownloadPreview",
-        "ImagePreview",
         "PdfPreview",
         "VideoPreview"
       ]
     },
-    "old look": {
-      "old letters": 1,
-      "plain dialogs": 1,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The rules of the shop are drawn as a way from the least amount to free delivery."
   },
   "lib/features/shop/screens/payment_info_screen.dart#PaymentInfoScreen": {
     "family": "shop",
     "kind": "page",
     "holds": {
-      "fields": 1,
       "lists": 2,
       "opens": [
-        "ConfirmationDialogWidget",
         "StatusChangeBottomSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 4,
-      "plain controls": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways of payment stand as cards with one switch each."
   },
   "lib/features/shop/screens/shop_screen.dart#ShopScreen": {
     "family": "shop",
@@ -60,10 +50,9 @@
         "StatusChangeBottomSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 4
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The shop stands with its own front and what customers see of it."
   },
   "lib/features/shop/screens/shop_update_screen.dart#ShopUpdateScreen": {
     "family": "shop",
@@ -72,39 +61,34 @@
       "fields": 7,
       "lists": 1
     },
-    "old look": {
-      "old letters": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The front of the shop changes while its words and pictures are chosen."
   },
   "lib/features/shop/screens/vacation_mode_setup_screen.dart#VacationModeScreen": {
     "family": "shop",
     "kind": "page",
     "holds": {
-      "fields": 4,
-      "lists": 1
+      "fields": 3
     },
-    "old look": {
-      "old letters": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The days away are chosen on two leaves with the words customers read."
   },
   "lib/features/shop/widgets/business_setup_guideline.dart#BusinessSetupGuideline": {
     "family": "shop",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "old letters": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "What is left to do before selling is a list with a ring that closes."
   },
   "lib/features/shop/widgets/status_change_botomsheet_widget.dart#StatusChangeBottomSheetWidget": {
     "family": "shop",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "old letters": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Closing for a while says what customers will see."
   }
 }

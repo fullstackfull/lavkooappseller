@@ -3,31 +3,25 @@
     "family": "profile",
     "kind": "page",
     "holds": {
-      "fields": 12,
-      "lists": 1,
+      "fields": 6,
       "opens": [
-        "CodePickerWidget.showCodePickerWidgetDialog"
+        "_CountriesSheet"
       ]
     },
-    "old look": {
-      "old letters": 3,
-      "colours of the old theme": 3,
-      "picture files": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The person can be changed in place, with the picture at the head."
   },
   "lib/features/profile/screens/profile_view_screen.dart#ProfileScreenView": {
     "family": "profile",
     "kind": "page",
     "holds": {
-      "lists": 1,
       "opens": [
         "SignOutConfirmationDialogWidget"
       ]
     },
-    "old look": {
-      "old letters": 6
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The person stands with what belongs to the account below."
   }
 }

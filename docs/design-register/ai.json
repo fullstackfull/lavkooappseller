@@ -8,31 +8,23 @@
         "ImageAnalyzeBottomSheet"
       ]
     },
-    "old look": {
-      "old letters": 4
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/ai/widgets/generate_title_bottom_sheet.dart#GenerateTitleBottomSheet": {
     "family": "ai",
     "kind": "sheet",
     "holds": {
-      "fields": 1
+      "fields": 2
     },
-    "old look": {
-      "old letters": 5,
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "waits"
   },
   "lib/features/ai/widgets/image_analyze_bottom_sheet.dart#ImageAnalyzeBottomSheet": {
     "family": "ai",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "old letters": 3,
-      "plain waiting": 1
-    },
+    "old look": {},
     "state": "waits"
   }
 }

@@ -3,9 +3,8 @@
     "family": "storefront",
     "kind": "sheet",
     "holds": {},
-    "old look": {
-      "old letters": 3
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The markets stand with flag and name, and the open one is marked."
   }
 }

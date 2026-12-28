@@ -3,9 +3,8 @@
     "family": "maintenance",
     "kind": "frame",
     "holds": {},
-    "old look": {
-      "old letters": 2
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "A drawing says that the shop is closed for work and that nothing is lost."
   }
 }

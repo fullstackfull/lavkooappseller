@@ -47,6 +47,8 @@ stand on. What a screen leaves to a controller, such as where a file is stored o
 These places open something out of a variable or lay something over the page. `ThisApp.unnamed` says what it is, and the test
 asks for a word on every new one:
 
+* `lib/features/addProduct/screens/add_product_tab_view_screen.dart#_open`: a chapter of the product; ProductChapter.page names the five, and each has its row.
+* `lib/features/addProduct/widgets/product_chapters.dart#openInstead`: a chapter of the product; ProductChapter.page names the five, and each has its row.
 * `lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#_open`: the page of a step of the setup; _pageOf beside it names them, and each has its row.
 * `lib/features/pos/controllers/barcode_scan_controller.dart#_askWhichProduct`: the list of the products, ProductListMenuScreen, which the controller is given.
 * `lib/features/splash/screens/splash_screen.dart#initCall`: the page a notice is about; NotificationScreens names them, and each has its row.
@@ -60,36 +62,36 @@ picture, has to be looked at. `shared` tells how often each mark stands there an
 
 | Part | Old look |
 |---|---|
-| `lib/common/basewidgets/attribute_view_widget.dart#AttributeViewWidget` | old letters, plain controls |
-| `lib/common/basewidgets/attribute_view_widget.dart#AttributePricingWidget` | old letters |
-| `lib/common/basewidgets/custom_app_bar_widget.dart#CustomAppBarWidget` | plain controls |
 | `lib/common/basewidgets/custom_button_widget.dart#CustomButtonWidget` | old sizes |
-| `lib/common/basewidgets/custom_button_widget.dart#_Working` | plain waiting |
-| `lib/common/basewidgets/custom_date_picker_widget.dart#CustomDatePickerWidget` | old letters, picture files |
 | `lib/common/basewidgets/custom_image_widget.dart#CustomImageWidget` | picture files |
-| `lib/common/basewidgets/discount_text_field_widget.dart#ProductDiscountTextFieldWidget` | old letters, old sizes, colours of the old theme, picture files, plain controls |
-| `lib/common/basewidgets/dropdown_decorator_widget.dart#DropdownDecoratorWidget` | old letters |
 | `lib/common/basewidgets/lavkoo_logo_widget.dart#LavkooLogoWidget` | picture files |
-| `lib/common/basewidgets/lazy_paginated_list_view.dart#LazyPaginatedListView` | colours of the old theme, plain waiting |
 | `lib/common/basewidgets/media_fits/media_fits_text_widget.dart#MediaFitsTextWidget` | old letters |
-| `lib/common/basewidgets/paginated_list_view_widget.dart#PaginatedListViewWidget` | plain waiting |
-| `lib/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart#CustomPasswordTextFieldWidget` | old letters, colours of the old theme, picture files |
-| `lib/common/basewidgets/textfeild/custom_text_feild_widget.dart#CustomTextFieldWidget` | old letters, old sizes, colours of the old theme, picture files |
+| `lib/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart#CustomPasswordTextFieldWidget` | picture files |
+| `lib/common/basewidgets/textfeild/custom_text_feild_widget.dart#CustomTextFieldWidget` | picture files |
 
 ## What nothing shows any more
 
 Neither the app nor a screen of the register uses these widgets. They have no row, for there is nobody who could see them.
 
 * `lib/common/basewidgets/bottom_sheet_topbar_widget.dart#BottomSheetTopBarWidget`
+* `lib/common/basewidgets/confirmation_dialog_widget.dart#ConfirmationDialogWidget`
 * `lib/common/basewidgets/custom_asset_image_widget.dart#CustomAssetImageWidget`
 * `lib/common/basewidgets/custom_bottom_sheet_widget.dart#CustomBottomSheetWidget`
+* `lib/common/basewidgets/custom_confirmation_dialog_widget.dart#CustomConfirmationDialogWidget`
+* `lib/common/basewidgets/custom_confirmation_dialog_widget.dart#RichDescriptionWidget`
 * `lib/common/basewidgets/custom_container_widget.dart#CustomContainerWidget`
+* `lib/common/basewidgets/custom_date_picker_widget.dart#CustomDatePickerWidget`
 * `lib/common/basewidgets/custom_date_range_picker_widget.dart#CustomDateRangePickerWidget`
+* `lib/common/basewidgets/custom_dialog_widget.dart#Rotation3DTransition`
+* `lib/common/basewidgets/custom_directionality_widget.dart#CustomDirectionalityWidget`
 * `lib/common/basewidgets/custom_divider_widget.dart#CustomDividerWidget`
+* `lib/common/basewidgets/custom_drop_down_item_widget.dart#CustomDropDownItemWidget`
 * `lib/common/basewidgets/custom_field_with_title_widget.dart#CustomFieldWithTitleWidget`
 * `lib/common/basewidgets/custom_header_widget.dart#CustomHeaderWidget`
 * `lib/common/basewidgets/custom_search_widget_widget.dart#CustomSerachWidget`
+* `lib/common/basewidgets/dropdown_decorator_widget.dart#DropdownDecoratorWidget`
 * `lib/common/basewidgets/horizontal_loader.dart#HorizontalLoader`
+* `lib/common/basewidgets/image_diaglog_widget.dart#ImageDialogWidget`
 * `lib/common/basewidgets/order_shimmer_widget.dart#OrderShimmerWidget`
 * `lib/common/basewidgets/product_shimmer_widget.dart#ProductShimmerWidget`
 * `lib/common/basewidgets/product_widget.dart#ProductWidget`
@@ -97,88 +99,72 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 * `lib/common/basewidgets/textfeild/guideline_warning_widget.dart#GuidelineWarningWidget`
 * `lib/common/basewidgets/title_row_widget.dart#TimerBox`
 * `lib/common/basewidgets/title_row_widget.dart#TitleRowWidget`
-* `lib/features/addProduct/widgets/add_product_title_bar.dart#AddProductTitleBar`
-* `lib/features/addProduct/widgets/author_publishing_widget.dart#SelectAuthorPublishing`
-* `lib/features/auth/widgets/login_background.dart#LoginBackground`
 * `lib/features/home/screens/home_page_screen.dart#TutorialFlowDialogWidget`
-* `lib/features/order/widgets/icon_with_text_row_widget.dart#IconWithTextRowWidget`
-* `lib/features/order_edit/widgets/add_to_cart_bootm_sheet.dart#BottomCartWidget`
-* `lib/features/pos/widgets/customer_shimmer_widget.dart#CustomerShimmer`
-* `lib/features/product/widgets/product_price_range_widget.dart#ProductPriceRangeWidget`
-* `lib/features/product/widgets/quantity_change_dialog_widget.dart#QuantityUpdateDialogWidget`
-* `lib/features/product/widgets/top_most_product_card_widget.dart#DiscountTagWidget`
-* `lib/features/refund/widgets/refund_pricing_calculation_item_widget.dart#ProductCalculationItemWidget`
-* `lib/features/reports/widgets/report_widgets.dart#ReportCardWidget`
-* `lib/features/reports/widgets/report_widgets.dart#ReportMetricWidget`
-* `lib/features/shop/screens/vacation_mode_setup_screen.dart#TitledBorder`
-* `lib/features/shop/widgets/animated_floating_button_widget.dart#ScrollingFabAnimated`
-* `lib/features/shop/widgets/product_and_review_title_selection_widget.dart#ProductAndReviewSelectionWidget`
-* `lib/features/shop/widgets/shop_information_widget.dart#ShopInfoMenu`
-* `lib/features/shop/widgets/shop_information_widget.dart#ShopInformationWidget`
+* `lib/features/product/widgets/product_head_widget.dart#ProductHeadWidget`
 * `lib/features/shop/widgets/shop_product_card_widget.dart#DiscountTagWidget`
 
 ## The figures
 
 | Kind | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| dialog | 28 | 1 | 0 | 29 |
-| frame | 8 | 1 | 0 | 9 |
-| page | 155 | 0 | 0 | 155 |
-| sheet | 56 | 8 | 0 | 64 |
-| **all** | 247 | 10 | 0 | 257 |
+| dialog | 0 | 4 | 0 | 4 |
+| frame | 0 | 9 | 0 | 9 |
+| page | 6 | 149 | 0 | 155 |
+| sheet | 17 | 82 | 0 | 99 |
+| **all** | 23 | 244 | 0 | 267 |
 
-3 of them are opened by nothing in the app.
+5 of them are opened by nothing in the app.
 
 | Family | Waits | Composed | Apart | All |
 |---|---|---|---|---|
-| [action_center](action_center.json) | 2 | 0 | 0 | 2 |
-| [addProduct](addProduct.json) | 4 | 0 | 0 | 4 |
+| [action_center](action_center.json) | 0 | 2 | 0 | 2 |
+| [addProduct](addProduct.json) | 0 | 6 | 0 | 6 |
 | [ai](ai.json) | 3 | 0 | 0 | 3 |
-| [auth](auth.json) | 9 | 0 | 0 | 9 |
-| [automation](automation.json) | 4 | 0 | 0 | 4 |
-| [bank_info](bank_info.json) | 2 | 0 | 0 | 2 |
-| [barcode](barcode.json) | 1 | 0 | 0 | 1 |
-| [brand_claims](brand_claims.json) | 2 | 0 | 0 | 2 |
-| [bulk_jobs](bulk_jobs.json) | 4 | 0 | 0 | 4 |
-| [chat](chat.json) | 4 | 0 | 0 | 4 |
-| [clearance_sale](clearance_sale.json) | 5 | 0 | 0 | 5 |
-| [control_tower](control_tower.json) | 1 | 0 | 0 | 1 |
-| [coupon](coupon.json) | 3 | 0 | 0 | 3 |
-| [dashboard](dashboard.json) | 1 | 1 | 0 | 2 |
-| [delivery_man](delivery_man.json) | 15 | 0 | 0 | 15 |
-| [emergency_contract](emergency_contract.json) | 2 | 0 | 0 | 2 |
-| [finance_control](finance_control.json) | 1 | 0 | 0 | 1 |
-| [home](home.json) | 1 | 1 | 0 | 2 |
-| [inventory](inventory.json) | 2 | 0 | 0 | 2 |
-| [language](language.json) | 1 | 0 | 0 | 1 |
-| [maintenance](maintenance.json) | 1 | 0 | 0 | 1 |
-| [menu](menu.json) | 3 | 0 | 0 | 3 |
-| [more](more.json) | 1 | 0 | 0 | 1 |
-| [notification](notification.json) | 2 | 0 | 0 | 2 |
-| [order](order.json) | 4 | 0 | 0 | 4 |
-| [order_details](order_details.json) | 4 | 0 | 0 | 4 |
-| [order_edit](order_edit.json) | 2 | 0 | 0 | 2 |
-| [platform_admin](platform_admin.json) | 61 | 1 | 0 | 62 |
-| [platform_offers](platform_offers.json) | 4 | 0 | 0 | 4 |
-| [pos](pos.json) | 17 | 0 | 0 | 17 |
-| [product](product.json) | 7 | 1 | 0 | 8 |
-| [product_details](product_details.json) | 8 | 0 | 0 | 8 |
-| [profile](profile.json) | 2 | 0 | 0 | 2 |
-| [refund](refund.json) | 4 | 0 | 0 | 4 |
-| [reports](reports.json) | 3 | 0 | 0 | 3 |
-| [restock](restock.json) | 4 | 0 | 0 | 4 |
-| [returns](returns.json) | 4 | 0 | 0 | 4 |
-| [review](review.json) | 5 | 0 | 0 | 5 |
-| [security](security.json) | 5 | 0 | 0 | 5 |
-| [seller_center](seller_center.json) | 6 | 0 | 0 | 6 |
-| [settings](settings.json) | 4 | 0 | 0 | 4 |
-| [shared](shared.json) | 6 | 6 | 0 | 12 |
-| [shipping](shipping.json) | 3 | 0 | 0 | 3 |
-| [shop](shop.json) | 8 | 0 | 0 | 8 |
-| [splash](splash.json) | 1 | 0 | 0 | 1 |
-| [statement](statement.json) | 1 | 0 | 0 | 1 |
-| [storefront](storefront.json) | 1 | 0 | 0 | 1 |
-| [transaction](transaction.json) | 2 | 0 | 0 | 2 |
-| [update](update.json) | 1 | 0 | 0 | 1 |
-| [vat_management](vat_management.json) | 5 | 0 | 0 | 5 |
-| [wallet](wallet.json) | 1 | 0 | 0 | 1 |
+| [auth](auth.json) | 0 | 8 | 0 | 8 |
+| [automation](automation.json) | 1 | 2 | 0 | 3 |
+| [bank_info](bank_info.json) | 0 | 2 | 0 | 2 |
+| [barcode](barcode.json) | 0 | 1 | 0 | 1 |
+| [brand_claims](brand_claims.json) | 0 | 2 | 0 | 2 |
+| [bulk_jobs](bulk_jobs.json) | 0 | 4 | 0 | 4 |
+| [chat](chat.json) | 0 | 4 | 0 | 4 |
+| [clearance_sale](clearance_sale.json) | 0 | 6 | 0 | 6 |
+| [control_tower](control_tower.json) | 0 | 2 | 0 | 2 |
+| [coupon](coupon.json) | 0 | 3 | 0 | 3 |
+| [dashboard](dashboard.json) | 0 | 2 | 0 | 2 |
+| [delivery_man](delivery_man.json) | 0 | 15 | 0 | 15 |
+| [emergency_contract](emergency_contract.json) | 0 | 2 | 0 | 2 |
+| [finance_control](finance_control.json) | 0 | 1 | 0 | 1 |
+| [home](home.json) | 0 | 2 | 0 | 2 |
+| [inventory](inventory.json) | 0 | 2 | 0 | 2 |
+| [language](language.json) | 0 | 1 | 0 | 1 |
+| [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |
+| [menu](menu.json) | 0 | 2 | 0 | 2 |
+| [more](more.json) | 0 | 1 | 0 | 1 |
+| [notification](notification.json) | 0 | 2 | 0 | 2 |
+| [order](order.json) | 0 | 7 | 0 | 7 |
+| [order_details](order_details.json) | 1 | 5 | 0 | 6 |
+| [order_edit](order_edit.json) | 0 | 4 | 0 | 4 |
+| [platform_admin](platform_admin.json) | 7 | 58 | 0 | 65 |
+| [platform_offers](platform_offers.json) | 0 | 4 | 0 | 4 |
+| [pos](pos.json) | 0 | 16 | 0 | 16 |
+| [product](product.json) | 0 | 9 | 0 | 9 |
+| [product_details](product_details.json) | 5 | 1 | 0 | 6 |
+| [profile](profile.json) | 0 | 2 | 0 | 2 |
+| [refund](refund.json) | 0 | 5 | 0 | 5 |
+| [reports](reports.json) | 1 | 3 | 0 | 4 |
+| [restock](restock.json) | 0 | 3 | 0 | 3 |
+| [returns](returns.json) | 1 | 4 | 0 | 5 |
+| [review](review.json) | 0 | 4 | 0 | 4 |
+| [security](security.json) | 3 | 7 | 0 | 10 |
+| [seller_center](seller_center.json) | 0 | 6 | 0 | 6 |
+| [settings](settings.json) | 0 | 5 | 0 | 5 |
+| [shared](shared.json) | 1 | 8 | 0 | 9 |
+| [shipping](shipping.json) | 0 | 2 | 0 | 2 |
+| [shop](shop.json) | 0 | 8 | 0 | 8 |
+| [splash](splash.json) | 0 | 1 | 0 | 1 |
+| [statement](statement.json) | 0 | 1 | 0 | 1 |
+| [storefront](storefront.json) | 0 | 1 | 0 | 1 |
+| [transaction](transaction.json) | 0 | 2 | 0 | 2 |
+| [update](update.json) | 0 | 1 | 0 | 1 |
+| [vat_management](vat_management.json) | 0 | 3 | 0 | 3 |
+| [wallet](wallet.json) | 0 | 1 | 0 | 1 |

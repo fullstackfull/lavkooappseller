@@ -2,10 +2,9 @@
   "lib/features/more/screens/html_view_screen.dart#HtmlViewScreen": {
     "family": "more",
     "kind": "page",
-    "holds": {
-      "lists": 1
-    },
+    "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The words of the platform stand as a page to read."
   }
 }

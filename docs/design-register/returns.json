@@ -3,52 +3,47 @@
     "family": "returns",
     "kind": "page",
     "holds": {
-      "lists": 1,
-      "opens": [
-        "ReturnDetailsScreen._receive",
-        "_AskSheet"
-      ]
-    },
-    "old look": {
-      "old letters": 2,
-      "colours of the old theme": 3
-    },
-    "state": "waits"
-  },
-  "lib/features/returns/screens/return_details_screen.dart#ReturnDetailsScreen._receive": {
-    "family": "returns",
-    "kind": "dialog",
-    "holds": {
-      "opens": [
-        "_AskSheet"
-      ]
-    },
-    "old look": {
-      "old letters": 2,
-      "plain dialogs": 1,
-      "none of the new parts": 1
-    },
-    "state": "waits"
-  },
-  "lib/features/returns/screens/return_details_screen.dart#_AskSheet": {
-    "family": "returns",
-    "kind": "sheet",
-    "holds": {
-      "fields": 1
+      "lists": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The return leads with its goods and its way, the effect on the balance stands on a paper."
   },
   "lib/features/returns/screens/returns_screen.dart#ReturnsScreen": {
     "family": "returns",
     "kind": "page",
     "holds": {
-      "lists": 2
+      "lists": 1
     },
-    "old look": {
-      "old letters": 2,
-      "colours of the old theme": 3
+    "old look": {},
+    "state": "composed",
+    "composed": "Each return is a parcel with the stops it has passed."
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#ReceiveReturnSheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Whether the goods can be sold again is answered on two pictures."
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#RejectReturnSheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
     },
+    "old look": {},
     "state": "waits"
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#ReturnOnItsWaySheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The number of the parcel can be kept with the step."
   }
 }

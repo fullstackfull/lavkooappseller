@@ -4,44 +4,25 @@
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 2,
+      "lists": 1,
       "opens": [
-        "CustomLoaderWidget",
         "ProductFilterDialog",
-        "QuantityUpdateDialogWidget",
         "RestockSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 4,
-      "plain waiting": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Requests stand with who asked last and the way to restock."
   },
   "lib/features/restock/widgets/product_filter_dialog_widget.dart#ProductFilterDialog": {
     "family": "restock",
     "kind": "sheet",
     "holds": {
-      "opens": [
-        "CustomLoaderWidget"
-      ]
-    },
-    "old look": {
-      "plain waiting": 1,
-      "plain controls": 2
-    },
-    "state": "waits"
-  },
-  "lib/features/restock/widgets/quantity_update_dialog_widget.dart#QuantityUpdateDialogWidget": {
-    "family": "restock",
-    "kind": "sheet",
-    "holds": {
       "fields": 1
     },
-    "old look": {
-      "old letters": 7
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The day and the brand in one sheet."
   },
   "lib/features/restock/widgets/restock_bottom_sheet.dart#RestockSheetWidget": {
     "family": "restock",
@@ -49,9 +30,8 @@
     "holds": {
       "fields": 1
     },
-    "old look": {
-      "old letters": 7
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The kinds stand with their own counts."
   }
 }

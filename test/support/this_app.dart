@@ -37,6 +37,10 @@ abstract final class ThisApp {
 
   /// The methods that open something out of a variable, or lay something over the page, and what that is.
   static const Map<String, String> unnamed = {
+    'lib/features/addProduct/screens/add_product_tab_view_screen.dart#_open':
+        'a chapter of the product; ProductChapter.page names the five, and each has its row',
+    'lib/features/addProduct/widgets/product_chapters.dart#openInstead':
+        'a chapter of the product; ProductChapter.page names the five, and each has its row',
     'lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#_open':
         'the page of a step of the setup; _pageOf beside it names them, and each has its row',
     'lib/features/pos/controllers/barcode_scan_controller.dart#_askWhichProduct':

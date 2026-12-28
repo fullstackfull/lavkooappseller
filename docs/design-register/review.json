@@ -5,54 +5,38 @@
     "holds": {
       "fields": 1,
       "lists": 1,
+      "charts": 1,
       "opens": [
         "ReviewFilterBottomSheetWidget"
       ]
     },
-    "old look": {
-      "old letters": 4
-    },
-    "state": "waits"
-  },
-  "lib/features/review/screens/review_full_view_screen.dart#ReviewFullViewScreen": {
-    "family": "review",
-    "kind": "page",
-    "opened": false,
-    "holds": {},
-    "old look": {
-      "old letters": 4
-    },
-    "state": "apart",
-    "why": "Nothing in the app opens it; the owner decides whether it comes back or goes."
+    "old look": {},
+    "state": "composed",
+    "composed": "The mean leads beside a bar for each star, the reviews read as a talk."
   },
   "lib/features/review/screens/review_reply_widget.dart#ReviewReplyScreen": {
     "family": "review",
     "kind": "page",
     "holds": {
       "fields": 1,
-      "lists": 1,
-      "opens": [
-        "ImageDialogWidget"
-      ]
+      "lists": 1
     },
-    "old look": {
-      "old letters": 4
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The answer is written under the words it answers."
   },
   "lib/features/review/widgets/review_filter_bottom_sheet_widget.dart#ReviewFilterBottomSheetWidget": {
     "family": "review",
     "kind": "sheet",
     "holds": {
-      "fields": 3,
+      "fields": 2,
       "opens": [
         "ReviewProductFilterWidget"
       ]
     },
-    "old look": {
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Stars, state and days in one sheet."
   },
   "lib/features/review/widgets/review_product_filter_widget.dart#ReviewProductFilterWidget": {
     "family": "review",
@@ -60,10 +44,8 @@
     "holds": {
       "lists": 1
     },
-    "old look": {
-      "old letters": 1,
-      "plain controls": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The product is found by typing."
   }
 }

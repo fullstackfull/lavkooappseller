@@ -3,20 +3,15 @@
     "family": "order",
     "kind": "page",
     "holds": {
-      "fields": 5,
+      "fields": 10,
+      "lists": 1,
       "opens": [
-        "CodePickerWidget.showCodePickerWidgetDialog"
+        "_CountriesSheet"
       ]
     },
-    "old look": {
-      "old letters": 4,
-      "old sizes": 1,
-      "colours of the old theme": 14,
-      "picture files": 1,
-      "plain waiting": 2,
-      "none of the new parts": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The address is an envelope that is written while the form is filled."
   },
   "lib/features/order/screens/order_screen.dart#OrderScreen": {
     "family": "order",
@@ -27,40 +22,51 @@
         "OrderListFilterBottomSheet"
       ]
     },
-    "old look": {
-      "old letters": 5,
-      "old sizes": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "The states are stops of one line with their counts, the orders below as cards with number, goods and amount."
   },
   "lib/features/order/screens/select_location_screen.dart#SelectLocationScreen": {
     "family": "order",
     "kind": "page",
-    "holds": {
-      "opens": [
-        "LocationSearchDialogWidget"
-      ]
-    },
-    "old look": {
-      "colours of the old theme": 3,
-      "picture files": 1,
-      "plain waiting": 1,
-      "none of the new parts": 1
-    },
-    "state": "waits"
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The map fills the page, the address and the one button lie over its foot."
   },
   "lib/features/order/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
     "family": "order",
-    "kind": "dialog",
+    "kind": "sheet",
     "holds": {
-      "fields": 2
+      "fields": 1,
+      "lists": 1
     },
-    "old look": {
-      "old letters": 1,
-      "old sizes": 3,
-      "colours of the old theme": 8,
-      "none of the new parts": 1
-    },
-    "state": "waits"
+    "old look": {},
+    "state": "composed",
+    "composed": "Places are found by typing and stand as a list."
+  },
+  "lib/features/order/widgets/order_step_sheet_widget.dart#CancelOrderSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Cancelling stands in a sheet of its own and asks before it acts."
+  },
+  "lib/features/order/widgets/order_step_sheet_widget.dart#OrderStepSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The next step stands with what follows from it and one button."
+  },
+  "lib/features/order/widgets/reach_customer_sheet_widget.dart#ReachCustomerSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways to reach the customer stand side by side."
   }
 }
