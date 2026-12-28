@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/platform_offer_models.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -84,13 +85,13 @@ class _AgreeBeforehandSheetWidgetState
     final DateTime today = DateUtils.dateOnly(DateTime.now());
     final DateTime last = DateTime(today.year + 1, today.month, today.day);
     final DateTime? until = _until;
-    final DateTime? chosen = await showDatePicker(
-      context: context,
-      initialDate: until == null || until.isBefore(today) || until.isAfter(last)
+    final DateTime? chosen = await pickLavkooDay(
+      context,
+      day: until == null || until.isBefore(today) || until.isAfter(last)
           ? today
           : until,
-      firstDate: today,
-      lastDate: last,
+      first: today,
+      last: last,
     );
     if (chosen != null && mounted) setState(() => _until = chosen);
   }

@@ -98,6 +98,20 @@ const Map<String, String> movedTo = <String, String>{
   'shared/action/isShowCookies': 'product',
 };
 
+/// What the calendars of the app said by themselves. One sheet of the kit asks for days and hours now, with
+/// its own words for choosing and for leaving. The box that asked for a vacation was opened from nowhere:
+/// its days and its note stand on the page of the vacation.
+const Set<String> _saidByCalendars = <String>{
+  'restock/word/ok',
+  'shared/word/ok',
+  'shop/sheet/VacationDialogWidget',
+  'shop/word/cancel',
+  'shop/word/note',
+  'shop/word/ok',
+  'shop/word/please_select_vacation_date_range',
+  'transaction/word/select_date_range',
+};
+
 typedef Inventory = Map<String, Map<String, Set<String>>>;
 
 final Map<String, List<RegExp>> _kinds = <String, List<RegExp>>{
@@ -163,6 +177,8 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
         }.contains(name) &&
         (now['dashboard']?['sheet']?.contains('SetupStepsSheetWidget') ??
             false)) ||
+    (_saidByCalendars.contains('$feature/$kind/$name') &&
+        (now['shared']?['literal']?.contains('which_days') ?? false)) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them.
     (feature == 'settings' &&
         kind == 'word' &&

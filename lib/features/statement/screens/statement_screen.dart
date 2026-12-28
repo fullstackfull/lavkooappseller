@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
@@ -66,13 +67,12 @@ class _StatementScreenState extends State<StatementScreen> {
   }
 
   Future<void> _pickRange(StatementController statements) async {
-    final DateTimeRange? range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      initialDateRange: statements.from != null && statements.to != null
-          ? DateTimeRange(start: statements.from!, end: statements.to!)
-          : null,
+    final DateTimeRange? range = await pickLavkooDays(
+      context,
+      first: DateTime(2020),
+      last: DateTime.now(),
+      from: statements.from,
+      to: statements.to,
     );
 
     if (range == null) return;

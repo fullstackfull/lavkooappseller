@@ -1,21 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 
-
-Future<TimeOfDay?> showCustomTimePicker({DateTime? dateTime}) async {
-  DateTime time = dateTime ?? DateTime.now();
-
-  return await showTimePicker(
-
-    context: Get.context!,
-    initialTime: TimeOfDay(hour: time.hour, minute: time.minute),
-
-    builder: (BuildContext context, Widget? child) {
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: false),
-        child: child!,
-      );
-    },
-
-  );
-}
+Future<TimeOfDay?> showCustomTimePicker({DateTime? dateTime}) =>
+    pickLavkooHour(Get.context!,
+        hour: TimeOfDay.fromDateTime(dateTime ?? DateTime.now()));

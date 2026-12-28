@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/domain/models/coupon_model.dart';
@@ -128,11 +129,11 @@ class CouponController with ChangeNotifier, TellsWhatWasNotRead {
 
 
   void selectDate(String type, BuildContext context){
-    showDatePicker(
-      context: context,
-      initialDate: (type == 'start' ? startDate : endDate) ?? DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: (type == 'start' ? startDate : endDate) ?? DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       if (type == 'start'){

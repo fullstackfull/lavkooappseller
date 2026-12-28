@@ -69,7 +69,6 @@ dependencies:
   flutter_slidable: ^4.0.3
   readmore: ^3.0.0
   flutter_html_table: ^3.0.0
-  syncfusion_flutter_datepicker: ^32.2.4
   textfield_tags: 2.0.2
   http: ^1.6.0
   path: ^1.9.1

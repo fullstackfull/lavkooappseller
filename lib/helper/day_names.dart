@@ -32,8 +32,15 @@ abstract final class DayNames {
     final DateTime? read = _read(moment);
     return read == null
         ? ''
-        : '${DateFormat('d MMM yyyy', _language(context)).format(read)} · ${hour(context, read)}';
+        : '${DateFormat('d MMM yyyy', _language(context)).format(read)}'
+            '${_language(context) == 'ar' ? '،' : ','} ${hour(context, read)}';
   }
+
+  /// How many days lie between two dates, also where one of them has an hour less or more than a day.
+  static int daysBetween(DateTime from, DateTime to) =>
+      DateTime.utc(to.year, to.month, to.day)
+          .difference(DateTime.utc(from.year, from.month, from.day))
+          .inDays;
 
   static DateTime? dateOnly(Object? moment) {
     final DateTime? read = _read(moment);
@@ -42,8 +49,7 @@ abstract final class DayNames {
 
   /// Today, yesterday, or the day by its name: what a list that goes by day writes over each of them.
   static String near(BuildContext context, DateTime day) {
-    final int daysAgo =
-        DateUtils.dateOnly(DateTime.now()).difference(day).inDays;
+    final int daysAgo = daysBetween(day, DateTime.now());
     if (daysAgo == 0) return getTranslated('today', context) ?? '';
     if (daysAgo == 1) return getTranslated('yesterday', context) ?? '';
     return DateFormat(
@@ -55,9 +61,7 @@ abstract final class DayNames {
   static String moment(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
     if (read == null) return '';
-    final int daysAgo = DateUtils.dateOnly(DateTime.now())
-        .difference(DateUtils.dateOnly(read))
-        .inDays;
+    final int daysAgo = daysBetween(read, DateTime.now());
     if (daysAgo <= 0) return hour(context, read);
     if (daysAgo == 1) return getTranslated('yesterday', context) ?? '';
     return DateFormat(
@@ -106,8 +110,14 @@ abstract final class DayNames {
         return word;
       }).join(' ');
 
+  /// From one day to another; the month and the year are said once where both have the same.
   static String range(BuildContext context, DateTime from, DateTime to) {
-    final DateFormat format = DateFormat('d MMM yyyy', _language(context));
-    return '${format.format(from)} – ${format.format(to)}';
+    final String first = from.year != to.year
+        ? 'd MMM yyyy'
+        : from.month != to.month
+            ? 'd MMM'
+            : 'd';
+    return '${DateFormat(first, _language(context)).format(from)} – '
+        '${DateFormat('d MMM yyyy', _language(context)).format(to)}';
   }
 }

@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_days_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -35,14 +36,12 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   Future<void> _pickDateRange(BuildContext context, TransactionController controller) async {
     final DateTime now = DateTime.now();
-    final DateTimeRange? picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
-      initialDateRange: controller.fromDate != null && controller.toDate != null
-          ? DateTimeRange(start: controller.fromDate!, end: controller.toDate!)
-          : null,
-      helpText: getTranslated('select_date_range', context),
+    final DateTimeRange? picked = await pickLavkooDays(
+      context,
+      first: DateTime(now.year - 5),
+      last: now,
+      from: controller.fromDate,
+      to: controller.toDate,
     );
     if (picked != null && context.mounted) {
       await controller.applyDateRange(context, picked.start, picked.end);

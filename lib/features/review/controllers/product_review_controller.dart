@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
@@ -209,11 +210,11 @@ class ProductReviewController extends ChangeNotifier{
   DateFormat get dateFormat => _dateFormat;
 
   void selectDate(String type, BuildContext context){
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       if (type == 'start'){

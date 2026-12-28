@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/chearance_slale_add_model.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/clearance_config_model.dart';
@@ -497,11 +498,11 @@ class ClearanceSaleController extends ChangeNotifier {
   void selectDate(String type, BuildContext context) async {
     TimeOfDay? time;
 
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime.now(),
+      last: DateTime(2030),
     ).then((date) async {
       if (date == null) return;
       time = await showCustomTimePicker();

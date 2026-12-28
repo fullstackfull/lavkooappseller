@@ -1,12 +1,13 @@
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
-import 'package:syriacosmeticsmanger/features/restock/widgets/restock_calender_widget.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -65,7 +66,7 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
             ActionChip(
               avatar: Icon(Icons.calendar_today_outlined, size: 17, color: LavkooPalette.of(context).primary),
               label: Text('${_day(restockProvider.startDate, 'start_date')} – ${_day(restockProvider.endDate, 'end_date')}'),
-              onPressed: () => showDialog(context: context, builder: (_) => const RestockCalenderWidget()),
+              onPressed: () => _chooseTheDays(restockProvider),
             ),
           ]),
           if (restockProvider.brands?.isNotEmpty ?? false)
@@ -80,6 +81,20 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
         ]),
       );
     });
+  }
+
+  Future<void> _chooseTheDays(RestockController restock) async {
+    final DateFormat written = DateFormat('yyyy-MM-dd');
+    final DateTimeRange? days = await pickLavkooDays(
+      context,
+      title: getTranslated('restoke_request_date', context),
+      first: DateTime(2020),
+      last: DateTime.now(),
+      from: DateTime.tryParse(restock.startDate ?? ''),
+      to: DateTime.tryParse(restock.endDate ?? ''),
+    );
+    if (days == null || !mounted) return;
+    restock.selectDate(context, written.format(days.start), written.format(days.end));
   }
 
   String _day(String? date, String name) => date != null

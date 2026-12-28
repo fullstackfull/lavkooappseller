@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -290,11 +291,11 @@ class ShopController extends ChangeNotifier {
 
     // A vacation that has begun, or is over, holds a day the calendar no longer offers.
     final DateTime now = DateTime.now();
-    showDatePicker(
-      context: context,
-      initialDate: dateTime == null || dateTime.isBefore(now) ? now : dateTime,
-      firstDate: now,
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: dateTime == null || dateTime.isBefore(now) ? now : dateTime,
+      first: now,
+      last: DateTime(2030),
     ).then((date) async {
       if (date == null) return;
       time = await showCustomTimePicker(dateTime: dateTime);
@@ -428,11 +429,11 @@ class ShopController extends ChangeNotifier {
   }
 
   Future<DateTime?> pickDate(BuildContext context, index) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1950),
-      lastDate: DateTime(2101),
+    final DateTime? picked = await pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(1950),
+      last: DateTime(2101),
     );
 
     if (picked == null) return null;
@@ -520,11 +521,11 @@ class ShopController extends ChangeNotifier {
 
 
   Future<DateTime?> pickTinExpireDate(BuildContext context) async {
-    final DateTime? picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2101),
+    final DateTime? picked = await pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime.now(),
+      last: DateTime(2101),
     );
 
     _tinExpireDate = picked;

@@ -3,6 +3,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -136,11 +137,11 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
 
   Future <void> selectDate(BuildContext context, {DateTime? dateTime})async {
-    await showDatePicker(
-      context: context,
-      initialDate: dateTime ?? DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    await pickLavkooDay(
+      context,
+      day: dateTime ?? DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       _startDate = date;
@@ -180,11 +181,11 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   DateFormat get dateFormatFilter => _dateFormat;
 
   void selectFilterDate(String type, BuildContext context){
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       if (type == 'start') {

@@ -4,6 +4,7 @@ import 'package:intl/intl.dart' as intl;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -111,11 +112,12 @@ class PlatformDayField extends StatelessWidget {
   static const int _yearsAhead = 5;
 
   Future<void> _choose(BuildContext context) async {
-    final DateTime? chosen = await showDatePicker(
-      context: context,
-      initialDate: day.isBefore(first) ? first : day,
-      firstDate: first,
-      lastDate: DateTime(first.year + _yearsAhead),
+    final DateTime? chosen = await pickLavkooDay(
+      context,
+      title: name,
+      day: day.isBefore(first) ? first : day,
+      first: first,
+      last: DateTime(first.year + _yearsAhead),
     );
     if (chosen != null) onChosen(chosen);
   }

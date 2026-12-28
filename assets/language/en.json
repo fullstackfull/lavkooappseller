@@ -3168,5 +3168,18 @@
   "platform_admin_alerts_waiting": "Alerts waiting for you",
   "platform_admin_nothing_waits": "Nothing is waiting for you here",
   "no_orders_these_days": "No orders on these days",
-  "draw_the_liquid_or_type": "Draw the liquid up or down, or type the number."
+  "draw_the_liquid_or_type": "Draw the liquid up or down, or type the number.",
+  "which_day": "Which day?",
+  "which_days": "Which days?",
+  "which_hour": "What time?",
+  "choose_the_first_day": "Choose the first day",
+  "choose_the_last_day_or_keep": "Choose the last day, or keep this one",
+  "month_before": "The month before",
+  "month_after": "The month after",
+  "month": "Month",
+  "year": "Year",
+  "hour": "Hour",
+  "minute": "Minute",
+  "last_seven_days": "Last 7 days",
+  "last_thirty_days": "Last 30 days"
 }

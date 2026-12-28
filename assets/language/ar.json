@@ -3168,5 +3168,18 @@
   "platform_admin_alerts_waiting": "تنبيهات بانتظارك",
   "platform_admin_nothing_waits": "لا شيء بانتظارك هنا",
   "no_orders_these_days": "لا طلبات في هذه الأيام",
-  "draw_the_liquid_or_type": "اسحب السائل إلى أعلى أو إلى أسفل، أو اكتب العدد."
+  "draw_the_liquid_or_type": "اسحب السائل إلى أعلى أو إلى أسفل، أو اكتب العدد.",
+  "which_day": "أي يوم؟",
+  "which_days": "أي الأيام؟",
+  "which_hour": "أي ساعة؟",
+  "choose_the_first_day": "اختر اليوم الأول",
+  "choose_the_last_day_or_keep": "اختر اليوم الأخير، أو اكتفِ بهذا اليوم",
+  "month_before": "الشهر السابق",
+  "month_after": "الشهر التالي",
+  "month": "الشهر",
+  "year": "السنة",
+  "hour": "الساعة",
+  "minute": "الدقيقة",
+  "last_seven_days": "آخر 7 أيام",
+  "last_thirty_days": "آخر 30 يومًا"
 }

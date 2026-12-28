@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
@@ -35,13 +36,12 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
   }
 
   Future<void> _pickRange(ReportController reports) async {
-    final DateTimeRange? range = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(2020),
-      lastDate: DateTime.now(),
-      initialDateRange: reports.customFrom != null && reports.customTo != null
-          ? DateTimeRange(start: reports.customFrom!, end: reports.customTo!)
-          : null,
+    final DateTimeRange? range = await pickLavkooDays(
+      context,
+      first: DateTime(2020),
+      last: DateTime.now(),
+      from: reports.customFrom,
+      to: reports.customTo,
     );
 
     if (range != null) {
