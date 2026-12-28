@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_texture.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A ticket: what it is worth stands on the part that is torn off, whom it is for and until when on the
@@ -14,6 +16,7 @@ class LavkooTicketWidget extends StatelessWidget {
     required this.child,
     this.onTap,
     this.isSpent = false,
+    this.isLit = false,
     this.stub = 112,
     this.margin = EdgeInsets.zero,
   });
@@ -22,6 +25,10 @@ class LavkooTicketWidget extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
   final bool isSpent;
+
+  /// Whether it can be used today: what it is worth then stands in the light of a stage, and wants the
+  /// colours of the night.
+  final bool isLit;
 
   /// How wide the part is that is torn off, in letters of the usual size.
   final double stub;
@@ -45,6 +52,7 @@ class LavkooTicketWidget extends StatelessWidget {
           isRtl: Directionality.of(context) == TextDirection.rtl,
           ground:
               isSpent ? palette.fill : palette.accent.withValues(alpha: .14),
+          light: isLit && !isSpent ? _light(context, palette) : null,
           hatch: isSpent ? palette.border : null,
           line: palette.strongBorder,
         ),
@@ -70,11 +78,20 @@ class LavkooTicketWidget extends StatelessWidget {
   }
 }
 
+List<Color> _light(BuildContext context, LavkooPalette palette) =>
+    Theme.of(context).brightness == Brightness.light
+        ? LavkooLight.of(context).stage
+        : <Color>[
+            palette.accent.withValues(alpha: .34),
+            palette.accent.withValues(alpha: .1)
+          ];
+
 class _Stub extends CustomPainter {
   const _Stub({
     required this.width,
     required this.isRtl,
     required this.ground,
+    required this.light,
     required this.hatch,
     required this.line,
   });
@@ -82,6 +99,7 @@ class _Stub extends CustomPainter {
   final double width;
   final bool isRtl;
   final Color ground;
+  final List<Color>? light;
   final Color? hatch;
   final Color line;
 
@@ -91,7 +109,17 @@ class _Stub extends CustomPainter {
     final Rect stub = isRtl
         ? Rect.fromLTRB(tear, 0, size.width, size.height)
         : Rect.fromLTRB(0, 0, tear, size.height);
-    canvas.drawRect(stub, Paint()..color = ground);
+    final Paint paint = Paint()..color = ground;
+    if (light != null) {
+      paint
+        ..color = const Color(0xFF000000)
+        ..shader = LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: light!)
+            .createShader(stub);
+    }
+    canvas.drawRect(stub, paint);
     if (hatch != null) {
       canvas.drawRect(stub, LavkooTexture.hatch(hatch!, line: 1.5, step: 9));
     }
@@ -108,16 +136,20 @@ class _Stub extends CustomPainter {
       old.width != width ||
       old.isRtl != isRtl ||
       old.ground != ground ||
+      !listEquals(old.light, light) ||
       old.hatch != hatch ||
       old.line != line;
 }
 
-/// Four round corners, and a half-round bite above and below where the ticket is torn.
+/// Four round corners, and a half-round bite above and below where the ticket is torn; of a ticket that
+/// stands [isUpright], at its two sides.
 class LavkooTicketBorder extends OutlinedBorder {
-  const LavkooTicketBorder({required this.stub, super.side});
+  const LavkooTicketBorder(
+      {required this.stub, this.isUpright = false, super.side});
 
-  /// How far from the beginning of the line it is torn.
+  /// How far from the beginning of the line it is torn, or from above.
   final double stub;
+  final bool isUpright;
 
   static const double bite = 9;
 
@@ -126,8 +158,12 @@ class LavkooTicketBorder extends OutlinedBorder {
     final double tear = textDirection == TextDirection.rtl
         ? rect.right - stub
         : rect.left + stub;
-    Rect biteAt(double y) =>
-        Rect.fromCircle(center: Offset(tear, y), radius: bite);
+    final List<Offset> bites = isUpright
+        ? <Offset>[
+            Offset(rect.left, rect.top + stub),
+            Offset(rect.right, rect.top + stub)
+          ]
+        : <Offset>[Offset(tear, rect.top), Offset(tear, rect.bottom)];
 
     return Path.combine(
       PathOperation.difference,
@@ -135,8 +171,10 @@ class LavkooTicketBorder extends OutlinedBorder {
         ..addRRect(RRect.fromRectAndRadius(
             rect, const Radius.circular(LavkooShape.card))),
       Path()
-        ..addArc(biteAt(rect.top), 0, 2 * math.pi)
-        ..addArc(biteAt(rect.bottom), 0, 2 * math.pi),
+        ..addArc(
+            Rect.fromCircle(center: bites.first, radius: bite), 0, 2 * math.pi)
+        ..addArc(
+            Rect.fromCircle(center: bites.last, radius: bite), 0, 2 * math.pi),
     );
   }
 
@@ -152,17 +190,20 @@ class LavkooTicketBorder extends OutlinedBorder {
   }
 
   @override
-  LavkooTicketBorder copyWith({BorderSide? side}) =>
-      LavkooTicketBorder(stub: stub, side: side ?? this.side);
+  LavkooTicketBorder copyWith({BorderSide? side}) => LavkooTicketBorder(
+      stub: stub, isUpright: isUpright, side: side ?? this.side);
 
   @override
-  LavkooTicketBorder scale(double t) =>
-      LavkooTicketBorder(stub: stub * t, side: side.scale(t));
+  LavkooTicketBorder scale(double t) => LavkooTicketBorder(
+      stub: stub * t, isUpright: isUpright, side: side.scale(t));
 
   @override
   bool operator ==(Object other) =>
-      other is LavkooTicketBorder && other.stub == stub && other.side == side;
+      other is LavkooTicketBorder &&
+      other.stub == stub &&
+      other.isUpright == isUpright &&
+      other.side == side;
 
   @override
-  int get hashCode => Object.hash(stub, side);
+  int get hashCode => Object.hash(stub, isUpright, side);
 }

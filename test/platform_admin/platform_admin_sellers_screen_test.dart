@@ -197,7 +197,7 @@ void main() {
       expect(inTile(biggestShop, find.text('Approved')), findsOneWidget);
       expect(inTile(biggestShop, find.textContaining('Vendor #10')),
           findsOneWidget);
-      expect(inTile(biggestShop, find.textContaining('Shop Name #2')),
+      expect(inTile(biggestShop, find.textContaining('Shop number: 2')),
           findsOneWidget);
       expect(inTile(biggestShop, find.textContaining('Products: 9')),
           findsOneWidget);
@@ -277,7 +277,7 @@ void main() {
           findsOneWidget);
       // No shop row, so no shop id in the line and no word about its approval:
       // an account with no shop is not a shop whose approval is nothing.
-      expect(inTile(unnamedShop, find.textContaining('Shop Name #')),
+      expect(inTile(unnamedShop, find.textContaining('Shop number: ')),
           findsNothing);
       expect(inTile(unnamedShop, find.textContaining('Vendor #12')),
           findsOneWidget);

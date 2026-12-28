@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
@@ -7,7 +8,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_staff_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_seller_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// One market's shops, the largest holding first: who sells here, and who may
 /// work here.
@@ -56,11 +56,12 @@ class PlatformAdminSellersScreen extends StatelessWidget {
           chooseOneMarket:
               getTranslated('platform_admin_sellers_one_market', context)!,
           nothingHere: getTranslated('platform_admin_no_sellers', context)!,
+          emptyScene: LavkooScene.door,
           rows: <Widget>[
             for (final PlatformSellerModel seller in controller.sellers)
               Padding(
                 padding:
-                    const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
+                    const EdgeInsets.only(bottom: 24),
                 child: PlatformSellerTile(seller: seller),
               ),
           ],

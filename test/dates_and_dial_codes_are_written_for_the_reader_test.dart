@@ -37,7 +37,6 @@ void main() {
       DateConverter.convertStringTimeToDate(moment),
       DateConverter.convertStringTimeToDateChatting(moment),
       DateConverter.formatTimeDateShort(moment),
-      DateConverter.formatDateWithCommaAnd24Hour(moment),
       DateConverter.dateStringMonthYear(moment),
       DateConverter.dateTimeStringToMonthAndTime(iso),
       DayNames.ofTheServer(page, 'Dec'),

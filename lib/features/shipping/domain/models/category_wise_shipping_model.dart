@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
+
 class CategoryWiseShippingModel {
   List<AllCategoryShippingCost>? allCategoryShippingCost;
 
@@ -77,6 +79,7 @@ class Category {
   String? name;
   String? slug;
   String? icon;
+  ImageFullUrl? iconFullUrl;
   int? parentId;
   int? position;
   String? createdAt;
@@ -90,6 +93,7 @@ class Category {
         this.name,
         this.slug,
         this.icon,
+        this.iconFullUrl,
         this.parentId,
         this.position,
         this.createdAt,
@@ -108,6 +112,7 @@ class Category {
     }
     slug = json['slug'];
     icon = json['icon'];
+    if (json['icon_full_url'] is Map<String, dynamic>) iconFullUrl = ImageFullUrl.fromJson(json['icon_full_url']);
     parentId = json['parent_id'];
     position = json['position'];
     createdAt = json['created_at'];

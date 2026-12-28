@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
@@ -37,11 +36,15 @@ class ProfileRepository implements ProfileRepositoryInterface{
     fields.addAll(<String, String>{
       '_method': 'put', 'f_name': userInfoModel.fName!, 'l_name': userInfoModel.lName!, 'phone': userInfoModel.phone!,
     });
+    // The server sets the account the shop is paid to by what this form names: left out, it would be deleted by a new name.
+    final Map<String, String?> account = <String, String?>{
+      'bank_name': seller.bankName, 'branch': seller.branch, 'holder_name': seller.holderName, 'account_no': seller.accountNo,
+    };
+    for (final MapEntry<String, String?> known in account.entries) {
+      if (known.value != null) fields[known.key] = known.value!;
+    }
     if(password.isNotEmpty) {
       fields.addAll({'password': password});
-    }
-    if (kDebugMode) {
-      print(fields.toString());
     }
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);

@@ -2,23 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_reading_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/features/reports/domain/models/report_models.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/counted_beads_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/report_end_widget.dart';
 import 'package:syriacosmeticsmanger/features/reports/widgets/report_export_button_widget.dart';
-import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
-import 'package:syriacosmeticsmanger/utill/app_constants.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/report_period_picker_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/report_product_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/report_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/report_series_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/sellers_podium_widget.dart';
+import 'package:syriacosmeticsmanger/features/reports/widgets/sold_in_a_currency_widget.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 /// Products over a period: what is listed, what sold, and what earned the most.
 class ProductReportScreen extends StatefulWidget {
@@ -70,11 +78,116 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(
-        title: getTranslated('product_report', context),
-        isAction: true,
-        isTooltip: true,
-        widget: ReportExportButtonWidget(options: [
+      appBar: CustomAppBarWidget(title: getTranslated('product_report', context)),
+      body: Consumer<ReportController>(
+        builder: (BuildContext context, ReportController reports, _) {
+          final ProductReportModel? report = reports.productReport;
+
+          return RefreshIndicator(
+            onRefresh: () => reports.getProductReport(),
+            child: NotificationListener<ScrollEndNotification>(
+              onNotification: (ScrollEndNotification end) {
+                if (end.metrics.extentAfter < 400) {
+                  reports.readFurtherProducts();
+                }
+                return false;
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.only(top: 6, bottom: 32),
+                children: <Widget>[
+                  ReportPeriodPickerWidget(
+                    period: report?.period ?? ReportPeriodModel(),
+                    selected: reports.productPeriod,
+                    onChanged: (String type) =>
+                        reports.getProductReport(dateType: type),
+                    onPickRange: () => _pickRange(reports),
+                  ),
+                  const SizedBox(height: 14),
+                  if (report != null)
+                    ..._report(context, reports, report)
+                  else if (reports.isLoading) ...const <Widget>[
+                    LavkooBonesWidget(of: LavkooBones.stage, height: 230),
+                    SizedBox(height: 20),
+                    LavkooBonesWidget(of: LavkooBones.niches),
+                  ] else
+                    LavkooEmptyWidget(
+                      scene: LavkooScene.lipstickChart,
+                      title: getTranslated('no_report_yet', context)!,
+                      note: getTranslated('no_report_yet_note', context),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _report(BuildContext context, ReportController reports,
+      ProductReportModel report) {
+    return <Widget>[
+      _stage(context, report),
+      if (report.topProducts.isNotEmpty) ...<Widget>[
+        LavkooSectionTitleWidget(
+          title: getTranslated('best_selling_products', context)!,
+          note: getTranslated('since_the_shop_opened', context),
+          padding: const EdgeInsets.fromLTRB(20, 34, 20, 18),
+        ),
+        SellersPodiumWidget(products: report.topProducts),
+      ],
+      LavkooSectionTitleWidget(
+        title: getTranslated('total_products', context)!,
+        padding: const EdgeInsets.fromLTRB(20, 34, 20, 14),
+        trailing: LavkooFigureText('${report.listedTotal}',
+            size: 24, color: LavkooPalette.of(context).text),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: CountedBeadsWidget(
+            shape: BeadShape.flacon,
+            kinds: <CountedBeads>[
+              CountedBeads(
+                  fill: BeadFill.full,
+                  count: report.active,
+                  name: getTranslated('active', context)!),
+              CountedBeads(
+                  fill: BeadFill.half,
+                  count: report.pending,
+                  name: getTranslated('pending', context)!),
+              CountedBeads(
+                  fill: BeadFill.struck,
+                  count: report.rejected,
+                  name: getTranslated('rejected', context)!),
+            ]),
+      ),
+      if (report.chart.length > 1) _listed(context, report.chart),
+      if (report.products.isNotEmpty) ...<Widget>[
+        LavkooSectionTitleWidget(
+          title: getTranslated('products', context)!,
+          note: getTranslated('newest_first', context),
+          padding: const EdgeInsets.fromLTRB(20, 34, 20, 6),
+        ),
+        for (final ReportProductModel product in report.products)
+          _product(context, product),
+        ReportEndWidget(
+            shown: report.products.length,
+            total: report.totalProductCount,
+            isReading: reports.isReadingFurther),
+      ],
+    ];
+  }
+
+  /// What the products of the shop earned in the period.
+  ///
+  /// Two currencies in it and there is no one sales value: each is shown by itself, with the reason
+  /// the server gave. The refusal is never read as a zero (K-04.2).
+  Widget _stage(BuildContext context, ProductReportModel report) {
+    return LavkooStageWidget(
+      litBy: '${report.period.from} ${report.period.to}',
+      buttons: <Widget>[
+        ReportExportButtonWidget(options: <ReportExportOption>[
           ReportExportOption(
             uri: AppConstants.productReportExportUri,
             fileName: 'product-report.xlsx',
@@ -83,231 +196,121 @@ class _ProductReportScreenState extends State<ProductReportScreen> {
             queryParameters: _exportQuery(context),
           ),
         ]),
-      ),
-      body: Consumer<ReportController>(
-        builder: (context, reports, _) {
-          final ProductReportModel? report = reports.productReport;
-
-          return RefreshIndicator(
-            onRefresh: () => reports.getProductReport(),
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 32),
-              children: [
-                ReportPeriodPickerWidget(
-                  period: report?.period ?? ReportPeriodModel(),
-                  selected: reports.productPeriod,
-                  onChanged: (type) => reports.getProductReport(dateType: type),
-                  onPickRange: () => _pickRange(reports),
-                ),
-                const SizedBox(height: 14),
-                if (report == null)
-                  reports.isLoading
-                      ? const LavkooBonesWidget(
-                          height: 150, count: 4, padding: EdgeInsets.zero)
-                      : LavkooEmptyWidget(
-                          scene: LavkooScene.lipstickChart,
-                          title: getTranslated('no_report_yet', context)!,
-                          note: getTranslated('no_report_yet_note', context),
-                        )
-                else ...[
-                  LavkooNightPanelWidget(
-                    margin: EdgeInsets.zero,
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          LavkooMainFigureWidget(
-                            name: getTranslated(
-                                report.totalsRefused
-                                    ? 'quantity_sold'
-                                    : 'sales',
-                                context)!,
-                            value: report.totalsRefused
-                                ? report.soldQuantity.toStringAsFixed(0)
-                                : PriceConverter.convertPrice(
-                                    context, report.soldAmount ?? 0),
-                          ),
-                          const SizedBox(height: 12),
-                          // The quantity is never refused, whatever the period holds:
-                          // a unit sold in Riyadh and a unit sold in Dubai are two
-                          // units. Only the two money figures can go missing.
-                          ReportRowWidget(
-                              label: 'quantity_sold',
-                              value: report.soldQuantity.toStringAsFixed(0)),
-                          if (!report.totalsRefused) ...[
-                            ReportRowWidget(
-                                label: 'discount_given',
-                                value: PriceConverter.convertPrice(
-                                    context, report.discountGiven ?? 0)),
-                          ],
-                        ]),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Two currencies in the period and there is no one sales
-                  // value to show, so the reason goes where the figures would
-                  // have been and each currency is listed under it, as the
-                  // order report does for its amounts.
-                  //
-                  // These two rows used to hand `PriceConverter` the server's
-                  // null directly, and that converter dereferences the figure
-                  // it is given (`price!`): the screen a seller opens to read
-                  // what their products earned threw instead of drawing, and
-                  // the one fix nobody should make is the obvious one of
-                  // reading the refusal as zero (K-04.2).
-                  if (report.totalsRefused) ...[
-                    ..._perCurrency(context, report),
-                  ],
-
-                  _listed(context, report),
-
-                  ReportChartWidget(
-                      chart: report.chart, title: 'products_listed_over_time'),
-
-                  if (report.topProducts.isNotEmpty)
-                    LavkooRowsWidget(
-                      title: getTranslated('best_selling_products', context),
-                      margin: const EdgeInsets.only(top: 24),
-                      children: [
-                        for (final (int index, product)
-                            in report.topProducts.indexed)
-                          _row(
-                            context,
-                            place: index + 1,
-                            name: product.name ?? '#${product.productId}',
-                            amount: product.totalAmount,
-                            facts: {
-                              'quantity_sold':
-                                  product.totalQuantity.toStringAsFixed(0),
-                            },
-                          ),
-                      ],
-                    ),
-
-                  if (report.products.isNotEmpty)
-                    LavkooRowsWidget(
-                      title:
-                          '${getTranslated('products', context)} (${report.totalProductCount})',
-                      margin: const EdgeInsets.only(top: 24),
-                      children: [
-                        for (final product in report.products)
-                          _row(
-                            context,
-                            name: product.name ?? '#${product.id}',
-                            amount: product.unitPrice,
-                            facts: {
-                              'current_stock': '${product.currentStock}',
-                              if (product.soldQuantity > 0)
-                                'quantity_sold':
-                                    product.soldQuantity.toStringAsFixed(0),
-                            },
-                          ),
-                      ],
-                    ),
-                ],
+      ],
+      child: Builder(builder: (BuildContext context) {
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              LavkooStageNameWidget(getTranslated('sales', context)!,
+                  note:
+                      ReportPeriodPickerWidget.daysOf(context, report.period)),
+              const SizedBox(height: 14),
+              if (report.totalsRefused) ...[
+                ..._perCurrency(context, report),
+              ] else
+                LavkooCountWidget(
+                    PriceConverter.convertPrice(
+                        context, report.soldAmount ?? 0),
+                    size: 50,
+                    markColor: LavkooPalette.of(context).accent),
+              const SizedBox(height: 16),
+              // The quantity is never refused, whatever the period holds: a unit sold in Riyadh and a
+              // unit sold in Dubai are two units. Only the two money figures can go missing.
+              ReportRowWidget(
+                  label: 'quantity_sold',
+                  value: report.soldQuantity.toStringAsFixed(0)),
+              if (!report.totalsRefused) ...[
+                ReportRowWidget(
+                    label: 'discount_given',
+                    value: PriceConverter.convertPrice(
+                        context, report.discountGiven ?? 0)),
               ],
-            ),
-          );
-        },
-      ),
+            ]);
+      }),
     );
   }
 
-  /// How many products the seller has listed, and how many of them the shop lets be sold.
-  Widget _listed(BuildContext context, ProductReportModel report) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooFiguresWidget(figures: [
-      LavkooFigure(
-          name: getTranslated('total_products', context)!,
-          value: '${report.listedTotal}',
-          icon: Icons.inventory_2_outlined),
-      LavkooFigure(
-          name: getTranslated('active', context)!,
-          value: '${report.active}',
-          icon: Icons.check_circle_outline_rounded,
-          color: palette.success),
-      LavkooFigure(
-          name: getTranslated('pending', context)!,
-          value: '${report.pending}',
-          icon: Icons.schedule_rounded,
-          color: report.pending > 0 ? palette.warning : null),
-      LavkooFigure(
-          name: getTranslated('rejected', context)!,
-          value: '${report.rejected}',
-          icon: Icons.block_rounded,
-          color: report.rejected > 0 ? palette.error : null),
-    ]);
-  }
-
-  Widget _row(BuildContext context,
-      {required String name,
-      required double amount,
-      required Map<String, String> facts,
-      int? place}) {
+  /// When the products came into the shop, which is another matter than what they sold.
+  Widget _listed(BuildContext context, ReportChartModel chart) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-      child: Row(children: [
-        if (place != null)
-          SizedBox(
-            width: 28,
-            child: Text('$place',
-                style: robotoBold.copyWith(
-                    fontSize: 16, color: palette.mutedText)),
-          ),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: robotoMedium.copyWith(
-                    fontSize: 14.5, height: 1.35, color: palette.text)),
-            const SizedBox(height: 2),
-            Text(
-                facts.entries
-                    .map((fact) =>
-                        '${getTranslated(fact.key, context) ?? fact.key}: ${fact.value}')
-                    .join(' · '),
-                style: robotoRegular.copyWith(
-                    fontSize: 12.5, color: palette.mutedText)),
-          ]),
-        ),
-        const SizedBox(width: 12),
-        Text(PriceConverter.convertPrice(context, amount),
-            style:
-                robotoBold.copyWith(fontSize: 15, color: palette.primary)),
-      ]),
+      padding: const EdgeInsets.fromLTRB(20, 30, 20, 0),
+      child: LavkooReadingWidget(
+          builder: (BuildContext context, LavkooReading reading) {
+        final int place = reading.place ?? ReportSeriesWidget.lastOf(chart);
+
+        return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              LavkooFairLineWidget(
+                words: Text(getTranslated('products_listed_over_time', context)!,
+                    style: LavkooType.label.copyWith(color: palette.text)),
+                figure: Text.rich(TextSpan(children: <InlineSpan>[
+                  lavkooFigureSpan(_count(chart.values[place]),
+                      size: 18, color: palette.text),
+                  TextSpan(
+                      text: '  ${ReportSeriesWidget.nameOf(context, chart, place)}',
+                      style:
+                          LavkooType.note.copyWith(color: palette.secondText)),
+                ])),
+              ),
+              const SizedBox(height: 10),
+              ReportSeriesWidget(
+                chart: chart,
+                label: getTranslated('products_listed_over_time', context)!,
+                written: _count,
+                reading: reading,
+                height: 104,
+              ),
+            ]);
+      }),
     );
   }
 
-  /// What the period sold, in each currency it was sold in.
-  ///
-  /// The reason first, in the seller's language, then one card per currency
-  /// with that currency's own real figures -- the same shape the order report
-  /// and the statement use. Deliberately not one number with a footnote: the
-  /// figure is the thing a seller reads, and there isn't one.
+  Widget _product(BuildContext context, ReportProductModel product) {
+    return ReportProductRowWidget(
+      picture: product.thumbnail,
+      name: product.name ?? '#${product.id}',
+      figure: PriceConverter.convertPrice(context, product.unitPrice),
+      facts: <String, String>{
+        'current_stock': '${product.currentStock}',
+        if (product.soldQuantity > 0)
+          'quantity_sold': _count(product.soldQuantity),
+      },
+    );
+  }
+
+  /// What the period sold in each of its currencies, and why the figures are not one.
   List<Widget> _perCurrency(BuildContext context, ProductReportModel report) {
-    return [
-      ReportRefusalWidget(
-          reason: getTranslated(report.totalsRefusedBecause!, context) ??
-              report.totalsRefusedBecause!),
-      ...report.totalsByCurrency.map((group) => LavkooGroupWidget(
-            title: group.currencyCode,
-            child: Column(children: [
-              ReportRowWidget(
-                  label: 'quantity_sold',
-                  value: _count(group['sold_quantity'])),
-              ReportRowWidget(
-                  label: 'sales_value', value: _amount(context, group.currencyCode, group['sold_amount'])),
-              ReportRowWidget(
-                  label: 'discount_given',
-                  value: _amount(context, group.currencyCode, group['discount_given'])),
-            ]),
-          )),
+    return <Widget>[
+      ...report.totalsByCurrency.map((group) => _inOneCurrency(context, group)),
+      Text(
+          getTranslated(report.totalsRefusedBecause!, context) ??
+              report.totalsRefusedBecause!,
+          style: LavkooType.note
+              .copyWith(color: LavkooPalette.of(context).mutedText)),
     ];
+  }
+
+  Widget _inOneCurrency(BuildContext context, ReportCurrencyFiguresModel group) {
+    final List<Widget> facts = <Widget>[
+      ReportRowWidget(
+        label: 'quantity_sold',
+        value: _count(group['sold_quantity']),
+      ),
+      ReportRowWidget(
+        label: 'discount_given',
+        value: _amount(context, group.currencyCode, group['discount_given']),
+      ),
+    ];
+
+    return SoldInACurrencyWidget(
+      currencyCode: group.currencyCode,
+      label: 'sales_value',
+      value: _amount(context, group.currencyCode, group['sold_amount']),
+      facts: facts,
+    );
   }
 
   /// A figure in its own currency, never converted to the display currency: the

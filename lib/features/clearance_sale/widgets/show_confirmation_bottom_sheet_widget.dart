@@ -1,35 +1,48 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
+import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/sale_tags_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-class ShowConfirmationBottomSheetWidget extends StatelessWidget {
+/// Asks before the sale is opened to buyers: its tags hang lit, as they are about to on every product of it.
+class ShowConfirmationBottomSheetWidget extends StatefulWidget {
   final bool isActive;
-  const ShowConfirmationBottomSheetWidget ({super.key, required this.isActive});
+  const ShowConfirmationBottomSheetWidget({super.key, required this.isActive});
 
   @override
-  Widget build(BuildContext context) {
-    return LavkooSheetWidget(
-      title: getTranslated('clearance_sale_confirmation', context)!,
-      actions: [
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(getTranslated('cancel', context)!)),
-        FilledButton(
-          onPressed: () async {
-            final clearanceController = Provider.of<ClearanceSaleController>(context, listen: false);
-            await clearanceController.updateConfigStatus(isActive ? 1 : 0);
+  State<ShowConfirmationBottomSheetWidget> createState() =>
+      _ShowConfirmationBottomSheetWidgetState();
+}
 
-            if (context.mounted) {
-              Navigator.pop(context);
-            }
-          },
-          child: Text(getTranslated('ok', context)!),
-        ),
-      ],
-      child: Text(getTranslated('clearance_sale_customer_message', context)!,
-          style: robotoRegular.copyWith(fontSize: 14.5, height: 1.7, color: LavkooPalette.of(context).mutedText)),
-    );
+class _ShowConfirmationBottomSheetWidgetState
+    extends State<ShowConfirmationBottomSheetWidget> {
+  bool _isSent = false;
+
+  Future<void> _turn() async {
+    setState(() => _isSent = true);
+    await Provider.of<ClearanceSaleController>(context, listen: false)
+        .updateConfigStatus(widget.isActive ? 1 : 0);
+    if (mounted) Navigator.pop(context);
   }
+
+  @override
+  Widget build(BuildContext context) => LavkooSheetWidget(
+        title: getTranslated('clearance_sale_confirmation', context)!,
+        actions: <Widget>[
+          OutlinedButton(
+              onPressed: _isSent ? null : () => Navigator.pop(context),
+              child: Text(getTranslated('cancel', context)!)),
+          LavkooBusyButtonWidget(
+              text: getTranslated('turn_on', context)!,
+              isBusy: _isSent,
+              onPressed: _turn),
+        ],
+        child: LavkooSaleTagsWidget(
+          tags: 3,
+          isOn: true,
+          words: getTranslated('clearance_sale_customer_message', context)!,
+        ),
+      );
 }

@@ -10,8 +10,11 @@ abstract final class DayNames {
       ? moment.toLocal()
       : DateTime.tryParse('${moment ?? ''}')?.toLocal();
 
-  static String _language(BuildContext context) =>
-      Localizations.localeOf(context).languageCode;
+  /// English under the name by which its words are at hand before the languages of the app have been read.
+  static String _language(BuildContext context) {
+    final String language = Localizations.localeOf(context).languageCode;
+    return language == 'en' ? 'en_US' : language;
+  }
 
   static String day(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
@@ -23,6 +26,12 @@ abstract final class DayNames {
   /// The day by its name and its date, for the head of a page and for a day of a chart.
   static String named(BuildContext context, DateTime day) =>
       DateFormat('EEEE d MMMM', _language(context)).format(day);
+
+  static String weekday(BuildContext context, DateTime day) =>
+      DateFormat('EEEE', _language(context)).format(day);
+
+  static String month(BuildContext context, DateTime day) =>
+      DateFormat.yMMMM(_language(context)).format(day);
 
   static String hour(BuildContext context, Object? moment) {
     final DateTime? read = _read(moment);
@@ -73,6 +82,20 @@ abstract final class DayNames {
                     : 'd MMM yyyy',
             _language(context))
         .format(read);
+  }
+
+  /// How long something takes or has taken: hours, days and hours, and whole days once a week is full.
+  static String span(BuildContext context, double hours) {
+    final int whole = hours.abs().round();
+    final int days = whole ~/ 24;
+    if (days == 0) return Counted.hours.inWords(context, whole);
+
+    final String inDays = Counted.days.inWords(context, days);
+    if (days >= 7 || whole % 24 == 0) return inDays;
+    return getTranslated('days_and_hours', context)!
+        .replaceFirst('{days}', inDays)
+        .replaceFirst(
+            '{hours}', Counted.hours.inWords(context, whole % 24));
   }
 
   /// How long ago, for what waits: minutes, hours, days, and the date once a week has gone by.

@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field whose answer is picked from a list. The list rises as a sheet, and a long one can be
 /// searched.
@@ -103,7 +101,7 @@ class _OptionsState<T> extends State<_Options<T>> {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text(getTranslated('nothing_found', context) ?? '',
-                style: robotoRegular.copyWith(color: palette.mutedText)),
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
           ),
         for (final MapEntry<T, String> option in shown) _row(palette, option),
       ]),
@@ -122,9 +120,10 @@ class _OptionsState<T> extends State<_Options<T>> {
       selected: isMarked,
       leading: field.leadingOf?.call(option.key),
       title: Text(option.value,
-          style: (isMarked ? robotoBold : robotoRegular).copyWith(
-              fontSize: 14.5,
-              color: isMarked ? palette.primary : palette.text)),
+          style: LavkooType.words(
+              14.5,
+              isMarked ? FontWeight.w700 : FontWeight.w500,
+              isMarked ? palette.primary : palette.text)),
       trailing: isMarked
           ? Icon(Icons.check_rounded, size: 20, color: palette.primary)
           : null,

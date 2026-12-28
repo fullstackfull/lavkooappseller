@@ -16,6 +16,9 @@ Future<Directory> beAPhone(TestWidgetsFlutterBinding binding) async {
   final Directory files = await Directory.systemTemp.createTemp('a-phone-');
   addTearDown(() => files.deleteSync(recursive: true));
   filesOfThePhone = files;
+  addTearDown(() {
+    if (files.existsSync()) files.deleteSync(recursive: true);
+  });
   final TestDefaultBinaryMessenger phone = binding.defaultBinaryMessenger;
 
   TestFirebaseCoreHostApi.setUp(_AFirebaseWithACrashReporter());

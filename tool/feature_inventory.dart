@@ -12,6 +12,8 @@ import 'dart:io';
 
 /// What was moved on purpose, and the feature it is in now.
 const Map<String, String> movedTo = <String, String>{
+  // The page of the shop on the website, opened from a notice and from the shop itself.
+  'notification/address/baseUrl': 'shop',
   // The card of a product in the list, its four actions and the question before deleting it: they
   // stood in the shop feature and only the product list ever used them.
   'shop/action/deleteProduct': 'product',
@@ -34,6 +36,11 @@ const Map<String, String> movedTo = <String, String>{
   'action_center/page/NoDataScreen': 'shared',
   'chat/page/NoDataScreen': 'shared',
   'settings/page/NoDataScreen': 'shared',
+  // The three ways to charge for delivery are one page, which the profile opens as the settings do.
+  'profile/page/CategoryWiseShippingScreen': 'shipping',
+  'profile/page/OrderWiseShippingScreen': 'shipping',
+  'shipping/word/shipping_method_deleted_successfully': 'settings',
+  'shipping/word/shipping_method_updated_successfully': 'settings',
   'shipping/page/NoDataScreen': 'shared',
   'vat_management/page/NoDataScreen': 'shared',
   'delivery_man/page/NoDataScreen': 'shared',
@@ -41,12 +48,16 @@ const Map<String, String> movedTo = <String, String>{
   'seller_center/page/NoDataScreen': 'shared',
   'chat/word/search': 'shared',
   'notification/page/NoDataScreen': 'shared',
+  'review/page/NoDataScreen': 'shared',
+  'bulk_jobs/page/NoDataScreen': 'shared',
+  'brand_claims/page/NoDataScreen': 'shared',
   'reports/page/NoDataScreen': 'shared',
   'statement/page/NoDataScreen': 'shared',
   'transaction/page/NoDataScreen': 'shared',
   'wallet/page/NoDataScreen': 'shared',
   // The question before something that cannot be taken back is asked in LavkooAskWidget.
   'security/word/cancel': 'shared',
+  'automation/word/cancel': 'shared',
   // Two buttons whose word meant something else where it is still used: the one is "add a product" and
   // the other takes from the stock. They say what they add and whom they remove now.
   'settings/word/add_new': 'product',
@@ -104,6 +115,23 @@ const Map<String, String> movedTo = <String, String>{
   'order_edit/word/order': 'order_details',
   // Its buttons speak of the order; a cart is what the till has.
   'order_edit/word/update_cart': 'pos',
+  // A withdrawal and a payout are taken back after a question of the kit, LavkooAskWidget, which has the
+  // button that leaves everything as it is.
+  'transaction/word/cancel': 'shared',
+  'transaction/sheet/ConfirmationDialogWidget': 'shared',
+  'seller_center/sheet/ConfirmationDialogWidget': 'shared',
+  // The page of the taxes held one line, which led to the report. The menu opens the report itself.
+  'menu/page/VatManagementScreen': 'vat_management',
+  // The two days a time lies between are asked for by the leaves of a calendar, LavkooLeavesWidget.
+  'coupon/word/select_date': 'shared',
+  'vat_management/word/start_date': 'shared',
+  'vat_management/word/end_date': 'shared',
+  'clearance_sale/word/select_date': 'shared',
+  'clearance_sale/word/start_date': 'shared',
+  'clearance_sale/word/end_date': 'shared',
+  'review/word/select_date': 'shared',
+  // The report of the taxes held a controller of its scrolling; it hears the end of the list itself now.
+  'vat_management/action/dispose': 'shared',
   // The stock of a product and of its choices is written in one sheet, which restock owns.
   'product/action/calculateVariationQuantity': 'restock',
   // The page of a refund kept track of whether it was scrolled to its end and did nothing with it.
@@ -379,14 +407,161 @@ final RegExp _member = RegExp(r'\.([a-z]\w*)\b');
 /// list or a function; it is still said as long as the feature names it.
 final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
+/// What one word said is said by another word of the same feature.
+const Map<String, String> _saidOtherwise = <String, String>{
+  // A line of the log says in words whether it was answered or refused, and only the refusal keeps its number.
+  'platform_admin/word/platform_admin_audit_status': 'platform_admin_audit_answered',
+  'platform_admin/word/platform_admin_device_name_hint': 'platform_admin_device_name_note',
+  // The dots that stood in the empty field of the password are gone; the field carries its name above it.
+  'platform_admin/word/password_hint': 'password',
+  // The ways of an alert are the boards of a signpost, no longer the options of a plain dialog.
+  'platform_admin/sheet/SimpleDialog': 'PlatformSignpostSheet',
+  'platform_admin/sheet/SimpleDialogOption': 'PlatformSignpostSheet',
+  // The chosen products stand on a tray, and the list of what was not changed is a file, whatever its kind.
+  'bulk_jobs/word/clear': 'bulk_put_all_back',
+  'brand_claims/word/listings': 'products',
+  'brand_claims/word/your_claim': 'brand_your_requests',
+  'bulk_jobs/word/download_csv': 'bulk_save_as_file',
+  // What is missing in the form of an account is said beside each field, no longer once for all of them.
+  'shop/word/check_all_method_field_is_empty': 'fill_this_in',
+  'shop/word/do_you_want_to_to_enable_the': 'turn_on_this_account',
+  'shop/word/do_you_want_to_to_disable_the': 'turn_off_this_account',
+  'shop/word/payment_status': 'offered_when_you_withdraw',
+  // The two days of a vacation stand as one range, written by DayNames.
+  'shop/word/to': 'you_have_scheduled_shop',
+  'shop/word/active': 'offered_when_you_withdraw',
+  'shop/word/statuss': 'offered_when_you_withdraw',
+  'shop/word/payment_method_list': 'payment_info',
+  'shop/word/setup_store_mode': 'go_vacation_mode',
+  // The name of the shop was asked for as "first name".
+  'shop/word/enter_first_name': 'shop_name_is_required',
+  // The two leaves of the days carry their names themselves.
+  'shop/word/start_date': 'vacation_duration_type',
+  'shop/word/end_date': 'vacation_duration_type',
+  // The remark stands under the words of the letter, without a heading of its own.
+  'notification/word/note': 'notification_note',
+  // Everything that waits, as the figure over the four lamps.
+  'action_center/word/all': 'all_levels',
+  'action_center/word/dismiss': 'hide_this',
+  'action_center/word/hours_late': 'late_by',
+  // The day a matter was promised for, in a sentence of its own.
+  'control_tower/word/due': 'promised_for',
+  'control_tower/word/overdue': 'promised_day_passed',
+  'control_tower/word/escalated': 'raised_unanswered',
+  'control_tower/word/system_health': 'parts_of_the_shop',
+  'control_tower/word/update_status': 'where_it_stands',
+  // How often one customer may use a coupon stands among the terms of the whole coupon.
+  'coupon/word/limit_for': 'user_limit',
+  'coupon/word/user': 'user_limit',
+  // The figure is typed as large as it stands on the ticket, and a nought is its hint.
+  'coupon/word/discount_amount_hint': 'discount_amount',
+  'coupon/word/limit_user_hint': 'limit_for_same_user',
+  // Whether an order was paid is the stamp on its receipt.
+  'vat_management/word/payment': 'unpaid',
+  // The two lines of the page that led to the report, which the menu opens itself now.
+  'vat_management/word/reports': 'vat_report',
+  'vat_management/word/see_vat_collected_and_applied_on_transactions':
+      'total_vat_amount',
+  // The button of a question says itself what it does.
+  'security/word/confirm': 'remove_person',
+  'clearance_sale/word/no': 'cancel',
+  'clearance_sale/word/yes': 'take_out_of_the_sale',
+  'clearance_sale/word/ok': 'turn_on',
+  'menu/word/no': 'stay',
+  'menu/word/yes': 'delete_account',
+  // Why an account could not be closed is said in the sheet that asks, no longer in a dialog over it.
+  'menu/word/warning': 'your_account_was_not_deleted',
+  'menu/sheet/DeleteAccountWarningDialogWidget':
+      'SignOutConfirmationDialogWidget',
+  // The rules of a password stand beside its lock while one types.
+  'profile/word/password_be_at_least': 'enter_valid_password',
+  // Every failed way in was told as "not verified yet"; each is told for what it is now.
+  'auth/word/account_not_verified_yet': 'your_account_is_in_review_process',
+  // Each field of the door carries its name above it; the invented people of its hints are gone.
+  'auth/word/ENTER_YOUR_EMAIL': 'enter_email_address',
+  'auth/word/enter_your_password': 'password',
+  'auth/word/email_hint': 'email',
+  'auth/word/password_hint': 'password',
+  'auth/word/first_name_hint': 'first_name',
+  'auth/word/last_name_hint': 'last_name',
+  'auth/word/mobile_hint': 'phone',
+  'auth/word/number_hint': 'phone',
+  'auth/word/store_name_hint': 'shop_name',
+  'auth/word/address_hint': 'shop_address',
+  'auth/word/seller_information': 'who_opens_the_shop',
+  'auth/word/taxpayer_identification_number': 'tax_papers',
+  'auth/word/submit': 'send_the_application',
+  // The stamped paper says that the request was sent, without a message over it that says the same.
+  'auth/word/you_are_successfully_registered': 'shop_register_message1',
+  // After the message to the address of e-mail the page itself says where to look, no longer a dialog.
+  'auth/word/sent': 'look_into_your_mail',
+  'auth/action/animateTo': 'setIndexForTabBar',
+  'update/word/update': 'update_to_go_on',
+  // While something is on its way the button shows the two rings and says nothing.
+  'security/word/saving': 'save',
+  // The titles of the pages of the three ways, which are one page now.
+  'shipping/word/shipping_method': 'shipping_costs',
+  'settings/word/business_settings': 'shipping_costs',
+  // The hours of a sale are said of every day: "Every day: 10:00 – 23:30".
+  'clearance_sale/word/from': 'every_day',
+  'clearance_sale/word/till': 'every_day',
+  // The switch of a product was called "status" for those who hear the page; it has its own words now.
+  'clearance_sale/word/statuss': 'shown_in_the_sale',
+  // Where a rider's money goes is his bank card, under the word his page always had for it.
+  'delivery_man/word/bank_info': 'bank_information',
+  // The last button of the form says what it does: a new delivery man is added, a known one is saved.
+  'delivery_man/word/submit': 'add',
+  // His picture stands on his badge; it is asked for in words only where it is missing.
+  'delivery_man/word/profile_image': 'profile_image_is_required',
+};
+
+bool _isSaidOtherwise(
+    Inventory now, String feature, String kind, String name) {
+  final String? other = _saidOtherwise['$feature/$kind/$name'];
+  return other != null && isStillThere(now, feature, kind, other);
+}
+
 /// The start and the drive of an animation are not something a seller does.
 bool isStillThere(Inventory now, String feature, String kind, String name) =>
+    _isSaidOtherwise(now, feature, kind, name) ||
+    // Which of the three pages was shown, and the fields of all departments, were kept beside the way the shop
+    // charges by. The page knows both itself; a way that is offered says so beside its switch.
+    (const <String>{'shipping', 'settings'}.contains(feature) &&
+        const <String>{
+          'iniType',
+          'setShippingType',
+          'setShippingCost',
+          'setShippingTypeIndex',
+          'status_updated_successfully',
+        }.contains(name) &&
+        isStillThere(now, 'settings', 'action', 'setShippingMethodType')) ||
+    // Never shown: a card of the shop, a row of two tabs and a floating button that no page opened, the star
+    // of a required field, and three fields the page of the shop kept beside those of its settings.
+    (feature == 'shop' &&
+        const <String>{
+          'all_products',
+          'product_review',
+          'ratting',
+          'updateSelectedIndex',
+          'removeListener',
+          'reverse',
+          ' *',
+          '*',
+          'freeDeliveryOverAmountController',
+          'minimumOrderAmountController',
+          'subFolderPathCtrl',
+        }.contains(name)) ||
     // The search of the held bills was a list of its own that had to look up the place of each; they are
     // narrowed where they stand now, so the place is known.
     (kind == 'action' && name == 'getCartIndexByUserId') ||
     // The square an entry of the menu was drawn as; every entry is checked by its word and its page.
     (kind == 'sheet' && name == 'CustomBottomSheetWidget') ||
     (kind == 'action' && (name == 'forward' || name == 'drive')) ||
+    // The dialog that said "sent" is the page itself now, and the countries of the dial codes stand in a sheet of the house instead of
+    // the one of their package.
+    (feature == 'auth' &&
+        kind == 'sheet' &&
+        const <String>{'MyDialogWidget', 'SelectionDialog'}.contains(name)) ||
     // The frames a question or a photograph was drawn in, sheets now; the question itself is checked by its words.
     (kind == 'sheet' &&
         const <String>{
@@ -519,6 +694,45 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
             false)) ||
     (_saidByCalendars.contains('$feature/$kind/$name') &&
         (now['shared']?['literal']?.contains('which_days') ?? false)) ||
+    // That a shop has no way to be paid yet was said in three pieces, the last of them the word "page". It is
+    // one sentence with a button now. The search of the withdrawals was declared and never drawn.
+    (feature == 'shared' && kind == 'word' && name == 'page') ||
+    (feature == 'transaction' && kind == 'field' && name == 'searchController') ||
+    // What is wrong with the amount of a withdrawal stands beside the amount, and names the least one.
+    (feature == 'shared' &&
+        const <String>{
+          'please_enter_amount',
+          'withdraw_amount_should_be_grater_then'
+        }.contains(name) &&
+        isStillThere(now, feature, kind, 'enter_balance') &&
+        isStillThere(now, feature, kind, 'minimum_amount')) ||
+    // The page of the taxes held one line, which led to the report; the menu opens the report itself. The
+    // page of the expenses was a frame with the words "need design" that nothing opened.
+    (feature == 'vat_management' &&
+        const <String>{'VatManagementScreen', 'ExpenseReportScreen'}
+            .contains(name) &&
+        (now['menu']?['page']?.contains('VatReportScreen') ?? false)) ||
+    // Why a product cannot be in the sale was a cloud that opened over a mark; it is written beneath the
+    // product now. The search for a product is the one of the list that suggests them.
+    (feature == 'clearance_sale' &&
+        const <String>{'showTooltip', 'searchController'}.contains(name) &&
+        isStillThere(now, feature, 'word', 'your_products_unit')) ||
+    // The page that only showed a review was opened from nowhere. A review is read on the page it is
+    // answered on, which fills in the answer by itself; its pictures open in the kit's dark room.
+    (feature == 'review' &&
+        const <String>{
+          'ReviewFullViewScreen',
+          'review_details',
+          'emptyReplyText',
+          'ImageDialogWidget',
+        }.contains(name) &&
+        isStillThere(now, feature, 'page', 'ReviewReplyScreen')) ||
+    // The day and hour of a touched message are written by the one writer of days. The dark room goes to
+    // any picture of its strip, and with the buttons at the ends of the strip to the one beside it.
+    (feature == 'chat' &&
+        const <String>{'getOnPressChatTime', 'nextPage', 'previousPage'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'animateToPage')) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them, and a line of a
     // receipt needs neither a number nor a name for its product.
     (feature == 'settings' &&

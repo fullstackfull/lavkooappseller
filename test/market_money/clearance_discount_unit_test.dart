@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
@@ -261,16 +262,28 @@ final Finder _field = find.byType(ClearanceProductDiscountTextFieldWidget);
 String _typedIn(WidgetTester tester) =>
     tester.widget<TextFormField>(find.byType(TextFormField)).controller!.text;
 
-/// The unit beside the box of a discount: the text that shares a row with the arrow of its menu.
-String _unitOf(WidgetTester tester, Finder field) {
-  final Finder arrow = find.descendant(
-      of: field, matching: find.byIcon(Icons.keyboard_arrow_down_sharp));
-  final Finder row = find.ancestor(of: arrow, matching: find.byType(Row)).first;
+Finder _unitsIn(Finder field) => find.descendant(
+    of: field, matching: find.byType(LavkooSegmentsWidget<bool>));
 
-  return tester
-      .widget<Text>(find.descendant(of: row, matching: find.byType(Text)))
-      .data!;
+/// The unit beside the box of a discount: the one of the two that is chosen.
+String _unitOf(WidgetTester tester, Finder field) {
+  final LavkooSegmentsWidget<bool> units =
+      tester.widget<LavkooSegmentsWidget<bool>>(_unitsIn(field));
+
+  return units.segments[units.chosen]!;
 }
+
+/// Chooses [unit] for the box of a discount.
+Future<void> _choose(WidgetTester tester, Finder field, String unit) async {
+  await tester.tap(
+      find.descendant(of: _unitsIn(field), matching: find.text(unit)));
+  await _settle(tester);
+}
+
+/// What stands beside the box when more is typed than the product costs.
+Finder _tooMuchIn(Finder part) => find.descendant(
+    of: part,
+    matching: find.text('discount_amount_cannot_grater_then_product_price'));
 
 /// Types [amount] in the window and asks for the change.
 Future<void> _changeTo(WidgetTester tester, String amount) async {
@@ -407,10 +420,7 @@ void main() {
           reason: 'a percentage is in no currency');
       await _openTheWindowOf(tester, 'Cream of Kuwait');
 
-      await tester.tap(find.byIcon(Icons.keyboard_arrow_down_sharp));
-      await _settle(tester);
-      await tester.tap(find.text('KWD').last);
-      await _settle(tester);
+      await _choose(tester, _field, 'KWD');
 
       expect(_unitOf(tester, _field), 'KWD');
     });
@@ -426,13 +436,11 @@ void main() {
 
       for (final (String name, String tooMuch, String all) in _wholePrices) {
         api.changed.clear();
-        toasts.clear();
         await _openTheWindowOf(tester, name);
 
         await _changeTo(tester, tooMuch);
         expect(api.changed, isEmpty, reason: '$tooMuch off $name');
-        expect(toasts,
-            <String>['discount_amount_cannot_grater_then_product_price'],
+        expect(_tooMuchIn(_window), findsOneWidget,
             reason: '$tooMuch off $name');
 
         await _changeTo(tester, all);
@@ -454,13 +462,11 @@ void main() {
       for (final (String name, String tooMuch, String all, String less)
           in _cheapestSizes) {
         api.changed.clear();
-        toasts.clear();
         await _openTheWindowOf(tester, name);
 
         await _changeTo(tester, tooMuch);
         expect(api.changed, isEmpty, reason: '$tooMuch off $name');
-        expect(toasts,
-            <String>['discount_amount_cannot_grater_then_product_price'],
+        expect(_tooMuchIn(_window), findsOneWidget,
             reason: '$tooMuch off $name');
 
         await _changeTo(tester, all);
@@ -509,17 +515,10 @@ void main() {
         ]) {
           final Finder item = find.byType(ClearanceAddListItem).at(index);
           final Finder box = find.descendant(of: item, matching: _field);
-          await tester.tap(find.descendant(
-              of: box, matching: find.byIcon(Icons.keyboard_arrow_down_sharp)));
-          await _settle(tester);
-          await tester.tap(find.text(unit).last);
-          await _settle(tester);
+          await _choose(tester, box, unit);
           expect(_unitOf(tester, box), unit);
 
-          final Finder refused = find.descendant(
-              of: item,
-              matching: find
-                  .text('discount_amount_cannot_grater_then_product_price'));
+          final Finder refused = _tooMuchIn(item);
           await tester.enterText(
               find.descendant(of: box, matching: find.byType(TextFormField)),
               tooMuch);

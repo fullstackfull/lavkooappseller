@@ -1,20 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_name.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_stock_glass.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_tag_widget.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The price and the stock of one product of the platform. Each is a form of its own, by its own key, and is agreed to
 /// with what it is now beside what it becomes (F-048).
@@ -50,16 +56,19 @@ class PlatformProductFiguresPage extends StatelessWidget {
                 builder:
                     (BuildContext context, PlatformProductFigures figures) =>
                         <Widget>[
-                  PlatformAdminNote(
-                      text:
-                          '${PlatformAdminTexts.marketName(context, figures.market)} · ${figures.currency}\n${getTranslated('platform_admin_figures_note', context)}'),
-                  const SizedBox(height: 12),
+                  PlatformMarketNameWidget(figures.market),
+                  const SizedBox(height: 8),
+                  Text(getTranslated('platform_admin_figures_note', context)!,
+                      style: LavkooType.note.copyWith(
+                          height: 1.55,
+                          color: LavkooPalette.of(context).secondText)),
+                  const SizedBox(height: 14),
                   _PriceForm(
                       key:
                           ValueKey<String>(figures.asPrice.toJson().toString()),
                       part: part,
                       figures: figures),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 36),
                   _StockForm(
                       key: ValueKey<String>(
                           '${figures.stock}/${figures.held}/${figures.variants.map((PlatformVariantFigures variant) => variant.stock)}'),
@@ -83,10 +92,8 @@ class _SetElsewhere extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: Text(PlatformAdminTexts.notPossible(context, reason),
-            style: robotoRegular.copyWith(
-                fontSize: 13.5,
-                height: 1.5,
-                color: LavkooPalette.of(context).mutedText)),
+            style: LavkooType.note.copyWith(
+                height: 1.5, color: LavkooPalette.of(context).secondText)),
       );
 }
 
@@ -153,7 +160,7 @@ class _PriceFormState extends State<_PriceForm> {
   String _inMoney(String amount) => '$amount ${widget.figures.currency}';
 
   String _discountText(String amount, String type) =>
-      type == PlatformProductFigures.percent ? '$amount %' : _inMoney(amount);
+      type == PlatformProductFigures.percent ? '$amount%' : _inMoney(amount);
 
   List<PlatformChange> _changes(PlatformProductPrice asked) =>
       PlatformChange.among(<PlatformChange>[
@@ -163,7 +170,8 @@ class _PriceFormState extends State<_PriceForm> {
             after: _inMoney(asked.price)),
         for (final PlatformVariantFigures variant in widget.figures.variants)
           PlatformChange(
-              name: '${getTranslated('price', context)} · ${variant.key}',
+              name: listed(context,
+                  <String?>[getTranslated('price', context), variant.key]),
               before: _inMoney(variant.price),
               after: _inMoney(asked.variants[variant.key]!)),
         PlatformChange(
@@ -212,12 +220,40 @@ class _PriceFormState extends State<_PriceForm> {
         elsewhere == null && widget.part.may(PlatformCapability.productPrices);
     final bool isChanged = _isComplete && _changes(_asked).isNotEmpty;
 
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title: getTranslated('price', context)!,
+    final bool isLess = (double.tryParse(_discount.text.trim()) ?? 0) > 0;
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (elsewhere != null) _SetElsewhere(reason: elsewhere),
-          const SizedBox(height: 8),
+          PlatformTagWidget(
+            isLit: isChanged,
+            child: Column(children: <Widget>[
+              LavkooFigureText(
+                  _inMoney(_price.text.trim().isEmpty
+                      ? '—'
+                      : _written(_price)),
+                  size: 38,
+                  weight: 300,
+                  align: TextAlign.center),
+              LavkooGrowWidget(
+                child: isLess
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                            '${getTranslated('discount', context)!}: ${lavkooApart(_discountText(_discount.text.trim(), _discountType))}',
+                            textAlign: TextAlign.center,
+                            style: LavkooType.words(14, FontWeight.w700,
+                                LavkooPalette.of(context).accent)),
+                      )
+                    : const SizedBox(width: double.infinity),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 20),
+          if (elsewhere != null) ...<Widget>[
+            _SetElsewhere(reason: elsewhere),
+            const SizedBox(height: 14),
+          ],
           _amount(
               _price,
               '${getTranslated('price', context)!} (${widget.figures.currency})',
@@ -230,6 +266,8 @@ class _PriceFormState extends State<_PriceForm> {
             _amount(variant.value, variant.key, 'variants.$place.price',
                 isEnabled: isEnabled),
           if (isEnabled) ...<Widget>[
+            Text(getTranslated('discount', context)!, style: LavkooType.label),
+            const SizedBox(height: 8),
             PlatformChipRow<String>(
               selected: _discountType,
               options: <PlatformChipOption<String>>[
@@ -250,14 +288,13 @@ class _PriceFormState extends State<_PriceForm> {
               'discount',
               isEnabled: isEnabled),
           if (isEnabled)
-            FilledButton(
+            LavkooBusyButtonWidget(
+              text: getTranslated('platform_admin_change_price', context)!,
+              icon: Icons.sell_outlined,
+              isBusy: false,
               onPressed: isChanged && !widget.part.isWriting ? _save : null,
-              child:
-                  Text(getTranslated('platform_admin_change_price', context)!),
             ),
-        ],
-      ),
-    );
+        ]);
   }
 }
 
@@ -306,10 +343,10 @@ class _StockFormState extends State<_StockForm> {
       ].join('\n'),
       changes: <PlatformChange>[
         PlatformChange(
-            name: <String>[
-              getTranslated('platform_admin_stock_available', context)!,
-              if (_variant != null) _variant!
-            ].join(' · '),
+            name: listed(context, <String?>[
+                getTranslated('platform_admin_stock_available', context),
+                _variant
+              ]),
             before: '$_now',
             after: '${change.stock}'),
       ],
@@ -326,12 +363,14 @@ class _StockFormState extends State<_StockForm> {
     final int? wanted = int.tryParse(_stock.text);
     final bool isBelowHeld = wanted != null && wanted < _held;
 
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title: getTranslated('platform_admin_stock_available', context)!,
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (elsewhere != null) _SetElsewhere(reason: elsewhere),
-          const SizedBox(height: 8),
+          Text(getTranslated('platform_admin_stock_available', context)!,
+              style: LavkooType.words(18, FontWeight.w800, palette.text)),
+          const SizedBox(height: 14),
           if (widget.figures.variants.isNotEmpty) ...<Widget>[
             PlatformChipRow<String>(
               selected: _variant,
@@ -344,16 +383,33 @@ class _StockFormState extends State<_StockForm> {
               onSelected: (String variant) =>
                   setState(() => _variant = variant),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
           ],
-          _Count(
-              name: getTranslated('platform_admin_stock_now', context)!,
-              count: _now),
-          _Count(
-              name: getTranslated('platform_admin_stock_held', context)!,
-              count: _held),
+          Row(crossAxisAlignment: CrossAxisAlignment.center, children: <Widget>[
+            PlatformStockGlass(now: _now, held: _held, wanted: wanted),
+            const SizedBox(width: 24),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    _Count(
+                        name: getTranslated('platform_admin_stock_now', context)!,
+                        count: _now,
+                        isFirst: true),
+                    const SizedBox(height: 14),
+                    _Count(
+                        name:
+                            getTranslated('platform_admin_stock_held', context)!,
+                        count: _held),
+                  ]),
+            ),
+          ]),
+          if (elsewhere != null) ...<Widget>[
+            const SizedBox(height: 14),
+            _SetElsewhere(reason: elsewhere),
+          ],
           if (mayChange) ...<Widget>[
-            const SizedBox(height: 12),
+            const SizedBox(height: 22),
             PlatformTextField(
               name: getTranslated('platform_admin_stock_new', context)!,
               controller: _stock,
@@ -389,7 +445,10 @@ class _StockFormState extends State<_StockForm> {
               most: 500,
               onChanged: (_) => setState(() {}),
             ),
-            FilledButton(
+            LavkooBusyButtonWidget(
+              text: getTranslated('platform_admin_change_stock', context)!,
+              icon: Icons.inventory_2_outlined,
+              isBusy: false,
               onPressed: wanted != null &&
                       wanted != _now &&
                       !isBelowHeld &&
@@ -397,38 +456,28 @@ class _StockFormState extends State<_StockForm> {
                       !widget.part.isWriting
                   ? _save
                   : null,
-              child:
-                  Text(getTranslated('platform_admin_change_stock', context)!),
             ),
           ],
-        ],
-      ),
-    );
+        ]);
   }
 }
 
 class _Count extends StatelessWidget {
   final String name;
   final int count;
+  final bool isFirst;
 
-  const _Count({required this.name, required this.count});
+  const _Count({required this.name, required this.count, this.isFirst = false});
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(children: <Widget>[
-        Expanded(
-          child: Text(name,
-              style: robotoRegular.copyWith(
-                  fontSize: 14, color: palette.mutedText)),
-        ),
-        const SizedBox(width: 12),
-        Text('$count',
-            style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
-      ]),
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      Text('$count',
+          style: LavkooType.figure(isFirst ? 40 : 24,
+              weight: 300, color: palette.text)),
+      Text(name, style: LavkooType.note.copyWith(color: palette.secondText)),
+    ]);
   }
 }

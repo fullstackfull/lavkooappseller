@@ -108,7 +108,7 @@ void main() {
     await tester.pump();
   }
 
-  Finder pillOf(Finder label) => find.descendant(of: label, matching: find.byType(DecoratedBox));
+  Finder pillOf(Finder label) => find.descendant(of: label, matching: find.byType(DecoratedBox)).first;
 
   final Finder dashboardAction = find.descendant(of: find.byType(SliverAppBar), matching: find.byType(InkWell));
   final Finder dashboardLogo = find.descendant(of: find.byType(SliverAppBar), matching: find.byType(LavkooLogoWidget));
@@ -125,7 +125,7 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(find.byType(MarketLabel), findsOneWidget);
-          expect(find.text('SA · SAR'), findsOneWidget);
+          expect(find.text(_language(locale)['market_saudi_arabia_short'] as String), findsOneWidget);
           expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
           final Rect pill = tester.getRect(pillOf(find.byType(MarketLabel)));
           final Rect bell = tester.getRect(dashboardAction);
@@ -177,7 +177,7 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(find.byType(MarketLabel), findsOneWidget);
-          expect(find.text('SA · SAR'), findsOneWidget);
+          expect(find.text(_language(locale)['market_saudi_arabia_short'] as String), findsOneWidget);
           final Rect pill = tester.getRect(pillOf(find.byType(MarketLabel)));
           final Rect filter = tester.getRect(orderListAction);
           final Rect title = tester.getRect(orderListTitle);

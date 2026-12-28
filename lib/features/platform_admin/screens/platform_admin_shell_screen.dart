@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_second_factor_screen.dart';
@@ -44,9 +45,12 @@ class _PlatformAdminShellScreenState extends State<PlatformAdminShellScreen> {
   Widget build(BuildContext context) {
     return Consumer<PlatformAdminController>(
       builder: (BuildContext context, PlatformAdminController controller, _) => switch (controller.stage) {
-        PlatformAdminStage.restoring => Scaffold(
-            appBar: CustomAppBarWidget(title: getTranslated('platform_admin_title', context)),
-            body: const PlatformAdminLoader(),
+        PlatformAdminStage.restoring => LavkooGateWidget(
+            plate: getTranslated('platform_admin_title', context),
+            title: getTranslated('platform_admin_opening', context)!,
+            onBack: () => Navigator.maybePop(context),
+            child: const Padding(
+                padding: EdgeInsets.only(top: 12), child: PlatformAdminLoader()),
           ),
         PlatformAdminStage.restoreFailed => Scaffold(
             appBar: CustomAppBarWidget(title: getTranslated('platform_admin_title', context)),

@@ -1,90 +1,92 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-
-import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/helper/rider_words.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/add_new_delivery_man_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_details_screen.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_more_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/widgets/rider_face_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/widgets/rider_state_widget.dart';
+import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// A delivery man: who he is, whether he is out there now, what he has carried and how it was judged.
+/// A delivery man in the list of all: his face, how he stands, and the call one touch away.
 class DeliveryManCardWidget extends StatelessWidget {
-  final DeliveryMan? deliveryMan;
-  final bool isDetails;
-  const DeliveryManCardWidget({super.key, this.deliveryMan, this.isDetails = false});
+  const DeliveryManCardWidget({super.key, required this.deliveryMan});
+
+  final DeliveryMan deliveryMan;
+
+  void _open(BuildContext context, Widget page) => Navigator.push(
+      context, MaterialPageRoute<void>(builder: (_) => page));
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final DeliveryMan rider = deliveryMan!;
-    final String name = '${rider.fName ?? ''} ${rider.lName ?? ''}'.trim();
-    final bool isOnline = rider.isOnline == 1;
-    final String rating = (rider.rating?.isNotEmpty ?? false)
-        ? double.parse(rider.rating![0].average!).toStringAsFixed(1)
-        : '0';
-    final String orders = NumberFormat.compact()
-        .format((rider.orders?.isNotEmpty ?? false) ? rider.orders![0].count : 0);
+    final DeliveryMan rider = deliveryMan;
 
-    return LavkooCardWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 4, 14),
-      onTap: isDetails
-          ? null
-          : () => Navigator.push(
-              context, MaterialPageRoute(builder: (_) => DeliveryManDetailsScreen(deliveryMan: rider))),
-      child: Row(children: [
-        LavkooFaceWidget(name: name, address: rider.imageFullUrl?.path, size: 56),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                style: robotoBold.copyWith(fontSize: 16, color: palette.text)),
-            const SizedBox(height: 6),
-            Wrap(spacing: 12, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-              LavkooPillWidget(
-                text: getTranslated(isOnline ? 'online' : 'offline', context)!,
-                color: isOnline ? palette.success : palette.mutedText,
-              ),
-              Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.star_rounded, size: 18, color: palette.accent),
-                const SizedBox(width: 3),
-                Text(rating, style: robotoMedium.copyWith(fontSize: 13.5, color: palette.text)),
-              ]),
-              Text('${getTranslated('orders', context)}: $orders',
-                  style: robotoRegular.copyWith(fontSize: 13.5, color: palette.mutedText)),
-            ]),
-          ]),
-        ),
-        LavkooMoreWidget(actions: [
-          LavkooAction(
-            icon: Icons.edit_outlined,
-            name: getTranslated('edit', context)!,
-            onTap: () => Navigator.push(
-                context, MaterialPageRoute(builder: (_) => AddNewDeliveryManScreen(deliveryMan: rider))),
-          ),
-          LavkooAction(
-            icon: Icons.delete_outline_rounded,
-            name: getTranslated('delete', context)!,
-            isDanger: true,
-            onTap: () => LavkooAskWidget.show(
-              context,
-              title: name,
-              note: getTranslated('delete_delivery_man_note', context)!,
-              action: getTranslated('delete', context)!,
-              onYes: () =>
-                  Provider.of<DeliveryManController>(context, listen: false).deleteDeliveryMan(context, rider.id),
+    return LavkooPressWidget(
+      onTap: () =>
+          _open(context, DeliveryManDetailsScreen(deliveryMan: rider)),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        child: Row(children: <Widget>[
+          RiderFaceWidget(
+              name: rider.fullName,
+              address: rider.imageFullUrl?.path,
+              isWorking: rider.isWorkingNow,
+              size: 66),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 6,
+              children: <Widget>[
+                LavkooNameText(rider.fullName,
+                    maxLines: 2,
+                    style: LavkooType.title
+                        .copyWith(fontSize: 17, color: palette.text)),
+                RiderStateWidget(rider: rider),
+              ],
             ),
           ),
+          if (rider.fullPhone.isNotEmpty)
+            LavkooRoundButtonWidget(
+              icon: Icons.call_rounded,
+              label: '${getTranslated('call', context)} ${rider.fullName}',
+              onTap: () => openOutside(context, 'tel:${rider.fullPhone}'),
+            ),
+          LavkooMoreWidget(actions: _acts(context)),
         ]),
-      ]),
+      ),
     );
   }
+
+  List<LavkooAction> _acts(BuildContext context) => <LavkooAction>[
+        LavkooAction(
+          icon: Icons.edit_outlined,
+          name: getTranslated('edit', context)!,
+          onTap: () => _open(
+              context, AddNewDeliveryManScreen(deliveryMan: deliveryMan)),
+        ),
+        LavkooAction(
+          icon: Icons.delete_outline_rounded,
+          name: getTranslated('delete', context)!,
+          isDanger: true,
+          onTap: () => LavkooAskWidget.show(
+            context,
+            title: deliveryMan.fullName,
+            note: getTranslated('delete_delivery_man_note', context)!,
+            action: getTranslated('delete', context)!,
+            onYes: () => context
+                .read<DeliveryManController>()
+                .deleteDeliveryMan(context, deliveryMan.id),
+          ),
+        ),
+      ];
 }

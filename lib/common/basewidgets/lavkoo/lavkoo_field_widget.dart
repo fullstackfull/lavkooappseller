@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field of a form under its own name, which stays to be read once the field is filled in.
 class LavkooFieldWidget extends StatelessWidget {
@@ -22,13 +22,14 @@ class LavkooFieldWidget extends StatelessWidget {
   final Widget child;
   final String? note;
 
+  /// What is wrong with what stands in the field, said in the place of [note] until it is put right.
+  final String? fault;
+
   /// The upload this field takes, by its name in the server's table; what fits it is then written in the place of [note].
   final String? media;
   final bool isRequired;
   final Widget? trailing;
 
-  /// What is wrong with the answer. A field that is typed in says it itself, through its `errorText`.
-  final String? fault;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -48,10 +49,10 @@ class LavkooFieldWidget extends StatelessWidget {
                     TextSpan(text: name, children: <InlineSpan>[
                       if (isRequired)
                         TextSpan(
-                            text: ' *',
+                            text: '\u00A0*',
                             style: TextStyle(color: palette.warning)),
                     ]),
-                    style: robotoMedium.copyWith(
+                    style: LavkooType.label.copyWith(
                         fontSize: 14, color: palette.text),
                   ),
                 ),
@@ -59,17 +60,18 @@ class LavkooFieldWidget extends StatelessWidget {
               ]),
             ),
             child,
-            if (fault != null) LavkooFaultWidget(fault!),
+            if (fault != null)
+              LavkooGrowWidget(child: LavkooFaultWidget(fault!)),
             if (media != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: MediaGuidanceWidget(of: media!, otherwise: note),
               )
-            else if (note?.isNotEmpty ?? false)
+            else if (fault == null && (note?.isNotEmpty ?? false))
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: Text(note!,
-                    style: robotoRegular.copyWith(
+                    style: LavkooType.note.copyWith(
                         fontSize: 13, height: 1.5, color: palette.mutedText)),
               ),
           ]),

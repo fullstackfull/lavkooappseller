@@ -119,7 +119,7 @@ void main() {
                 of: find.byType(Dialog),
                 matching: find.text(word('cancel', locale))));
         await ManagementShell.press(
-            tester, find.byIcon(Icons.arrow_back_rounded).last);
+            tester, find.byIcon(Icons.arrow_back_ios).last);
 
         await ManagementShell.reach(
             tester, find.byIcon(Icons.folder_open_outlined));
@@ -153,7 +153,7 @@ void main() {
           await ManagementShell.press(tester, find.byIcon(icon));
           nothingIsWrong(tester, '$icon');
           await ManagementShell.press(
-              tester, find.byIcon(Icons.arrow_back_rounded).last);
+              tester, find.byIcon(Icons.arrow_back_ios).last);
         }
       });
     }

@@ -5,7 +5,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_config.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_shell_screen.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The one way into the platform admin shell: a discreet text button on the
 /// seller's login screen, there only in a build that has the shell switched on.
@@ -31,12 +31,12 @@ class PlatformAdminEntryButton extends StatelessWidget {
     if (!enabled) return const SizedBox.shrink();
 
     return Center(
-      child: TextButton(
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+            foregroundColor: LavkooPalette.of(context).secondText),
         onPressed: () => _open(context),
-        child: Text(
-          getTranslated('platform_admin_sign_in_entry', context)!,
-          style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
-        ),
+        icon: const Icon(Icons.key_outlined, size: 18),
+        label: Text(getTranslated('platform_admin_sign_in_entry', context)!),
       ),
     );
   }

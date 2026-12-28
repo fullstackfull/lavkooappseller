@@ -10,7 +10,9 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_page_map.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_season_sheet.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -59,35 +61,70 @@ class _PlatformAdminCampaignDraftsScreenState
               PlatformAdminNote(
                   text: getTranslated(
                       'platform_admin_campaign_drafts_note', context)!),
-              const SizedBox(height: 12),
-              if (_part.pages.isNotEmpty) ...<Widget>[
-                FilledButton.icon(
-                  onPressed: () => _setAdding(true),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(
-                      getTranslated('platform_admin_new_campaign', context)!),
-                ),
-                const SizedBox(height: 12),
-              ],
+              const SizedBox(height: 16),
             ],
-            tileOf: (PlatformCampaignDraft campaign) => PlatformRowWidget(
-              icon: Icons.campaign_outlined,
-              title: campaign.name,
-              tags: <Widget>[
-                PlatformAdminTag(
-                  label: getTranslated('platform_admin_draft', context)!,
-                  color: LavkooPalette.of(context).mutedText,
-                ),
-              ],
-              facts: <String>[
-                PlatformAdminTexts.shopPage(context, campaign.page),
-                if (campaign.startsAt != null && campaign.endsAt != null)
-                  '${PlatformAdminTexts.moment(campaign.startsAt!)} – ${PlatformAdminTexts.moment(campaign.endsAt!)}',
-              ],
-            ),
+            foot: _part.pages.isEmpty
+                ? null
+                : PlatformFormFoot(
+                    text: getTranslated('platform_admin_new_campaign', context)!,
+                    icon: Icons.add_rounded,
+                    isBusy: false,
+                    onPressed: () => _setAdding(true),
+                  ),
+            tileOf: (PlatformCampaignDraft campaign) =>
+                _CampaignSheet(campaign: campaign),
           );
         },
       );
+}
+
+/// A campaign that waits: the page it will dress beside its name, and its days under a ribbon on the calendar.
+class _CampaignSheet extends StatelessWidget {
+  const _CampaignSheet({required this.campaign});
+
+  final PlatformCampaignDraft campaign;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return PlatformAdminPanel(
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Row(children: <Widget>[
+              PlatformPageMap(place: campaign.page, width: 44),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(campaign.name,
+                          style: LavkooType.words(
+                              17, FontWeight.w800, palette.text)),
+                      Text(PlatformAdminTexts.shopPage(context, campaign.page),
+                          style: LavkooType.note
+                              .copyWith(color: palette.secondText)),
+                      const SizedBox(height: 6),
+                      PlatformAdminTag(
+                          label:
+                              getTranslated('platform_admin_draft', context)!,
+                          color: palette.warning),
+                    ]),
+              ),
+            ]),
+            if ((campaign.startsAt, campaign.endsAt)
+                case (final DateTime from, final DateTime until)) ...<Widget>[
+              const SizedBox(height: 16),
+              PlatformSeasonSheet(from: from.toLocal(), until: until.toLocal()),
+              const SizedBox(height: 10),
+              Text(DayNames.range(context, from.toLocal(), until.toLocal()),
+                  textAlign: TextAlign.center,
+                  style: LavkooType.note.copyWith(color: palette.secondText)),
+            ],
+          ]),
+    );
+  }
 }
 
 class _NewCampaignPage extends StatefulWidget {
@@ -150,6 +187,13 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
           PlatformAdminFailureBanner(failure: refusal),
           const SizedBox(height: 14)
         ],
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          PlatformPageMap(place: _page, width: 84),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
         PlatformTextField(
           name: getTranslated('platform_admin_campaign_name', context)!,
           controller: _name,
@@ -168,7 +212,14 @@ class _NewCampaignPageState extends State<_NewCampaignPage> {
           chosen: _page,
           onChosen: (String page) => setState(() => _page = page),
         ),
-        const SizedBox(height: 16),
+                ]),
+          ),
+        ]),
+        const SizedBox(height: 22),
+        PlatformAdminPanel(
+            child: PlatformSeasonSheet(
+                from: _from, until: _until, isQuiet: false)),
+        const SizedBox(height: 18),
         PlatformDayField(
           name: getTranslated('start_date', context)!,
           day: _from,

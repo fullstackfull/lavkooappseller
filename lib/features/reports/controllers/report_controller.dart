@@ -98,6 +98,55 @@ class ReportController with ChangeNotifier {
     );
   }
 
+  bool _isReadingFurther = false;
+  bool get isReadingFurther => _isReadingFurther;
+
+  /// How many lines of a list are asked for at once.
+  static const int page = 10;
+
+  Future<void> readFurtherOrders() => _readFurther(
+        _orderReport?.orders.length,
+        _orderReport?.totalOrderCount,
+        (int next) => reportServiceInterface.getOrderReport(
+            dateType: _orderPeriod, from: _asDate(_customFrom), to: _asDate(_customTo), offset: next),
+        (Map<String, dynamic> data) => _orderReport?.add(OrderReportModel.fromJson(data).orders),
+      );
+
+  Future<void> readFurtherProducts() => _readFurther(
+        _productReport?.products.length,
+        _productReport?.totalProductCount,
+        (int next) => reportServiceInterface.getProductReport(
+            dateType: _productPeriod, from: _asDate(_customFrom), to: _asDate(_customTo), offset: next),
+        (Map<String, dynamic> data) => _productReport?.add(ProductReportModel.fromJson(data).products),
+      );
+
+  Future<void> readFurtherStock() => _readFurther(
+        _stockReport?.products.length,
+        _stockReport?.totalSize,
+        (int next) => reportServiceInterface.getStockReport(
+            sort: _stockSort, categoryId: _stockCategoryId, offset: next),
+        (Map<String, dynamic> data) => _stockReport?.add(StockReportModel.fromJson(data).products),
+      );
+
+  /// The next lines of a list that is only partly here. Nothing is asked for while an answer is on its way.
+  Future<void> _readFurther(int? shown, int? total, Future<dynamic> Function(int next) fetch,
+      void Function(Map<String, dynamic>) add) async {
+    if (_isReadingFurther || _isLoading || shown == null || shown == 0 || shown >= (total ?? 0)) return;
+    _isReadingFurther = true;
+    notifyListeners();
+
+    final dynamic response = await fetch((shown / page).ceil() + 1);
+    // What was chosen in the meantime has begun a list of its own.
+    if (!_isLoading && response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
+      add(Map<String, dynamic>.from(response.response!.data));
+    } else if (response is ApiResponse && response.response?.statusCode != 200) {
+      ApiChecker.checkApi(response);
+    }
+
+    _isReadingFurther = false;
+    notifyListeners();
+  }
+
   bool _isExporting = false;
   bool get isExporting => _isExporting;
 

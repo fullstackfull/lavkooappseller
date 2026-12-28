@@ -2,12 +2,11 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 extension EmailValidator on String {
   bool isValidEmail() {
@@ -120,6 +119,8 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
   }
   @override
   Widget build(context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
     return SizedBox(
       width: double.infinity,
       child: TextFormField(
@@ -132,6 +133,7 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
         enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
         maxLength: widget. maxSize ?? (widget.isPhoneNumber ? 15 : null),
         focusNode: widget.focusNode,
+        style: LavkooType.words(15, FontWeight.w600, palette.text),
         initialValue: null,
         obscureText: widget.isPassword?_obscureText: false,
         onChanged: widget.onChanged,
@@ -172,14 +174,14 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Theme.of(context).primaryColor.withValues(alpha: 0.08),
+                  color: palette.fill,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Center(
                   child: Icon(
                     widget.prefixIcon,
                     size: 20,
-                    color: Theme.of(context).primaryColor,
+                    color: palette.accent,
                   ),
                 ),
               ),
@@ -191,22 +193,11 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
               child: Row(children: [
                 CodePickerWidget(
                   padding: const EdgeInsetsDirectional.only(start: 0),
-                  flagWidth: Dimensions.paddingSizeExtraLarge,
                   onChanged: widget.onCountryChanged,
                   initialSelection: widget.countryDialCode,
                   favorite: [widget.countryDialCode != null ? widget.countryDialCode! : 'BD'],
                   showDropDownButton: true,
-                  showCountryOnly: false,
-                  showOnlyCountryWhenClosed: false,
-                  showFlagDialog: true,
-                  hideMainText: false,
                   showFlagMain: false,
-                  dialogBackgroundColor: Theme.of(context).cardColor,
-                  barrierColor: Provider.of<ThemeController>(context).darkTheme ? Colors.black.withValues(alpha:0.4) : null,
-                  textStyle: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: Theme.of(context).textTheme.bodyLarge!.color,
-                  ),
                 ),
               ]),
             ),
@@ -225,30 +216,31 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
                   child: Image.asset(widget.suffixIconImage!, width: 20, height: 20))
           ) :
 
-          widget.isPassword? GestureDetector(onTap: _toggle,
-              child: Icon(_obscureText ? Icons.visibility_off : Icons.visibility)):const SizedBox.shrink(),
+          widget.isPassword? IconButton(onPressed: _toggle,
+              tooltip: getTranslated(_obscureText ? 'show_password' : 'hide_password', context),
+              icon: Icon(_obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 21, color: palette.mutedText)):const SizedBox.shrink(),
           hintText: widget.hintText ?? '',
-          focusedBorder: LavkooShape.field(widget.borderColor?.withValues(alpha: 1) ?? Theme.of(context).primaryColor, 1.6),
-          enabledBorder: LavkooShape.field(widget.borderColor ?? Theme.of(context).dividerColor),
-          disabledBorder: LavkooShape.field(Theme.of(context).dividerColor),
+          focusedBorder: LavkooShape.field(widget.borderColor?.withValues(alpha: 1) ?? palette.accent, 1.6),
+          enabledBorder: LavkooShape.field(widget.borderColor ?? palette.border),
+          disabledBorder: LavkooShape.field(palette.border),
           filled: true,
-          fillColor: Theme.of(context).cardColor,
+          fillColor: palette.surface,
           isDense: true,
           contentPadding:  EdgeInsets.symmetric(vertical: 12.0, horizontal:widget.variant ? 0 : 10),
           alignLabelWithHint: true,
           counterText: '',
-          hintStyle: titilliumRegular.copyWith(color: widget.idDate ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor,),
+          hintStyle: LavkooType.words(15, FontWeight.w500, widget.idDate ? palette.text : palette.mutedText),
           errorStyle: const TextStyle(height: 1.5),
-          labelStyle: titilliumRegular.copyWith(color: widget.idDate ? Theme.of(context).textTheme.bodyLarge?.color : Theme.of(context).hintColor),
+          labelStyle: LavkooType.words(15, FontWeight.w500, widget.idDate ? palette.text : palette.mutedText),
 
 
           label: widget.formProduct ? Text.rich(
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               TextSpan(children: [
-                TextSpan(text: widget. labelText ?? widget.hintText ?? '', style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeDefault, color: Theme.of(context).textTheme.bodyLarge?.color)),
+                TextSpan(text: widget. labelText ?? widget.hintText ?? '', style: LavkooType.words(15, FontWeight.w500, palette.text)),
                 if(widget.required && widget.hintText != null)
-                  TextSpan(text : ' *', style: robotoRegular.copyWith(color: Theme.of(context).colorScheme.error, fontSize: Dimensions.fontSizeDefault))
+                  TextSpan(text : ' *', style: LavkooType.words(15, FontWeight.w500, palette.warning))
               ])) : null,
 
         ),

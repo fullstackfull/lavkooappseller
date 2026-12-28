@@ -60,6 +60,8 @@ void main() {
         'package:syriacosmeticsmanger/common/basewidgets/',
         'package:syriacosmeticsmanger/helper/counted.dart',
         'package:syriacosmeticsmanger/helper/date_converter.dart',
+        'package:syriacosmeticsmanger/helper/day_names.dart',
+        'package:syriacosmeticsmanger/helper/listed.dart',
         'package:syriacosmeticsmanger/helper/email_checker.dart',
         'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart',
         'package:syriacosmeticsmanger/localization/',

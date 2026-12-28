@@ -54,11 +54,12 @@ class AutomationController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
   Future<void> _loadCatalogue() async {
+    readsAgain('catalogue');
     final dynamic response = await automationServiceInterface.getCatalogue();
     if (_ok(response) && response.response?.data is Map) {
       _catalogue = AutomationCatalogueModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'catalogue');
     }
   }
 
@@ -110,13 +111,14 @@ class AutomationController with ChangeNotifier, TellsWhatWasNotRead {
   Future<void> loadPreview(int ruleId) async {
     _previewingRuleId = ruleId;
     _preview = null;
+    readsAgain('preview');
     notifyListeners();
 
     final dynamic response = await automationServiceInterface.previewRule(ruleId);
     if (_ok(response) && response.response?.data is Map) {
       _preview = AutomationPreviewModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'preview');
     }
 
     _previewingRuleId = null;

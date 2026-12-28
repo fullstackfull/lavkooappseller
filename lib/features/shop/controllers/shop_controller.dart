@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:open_file_manager/open_file_manager.dart';
+import 'package:path/path.dart' show extension, withoutExtension;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +25,7 @@ import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:http/http.dart' as http;
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
@@ -31,7 +33,7 @@ import 'package:syriacosmeticsmanger/features/profile/controllers/profile_contro
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
-class ShopController extends ChangeNotifier {
+class ShopController extends ChangeNotifier with TellsWhatWasNotRead {
   final ShopServiceInterface shopServiceInterface;
 
   ShopController({required this.shopServiceInterface});
@@ -139,6 +141,7 @@ class ShopController extends ChangeNotifier {
 
 
   Future<ResponseModel> getShopInfo() async {
+    readsAgain('shop');
     ResponseModel responseModel;
     ApiResponse apiResponse = await shopServiceInterface.getShop();
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
@@ -159,7 +162,7 @@ class ShopController extends ChangeNotifier {
         print(errorMessage);
       }
       responseModel = ResponseModel(false, errorMessage);
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, 'shop');
     }
     notifyListeners();
     return responseModel;
@@ -186,13 +189,14 @@ class ShopController extends ChangeNotifier {
     }
   }
 
-  Future<void> updateShopInfo({ShopModel? updateShopModel, File? file,String? minimumOrderAmount,
+  /// Whether the server took it.
+  Future<bool> updateShopInfo({ShopModel? updateShopModel, File? file,String? minimumOrderAmount,
     String? freeDeliveryStatus,
     String? freeDeliveryOverAmount, String? taxIdentificationNumber, String? tinExpireDate, XFile? tinCertificate, String? stockLimit, bool fromOnOff = false}) async {
     _isLoading = true;
     notifyListeners();
 
-    http.StreamedResponse response = await shopServiceInterface.updateShop(shopModel!, file,
+    http.StreamedResponse response = await shopServiceInterface.updateShop(updateShopModel ?? shopModel!, file,
       Provider.of<AuthController>(Get.context!, listen: false).shopBanner,
       Provider.of<AuthController>(Get.context!, listen: false).secondaryBanner,
       Provider.of<AuthController>(Get.context!, listen: false).offerBanner,minimumOrderAmount: minimumOrderAmount,
@@ -207,17 +211,18 @@ class ShopController extends ChangeNotifier {
       }
       showCustomSnackBarWidget(getTranslated('shop_info_updated_successfully', Get.context!), Get.context!, isError: false, sanckBarType: SnackBarType.success);
       _tinCertificateFile = null;
-      if(_shopModel?.reorderLevel != int.tryParse(stockLimit ?? '0')) {
+      if(stockLimit != null && _shopModel?.reorderLevel != int.tryParse(stockLimit)) {
         Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, LocalizationController.apiLanguageCode(Get.context!));
       }
-      getShopInfo();
       Provider.of<ProfileController>(Get.context!, listen: false).getSellerInfo();
+      await getShopInfo();
     } else {
       ApiChecker.checkUpload(response.statusCode, await response.stream.bytesToString());
     }
 
     _isLoading = false;
     notifyListeners();
+    return response.statusCode == 200;
   }
 
 
@@ -227,10 +232,9 @@ class ShopController extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     ApiResponse apiResponse = await shopServiceInterface.temporaryClose(status);
+    _isLoading = false;
 
     if (apiResponse.response?.statusCode == 200) {
-      _isLoading = false;
-
       showCustomSnackBarWidget(getTranslated('status_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       getShopInfo();
 
@@ -431,7 +435,7 @@ class ShopController extends ChangeNotifier {
   Future<DateTime?> pickDate(BuildContext context, index) async {
     final DateTime? picked = await pickLavkooDay(
       context,
-      day: DateTime.now(),
+      day: paymentMethodFields[index].dateTime ?? DateTime.now(),
       first: DateTime(1950),
       last: DateTime(2101),
     );
@@ -467,6 +471,7 @@ class ShopController extends ChangeNotifier {
 
 
   Future<void> getPaymentInfoList(int? offset) async {
+    readsAgain('accounts');
     ApiResponse apiResponse = await shopServiceInterface.getPaymentInfoList(offset);
     if(apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       if(offset == 1) {
@@ -478,7 +483,7 @@ class ShopController extends ChangeNotifier {
         _paymentInformationModel!.limit = PaymentInformationModel.fromJson(apiResponse.response?.data).limit;
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, 'accounts');
     }
     notifyListeners();
   }
@@ -521,12 +526,15 @@ class ShopController extends ChangeNotifier {
 
 
   Future<DateTime?> pickTinExpireDate(BuildContext context) async {
+    final DateTime today = DateUtils.dateOnly(DateTime.now());
+    final DateTime? kept = _tinExpireDate;
     final DateTime? picked = await pickLavkooDay(
       context,
-      day: DateTime.now(),
-      first: DateTime.now(),
+      day: kept == null || kept.isBefore(today) ? today : kept,
+      first: today,
       last: DateTime(2101),
     );
+    if (picked == null) return null;
 
     _tinExpireDate = picked;
     notifyListeners();
@@ -601,75 +609,45 @@ class ShopController extends ChangeNotifier {
 
 
 
-  void previewDownload({required String url, required String fileName, bool isIos = false}) async {
+  Future<void> previewDownload({required String url, required String fileName, bool isIos = false}) async {
     _isDownloadLoading = true;
     notifyListeners();
-
-    var status = await Permission.storage.status;
-    if (!status.isGranted) {
+    if (!(await Permission.storage.status).isGranted) {
       await Permission.storage.request();
     }
 
-    var selectedFolderType = AndroidFolderType.download;
-    final subFolderPathCtrl = TextEditingController();
+    try {
+      final HttpClientResponse answer = await shopServiceInterface.downloadTinCertificate(url);
+      if (answer.statusCode != 200) throw HttpException('${answer.statusCode}');
 
-    if (true) {
-      HttpClientResponse apiResponse = await  shopServiceInterface.downloadTinCertificate(url);
-      if (apiResponse.statusCode == 200) {
-
-        List<int> downloadData = [];
-        Directory downloadDirectory;
-
-        if (Platform.isIOS) {
-          downloadDirectory = await getApplicationDocumentsDirectory();
-        } else {
-          downloadDirectory = Directory('/storage/emulated/0/Download');
-          if (!await downloadDirectory.exists()) {
-            downloadDirectory = (await getExternalStorageDirectory())!;
-          }
-        }
-
-        String filePathName = "${downloadDirectory.path}/$fileName";
-
-          List<String> parts = fileName.split('.');
-          String filename = parts[0];
-          String extention = parts[1];
-
-
-          int fileCounter = 1;
-
-          while (await File(filePathName).exists()) {
-            fileName = '${filename+fileCounter.toString()}.$extention';
-            filePathName = "${downloadDirectory.path}/$fileName";
-            fileCounter++;
-          }
-
-          File savedFile = File(filePathName);
-
-          apiResponse.listen((d) => downloadData.addAll(d), onDone: () {
-            savedFile.writeAsBytes(downloadData);
-          });
-          showCustomSnackBarWidget( getTranslated('file_downloaded_successfully', Get.context!),
-            Get.context!, isError: false);
-
-          await openFileManager(
-            androidConfig: AndroidConfig(
-              folderType: selectedFolderType,
-            ),
-            iosConfig: IosConfig(
-              folderPath: subFolderPathCtrl.text.trim(),
-            ),
-          );
-
-          _isDownloadLoading = false;
-          notifyListeners();
-      } else {
-        _isDownloadLoading = false;
-
-        showCustomSnackBarWidget(getTranslated('file_download_failed', Get.context!), Get.context!);
-        Navigator.of(Get.context!).pop();
-      }
+      final List<int> bytes = await answer.expand((List<int> part) => part).toList();
+      await (await _freeFileNamed(fileName)).writeAsBytes(bytes);
+      showCustomSnackBarWidget(getTranslated('file_downloaded_successfully', Get.context!), Get.context!, isError: false);
+      await openFileManager(
+        androidConfig: AndroidConfig(folderType: AndroidFolderType.download),
+        iosConfig: IosConfig(folderPath: ''),
+      );
+    } on IOException {
+      showCustomSnackBarWidget(getTranslated('file_download_failed', Get.context!), Get.context!);
+    } finally {
+      _isDownloadLoading = false;
+      notifyListeners();
     }
+  }
+
+  /// A file of that name in the folder of the downloads, with a number behind it where the name is taken.
+  Future<File> _freeFileNamed(String name) async {
+    Directory folder = Platform.isIOS
+        ? await getApplicationDocumentsDirectory()
+        : Directory('/storage/emulated/0/Download');
+    if (!await folder.exists()) folder = (await getExternalStorageDirectory())!;
+
+    File file = File('${folder.path}/$name');
+    for (int copy = 1; await file.exists(); copy++) {
+      file = File('${folder.path}/${withoutExtension(name)}$copy${extension(name)}');
+    }
+
+    return file;
   }
 
 

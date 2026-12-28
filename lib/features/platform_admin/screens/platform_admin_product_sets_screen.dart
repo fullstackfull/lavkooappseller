@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottle_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_levels_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_product_sets_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
@@ -11,12 +17,11 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ch
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_set_rule_editor.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_sieve.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_switch_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The sets of products a section of a theme can be filled from (F-048). A set is a list of rules and never a list of
 /// products, and it belongs to every market, so only an operator of all of them changes one.
@@ -87,45 +92,63 @@ class _PlatformAdminProductSetsScreenState
         chooseOneMarket:
             getTranslated('platform_admin_product_sets_one_market', context)!,
         nothingHere: getTranslated('platform_admin_no_product_sets', context)!,
+        gap: 14,
+        emptyScene: LavkooScene.parcelOpen,
+        foot: _part.may(PlatformCapability.productSetDrafts) &&
+                _part.sets.value != null
+            ? PlatformFormFoot(
+                text: getTranslated('platform_admin_new_product_set', context)!,
+                icon: Icons.add_rounded,
+                isBusy: false,
+                onPressed: () {
+                  _opened = null;
+                  _go(_View.form);
+                },
+              )
+            : null,
         above: <Widget>[
-          PlatformAdminNote(
-              text:
-                  getTranslated('platform_admin_product_sets_note', context)!),
-          const SizedBox(height: 12),
-          if (_part.may(PlatformCapability.productSetDrafts) &&
-              _part.sets.value != null) ...<Widget>[
-            FilledButton.icon(
-              onPressed: () {
-                _opened = null;
-                _go(_View.form);
-              },
-              icon: const Icon(Icons.add_rounded),
-              label: Text(
-                  getTranslated('platform_admin_new_product_set', context)!),
-            ),
-            const SizedBox(height: 12),
-          ],
+          Text(getTranslated('platform_admin_product_sets_note', context)!,
+              style: LavkooType.note.copyWith(
+                  height: 1.55, color: LavkooPalette.of(context).secondText)),
+          const SizedBox(height: 16),
         ],
-        tileOf: (PlatformProductSet set) => PlatformRowWidget(
-          icon: Icons.collections_bookmark_outlined,
-          title: set.name,
-          tags: <Widget>[PlatformOnOffTag(row: set)],
-          facts: <String>[
-            for (final PlatformSetRule rule in set.rules)
-              platformSetRuleText(context, rule, _part.namesFor(rule.field)),
-            '${getTranslated('platform_admin_sorted_by', context)}: ${PlatformAdminTexts.setSort(context, set.sortBy)}',
-          ],
-          below: <Widget>[
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton(
-                style: platformActionStyle(context),
-                onPressed: () => _open(set.id),
-                child: Text(
-                    getTranslated('platform_admin_open_product_set', context)!),
-              ),
-            ),
-          ],
+        tileOf: (PlatformProductSet set) => PlatformAdminPanel(
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(children: <Widget>[
+                  Expanded(
+                    child: LavkooNameText(set.name,
+                        style: LavkooType.words(17, FontWeight.w800,
+                            LavkooPalette.of(context).text)),
+                  ),
+                  const SizedBox(width: 10),
+                  PlatformOnOffTag(row: set),
+                ]),
+                const SizedBox(height: 14),
+                PlatformSieve(
+                  rules: <String>[
+                    for (final PlatformSetRule rule in set.rules)
+                      platformSetRuleText(
+                          context, rule, _part.namesFor(rule.field)),
+                  ],
+                  none: getTranslated('platform_admin_set_no_rules', context),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                    '${getTranslated('platform_admin_sorted_by', context)}: ${PlatformAdminTexts.setSort(context, set.sortBy)}',
+                    textAlign: TextAlign.center,
+                    style: LavkooType.note.copyWith(
+                        color: LavkooPalette.of(context).secondText)),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  style: platformActionStyle(context),
+                  onPressed: () => _open(set.id),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: Text(getTranslated(
+                      'platform_admin_open_product_set', context)!),
+                ),
+              ]),
         ),
       );
 }
@@ -144,10 +167,6 @@ class _SetPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(
-        fontSize: 13.5, height: 1.5, color: palette.mutedText);
-
     return PlatformInsidePage(
       title: part.set.value?.name ??
           getTranslated('platform_admin_product_sets', context)!,
@@ -161,81 +180,116 @@ class _SetPage extends StatelessWidget {
           held: part.set,
           onRetry: () => part.open(setId, force: true),
           builder: (BuildContext context, PlatformProductSet set) => <Widget>[
-            PlatformAdminPanel(
-              child: PlatformAdminPanelHeading(
-                title: getTranslated('platform_admin_set_rules', context)!,
-                beside: PlatformOnOffTag(row: set),
-                children: <Widget>[
-                  const SizedBox(height: 4),
-                  if (set.rules.isEmpty)
-                    Text(getTranslated('platform_admin_set_no_rules', context)!,
-                        style: quiet),
-                  for (final PlatformSetRule rule in set.rules)
-                    Text(
-                        platformSetRuleText(
-                            context, rule, part.namesFor(rule.field)),
-                        style: quiet.copyWith(color: palette.text)),
-                  Text(
-                      '${getTranslated('platform_admin_sorted_by', context)}: ${PlatformAdminTexts.setSort(context, set.sortBy)}',
-                      style: quiet),
-                  if (!set.mayChange)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: Text(
-                          PlatformAdminTexts.notPossible(
-                              context, 'product_set_belongs_to_every_market'),
-                          style: quiet),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10),
-                      child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                        if (part.may(PlatformCapability.productSetSwitch))
-                          PlatformSwitchButton(
-                            part: part,
-                            row: set,
-                            questionOn: getTranslated(
-                                'platform_admin_set_on_question', context)!,
-                            questionOff: getTranslated(
-                                'platform_admin_set_off_question', context)!,
-                            onSwitch: () => part.switchIt(set),
-                          ),
-                        if (part.may(PlatformCapability.productSetChanges))
-                          TextButton.icon(
-                            style: platformActionStyle(context),
-                            onPressed: part.isWriting ? null : onEdit,
-                            icon: const Icon(Icons.edit_outlined, size: 18),
-                            label: Text(getTranslated('edit', context)!),
-                          ),
-                      ]),
-                    ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-            PlatformAdminPanel(
-              child: PlatformAdminPanelHeading(
+            _sieve(context, set),
+            const SizedBox(height: 28),
+            LavkooSectionTitleWidget(
                 title: getTranslated('platform_admin_set_products', context)!,
-                children: <Widget>[
-                  const SizedBox(height: 4),
-                  if (set.products.isEmpty)
-                    Text(getTranslated('platform_admin_set_empty', context)!,
-                        style: quiet),
-                  for (final String product in set.products)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Text(product,
-                          style: robotoRegular.copyWith(
-                              fontSize: 14, color: palette.text)),
-                    ),
-                ],
-              ),
-            ),
+                padding: const EdgeInsets.only(bottom: 10)),
+            if (set.products.isEmpty)
+              Text(getTranslated('platform_admin_set_empty', context)!,
+                  style: LavkooType.note.copyWith(
+                      height: 1.5,
+                      color: LavkooPalette.of(context).secondText)),
+            for (final (int at, String product) in set.products.indexed)
+              _Fallen(at: at, name: product),
           ],
         ),
       ],
     );
   }
+
+  Widget _sieve(BuildContext context, PlatformProductSet set) =>
+      LavkooStageWidget(
+        margin: EdgeInsets.zero,
+        child: Builder(builder: (BuildContext context) {
+          final LavkooPalette palette = LavkooPalette.of(context);
+          final TextStyle quiet =
+              LavkooType.note.copyWith(height: 1.5, color: palette.secondText);
+
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(children: <Widget>[
+                  Expanded(
+                    child: Text(
+                        getTranslated('platform_admin_set_rules', context)!,
+                        style: LavkooType.words(
+                            17, FontWeight.w800, palette.text)),
+                  ),
+                  PlatformOnOffTag(row: set),
+                ]),
+                const SizedBox(height: 16),
+                PlatformSieve(
+                  rules: <String>[
+                    for (final PlatformSetRule rule in set.rules)
+                      platformSetRuleText(
+                          context, rule, part.namesFor(rule.field)),
+                  ],
+                  none: getTranslated('platform_admin_set_no_rules', context),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                    '${getTranslated('platform_admin_sorted_by', context)}: ${PlatformAdminTexts.setSort(context, set.sortBy)}',
+                    textAlign: TextAlign.center,
+                    style: quiet),
+                const SizedBox(height: 14),
+                if (!set.mayChange)
+                  Text(
+                      PlatformAdminTexts.notPossible(
+                          context, 'product_set_belongs_to_every_market'),
+                      style: quiet)
+                else
+                  Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                    if (part.may(PlatformCapability.productSetSwitch))
+                      PlatformSwitchButton(
+                        part: part,
+                        row: set,
+                        questionOn: getTranslated(
+                            'platform_admin_set_on_question', context)!,
+                        questionOff: getTranslated(
+                            'platform_admin_set_off_question', context)!,
+                        onSwitch: () => part.switchIt(set),
+                      ),
+                    if (part.may(PlatformCapability.productSetChanges))
+                      TextButton.icon(
+                        style: platformActionStyle(context),
+                        onPressed: part.isWriting ? null : onEdit,
+                        icon: const Icon(Icons.edit_outlined, size: 18),
+                        label: Text(getTranslated('edit', context)!),
+                      ),
+                  ]),
+              ]);
+        }),
+      );
+}
+
+/// A product that fell through every sieve, in the place it has in the set.
+class _Fallen extends StatelessWidget {
+  const _Fallen({required this.at, required this.name});
+
+  final int at;
+  final String name;
+
+  static const double _bottle = 34;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 7),
+        child: Row(children: <Widget>[
+          LavkooBottleWidget(
+              bottle: LavkooBottle.values[at % LavkooBottle.values.length],
+              level: .7,
+              state: LavkooLevel.plenty,
+              height: _bottle),
+          const SizedBox(width: 14),
+          Expanded(
+            child: LavkooNameText(name,
+                style: LavkooType.words(
+                        14, FontWeight.w600, LavkooPalette.of(context).text)
+                    .copyWith(height: 1.45)),
+          ),
+        ]),
+      );
 }
 
 /// A new set, or the name, the rules and the order of the one that is open.
@@ -374,9 +428,10 @@ class _SetFormState extends State<_SetForm> {
       ),
       children: <Widget>[
         PlatformRefusalView(part: _part, onReadAgain: _readAgain),
-        PlatformAdminNote(
-            text: getTranslated('platform_admin_set_form_note', context)!),
-        const SizedBox(height: 14),
+        Text(getTranslated('platform_admin_set_form_note', context)!,
+            style: LavkooType.note.copyWith(
+                height: 1.55, color: LavkooPalette.of(context).secondText)),
+        const SizedBox(height: 18),
         PlatformTextField(
           name: getTranslated('name', context)!,
           controller: _name,
@@ -401,8 +456,8 @@ class _SetFormState extends State<_SetForm> {
           ),
         if (refused.contains('rules')) ...<Widget>[
           Text(getTranslated('platform_admin_field_refused', context)!,
-              style: robotoRegular.copyWith(
-                  fontSize: 13, color: LavkooPalette.of(context).error)),
+              style: LavkooType.small
+                  .copyWith(color: LavkooPalette.of(context).error)),
           const SizedBox(height: 8),
         ],
         OutlinedButton.icon(

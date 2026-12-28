@@ -1,18 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_task_approval_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_seller_task_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_server_words.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_two_keys.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_watched_page.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// ONE market's decisions about its shops' DELEGATED tasks (GCC-20 level 2, L2-6).
 ///
@@ -30,315 +32,236 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 ///
 /// The log is append-only, so there is no edit and no delete here -- there is none
 /// in the API either. A reversal is a new decision.
-class PlatformAdminSellerTaskApprovalsScreen extends StatefulWidget {
+class PlatformAdminSellerTaskApprovalsScreen extends StatelessWidget {
   const PlatformAdminSellerTaskApprovalsScreen({super.key});
 
   @override
-  State<PlatformAdminSellerTaskApprovalsScreen> createState() =>
-      _PlatformAdminSellerTaskApprovalsScreenState();
+  Widget build(BuildContext context) => Consumer<PlatformAdminController>(
+        builder: (BuildContext context, PlatformAdminController controller, _) {
+          final List<PlatformSellerTaskApprovalModel>? approvals =
+              controller.sellerTaskApprovals;
+          final PlatformSellerTaskApprovalPage? scope =
+              controller.sellerTaskApprovalScope;
+
+          return PlatformWatchedPage(
+            controller: controller,
+            load: controller.loadSellerTaskApprovals,
+            isRead: approvals != null,
+            failure: controller.sellerTaskApprovalsFailure,
+            chooseOneMarket: controller.sellerTaskApprovalsNeedOneMarket
+                ? getTranslated(
+                    'platform_admin_seller_tasks_choose_market', context)
+                : null,
+            above: <Widget>[
+              _TheLock(
+                isEnforced: scope?.enforced ?? true,
+                onDecide: scope != null && controller.canDecideSellerTasks
+                    ? () => PlatformSellerTaskSheet.show(context,
+                        tasks: scope.tasksInScope)
+                    : null,
+              ),
+              const SizedBox(height: 22),
+            ],
+            children: <Widget>[
+              if (approvals != null && approvals.isEmpty)
+                PlatformAdminEmpty(
+                    scene: LavkooScene.lock,
+                    text: getTranslated(
+                        'platform_admin_no_seller_task_decisions', context)!),
+              for (final PlatformSellerTaskApprovalModel approval
+                  in approvals ?? const <PlatformSellerTaskApprovalModel>[])
+                _Decision(approval),
+              if (controller.sellerTaskApprovalsHaveMore)
+                PlatformMoreWidget(
+                    isLoading: controller.isLoadingMoreSellerTaskApprovals,
+                    onMore: controller.loadMoreSellerTaskApprovals),
+              if (scope != null && scope.notInScope.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 16),
+                _NotOurs(scope.notInScope),
+              ],
+            ],
+          );
+        },
+      );
 }
 
-class _PlatformAdminSellerTaskApprovalsScreenState
-    extends State<PlatformAdminSellerTaskApprovalsScreen> {
-  final TextEditingController _sellerId = TextEditingController();
-  final TextEditingController _note = TextEditingController();
-  String? _task;
+/// What the two keys are, and the way to turn the second.
+class _TheLock extends StatelessWidget {
+  const _TheLock({required this.isEnforced, required this.onDecide});
 
-  @override
-  void dispose() {
-    _sellerId.dispose();
-    _note.dispose();
-    super.dispose();
-  }
+  final bool isEnforced;
+  final VoidCallback? onDecide;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller,
-          Widget? child) {
-        if (controller.sellerTaskApprovalsNeedOneMarket) {
-          return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: <Widget>[
-            PlatformMarketSelector(controller: controller, onChanged: controller.loadSellerTaskApprovals),
-            PlatformAdminEmpty(icon: Icons.public_rounded, text: getTranslated(
-                  'platform_admin_seller_tasks_choose_market', context)!),
-          ]);
-        }
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-        final List<PlatformSellerTaskApprovalModel>? approvals =
-            controller.sellerTaskApprovals;
-        final PlatformSellerTaskApprovalPage? scope =
-            controller.sellerTaskApprovalScope;
-        final PlatformAdminFailure? failure =
-            controller.sellerTaskApprovalsFailure;
-
-        return RefreshIndicator(
-          onRefresh: () => controller.loadSellerTaskApprovals(force: true),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: <Widget>[
-              PlatformMarketSelector(controller: controller, onChanged: controller.loadSellerTaskApprovals),
-              const SizedBox(height: 16),
-              Text(
-                getTranslated(
-                    'platform_admin_seller_tasks_explainer', context)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5,
-                    color: Theme.of(context).hintColor),
-              ),
-              if (scope != null && !scope.enforced) ...<Widget>[
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-                Text(
-                  getTranslated(
-                      'platform_admin_seller_tasks_not_enforced', context)!,
-                  style: robotoMedium.copyWith(
-                      fontSize: 13.5,
-                      color: Theme.of(context).colorScheme.primary),
-                ),
-              ],
-              const SizedBox(height: Dimensions.paddingSizeDefault),
-              if (controller.canDecideSellerTasks && scope != null)
-                ..._decider(context, controller, scope),
-              if (failure != null) ...<Widget>[
-                PlatformAdminFailureBanner(failure: failure),
-                const SizedBox(height: Dimensions.paddingSizeSmall),
-              ],
-              if (approvals == null)
-                const SizedBox(height: 240, child: PlatformAdminLoader())
-              else if (approvals.isEmpty)
-                PlatformAdminEmpty(text: getTranslated(
-                        'platform_admin_no_seller_task_decisions', context)!)
-              else
-                ...approvals.map((PlatformSellerTaskApprovalModel one) =>
-                    _tile(context, one)),
-              if (controller.sellerTaskApprovalsHaveMore)
-                Center(
-                  child: controller.isLoadingMoreSellerTaskApprovals
-                      ? const Padding(
-                          padding:
-                              EdgeInsets.all(Dimensions.paddingSizeDefault),
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : TextButton(
-                          onPressed: controller.loadMoreSellerTaskApprovals,
-                          child: Text(getTranslated(
-                              'platform_admin_load_more', context)!),
+    return LavkooPaneWidget(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const Center(
+                child: PlatformTwoKeys(
+                    second: PlatformSecondKey.waiting, width: 172)),
+            const SizedBox(height: 8),
+            Center(
+              child: SizedBox(
+                width: 214,
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      for (final String owner in <String>[
+                        getTranslated('platform_admin_key_of_the_owner', context)!,
+                        getTranslated('platform_admin_key_of_the_platform', context)!,
+                      ])
+                        Expanded(
+                          child: Text(owner,
+                              textAlign: TextAlign.center,
+                              style: LavkooType.small.copyWith(
+                                  height: 1.4, color: palette.accent)),
                         ),
-                ),
-              if (scope != null && scope.notInScope.isNotEmpty)
-                ..._outOfScope(context, scope),
-              const SizedBox(height: Dimensions.paddingSizeLarge),
+                    ]),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(getTranslated('platform_admin_seller_tasks_explainer', context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.6, color: palette.secondText)),
+            if (!isEnforced) ...<Widget>[
+              const SizedBox(height: 10),
+              PlatformAdminNote(
+                  icon: Icons.info_outline_rounded,
+                  text: getTranslated(
+                      'platform_admin_seller_tasks_not_enforced', context)!),
             ],
-          ),
-        );
-      },
+            if (onDecide != null) ...<Widget>[
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: onDecide,
+                icon: const Icon(Icons.key_rounded, size: 20),
+                label: Text(getTranslated(
+                    'platform_admin_decide_seller_task', context)!),
+              ),
+            ],
+          ]),
     );
   }
+}
 
-  List<Widget> _decider(
-    BuildContext context,
-    PlatformAdminController controller,
-    PlatformSellerTaskApprovalPage scope,
-  ) =>
-      <Widget>[
-        TextField(
-          controller: _sellerId,
-          keyboardType: TextInputType.number,
-          inputFormatters: <TextInputFormatter>[
-            FilteringTextInputFormatter.digitsOnly
-          ],
-          decoration: InputDecoration(
-            labelText:
-                getTranslated('platform_admin_seller_task_shop', context),
-          ),
-          onChanged: (String _) => setState(() {}),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        PlatformChipRow<String>(
-          options: scope.tasksInScope.keys
-              .map((String task) =>
-                  PlatformChipOption<String>(value: task, label: PlatformServerWords.task(context, task)))
-              .toList(),
-          selected: _task,
-          onSelected: (String task) => setState(() => _task = task),
-        ),
-        if (_task != null) ...<Widget>[
-          const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-          Text(
-            PlatformServerWords.taskMeans(context, _task!, scope.tasksInScope[_task] ?? ''),
-            style: robotoRegular.copyWith(
-                fontSize: 13.5,
-                color: Theme.of(context).hintColor),
-          ),
-        ],
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-        TextField(
-          controller: _note,
-          maxLines: 2,
-          maxLength: 2000,
-          decoration: InputDecoration(
-            labelText:
-                getTranslated('platform_admin_seller_task_reason', context),
-          ),
-        ),
-        if (controller.isDecidingSellerTask)
-          const Padding(
-            padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2)),
-            ),
-          )
-        else
-          Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: <Widget>[
-            TextButton.icon(
-              style: platformActionStyle(context, color: Theme.of(context).colorScheme.error),
-              onPressed: _canDecide
-                  ? () => _decide(
-                      context, controller, PlatformSellerTaskDecision.withheld)
-                  : null,
-              icon: const Icon(Icons.block_outlined,
-                  size: Dimensions.fontSizeDefault),
-              label: Text(getTranslated(
-                  'platform_admin_withhold_seller_task', context)!),
-            ),
-            TextButton.icon(
-              style: platformActionStyle(context),
-              onPressed: _canDecide
-                  ? () => _decide(
-                      context, controller, PlatformSellerTaskDecision.approved)
-                  : null,
-              icon: const Icon(Icons.verified_user_outlined,
-                  size: Dimensions.fontSizeDefault),
-              label: Text(getTranslated(
-                  'platform_admin_approve_seller_task', context)!),
+/// A decision: whose task it is, whether the second key is in the lock, and who turned it or took it out.
+class _Decision extends StatelessWidget {
+  const _Decision(this.approval);
+
+  final PlatformSellerTaskApprovalModel approval;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isApproved = approval.isApproved;
+    final String? note = approval.note;
+
+    return LavkooPaneWidget(
+      margin: const EdgeInsets.only(bottom: 12),
+      child:
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        SizedBox(
+          width: 84,
+          child: Column(children: <Widget>[
+            PlatformTwoKeys(
+                second: isApproved
+                    ? PlatformSecondKey.turned
+                    : PlatformSecondKey.takenOut,
+                width: 78),
+            const SizedBox(height: 6),
+            Text(
+              getTranslated(
+                  isApproved
+                      ? 'platform_admin_seller_task_approved'
+                      : 'platform_admin_seller_task_withheld',
+                  context)!,
+              textAlign: TextAlign.center,
+              style: LavkooType.small.copyWith(
+                  height: 1.35,
+                  color: isApproved ? palette.success : palette.error),
             ),
           ]),
-        if (controller.decideSellerTaskFailure != null) ...<Widget>[
-          PlatformAdminFailureBanner(
-              failure: controller.decideSellerTaskFailure!),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-        ],
-        const SizedBox(height: Dimensions.paddingSizeSmall),
-      ];
-
-  List<Widget> _outOfScope(
-          BuildContext context, PlatformSellerTaskApprovalPage scope) =>
-      <Widget>[
-        const SizedBox(height: Dimensions.paddingSizeDefault),
-        Text(
-          getTranslated('platform_admin_seller_tasks_not_in_scope', context)!,
-          style: robotoMedium.copyWith(fontSize: 13.5),
         ),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        ...scope.notInScope.entries
-            .map((MapEntry<String, String> entry) => Padding(
-                  padding: const EdgeInsets.only(
-                      bottom: Dimensions.paddingSizeExtraSmall),
-                  child: Text(
-                    '${PlatformServerWords.task(context, entry.key)} — ${PlatformServerWords.taskWhyNot(context, entry.key, entry.value)}',
-                    style: robotoRegular.copyWith(
-                        fontSize: 13.5,
-                        color: Theme.of(context).hintColor),
-                  ),
-                )),
-      ];
-
-  Widget _tile(
-          BuildContext context, PlatformSellerTaskApprovalModel approval) =>
-      Padding(
-        padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-        child: PlatformAdminPanel(
+        const SizedBox(width: 14),
+        Expanded(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Row(children: <Widget>[
-                  Icon(
-                    approval.isApproved
-                        ? Icons.verified_user_outlined
-                        : Icons.block_outlined,
-                    size: Dimensions.fontSizeLarge,
-                    color: approval.isApproved
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.error,
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-                  Expanded(
-                    child: Text(
-                      '#${approval.sellerId} · ${PlatformServerWords.task(context, approval.task)}',
-                      style: robotoMedium.copyWith(
-                          fontSize: 15),
-                    ),
-                  ),
-                  Text(
-                    getTranslated(
-                      approval.isApproved
-                          ? 'platform_admin_seller_task_approved'
-                          : 'platform_admin_seller_task_withheld',
-                      context,
-                    )!,
-                    style: robotoMedium.copyWith(
-                      fontSize: 13.5,
-                      color: approval.isApproved
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ]),
-                if (approval.means.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text(
-                    PlatformServerWords.taskMeans(context, approval.task, approval.means),
-                    style: robotoRegular.copyWith(
-                        fontSize: 13.5,
-                        color: Theme.of(context).hintColor),
-                  ),
-                ],
-                if (approval.note != null &&
-                    approval.note!.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text(approval.note!,
-                      style: robotoRegular.copyWith(
-                          fontSize: 13.5)),
-                ],
-                const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+                Text(PlatformServerWords.task(context, approval.task),
+                    style: LavkooType.words(16, FontWeight.w800, palette.text)
+                        .copyWith(height: 1.4)),
                 Text(
-                  '#${approval.decidedBy}'
-                  '${approval.decidedAt == null ? '' : ' · ${PlatformAdminTexts.moment(approval.decidedAt!)}'}',
-                  style: robotoRegular.copyWith(
-                      fontSize: 13.5,
-                      color: Theme.of(context).hintColor),
-                ),
+                    '${getTranslated('platform_admin_seller_task_shop', context)!}: ${approval.sellerId}',
+                    style: LavkooType.words(
+                            14, FontWeight.w600, palette.secondText)
+                        .copyWith(height: 1.5)),
+                if (approval.means.isNotEmpty)
+                  Text(
+                      PlatformServerWords.taskMeans(
+                          context, approval.task, approval.means),
+                      style: LavkooType.note
+                          .copyWith(height: 1.5, color: palette.secondText)),
+                if (note != null && note.isNotEmpty) ...<Widget>[
+                  const SizedBox(height: 6),
+                  LavkooNameText(lavkooQuotesApart('“$note”'),
+                      style: LavkooType.note
+                          .copyWith(height: 1.5, color: palette.text)),
+                ],
+                const SizedBox(height: 5),
+                Text(
+                    listed(context, <String?>[
+                      '${getTranslated('platform_admin_decided_by', context)!} #${approval.decidedBy}',
+                      if (approval.decidedAt != null)
+                        PlatformAdminTexts.moment(approval.decidedAt!),
+                    ]),
+                    style: LavkooType.small.copyWith(
+                        height: 1.5,
+                        fontWeight: FontWeight.w500,
+                        color: palette.mutedText)),
               ]),
         ),
-      );
-
-  /// A decision needs a shop and a task; the reason is the operator's to give or not.
-  bool get _canDecide =>
-      _task != null && int.tryParse(_sellerId.text.trim()) != null;
-
-  Future<void> _decide(BuildContext context, PlatformAdminController controller,
-      String decision) async {
-    final int? sellerId = int.tryParse(_sellerId.text.trim());
-    final String? task = _task;
-    if (sellerId == null || task == null) return;
-
-    final PlatformAdminFailure? failure = await withAFreshProof(
-      context,
-      controller,
-      () => controller.decideSellerTask(
-        sellerId: sellerId,
-        task: task,
-        decision: decision,
-        note: _note.text.trim(),
-      ),
+      ]),
     );
+  }
+}
 
-    if (!context.mounted || failure != null) return;
+/// The tasks the platform has no key for, and why.
+class _NotOurs extends StatelessWidget {
+  const _NotOurs(this.notInScope);
 
-    _note.clear();
-    setState(() {});
+  final Map<String, String> notInScope;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(getTranslated('platform_admin_seller_tasks_not_in_scope', context)!,
+              style: LavkooType.title.copyWith(color: palette.text)),
+          for (final MapEntry<String, String> entry in notInScope.entries)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(PlatformServerWords.task(context, entry.key),
+                        style:
+                            LavkooType.words(14.5, FontWeight.w700, palette.text)
+                                .copyWith(height: 1.4)),
+                    Text(
+                        PlatformServerWords.taskWhyNot(
+                            context, entry.key, entry.value),
+                        style: LavkooType.note.copyWith(
+                            height: 1.5, color: palette.secondText)),
+                  ]),
+            ),
+        ]);
   }
 }

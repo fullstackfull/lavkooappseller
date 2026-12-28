@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/domain/models/control_tower_models.dart';
-import 'package:syriacosmeticsmanger/features/control_tower/widgets/control_tower_widgets.dart';
+import 'package:syriacosmeticsmanger/features/control_tower/widgets/issue_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/controllers/inventory_controller.dart';
 import 'package:syriacosmeticsmanger/features/inventory/domain/services/inventory_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';

@@ -109,7 +109,7 @@ void main() {
       expect(find.text('Android'), findsOneWidget);
       expect(
           find.text(
-              'Subscribed to: lavkoo_pa_level_1, lavkoo_pa_sa, lavkoo_pa_ae'),
+              'Told about: what concerns access level 1, Saudi Arabia, UAE'),
           findsOneWidget);
       expect(find.textContaining('Registered'), findsOneWidget);
       expect(
@@ -127,7 +127,7 @@ void main() {
       // after this app shipped is a row an owner can act on rather than a blank.
       expect(find.text('iPhone'), findsOneWidget);
       expect(find.text('Harmony'), findsOneWidget);
-      expect(find.textContaining('lavkoo_pa_level_1, lavkoo_pa_sa'),
+      expect(find.textContaining('what concerns access level 1, Saudi Arabia'),
           findsOneWidget);
       expect(forgetButtons(), findsNWidgets(2));
     });
@@ -396,6 +396,9 @@ void main() {
           textScale: 2.0,
           locale: PlatformAdminHarness.arabic);
 
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(find.byType(PlatformDevicePanel), 300,
+          scrollable: find.byType(Scrollable).first);
       expect(tester.takeException(), isNull);
       expect(find.byType(PlatformDevicePanel), findsOneWidget);
     });

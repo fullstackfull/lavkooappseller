@@ -507,7 +507,7 @@ void main() {
       final ManagementShell shell = await openPart(tester, Icons.bolt_outlined,
           shell: await ManagementShell.signIn(chosen: ManagementShell.picture));
       await ManagementShell.press(tester, ManagementShell.button('New offer'));
-      await ManagementShell.type(tester, 'Name · English', 'Eid offer');
+      await ManagementShell.type(tester, 'Name (English)', 'Eid offer');
       await ManagementShell.settle(tester);
       expect(canPress(tester, 'Save as a draft'), isFalse,
           reason: 'a flash deal has a picture');

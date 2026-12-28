@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A picture of a form: the one just chosen, else the one the server has, else a place to add it. All of
 /// it is pressed to choose another.
@@ -66,8 +65,8 @@ class LavkooPhotoFieldWidget extends StatelessWidget {
                               const SizedBox(height: 6),
                               Text(getTranslated('click_to_add', context)!,
                                   textAlign: TextAlign.center,
-                                  style: robotoMedium.copyWith(
-                                      fontSize: 13, color: palette.primary)),
+                                  style: LavkooType.small
+                                      .copyWith(color: palette.primary)),
                             ]),
             ),
           ),

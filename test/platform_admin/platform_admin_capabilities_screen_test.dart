@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_shell_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_selector.dart';
 
 import 'support/fake_service.dart';
 import 'support/fixtures.dart';
@@ -201,8 +202,8 @@ void main() {
       expect(find.byType(LavkooNavBarWidget), findsNothing);
       expect(inTitle('Sessions'), findsOneWidget);
       expect(signOutInTheBar(), findsNothing);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Logout'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Sign out'), findsOneWidget);
     });
 
     testWidgets('no part says so, asks for nothing and still lets the admin out', (WidgetTester tester) async {

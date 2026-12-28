@@ -16,7 +16,10 @@ import 'package:syriacosmeticsmanger/features/update/screen/update_screen.dart';
 import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
 import 'package:syriacosmeticsmanger/features/control_tower/screens/control_tower_screen.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/security_controller.dart';
-import 'package:syriacosmeticsmanger/features/security/widgets/security_sheets.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/key_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/person_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/role_sheet.dart';
+import 'package:syriacosmeticsmanger/features/security/widgets/system_sheet.dart';
 import 'package:syriacosmeticsmanger/features/shop/widgets/status_change_botomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/security/screens/security_screen.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
@@ -90,6 +93,7 @@ import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart
 import 'package:syriacosmeticsmanger/features/home/widgets/sales_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
+import 'package:syriacosmeticsmanger/features/notification/widgets/notification_dialog.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
@@ -106,13 +110,10 @@ import 'package:syriacosmeticsmanger/features/settings/screens/setting_screen.da
 import 'package:syriacosmeticsmanger/features/seller_center/screens/verification_screen.dart'
     as seller_center;
 import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_add_screen.dart';
-import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/settings/widgets/choose_shipping_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/shipping/screens/category_wise_shipping_screen.dart';
+import 'package:syriacosmeticsmanger/features/shipping/domain/way_of_charging.dart';
 import 'package:syriacosmeticsmanger/features/shipping/screens/shipping_main_screen.dart';
-import 'package:syriacosmeticsmanger/features/shipping/widgets/product_wise_shipping_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
-import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_management_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/tax_detail_bottom_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/widgets/vat_filter_bottomsheet.dart';
@@ -230,12 +231,13 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
           createdAt: '2026-12-17T12:00:00.000000Z'),
       index: 0),
   'contacts': () => const EmergencyContactScreen(),
-  'shipping-order': () => const OrderWiseShippingScreen(),
-  'shipping-category': () => const CategoryWiseShippingScreen(),
-  'shipping-product': () => const ProductWiseShippingWidget(),
+  'shipping-order': () => const ShippingMainScreen(way: WayOfCharging.order),
+  'shipping-category': () =>
+      const ShippingMainScreen(way: WayOfCharging.category),
+  'shipping-product': () =>
+      const ShippingMainScreen(way: WayOfCharging.product),
   'shipping-choose': () => _sheet(const ChooseShippingDialogWidget()),
   'shipping-add': () => _sheet(const OrderWiseShippingAddScreen()),
-  'vat': () => const VatManagementScreen(),
   'vat-report': () => const VatReportScreen(),
   'vat-filter': () => _sheet(const VatFilterBottomSheet()),
   'vat-order': () => _sheet(TaxDetailBottomSheetWidget(
@@ -274,8 +276,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'shop-pause': () => _sheet(StatusChangeBottomSheetWidget(
       title: 'إغلاق المتجر',
       subtitle: 'لن يتمكن العملاء من الشراء منك حتى تفتحه.',
-      onYesPressed: () {},
-      onNoPressed: () {})),
+      onYesPressed: () {})),
   'control-tower': () => const ControlTowerScreen(),
   'contact-add': () => _sheet(const AddEmergencyContactWidget()),
   ...pagesOfTheCounter,
@@ -359,7 +360,7 @@ void main() {
             body: const InfoFieldVIewWidget(isShopInfo: true)));
     await tester.tap(
         find.byKey(const ValueKey<String>('login')).evaluate().isEmpty
-            ? find.text(isEnglish ? 'Log In' : 'تسجيل الدخول').last
+            ? find.text(isEnglish ? 'Sign in' : 'تسجيل الدخول').last
             : find.byKey(const ValueKey<String>('login')));
     await painter.waitFor(find.byType(DashboardScreen));
     await painter.wait(6000);

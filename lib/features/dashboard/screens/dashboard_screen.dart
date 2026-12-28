@@ -1,36 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get_it/get_it.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pages_widget.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
-import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
-import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
+import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/helper/network_info.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
-import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
-import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
-import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
-import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 
 class DashboardScreen extends StatefulWidget {
   /// What the signed-in role may use. Null in the app, where it is taken from the registered objects; a test hands its own
@@ -140,12 +137,12 @@ class DashboardScreenState extends State<DashboardScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
         if (_pageIndex != 0) {
           setPage(0);
         } else {
           _onWillPop(context);
         }
-        if(didPop) return;
       },
 
       child: Scaffold(
@@ -202,13 +199,12 @@ class DashboardScreenState extends State<DashboardScreen> {
 
 
   Future<bool> _onWillPop(BuildContext context) async {
-    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut, color: LavkooPalette.of(context).primary,
-      title: getTranslated('exit_app', context),
-      description: getTranslated('do_you_want_to_exit_the_app', context),
-      onYesPressed: () {
-        SystemNavigator.pop();
-      },
-    ), isFlip: true);
+    LavkooAskWidget.show(context,
+      title: getTranslated('exit_app', context)!,
+      note: getTranslated('do_you_want_to_exit_the_app', context)!,
+      action: getTranslated('exit_app', context)!,
+      onYes: SystemNavigator.pop,
+    );
 
     return true;
   }

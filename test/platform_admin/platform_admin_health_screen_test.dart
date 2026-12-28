@@ -198,7 +198,8 @@ void main() {
           }));
       await pumpHealth(tester);
 
-      expect(inCard('SA', find.text('Webhooks')), findsOneWidget);
+      expect(inCard('SA', find.text('Messages between systems')), findsNWidgets(2),
+          reason: 'a lamp of the board and the part it stands for');
       for (final MapEntry<String, String> line in <String, String>{
         'Failed events': '41',
         'From carriers': '23',
@@ -216,7 +217,7 @@ void main() {
       await pumpHealth(tester);
 
       expect(tester.widget<PlatformHealthCard>(card('SA')).health.webhooks, isNull);
-      expect(find.text('Webhooks'), findsNothing);
+      expect(find.text('Messages between systems'), findsNothing);
       expect(find.text('Failed events'), findsNothing);
     });
 

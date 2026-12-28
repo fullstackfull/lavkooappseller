@@ -1,38 +1,47 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_gate_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-
+/// A version that is too old stands before the door with a parcel on the counter: the new one, which has to be fetched first.
 class UpdateScreen extends StatelessWidget {
   const UpdateScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return LavkooGateWidget(
-      title: getTranslated('update', context)!,
-      note: getTranslated('your_app_is_deprecated', context),
-      child: CustomButtonWidget(btnTxt: getTranslated('update_now', context)!, onTap: () async {
-        String? appUrl = 'https://google.com';
-        if(Platform.isAndroid) {
-          appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forAndroid?.link;
-        }else if(Platform.isIOS) {
-          appUrl = Provider.of<SplashController>(context, listen: false).configModel?.sellerAppVersionControl?.forIos?.link;
-        }
+  static String? _addressOfTheStore(BuildContext context) {
+    final SellerAppVersionControl? versions =
+        Provider.of<SplashController>(context, listen: false)
+            .configModel
+            ?.sellerAppVersionControl;
 
-        if(appUrl?.isNotEmpty ?? false) {
-          launchUrlString(appUrl!, mode: LaunchMode.externalApplication);
-        }else {
-          showCustomSnackBarWidget('${getTranslated('can_not_launch', Get.context!)!}  $appUrl', Get.context!);
-        }
-
-      }),
-    );
+    return Platform.isIOS ? versions?.forIos?.link : versions?.forAndroid?.link;
   }
+
+  Future<void> _fetch(BuildContext context) async {
+    final String address = _addressOfTheStore(context) ?? '';
+    final bool isOpened = address.isNotEmpty &&
+        await launchUrlString(address, mode: LaunchMode.externalApplication);
+    if (isOpened || !context.mounted) return;
+    showCustomSnackBarWidget(
+        getTranslated('can_not_launch', context), context);
+  }
+
+  @override
+  Widget build(BuildContext context) => LavkooGateWidget(
+        title: getTranslated('update_to_go_on', context)!,
+        note: getTranslated('your_app_is_deprecated', context),
+        standing: const LavkooSceneWidget(LavkooScene.parcelOpen,
+            size: LavkooGateWidget.height),
+        child: FilledButton.icon(
+          onPressed: () => _fetch(context),
+          icon: const Icon(Icons.open_in_new_rounded, size: 20),
+          label: Text(getTranslated('update_now', context)!),
+        ),
+      );
 }

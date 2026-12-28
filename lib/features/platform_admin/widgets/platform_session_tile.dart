@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_key_tag.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// One device that holds a session of this admin.
+/// One phone that holds a key to the platform.
 ///
-/// The session in use is marked and cannot be ended from here: that is signing
-/// out, which has its own button. Any other can be ended, which signs that
-/// device out on its next request; while one is being ended, the others wait.
+/// The session in use is lit and cannot be ended from here: that is signing out, which has its own button. Any other can be
+/// ended, which signs that device out on its next request; while one is being ended, the others wait.
 class PlatformSessionTile extends StatelessWidget {
   final PlatformSessionModel session;
   final bool isEnding;
@@ -19,101 +20,92 @@ class PlatformSessionTile extends StatelessWidget {
   /// Null while a session is being ended, which leaves the button there and not pressable.
   final VoidCallback? onEnd;
 
-  const PlatformSessionTile({super.key, required this.session, this.isEnding = false, this.onEnd});
+  const PlatformSessionTile(
+      {super.key, required this.session, this.isEnding = false, this.onEnd});
 
   @override
   Widget build(BuildContext context) {
-    final DateTime? lastUsedAt = session.lastUsedAt;
-    final DateTime? createdAt = session.createdAt;
-    final DateTime? expiresAt = session.expiresAt;
+    final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(LavkooShape.card),
-        border: Border.all(
-          color: session.isCurrent
-              ? Theme.of(context).primaryColor.withValues(alpha: .4)
-              : LavkooPalette.of(context).border,
-        ),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const PlatformAdminEmblem(icon: Icons.phone_android_outlined, size: 36),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Wrap(
-                spacing: Dimensions.paddingSizeSmall,
-                runSpacing: Dimensions.paddingSizeExtraSmall,
+    return PlatformKeyTag(
+      isLit: session.isCurrent,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Wrap(
+                spacing: 10,
+                runSpacing: 6,
                 crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(session.deviceName, style: robotoBold.copyWith(fontSize: 15)),
-                  if (session.isCurrent) _badge(context, getTranslated('platform_admin_this_device', context)!),
+                children: <Widget>[
+                  LavkooNameText(session.deviceName,
+                      style: LavkooType.words(16, FontWeight.w800, palette.text)
+                          .copyWith(height: 1.4)),
+                  if (session.isCurrent)
+                    PlatformAdminTag(
+                        label:
+                            getTranslated('platform_admin_this_device', context)!,
+                        color: palette.success),
                 ]),
-          ),
-        ]),
-        const SizedBox(height: 8),
-        Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (createdAt != null)
-                _line(context, getTranslated('platform_admin_signed_in_at', context)!, PlatformAdminTexts.moment(createdAt)),
-              _line(
-                context,
-                getTranslated('platform_admin_last_used', context)!,
-                lastUsedAt == null
-                    ? getTranslated('platform_admin_not_used_yet', context)!
-                    : PlatformAdminTexts.moment(lastUsedAt),
-              ),
-              if (expiresAt != null)
-                _line(context, getTranslated('platform_admin_expires', context)!, PlatformAdminTexts.moment(expiresAt)),
-              if (session.mfaMethod != null)
-                _line(context, getTranslated('platform_admin_second_factor', context)!,
-                    PlatformAdminTexts.mfaMethodName(context, session.mfaMethod!)),
-            ]),
-            if (!session.isCurrent)
-              isEnding
-                ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : TextButton.icon(
-                    style: platformActionStyle(context, color: Theme.of(context).colorScheme.error),
-                    onPressed: onEnd,
-                    icon: Icon(Icons.logout_rounded,
-                        size: 18, color: Theme.of(context).colorScheme.error),
-                    label: Text(
-                      getTranslated('platform_admin_end_session', context)!,
-                      style: robotoMedium.copyWith(
-                          fontSize: 13.5, color: Theme.of(context).colorScheme.error),
-                    ),
-                  ),
-          ],
-        ),
-      ]),
+            const SizedBox(height: 8),
+            for (final (String label, String value) in _facts(context))
+              _line(palette, label, value),
+            if (!session.isCurrent) ...<Widget>[
+              const SizedBox(height: 10),
+              _end(context, palette),
+            ],
+          ]),
     );
   }
 
-  Widget _badge(BuildContext context, String label) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: 2),
-        decoration: BoxDecoration(
-          color: Theme.of(context).primaryColor.withValues(alpha: .12),
-          borderRadius: BorderRadius.circular(Dimensions.radiusPill),
+  List<(String, String)> _facts(BuildContext context) => <(String, String)>[
+        if (session.createdAt case final DateTime createdAt)
+          (
+            getTranslated('platform_admin_signed_in_at', context)!,
+            PlatformAdminTexts.moment(createdAt)
+          ),
+        (
+          getTranslated('platform_admin_last_used', context)!,
+          switch (session.lastUsedAt) {
+            final DateTime lastUsedAt => PlatformAdminTexts.moment(lastUsedAt),
+            null => getTranslated('platform_admin_not_used_yet', context)!,
+          }
         ),
-        child: Text(label,
-            style:
-                robotoMedium.copyWith(fontSize: 12.5, color: Theme.of(context).primaryColor)),
-      );
+        if (session.expiresAt case final DateTime expiresAt)
+          (
+            getTranslated('platform_admin_expires', context)!,
+            PlatformAdminTexts.moment(expiresAt)
+          ),
+        if (session.mfaMethod case final PlatformAdminMfaMethod method)
+          (
+            getTranslated('platform_admin_second_factor', context)!,
+            PlatformAdminTexts.mfaMethodName(context, method)
+          ),
+      ];
 
-  Widget _line(BuildContext context, String label, String value) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 1),
-        child: Wrap(spacing: Dimensions.paddingSizeExtraSmall, children: [
+  Widget _line(LavkooPalette palette, String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Wrap(spacing: 6, children: <Widget>[
           Text('$label:',
-              style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor)),
-          Text(value, style: robotoRegular.copyWith(fontSize: 13.5)),
+              style: LavkooType.note
+                  .copyWith(height: 1.4, color: palette.mutedText)),
+          Text(value,
+              style: LavkooType.words(14, FontWeight.w600, palette.text)
+                  .copyWith(height: 1.4)),
         ]),
       );
+
+  Widget _end(BuildContext context, LavkooPalette palette) => isEnding
+      ? const SizedBox(
+          height: 44,
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: LavkooBusyMarkWidget(size: 20),
+          ),
+        )
+      : TextButton.icon(
+          style: platformActionStyle(context, color: palette.error),
+          onPressed: onEnd,
+          icon: const Icon(Icons.block_rounded, size: 18),
+          label: Text(getTranslated('platform_admin_end_session', context)!),
+        );
 }

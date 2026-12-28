@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Asks before something that cannot be taken back: what is about to happen, and a button named after it.
@@ -32,30 +31,24 @@ class LavkooAskWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
     return LavkooSheetWidget(
       title: title,
       actions: <Widget>[
-        CustomButtonWidget(
-          btnTxt: getTranslated('cancel', context),
-          backgroundColor: palette.surfaceAlt,
-          fontColor: palette.text,
-          onTap: () => Navigator.pop(context),
-        ),
-        CustomButtonWidget(
-          btnTxt: action,
-          backgroundColor: palette.error.withValues(alpha: .12),
-          fontColor: palette.error,
-          onTap: () {
+        OutlinedButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(getTranslated('cancel', context)!)),
+        LavkooGraveButtonWidget(
+          text: action,
+          onPressed: () {
             Navigator.pop(context);
             onYes();
           },
         ),
       ],
       child: Text(note,
-          style: robotoRegular.copyWith(
-              fontSize: 14.5, height: 1.6, color: palette.mutedText)),
+          style: LavkooType.words(
+                  14.5, FontWeight.w500, LavkooPalette.of(context).mutedText)
+              .copyWith(height: 1.6)),
     );
   }
 }

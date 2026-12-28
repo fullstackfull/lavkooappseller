@@ -94,9 +94,7 @@ class _Sold extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: LavkooFigureText(
-                            row.currency == null
-                                ? row.gross!
-                                : '${row.gross} ${row.currency}',
+                            PlatformAdminTexts.money(row.gross!, row.currency),
                             size: 30,
                             color: palette.text,
                             markColor: palette.warning),

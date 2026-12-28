@@ -1,417 +1,499 @@
-import 'dart:io';
 import 'package:country_code_picker/country_code_picker.dart';
-import 'package:dotted_border/dotted_border.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pick_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_two_in_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_pass_textfeild_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
-import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/business_pages_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/features/auth/domain/file_of_a_new_shop.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
+import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
 import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/business_pages_model.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/shop_image_rules.dart';
 
-
-
+/// One sheet of the file of a new shop: who opens it and with what they sign in, or the shop itself as its customers will see it.
 class InfoFieldVIewWidget extends StatefulWidget {
+  const InfoFieldVIewWidget({
+    super.key,
+    this.isShopInfo = false,
+    this.faults = const <AskedOfAShop, String>{},
+    this.places = const <AskedOfAShop, GlobalKey>{},
+  });
+
   final bool isShopInfo;
-  const InfoFieldVIewWidget({super.key, this.isShopInfo = false});
+  final Map<AskedOfAShop, String> faults;
+
+  /// Where each thing asked for stands, for the page to go there.
+  final Map<AskedOfAShop, GlobalKey> places;
 
   @override
   State<InfoFieldVIewWidget> createState() => _InfoFieldVIewWidgetState();
 }
 
 class _InfoFieldVIewWidgetState extends State<InfoFieldVIewWidget> {
-  String? _countryDialCode = "+880";
-  String currency = '',  country = '', selectedTimeZone = '';
+  static const double _logo = 96;
+  static const double _between = 34;
 
   @override
   void initState() {
     super.initState();
-
-    final authController = Provider.of<AuthController>(context, listen: false);
-
-      _countryDialCode = CountryCode.fromCountryCode(Provider.of<SplashController>(context, listen: false).configModel!.countryCode!).dialCode;
-      if (authController.countryDialCode != _countryDialCode) {
-        _countryDialCode = authController.countryDialCode;
-      }
-
-    authController.validPassCheck(authController.passwordController.text, isUpdate: false);
-    if(authController.passwordController.text.isEmpty && authController.showPassView){
-      authController.showHidePass(isUpdate: false);
+    final AuthController typed =
+        Provider.of<AuthController>(context, listen: false);
+    typed.validPassCheck(typed.passwordController.text, isUpdate: false);
+    if (typed.passwordController.text.isEmpty && typed.showPassView) {
+      typed.showHidePass(isUpdate: false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<AuthController>(
-      builder: (authContext, authProvider, _) {
-        return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-          child: widget.isShopInfo ? _shop(authProvider) : _account(authProvider),
-        );
-      }
+    final AuthController typed = Provider.of<AuthController>(context);
+
+    return SingleChildScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+      child: widget.isShopInfo ? _shop(typed) : _account(typed),
     );
   }
 
-  Widget _account(AuthController authProvider) {
-    return LavkooCardWidget(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      _Field(title: getTranslated('email', context)!, child: CustomTextFieldWidget(
-        border: true,
-        hintText: getTranslated('email_hint', context),
-        focusNode: authProvider.emailNode,
-        nextNode: authProvider.phoneNode,
-        textInputType: TextInputType.emailAddress,
-        controller: authProvider.emailController,
-        textInputAction: TextInputAction.next,
-      )),
+  Widget _account(AuthController typed) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: <Widget>[
+            _asked(
+              AskedOfAShop.email,
+              'email',
+              CustomTextFieldWidget(
+                border: true,
+                prefixIcon: Icons.mail_outline_rounded,
+                focusNode: typed.emailNode,
+                nextNode: typed.phoneNode,
+                textInputType: TextInputType.emailAddress,
+                controller: typed.emailController,
+              ),
+            ),
+            _asked(AskedOfAShop.phone, 'phone', _phone(typed)),
+            Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _asked(
+                    AskedOfAShop.password,
+                    'password',
+                    CustomPasswordTextFieldWidget(
+                      border: true,
+                      textInputAction: TextInputAction.next,
+                      focusNode: typed.passwordNode,
+                      nextNode: typed.confirmPasswordNode,
+                      controller: typed.passwordController,
+                      onChanged: (String? password) =>
+                          _checkTheRules(typed, password ?? ''),
+                    ),
+                  ),
+                  if (typed.showPassView) const PassView(),
+                ]),
+            _asked(
+              AskedOfAShop.confirmPassword,
+              'confirm_password',
+              CustomPasswordTextFieldWidget(
+                border: true,
+                textInputAction: TextInputAction.done,
+                focusNode: typed.confirmPasswordNode,
+                controller: typed.confirmPasswordController,
+              ),
+            ),
+          ]);
 
-      _Field(title: getTranslated('phone', context)!, child: Row(children: [
+  void _checkTheRules(AuthController typed, String password) {
+    if (password.isNotEmpty != typed.showPassView) typed.showHidePass();
+    typed.validPassCheck(password);
+  }
+
+  Widget _phone(AuthController typed) => Row(children: <Widget>[
         CodePickerWidget(
-          onChanged: (CountryCode countryCode) {
-            _countryDialCode = countryCode.dialCode;
-            authProvider.setCountryDialCode(_countryDialCode);
-          },
-          initialSelection: _countryDialCode,
-          favorite: [authProvider.countryDialCode!],
+          onChanged: (CountryCode country) =>
+              setState(() => typed.setCountryDialCode(country.dialCode)),
+          initialSelection: typed.countryDialCode,
+          favorite: <String>[typed.countryDialCode!],
           showDropDownButton: true,
           padding: EdgeInsets.zero,
-          showFlagMain: true,
-          textStyle: robotoRegular.copyWith(color: LavkooPalette.of(context).text),
-          dialogTextStyle: robotoRegular.copyWith(fontSize: 14, color: LavkooPalette.of(context).text),
         ),
-        Expanded(child: CustomTextFieldWidget(
-          border: true,
-          hintText: getTranslated('mobile_hint', context),
-          controller: authProvider.phoneController,
-          focusNode: authProvider.phoneNode,
-          nextNode: authProvider.passwordNode,
-          isPhoneNumber: true,
-          textInputAction: TextInputAction.next,
-          textInputType: TextInputType.phone,
-        )),
-      ])),
-
-      _Field(title: getTranslated('new_password', context)!, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CustomPasswordTextFieldWidget(
-          border: true,
-          hintTxt: getTranslated('enter_your_password', context),
-          textInputAction: TextInputAction.next,
-          focusNode: authProvider.passwordNode,
-          nextNode: authProvider.confirmPasswordNode,
-          controller: authProvider.passwordController,
-          onChanged: (value) {
-                if(value != null && value.isNotEmpty){
-                  if(!authProvider.showPassView){
-                    authProvider.showHidePass();
-                  }
-                  authProvider.validPassCheck(value);
-                }else{
-                  if(authProvider.showPassView){
-                    authProvider.showHidePass();
-                  }
-                }
-              }
+        Expanded(
+          child: CustomTextFieldWidget(
+            border: true,
+            controller: typed.phoneController,
+            focusNode: typed.phoneNode,
+            nextNode: typed.passwordNode,
+            isPhoneNumber: true,
+            textInputType: TextInputType.phone,
+          ),
         ),
-        if(authProvider.showPassView) const PassView(),
-      ])),
+      ]);
 
-      _Field(isLast: true, title: getTranslated('confirm_password', context)!, child: CustomPasswordTextFieldWidget(
-        border: true,
-        hintTxt: getTranslated('confirm_password', context),
-        textInputAction: TextInputAction.done,
-        focusNode: authProvider.confirmPasswordNode,
-        controller: authProvider.confirmPasswordController,
-      )),
-    ]));
+  Widget _asked(AskedOfAShop asked, String name, Widget child) => KeyedSubtree(
+        key: widget.places[asked],
+        child: LavkooFieldWidget(
+          name: getTranslated(name, context)!,
+          fault: widget.faults[asked],
+          isRequired: !asked.canFollow,
+          margin: EdgeInsets.zero,
+          child: child,
+        ),
+      );
+
+  Widget _aboutThePicture(AskedOfAShop asked, String? name, String of,
+          String? ratio, String? size) =>
+      _AboutAPicture(
+          key: widget.places[asked],
+          name: name!,
+          of: of,
+          otherwise:
+              '${getTranslated(ratio, context)}\n${getTranslated(size, context)}',
+          fault: widget.faults[asked]);
+
+  Widget _aboutTheFace() => _aboutThePicture(
+        AskedOfAShop.picture,
+        getTranslated('store_logo', context),
+        'person',
+        ShopImageRules.inRegistration(ShopImageSlot.profileImage).ratioLabelKey,
+        ShopImageRules.inRegistration(ShopImageSlot.profileImage).sizeLabelKey,
+      );
+
+  Widget _aboutTheLogo() => _aboutThePicture(
+        AskedOfAShop.logo,
+        getTranslated('store_image', context),
+        'vendor_avatar',
+        ShopImageRules.inRegistration(ShopImageSlot.logo).ratioLabelKey,
+        ShopImageRules.inRegistration(ShopImageSlot.logo).sizeLabelKey,
+      );
+
+  Widget _aboutTheBanner() => _aboutThePicture(
+        AskedOfAShop.banner,
+        getTranslated('store_banner', context),
+        'vendor_cover',
+        ShopImageRules.inRegistration(ShopImageSlot.banner).ratioLabelKey,
+        ShopImageRules.inRegistration(ShopImageSlot.banner).sizeLabelKey,
+      );
+
+  Widget _whoOpensIt(AuthController typed) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 18,
+          children: <Widget>[
+            Row(spacing: 16, children: <Widget>[
+              LavkooPhotoFieldWidget(
+                height: _logo,
+                width: _logo,
+                path: typed.sellerProfileImage?.path,
+                onPick: () => typed.pickImage(true, false, false),
+              ),
+              Expanded(child: _aboutTheFace()),
+            ]),
+            LavkooTwoInARowWidget(children: <Widget>[
+              _asked(
+                AskedOfAShop.firstName,
+                'first_name',
+                CustomTextFieldWidget(
+                  border: true,
+                  focusNode: typed.firstNameNode,
+                  nextNode: typed.lastNameNode,
+                  textInputType: TextInputType.name,
+                  controller: typed.firstNameController,
+                ),
+              ),
+              _asked(
+                AskedOfAShop.lastName,
+                'last_name',
+                CustomTextFieldWidget(
+                  border: true,
+                  focusNode: typed.lastNameNode,
+                  textInputType: TextInputType.name,
+                  controller: typed.lastNameController,
+                ),
+              ),
+            ]),
+          ]);
+
+  /// The shop as it will stand before its customers, filled while it is typed: the cover, the logo over its foot and the name.
+  Widget _front(AuthController typed) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final String name = typed.shopNameController.text.trim();
+
+    return Stack(children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.only(bottom: _logo / 2),
+        child: _named(
+          getTranslated('store_banner', context)!,
+          LavkooPhotoFieldWidget(
+            height: 148,
+            path: typed.shopBanner?.path,
+            onPick: () => typed.pickImage(false, false, false),
+          ),
+        ),
+      ),
+      PositionedDirectional(
+        start: 14,
+        bottom: 0,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(LavkooShape.input + 4),
+            border: Border.all(color: palette.surface, width: 4),
+          ),
+          child: _named(
+            getTranslated('store_image', context)!,
+            LavkooPhotoFieldWidget(
+              height: _logo,
+              width: _logo,
+              path: typed.shopLogo?.path,
+              onPick: () => typed.pickImage(false, true, false),
+            ),
+          ),
+        ),
+      ),
+      PositionedDirectional(
+        start: _logo + 34,
+        end: 0,
+        bottom: 6,
+        child: LavkooNameText(
+          name.isEmpty ? getTranslated('shop_name', context)! : name,
+          maxLines: 1,
+          style: LavkooType.words(18, FontWeight.w800,
+              name.isEmpty ? palette.mutedText : palette.text),
+        ),
+      ),
+    ]);
   }
 
-  Widget _shop(AuthController authProvider) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+  Widget _named(String name, Widget picture) => MergeSemantics(
+      child: Semantics(label: name, container: true, child: picture));
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      LavkooGroupWidget(title: getTranslated('seller_information', context)!, child: Column(children: [
-        _Field(isRequired: true, title: getTranslated('first_name', context)!, child: CustomTextFieldWidget(
-          border: true,
-          hintText: getTranslated('first_name_hint', context),
-          focusNode: authProvider.firstNameNode,
-          nextNode: authProvider.lastNameNode,
-          textInputType: TextInputType.name,
-          controller: authProvider.firstNameController,
-          textInputAction: TextInputAction.next,
-        )),
-        _Field(isRequired: true, title: getTranslated('last_name', context)!, child: CustomTextFieldWidget(
-          border: true,
-          hintText: getTranslated('last_name_hint', context),
-          focusNode: authProvider.lastNameNode,
-          nextNode: authProvider.emailNode,
-          textInputType: TextInputType.name,
-          controller: authProvider.lastNameController,
-          textInputAction: TextInputAction.next,
-        )),
-        _Picture(
-          isPerson: true,
-          name: getTranslated('store_logo', context)!,
-          ratio: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.profileImage).ratioLabelKey, context)!,
-          size: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.profileImage).sizeLabelKey, context)!,
-          path: authProvider.sellerProfileImage?.path,
-          onTap: () => authProvider.pickImage(true,false, false),
+  Widget _shop(AuthController typed) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            _front(typed),
+            const SizedBox(height: 16),
+            LavkooTwoInARowWidget(
+                children: <Widget>[_aboutTheLogo(), _aboutTheBanner()]),
+            const SizedBox(height: 20),
+            _asked(
+              AskedOfAShop.shopName,
+              'shop_name',
+              CustomTextFieldWidget(
+                border: true,
+                focusNode: typed.shopNameNode,
+                nextNode: typed.shopAddressNode,
+                textInputType: TextInputType.name,
+                controller: typed.shopNameController,
+              ),
+            ),
+            const SizedBox(height: 18),
+            _asked(
+              AskedOfAShop.shopAddress,
+              'shop_address',
+              CustomTextFieldWidget(
+                border: true,
+                focusNode: typed.shopAddressNode,
+                textInputType: TextInputType.streetAddress,
+                controller: typed.shopAddressController,
+                textInputAction: TextInputAction.done,
+              ),
+            ),
+            ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked
+                ? _secondBanner(typed)
+                : const SizedBox.shrink(),
+            const SizedBox(height: _between),
+            _heading('who_opens_the_shop'),
+            _whoOpensIt(typed),
+            const SizedBox(height: _between),
+            _heading('tax_papers'),
+            _taxPapers(typed),
+            const SizedBox(height: 22),
+            _terms(typed),
+          ]);
+
+  Widget _secondBanner(AuthController typed) => Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 10,
+            children: <Widget>[
+              _named(
+                getTranslated('secondary_banner', context)!,
+                LavkooPhotoFieldWidget(
+                  height: 128,
+                  path: typed.secondaryBanner?.path,
+                  onPick: () =>
+                      typed.pickImage(false, false, false, secondary: true),
+                ),
+              ),
+              _aboutThePicture(
+                AskedOfAShop.secondaryBanner,
+                getTranslated('secondary_banner', context),
+                'vendor_cover',
+                _ratioOfTheSecondBanner,
+                _sizeOfTheSecondBanner,
+              ),
+            ]),
+      );
+
+  Widget _heading(String name) => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Semantics(
+          header: true,
+          child: Text(getTranslated(name, context)!,
+              style: LavkooType.title
+                  .copyWith(color: LavkooPalette.of(context).text)),
         ),
-      ])),
+      );
 
-      LavkooGroupWidget(title: getTranslated('shop_info', context)!, child: Column(children: [
-        _Field(isRequired: true, title: getTranslated('shop_name', context)!, child: CustomTextFieldWidget(
-          border: true,
-          hintText: getTranslated('store_name_hint', context),
-          focusNode: authProvider.shopNameNode,
-          nextNode: authProvider.shopAddressNode,
-          textInputType: TextInputType.name,
-          controller: authProvider.shopNameController,
-          textInputAction: TextInputAction.next,
-        )),
-        _Field(isRequired: true, title: getTranslated('shop_address', context)!, child: CustomTextFieldWidget(
-          border: true,
-          hintText: getTranslated('address_hint', context),
-          focusNode: authProvider.shopAddressNode,
-          textInputType: TextInputType.name,
-          controller: authProvider.shopAddressController,
-          textInputAction: TextInputAction.done,
-        )),
-        _Picture(
-          name: getTranslated('store_image', context)!,
-          ratio: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.logo).ratioLabelKey, context)!,
-          size: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.logo).sizeLabelKey, context)!,
-          path: authProvider.shopLogo?.path,
-          onTap: () => authProvider.pickImage(false,true, false),
-        ),
-        const SizedBox(height: 16),
-        _Picture(
-          isWide: true,
-          name: getTranslated('store_banner', context)!,
-          ratio: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.banner).ratioLabelKey, context)!,
-          size: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.banner).sizeLabelKey, context)!,
-          path: authProvider.shopBanner?.path,
-          onTap: () => authProvider.pickImage(false,false, false),
-        ),
-        ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).isAsked ? Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: _Picture(
-            isWide: true,
-            name: getTranslated('secondary_banner', context)!,
-            ratio: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).ratioLabelKey, context)!,
-            size: getTranslated(ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).sizeLabelKey, context)!,
-            path: authProvider.secondaryBanner?.path,
-            onTap: () => authProvider.pickImage(false,false, false, secondary: true),
-          ),
-        ) : const SizedBox.shrink(),
-      ])),
+  Widget _taxPapers(AuthController typed) {
+    final ShopController papers = Provider.of<ShopController>(context);
 
-      Consumer<ShopController>(builder: (context, shopController, child) {
-        final bool hasFile = shopController.tinCertificateFile != null;
-
-        return LavkooGroupWidget(
-          title: getTranslated('taxpayer_identification_number', context)!,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: <Widget>[
+          Text(getTranslated('tax_papers_can_follow', context)!,
+              style: LavkooType.note.copyWith(
+                  height: 1.5, color: LavkooPalette.of(context).secondText)),
+          _asked(
+            AskedOfAShop.taxNumber,
+            'enter_tin_number',
             CustomTextFieldWidget(
               border: true,
-              isDescription: true,
               textInputType: TextInputType.text,
-              hintText: getTranslated('enter_tin_number', context),
-              controller: authProvider.tinNumberController,
-              showIconDecorationColor: false,
+              controller: typed.tinNumberController,
             ),
-            const SizedBox(height: 16),
+          ),
+          _asked(
+            AskedOfAShop.taxExpiry,
+            'expire_date',
+            LavkooPickWidget(
+              hint: getTranslated('select_date', context)!,
+              value: papers.tinExpireDate == null
+                  ? null
+                  : DayNames.day(context, papers.tinExpireDate),
+              onTap: () => papers.pickTinExpireDate(context),
+            ),
+          ),
+          _certificate(papers),
+        ]);
+  }
 
-            _Field(title: getTranslated('expire_date', context) ?? '', child: OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                foregroundColor: palette.text,
-                backgroundColor: palette.surface,
-                alignment: AlignmentDirectional.centerStart,
-                minimumSize: const Size.fromHeight(LavkooShape.touch),
-                side: BorderSide(color: palette.border),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(LavkooShape.input)),
-              ),
-              onPressed: () => shopController.pickTinExpireDate(context),
-              icon: Icon(Icons.calendar_today_outlined, size: 20, color: palette.primary),
-              label: Text(shopController.tinExpireDate != null
-                  ? DateConverter.stringToLocalDateOnly(shopController.tinExpireDate.toString())
-                  : getTranslated('select_date', context) ?? ''),
-            )),
+  Widget _certificate(ShopController papers) {
+    final bool hasOne = papers.tinCertificateFile != null;
 
-            Text(getTranslated('tin_certificate', context) ?? '', style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
-            MediaGuidanceWidget(of: 'vendor_document', otherwise: getTranslated('tin_file_size', context), style: robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText)),
-            const SizedBox(height: 10),
-            _Slot(
-              height: 96,
-              isFilled: hasFile,
-              onTap: hasFile ? null : () => shopController.pickTinCertificateFile(),
-              child: Stack(children: [
-                Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(hasFile ? Icons.description_outlined : Icons.upload_file_outlined, color: palette.primary),
-                  const SizedBox(height: 6),
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 48), child: Text(
-                    hasFile ? shopController.tinCertificateFile?.name ?? '' : shopController.shopModel?.tinCertificateFullUrl?.key ?? getTranslated('upload_file', context)!,
-                    maxLines: 1, overflow: TextOverflow.ellipsis,
-                    style: robotoMedium.copyWith(fontSize: 14, color: palette.text),
-                  )),
-                ])),
-                if(hasFile) PositionedDirectional(top: 0, end: 0, child: shopController.isLoading
-                    ? const Padding(padding: EdgeInsets.all(14), child: SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
-                    : IconButton(
-                        tooltip: getTranslated('delete', context),
-                        onPressed: shopController.removeTinCertificateFile,
-                        icon: Icon(Icons.delete_outline_rounded, color: palette.error),
-                      ),
+    return _asked(
+      AskedOfAShop.certificate,
+      'tin_certificate',
+      Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: <Widget>[
+            LavkooPickWidget(
+              icon: hasOne
+                  ? Icons.description_outlined
+                  : Icons.upload_file_rounded,
+              hint: getTranslated('upload_file', context)!,
+              value: papers.tinCertificateFile?.name ??
+                  papers.shopModel?.tinCertificateFullUrl?.key,
+              onTap: hasOne ? null : papers.pickTinCertificateFile,
+              trailing: !hasOne
+                  ? null
+                  : papers.isLoading
+                      ? const LavkooBusyMarkWidget()
+                      : IconButton(
+                          tooltip: getTranslated('delete', context),
+                          onPressed: papers.removeTinCertificateFile,
+                          icon: const Icon(Icons.delete_outline_rounded)),
+            ),
+            MediaGuidanceWidget(
+                of: 'vendor_document',
+                otherwise: getTranslated('tin_file_size', context)),
+          ]),
+    );
+  }
+
+  Widget _terms(AuthController typed) => Row(children: <Widget>[
+        Checkbox(
+            value: typed.isTermsAndCondition,
+            onChanged: typed.updateTermsAndCondition),
+        Expanded(
+          child: Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 5,
+              children: <Widget>[
+                Text(getTranslated('i_agree_to_your', context)!,
+                    style: LavkooType.note.copyWith(
+                        fontSize: 15, color: LavkooPalette.of(context).text)),
+                TextButton(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute<void>(
+                          builder: (_) => HtmlViewScreen(page: _termsPage()))),
+                  child: Text(getTranslated('terms_and_condition', context)!),
                 ),
               ]),
-            ),
-          ]),
-        );
-      }),
-
-      Row(children: [
-        Checkbox(
-          value: authProvider.isTermsAndCondition,
-          onChanged: authProvider.updateTermsAndCondition,
         ),
-        Expanded(child: Consumer<SplashController>(
-          builder: (context, splashController, _) => Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Text(getTranslated('i_agree_to_your', context)!, style: robotoRegular.copyWith(fontSize: 14, color: palette.text)),
-            TextButton(
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => HtmlViewScreen(
-                page : getPageBySlug('terms-and-conditions', splashController.defaultBusinessPages),
-              ))),
-              child: Text(getTranslated('terms_and_condition', context)!),
-            ),
-          ]),
-        )),
-      ]),
-    ]);
-  }
+      ]);
 
-  BusinessPageModel? getPageBySlug(String slug, List<BusinessPageModel>? pagesList) {
-    BusinessPageModel? pageModel;
-    if(pagesList != null && pagesList.isNotEmpty){
-      for (var page in pagesList) {
-        if(page.slug == slug) {
-          pageModel = page;
-        }
-      }
-    }
-    return pageModel;
-  }
+  BusinessPageModel? _termsPage() =>
+      Provider.of<SplashController>(context, listen: false)
+          .defaultBusinessPages
+          ?.where(
+              (BusinessPageModel page) => page.slug == 'terms-and-conditions')
+          .lastOrNull;
 }
 
+final String? _ratioOfTheSecondBanner =
+    ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).ratioLabelKey;
+final String _sizeOfTheSecondBanner =
+    ShopImageRules.inRegistration(ShopImageSlot.secondaryBanner).sizeLabelKey;
 
-class _Field extends StatelessWidget {
-  const _Field({required this.title, required this.child, this.isRequired = false, this.isLast = false});
-
-  final String title;
-  final Widget child;
-  final bool isRequired;
-  final bool isLast;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text.rich(TextSpan(text: title, children: [
-          if(isRequired) TextSpan(text: ' *', style: TextStyle(color: palette.error)),
-        ]), style: robotoMedium.copyWith(fontSize: 14, color: palette.text)),
-        const SizedBox(height: 8),
-        child,
-      ]),
-    );
-  }
-}
-
-/// The place of a picture: what belongs there and in which measure, and the picture once it is chosen.
-class _Picture extends StatelessWidget {
-  const _Picture({required this.name, required this.ratio, required this.size, required this.path, required this.onTap, this.isWide = false, this.isPerson = false});
+/// What a picture is, in which measure, and what is wrong with it.
+class _AboutAPicture extends StatelessWidget {
+  const _AboutAPicture(
+      {super.key,
+      required this.name,
+      required this.of,
+      required this.otherwise,
+      required this.fault});
 
   final String name;
-  final String ratio;
-  final String size;
-  final String? path;
-  final VoidCallback onTap;
-  final bool isWide;
-  final bool isPerson;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(fontSize: 13, height: 1.5, color: palette.mutedText);
-
-    final Widget slot = _Slot(
-      width: isWide ? double.infinity : 108,
-      height: isWide ? 128 : 108,
-      isFilled: path != null,
-      onTap: onTap,
-      label: '$name: ${getTranslated('upload_file', context)}',
-      child: path != null
-          ? Image.file(File(path!), fit: BoxFit.cover, width: double.infinity, height: double.infinity)
-          : Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(Icons.add_photo_alternate_outlined, color: palette.primary),
-              const SizedBox(height: 6),
-              Text(getTranslated('upload_file', context)!, style: robotoMedium.copyWith(fontSize: 13, color: palette.text)),
-            ])),
-    );
-    final Widget about = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(name, style: robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
-      MediaGuidanceWidget(of: isPerson ? 'person' : isWide ? 'vendor_cover' : 'vendor_avatar', otherwise: '$ratio\n$size', style: quiet),
-    ]);
-
-    return isWide
-        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [slot, const SizedBox(height: 8), about])
-        : Row(children: [slot, const SizedBox(width: 14), Expanded(child: about)]);
-  }
-}
-
-class _Slot extends StatelessWidget {
-  const _Slot({required this.child, required this.onTap, required this.isFilled, required this.height, this.width = double.infinity, this.label});
-
-  final Widget child;
-  final VoidCallback? onTap;
-  final bool isFilled;
-  final double height;
-  final double width;
-  final String? label;
+  final String of;
+  final String otherwise;
+  final String? fault;
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Semantics(
-      button: onTap != null,
-      label: label,
-      excludeSemantics: label != null,
-      onTap: label == null ? null : onTap,
-      child: DottedBorder(
-        options: RoundedRectDottedBorderOptions(
-          padding: EdgeInsets.zero,
-          color: isFilled ? palette.primary : palette.mutedText,
-          dashPattern: const [5, 5],
-          radius: const Radius.circular(LavkooShape.inner),
-        ),
-        child: SizedBox(width: width, height: height, child: Material(
-          color: palette.surfaceAlt.withValues(alpha: .5),
-          borderRadius: BorderRadius.circular(LavkooShape.inner),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(onTap: onTap, child: child),
-        )),
-      ),
-    );
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 3,
+        children: <Widget>[
+          Text.rich(
+            TextSpan(text: name, children: <InlineSpan>[
+              TextSpan(text: ' *', style: TextStyle(color: palette.warning)),
+            ]),
+            style: LavkooType.label.copyWith(color: palette.text),
+          ),
+          MediaGuidanceWidget(of: of, otherwise: otherwise),
+          if (fault != null)
+            Text(fault!,
+                style: LavkooType.label
+                    .copyWith(fontSize: 13, color: palette.error)),
+        ]);
   }
 }

@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/month_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/models/year_model.dart';
 import 'package:syriacosmeticsmanger/features/transaction/domain/services/transaction_service_interface.dart';
-import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
-class TransactionController extends ChangeNotifier {
+class TransactionController extends ChangeNotifier with TellsWhatWasNotRead {
   final TransactionServiceInterface transactionServiceInterface;
 
   TransactionController({required this.transactionServiceInterface});
@@ -69,6 +69,7 @@ class TransactionController extends ChangeNotifier {
   bool get isLoading => _isLoading;
 
   Future<void> getTransactionList(BuildContext context, status, from, to) async {
+    readsAgain();
     _transactionList = null;
     _isLoading = true;
     notifyListeners();
@@ -83,7 +84,7 @@ class TransactionController extends ChangeNotifier {
       _allTransactionList = parsed;
       _transactionList = List<TransactionModel>.from(parsed);
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     _isLoading = false;
     notifyListeners();

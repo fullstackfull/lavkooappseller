@@ -7,7 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_selector.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -33,7 +33,7 @@ abstract final class PlatformAdminHarness {
 
   /// A phone as wide as the common one and tall enough to hold a whole list, for tests of what a
   /// list says and not of how it scrolls: a list builds only what is on the screen.
-  static const Size tallPhone = Size(390, 6000);
+  static const Size tallPhone = Size(390, 9000);
 
   static Future<Widget> app(
     WidgetTester tester, {

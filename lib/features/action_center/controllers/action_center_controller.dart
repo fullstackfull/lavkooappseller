@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart'
 import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
 import 'package:syriacosmeticsmanger/features/action_center/domain/services/action_center_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
 /// Everything waiting for the seller, worst first.
 ///
@@ -10,7 +11,7 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// so they cannot disagree about what needs attention. Nothing here is invented
 /// to fill a screen — an empty list means nothing is waiting, and that is what
 /// it says.
-class ActionCenterController with ChangeNotifier {
+class ActionCenterController with ChangeNotifier, TellsWhatWasNotRead {
   final ActionCenterServiceInterface actionCenterServiceInterface;
   ActionCenterController({required this.actionCenterServiceInterface});
 
@@ -38,13 +39,14 @@ class ActionCenterController with ChangeNotifier {
     }
 
     _isLoading = true;
+    readsAgain();
     notifyListeners();
 
     final dynamic response = await actionCenterServiceInterface.getInsights(severity: _severity);
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _actionCenter = ActionCenterModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response);
     }
 
     _isLoading = false;

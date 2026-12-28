@@ -217,6 +217,20 @@ class StatementModel {
             : const <StatementEntryModel>[],
       );
 
+  /// The same statement with the lines of its next page under those it has. A line that was written
+  /// meanwhile pushes the last ones onto that page, so none is taken twice.
+  StatementModel followedBy(StatementModel next) {
+    final Set<int> known = <int>{for (final StatementEntryModel entry in entries) entry.id};
+
+    return StatementModel(
+      totalSize: next.entries.isEmpty ? entries.length : next.totalSize,
+      entryTypes: entryTypes,
+      statuses: statuses,
+      summary: summary,
+      entries: <StatementEntryModel>[...entries, ...next.entries.where((StatementEntryModel entry) => !known.contains(entry.id))],
+    );
+  }
+
   static List<String> _strings(dynamic value) => value is List
       ? List<String>.from(value.map((entry) => entry.toString()))
       : const <String>[];

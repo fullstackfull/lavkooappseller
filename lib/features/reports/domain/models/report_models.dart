@@ -197,6 +197,10 @@ class OrderReportModel {
   /// the reason and each currency's own figures instead.
   bool get totalsRefused => totalsRefusedBecause != null;
 
+  /// The next lines of the same list, put under it; one that has moved to them in the meantime stays once.
+  void add(List<ReportOrderModel> further) =>
+      orders.addAll(further.where((ReportOrderModel next) => orders.every((ReportOrderModel order) => order.id != next.id)));
+
   /// What the seller is owed plus what has settled — the figure the panel
   /// prints above the split. Null when there is no one figure to add.
   double? get turnover => totalsRefused ? null : (due ?? 0) + (settled ?? 0);
@@ -364,6 +368,9 @@ class ProductReportModel {
 
   /// Whether the server refused to add two currencies' money figures.
   bool get totalsRefused => totalsRefusedBecause != null;
+
+  void add(List<ReportProductModel> further) => products
+      .addAll(further.where((ReportProductModel next) => products.every((ReportProductModel one) => one.id != next.id)));
 }
 
 class TopProductModel {
@@ -448,6 +455,12 @@ class StockReportModel {
       );
 
   int get lowStockCount => products.where((product) => product.isLowStock).length;
+
+  /// Whether [lowStockCount] is all of them: in a list that begins with the fewest the rest has more.
+  bool get isLowStockCounted => products.length >= totalSize || (products.isNotEmpty && !products.last.isLowStock);
+
+  void add(List<StockProductModel> further) => products
+      .addAll(further.where((StockProductModel next) => products.every((StockProductModel one) => one.id != next.id)));
 }
 
 class StockCategoryModel {

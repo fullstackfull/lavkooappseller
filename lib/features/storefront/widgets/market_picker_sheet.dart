@@ -1,43 +1,62 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_niche_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_name_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// The markets a seller can work in, the one worked in now marked. Choosing one closes the sheet and saves the choice, and says so when
-/// the choice could not be saved.
+/// The markets a seller can work in, each in the arch of its own door, the one worked in now with the light on. Choosing one closes the
+/// sheet and saves the choice, and says so when the choice could not be saved.
 class MarketPickerSheet extends StatelessWidget {
   const MarketPickerSheet({super.key, required this.marketController});
 
   final SellerMarketController marketController;
 
+  static const double _gap = 12;
+
+  /// The least room a door needs for its name.
+  static const double _leastWidth = 96;
+
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: LavkooPalette.of(context).background,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(LavkooShape.card)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: LavkooSheetWidget(
-          title: getTranslated('select_market', context)!,
-          child: LavkooRowsWidget(margin: EdgeInsets.zero, children: [
-            for (final MarketScope scope in marketController.markets)
-              _MarketOption(
-                scope: scope,
-                selected: scope == marketController.market,
-                onTap: () => _choose(context, scope),
-              ),
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooSheetWidget(
+      title: getTranslated('select_market', context)!,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(getTranslated('what_a_market_changes', context)!,
+                style: LavkooType.note
+                    .copyWith(height: 1.6, color: palette.secondText)),
+            const SizedBox(height: 20),
+            LayoutBuilder(builder: (BuildContext context, BoxConstraints room) {
+              final int inARow = ((room.maxWidth + _gap) / (_leastWidth + _gap))
+                  .floor()
+                  .clamp(2, 4);
+              final double width =
+                  (room.maxWidth - _gap * (inARow - 1)) / inARow;
+
+              return Wrap(spacing: _gap, runSpacing: 20, children: <Widget>[
+                for (final MarketScope scope in marketController.markets)
+                  SizedBox(
+                    width: width,
+                    child: _DoorOfAMarket(
+                      width: width,
+                      scope: scope,
+                      isWorkedIn: scope == marketController.market,
+                      onTap: () => _choose(context, scope),
+                    ),
+                  ),
+              ]);
+            }),
           ]),
-        ),
-      ),
     );
   }
 
@@ -45,17 +64,27 @@ class MarketPickerSheet extends StatelessWidget {
     Navigator.of(context).pop();
     final bool saved = await marketController.choose(scope);
     if (!saved && Get.context != null) {
-      showCustomSnackBarWidget(getTranslated('market_not_changed', Get.context!), Get.context, sanckBarType: SnackBarType.error);
+      showCustomSnackBarWidget(
+          getTranslated('market_not_changed', Get.context!), Get.context,
+          sanckBarType: SnackBarType.error);
     }
   }
 }
 
-class _MarketOption extends StatelessWidget {
-  const _MarketOption({required this.scope, required this.selected, required this.onTap});
+/// One market: its flag in the arch, its name and its money under it.
+class _DoorOfAMarket extends StatelessWidget {
+  const _DoorOfAMarket(
+      {required this.width,
+      required this.scope,
+      required this.isWorkedIn,
+      required this.onTap});
 
+  final double width;
   final MarketScope scope;
-  final bool selected;
+  final bool isWorkedIn;
   final VoidCallback onTap;
+
+  static const double _height = 104;
 
   @override
   Widget build(BuildContext context) {
@@ -63,23 +92,48 @@ class _MarketOption extends StatelessWidget {
 
     return Semantics(
       button: true,
-      selected: selected,
+      selected: isWorkedIn,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(MarketNames.of(scope, context)!,
-                    style: (selected ? robotoBold : robotoMedium).copyWith(fontSize: 15.5, color: palette.text)),
-                Text('${scope.countryCode} · ${scope.currencyCode}',
-                    style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
-              ]),
+        borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(60), bottom: Radius.circular(16)),
+        child: Column(children: <Widget>[
+          Stack(children: <Widget>[
+            LavkooNicheWidget(
+              width: width,
+              height: _height,
+              glow: isWorkedIn ? LavkooLight.sandLamp[1] : null,
+              isChosen: isWorkedIn,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 26),
+                child: MarketFlagWidget(code: scope.countryCode!, width: 52),
+              ),
             ),
-            if (selected) Icon(Icons.check_circle, color: palette.primary, size: 22),
+            if (isWorkedIn)
+              PositionedDirectional(
+                top: 0,
+                end: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                      color: palette.background, shape: BoxShape.circle),
+                  child:
+                      Icon(Icons.check_circle, color: palette.accent, size: 26),
+                ),
+              ),
           ]),
-        ),
+          const SizedBox(height: 8),
+          Text(MarketNames.of(scope, context)!,
+              textAlign: TextAlign.center,
+              style: LavkooType.words(
+                      14,
+                      isWorkedIn ? FontWeight.w800 : FontWeight.w500,
+                      palette.text)
+                  .copyWith(height: 1.35)),
+          Text(scope.currencyCode ?? '',
+              style: LavkooType.note
+                  .copyWith(fontSize: 13, color: palette.mutedText)),
+          const SizedBox(height: 4),
+        ]),
       ),
     );
   }

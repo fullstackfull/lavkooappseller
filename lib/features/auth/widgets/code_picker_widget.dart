@@ -1,338 +1,262 @@
-library;
+import 'dart:async';
 
-// ignore: depend_on_referenced_packages
-import 'package:collection/collection.dart';
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/images.dart';
 
+/// The dial code before a number, with the flag of its country; touched, it opens a sheet of countries to choose another from.
 class CodePickerWidget extends StatefulWidget {
+  const CodePickerWidget({
+    super.key,
+    this.onChanged,
+    this.initialSelection,
+    this.favorite = const <String>[],
+    this.textStyle,
+    this.padding = const EdgeInsets.all(8),
+    this.showFlag = true,
+    this.showFlagMain,
+    this.showDropDownButton = false,
+  });
+
   final ValueChanged<CountryCode>? onChanged;
-  final ValueChanged<CountryCode?>? onInit;
+
+  /// A country by its two letters, its dial code or its name.
   final String? initialSelection;
+
+  /// The countries that stand first in the sheet, written the same three ways.
   final List<String> favorite;
   final TextStyle? textStyle;
   final EdgeInsetsGeometry padding;
-  final bool showCountryOnly;
-  final InputDecoration searchDecoration;
-  final TextStyle? searchStyle;
-  final TextStyle? dialogTextStyle;
-  final WidgetBuilder? emptySearchBuilder;
-  final Function(CountryCode?)? builder;
-  final bool enabled;
-  final TextOverflow textOverflow;
-  final Icon closeIcon;
-
-  /// Barrier color of ModalBottomSheet
-  final Color? barrierColor;
-
-  /// Background color of ModalBottomSheet
-  final Color? backgroundColor;
-
-  /// BoxDecoration for dialog
-  final BoxDecoration? boxDecoration;
-
-  /// the size of the selection dialog
-  final Size? dialogSize;
-
-  /// Background color of selection dialog
-  final Color? dialogBackgroundColor;
-
-  /// used to customize the country list
-  final List<String>? countryFilter;
-
-  /// shows the name of the country instead of the dialcode
-  final bool showOnlyCountryWhenClosed;
-
-  /// aligns the flag and the Text left
-  ///
-  /// additionally this option also fills the available space of the widget.
-  /// this is especially useful in combination with [showOnlyCountryWhenClosed],
-  /// because longer country names are displayed in one line
-  final bool alignLeft;
-
-  /// shows the flag
   final bool showFlag;
 
-  final bool hideMainText;
-
+  /// Whether the flag stands before the code as well, where that differs from [showFlag].
   final bool? showFlagMain;
-
-  final bool? showFlagDialog;
-
-  /// Width of the flag images
-  final double flagWidth;
-
-  /// Use this property to change the order of the options
-  final Comparator<CountryCode>? comparator;
-
-  /// Set to true if you want to hide the search part
-  final bool hideSearch;
-
-  /// Set to true if you want to show drop down button
   final bool showDropDownButton;
 
-  /// [BoxDecoration] for the flag image
-  final Decoration? flagDecoration;
-
-  /// An optional argument for injecting a list of countries
-  /// with customized codes.
-  final List<Map<String, String>> countryList;
-
-  const CodePickerWidget({
-    this.onChanged,
-    this.onInit,
-    this.initialSelection,
-    this.favorite = const [],
-    this.textStyle,
-    this.padding = const EdgeInsets.all(8.0),
-    this.showCountryOnly = false,
-    this.searchDecoration = const InputDecoration(),
-    this.searchStyle,
-    this.dialogTextStyle,
-    this.emptySearchBuilder,
-    this.showOnlyCountryWhenClosed = false,
-    this.alignLeft = false,
-    this.showFlag = true,
-    this.showFlagDialog,
-    this.hideMainText = false,
-    this.showFlagMain,
-    this.flagDecoration,
-    this.builder,
-    this.flagWidth = 32.0,
-    this.enabled = true,
-    this.textOverflow = TextOverflow.ellipsis,
-    this.barrierColor,
-    this.backgroundColor,
-    this.boxDecoration,
-    this.comparator,
-    this.countryFilter,
-    this.hideSearch = false,
-    this.showDropDownButton = false,
-    this.dialogSize,
-    this.dialogBackgroundColor,
-    this.closeIcon = const Icon(Icons.close),
-    this.countryList = codes,
-    super.key,
-  });
-
   @override
-  // ignore: no_logic_in_create_state
-  State<StatefulWidget> createState() {
-    List<Map<String, String>> jsonList = countryList;
-
-    List<CountryCode> elements =
-    jsonList.map((json) => CountryCode.fromJson(json)).toList();
-
-    if (comparator != null) {
-      elements.sort(comparator);
-    }
-
-    if (countryFilter != null && countryFilter!.isNotEmpty) {
-      final uppercaseCustomList =
-      countryFilter!.map((criteria) => criteria.toUpperCase()).toList();
-      elements = elements
-          .where((criteria) =>
-      uppercaseCustomList.contains(criteria.code) ||
-          uppercaseCustomList.contains(criteria.name) ||
-          uppercaseCustomList.contains(criteria.dialCode))
-          .toList();
-    }
-    return CodePickerWidgetState(elements);
-  }
+  State<CodePickerWidget> createState() => _CodePickerWidgetState();
 }
 
-class CodePickerWidgetState extends State<CodePickerWidget> {
-  CountryCode? selectedItem;
-  List<CountryCode> elements = [];
-  List<CountryCode> favoriteElements = [];
-  CodePickerWidgetState(this.elements);
+class _CodePickerWidgetState extends State<CodePickerWidget> {
+  static final List<CountryCode> _known = <CountryCode>[
+    for (final Map<String, String> country in codes)
+      CountryCode.fromJson(country)
+  ];
+
+  late CountryCode _chosen = _countryOf(widget.initialSelection);
+
+  @override
+  void didUpdateWidget(CodePickerWidget before) {
+    super.didUpdateWidget(before);
+    if (before.initialSelection != widget.initialSelection) {
+      _chosen = _countryOf(widget.initialSelection);
+    }
+  }
+
+  static bool _isMeant(CountryCode country, String by) =>
+      country.dialCode == by ||
+      country.code?.toUpperCase() == by.toUpperCase() ||
+      country.name?.toUpperCase() == by.toUpperCase();
+
+  static CountryCode _countryOf(String? by) => _known.firstWhere(
+      (CountryCode country) => by != null && _isMeant(country, by),
+      orElse: () => _known.first);
+
+  Future<void> _choose() async {
+    final CountryCode? country = await showLavkooSheet<CountryCode>(
+        context,
+        (_) => _CountriesSheet(
+              chosen: _chosen,
+              countries: <CountryCode>[
+                for (final CountryCode country in _known)
+                  if (_isFavourite(country)) country,
+                for (final CountryCode country in _known)
+                  if (!_isFavourite(country)) country,
+              ],
+            ));
+    if (country == null || !mounted) return;
+    setState(() => _chosen = country);
+    widget.onChanged?.call(country);
+  }
+
+  bool _isFavourite(CountryCode country) =>
+      widget.favorite.any((String by) => _isMeant(country, by));
 
   @override
   Widget build(BuildContext context) {
-    Widget internalWidget;
-    if (widget.builder != null) {
-      internalWidget = InkWell(
-        splashColor: Colors.transparent,
-        onTap: showCodePickerWidgetDialog,
-        child: widget.builder!(selectedItem),
-      );
-    } else {
-      internalWidget = TextButton(
-        onPressed: widget.enabled ? showCodePickerWidgetDialog : null,
-        child: Padding( padding: widget.padding,
-          child: Flex( direction: Axis.horizontal, mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (widget.showFlagMain != null
-                  ? widget.showFlagMain!
-                  : widget.showFlag)
-                Flexible(flex: widget.alignLeft ? 0 : 1, fit: widget.alignLeft ? FlexFit.tight : FlexFit.loose,
-                  child: Container(
-                    clipBehavior: widget.flagDecoration == null
-                        ? Clip.none
-                        : Clip.hardEdge,
-                    decoration: widget.flagDecoration,
-                    margin: widget.alignLeft
-                        ? const EdgeInsets.only(right: 16.0, left: 8.0)
-                        : const EdgeInsetsDirectional.only(end: 16.0),
-                    child: Image.asset(
-                      selectedItem!.flagUri!,
-                      package: 'country_code_picker',
-                      width: widget.flagWidth,
-                    ),
-                  ),
-                ),
-              if (!widget.hideMainText)
-                Flexible(
-                  fit: widget.alignLeft ? FlexFit.tight : FlexFit.loose,
-                  child: Text(
-                    widget.showOnlyCountryWhenClosed
-                        ? selectedItem!.toCountryStringOnly()
-                        : selectedItem.toString(),
-                    textDirection: widget.showOnlyCountryWhenClosed ? null : TextDirection.ltr,
-                    style: widget.textStyle ??
-                        Theme.of(context).textTheme.labelLarge,
-                    overflow: widget.textOverflow,
-                  ),
-                ),
-              if (widget.showDropDownButton)
-                Flexible(
-                  flex: widget.alignLeft ? 0 : 1,
-                  fit: widget.alignLeft ? FlexFit.tight : FlexFit.loose,
-                  child: Padding(
-                      padding: widget.alignLeft
-                          ? const EdgeInsets.only(right: 0.0, left: 8.0)
-                          : const EdgeInsetsDirectional.only(end: 0.0),
-                      child: Icon(
-                        Icons.arrow_drop_down,
-                        color: Theme.of(context).hintColor,
-                        size: widget.flagWidth,
-                      )),
-                ),
-            ],
-          ),
-        ),
-      );
-    }
-    return internalWidget;
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return TextButton(
+      style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          minimumSize: const Size(LavkooShape.touch, LavkooShape.touch)),
+      onPressed: _choose,
+      child: Padding(
+        padding: widget.padding,
+        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+          if (widget.showFlagMain ?? widget.showFlag) ...<Widget>[
+            _FlagOfACountry(_chosen, width: 28),
+            const SizedBox(width: 9),
+          ],
+          Text(_chosen.dialCode ?? '',
+              textDirection: TextDirection.ltr,
+              style: widget.textStyle ??
+                  LavkooType.label.copyWith(color: palette.text)),
+          if (widget.showDropDownButton)
+            Icon(Icons.expand_more_rounded,
+                size: 22, color: palette.secondText),
+        ]),
+      ),
+    );
   }
+}
+
+/// Every country with its flag, its name in the language of the reader and its dial code; those of the shop first.
+class _CountriesSheet extends StatefulWidget {
+  const _CountriesSheet({required this.chosen, required this.countries});
+
+  final CountryCode chosen;
+  final List<CountryCode> countries;
+
+  @override
+  State<_CountriesSheet> createState() => _CountriesSheetState();
+}
+
+class _CountriesSheetState extends State<_CountriesSheet> {
+  final TextEditingController _search = TextEditingController();
+  CountryLocalizations? _names;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-
-    elements = elements.map((element) => element.localize(context)).toList();
-    _onInit(selectedItem);
+    unawaited(_readTheNames(Localizations.localeOf(context)));
   }
 
   @override
-  void didUpdateWidget(CodePickerWidget oldWidget) {
-    super.didUpdateWidget(oldWidget);
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
-    if (oldWidget.initialSelection != widget.initialSelection) {
-      if (widget.initialSelection != null) {
-        selectedItem = elements.firstWhere(
-                (criteria) =>
-            (criteria.code!.toUpperCase() ==
-                widget.initialSelection!.toUpperCase()) ||
-                (criteria.dialCode == widget.initialSelection) ||
-                (criteria.name!.toUpperCase() ==
-                    widget.initialSelection!.toUpperCase()),
-            orElse: () => elements[0]);
-      } else {
-        selectedItem = elements[0];
-      }
-      _onInit(selectedItem);
-    }
+  Future<void> _readTheNames(Locale language) async {
+    final CountryLocalizations names = CountryLocalizations(language);
+    await names.load();
+    if (mounted) setState(() => _names = names);
+  }
+
+  /// In the language of the reader; until that is read, as the country writes itself.
+  String _nameOf(CountryCode country) =>
+      _names?.translate(country.code) ?? country.name ?? '';
+
+  List<CountryCode> _found() {
+    final String typed = _search.text.trim().toLowerCase();
+
+    return <CountryCode>[
+      for (final CountryCode country in widget.countries)
+        if (typed.isEmpty ||
+            <String?>[
+              _nameOf(country),
+              country.name,
+              country.dialCode,
+              country.code
+            ].any((String? by) => (by ?? '').toLowerCase().contains(typed)))
+          country,
+    ];
   }
 
   @override
-  void initState() {
-    super.initState();
+  Widget build(BuildContext context) {
+    final List<CountryCode> found = _found();
 
-    if (widget.initialSelection != null) {
-      selectedItem = elements.firstWhere(
-              (item) =>
-          (item.code!.toUpperCase() ==
-              widget.initialSelection!.toUpperCase()) ||
-              (item.dialCode == widget.initialSelection) ||
-              (item.name!.toUpperCase() ==
-                  widget.initialSelection!.toUpperCase()),
-          orElse: () => elements[0]);
-    } else {
-      selectedItem = elements[0];
-    }
-
-    favoriteElements = elements
-        .where((item) =>
-    widget.favorite.firstWhereOrNull((criteria) =>
-    item.code!.toUpperCase() == criteria.toUpperCase() ||
-        item.dialCode == criteria ||
-        item.name!.toUpperCase() == criteria.toUpperCase()) !=
-        null)
-        .toList();
-  }
-
-  void showCodePickerWidgetDialog() async {
-    final item = await showDialog(
-      barrierColor: widget.barrierColor ?? Theme.of(context).dividerColor,
-      context: context,
-      builder: (context) => Center(
-        child: Dialog(
-          child: SelectionDialog(
-            elements.map(_WrittenCountry.of).toList(),
-            favoriteElements.map(_WrittenCountry.of).toList(),
-            showCountryOnly: widget.showCountryOnly,
-            emptySearchBuilder: widget.emptySearchBuilder,
-            searchDecoration: widget.searchDecoration,
-            searchStyle: widget.searchStyle,
-            textStyle: widget.dialogTextStyle,
-            boxDecoration: widget.boxDecoration,
-            showFlag: widget.showFlagDialog ?? widget.showFlag,
-            flagWidth: widget.flagWidth,
-            size: widget.dialogSize,
-            backgroundColor: widget.dialogBackgroundColor,
-            barrierColor: widget.barrierColor,
-            hideSearch: widget.hideSearch,
-            closeIcon: widget.closeIcon,
-            flagDecoration: widget.flagDecoration,
-            hideHeaderText: true,
-            hideCloseIcon: false,
-            headerAlignment: MainAxisAlignment.end,
-            headerTextStyle: robotoRegular,
-            topBarPadding: EdgeInsets.zero,
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * .74,
+      child: Column(children: <Widget>[
+        LavkooSheetHeadWidget(title: getTranslated('choose_country', context)!),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+          child: CustomSearchFieldWidget(
+            controller: _search,
+            hint: getTranslated('search', context),
+            prefix: Images.iconsSearch,
+            onChanged: (_) => setState(() {}),
+            iconPressed: () {},
           ),
+        ),
+        Expanded(
+          child: found.isEmpty
+              ? Center(
+                  child: Text(getTranslated('nothing_of_this_name', context)!,
+                      style: LavkooType.note.copyWith(
+                          color: LavkooPalette.of(context).mutedText)))
+              : ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  itemExtent: 56,
+                  itemCount: found.length,
+                  itemBuilder: (BuildContext context, int at) =>
+                      _row(context, found[at]),
+                ),
+        ),
+      ]),
+    );
+  }
+
+  Widget _row(BuildContext context, CountryCode country) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isChosen = country.code == widget.chosen.code;
+
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: InkWell(
+        onTap: () => Navigator.pop(context, country),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(spacing: 14, children: <Widget>[
+            _FlagOfACountry(country, width: 34),
+            Expanded(
+              child: Text(_nameOf(country),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LavkooType.words(
+                      15,
+                      isChosen ? FontWeight.w800 : FontWeight.w600,
+                      palette.text)),
+            ),
+            Text('\u2066${country.dialCode}\u2069',
+                style: LavkooType.words(
+                    14,
+                    FontWeight.w600,
+                    isChosen ? palette.text : palette.secondText)),
+            SizedBox(
+              width: 22,
+              child: isChosen
+                  ? Icon(Icons.check_circle, size: 22, color: palette.accent)
+                  : null,
+            ),
+          ]),
         ),
       ),
     );
-
-    if (item != null) {
-      setState(() {
-        selectedItem = item;
-      });
-
-      _publishSelection(item);
-    }
-  }
-
-  void _publishSelection(CountryCode countryCode) {
-    if (widget.onChanged != null) {
-      widget.onChanged!(countryCode);
-    }
-  }
-
-  void _onInit(CountryCode? countryCode) {
-    if (widget.onInit != null) {
-      widget.onInit!(countryCode);
-    }
   }
 }
 
-/// A country of the list with its dial code written from the left, the plus before the digits, in either direction of the page.
-class _WrittenCountry extends CountryCode {
-  _WrittenCountry.of(CountryCode country)
-      : super(name: country.name, code: country.code, dialCode: country.dialCode, flagUri: country.flagUri);
+class _FlagOfACountry extends StatelessWidget {
+  const _FlagOfACountry(this.country, {required this.width});
+
+  final CountryCode country;
+  final double width;
 
   @override
-  String toLongString() => '\u2066$dialCode\u2069 ${toCountryStringOnly()}';
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: Image.asset(country.flagUri!,
+              package: 'country_code_picker', width: width),
+        ),
+      );
 }

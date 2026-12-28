@@ -75,7 +75,7 @@ class _CouponListScreenState extends State<CouponListScreen> {
 
               return SingleChildScrollView(
                 controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: Column(children: [
                   PaginatedListViewWidget(
                     reverse: false,
@@ -88,9 +88,9 @@ class _CouponListScreenState extends State<CouponListScreen> {
                     itemView: Column(children: [
                       for (final (int index, Coupons coupon) in own.indexed)
                         CouponCardWidget(
-                          coupons: coupon,
+                          coupon: coupon,
                           index: index,
-                          onTap: () => showLavkooSheet<void>(context, (_) => CouponDetailsDialogWidget(coupons: coupon)),
+                          onTap: () => showLavkooSheet<void>(context, (_) => CouponDetailsDialogWidget(coupon: coupon)),
                         ),
                     ]),
                   ),

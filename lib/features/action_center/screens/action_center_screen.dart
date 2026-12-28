@@ -1,23 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
-import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
-import 'package:syriacosmeticsmanger/features/action_center/widgets/action_center_widgets.dart';
-import 'package:syriacosmeticsmanger/features/action_center/widgets/insight_action_handler.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
+import 'package:syriacosmeticsmanger/features/action_center/domain/models/seller_insight_model.dart';
+import 'package:syriacosmeticsmanger/features/action_center/widgets/urgency_lamps_widget.dart';
+import 'package:syriacosmeticsmanger/features/action_center/widgets/work_to_do_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-/// Everything waiting for the seller, in one list, worst first.
-///
-/// Before this each screen counted its own problems and none of them agreed: the
-/// dashboard knew about unchecked orders, the stock page about low stock, the
-/// scorecard about breaches, and nothing told a seller what to do first. This
-/// reads the one insight store, so home and this list cannot contradict each
-/// other.
+/// Everything that waits for the seller as a block of work: a leaf for every kind of deed, the most
+/// pressing first, and on it a line for every order, article or paper.
 ///
 /// An empty list is a real answer. Nothing here is produced to fill the screen.
 class ActionCenterScreen extends StatefulWidget {
@@ -33,59 +29,79 @@ class _ActionCenterScreenState extends State<ActionCenterScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        Provider.of<ActionCenterController>(context, listen: false).getInsights(clearSeverity: true);
+        context.read<ActionCenterController>().getInsights(clearSeverity: true);
       }
     });
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('action_center', context)),
-      body: Consumer<ActionCenterController>(builder: (context, actions, _) {
-        final List<SellerInsightModel> insights = actions.insights;
-
-        return Column(children: [
-          const SizedBox(height: 6),
-          InsightSeverityFilterWidget(
-            selected: actions.severity,
-            counts: actions.actionCenter?.counts ?? const <String, int>{},
-            onChanged: (severity) => severity == null
-                ? actions.getInsights(clearSeverity: true)
-                : actions.getInsights(severity: severity),
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              onRefresh: () => actions.getInsights(),
-              child: ListView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                children: [
-                  if (insights.isEmpty)
-                    actions.isLoading
-                        ? const LavkooBonesWidget(height: 84, count: 6, padding: EdgeInsets.zero)
-                        // An empty Action Center is a good day, not a broken screen.
-                        : LavkooEmptyWidget(
-                            scene: LavkooScene.rings,
-                            title: getTranslated('all_done', context)!,
-                            note: getTranslated('nothing_needs_attention', context),
-                            padding: const EdgeInsets.fromLTRB(32, 96, 32, 40),
-                          ),
-                  for (final (int index, SellerInsightModel insight) in insights.indexed)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: InsightCardWidget(
-                        insight: insight,
-                        onTap: () => InsightActionHandler.open(context, insight),
-                        onDismiss: insight.dismissible ? () => actions.dismiss(insight.id) : null,
-                      ),
-                    ).animateListEntrance(index),
-                ],
-              ),
+  Widget build(BuildContext context) => Scaffold(
+        appBar:
+            CustomAppBarWidget(title: getTranslated('action_center', context)),
+        body: Consumer<ActionCenterController>(
+          builder: (BuildContext context, ActionCenterController actions, _) =>
+              RefreshIndicator(
+            onRefresh: actions.getInsights,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              children: _parts(context, actions),
             ),
           ),
-        ]);
-      }),
-    );
+        ),
+      );
+
+  List<Widget> _parts(BuildContext context, ActionCenterController actions) {
+    if (actions.actionCenter == null) {
+      return <Widget>[
+        LavkooUnreadWidget(
+          why: actions.whyNotRead(),
+          again: () => actions.getInsights(clearSeverity: true),
+          waiting: const Column(children: <Widget>[
+            LavkooBonesWidget(
+                of: LavkooBones.stage,
+                height: 250,
+                count: 1,
+                padding: EdgeInsets.zero),
+            LavkooBonesWidget(height: 150, count: 3, padding: EdgeInsets.zero),
+          ]),
+        ),
+      ];
+    }
+    final List<List<SellerInsightModel>> leaves = _leaves(actions.insights);
+
+    return <Widget>[
+      UrgencyLampsWidget(
+        chosen: actions.severity,
+        counts: actions.actionCenter!.counts,
+        onChosen: (String? severity) => severity == null
+            ? actions.getInsights(clearSeverity: true)
+            : actions.getInsights(severity: severity),
+      ),
+      const SizedBox(height: 18),
+      if (leaves.isEmpty && !actions.isLoading)
+        LavkooEmptyWidget(
+          scene: LavkooScene.rings,
+          title: getTranslated('all_done', context)!,
+          note: getTranslated('nothing_needs_attention', context),
+        ),
+      for (final (int at, List<SellerInsightModel> leaf) in leaves.indexed)
+        WorkToDoWidget(
+          key: ValueKey<String>(leaf.first.title),
+          lines: leaf,
+          onHide: (SellerInsightModel line) => actions.dismiss(line.id),
+        ).animateListEntrance(at),
+    ];
+  }
+
+  /// The same matter of many orders or goods belongs on one leaf. The leaves lie in the order of the
+  /// server, whose first line is the worst.
+  List<List<SellerInsightModel>> _leaves(List<SellerInsightModel> waiting) {
+    final Map<String, List<SellerInsightModel>> byMatter =
+        <String, List<SellerInsightModel>>{};
+    for (final SellerInsightModel line in waiting) {
+      byMatter.putIfAbsent(line.title, () => <SellerInsightModel>[]).add(line);
+    }
+    return byMatter.values.toList();
   }
 }

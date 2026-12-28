@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Something the reader has to know before going on, in the colour of how pressing it is.
@@ -11,6 +13,7 @@ class LavkooNoticeWidget extends StatelessWidget {
     this.title,
     this.color,
     this.action,
+    this.onClose,
     this.margin = const EdgeInsets.only(bottom: 12),
   });
 
@@ -19,6 +22,9 @@ class LavkooNoticeWidget extends StatelessWidget {
   final Widget child;
   final Color? color;
   final Widget? action;
+
+  /// Puts the notice away; its mark stands in the corner.
+  final VoidCallback? onClose;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -54,6 +60,17 @@ class LavkooNoticeWidget extends StatelessWidget {
                 ],
               ]),
         ),
+        if (onClose != null)
+          Transform.translate(
+            offset: Directionality.of(context) == TextDirection.rtl
+                ? const Offset(-8, -8)
+                : const Offset(8, -8),
+            child: LavkooIconButtonWidget(
+              icon: Icons.close_rounded,
+              label: getTranslated('close', context)!,
+              onTap: onClose,
+            ),
+          ),
       ]),
     );
   }

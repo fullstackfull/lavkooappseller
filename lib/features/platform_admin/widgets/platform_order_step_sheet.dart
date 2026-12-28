@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_journey_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_state_mark.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_operations_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -7,10 +10,10 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Moves one order a step on. The steps are the server's: as far as out for delivery, and none that settles money.
 Future<void> showPlatformOrderSteps(
@@ -40,7 +43,14 @@ class _OrderSteps extends StatelessWidget {
       part: part,
       title: getTranslated('platform_admin_move_order', context)!,
       question:
-          '${getTranslated('order_id', context)!} #${order.id}\n${PlatformAdminTexts.orderStatus(context, order.status)} → ${PlatformAdminTexts.orderStatus(context, to)}\n${getTranslated('platform_admin_move_order_question', context)!}',
+          getTranslated('platform_admin_move_order_question', context)!,
+      changes: <PlatformChange>[
+        PlatformChange(
+            name: '${getTranslated('order_id', context)!} #${order.id}',
+            before: PlatformAdminTexts.orderStatus(context, order.status),
+            after: PlatformAdminTexts.orderStatus(context, to),
+            isFigure: false),
+      ],
       act: () => part.moveOrder(order, to),
       done: getTranslated('platform_admin_order_moved', context)!,
     );
@@ -71,32 +81,42 @@ class _OrderSteps extends StatelessWidget {
 
   List<Widget> _steps(BuildContext context, PlatformOrderStep order) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle quiet = robotoRegular.copyWith(
-        fontSize: 13.5, height: 1.6, color: palette.mutedText);
 
     return <Widget>[
+      LavkooJourneyWidget.ofOrder(context, order.status),
+      const SizedBox(height: 18),
       Text(
         '${getTranslated('platform_admin_order_stands_at', context)!}: ${PlatformAdminTexts.orderStatus(context, order.status)}',
-        style: robotoBold.copyWith(fontSize: 15, color: palette.text),
+        style: LavkooType.words(17, FontWeight.w800, palette.text),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: 4),
       Text(
         getTranslated(
             order.next.isEmpty
                 ? 'platform_admin_no_order_steps'
                 : 'platform_admin_order_steps_note',
             context)!,
-        style: quiet,
+        style: LavkooType.note
+            .copyWith(height: 1.6, color: palette.secondText),
       ),
-      const SizedBox(height: 12),
-      for (final String to in order.next)
+      const SizedBox(height: 16),
+      for (final (int at, String to) in order.next.indexed)
         Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: TextButton(
-            style: platformActionStyle(context),
-            onPressed: part.isWriting ? null : () => _move(context, order, to),
-            child: Text(PlatformAdminTexts.orderStatus(context, to)),
-          ),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: at == 0
+              ? LavkooBusyButtonWidget(
+                  icon: LavkooState.ofOrder(to).icon,
+                  text: PlatformAdminTexts.orderStatus(context, to),
+                  isBusy: part.isWriting,
+                  onPressed: () => _move(context, order, to),
+                )
+              : TextButton.icon(
+                  style: platformActionStyle(context),
+                  onPressed:
+                      part.isWriting ? null : () => _move(context, order, to),
+                  icon: Icon(LavkooState.ofOrder(to).icon, size: 20),
+                  label: Text(PlatformAdminTexts.orderStatus(context, to)),
+                ),
         ),
     ];
   }

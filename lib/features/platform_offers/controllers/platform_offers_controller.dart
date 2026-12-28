@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/platform_offer_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/domain/services/platform_offers_service_interface.dart';
@@ -23,6 +24,11 @@ class PlatformOffersController extends ChangeNotifier {
   PlatformOffersModel? _offers;
   PlatformOffersModel? get offers => _offers;
 
+  String? _whyNotRead;
+
+  /// Why the offers could not be read, for the page that shows them: the menu, which asks as well, says nothing about it.
+  String? get whyNotRead => _whyNotRead;
+
   /// Hidden until the server says there is something to show; a server without these offers never does.
   bool get isOffered => _offers?.isOffered ?? false;
 
@@ -40,6 +46,8 @@ class PlatformOffersController extends ChangeNotifier {
   bool get hasOlderDecisions => (_history?.length ?? 0) < _decisionsInAll;
   bool _isHistoryLoading = false;
   bool get isHistoryLoading => _isHistoryLoading;
+  String? _whyHistoryNotRead;
+  String? get whyHistoryNotRead => _whyHistoryNotRead;
 
   PlatformOfferModel? offerOfCoupon(String? code) => _offers?.offers
       .where((PlatformOfferModel offer) => !offer.isASet && offer.code == code)
@@ -56,6 +64,7 @@ class PlatformOffersController extends ChangeNotifier {
 
     final Map<String, dynamic>? body = _bodyOf(answer);
     if (body != null) _offers = PlatformOffersModel.fromJson(body);
+    _whyNotRead = body == null ? _reasonOf(answer) : null;
     _isLoading = false;
     notifyListeners();
   }
@@ -102,6 +111,7 @@ class PlatformOffersController extends ChangeNotifier {
       _history = <OfferDecisionModel>[...read, ...page.decisions];
       _decisionsInAll = page.totalSize;
     }
+    _whyHistoryNotRead = body == null ? _reasonOf(answer) : null;
     _isHistoryLoading = false;
     notifyListeners();
   }
@@ -110,7 +120,9 @@ class PlatformOffersController extends ChangeNotifier {
   void forget() {
     _reader++;
     _offers = null;
+    _whyNotRead = null;
     _history = null;
+    _whyHistoryNotRead = null;
     _decisionsInAll = 0;
     _isLoading = false;
     _isHistoryLoading = false;
@@ -146,12 +158,14 @@ class PlatformOffersController extends ChangeNotifier {
       return (isDone: false, words: null);
     }
 
+    return (isDone: false, words: _reasonOf(answer));
+  }
+
+  /// In the words of the server where it gives any.
+  String _reasonOf(ApiResponse answer) {
     final Object? refusal = answer.error;
 
-    return (
-      isDone: false,
-      words: refusal is String ? refusal : 'something_went_wrong'
-    );
+    return refusal is String ? refusal : 'something_went_wrong';
   }
 
   Map<String, dynamic>? _bodyOf(ApiResponse answer) {

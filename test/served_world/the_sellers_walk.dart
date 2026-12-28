@@ -63,7 +63,7 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
   expect(find.text(_riyadhProduct), findsNothing);
 
   await seller.tap(find.text(seller.words('home')));
-  await seller.see(find.text('AE · AED'));
+  await seller.see(find.text(seller.words('market_united_arab_emirates_short')));
   await seller.wait(8000); // the home page's last figures arrive
   expect(find.text(_riyadhProduct), findsNothing,
       reason: 'what runs low in Riyadh is not said in Dubai');
@@ -72,7 +72,7 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
   // What a closed app loses, and what only the device keeps: everything but the storage.
   await GetIt.instance.reset();
   await _open(seller, on: DashboardScreen);
-  await seller.see(find.text('AE · AED'));
+  await seller.see(find.text(seller.words('market_united_arab_emirates_short')));
   await seller.tap(find.text(seller.words('products')));
   await seller.see(find.text(_dubaiProduct));
   expect(find.text(_riyadhProduct), findsNothing);

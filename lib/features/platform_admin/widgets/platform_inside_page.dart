@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_head.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// A page opened from a list of the shell, drawn in the place of that list.
+/// A page opened from a list of the shell, drawn in the place of that list, with its name in the bar of the shell.
 ///
 /// It is not a route of its own, so a session the server ends takes it away with the rest of the shell. The back of the
-/// phone leaves it as its own arrow does, and nothing that was typed is left behind without a question.
-class PlatformInsidePage extends StatelessWidget {
+/// phone leaves it as the arrow in the bar does, and nothing that was typed is left behind without a question.
+class PlatformInsidePage extends StatefulWidget {
   const PlatformInsidePage({
     super.key,
     required this.title,
@@ -21,6 +22,8 @@ class PlatformInsidePage extends StatelessWidget {
   });
 
   final String title;
+
+  /// What the page is about, where its name does not say it: the market, the page of the shop.
   final String? note;
   final VoidCallback onBack;
   final List<Widget> children;
@@ -30,74 +33,84 @@ class PlatformInsidePage extends StatelessWidget {
   final Future<void> Function()? onRefresh;
   final bool hasUnsaved;
 
-  Future<void> _leave(BuildContext context) async {
-    final bool mayLeave = !hasUnsaved ||
+  @override
+  State<PlatformInsidePage> createState() => _PlatformInsidePageState();
+}
+
+class _PlatformInsidePageState extends State<PlatformInsidePage> {
+  PlatformHead? _head;
+
+  Future<void> _leave() async {
+    final bool mayLeave = !widget.hasUnsaved ||
         await askThePlatformOperator(
           context,
           title: getTranslated('platform_admin_leave_unsaved', context)!,
           question:
               getTranslated('platform_admin_leave_unsaved_question', context)!,
         );
-    if (mayLeave) onBack();
+    if (mayLeave) widget.onBack();
+  }
+
+  /// The bar is drawn before this page is, and is told after it.
+  void _tellTheBar({required bool isSeen}) {
+    final PlatformHead? head = _head;
+    if (head == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) =>
+        isSeen && mounted ? head.show(this, widget.title) : head.leave(this));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _head = Provider.of<PlatformHead?>(context, listen: false);
+  }
+
+  @override
+  void dispose() {
+    _tellTheBar(isSeen: false);
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isSeen = Visibility.of(context);
+    _tellTheBar(isSeen: isSeen);
+
     final Widget body = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
-      children: children,
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      children: <Widget>[
+        if (widget.note != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(widget.note!,
+                textAlign: TextAlign.center,
+                style: LavkooType.note
+                    .copyWith(height: 1.5, color: palette.mutedText)),
+          ),
+        ...widget.children,
+      ],
     );
 
     return PopScope(
-      canPop: !Visibility.of(context),
+      canPop: !isSeen,
       onPopInvokedWithResult: (bool didPop, _) {
-        if (!didPop) _leave(context);
+        if (!didPop) _leave();
       },
       child: Column(children: <Widget>[
-        DecoratedBox(
-          decoration: LavkooShape.bar(context, isAtFoot: false),
-          child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 4, 16, 4),
-            child: Row(children: <Widget>[
-              IconButton(
-                tooltip: getTranslated('back', context),
-                onPressed: () => _leave(context),
-                icon: Icon(Icons.arrow_back_rounded, color: palette.primary),
-              ),
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Semantics(
-                        header: true,
-                        child: Text(title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: robotoBold.copyWith(
-                                fontSize: 16, color: palette.text)),
-                      ),
-                      if (note != null)
-                        Text(note!,
-                            style: robotoRegular.copyWith(
-                                fontSize: 12.5, color: palette.mutedText)),
-                    ]),
-              ),
-            ]),
-          ),
-        ),
         Expanded(
-          child: onRefresh == null
+          child: widget.onRefresh == null
               ? body
               : RefreshIndicator(
-                  onRefresh: onRefresh!,
+                  onRefresh: widget.onRefresh!,
                   color: palette.onPrimary,
                   backgroundColor: palette.primary,
                   child: body,
                 ),
         ),
-        if (foot != null) foot!,
+        if (widget.foot != null) widget.foot!,
       ]),
     );
   }

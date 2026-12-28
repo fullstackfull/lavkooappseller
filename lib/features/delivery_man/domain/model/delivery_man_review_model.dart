@@ -18,7 +18,7 @@ class DeliveryManReviewModel {
     totalSize = json['total_size'];
     limit = json['limit'];
     offset = json['offset'];
-    averageRating = json['average_rating'];
+    averageRating = json['average_rating']?.toString();
     if (json['reviews'] != null) {
       reviews = <DeliveryManReview>[];
       json['reviews'].forEach((v) {

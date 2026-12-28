@@ -1,8 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/models/emergency_contact_model.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/domain/services/emergency_contruct_service_interface.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
 class EmergencyContactController extends ChangeNotifier {
   final EmergencyServiceInterface emergencyServiceInterface;
@@ -15,8 +16,10 @@ class EmergencyContactController extends ChangeNotifier {
   List<ContactList> get contactList => _contactList;
   List<ContactList> _contactSearchList =[];
   List<ContactList> get contactSearchList => _contactSearchList;
-  late EmergencyContactModel _emergencyContactModel;
-  late EmergencyContactModel _emergencyContactSearchModel;
+
+  /// Whether the last list that was asked for did not come.
+  bool _isUnread = false;
+  bool get isUnread => _isUnread;
 
   String _searched = '';
   bool _isSearchActive = false;
@@ -34,9 +37,10 @@ class EmergencyContactController extends ChangeNotifier {
   Future<void> getEmergencyContactList() async {
 
     _isLoading = true;
-    _emergencyContactModel = await emergencyServiceInterface.getEmergencyContactList('');
-    _contactList = [];
-    _contactList.addAll(_emergencyContactModel.contactList!);
+    final EmergencyContactModel? read =
+        await emergencyServiceInterface.getEmergencyContactList('');
+    _isUnread = read == null;
+    _contactList = <ContactList>[...?read?.contactList];
     _isLoading = false;
     notifyListeners();
   }
@@ -55,9 +59,10 @@ class EmergencyContactController extends ChangeNotifier {
     _searched = key;
     _isLoading = true;
     notifyListeners();
-    _emergencyContactSearchModel = await emergencyServiceInterface.getEmergencyContactListSearch(key);
-    _contactSearchList = [];
-    _contactSearchList.addAll(_emergencyContactSearchModel.contactList!);
+    final EmergencyContactModel? read =
+        await emergencyServiceInterface.getEmergencyContactListSearch(key);
+    _isUnread = read == null;
+    _contactSearchList = <ContactList>[...?read?.contactList];
     _isLoading = false;
     notifyListeners();
   }

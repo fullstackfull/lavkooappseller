@@ -41,7 +41,8 @@ void main() {
     await open(tester, marketplace);
 
     for (final String words in <String>[
-      'Coupon · WINTER10',
+      'Coupon',
+      'WINTER10',
       'Waiting',
       '10%',
       '3.500KD',

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A part of a filter: its name and what can be chosen there. A long one shows its first few until the
 /// rest are asked for.
@@ -35,8 +34,8 @@ class LavkooFilterPartWidget extends StatelessWidget {
             child: Semantics(
               header: true,
               child: Text(title,
-                  style: robotoBold.copyWith(
-                      fontSize: 14.5, color: LavkooPalette.of(context).text)),
+                  style: LavkooType.words(
+                      14.5, FontWeight.w700, LavkooPalette.of(context).text)),
             ),
           ),
           Wrap(spacing: 8, runSpacing: 8, children: <Widget>[

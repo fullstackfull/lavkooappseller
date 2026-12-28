@@ -1,53 +1,56 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pages_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_confirmation_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_parts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_alerts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_banners_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_offers_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_own_products_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_product_sets_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_readiness_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_themes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_configuration_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_coupons_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_health_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_logistics_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_orders_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_products_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_returns_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sellers_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_level.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_notes_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_market_settings_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_offers_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_orders_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_own_products_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_product_sets_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_products_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_readiness_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_returns_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sellers_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sessions_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_support_issues_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_themes_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_sign_out.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_cabinet_widget.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_head.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_waiting_work.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 enum _Tab {
   overview(Icons.dashboard_outlined, PlatformCapability.overview),
@@ -287,6 +290,9 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   late final PlatformAdminController _controller;
   PlatformAdminParts? _parts;
 
+  /// The name in the bar while a page lies inside a part.
+  final PlatformHead _head = PlatformHead();
+
   /// Counts the times everything held was thrown away. A page that was open on a part goes with what it showed.
   int _restarts = 0;
   late int _seenAccessEpoch;
@@ -324,6 +330,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     _controller.removeListener(_onControllerChanged);
     WidgetsBinding.instance.removeObserver(this);
     _parts?.dispose();
+    _head.dispose();
     super.dispose();
   }
 
@@ -558,26 +565,40 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     return <_Tab>{..._daily.where(tabs.contains), ...tabs}.take(_mostInTheBar - 1).toList();
   }
 
+  /// How much waits in a part, where the overview has counted it. Of several markets only their alerts are counted together.
+  int? _waitingIn(_Tab tab) {
+    final PlatformOverviewModel? overview = _controller.overview;
+    final PlatformFigures? only = overview?.markets.singleOrNull?.figures;
+
+    return switch (tab) {
+      _Tab.alerts => overview?.alertsWaiting,
+      _Tab.orders => only?.pendingFulfilment,
+      _Tab.returns => only?.refundRequestsPending,
+      _ => null,
+    };
+  }
+
   Future<void> _chooseAPart(List<_Tab> tabs) async {
     final _Tab? chosen = await showLavkooSheet<_Tab>(
       context,
       (BuildContext sheetContext) => LavkooSheetWidget(
         title: getTranslated('platform_admin_all_parts', sheetContext)!,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        child: Column(children: <Widget>[
           for (final _Family family in _Family.values)
-            if (family.tabs.any(tabs.contains)) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 8, bottom: 10),
-                child: Text(family.name(sheetContext),
-                    style: robotoBold.copyWith(fontSize: 14, color: LavkooPalette.of(sheetContext).mutedText)),
+            if (family.tabs.any(tabs.contains))
+              PlatformCabinetWidget(
+                name: family.name(sheetContext),
+                drawers: <PlatformDrawer>[
+                  for (final _Tab tab in family.tabs.where(tabs.contains))
+                    PlatformDrawer(
+                      icon: tab.icon,
+                      name: tab.title(sheetContext),
+                      count: _waitingIn(tab),
+                      isOpen: tab == _current,
+                      onTap: () => Navigator.pop(sheetContext, tab),
+                    ),
+                ],
               ),
-              _Parts(
-                tabs: family.tabs.where(tabs.contains).toList(),
-                current: _current,
-                onOpen: (_Tab tab) => Navigator.pop(sheetContext, tab),
-              ),
-              const SizedBox(height: 12),
-            ],
         ]),
       ),
     );
@@ -585,20 +606,40 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   }
 
   Future<void> _confirmSignOut() async {
-    final bool? confirmed = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) => CustomConfirmationDialogWidget(
-        title: getTranslated('logout', dialogContext)!,
-        description: getTranslated('platform_admin_sign_out_question', dialogContext)!,
-        yesButtonText: getTranslated('confirm', dialogContext)!,
-        noButtonText: getTranslated('cancel', dialogContext)!,
-        onYesPressed: () => Navigator.pop(dialogContext, true),
-      ),
+    final bool isConfirmed = await askThePlatformOperator(
+      context,
+      title: getTranslated('logout', context)!,
+      question: getTranslated('platform_admin_sign_out_question', context)!,
+      isGrave: true,
     );
-    if (confirmed != true || !mounted) return;
+    if (!isConfirmed || !mounted) return;
 
     await signOutOfPlatformAdmin(context, _controller);
   }
+
+  /// The page inside a part has its name there while it is in front, and the arrow leads out of it.
+  PreferredSizeWidget _bar(List<_Tab> tabs, _Tab? current) => PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: ListenableBuilder(
+          listenable: _head,
+          builder: (BuildContext context, _) => CustomAppBarWidget(
+            onBackPressed: () => Navigator.maybePop(context),
+            title: _head.title ??
+                current?.title(context) ??
+                getTranslated('platform_admin_title', context),
+            isAction: !tabs.contains(_Tab.sessions),
+            isTooltip: true,
+            widget: tabs.contains(_Tab.sessions)
+                ? null
+                : LavkooRoundButtonWidget(
+                    icon: Icons.logout_rounded,
+                    label: getTranslated('logout', context)!,
+                    size: 44,
+                    onTap: _confirmSignOut,
+                  ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -611,28 +652,18 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     final bool hasMore = bar.length < tabs.length;
     final bool isElsewhere = current != null && !bar.contains(current);
 
-    return Provider<PlatformAdminParts?>.value(
-      value: _parts,
+    return MultiProvider(
+      providers: <SingleChildWidget>[
+        Provider<PlatformAdminParts?>.value(value: _parts),
+        ChangeNotifierProvider<PlatformHead>.value(value: _head),
+      ],
       child: PopScope(
         canPop: !_trail.any(tabs.contains),
         onPopInvokedWithResult: (bool didPop, _) {
           if (!didPop) _back();
         },
         child: Scaffold(
-          appBar: CustomAppBarWidget(
-            onBackPressed: () => Navigator.maybePop(context),
-            title: current?.title(context) ?? getTranslated('platform_admin_title', context),
-            isAction: !tabs.contains(_Tab.sessions),
-            isTooltip: true,
-            widget: tabs.contains(_Tab.sessions)
-                ? null
-                : LavkooRoundButtonWidget(
-                    icon: Icons.logout_rounded,
-                    label: getTranslated('logout', context)!,
-                    size: 44,
-                    onTap: _confirmSignOut,
-                  ),
-          ),
+          appBar: _bar(tabs, current),
           body: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) => Column(children: [
               // What is said above the screens may take no more than two fifths of the room, and scrolls when it would: a large text must not push the screen off the phone.
@@ -643,8 +674,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
                     if (grantEnd != null) _AccessEnds(end: grantEnd),
                     if (recoveryCodesLeft != null)
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                            Dimensions.paddingSizeDefault, Dimensions.paddingSizeSmall, Dimensions.paddingSizeDefault, 0),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                         child: PlatformAdminNote(
                           text: PlatformAdminTexts.recoveryCodesLow(context, recoveryCodesLeft),
                           icon: Icons.key_outlined,
@@ -687,59 +717,6 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
   }
 }
 
-/// The parts of one family, two to a line.
-class _Parts extends StatelessWidget {
-  final List<_Tab> tabs;
-  final _Tab? current;
-  final ValueChanged<_Tab> onOpen;
-
-  const _Parts({required this.tabs, required this.current, required this.onOpen});
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final bool isLarge = MediaQuery.textScalerOf(context).scale(10) > 13;
-
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints room) => Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final _Tab tab in tabs)
-          SizedBox(
-            width: isLarge ? room.maxWidth : ((room.maxWidth - 8) / 2).floorToDouble(),
-            child: Semantics(
-              button: true,
-              selected: tab == current,
-              child: Material(
-                color: tab == current ? palette.primary : palette.surfaceAlt.withValues(alpha: .6),
-                borderRadius: BorderRadius.circular(LavkooShape.inner),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(LavkooShape.inner),
-                  onTap: () => onOpen(tab),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 60),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Row(children: [
-                        Icon(tab.icon, size: 22, color: tab == current ? palette.onPrimary : palette.primary),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(tab.title(context),
-                              style: robotoMedium.copyWith(
-                                  fontSize: 14,
-                                  height: 1.35,
-                                  color: tab == current ? palette.onPrimary : palette.text)),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-      ]),
-    );
-  }
-}
-
 /// When the grant ends. A line under the bar, in the quiet colour, and there only for a grant that has an end.
 class _AccessEnds extends StatelessWidget {
   final DateTime end;
@@ -748,16 +725,17 @@ class _AccessEnds extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color ink = LavkooPalette.of(context).secondText;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Dimensions.paddingSizeDefault, vertical: Dimensions.paddingSizeExtraSmall),
-      child: Row(children: [
-        Icon(Icons.event_available_outlined, size: Dimensions.iconSizeSmall, color: Theme.of(context).hintColor),
-        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+      child: Row(children: <Widget>[
+        Icon(Icons.hourglass_top_rounded, size: 18, color: ink),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             '${getTranslated('platform_admin_access_ends', context)!}: ${PlatformAdminTexts.moment(end)}',
-            style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
+            style: LavkooType.note.copyWith(height: 1.4, color: ink),
           ),
         ),
       ]),
@@ -773,7 +751,7 @@ class _NoAccess extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: PlatformAdminEmpty(
-        icon: Icons.lock_outline,
+        scene: LavkooScene.lock,
         text: getTranslated('platform_admin_no_access', context)!,
       ),
     );

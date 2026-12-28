@@ -265,11 +265,11 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.text('Sessions')));
       await tester.pump();
       await tester.pump();
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
 
-      await tester.ensureVisible(find.text('Logout'));
+      await tester.ensureVisible(find.text('Sign out'));
       await tester.pump();
-      await tester.tap(find.text('Logout'));
+      await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
 
       expect(find.text('the seller\'s login screen'), findsOneWidget);

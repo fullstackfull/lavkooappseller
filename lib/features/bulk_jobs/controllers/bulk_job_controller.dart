@@ -82,6 +82,18 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
     notifyListeners();
   }
 
+  /// Chooses the products a job did not change, so they can be tried again. Its receipt knows no more of them than their names; what they
+  /// cost comes with the list.
+  void chooseTheRefused(BulkJobModel job) {
+    _selected
+      ..clear()
+      ..addEntries(<MapEntry<int, Product>>[
+        for (final BulkJobFailure failure in job.failures)
+          if (failure.productId case final int id) MapEntry<int, Product>(id, Product(id: id, name: failure.name)),
+      ]);
+    notifyListeners();
+  }
+
   Future<void> getProducts({
     required String sellerId,
     required String languageCode,
@@ -97,6 +109,7 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
 
     if (search != null) _search = search;
 
+    readsAgain('products');
     _isLoadingProducts = true;
     notifyListeners();
 
@@ -111,9 +124,12 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
       final ProductModel page = ProductModel.fromJson(Map<String, dynamic>.from(response.response!.data));
       _totalSize = page.totalSize ?? 0;
       _products.addAll(page.products ?? <Product>[]);
+      for (final Product product in _products) {
+        if (isSelected(product.id)) _selected[product.id!] = product;
+      }
       _page++;
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      wasNotRead(response, 'products');
     }
 
     _isLoadingProducts = false;
@@ -124,32 +140,48 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
   ///
   /// Returns the finished job, or null when the request itself was refused. The
   /// caller shows the receipt either way — a bulk change that silently does
-  /// nothing is indistinguishable from one that failed.
+  /// nothing is indistinguishable from one that failed. [onRefused] hears why,
+  /// where the page has a place for it; else it is told over the page.
   Future<BulkJobModel?> submitPriceUpdate({
     required String mode,
     required num value,
     num? discount,
     String? discountType,
+    ValueChanged<String>? onRefused,
   }) =>
-      _submit(() => bulkJobServiceInterface.submitPriceUpdate(
-            productIds: selectedIds,
-            mode: mode,
-            value: value,
-            discount: discount,
-            discountType: discountType,
-          ));
+      _submit(
+          () => bulkJobServiceInterface.submitPriceUpdate(
+                productIds: selectedIds,
+                mode: mode,
+                value: value,
+                discount: discount,
+                discountType: discountType,
+              ),
+          onRefused);
 
   Future<BulkJobModel?> submitStockUpdate({
     required String mode,
     required int value,
     String? note,
+    ValueChanged<String>? onRefused,
   }) =>
-      _submit(() => bulkJobServiceInterface.submitStockUpdate(
-            productIds: selectedIds,
-            mode: mode,
-            value: value,
-            note: note,
-          ));
+      _submit(
+          () => bulkJobServiceInterface.submitStockUpdate(
+                productIds: selectedIds,
+                mode: mode,
+                value: value,
+                note: note,
+              ),
+          onRefused);
+
+  /// How many jobs the platform gives at once.
+  static const int _jobsOfAPage = 20;
+  int _jobsPage = 1;
+  bool get hasOlderJobs => !_isLoadingJobs && _jobList != null && _jobsPage * _jobsOfAPage < _jobList!.totalSize;
+
+  Future<void> getOlderBulkJobs() async {
+    if (hasOlderJobs) await getBulkJobs(offset: _jobsPage + 1);
+  }
 
   Future<void> getBulkJobs({int offset = 1}) async {
     readsAgain();
@@ -158,7 +190,11 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
 
     final dynamic response = await bulkJobServiceInterface.getBulkJobs(offset: offset);
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
-      _jobList = BulkJobListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
+      final BulkJobListModel page = BulkJobListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
+      _jobList = offset == 1
+          ? page
+          : BulkJobListModel(totalSize: page.totalSize, jobs: <BulkJobModel>[..._jobList?.jobs ?? <BulkJobModel>[], ...page.jobs]);
+      _jobsPage = offset;
     } else if (response is ApiResponse) {
       wasNotRead(response);
     }
@@ -168,6 +204,7 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
   Future<BulkJobModel?> getBulkJob(int id, {bool notify = true}) async {
+    readsAgain('job');
     final dynamic response = await bulkJobServiceInterface.getBulkJob(id);
 
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
@@ -177,7 +214,8 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
       return _job;
     }
 
-    if (response is ApiResponse) ApiChecker.checkApi(response);
+    if (response is ApiResponse) wasNotRead(response, 'job');
+    if (notify) notifyListeners();
     return null;
   }
 
@@ -201,7 +239,7 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
     return savedPath;
   }
 
-  Future<BulkJobModel?> _submit(Future<dynamic> Function() send) async {
+  Future<BulkJobModel?> _submit(Future<dynamic> Function() send, ValueChanged<String>? onRefused) async {
     _isSubmitting = true;
     _job = null;
     notifyListeners();
@@ -214,7 +252,7 @@ class BulkJobController with ChangeNotifier, TellsWhatWasNotRead {
       result = BulkJobModel.fromJson(Map<String, dynamic>.from(data['job'] as Map));
       result = await _awaitCompletion(result);
     } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+      onRefused == null ? ApiChecker.checkApi(response) : onRefused(ApiChecker.reasonOf(response));
     }
 
     _job = result;

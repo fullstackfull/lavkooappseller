@@ -215,7 +215,7 @@ void main() {
         'The courier collects at four this week, not at six.'
       ],
       'Market settings': <String>['support_note', 'contact_hours'],
-      'Shop task decisions': <String>['#3 · orders', '#6 · stock'],
+      'Shop task decisions': <String>['Shop number: 3', 'Shop number: 6'],
     };
     for (final MapEntry<String, List<String>> page in said.entries) {
       await openPart(tester, page.key);
@@ -270,14 +270,14 @@ void main() {
       await tester.enterText(
           find
               .descendant(
-                  of: find.byType(AlertDialog),
+                  of: find.byType(BottomSheet),
                   matching: find.byType(TextField))
               .first,
           '12');
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(tester.takeException(), isNull, reason: page);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
       expect(inTitle(page), findsOneWidget);
     }
   });
