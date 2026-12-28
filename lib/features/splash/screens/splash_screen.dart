@@ -1,28 +1,34 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
+import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/features/update/screen/update_screen.dart';
 import 'package:syriacosmeticsmanger/helper/network_info.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/helper/version_helper.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/notification/models/notification_body.dart';
 import 'package:syriacosmeticsmanger/notification/my_notification.dart';
 import 'package:syriacosmeticsmanger/notification/notification_screens.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_theme.dart';
 
-
+/// The first moment of the app: the house by night with its two rings. A light runs round them until the shop answers, then they
+/// link; if nobody answers they come apart, and the page says what to do.
 class SplashScreen extends StatefulWidget {
   final NotificationBody? body;
   const SplashScreen({super.key, this.body});
@@ -30,176 +36,218 @@ class SplashScreen extends StatefulWidget {
   SplashScreenState createState() => SplashScreenState();
 }
 
+/// How far the first question to the shop has come.
+enum _Answer { awaited, given, missing }
+
 class SplashScreenState extends State<SplashScreen> {
+  _Answer _answer = _Answer.awaited;
 
   @override
   void initState() {
     super.initState();
-    Provider.of<AuthController>(context, listen: false).setUnAuthorize(false, update: false);
+    Provider.of<AuthController>(context, listen: false)
+        .setUnAuthorize(false, update: false);
     initCall();
   }
 
-  bool _configFailed = false;
-  bool _retrying = false;
-
   Future<void> initCall() async {
-    if(mounted) {
-      setState(() {
-        _configFailed = false;
-        _retrying = true;
-      });
-    }
+    if (mounted) setState(() => _answer = _Answer.awaited);
     NetworkInfo.checkConnectivity(context);
-    Provider.of<SplashController>(context, listen: false).initConfig().then((bool isSuccess) {
-      if(!isSuccess) {
-        // Without this the app sat on the logo forever whenever the config
-        // endpoint was unreachable, with no way out but force-quitting.
-        if(mounted) {
-          setState(() {
-            _configFailed = true;
-            _retrying = false;
-          });
-        }
-        return;
-      }
-      if(mounted) setState(() => _retrying = false);
-      if(isSuccess) {
-        Provider.of<SplashController>(Get.context!, listen: false).getBusinessPagesList('default');
-        Provider.of<SplashController>(Get.context!, listen: false).initShippingTypeList(Get.context!,'');
-        Timer(const Duration(seconds: 1), () async {
-          final config = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-          SellerAppVersionControl? appVersion = Provider.of<SplashController>(Get.context!, listen: false).configModel?.sellerAppVersionControl;
-          String? minimumVersion = '0';
-          // The platform's own switch for this platform, beside the minimum it published and never instead of it. The gate used
-          // to read the minimum alone, so a minimum typed one digit too high locked every seller out before the login screen and
-          // the only way back was to type another number. A null switch -- which is every platform that sends none -- leaves the
-          // gate exactly where it was (K-V5, Discovery E19-F06).
-          int? versionGateStatus;
 
-          if(Platform.isAndroid) {
-            minimumVersion =  appVersion?.forAndroid?.version ?? '0';
-            versionGateStatus = appVersion?.forAndroid?.status;
-          } else if(Platform.isIOS) {
-            minimumVersion = appVersion?.forIos?.version ?? '0';
-            versionGateStatus = appVersion?.forIos?.status;
-          }
+    final bool isAnswered =
+        await Provider.of<SplashController>(context, listen: false)
+            .initConfig();
+    if (mounted) {
+      setState(() => _answer = isAnswered ? _Answer.given : _Answer.missing);
+    }
+    if (!isAnswered) return;
 
+    final BuildContext app = Get.context!;
+    if (!app.mounted) return;
+    final SplashController splash =
+        Provider.of<SplashController>(app, listen: false);
+    unawaited(splash.getBusinessPagesList('default'));
+    splash.initShippingTypeList(app, '');
+    Timer(const Duration(seconds: 1), _goOn);
+  }
 
-          if(AppVersion.refusesEntryUntilUpdated(minimumVersion: minimumVersion, publishedStatus: versionGateStatus)) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (_) => const UpdateScreen()));
-          } else if(config?.maintenanceModeData?.maintenanceStatus == 1 && config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1) {
-            Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
-              builder: (_) => const MaintenanceScreen(),
-              settings: const RouteSettings(name: 'MaintenanceScreen'),
-            ));
-          } else {
-            // The screen a notification opens is NotificationScreens' to say, and it is the same list the opener used while the app is
-            // running asks (K-11). There were two lists here and they disagreed: this one switched on the type alone, so an order notice
-            // carrying an order number and no type -- which is most of them -- opened the notification LIST when it started the app and the
-            // ORDER when the app was already running, and an order notice with a type and no number crashed on `int.parse` of the word
-            // "null". A notification that was tapped and names no screen this build knows still opens the list it is in, as it always did:
-            // the seller tapped something and has to land somewhere about it.
-            final AuthController auth = Provider.of<AuthController>(context, listen: false);
-            final bool signedIn = auth.isLoggedIn();
-            final Widget? fromNotification = widget.body != null && signedIn
-                ? (NotificationScreens.of(widget.body, signedIn: true) ?? const NotificationScreen())
-                : null;
+  /// Whether this version may no longer be used on this kind of phone. The platform's own switch stands beside the minimum it
+  /// published and never instead of it: a minimum typed one digit too high used to lock every seller out before the login screen,
+  /// and the only way back was to type another number. A null switch, which is every platform that sends none, leaves the gate
+  /// where it was (K-V5, Discovery E19-F06).
+  bool _isTooOld(ConfigModel? config) {
+    final SellerAppVersionControl? appVersion = config?.sellerAppVersionControl;
+    String? minimumVersion = '0';
+    int? versionGateStatus;
+    if (Platform.isAndroid) {
+      minimumVersion = appVersion?.forAndroid?.version ?? '0';
+      versionGateStatus = appVersion?.forAndroid?.status;
+    } else if (Platform.isIOS) {
+      minimumVersion = appVersion?.forIos?.version ?? '0';
+      versionGateStatus = appVersion?.forIos?.status;
+    }
 
-            if (fromNotification != null && await MyNotification.marketIsReady(widget.body)) {
-              Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => fromNotification));
-            } else if (signedIn) {
-              if (!mounted) {
-                return;
-              }
+    return AppVersion.refusesEntryUntilUpdated(minimumVersion: minimumVersion, publishedStatus: versionGateStatus);
+  }
 
-              unawaited(auth.updateToken(context));
-              Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const DashboardScreen()));
-            } else {
-              // A deep link or a push lands here too when there is no session: every one of those screens fetches on open, so following it
-              // signed out meant a 401 and a bounce, rather than a login screen.
-              Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(builder: (BuildContext context) => const AuthScreen()));
-            }
+  static bool _isClosedForWork(ConfigModel? config) =>
+      config?.maintenanceModeData?.maintenanceStatus == 1 &&
+      config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1;
 
-            // A push of the platform that started the app asks for the platform's own session, whoever the shop is or is not.
-            MyNotification.openWhatThePlatformSent();
-          }
-        });
-      }
-    });
+  static void _open(Widget page, {RouteSettings? settings}) =>
+      Navigator.of(Get.context!).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => page, settings: settings));
+
+  Future<void> _goOn() async {
+    final ConfigModel? config =
+        Provider.of<SplashController>(Get.context!, listen: false).configModel;
+
+    if (_isTooOld(config)) return _open(const UpdateScreen());
+    if (_isClosedForWork(config)) {
+      return _open(const MaintenanceScreen(),
+          settings: const RouteSettings(name: 'MaintenanceScreen'));
+    }
+    await _enter();
+  }
+
+  /// The screen a notification opens is NotificationScreens' to say, and it is the same list the opener used while the app is running
+  /// asks (K-11). There were two lists here and they disagreed: this one switched on the type alone, so an order notice carrying an
+  /// order number and no type -- which is most of them -- opened the notification LIST when it started the app and the ORDER when the
+  /// app was already running, and an order notice with a type and no number crashed on `int.parse` of the word "null". A notification
+  /// that was tapped and names no screen this build knows still opens the list it is in: the seller tapped something and has to land
+  /// somewhere about it.
+  Future<void> _enter() async {
+    final AuthController auth =
+        Provider.of<AuthController>(context, listen: false);
+    final bool isSignedIn = auth.isLoggedIn();
+    final Widget? fromNotification = widget.body != null && isSignedIn
+        ? (NotificationScreens.of(widget.body, signedIn: true) ??
+            const NotificationScreen())
+        : null;
+
+    if (fromNotification != null &&
+        await MyNotification.marketIsReady(widget.body)) {
+      _open(fromNotification);
+    } else if (isSignedIn) {
+      if (!mounted) return;
+      unawaited(auth.updateToken(context));
+      _open(const DashboardScreen());
+    } else {
+      // A deep link or a push lands here too when there is no session: every one of those screens fetches on open, so following it
+      // signed out meant a 401 and a bounce, rather than a login screen.
+      _open(const AuthScreen());
+    }
+
+    // A push of the platform that started the app asks for the platform's own session, whoever the shop is or is not.
+    MyNotification.openWhatThePlatformSent();
   }
 
   @override
-  Widget build(BuildContext context) {
-    const LavkooPalette night = LavkooPalette.dark;
-
-    return Scaffold(
-      backgroundColor: LavkooPalette.light.primary,
-      body: Stack(children: [
-        PositionedDirectional(
-          end: -120, bottom: -60,
-          child: ExcludeSemantics(child: Opacity(
-            opacity: .06,
-            child: SvgPicture.asset('assets/svg/lavkoo-monogram-ivory.svg', width: 420),
-          )),
-        ),
-        Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Hero(tag: 'logo', child: LavkooLogoWidget(height: 76, onDark: true)),
-            if (_configFailed) Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
-              child: Column(children: [
-                Icon(Icons.wifi_off_rounded, size: 40, color: night.accent),
-                const SizedBox(height: 16),
-                Text(getTranslated('connection_failed_title', context) ?? '',
-                  textAlign: TextAlign.center,
-                  style: robotoBold.copyWith(fontSize: 18, color: night.text),
-                ),
-                const SizedBox(height: 6),
-                Text(getTranslated('connection_failed_message', context) ?? '',
-                  textAlign: TextAlign.center,
-                  style: robotoRegular.copyWith(fontSize: 14, height: 1.6, color: night.mutedText),
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: LavkooPalette.light.surface,
-                    foregroundColor: LavkooPalette.light.primary,
-                    minimumSize: const Size(160, LavkooShape.touch),
-                    shape: const StadiumBorder(),
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.light,
+        child: Theme(
+          data: lavkooTheme(Brightness.dark,
+              languageCode: LavkooType.languageCode),
+          child: Scaffold(
+            body: Stack(fit: StackFit.expand, children: <Widget>[
+              const _NightOfTheHouse(),
+              SafeArea(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(32),
+                    child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          const Hero(
+                              tag: 'logo',
+                              child: LavkooLogoWidget(
+                                  height: 76, onDark: true)),
+                          const SizedBox(height: 34),
+                          _rings(context),
+                        ]),
                   ),
-                  onPressed: _retrying ? null : initCall,
-                  icon: const Icon(Icons.refresh_rounded, size: 20),
-                  label: Text(getTranslated('retry', context) ?? ''),
                 ),
-              ]),
-            ) else if (_retrying) Padding(
-              padding: const EdgeInsets.only(top: 28),
-              child: SizedBox.square(dimension: 22, child: CircularProgressIndicator(strokeWidth: 2, color: night.accent)),
-            ),
-          ]),
+              ),
+            ]),
+          ),
         ),
-      ]),
-    );
+      );
+
+  Widget _rings(BuildContext context) => switch (_answer) {
+        _Answer.awaited => LavkooRingsWidget(
+            width: 92, label: getTranslated('loading', context)),
+        _Answer.given => const SizedBox(
+            height: 92,
+            child: LavkooStripWidget(LavkooStrip.ringsLink, height: 92)),
+        _Answer.missing => _NobodyAnswers(onRetry: initCall),
+      };
+}
+
+class _NightOfTheHouse extends StatelessWidget {
+  const _NightOfTheHouse();
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: LavkooLight.day.stage),
+        ),
+        child: Stack(fit: StackFit.expand, children: <Widget>[
+          PositionedDirectional(
+            end: -120,
+            bottom: -60,
+            child: ExcludeSemantics(
+              child: Opacity(
+                opacity: .06,
+                child: SvgPicture.asset(
+                    'assets/svg/lavkoo-monogram-ivory.svg',
+                    width: 420),
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: RadialGradient(radius: .8, colors: <Color>[
+                LavkooPalette.dark.accent.withValues(alpha: .2),
+                LavkooPalette.dark.accent.withValues(alpha: 0),
+              ]),
+            ),
+          ),
+        ]),
+      );
+}
+
+/// Without this the app sat on the logo for ever whenever the shop could not be reached, with no way out but to close it by force.
+class _NobodyAnswers extends StatelessWidget {
+  const _NobodyAnswers({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+      const LavkooSceneWidget(LavkooScene.ringsApart, size: 132),
+      const SizedBox(height: 14),
+      Text(getTranslated('connection_failed_title', context)!,
+          textAlign: TextAlign.center,
+          style: LavkooType.words(21, FontWeight.w800, palette.text)),
+      const SizedBox(height: 6),
+      Text(getTranslated('connection_failed_message', context)!,
+          textAlign: TextAlign.center,
+          style: LavkooType.note.copyWith(
+              fontSize: 15, height: 1.6, color: palette.secondText)),
+      const SizedBox(height: 26),
+      FilledButton.icon(
+        style: FilledButton.styleFrom(
+            minimumSize: const Size(190, LavkooShape.touch + 4)),
+        onPressed: onRetry,
+        icon: const Icon(Icons.refresh_rounded, size: 20),
+        label: Text(getTranslated('retry', context)!),
+      ),
+    ]);
   }
-
-  int compareVersions(String version1, String version2) {
-    List<String> v1Components = version1.split('.');
-    List<String> v2Components = version2.split('.');
-
-    int maxLength = v1Components.length > v2Components.length
-        ? v1Components.length
-        : v2Components.length;
-
-    for (int i = 0; i < maxLength; i++) {
-      int v1Part = i < v1Components.length ? int.tryParse(v1Components[i]) ?? 0 : 0;
-      int v2Part = i < v2Components.length ? int.tryParse(v2Components[i]) ?? 0 : 0;
-
-      if (v1Part > v2Part) return 1;
-      if (v1Part < v2Part) return -1;
-    }
-
-    return 0;
-  }
-
-
 }

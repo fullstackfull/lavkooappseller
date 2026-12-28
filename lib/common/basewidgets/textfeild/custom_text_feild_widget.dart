@@ -2,10 +2,9 @@ import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
-import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -191,22 +190,11 @@ class _CustomTextFieldWidgetState extends State<CustomTextFieldWidget> {
               child: Row(children: [
                 CodePickerWidget(
                   padding: const EdgeInsetsDirectional.only(start: 0),
-                  flagWidth: Dimensions.paddingSizeExtraLarge,
                   onChanged: widget.onCountryChanged,
                   initialSelection: widget.countryDialCode,
                   favorite: [widget.countryDialCode != null ? widget.countryDialCode! : 'BD'],
                   showDropDownButton: true,
-                  showCountryOnly: false,
-                  showOnlyCountryWhenClosed: false,
-                  showFlagDialog: true,
-                  hideMainText: false,
                   showFlagMain: false,
-                  dialogBackgroundColor: Theme.of(context).cardColor,
-                  barrierColor: Provider.of<ThemeController>(context).darkTheme ? Colors.black.withValues(alpha:0.4) : null,
-                  textStyle: robotoRegular.copyWith(
-                    fontSize: Dimensions.fontSizeLarge,
-                    color: Theme.of(context).textTheme.bodyLarge!.color,
-                  ),
                 ),
               ]),
             ),

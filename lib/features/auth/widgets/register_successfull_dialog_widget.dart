@@ -1,43 +1,82 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_history_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stamp_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// The application as the platform received it: stamped, with the way it goes from here.
 class RegisterSuccessfulWidget extends StatelessWidget {
   const RegisterSuccessfulWidget({super.key});
+
+  String _sentence(BuildContext context) => <String>[
+        'shop_register_message1',
+        'been_sent',
+        'successfully',
+        'to_admin'
+      ].map((String part) => getTranslated(part, context)!).join(' ');
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Dialog(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Container(
-            height: 72, width: 72,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: palette.success.withValues(alpha: .1), shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, size: 36, color: palette.success),
+    return Material(
+      type: MaterialType.transparency,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: LavkooPaperWidget(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Row(children: <Widget>[
+                      const LavkooLogoWidget(height: 30),
+                      const Spacer(),
+                      LavkooStampWidget(
+                          words: getTranslated('received', context)!,
+                          icon: Icons.check_rounded,
+                          color: palette.success,
+                          lands: true),
+                    ]),
+                    const SizedBox(height: 22),
+                    Text(_sentence(context),
+                        style: LavkooType.words(
+                                20, FontWeight.w800, palette.text)
+                            .copyWith(height: 1.45)),
+                    const SizedBox(height: 20),
+                    LavkooHistoryWidget(happenings: <LavkooHappening>[
+                      LavkooHappening(
+                          name: getTranslated('application_sent', context)!,
+                          icon: Icons.send_outlined,
+                          happened: LavkooHappened.last),
+                      LavkooHappening(
+                          name: getTranslated('platform_reads_it', context)!,
+                          icon: Icons.visibility_outlined,
+                          happened: LavkooHappened.ahead),
+                      LavkooHappening(
+                          name:
+                              getTranslated('shop_register_message2', context)!,
+                          icon: Icons.mail_outline_rounded,
+                          happened: LavkooHappened.ahead),
+                    ]),
+                    const SizedBox(height: 14),
+                    FilledButton(
+                      onPressed: () => Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute<void>(
+                              builder: (_) => const AuthScreen()),
+                          (Route<dynamic> route) => false),
+                      child: Text(getTranslated('ok', context)!),
+                    ),
+                  ]),
+            ),
           ),
-          const SizedBox(height: 16),
-          Text('${getTranslated('shop_register_message1', context)} ${getTranslated('been_sent', context)} ${getTranslated('successfully', context)} ${getTranslated('to_admin', context)}',
-            textAlign: TextAlign.center,
-            style: robotoBold.copyWith(fontSize: 16, height: 1.5, color: palette.text),
-          ),
-          const SizedBox(height: 8),
-          Text(getTranslated('shop_register_message2', context)!,
-            textAlign: TextAlign.center,
-            style: robotoRegular.copyWith(fontSize: 14, height: 1.6, color: palette.mutedText),
-          ),
-          const SizedBox(height: 20),
-          CustomButtonWidget(
-            btnTxt: getTranslated('ok', context),
-            onTap: () => Navigator.pushAndRemoveUntil(context, MaterialPageRoute(builder: (_) => const AuthScreen()), (route) => false),
-          ),
-        ]),
+        ),
       ),
     );
   }
