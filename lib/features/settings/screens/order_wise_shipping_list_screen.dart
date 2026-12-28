@@ -12,7 +12,7 @@ import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class OrderWiseShippingScreen extends StatefulWidget {
@@ -72,7 +72,7 @@ class OrderWiseShippingScreenState extends State<OrderWiseShippingScreen> {
           }),
         ),
       ]),
-      bottomNavigationBar: LavkooFootWidget(children: [
+      bottomNavigationBar: LavkooBottomBarWidget(children: [
         FilledButton.icon(
           onPressed: () => OrderWiseShippingAddScreen.show(context),
           icon: const Icon(Icons.add_rounded, size: 20),

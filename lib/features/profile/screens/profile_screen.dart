@@ -21,7 +21,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.d
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 
@@ -277,7 +277,7 @@ class ProfileScreenState extends State<ProfileScreen> {
         }
       ),
       bottomNavigationBar: Consumer<ProfileController>(
-        builder: (context, profile, child) => LavkooFootWidget(children: [
+        builder: (context, profile, child) => LavkooBottomBarWidget(children: [
           CustomButtonWidget(
             isLoading: profile.isLoading,
             onTap: _updateUserAccount,

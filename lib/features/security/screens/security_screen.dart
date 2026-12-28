@@ -12,7 +12,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widge
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -120,9 +120,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
     }
 
     return switch (_part) {
-      'people' => LavkooFootWidget(children: [button('add_person', () => showStaffSheet(context, security))]),
-      'roles' => LavkooFootWidget(children: [button('add_role', () => showRoleSheet(context, security))]),
-      'keys' => LavkooFootWidget(children: [
+      'people' => LavkooBottomBarWidget(children: [button('add_person', () => showStaffSheet(context, security))]),
+      'roles' => LavkooBottomBarWidget(children: [button('add_role', () => showRoleSheet(context, security))]),
+      'keys' => LavkooBottomBarWidget(isShareEven: true, children: [
           button('add_endpoint', () => showWebhookSheet(context, security), isMain: false),
           button('issue_key', () => showKeySheet(context, security)),
         ]),

@@ -7,7 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/features/bank_info/widgets/bank_info_widget.dart';
 import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 
@@ -42,7 +42,7 @@ class BankInfoScreen extends StatelessWidget {
           },
         ),
         bottomNavigationBar: Consumer<BankInfoController>(
-          builder: (context, bankProvider, _) => LavkooFootWidget(children: [
+          builder: (context, bankProvider, _) => LavkooBottomBarWidget(children: [
             CustomButtonWidget(
               btnTxt: getTranslated('edit_info', context),
               onTap: () => Navigator.push(context,

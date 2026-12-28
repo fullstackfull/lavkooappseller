@@ -17,7 +17,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dar
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_field_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -254,7 +254,7 @@ class ShopUpdateScreenState extends State<ShopUpdateScreen> {
         },
       ),
       bottomNavigationBar: Consumer<ShopController>(
-        builder: (context, shopProvider, _) => LavkooFootWidget(children: [
+        builder: (context, shopProvider, _) => LavkooBottomBarWidget(children: [
           CustomButtonWidget(
             backgroundColor: LavkooPalette.of(context).mutedText,
             btnTxt: getTranslated('reset', context),

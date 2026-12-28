@@ -7,7 +7,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widg
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/add_emergency_contact_widget.dart';
 import 'package:syriacosmeticsmanger/features/emergency_contract/widgets/emergency_contact_list_widget.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -83,7 +83,7 @@ class _EmergencyContactScreenState extends State<EmergencyContactScreen> {
             ),
           ),
         ]),
-        bottomNavigationBar: LavkooFootWidget(children: [
+        bottomNavigationBar: LavkooBottomBarWidget(children: [
           FilledButton.icon(
             onPressed: () => AddEmergencyContactWidget.show(context),
             icon: const Icon(Icons.add_rounded, size: 20),

@@ -8,7 +8,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/screens/add_new_deliv
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_list_view_widget.dart';
 import 'package:syriacosmeticsmanger/helper/debounce_helper.dart';
 import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class DeliveryManListScreen extends StatefulWidget {
@@ -66,7 +66,7 @@ class _DeliveryManListScreenState extends State<DeliveryManListScreen> {
           ),
         ),
       ]),
-      bottomNavigationBar: LavkooFootWidget(children: [
+      bottomNavigationBar: LavkooBottomBarWidget(children: [
         FilledButton.icon(
           onPressed: () =>
               Navigator.push(context, MaterialPageRoute(builder: (_) => const AddNewDeliveryManScreen())),

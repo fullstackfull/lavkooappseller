@@ -19,7 +19,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
@@ -67,7 +67,7 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
         appBar: CustomAppBarWidget(title: getTranslated('payouts', context)),
         bottomNavigationBar: payouts == null
             ? null
-            : LavkooFootWidget(children: [
+            : LavkooBottomBarWidget(children: [
                 ElevatedButton(
                   onPressed: !_canRequest(payouts)
                       ? null

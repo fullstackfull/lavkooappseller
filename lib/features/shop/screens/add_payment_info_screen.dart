@@ -17,7 +17,7 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pick_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
@@ -148,7 +148,7 @@ class _AddPaymentInfoScreenState extends State<AddPaymentInfoScreen> {
         },
       ),
       bottomNavigationBar: Consumer<ShopController>(
-        builder: (context, shopProvider, _) => LavkooFootWidget(children: [
+        builder: (context, shopProvider, _) => LavkooBottomBarWidget(children: [
           CustomButtonWidget(
             backgroundColor: LavkooPalette.of(context).mutedText,
             btnTxt: getTranslated('reset', context),

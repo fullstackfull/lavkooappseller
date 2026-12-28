@@ -14,7 +14,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.d
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/widgets/delivery_man_info_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class AddNewDeliveryManScreen extends StatefulWidget {
@@ -207,11 +207,11 @@ class _AddNewDeliveryManScreenState extends State<AddNewDeliveryManScreen> with 
             ),
           ]),
           bottomNavigationBar: isFirstStep
-              ? LavkooFootWidget(children: [
+              ? LavkooBottomBarWidget(children: [
                   CustomButtonWidget(
                       btnTxt: getTranslated('next', context), onTap: () => _next(deliveryManProvider)),
                 ])
-              : LavkooFootWidget(children: [
+              : LavkooBottomBarWidget(children: [
                   CustomButtonWidget(
                     btnTxt: getTranslated('back', context),
                     backgroundColor: palette.surfaceAlt,

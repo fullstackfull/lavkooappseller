@@ -11,7 +11,7 @@ import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_approve_deny_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/withdraw/withdraw_card.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -89,7 +89,7 @@ class _WithdrawDetailsScreenState extends State<WithdrawDetailsScreen> {
         ]),
         bottomNavigationBar: rider == null || widget.withdraw?.approved != 0
             ? null
-            : LavkooFootWidget(children: [
+            : LavkooBottomBarWidget(children: [
                 CustomButtonWidget(
                   btnTxt: getTranslated('deny', context),
                   backgroundColor: palette.error.withValues(alpha: .12),

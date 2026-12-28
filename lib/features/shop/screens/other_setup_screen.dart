@@ -12,7 +12,7 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import '../../product_details/widgets/product_details_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pick_widget.dart';
@@ -164,7 +164,7 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
             ]),
           ),
         ]),
-        bottomNavigationBar: LavkooFootWidget(children: [
+        bottomNavigationBar: LavkooBottomBarWidget(children: [
           CustomButtonWidget(
             backgroundColor: LavkooPalette.of(context).mutedText,
             btnTxt: getTranslated('reset', context),

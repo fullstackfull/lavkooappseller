@@ -10,7 +10,7 @@ import 'package:syriacosmeticsmanger/features/shipping/widgets/drop_down_for_shi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 class CategoryWiseShippingScreen extends StatefulWidget {
@@ -80,7 +80,7 @@ class _CategoryWiseShippingScreenState extends State<CategoryWiseShippingScreen>
         ]),
         bottomNavigationBar: !isReady || categories.isEmpty
             ? null
-            : LavkooFootWidget(children: [
+            : LavkooBottomBarWidget(children: [
                 CustomButtonWidget(
                   btnTxt: getTranslated('save_update', context),
                   isLoading: shipProv.isLoading,

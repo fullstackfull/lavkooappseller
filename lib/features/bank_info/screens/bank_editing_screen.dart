@@ -12,7 +12,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 
 class BankEditingScreen extends StatefulWidget {
 
@@ -167,7 +167,7 @@ class BankEditingScreenState extends State<BankEditingScreen> {
           ),
         ]),
       ),
-      bottomNavigationBar: LavkooFootWidget(children: [
+      bottomNavigationBar: LavkooBottomBarWidget(children: [
         CustomButtonWidget(
           isLoading: Provider.of<BankInfoController>(context).isLoading,
           onTap: _updateUserAccount,
