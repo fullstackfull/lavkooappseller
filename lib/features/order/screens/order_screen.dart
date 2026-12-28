@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
@@ -202,11 +203,12 @@ class _FilterIsOn extends StatelessWidget {
   final OrderController order;
 
   @override
-  Widget build(BuildContext context) => ActionChip(
-        avatar: const Icon(Icons.close_rounded, size: 18),
-        label: Text(getTranslated('filter_is_on', context)!),
-        tooltip: getTranslated('clear_filter', context),
-        onPressed: order.resetFilters,
+  Widget build(BuildContext context) => LavkooChipWidget(
+        icon: Icons.close_rounded,
+        label: getTranslated('filter_is_on', context)!,
+        does: getTranslated('clear_filter', context),
+        isChosen: null,
+        onTap: order.resetFilters,
       );
 }
 

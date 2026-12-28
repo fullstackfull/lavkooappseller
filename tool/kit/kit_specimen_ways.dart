@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_search_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bubble_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chart_list_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
@@ -17,6 +19,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_ro
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_shares_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stars_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_state_mark.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stepper_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_swipe_hint_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tick_tiles_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -31,6 +34,7 @@ class KitSpecimenWays extends StatefulWidget {
 
 class _KitSpecimenWaysState extends State<KitSpecimenWays> {
   final TextEditingController _searched = TextEditingController();
+  int _pieces = 2;
 
   @override
   void dispose() {
@@ -151,6 +155,26 @@ class _KitSpecimenWaysState extends State<KitSpecimenWays> {
                   ]),
                 ],
               ),
+            ),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: <Widget>[
+                LavkooStepperWidget(
+                    quantity: _pieces,
+                    most: 5,
+                    onChanged: (int now) => setState(() => _pieces = now)),
+                LavkooChipWidget(label: 'وردي', isChosen: true, onTap: () {}),
+                LavkooChipWidget(label: 'مرجاني', count: 4, onTap: () {}),
+                LavkooChipWidget(
+                    label: 'هذا الأسبوع',
+                    icon: Icons.close_rounded,
+                    does: 'كل الأيام',
+                    isChosen: null,
+                    onTap: () {}),
+                const LavkooBusyMarkWidget(),
+              ],
             ),
             const Column(spacing: 6, children: <Widget>[
               LavkooBubbleWidget(

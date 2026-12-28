@@ -98,9 +98,7 @@ import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart
 import 'package:syriacosmeticsmanger/features/home/widgets/sales_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/inventory/screens/inventory_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
-import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/pos_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/stock_out_product_screen.dart';
@@ -155,24 +153,6 @@ final Size _phone = Size(double.parse(Platform.environment['WIDTH'] ?? '392'),
     double.parse(Platform.environment['TALL'] ?? '850'));
 
 final Map<String, String> _asked = Platform.environment;
-
-/// For the pages that are opened with a product in hand.
-const Map<String, dynamic> _aProduct = <String, dynamic>{
-  'id': 1,
-  'name': 'سيروم فيتامين سي للإشراقة 30 مل',
-  'code': 'LVK001',
-  'product_type': 'physical',
-  'unit_price': 89,
-  'purchase_price': 50,
-  'shipping_cost': 0,
-  'tax': 0,
-  'discount': 0,
-  'discount_type': 'flat',
-  'current_stock': 4,
-  'minimum_order_qty': 1,
-  'request_status': 1,
-  'status': 1,
-};
 
 final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'language': () => const ChooseLanguageScreen(),
@@ -235,22 +215,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'bulk-edit': () => const BulkEditScreen(),
   'brands': () => const BrandClaimsScreen(),
   'automation': () => const AutomationScreen(),
-  'order-edit': () => EditProductScreen(orderDetails: <OrderDetailsModel>[
-        OrderDetailsModel.fromJson(<String, dynamic>{
-          'id': 1,
-          'order_id': 1105,
-          'product_id': _aProduct['id'],
-          'product_details': _aProduct,
-          'product_all_status': _aProduct,
-          'qty': 2,
-          'price': 89,
-          'tax': 0,
-          'discount': 0,
-          'variant': '',
-          'current_stock': 4,
-          'current_price': 89,
-        })
-      ]),
   'shipping': () => const ShippingMainScreen(),
   'delivery': () => const DeliveryManSetupScreen(),
   'order-report': () => const OrderReportScreen(),

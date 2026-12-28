@@ -1,13 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/enums/order_step_enum.dart';
+import 'package:syriacosmeticsmanger/features/order/screens/edit_address_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/screens/select_location_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/location_search_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/order_step_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/reach_customer_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
@@ -15,7 +19,12 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_setup_bottom_sheet.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/controllers/order_edit_controller.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/widgets/edit%20_product_bottomsheet.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/widgets/edit_product_search_suggestion.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_choice.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/delete_product_sheet_widget.dart';
@@ -93,6 +102,28 @@ final Map<String, Widget Function()> pagesOfTheCounter =
   'return-receive': () => _overAReturn(ReceiveReturnSheetWidget.show),
   'return-on-its-way': () => _overAReturn(ReturnOnItsWaySheetWidget.show),
   'return-reject': () => _overAReturn(RejectReturnSheetWidget.show),
+  'order-edit': () => const _TheSlip(),
+  'order-edit-changed': () => _TheSlip(then: _correct),
+  'order-edit-save': () => _TheSlip(then: _correct),
+  'order-edit-add': () => _TheSlip(
+      then: (BuildContext context) => showLavkooSheet<void>(
+          context, (_) => EditProductSearchSuggestion(orderId: _order))),
+  'order-edit-kinds': () => _TheSlip(then: (BuildContext context) async {
+        final Product product = await _productOfTheShop(context);
+        if (context.mounted) {
+          await showLavkooSheet<void>(context,
+              (_) => EditProductCartBottomSheetWidget(product: product));
+        }
+      }),
+  'order-address': () => _OverAnOrder(
+      open: (BuildContext context, Order order) => _write(
+          context, order.shippingAddressData ?? order.billingAddressData!)),
+  'order-address-empty': () => const EditAddressScreen(orderId: '0'),
+  'order-map': () =>
+      const SelectLocationScreen(initialPosition: LatLng(24.7136, 46.6753)),
+  'order-place-search': () => _Over(
+      page: const SelectLocationScreen(),
+      open: (BuildContext context) => LocationSearchDialogWidget.show(context)),
   'product-details': _theProduct,
   'product-reviews': _theProduct,
   'product-stock': _theProduct,
@@ -114,7 +145,22 @@ const Map<String, List<String>> touchedOnThePagesOfTheCounter =
   'product-reviews': <String>['reviews'],
   'product-stock': <String>['stock'],
   'stock-adjust': <String>['stock', 'correct_stock'],
+  'order-edit-save': <String>['save_changes'],
+  'order-address-empty': <String>['save_the_address'],
 };
+
+void _write(BuildContext context, BillingAddressData address) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => EditAddressScreen(
+              orderId: '$_order',
+              address: address.address,
+              city: address.city,
+              zip: address.zip,
+              name: address.contactPersonName,
+              number: address.phone,
+              lat: address.latitude,
+              lng: address.longitude,
+            )));
 
 /// The list of orders as it opens with one of its stops chosen.
 class _OrdersAt extends StatefulWidget {
@@ -314,4 +360,46 @@ class _OverAnOrderState extends State<_OverAnOrder> {
 
   @override
   Widget build(BuildContext context) => OrderDetailsScreen(orderId: _order);
+}
+
+/// The goods of the order that is asked for, to be corrected.
+class _TheSlip extends StatefulWidget {
+  const _TheSlip({this.then});
+
+  /// What a hand does once the page is there.
+  final Future<void> Function(BuildContext context)? then;
+
+  @override
+  State<_TheSlip> createState() => _TheSlipState();
+}
+
+class _TheSlipState extends State<_TheSlip> {
+  bool _isRead = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await context.read<OrderDetailsController>().getOrderDetails('$_order');
+      if (!mounted) return;
+      setState(() => _isRead = true);
+      WidgetsBinding.instance
+          .addPostFrameCallback((_) => widget.then?.call(context));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _isRead
+      ? EditProductScreen(
+          orderDetails: context.read<OrderDetailsController>().orderDetails!)
+      : const SizedBox();
+}
+
+/// One more of the first line, and a product that the order did not hold.
+Future<void> _correct(BuildContext context) async {
+  final OrderEditController edit = context.read<OrderEditController>();
+  final Product product = await _productOfTheShop(context);
+  edit
+    ..setQuantity(edit.lines.first, edit.lines.first.quantity + 1)
+    ..addToCart(product, ProductChoice.of(product).first, 1);
 }

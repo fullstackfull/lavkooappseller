@@ -260,6 +260,33 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
     (feature == 'order_details' &&
         name == 'date' &&
         isStillThere(now, feature, kind, 'edit_log')) ||
+    // The place of an address is known where it is drawn; no controller has to be told of it first.
+    (feature == 'order' &&
+        name == 'updateInitialPosition' &&
+        isStillThere(now, feature, kind, 'updatePosition')) ||
+    // The goods to add stand there before a word is typed, so nobody is asked to type one.
+    (feature == 'order_edit' &&
+        name == 'enter_somethings' &&
+        isStillThere(now, feature, kind, 'no_product_found')) ||
+    // What the pieces come to is reckoned by the server with the whole order, and stands at the foot of the slip.
+    (feature == 'order_edit' &&
+        name == 'total_price' &&
+        isStillThere(now, feature, kind, 'will_become')) ||
+    // Every kind of a product has its own pieces side by side, so no kind has to be chosen before they are counted.
+    (feature == 'order_edit' &&
+        const <String>{
+          'initData',
+          'setCartVariantIndex',
+          'setCartVariationIndex',
+          'setQuantityBottomSheet',
+          'updateQuantity',
+        }.contains(name) &&
+        isStillThere(now, feature, kind, 'quantityOf')) ||
+    // Two words of a sheet that no page opened.
+    (feature == 'order_edit' &&
+        const <String>{'add_to_cart', 'this_shop_is_close_now'}
+            .contains(name) &&
+        isStillThere(now, feature, kind, 'add_to_order')) ||
     // The number of a parcel may come later, as on the web; the field says so instead of asking for it.
     (feature == 'order_details' &&
         name == 'please_enter_tracking_id' &&

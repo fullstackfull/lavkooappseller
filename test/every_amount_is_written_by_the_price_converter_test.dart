@@ -147,10 +147,6 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     2,
     'a place on the map'
   ),
-  'lib/features/order_edit/widgets/edit _product_bottomsheet.dart': (
-    1,
-    'a rating'
-  ),
   'lib/features/home/widgets/well_rated_widget.dart': (1, 'a rating'),
   'lib/features/reports/widgets/report_widgets.dart': (
     1,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -41,13 +42,13 @@ class LavkooFilterPartWidget extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
             ...isLong && !isOpen ? children.take(shownWhenClosed) : children,
             if (isLong)
-              ActionChip(
-                onPressed: onMore,
-                avatar: Icon(isOpen ? Icons.remove_rounded : Icons.add_rounded,
-                    size: 18),
-                label: Text(isOpen
+              LavkooChipWidget(
+                onTap: onMore!,
+                isChosen: null,
+                icon: isOpen ? Icons.remove_rounded : Icons.add_rounded,
+                label: isOpen
                     ? getTranslated('see_less', context)!
-                    : '${getTranslated('see_more', context)!} (${children.length - shownWhenClosed})'),
+                    : '${getTranslated('see_more', context)!} (${children.length - shownWhenClosed})',
               ),
           ]),
         ]);

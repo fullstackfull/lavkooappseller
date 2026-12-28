@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spoken.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
@@ -27,6 +28,7 @@ class LavkooRoundButtonWidget extends StatelessWidget {
     this.look = LavkooRoundLook.quiet,
     this.size = 46,
     this.count,
+    this.isBusy = false,
   });
 
   final IconData icon;
@@ -37,6 +39,9 @@ class LavkooRoundButtonWidget extends StatelessWidget {
 
   /// How many things wait behind it. A small light and no figure: the figure stands on the page itself.
   final int? count;
+
+  /// Its answer is on the way: it is not touched twice.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +65,7 @@ class LavkooRoundButtonWidget extends StatelessWidget {
         ),
     };
     final bool isWaiting = (count ?? 0) > 0;
+    final VoidCallback? onTap = isBusy ? null : this.onTap;
 
     return Semantics(
       container: true,
@@ -89,13 +95,16 @@ class LavkooRoundButtonWidget extends StatelessWidget {
                       : () {
                           LavkooHaptics.light();
                           LavkooOpening.touched(button);
-                          onTap!();
+                          onTap();
                         },
                   child: Stack(children: <Widget>[
                     Center(
-                        child: Icon(icon,
-                            size: size * .46,
-                            color: onTap == null ? palette.mutedText : ink)),
+                        child: isBusy
+                            ? LavkooBusyMarkWidget(size: size * .44, color: ink)
+                            : Icon(icon,
+                                size: size * .46,
+                                color:
+                                    onTap == null ? palette.mutedText : ink)),
                     if (isWaiting)
                       PositionedDirectional(
                         top: size * .22,

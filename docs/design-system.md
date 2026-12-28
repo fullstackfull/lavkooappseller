@@ -238,7 +238,8 @@ written beside it.
 | `LavkooVesselWidget` | the bottle of a product as full as its stock, wherever it stands alone | `LavkooVesselWidget(product: id, left: 4, limit: 10)`; a quarter full at the shop's own number, full at forty pieces where the shop named none |
 | `LavkooNicheWidget`, `LavkooBottleWidget` | the same for something else, or larger | `LavkooNicheWidget(child: LavkooBottleWidget(bottle: LavkooBottle.ofProduct(id), level: .6, state: LavkooLevel.plenty))` |
 | `LavkooQuantityWidget` | changing a stock by drawing the liquid, by a step or by typing | `LavkooQuantityWidget(quantity: 12, words: 'Pieces in stock', onChanged: keep)`; saving stays with the button of the sheet |
-| `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)` |
+| `LavkooStepperWidget` | how many pieces of a line: a bill, a basket, an order that is corrected | `LavkooStepperWidget(quantity: 2, most: left, onChanged: keep)`; `least: 0` where the last one may go |
+| `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)`; with a button in `trailing` say `isFigureUnderTheWords: true`, so the name keeps its width |
 | `LavkooPhotoWidget` | a photograph; it travels to the page it opens | `LavkooPhotoWidget.arched(url: url, travels: 'product-$id')` |
 | `showLavkooPhotos` | photographs, large | `showLavkooPhotos(context, urls, at: 2)` |
 | `LavkooFaceWidget` | a person or a shop | `LavkooFaceWidget(name: name, address: url)` |
@@ -260,6 +261,7 @@ written beside it.
 | `LavkooWheelWidget`, `LavkooCalendarWidget` | the wheel and the calendar on their own | `LavkooWheelWidget(label: 'Hour', values: hours, chosen: 9, onChosen: keep)` |
 | `LavkooSwitchFieldWidget`, `LavkooSwitchRowWidget` | on or off, in a form and in a list of settings | `LavkooSwitchRowWidget(icon: Icons.bed_outlined, title: 'Closed', value: isClosed, onChanged: close)` |
 | `LavkooPhotoFieldWidget` | a photograph to add | `LavkooPhotoFieldWidget(address: url, onPick: pick, onRemove: remove)` |
+| `LavkooChipWidget` | several words that may be chosen together, or a filter that is in force and goes at a touch | `LavkooChipWidget(label: 'Rose', isChosen: true, onTap: choose)`; `LavkooChipWidget(label: 'This week', icon: Icons.close_rounded, does: 'All days', isChosen: null, onTap: clear)` |
 | `LavkooFilterPartWidget` | one part of a filter that can be closed | `LavkooFilterPartWidget(title: 'Brands', isOpen: false, children: ...)` |
 | `CustomSearchFieldWidget` | searching a list | the pill of glass with its filter button |
 
@@ -268,7 +270,8 @@ written beside it.
 | Part | Take it for | Example |
 |---|---|---|
 | `LavkooBottomBarWidget` | the buttons of a page, at its foot; of two the last one leads and is wider, unless `isShareEven: true` | `LavkooBottomBarWidget(children: <Widget>[LavkooBusyButtonWidget(text: 'Save', isBusy: isSaving, onPressed: save)])` |
-| `LavkooRoundButtonWidget` | the button of a cut corner, or beside a title | `LavkooRoundButtonWidget(icon: Icons.tune_rounded, label: 'Filter', look: LavkooRoundLook.lamp, onTap: open)` |
+| `LavkooRoundButtonWidget` | the button of a cut corner, or beside a title | `LavkooRoundButtonWidget(icon: Icons.tune_rounded, label: 'Filter', look: LavkooRoundLook.lamp, onTap: open)`; `isBusy` while its answer is on the way |
+| `LavkooBusyMarkWidget` | the small ring on what was touched, while its answer is on the way | `LavkooBusyMarkWidget(size: 18)`; a page or a list waits with `LavkooBonesWidget` |
 | `LavkooIconButtonWidget` | a small act on a row | `LavkooIconButtonWidget(icon: Icons.call_outlined, label: 'Call', onTap: call)` |
 | `LavkooPressWidget` | anything else that is pressed: light, sinking, a page that opens out of it | `LavkooPressWidget(onTap: open, child: ...)` |
 | `LavkooSwipeRowWidget` | a row pushed towards its end (the next step) or its start (call, write) | `LavkooSwipeRowWidget(list: 'orders', towardsEnd: LavkooSwipeAct(icon: Icons.check_rounded, label: 'Accept', onDone: ask), child: card)` |

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tick_tiles_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -287,14 +287,8 @@ class _ProductFilterBottomSheetState extends State<ProductFilterBottomSheet> {
         children: choices,
       );
 
-  Widget _chip(String? name, bool isChosen, VoidCallback onTap) => FilterChip(
-        label: Text(name ?? ''),
-        selected: isChosen,
-        onSelected: (_) {
-          LavkooHaptics.selection();
-          onTap();
-        },
-      );
+  Widget _chip(String? name, bool isChosen, VoidCallback onTap) =>
+      LavkooChipWidget(label: name ?? '', isChosen: isChosen, onTap: onTap);
 }
 
 class _Tiles extends StatelessWidget {

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
@@ -94,15 +94,13 @@ class ProductFilterDialogState extends State<ProductFilterDialog> {
                 onMore: () => setState(() => _isOpen = !_isOpen),
                 children: <Widget>[
                   for (final (int index, Brands brand) in _all.indexed)
-                    FilterChip(
-                      label: Text('${brand.name} (${brand.productCount ?? 0})'),
-                      selected: _brands.contains(index),
-                      onSelected: (bool isChosen) {
-                        LavkooHaptics.selection();
-                        setState(() => isChosen
-                            ? _brands.add(index)
-                            : _brands.remove(index));
-                      },
+                    LavkooChipWidget(
+                      label: brand.name ?? '',
+                      count: brand.productCount ?? 0,
+                      isChosen: _brands.contains(index),
+                      onTap: () => setState(() => _brands.contains(index)
+                          ? _brands.remove(index)
+                          : _brands.add(index)),
                     ),
                 ],
               ),

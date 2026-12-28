@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/edit_address_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/postal_edge_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/show_on_map_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -50,7 +51,7 @@ class ParcelLabelWidget extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            const _PostalEdge(),
+            const PostalEdgeWidget(),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
               child: Column(
@@ -237,50 +238,3 @@ class _Lines extends StatelessWidget {
 }
 
 /// The slanted stripes along the edge of what goes by post.
-class _PostalEdge extends StatelessWidget {
-  const _PostalEdge();
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return ExcludeSemantics(
-      child: SizedBox(
-        height: 9,
-        child: CustomPaint(
-            painter:
-                _Stripes(first: palette.accent, second: palette.successMark)),
-      ),
-    );
-  }
-}
-
-class _Stripes extends CustomPainter {
-  const _Stripes({required this.first, required this.second});
-
-  final Color first;
-  final Color second;
-
-  static const double _wide = 15;
-  static const double _gap = 9;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    bool isFirst = true;
-    for (double x = -size.height; x < size.width; x += _wide + _gap) {
-      canvas.drawPath(
-          Path()
-            ..moveTo(x + size.height, 0)
-            ..lineTo(x + size.height + _wide, 0)
-            ..lineTo(x + _wide, size.height)
-            ..lineTo(x, size.height)
-            ..close(),
-          Paint()..color = isFirst ? first : second);
-      isFirst = !isFirst;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_Stripes old) =>
-      old.first != first || old.second != second;
-}

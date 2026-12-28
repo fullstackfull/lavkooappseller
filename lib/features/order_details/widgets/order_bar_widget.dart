@@ -39,29 +39,31 @@ class OrderBarWidget extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final Order? order = lines?.firstOrNull?.order;
 
-    return AppBar(
-      centerTitle: true,
-      titleSpacing: 8,
-      leadingWidth: 68,
-      leading: Center(
-        child: LavkooRoundButtonWidget(
-          icon: Icons.arrow_back_ios,
-          label: MaterialLocalizations.of(context).backButtonTooltip,
-          size: _button,
-          onTap: onLeave,
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: NavigationToolbar(
+          leading: Center(
+            child: LavkooRoundButtonWidget(
+              icon: Icons.arrow_back_ios,
+              label: MaterialLocalizations.of(context).backButtonTooltip,
+              size: _button,
+              onTap: onLeave,
+            ),
+          ),
+          middle: order == null
+              ? null
+              : _Number(order: order, isShown: isNumberOutOfSight),
+          trailing: order == null
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                  _EditButton(lines: lines!, size: _button),
+                  const SizedBox(width: 8),
+                  _InvoiceButton(order: order, size: _button),
+                ]),
         ),
       ),
-      title: order == null
-          ? null
-          : _Number(order: order, isShown: isNumberOutOfSight),
-      actions: <Widget>[
-        if (order != null) ...<Widget>[
-          _EditButton(lines: lines!, size: _button),
-          const SizedBox(width: 8),
-          _InvoiceButton(order: order, size: _button),
-          const SizedBox(width: 12),
-        ],
-      ],
     );
   }
 }
@@ -185,21 +187,13 @@ class _InvoiceButton extends StatelessWidget {
         context.watch<OrderDetailsController>();
 
     return Center(
-      child: details.isInvoiceLoading
-          ? SizedBox.square(
-              dimension: size,
-              child: const Center(
-                child: SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2.2)),
-              ),
-            )
-          : LavkooRoundButtonWidget(
-              icon: Icons.receipt_long_outlined,
-              label: getTranslated('invoice', context)!,
-              size: size,
-              onTap: () => details.getOrderInvoice('${order.id}', context),
-            ),
+      child: LavkooRoundButtonWidget(
+        icon: Icons.receipt_long_outlined,
+        label: getTranslated('invoice', context)!,
+        size: size,
+        isBusy: details.isInvoiceLoading,
+        onTap: () => details.getOrderInvoice('${order.id}', context),
+      ),
     );
   }
 }

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_price_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A product in a list that works on it: its picture and name, where it belongs, and what it is sold
 /// for.
@@ -31,66 +33,35 @@ class ProductHeadWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final bool isPhysical = product?.productType == 'physical';
-    final List<(String, String?)> facts = <(String, String?)>[
-      (getTranslated('category', context)!, product?.category?.name),
-      if (isPhysical) ...<(String, String?)>[
-        (getTranslated('brand', context)!, product?.brand?.name),
-        (getTranslated('stock', context)!, '${product?.currentStock ?? 0}'),
-      ],
-    ];
-    final String about = note ??
-        <String>[
-          for (final (String name, String? value) in facts)
-            if (value?.isNotEmpty ?? false) '$name: $value',
-        ].join('  ·  ');
+    final String about = note ?? _about(context);
 
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-      ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: CustomImageWidget(
-            image: product?.thumbnailFullUrl?.path ?? '',
-            width: 56,
-            height: 56,
-            fit: BoxFit.cover),
-      ),
-      const SizedBox(width: 12),
+      LavkooPhotoWidget.arched(url: product?.thumbnailFullUrl?.path ?? ''),
+      const SizedBox(width: 14),
       Expanded(
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(product?.name ?? '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoMedium.copyWith(
-                      fontSize: 14.5, height: 1.4, color: palette.text)),
+              LavkooProductNameWidget(
+                  name: product?.name, brand: product?.brand?.name),
               if (about.isNotEmpty)
-                Text(
-                  about,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: robotoRegular.copyWith(
-                      fontSize: 12.5, height: 1.5, color: palette.mutedText),
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(about,
+                      style: LavkooType.note.copyWith(
+                          color: LavkooPalette.of(context).mutedText)),
                 ),
-              const SizedBox(height: 4),
-              Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: <Widget>[
-                    Text(price,
-                        style: robotoBold.copyWith(
-                            fontSize: 15, color: palette.primary)),
-                    if (oldPrice != null)
-                      Text(oldPrice!,
-                          style: robotoRegular.copyWith(
-                              fontSize: 13,
-                              color: palette.mutedText,
-                              decoration: TextDecoration.lineThrough)),
-                  ]),
+              const SizedBox(height: 8),
+              LavkooPriceWidget(now: price, before: oldPrice, isInLine: true),
             ]),
       ),
       if (beside != null) beside!,
     ]);
   }
+
+  String _about(BuildContext context) => listed(context, <String?>[
+        product?.category?.name,
+        if (product?.productType == 'physical')
+          '${getTranslated('stock', context)}: ${product?.currentStock ?? 0}',
+      ]);
 }

@@ -1,219 +1,246 @@
+import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/domain/models/order_edit_cart_model.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/domain/models/order_edit_submit_result.dart';
+import 'package:syriacosmeticsmanger/features/order_edit/domain/models/order_edit_sum.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/domain/services/order_edit_service_interface.dart';
-import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_choice.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-
-
-class OrderEditController with ChangeNotifier {
-  final OrderEditServiceInterface orderEditServiceInterface;
+/// Changes the goods of an order. Every change is reckoned by the server before it can be saved.
+class OrderEditController with ChangeNotifier, TellsWhatWasNotRead {
   OrderEditController({required this.orderEditServiceInterface});
 
-  final List<Product> _orderDetails = [];
-  List<Product> get orderDetails => _orderDetails;
+  final OrderEditServiceInterface orderEditServiceInterface;
 
-  ProductModel? _sellerProductModel;
-  ProductModel? get sellerProductModel => _sellerProductModel;
+  /// Several touches in a row are one question.
+  static const Duration _pause = Duration(milliseconds: 350);
+
+  int? _orderId;
+  final List<OrderEditCartModel> _lines = <OrderEditCartModel>[];
+
+  /// All lines, those that were taken out as well.
+  List<OrderEditCartModel> get lines => _lines;
+
+  /// The order as it would be saved.
+  List<OrderEditCartModel> get cartList => <OrderEditCartModel>[
+        for (final OrderEditCartModel line in _lines)
+          if (!line.isTakenOut) line,
+      ];
+  bool get isChanged =>
+      _lines.any((OrderEditCartModel line) => line.isChanged);
+
+  OrderEditSum? _sum;
+
+  /// What the order comes to as it stands now, or nothing while that is not known.
+  OrderEditSum? get sum => _sum;
+
+  String? _refusal;
+
+  /// Why the order cannot be saved as it stands now.
+  String? get refusal => _refusal;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-
-  final List<OrderEditCartModel> _cartList = [];
-  List<OrderEditCartModel> get cartList => _cartList;
-
+  Timer? _soon;
+  int _asked = 0;
 
   bool _isUpdateCartLoading = false;
   bool get isUpdateCartLoading => _isUpdateCartLoading;
 
-
-  int? _variantIndex;
-  List<int>? _variationIndex;
-  int? get variantIndex => _variantIndex;
-  List<int>? get variationIndex => _variationIndex;
-  int? _quantity = 0;
-  int? get quantity => _quantity;
-
-  bool _isUpdateQuantity = true;
-  bool get isUpdateQuantity => _isUpdateQuantity;
-
-  double? orderAmount = 0;
-
-
-
-  Future<void> setProductToCart(List<OrderDetailsModel>? orderDetails) async {
-    if(orderDetails != null) {
-      _cartList.clear();
-
-      _cartList.addAll(orderDetails.map((orderDetails) {
-        String? color;
-        Map<String?, dynamic> choice = {};
-
-
-
-        if(orderDetails.variation != null && orderDetails.variation!.isNotEmpty) {
-          color = getColorCode(orderDetails);
-          choice = getChoiceOptions(orderDetails) ?? {};
-        }
-
-        Product  product = orderDetails.productDetails!.toProduct();
-        product.currentStock = orderDetails.currentProductStock;
-
-        product.discount = orderDetails.productAllStatus?.discount;
-        product.discountType = orderDetails.productAllStatus?.discountType;
-        product.clearanceSale = orderDetails.productAllStatus?.clearanceSale;
-
-        return OrderEditCartModel(
-          orderDetails.productDetails!.id,
-          orderDetails.currentProductPrice,
-          orderDetails.discount,
-          orderDetails.qty!,
-          orderDetails.tax,
-          orderDetails.variant,
-          product,
-          orderDetails.taxModel,
-          true,
-          color,
-          choice,
-        );
-
-      }));
-    }
+  void setProductToCart(List<OrderDetailsModel> orderDetails) {
+    _orderId = orderDetails.first.orderId;
+    _sum = null;
+    _refusal = null;
+    _lines
+      ..clear()
+      ..addAll(orderDetails.map(_lineOf));
   }
 
-  Map<String?, dynamic>? getChoiceOptions(OrderDetailsModel orderDetails) {
-    Map<String?, dynamic>? choice = {};
-    for (var variation in orderDetails.variation!) {
-      if(variation.key != 'color') {
-        for (var option in orderDetails.productDetails!.choiceOptions!) {
-          if(option.title == variation.key) {
-            choice.addAll({option.name : variation.value});
-          }
-        }
-      }
-    }
+  static OrderEditCartModel _lineOf(OrderDetailsModel detail) {
+    final Product? product = detail.productDetails?.toProduct()
+      ?..currentStock = detail.currentProductStock
+      ..discount = detail.productAllStatus?.discount
+      ..discountType = detail.productAllStatus?.discountType
+      ..clearanceSale = detail.productAllStatus?.clearanceSale;
 
-    return choice;
+    return OrderEditCartModel(
+      id: detail.productDetails?.id ?? detail.productId,
+      price: detail.currentProductPrice,
+      quantity: detail.qty ?? 1,
+      had: detail.qty ?? 1,
+      stock: detail.currentProductStock,
+      discountAmount: detail.discount,
+      taxAmount: detail.tax,
+      variant: detail.variant,
+      product: product,
+      taxModel: detail.taxModel,
+      color: _colourOf(detail),
+      choice: _choiceOf(detail),
+    );
   }
 
-  String? getColorCode(OrderDetailsModel orderDetails) {
-    String? colorName;
-    String? colorCode;
+  static Map<String?, dynamic> _choiceOf(OrderDetailsModel detail) =>
+      <String?, dynamic>{
+        for (final ModifiedVariation taken
+            in detail.variation ?? const <ModifiedVariation>[])
+          if (taken.key != 'color')
+            for (final ChoiceOptions set
+                in detail.productDetails?.choiceOptions ??
+                    const <ChoiceOptions>[])
+              if (set.title == taken.key) set.name: taken.value,
+      };
 
-    for (var variation in orderDetails.variation!) {
-      if(variation.key == 'color') {
-        colorName = variation.value;
+  static String? _colourOf(OrderDetailsModel detail) {
+    for (final ModifiedVariation taken
+        in detail.variation ?? const <ModifiedVariation>[]) {
+      if (taken.key != 'color') continue;
+      for (final colour in detail.productDetails?.colors ?? const []) {
+        if (colour.name == taken.value) return colour.code;
       }
     }
-
-    for (var colorModel in orderDetails.productDetails!.colors!) {
-      if(colorModel.name == colorName) {
-        colorCode = colorModel.code;
-      }
-    }
-    return colorCode;
+    return null;
   }
 
-  void addToCart(Product? product, {OrderEditCartModel? orderEditCartModel}) {
-    if(product != null) {
-      _cartList.add(
-        OrderEditCartModel(
-          product.id,
-          product.unitPrice,
-          0,
-          1,
-          0,
-          null,
-          product,
-          null,
-          false,
-          null,
-          {},
-        )
-      );
+  /// How many of one kind of a product the order would hold.
+  int quantityOf(Product product, ProductChoice choice) =>
+      _find(product, choice)?.quantity ?? 0;
+
+  OrderEditCartModel? _find(Product product, ProductChoice choice) {
+    for (final OrderEditCartModel line in cartList) {
+      if (line.isOf(product.id, choice.type)) return line;
     }
+    return null;
+  }
 
-
-    if(orderEditCartModel != null) {
-      _cartList.add(orderEditCartModel);
+  /// Puts so many of one kind of a product into the order. A line that it holds already grows or shrinks; none of it takes
+  /// the line out.
+  void addToCart(Product product, ProductChoice choice, int quantity) {
+    final OrderEditCartModel? line = _find(product, choice);
+    if (line != null) {
+      return quantity == 0 ? removeFormCart(line) : setQuantity(line, quantity);
     }
+    if (quantity == 0) return;
 
+    final OrderEditCartModel? takenOut = _lines
+        .where((OrderEditCartModel line) => line.isOf(product.id, choice.type))
+        .firstOrNull;
+    if (takenOut != null) {
+      takenOut.isTakenOut = false;
+      return setQuantity(takenOut, quantity);
+    }
+    _lines.add(OrderEditCartModel(
+      id: product.id,
+      price: choice.price,
+      quantity: quantity,
+      stock: choice.stock,
+      variant: choice.type.isEmpty ? null : choice.type,
+      product: product,
+      color: choice.colour?.code,
+      choice: choice.options,
+    ));
+    _reckonSoon();
+  }
+
+  void setQuantity(OrderEditCartModel line, int quantity) {
+    line.quantity = quantity;
+    _reckonSoon();
+  }
+
+  /// What the order held stays in its place, to be put back; what was only added goes.
+  void removeFormCart(OrderEditCartModel line) {
+    line.isOrderProduct ? line.isTakenOut = true : _lines.remove(line);
+    _reckonSoon();
+  }
+
+  void putBack(OrderEditCartModel line) {
+    line.isTakenOut = false;
+    _reckonSoon();
+  }
+
+  void _reckonSoon() {
+    _isLoading = true;
     notifyListeners();
+    _soon?.cancel();
+    _soon = Timer(_pause, () => editOrderValidation(_orderId ?? 0));
   }
 
+  /// The page is left: nothing is asked for it any more.
+  void leave() {
+    _soon?.cancel();
+    _asked++;
+    _isLoading = false;
+  }
 
-
-  Future<void> getSearchProductList(String sellerId, String orderId, int offset, String languageCode, String search, {bool reload = false}) async {
-    if(reload || offset == 1) {
-      _sellerProductModel = null;
-      if(reload) {
-        notifyListeners();
-      }
-    }
-
+  /// Has the server reckon the order as it stands now. An answer to an earlier question is not listened to.
+  Future<void> editOrderValidation(int orderId) async {
+    final int question = ++_asked;
     _isLoading = true;
     notifyListeners();
 
-    ApiResponse apiResponse = await orderEditServiceInterface.getSellerProductList(
-      sellerId: sellerId, offset: offset, languageCode: languageCode, search: search, orderId: orderId
-    );
+    final ApiResponse answer = await orderEditServiceInterface
+        .editOrderValidation(data: <String, dynamic>{
+      'order_id': '$orderId',
+      'products': jsonEncode(cartList)
+    });
+    if (question != _asked) return;
 
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if(offset == 1) {
-        _sellerProductModel = ProductModel.fromJson(apiResponse.response!.data, fromGetProducts: true);
-      } else {
-        _sellerProductModel?.products?.addAll(ProductModel.fromJson(apiResponse.response!.data, fromGetProducts: true).products ?? []);
-        _sellerProductModel?.offset = ProductModel.fromJson(apiResponse.response!.data).offset;
-        _sellerProductModel?.totalSize = ProductModel.fromJson(apiResponse.response!.data).totalSize;
-      }
-    } else {
-      ApiChecker.checkApi(apiResponse);
-    }
-
+    final Object? told = answer.response?.data;
     _isLoading = false;
+    if (answer.response?.statusCode != 200 || told is! Map) {
+      _refusal = ApiChecker.reasonOf(answer);
+    } else if ('${told['status']}'.toLowerCase() == 'error') {
+      _refusal = '${told['message'] ?? _generalRefusal ?? ''}';
+    } else {
+      _refusal = null;
+      _sum = OrderEditSum.fromJson(told);
+    }
     notifyListeners();
   }
 
-  void emptySearchListAddList() {
-    _sellerProductModel = null;
-    notifyListeners();
-  }
-
-  void removeFormCart(int index) {
-    _cartList.remove(_cartList[index]);
-    notifyListeners();
-  }
-
-
-  Future<OrderEditSubmitResult> editOrderSubmit(Map<String, dynamic> data) async {
+  /// Saves the order. Why it was not saved is said in a message, or to [tell] where there is a better place for it.
+  Future<OrderEditSubmitResult> editOrderSubmit(Map<String, dynamic> data,
+      {ValueChanged<String>? tell}) async {
     _isUpdateCartLoading = true;
     notifyListeners();
-    ApiResponse apiResponse = await orderEditServiceInterface.editOrderSubmit(data: data);
-    final OrderEditSubmitResult result = OrderEditSubmitResult.fromApiResponse(apiResponse);
+    final ApiResponse answer =
+        await orderEditServiceInterface.editOrderSubmit(data: data);
+    final OrderEditSubmitResult result =
+        OrderEditSubmitResult.fromApiResponse(answer);
 
     if (result.isSaved) {
       Provider.of<OrderDetailsController>(Get.context!, listen: false)
         ..getOrderDetails(data['order_id'])
         ..getOrderBreakdown(data['order_id']);
+    } else if (tell != null) {
+      tell(result.isRefused
+          ? result.message ?? _generalRefusal ?? ''
+          : ApiChecker.reasonOf(answer));
     } else if (result.isRefused) {
       _showRefusal(result.message);
     } else {
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(answer);
     }
 
     _isUpdateCartLoading = false;
     notifyListeners();
     return result;
   }
+
+  static String? get _generalRefusal => Get.context == null
+      ? null
+      : getTranslated('something_went_wrong', Get.context!);
 
   void _showRefusal(String? serverMessage) {
     final BuildContext? context = Get.context;
@@ -226,61 +253,12 @@ class OrderEditController with ChangeNotifier {
     );
   }
 
-  void setQuantity(int index, int quantity, {bool isUpdate = true}) {
-    _cartList[index].quantity = quantity;
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void initData(Product product, int? minimumOrderQuantity, BuildContext context) {
-    _variantIndex = 0;
-    _quantity = 1;
-    _variationIndex = [];
-
-    for (int i= 0; i<= product.choiceOptions!.length; i++) {
-      _variationIndex!.add(0);
-    }
-  }
-
-
-
-  void updateQuantity(bool value, {bool isUpdate = true}) {
-    _isUpdateQuantity = value;
-    if(isUpdate){
-      notifyListeners();
-    }
-  }
-
-
-  void setCartVariationIndex(int? minimumOrderQuantity, int index, int i, BuildContext context) {
-    _variationIndex![index] = i;
-    _quantity = 1;
-    _isUpdateQuantity = true;
-    notifyListeners();
-  }
-
-  void setCartVariantIndex(int? minimumOrderQuantity,int index, BuildContext context) {
-    _variantIndex = index;
-    _quantity = 1;
-    _isUpdateQuantity = true;
-    notifyListeners();
-  }
-
-
-  void setQuantityBottomSheet(int quantity, {bool isUpdate = true}) {
-    _quantity = quantity;
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-
   /// Has the difference of an edited order collected on delivery. Answers why not, or nothing when it is done.
   Future<String?> switchToCod(int orderId) async {
     _isLoading = true;
     notifyListeners();
-    final ApiResponse answer = await orderEditServiceInterface.switchToCod(orderId);
+    final ApiResponse answer =
+        await orderEditServiceInterface.switchToCod(orderId);
     final bool isDone = answer.response?.statusCode == 200;
 
     if (isDone) {
@@ -293,32 +271,45 @@ class OrderEditController with ChangeNotifier {
     return isDone ? null : ApiChecker.reasonOf(answer);
   }
 
+  ProductModel? _sellerProductModel;
 
-  int apiHitCount = 0;
-  Future<ApiResponse> editOrderValidation(int orderId) async {
-    _isLoading = true;
+  /// The goods that were found, to be added.
+  ProductModel? get sellerProductModel => _sellerProductModel;
 
-    apiHitCount ++;
-    ApiResponse apiResponse = await orderEditServiceInterface.editOrderValidation(
-      data : {'order_id' : orderId.toString(), 'products' : jsonEncode(cartList)},
-    );
-    apiHitCount --;
+  int _searched = 0;
 
-
-    if(apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      orderAmount = apiResponse.response?.data['order_amount'] != null ? double.tryParse(apiResponse.response!.data['order_amount'].toString()) : 0;
-    } else {
-      ApiChecker.checkApi(apiResponse);
-    }
-
-    if(apiHitCount == 0) {
-      _isLoading = false;
+  Future<void> getSearchProductList(String sellerId, String orderId, int offset,
+      String languageCode, String search) async {
+    final int question = ++_searched;
+    readsAgain();
+    if (offset == 1) {
+      _sellerProductModel = null;
       notifyListeners();
     }
-    return apiResponse;
+
+    final ApiResponse answer =
+        await orderEditServiceInterface.getSellerProductList(
+            sellerId: sellerId,
+            offset: offset,
+            languageCode: languageCode,
+            search: search,
+            orderId: orderId);
+    if (question != _searched) return;
+
+    if (answer.response?.statusCode == 200) {
+      final ProductModel page =
+          ProductModel.fromJson(answer.response!.data, fromGetProducts: true);
+      page.products?.insertAll(
+          0, offset > 1 ? _sellerProductModel?.products ?? <Product>[] : <Product>[]);
+      _sellerProductModel = page..offset = offset;
+    } else {
+      wasNotRead(answer);
+    }
+    notifyListeners();
   }
 
-
-
-
+  void emptySearchListAddList() {
+    _searched++;
+    _sellerProductModel = null;
+  }
 }

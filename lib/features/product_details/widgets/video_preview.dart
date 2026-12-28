@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
@@ -141,7 +142,9 @@ class _Frame extends StatelessWidget {
                           ),
                         ]),
                   )
-                : const Center(child: CircularProgressIndicator()),
+                : Center(
+                    child: LavkooBusyMarkWidget(
+                        size: 40, color: LavkooPalette.dark.accent)),
           ),
         ),
       );

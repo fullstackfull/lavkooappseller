@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
@@ -151,11 +152,12 @@ class _Head extends StatelessWidget {
               ],
             ),
             figure: filter.count > 0
-                ? ActionChip(
-                    avatar: const Icon(Icons.close_rounded, size: 18),
-                    label: Text(getTranslated('filter_is_on', context)!),
-                    tooltip: getTranslated('clear_filter', context),
-                    onPressed: () => products.showProducts(context,
+                ? LavkooChipWidget(
+                    icon: Icons.close_rounded,
+                    label: getTranslated('filter_is_on', context)!,
+                    does: getTranslated('clear_filter', context),
+                    isChosen: null,
+                    onTap: () => products.showProducts(context,
                         filter: FilterModel(isApproved: filter.isApproved)),
                   )
                 : const SizedBox.shrink(),
