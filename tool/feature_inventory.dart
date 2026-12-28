@@ -49,6 +49,8 @@ const Map<String, String> movedTo = <String, String>{
   'chat/word/search': 'shared',
   'notification/page/NoDataScreen': 'shared',
   'review/page/NoDataScreen': 'shared',
+  'bulk_jobs/page/NoDataScreen': 'shared',
+  'brand_claims/page/NoDataScreen': 'shared',
   'reports/page/NoDataScreen': 'shared',
   'statement/page/NoDataScreen': 'shared',
   'transaction/page/NoDataScreen': 'shared',
@@ -261,6 +263,11 @@ final RegExp _literal = RegExp('''['"]([A-Za-z0-9_-]+)['"]''');
 
 /// What one word said is said by another word of the same feature.
 const Map<String, String> _saidOtherwise = <String, String>{
+  // The chosen products stand on a tray, and the list of what was not changed is a file, whatever its kind.
+  'bulk_jobs/word/clear': 'bulk_put_all_back',
+  'brand_claims/word/listings': 'products',
+  'brand_claims/word/your_claim': 'brand_your_requests',
+  'bulk_jobs/word/download_csv': 'bulk_save_as_file',
   // What is missing in the form of an account is said beside each field, no longer once for all of them.
   'shop/word/check_all_method_field_is_empty': 'fill_this_in',
   'shop/word/do_you_want_to_to_enable_the': 'turn_on_this_account',

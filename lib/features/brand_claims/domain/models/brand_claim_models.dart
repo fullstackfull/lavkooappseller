@@ -24,6 +24,9 @@ class BrandExposureModel {
 
   bool get needsAction => !mayList;
 
+  /// What to call it where the platform gives no name.
+  String get nameOrNumber => brandName ?? '#$brandId';
+
   static BrandExposureModel fromJson(Map<String, dynamic> json) => BrandExposureModel(
         brandId: _int(json['brand_id']),
         brandName: json['brand_name']?.toString(),

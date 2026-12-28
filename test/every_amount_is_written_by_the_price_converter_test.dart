@@ -56,7 +56,9 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
       <String, String>{'orders.total': _count},
   'lib/features/platform_admin/widgets/platform_report_card.dart':
       <String, String>{'orders.total': _count},
-  'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
+  'lib/features/bulk_jobs/widgets/receipt_of_a_job_widget.dart':
+      <String, String>{'job.total': _count},
+  'lib/features/bulk_jobs/widgets/words_of_a_job.dart': <String, String>{
     'job.total': _count,
   },
   'lib/features/finance_control/widgets/price_floor_part_widget.dart':

@@ -84,11 +84,18 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
     }
   }
 
+  /// Tells why the platform refused, to whoever has a place for it, else over the page.
+  void _refuse(dynamic response, ValueChanged<String>? onRefused) {
+    if (response is! ApiResponse) return;
+    onRefused == null ? ApiChecker.checkApi(response) : onRefused(ApiChecker.reasonOf(response));
+  }
+
   Future<BrandClaimModel?> saveClaim({
     required int brandId,
     required String claimType,
     String? statement,
     String? expiresAt,
+    ValueChanged<String>? onRefused,
   }) async {
     _isBusy = true;
     notifyListeners();
@@ -108,8 +115,8 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
       saved = BrandClaimModel.fromJson(
           Map<String, dynamic>.from(response.response!.data['claim'] as Map));
       await _loadClaims();
-    } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+    } else {
+      _refuse(response, onRefused);
     }
 
     _isBusy = false;
@@ -117,7 +124,7 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
     return saved;
   }
 
-  Future<bool> attachDocument(int claimId, String documentType, MultipartFile file) async {
+  Future<bool> attachDocument(int claimId, String documentType, MultipartFile file, {ValueChanged<String>? onRefused}) async {
     _isBusy = true;
     notifyListeners();
 
@@ -128,8 +135,8 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
 
     if (ok) {
       await _loadClaims();
-    } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+    } else {
+      _refuse(response, onRefused);
     }
 
     _isBusy = false;
@@ -137,14 +144,15 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
     return ok;
   }
 
-  Future<bool> removeDocument(int claimId, int documentId) =>
-      _act(() => brandClaimServiceInterface.removeDocument(claimId, documentId));
+  Future<bool> removeDocument(int claimId, int documentId, {ValueChanged<String>? onRefused}) =>
+      _act(() => brandClaimServiceInterface.removeDocument(claimId, documentId), onRefused);
 
-  Future<bool> submit(int claimId) => _act(() => brandClaimServiceInterface.submit(claimId));
+  Future<bool> submit(int claimId, {ValueChanged<String>? onRefused}) =>
+      _act(() => brandClaimServiceInterface.submit(claimId), onRefused);
 
-  Future<bool> withdraw(int claimId) => _act(() => brandClaimServiceInterface.withdraw(claimId));
+  Future<bool> withdraw(int claimId) => _act(() => brandClaimServiceInterface.withdraw(claimId), null);
 
-  Future<bool> _act(Future<dynamic> Function() call) async {
+  Future<bool> _act(Future<dynamic> Function() call, ValueChanged<String>? onRefused) async {
     _isBusy = true;
     notifyListeners();
 
@@ -156,8 +164,8 @@ class BrandClaimController with ChangeNotifier, TellsWhatWasNotRead {
       // the seller may list, and a stale exposure list would contradict the
       // claim the seller just changed.
       await Future.wait([_loadExposure(), _loadClaims()]);
-    } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+    } else {
+      _refuse(response, onRefused);
     }
 
     _isBusy = false;
