@@ -760,7 +760,7 @@
   "deny_this_withdraw_request": "Refuse the withdrawal",
   "collect_cash": "Collect cash",
   "cash_in_hand": "Cash he holds",
-  "withdrawable_balance": "You can withdraw",
+  "withdrawable_balance": "Ready to withdraw",
   "withdrawable_below_zero": "Money went back to a customer after the last settlement. It is taken from what the shop sells next, and there is nothing to withdraw now.",
   "pending_withdraw": "Waiting for an answer",
   "total_withdrawn": "Withdrawn in all",
