@@ -41,12 +41,14 @@ const Map<String, String> movedTo = <String, String>{
   'seller_center/page/NoDataScreen': 'shared',
   'chat/word/search': 'shared',
   'notification/page/NoDataScreen': 'shared',
+  'review/page/NoDataScreen': 'shared',
   'reports/page/NoDataScreen': 'shared',
   'statement/page/NoDataScreen': 'shared',
   'transaction/page/NoDataScreen': 'shared',
   'wallet/page/NoDataScreen': 'shared',
   // The question before something that cannot be taken back is asked in LavkooAskWidget.
   'security/word/cancel': 'shared',
+  'automation/word/cancel': 'shared',
   // Two buttons whose word meant something else where it is still used: the one is "add a product" and
   // the other takes from the stock. They say what they add and whom they remove now.
   'settings/word/add_new': 'product',
@@ -90,6 +92,10 @@ const Map<String, String> movedTo = <String, String>{
   'coupon/word/select_date': 'shared',
   'vat_management/word/start_date': 'shared',
   'vat_management/word/end_date': 'shared',
+  'clearance_sale/word/select_date': 'shared',
+  'clearance_sale/word/start_date': 'shared',
+  'clearance_sale/word/end_date': 'shared',
+  'review/word/select_date': 'shared',
   // The report of the taxes held a controller of its scrolling; it hears the end of the list itself now.
   'vat_management/action/dispose': 'shared',
   // The labels are shown, not generated; the word stays with the assistant that writes texts.
@@ -174,6 +180,11 @@ const Map<String, String> _saidOtherwise = <String, String>{
   'vat_management/word/reports': 'vat_report',
   'vat_management/word/see_vat_collected_and_applied_on_transactions':
       'total_vat_amount',
+  // The hours of a sale are said of every day: "Every day: 10:00 – 23:30".
+  'clearance_sale/word/from': 'every_day',
+  'clearance_sale/word/till': 'every_day',
+  // The switch of a product was called "status" for those who hear the page; it has its own words now.
+  'clearance_sale/word/statuss': 'shown_in_the_sale',
 };
 
 bool _isSaidOtherwise(
@@ -234,6 +245,21 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
         const <String>{'VatManagementScreen', 'ExpenseReportScreen'}
             .contains(name) &&
         (now['menu']?['page']?.contains('VatReportScreen') ?? false)) ||
+    // Why a product cannot be in the sale was a cloud that opened over a mark; it is written beneath the
+    // product now. The search for a product is the one of the list that suggests them.
+    (feature == 'clearance_sale' &&
+        const <String>{'showTooltip', 'searchController'}.contains(name) &&
+        isStillThere(now, feature, 'word', 'your_products_unit')) ||
+    // The page that only showed a review was opened from nowhere. A review is read on the page it is
+    // answered on, which fills in the answer by itself; its pictures open in the kit's dark room.
+    (feature == 'review' &&
+        const <String>{
+          'ReviewFullViewScreen',
+          'review_details',
+          'emptyReplyText',
+          'ImageDialogWidget',
+        }.contains(name) &&
+        isStillThere(now, feature, 'page', 'ReviewReplyScreen')) ||
     // The heads of a table's columns: the ways of delivery are cards that name what is on them.
     (feature == 'settings' &&
         kind == 'word' &&
