@@ -99,8 +99,10 @@ class SellerMarketController extends ChangeNotifier {
     final List<MarketScope> before = markets;
     await stored.remember(answered);
 
+    // The grant may have been answered first, and hold only markets that were not listed yet: a seller it could not be led
+    // anywhere for then is led there now.
     if (!_sameMarkets(before, markets)) {
-      notifyListeners();
+      await applyGrant(_grant);
     }
   }
 
