@@ -31,6 +31,8 @@ class ActionCenterController with ChangeNotifier, TellsWhatWasNotRead {
 
   int countOf(String severity) => _actionCenter?.counts[severity] ?? 0;
 
+  int _lastAsked = 0;
+
   Future<void> getInsights({String? severity, bool clearSeverity = false}) async {
     if (clearSeverity) {
       _severity = null;
@@ -42,7 +44,10 @@ class ActionCenterController with ChangeNotifier, TellsWhatWasNotRead {
     readsAgain();
     notifyListeners();
 
+    final int asked = ++_lastAsked;
     final dynamic response = await actionCenterServiceInterface.getInsights(severity: _severity);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _actionCenter = ActionCenterModel.fromJson(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {

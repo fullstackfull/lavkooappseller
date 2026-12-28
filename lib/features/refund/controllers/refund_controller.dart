@@ -73,6 +73,8 @@ class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
     return readListAgain(isReload: isReload);
   }
 
+  int _lastAsked = 0;
+
   /// The list of the days that are shown, as it stands now.
   Future<void> readListAgain({bool isReload = false}) async {
     readsAgain();
@@ -81,8 +83,11 @@ class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
       notifyListeners();
     }
 
+    final int asked = ++_lastAsked;
     final ApiResponse answer = await refundServiceInterface.getRefundList(
         _period.asked, _from, _to);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (answer.response?.statusCode == 200) {
       _refundList = <RefundModel>[
         for (final Map<String, dynamic> refund

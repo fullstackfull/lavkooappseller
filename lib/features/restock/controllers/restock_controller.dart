@@ -87,6 +87,8 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
 
   Iterable<Brands> get _chosenBrands => (brands ?? <Brands>[]).where((Brands brand) => brand.checked ?? false);
 
+  int _lastAsked = 0;
+
   Future<void> getRestockProductList(int offset) async {
     readsAgain();
     if(offset == 1) {
@@ -104,7 +106,10 @@ class RestockController with ChangeNotifier, TellsWhatWasNotRead {
 
 
     _isLoading = true;
+    final int asked = ++_lastAsked;
     ApiResponse apiResponse = await restockServiceInterface.getRestockProductList(data);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
 
     if (apiResponse.response != null  && apiResponse.response!.statusCode == 200) {
       _isLoading = false;

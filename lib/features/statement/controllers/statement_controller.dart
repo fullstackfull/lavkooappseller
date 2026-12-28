@@ -48,6 +48,8 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
   List<StatementEntryModel> get entries => _statement?.entries ?? const <StatementEntryModel>[];
   StatementSummaryModel get summary => _statement?.summary ?? const StatementSummaryModel();
 
+  int _lastAsked = 0;
+
   Future<void> getStatement({
     String? entryType,
     String? status,
@@ -79,12 +81,15 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
     _isLoading = true;
     notifyListeners();
 
+    final int asked = ++_lastAsked;
     final dynamic response = await statementServiceInterface.getStatement(
       entryType: _entryType,
       status: _status,
       from: _asDate(_from),
       to: _asDate(_to),
     );
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
 
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _statement = StatementModel.fromJson(Map<String, dynamic>.from(response.response!.data));

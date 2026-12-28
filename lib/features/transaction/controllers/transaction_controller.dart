@@ -68,13 +68,18 @@ class TransactionController extends ChangeNotifier with TellsWhatWasNotRead {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  int _lastAsked = 0;
+
   Future<void> getTransactionList(BuildContext context, status, from, to) async {
     readsAgain();
     _transactionList = null;
     _isLoading = true;
     notifyListeners();
 
+    final int asked = ++_lastAsked;
     ApiResponse apiResponse = await transactionServiceInterface.getTransactionList(status, from, to);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final List<TransactionModel> parsed = <TransactionModel>[];
       // Each record used to be parsed twice, once into each list.

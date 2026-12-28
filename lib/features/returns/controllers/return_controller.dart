@@ -41,6 +41,8 @@ class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
       _list?.returns ?? const <ReturnShipmentModel>[];
   List<String> get statuses => _list?.statuses ?? const <String>[];
 
+  int _lastAsked = 0;
+
   /// The list from its first page on, or its next page behind what is held already.
   Future<void> getReturns(
       {String? status, bool clearStatus = false, int page = 1}) async {
@@ -55,8 +57,11 @@ class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
     // Asked for by a page that is just being built.
     Future<void>.microtask(notifyListeners);
 
+    final int asked = ++_lastAsked;
     final dynamic answer =
         await returnServiceInterface.getReturns(status: _status, offset: page);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (_isAMap(answer)) {
       final ReturnListModel read = ReturnListModel.fromJson(
           Map<String, dynamic>.from(answer.response!.data));

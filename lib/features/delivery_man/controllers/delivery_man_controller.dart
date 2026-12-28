@@ -493,6 +493,8 @@ class DeliveryManController extends ChangeNotifier with TellsWhatWasNotRead {
     notifyListeners();
   }
 
+  int _lastAskedForWithdraws = 0;
+
   Future<void> getDeliveryManWithdrawList(int offset, String status,
       {bool reload = true}) async {
     if (offset == 1) readsAgain('withdraws');
@@ -500,8 +502,11 @@ class DeliveryManController extends ChangeNotifier with TellsWhatWasNotRead {
       _withdrawList = [];
       _isLoading = true;
     }
+    final int asked = ++_lastAskedForWithdraws;
     ApiResponse apiResponse =
         await deliveryServiceInterface.deliveryManWithdrawList(offset, status);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAskedForWithdraws) return;
     if (apiResponse.response?.statusCode == 200) {
       final DeliveryManWithdrawModel page =
           DeliveryManWithdrawModel.fromJson(apiResponse.response!.data);

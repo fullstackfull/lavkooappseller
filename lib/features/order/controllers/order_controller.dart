@@ -69,6 +69,8 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   /// Rises each time an order was moved on, for whoever counts the orders that wait.
   final ValueNotifier<int> movedOn = ValueNotifier<int>(0);
 
+  int _lastAsked = 0;
+
   Future<void> getOrderList(BuildContext? context, int offset, String status, OrderListFilterModel? filter, {bool reload = true}) async {
     readsAgain();
     if(reload) {
@@ -81,7 +83,10 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
     }
     _isLoading = true;
     _isFilterActive = false;
+    final int asked = ++_lastAsked;
     ApiResponse apiResponse = await orderServiceInterface.getOrderList(offset, status, filter);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final OrderModel page = OrderModel.fromJson(apiResponse.response!.data);
       if(offset == 1 ) {

@@ -203,6 +203,8 @@ class ClearanceSaleController extends ChangeNotifier with TellsWhatWasNotRead {
     notifyListeners();
   }
 
+  int _lastSearched = 0;
+
   Future<void> getSearchProductList(String sellerId, int offset,
       BuildContext context, String languageCode, String search,
       {bool reload = true}) async {
@@ -211,8 +213,11 @@ class ClearanceSaleController extends ChangeNotifier with TellsWhatWasNotRead {
       _sellerProductModel = null;
       notifyListeners();
     }
+    final int asked = ++_lastSearched;
     ApiResponse apiResponse = await chatServiceInterface.getSellerProductList(
         sellerId, offset, languageCode, search);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastSearched) return;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       if (offset == 1) {

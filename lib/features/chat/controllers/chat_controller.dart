@@ -106,13 +106,18 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
   /// Why the open conversation could not be read, or nothing.
   String? get whyTheTalkWasNotRead => whyNotRead(_talkPart);
 
+  int _lastAskedForATalk = 0;
+
   Future<void> getMessageList(int? id, int offset, {bool reload = true}) async {
     readsAgain(_talkPart);
     if(reload){
       messageModel = null;
     }
 
+    final int asked = ++_lastAskedForATalk;
     ApiResponse apiResponse = await chatServiceInterface.getMessageList(_userTypeIndex == 0 ? 'customer' : 'delivery-man', offset, id);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAskedForATalk) return;
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final MessageModel page = MessageModel.fromJson(apiResponse.response!.data);
@@ -131,13 +136,18 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
 
+  int _lastAskedForTheList = 0;
+
   Future<void> getChatList(BuildContext context, int offset, {bool reload = false}) async {
     readsAgain();
     if(reload){
       _chatModel = null;
     }
     _isLoading = true;
+    final int asked = ++_lastAskedForTheList;
     ApiResponse apiResponse = await chatServiceInterface.getChatList(_userTypeIndex == 0 ? 'customer' : 'delivery-man', offset);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAskedForTheList) return;
 
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final ChatModel page = ChatModel.fromJson(apiResponse.response!.data);
@@ -163,7 +173,11 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
   Future<void> searchedChatList(BuildContext context, String search) async {
+    final int asked = ++_lastAskedForTheList;
     ApiResponse apiResponse = await chatServiceInterface.searchChat(_userTypeIndex == 0 ? 'customer' : 'delivery-man', search);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAskedForTheList) return;
+    _isLoading = false;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _chatModel = ChatModel(totalSize: 10, limit: '10', offset: '1', chat: []);
       apiResponse.response!.data.forEach((chat) {_chatModel!.chat!.add(Chat.fromJson(chat));});

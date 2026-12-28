@@ -54,6 +54,7 @@ class ReportController with ChangeNotifier {
     if (to != null) _customTo = to;
 
     await _load(
+      'orders',
       () => reportServiceInterface.getOrderReport(
         dateType: _orderPeriod,
         from: _asDate(_customFrom),
@@ -70,6 +71,7 @@ class ReportController with ChangeNotifier {
     if (to != null) _customTo = to;
 
     await _load(
+      'products',
       () => reportServiceInterface.getProductReport(
         dateType: _productPeriod,
         from: _asDate(_customFrom),
@@ -89,6 +91,7 @@ class ReportController with ChangeNotifier {
     }
 
     await _load(
+      'stock',
       () => reportServiceInterface.getStockReport(
         sort: _stockSort,
         categoryId: _stockCategoryId,
@@ -205,11 +208,14 @@ class ReportController with ChangeNotifier {
     }
   }
 
+  /// The number of the last question about each report, because its period can be changed while one is on its way.
+  final Map<String, int> _lastAsked = <String, int>{};
+
   /// Runs a fetch and keeps whatever was already on screen if it fails.
   ///
   /// Blanking a report because one refresh was rejected is worse than showing
   /// the figures from a minute ago, and the failure is reported either way.
-  Future<void> _load(Future<dynamic> Function() fetch, void Function(Map<String, dynamic>) assign) async {
+  Future<void> _load(String report, Future<dynamic> Function() fetch, void Function(Map<String, dynamic>) assign) async {
     _isLoading = true;
 // Called from initState of the report screens; notifying mid-build asserts.
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
@@ -218,7 +224,11 @@ class ReportController with ChangeNotifier {
       notifyListeners();
     }
 
+    final int asked = (_lastAsked[report] ?? 0) + 1;
+    _lastAsked[report] = asked;
     final dynamic response = await fetch();
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked[report]) return;
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       assign(Map<String, dynamic>.from(response.response!.data));
     } else if (response is ApiResponse) {
