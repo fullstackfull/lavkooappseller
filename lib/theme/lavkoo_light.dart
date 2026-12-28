@@ -80,10 +80,10 @@ class LavkooLight {
     paper: <Color>[Color(0xFFFEFEFE), Color(0xFFF6F9F4), Color(0xFFEFF6EE)],
     paneShadow: <BoxShadow>[
       BoxShadow(
-          color: Color(0x5212462F),
-          blurRadius: 40,
-          spreadRadius: -30,
-          offset: Offset(0, 34)),
+          color: Color(0x4012462F),
+          blurRadius: 36,
+          spreadRadius: -26,
+          offset: Offset(0, 26)),
       BoxShadow(color: Color(0x0D124630), blurRadius: 1, offset: Offset(0, 1)),
     ],
     paneLamp: Color(0x33FFECC8),

@@ -151,7 +151,7 @@ TextSpan lavkooFigureSpan(
           color: markColor ?? color?.withValues(alpha: color.a * .86))
       .copyWith(letterSpacing: .2);
 
-  final double room = size * .09;
+  final double room = math.max(size * .09, 3.5);
   final bool isMarkBefore = parts[1]!.trim().length > 1;
   final bool isMarkAfter =
       parts[4]!.isNotEmpty && parts[4]!.trim() != '%' && parts[4]![0] != ' ';
