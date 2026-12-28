@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:syriacosmeticsmanger/helper/refused_for_good.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/error_response.dart';
 
 class ApiErrorHandler {
@@ -124,11 +125,13 @@ class ApiErrorHandler {
                   // An object is read exactly as it always was, key before errors
                   // before message, so no answer that used to work reads
                   // differently now.
-                  errorDescription = _messageOfRefusal(
-                    error.response!.data,
-                    firstKey: 'key',
-                    whenNotAnObject: 'something_went_wrong',
-                  );
+                  errorDescription =
+                      RefusedForGood.wordsIn(error.response!.data) ??
+                          _messageOfRefusal(
+                            error.response!.data,
+                            firstKey: 'key',
+                            whenNotAnObject: 'something_went_wrong',
+                          );
                   break;
                 case 401:
                   if (kDebugMode) {

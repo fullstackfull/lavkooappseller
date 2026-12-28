@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/finance_control/domain/models/fina
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Who changed which price: every change as a step up or down between the price before and the one after,
@@ -122,7 +123,8 @@ class _PriceStep extends StatelessWidget {
           ),
           if (reason?.isNotEmpty ?? false) Text(reason!, style: quiet),
           LavkooFairLineWidget(
-            words: Text(change.actorName ?? '', style: quiet),
+            words: Text(ServedWords.ofActor(change.actorName, context) ?? '',
+                style: quiet),
             figure: Text(
                 '${getTranslated('product', context)} '
                 '${lavkooApart('#${change.productId}')}',

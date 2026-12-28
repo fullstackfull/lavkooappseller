@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One line of an order: its photograph with how many of it on the corner, its name and kind, and the
@@ -38,7 +39,8 @@ class OrderedProductListItemWidget extends StatelessWidget {
     final ProductDetails? product = orderDetailsModel.productDetails;
     if (product == null) return const SizedBox.shrink();
 
-    final String kind = orderDetailsModel.variant ?? '';
+    final String kind =
+        ServedWords.ofKind(orderDetailsModel.variant ?? '', context);
     final int pieces = orderDetailsModel.qty ?? 0;
 
     return Column(children: <Widget>[

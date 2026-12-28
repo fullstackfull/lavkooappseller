@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/refund/widgets/refund_thread_widge
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The page of a request: how much and how far, what was written on both sides, what is sent back, and how
@@ -83,7 +84,7 @@ class _Goods extends StatelessWidget {
             children: <Widget>[
               LavkooProductNameWidget(name: refund.product!.name),
               if (variation.isNotEmpty)
-                Text(variation,
+                Text(ServedWords.ofKind(variation, context),
                     style:
                         LavkooType.note.copyWith(color: palette.mutedText)),
               const SizedBox(height: 6),

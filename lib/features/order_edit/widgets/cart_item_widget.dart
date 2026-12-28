@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/order_edit/domain/models/order_edi
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// A line on the slip of an order that is being corrected. What it held before stays readable beside what it shall hold,
@@ -110,7 +111,7 @@ class ItemCartWidget extends StatelessWidget {
               children: <Widget>[
                 LavkooProductNameWidget(name: line.product?.name),
                 if (line.variant?.trim().isNotEmpty ?? false)
-                  LavkooNameText(line.variant!,
+                  LavkooNameText(ServedWords.ofKind(line.variant!, context),
                       maxLines: 1,
                       style:
                           LavkooType.note.copyWith(color: palette.mutedText)),

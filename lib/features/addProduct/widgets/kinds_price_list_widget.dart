@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_figure_
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The price list of a product that comes in several kinds: a line for each with its price and its pieces, and the sum of
@@ -68,7 +69,11 @@ class KindsPriceListWidget extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             _placesOf(kind),
-            LavkooNameText(listed(context, kind.options),
+            LavkooNameText(
+                listed(context, <String>[
+                  for (final String option in kind.options)
+                    ServedWords.ofShade(option, context),
+                ]),
                 maxLines: 2,
                 style: LavkooType.words(
                     15, FontWeight.w700, LavkooPalette.of(context).text)),

@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
@@ -100,15 +101,16 @@ class ShadeButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final String name = ServedWords.ofShade(shade.name ?? '', context);
 
     return Semantics(
       button: true,
       selected: isChosen,
-      label: shade.name,
+      label: name,
       excludeSemantics: true,
       onTap: onTap,
       child: Tooltip(
-        message: shade.name ?? '',
+        message: name,
         excludeFromSemantics: true,
         child: InkResponse(
           onTap: () {
@@ -188,8 +190,10 @@ class _RackLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final List<String> words =
-        choice.words.skip(isUnderItsShade ? 1 : 0).toList();
+    final List<String> words = <String>[
+      for (final String word in choice.words.skip(isUnderItsShade ? 1 : 0))
+        ServedWords.ofShade(word, context),
+    ];
 
     return Container(
       constraints: const BoxConstraints(minHeight: 76),

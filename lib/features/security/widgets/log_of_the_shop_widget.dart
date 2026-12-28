@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/security/domain/models/security_mo
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 
 /// What was done in the shop, day by day, and who did it.
 class LogOfTheShopWidget extends StatelessWidget {
@@ -63,7 +64,7 @@ class LogOfTheShopWidget extends StatelessWidget {
                     name: ActsOfTheShop.nameOf(context, entry.action),
                     icon: ActsOfTheShop.iconOf(entry.action),
                     when: listed(context, <String?>[
-                      entry.actorName,
+                      ServedWords.ofActor(entry.actorName, context),
                       DayNames.hour(context, entry.createdAt),
                     ]),
                   ),

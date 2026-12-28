@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Buyers in a line before an empty niche: how many wait for this product, for which of its choices, and since when.
@@ -132,8 +133,9 @@ class RestockListItemWidget extends StatelessWidget {
     final Product? product = request.product;
     final List<String> choices = <String>{
       for (final String choice in request.variantKeys ?? const <String>[])
-        if (choice.isNotEmpty) choice,
-      if (request.variant?.isNotEmpty ?? false) request.variant!,
+        if (choice.isNotEmpty) ServedWords.ofKind(choice, context),
+      if (request.variant?.isNotEmpty ?? false)
+        ServedWords.ofKind(request.variant!, context),
     }.toList();
 
     return InkWell(

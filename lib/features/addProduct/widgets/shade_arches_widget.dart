@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/product/widgets/product_rack_widge
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The shades of a product, each an arch in its own colour that waits for the picture of this shade.
@@ -88,7 +89,7 @@ class ShadeArchesWidget extends StatelessWidget {
       BuildContext context, int place, ProductColors shade, double width) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final PictureSource? picture = _pictureIn(_placeOf(place));
-    final String name = shade.name ?? '';
+    final String name = ServedWords.ofShade(shade.name ?? '', context);
     final BorderRadius corners = BorderRadius.vertical(
         top: Radius.circular(width / 2), bottom: const Radius.circular(14));
 
@@ -188,7 +189,8 @@ class ShadeArchesWidget extends StatelessWidget {
       label: getTranslated('add_a_shade', context)!,
       placeholder: getTranslated('type_color_name', context),
       options: <ColorList, String>{
-        for (final ColorList colour in colours) colour: colour.name ?? '',
+        for (final ColorList colour in colours)
+          colour: ServedWords.ofShade(colour.name ?? '', context),
       },
       chosen: null,
       leadingOf: (ColorList colour) => ShadeDotWidget(
