@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:open_file/open_file.dart' show OpenFile;
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One export the current report can be downloaded as.
 class ReportExportOption {
@@ -60,44 +63,38 @@ class ReportExportButtonWidget extends StatelessWidget {
     await OpenFile.open(savedPath);
   }
 
+  /// A report that comes in one kind of file is taken at once; of several one is chosen first.
+  Future<void> _choose(BuildContext context) async {
+    if (options.length == 1) return _download(context, options.first);
+
+    final ReportExportOption? chosen = await showLavkooSheet<ReportExportOption>(
+      context,
+      (BuildContext sheet) => LavkooSheetWidget(
+        title: getTranslated('download', sheet)!,
+        child: Column(children: <Widget>[
+          for (final ReportExportOption option in options)
+            LavkooRowWidget(
+              icon: option.icon,
+              title: getTranslated(option.label, sheet) ?? option.label,
+              onTap: () => Navigator.pop(sheet, option),
+            ),
+        ]),
+      ),
+    );
+    if (chosen != null && context.mounted) await _download(context, chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Consumer<ReportController>(
-      builder: (context, reports, _) {
-        if (reports.isExporting) {
-          return const Padding(
-            padding: EdgeInsets.all(Dimensions.paddingSizeSmall),
-            child: SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2)),
-          );
-        }
-
-        // One export needs no menu to choose from.
-        if (options.length == 1) {
-          return IconButton(
-            tooltip: getTranslated(options.first.label, context),
-            icon: const Icon(Icons.download_rounded),
-            onPressed: () => _download(context, options.first),
-          );
-        }
-
-        return PopupMenuButton<ReportExportOption>(
-          tooltip: getTranslated('download', context) ?? '',
-          icon: const Icon(Icons.download_rounded),
-          onSelected: (option) => _download(context, option),
-          itemBuilder: (context) => options
-              .map((option) => PopupMenuItem<ReportExportOption>(
-                    value: option,
-                    child: Row(children: [
-                      Icon(option.icon, size: Dimensions.iconSizeSmall,
-                          color: Theme.of(context).hintColor),
-                      const SizedBox(width: Dimensions.paddingSizeSmall),
-                      Text(getTranslated(option.label, context) ?? option.label,
-                          style: robotoRegular.copyWith(fontSize: Dimensions.fontSizeSmall)),
-                    ]),
-                  ))
-              .toList(),
-        );
-      },
+    return Selector<ReportController, bool>(
+      selector: (_, ReportController reports) => reports.isExporting,
+      builder: (BuildContext context, bool isExporting, _) => isExporting
+          ? const SizedBox.square(dimension: 46, child: Center(child: LavkooRingsWidget(width: 30)))
+          : LavkooRoundButtonWidget(
+              icon: Icons.download_rounded,
+              label: getTranslated(options.length == 1 ? options.first.label : 'download', context)!,
+              onTap: () => _choose(context),
+            ),
     );
   }
 }
