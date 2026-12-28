@@ -62,8 +62,8 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
     return PreferredSize(
       preferredSize: preferredSize,
       child: AppBar(
-          titleSpacing: 0,
-          title: Text(title!, style: titleTextStyle ?? LavkooType.words(19, FontWeight.w800, palette.text)),
+          titleSpacing: 8,
+          title: _PageName(title!, style: titleTextStyle ?? LavkooType.words(19, FontWeight.w800, palette.text)),
           centerTitle: centerTitle,
           leadingWidth: 68,
           leading: isBackButtonExist ? Center(
@@ -139,4 +139,34 @@ class CustomAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   }
   @override
   Size get preferredSize => const Size(double.maxFinite, 56);
+}
+
+/// One line where it fits, and two smaller ones where it does not: a name between two buttons is not cut.
+class _PageName extends StatelessWidget {
+  const _PageName(this.name, {required this.style});
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) {
+          final TextPainter line = TextPainter(
+            text: TextSpan(text: name, style: style),
+            maxLines: 1,
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout(maxWidth: room.maxWidth);
+          final bool fits = !line.didExceedMaxLines;
+          line.dispose();
+
+          return Text(
+            name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: fits ? null : TextAlign.center,
+            style: fits ? style : style.copyWith(fontSize: 15.5, height: 1.25),
+          );
+        },
+      );
 }
