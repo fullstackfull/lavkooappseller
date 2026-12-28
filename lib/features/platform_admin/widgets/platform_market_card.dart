@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_state_mark.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_urgency_mark.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_code_disc.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_sales_block.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_severity_style.dart';
-import 'package:syriacosmeticsmanger/features/reports/widgets/report_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// One market, as the platform owner reads it: whether it is open and legally
 /// ready, what it sold, what its orders are doing, what waits, what was asked
@@ -33,38 +37,75 @@ class PlatformMarketCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final PlatformMarketModel? facts = market;
 
-    return ReportCardWidget(
-      children: [
+    return LavkooCardWidget(
+      padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Header(
           code: overview.market,
+          isOpen: overview.active,
           currency: overview.storefrontCurrency,
           legalEntity: facts?.legalEntity,
           tradeName: facts?.legalEntityTradeName,
         ),
-        const SizedBox(height: 12),
-        Wrap(spacing: 6, runSpacing: 6, children: [
-          _statusTag(context, overview.active, getTranslated('platform_admin_market_active', context)!,
-              getTranslated('platform_admin_market_inactive', context)!),
+        const SizedBox(height: 14),
+        Wrap(spacing: 16, runSpacing: 8, children: [
+          _Standing(
+              isReady: overview.active,
+              ready: getTranslated('platform_admin_market_active', context)!,
+              notYet: getTranslated('platform_admin_market_inactive', context)!),
           if (facts != null) ...[
-            _statusTag(context, facts.legalReady, getTranslated('platform_admin_legal_ready', context)!,
-                getTranslated('platform_admin_legal_not_ready', context)!),
+            _Standing(
+                isReady: facts.legalReady,
+                ready: getTranslated('platform_admin_legal_ready', context)!,
+                notYet: getTranslated('platform_admin_legal_not_ready', context)!),
             if (!facts.storefrontEnabled)
-              _tag(context, getTranslated('platform_admin_storefronts_off', context)!, Theme.of(context).hintColor),
+              Text(getTranslated('platform_admin_storefronts_off', context)!,
+                  style: LavkooType.note.copyWith(color: LavkooPalette.of(context).mutedText)),
           ],
         ]),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
+        const SizedBox(height: 18),
         PlatformSalesBlock(sales: overview.figures.sales, company: facts?.legalEntity),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        const _Hairline(),
         PlatformFiguresBlock(figures: overview.figures),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        const _Hairline(),
         _AlertCounts(counts: overview.alerts, onOpen: onOpenAlerts),
-      ],
+      ]),
     );
   }
+}
 
-  Widget _statusTag(BuildContext context, bool isGood, String good, String bad) =>
-      _tag(context, isGood ? good : bad, isGood ? LavkooPalette.of(context).success : LavkooPalette.of(context).warning,
-          icon: isGood ? Icons.check_circle_outline : Icons.error_outline);
+/// Whether a thing a market needs is there: a mark and the words for it. What is not there yet is no fault, and waits.
+class _Standing extends StatelessWidget {
+  final bool isReady;
+  final String ready;
+  final String notYet;
+
+  const _Standing({required this.isReady, required this.ready, required this.notYet});
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      LavkooStateMark(isReady ? LavkooState.delivered : LavkooState.waiting, size: 16),
+      const SizedBox(width: 7),
+      Flexible(
+        child: Text(isReady ? ready : notYet,
+            style: LavkooType.words(13.5, FontWeight.w700, isReady ? palette.text : palette.warning)
+                .copyWith(height: 1.35)),
+      ),
+    ]);
+  }
+}
+
+class _Hairline extends StatelessWidget {
+  const _Hairline();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 14),
+        child: Divider(height: 1),
+      );
 }
 
 /// The figures a market and the bucket of orders without a market have in common.
@@ -91,59 +132,56 @@ class PlatformFiguresBlock extends StatelessWidget {
         orders.byStatus.entries.where((MapEntry<String, int> entry) => entry.value > 0).toList();
     final DateTime? latestAt = orders.latestAt;
 
+    final Color waits = LavkooPalette.of(context).warning;
+
+    Widget figure(String label, int count, {bool wantsAHand = false}) => PlatformFigureRow(
+        isTile: true,
+        label: label,
+        value: '$count',
+        tone: wantsAHand && count > 0 ? waits : null);
+
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       PlatformFigureRow(
           label: getTranslated('platform_admin_orders_in_window', context)!,
           value: '${orders.total}',
           emphasised: true),
       if (statuses.isNotEmpty) ...[
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
+        const SizedBox(height: 8),
         Wrap(
-          spacing: Dimensions.paddingSizeExtraSmall,
-          runSpacing: Dimensions.paddingSizeExtraSmall,
-          children: statuses
-              .map((MapEntry<String, int> status) => _tag(
-                  context,
-                  '${PlatformAdminTexts.orderStatus(context, status.key)} ${status.value}',
-                  Theme.of(context).primaryColor))
-              .toList(),
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            for (final MapEntry<String, int> status in statuses)
+              _OrdersOfAState(status: status.key, count: status.value),
+          ],
         ),
       ],
-      const SizedBox(height: 10),
-      if (latestAt != null)
+      if (latestAt != null) ...[
+        const SizedBox(height: 8),
         PlatformFigureRow(
             label: getTranslated('platform_admin_latest_order', context)!, value: PlatformAdminTexts.moment(latestAt)),
-      const SizedBox(height: 6),
+      ],
+      const SizedBox(height: 10),
       _FigureTiles(children: [
-      PlatformFigureRow(isTile: true, 
-          label: getTranslated('platform_admin_pending_fulfilment', context)!, value: '${figures.pendingFulfilment}', tone: figures.pendingFulfilment > 0 ? LavkooPalette.of(context).warning : null),
-      PlatformFigureRow(isTile: true, 
-          label: getTranslated('platform_admin_refund_requests', context)!, value: '${figures.refundRequests}'),
-      PlatformFigureRow(isTile: true, 
-          label: getTranslated('platform_admin_refund_requests_pending', context)!,
-          value: '${figures.refundRequestsPending}', tone: figures.refundRequestsPending > 0 ? LavkooPalette.of(context).warning : null),
-      PlatformFigureRow(isTile: true, label: getTranslated('platform_admin_stock_zero', context)!, value: '${figures.stockZero}', tone: figures.stockZero > 0 ? LavkooPalette.of(context).error : null),
-      PlatformFigureRow(isTile: true, label: getTranslated('platform_admin_stock_low', context)!, value: '${figures.stockLow}'),
-      PlatformFigureRow(isTile: true, 
-          label: getTranslated('platform_admin_stock_oversold', context)!, value: '${figures.stockOversold}', tone: figures.stockOversold > 0 ? LavkooPalette.of(context).error : null),
-      if (figures.stockOversold > 0)
-        PlatformFigureRow(isTile: true, 
-            label: getTranslated('platform_admin_stock_oversold_units', context)!,
-            value: '${figures.stockOversoldUnits}', tone: figures.stockOversoldUnits > 0 ? LavkooPalette.of(context).error : null),
-      if (held != null) ...[
-        PlatformFigureRow(isTile: true, label: getTranslated('platform_admin_stock_reserved_holds', context)!, value: '${held.holds}'),
-        PlatformFigureRow(isTile: true, label: getTranslated('platform_admin_stock_reserved_units', context)!, value: '${held.units}'),
-      ],
-      if (pooled != null) ...[
-        PlatformFigureRow(isTile: true, label: getTranslated('platform_admin_stock_pools', context)!, value: '${pooled.pools}'),
-        if (pooled.short > 0) ...[
-          PlatformFigureRow(isTile: true, 
-              label: getTranslated('platform_admin_stock_pools_short', context)!, value: '${pooled.short}'),
-          PlatformFigureRow(isTile: true, 
-              label: getTranslated('platform_admin_stock_pools_short_units', context)!,
-              value: '${pooled.shortUnits}'),
+        figure(getTranslated('platform_admin_pending_fulfilment', context)!, figures.pendingFulfilment, wantsAHand: true),
+        figure(getTranslated('platform_admin_refund_requests', context)!, figures.refundRequests),
+        figure(getTranslated('platform_admin_refund_requests_pending', context)!, figures.refundRequestsPending, wantsAHand: true),
+        figure(getTranslated('platform_admin_stock_zero', context)!, figures.stockZero, wantsAHand: true),
+        figure(getTranslated('platform_admin_stock_low', context)!, figures.stockLow),
+        figure(getTranslated('platform_admin_stock_oversold', context)!, figures.stockOversold, wantsAHand: true),
+        if (figures.stockOversold > 0)
+          figure(getTranslated('platform_admin_stock_oversold_units', context)!, figures.stockOversoldUnits, wantsAHand: true),
+        if (held != null) ...[
+          figure(getTranslated('platform_admin_stock_reserved_holds', context)!, held.holds),
+          figure(getTranslated('platform_admin_stock_reserved_units', context)!, held.units),
         ],
-      ],
+        if (pooled != null) ...[
+          figure(getTranslated('platform_admin_stock_pools', context)!, pooled.pools),
+          if (pooled.short > 0) ...[
+            figure(getTranslated('platform_admin_stock_pools_short', context)!, pooled.short),
+            figure(getTranslated('platform_admin_stock_pools_short_units', context)!, pooled.shortUnits),
+          ],
+        ],
       ]),
       if (held == null || pooled == null) ...[
         const SizedBox(height: Dimensions.paddingSizeExtraSmall),
@@ -153,11 +191,31 @@ class PlatformFiguresBlock extends StatelessWidget {
   }
 }
 
+/// How many orders stand at one place of their way, with the mark that place has everywhere in the app.
+class _OrdersOfAState extends StatelessWidget {
+  final String status;
+  final int count;
+
+  const _OrdersOfAState({required this.status, required this.count});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        LavkooStateMark(LavkooState.ofOrder(status), size: 16),
+        const SizedBox(width: 7),
+        Flexible(
+          child: Text('${PlatformAdminTexts.orderStatus(context, status)} $count',
+              style: LavkooType.words(13.5, FontWeight.w600, LavkooPalette.of(context).secondText)),
+        ),
+      ]);
+}
+
 /// Figures side by side, two to a line, and one to a line where the letters are too large for that.
 class _FigureTiles extends StatelessWidget {
   final List<Widget> children;
 
   const _FigureTiles({required this.children});
+
+  static const double _gap = 14;
 
   @override
   Widget build(BuildContext context) {
@@ -165,16 +223,16 @@ class _FigureTiles extends StatelessWidget {
 
     return LayoutBuilder(builder: (BuildContext context, BoxConstraints room) {
       final int across = isLarge || room.maxWidth < 260 ? 1 : (room.maxWidth > 560 ? 3 : 2);
-      final double width = ((room.maxWidth - 6 * (across - 1)) / across).floorToDouble();
+      final double width = ((room.maxWidth - _gap * (across - 1)) / across).floorToDouble();
 
       return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         for (int first = 0; first < children.length; first += across)
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: IntrinsicHeight(
               child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (int index = first; index < first + across && index < children.length; index++) ...[
-                  if (index > first) const SizedBox(width: 6),
+                  if (index > first) const SizedBox(width: _gap),
                   SizedBox(width: width, child: children[index]),
                 ],
               ]),
@@ -194,15 +252,12 @@ class PlatformFigureNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Color ink = LavkooPalette.of(context).mutedText;
+
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(Icons.info_outline, size: Dimensions.iconSizeSmall, color: Theme.of(context).hintColor),
-      const SizedBox(width: Dimensions.paddingSizeExtraSmall),
-      Expanded(
-        child: Text(
-          text,
-          style: robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor),
-        ),
-      ),
+      Padding(padding: const EdgeInsets.only(top: 3), child: Icon(Icons.info_outline, size: 15, color: ink)),
+      const SizedBox(width: 7),
+      Expanded(child: Text(text, style: LavkooType.small.copyWith(height: 1.45, color: ink))),
     ]);
   }
 }
@@ -214,7 +269,7 @@ class PlatformFigureRow extends StatelessWidget {
   final String value;
   final bool emphasised;
 
-  /// Drawn as a small slab, the figure large beside its name, to stand among others.
+  /// The figure before its name, to stand among others.
   final bool isTile;
 
   /// The colour of a figure that asks for somebody; the words beside it say the same without it.
@@ -231,43 +286,48 @@ class PlatformFigureRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final Widget name = Text(label, style: robotoRegular.copyWith(fontSize: 13, height: 1.4, color: palette.mutedText));
 
     if (isTile) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      return ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
-        decoration: BoxDecoration(
-          color: (tone ?? palette.surfaceAlt).withValues(alpha: tone == null ? .55 : .08),
-          borderRadius: BorderRadius.circular(LavkooShape.inner),
-        ),
         child: Row(children: [
-          Text(value, style: robotoBold.copyWith(fontSize: 20, height: 1.2, color: tone ?? palette.text)),
-          const SizedBox(width: 10),
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: 34),
+            child: LavkooFigureText(value, size: 24, weight: 300, color: tone ?? palette.text),
+          ),
+          const SizedBox(width: 9),
           Expanded(
             child: Text(label,
-                style: robotoRegular.copyWith(fontSize: 12.5, height: 1.3, color: palette.mutedText)),
+                style: LavkooType.words(13, tone == null ? FontWeight.w500 : FontWeight.w700, tone ?? palette.secondText)
+                    .copyWith(height: 1.3)),
           ),
         ]),
       );
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
           crossAxisAlignment: emphasised ? CrossAxisAlignment.center : CrossAxisAlignment.start,
           children: [
-            Expanded(flex: 6, child: name),
+            Expanded(
+              flex: 6,
+              child: Text(label,
+                  style: emphasised
+                      ? LavkooType.label.copyWith(height: 1.4, color: palette.text)
+                      : LavkooType.small.copyWith(height: 1.4, color: palette.mutedText)),
+            ),
             const SizedBox(width: Dimensions.paddingSizeSmall),
             Expanded(
               flex: 5,
-              child: Text(
-                value,
-                textAlign: TextAlign.end,
-                style: robotoBold.copyWith(
-                    fontSize: emphasised ? 24 : 14.5,
-                    color: tone ?? (emphasised ? palette.primary : palette.text)),
-              ),
+              child: emphasised
+                  ? Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: LavkooFigureText(value, size: 30, color: tone ?? palette.text),
+                    )
+                  : Text(value,
+                      textAlign: TextAlign.end,
+                      style: LavkooType.words(14, FontWeight.w700, tone ?? palette.text).copyWith(height: 1.35)),
             ),
           ]),
     );
@@ -282,32 +342,34 @@ class PlatformUnattributedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ReportCardWidget(
-      children: [
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooCardWidget(
+      padding: const EdgeInsets.all(18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(Icons.help_outline, size: Dimensions.iconSizeMedium, color: Theme.of(context).hintColor),
-          const SizedBox(width: Dimensions.paddingSizeSmall),
+          Icon(Icons.help_outline, size: 24, color: palette.mutedText),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(getTranslated('platform_admin_unattributed_title', context)!,
-                style: robotoBold.copyWith(fontSize: Dimensions.fontSizeLarge)),
+                style: LavkooType.title.copyWith(color: palette.text)),
           ),
         ]),
-        const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-        Text(
-          getTranslated('platform_admin_unattributed_explanation', context)!,
-          style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor),
-        ),
-        const SizedBox(height: Dimensions.paddingSizeDefault),
+        const SizedBox(height: 8),
+        Text(getTranslated('platform_admin_unattributed_explanation', context)!,
+            style: LavkooType.note.copyWith(height: 1.5, color: palette.mutedText)),
+        const SizedBox(height: 18),
         PlatformSalesBlock(sales: unattributed.figures.sales),
-        const SizedBox(height: Dimensions.paddingSizeSmall),
+        const _Hairline(),
         PlatformFiguresBlock(figures: unattributed.figures),
-      ],
+      ]),
     );
   }
 }
 
 class _Header extends StatelessWidget {
   final String code;
+  final bool isOpen;
   final String? currency;
 
   /// The company that sells in this market, as the platform answered it; null
@@ -326,7 +388,7 @@ class _Header extends StatelessWidget {
   /// nothing to add and the line is not drawn.
   final String? tradeName;
 
-  const _Header({required this.code, this.currency, this.legalEntity, this.tradeName});
+  const _Header({required this.code, required this.isOpen, this.currency, this.legalEntity, this.tradeName});
 
   @override
   Widget build(BuildContext context) {
@@ -336,29 +398,23 @@ class _Header extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return Row(children: [
-      Container(
-        width: 48,
-        height: 48,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: palette.primary, shape: BoxShape.circle),
-        child: MediaQuery.withNoTextScaling(
-          child: Text(code, style: robotoBold.copyWith(fontSize: 15, color: palette.onPrimary)),
-        ),
-      ),
-      const SizedBox(width: 12),
+      PlatformCodeDisc(code, isOpen: isOpen),
+      const SizedBox(width: 13),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(PlatformAdminTexts.marketName(context, code),
-              style: robotoBold.copyWith(fontSize: 18, color: palette.text)),
+              style: LavkooType.words(19, FontWeight.w800, palette.text)),
           if (entity != null)
-            Text(entity, style: robotoRegular.copyWith(fontSize: 13.5, height: 1.5, color: palette.mutedText)),
+            LavkooNameText(entity, style: LavkooType.note.copyWith(height: 1.45, color: palette.mutedText)),
           if (trade != null)
             Text('${getTranslated('platform_admin_trading_as', context)!} $trade',
-                style: robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText)),
+                style: LavkooType.small.copyWith(height: 1.45, color: palette.mutedText)),
         ]),
       ),
-      if (currency != null)
-        Text(currency!, style: robotoBold.copyWith(fontSize: 14, color: palette.mutedText)),
+      if (currency != null) ...[
+        const SizedBox(width: 10),
+        Text(currency!, style: LavkooType.figure(13.5, weight: 600, color: palette.mutedText)),
+      ],
     ]);
   }
 }
@@ -373,26 +429,22 @@ class _AlertCounts extends StatelessWidget {
   Widget build(BuildContext context) {
     if (counts.total == 0) {
       return Row(children: [
-        Icon(Icons.notifications_none_rounded, size: Dimensions.iconSizeSmall, color: Theme.of(context).hintColor),
-        const SizedBox(width: Dimensions.paddingSizeExtraSmall),
+        const LavkooStateMark(LavkooState.delivered, size: 16),
+        const SizedBox(width: 7),
         Expanded(
           child: Text(getTranslated('platform_admin_alerts_none', context)!,
-              style: robotoRegular.copyWith(fontSize: 13.5, color: Theme.of(context).hintColor)),
+              style: LavkooType.note.copyWith(color: LavkooPalette.of(context).mutedText)),
         ),
       ]);
     }
 
-    final Widget tags =
-        Wrap(spacing: Dimensions.paddingSizeExtraSmall, runSpacing: Dimensions.paddingSizeExtraSmall, children: [
+    final Widget tags = Wrap(spacing: 14, runSpacing: 8, children: [
       for (final (String severity, int count) in <(String, int)>[
         (PlatformSeverity.critical, counts.critical),
         (PlatformSeverity.warning, counts.warning),
         (PlatformSeverity.info, counts.info),
       ])
-        if (count > 0)
-          _tag(context, '${PlatformAdminTexts.severity(context, severity)} $count',
-              PlatformSeverityStyle.color(context, severity),
-              icon: PlatformSeverityStyle.icon(severity)),
+        if (count > 0) _AlertsOfASeverity(severity: severity, count: count),
     ]);
     if (onOpen == null) return tags;
 
@@ -404,28 +456,32 @@ class _AlertCounts extends StatelessWidget {
         child: InkWell(
           onTap: onOpen,
           borderRadius: BorderRadius.circular(LavkooShape.inner),
-          child: Row(children: [
-            Expanded(child: tags),
-            Icon(Icons.chevron_right, color: Theme.of(context).hintColor),
-          ]),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(children: [
+              Expanded(child: tags),
+              Icon(Icons.chevron_right, color: LavkooPalette.of(context).mutedText),
+            ]),
+          ),
         ),
       ),
     );
   }
 }
 
-/// A small label with a colour that says how it stands, and words that say it too.
-Widget _tag(BuildContext context, String label, Color color, {IconData? icon}) => Container(
-      padding:
-          const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeSmall, vertical: Dimensions.paddingSizeOrder),
-      decoration:
-          BoxDecoration(color: color.withValues(alpha: .1), borderRadius: BorderRadius.circular(Dimensions.radiusPill)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[
-          Icon(icon, size: Dimensions.iconSizeSmall, color: color),
-          const SizedBox(width: Dimensions.paddingSizeVeryTiny),
-        ],
+class _AlertsOfASeverity extends StatelessWidget {
+  final String severity;
+  final int count;
+
+  const _AlertsOfASeverity({required this.severity, required this.count});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        LavkooUrgencyMark(PlatformSeverityStyle.urgency(severity), icon: PlatformSeverityStyle.icon(severity), size: 28),
+        const SizedBox(width: 8),
         Flexible(
-            child: Text(label, style: robotoMedium.copyWith(fontSize: 12.5, color: color))),
-      ]),
-    );
+          child: Text('${PlatformAdminTexts.severity(context, severity)} $count',
+              style: LavkooType.words(13.5, FontWeight.w700, PlatformSeverityStyle.color(context, severity))),
+        ),
+      ]);
+}

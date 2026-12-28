@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
@@ -89,6 +90,17 @@ abstract final class PlatformAdminHarness {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
+  }
+
+  /// A market, as the row at the head of a page of the platform offers it.
+  static Finder marketChip(String label) => find.descendant(
+      of: find.byType(PlatformMarketSelector), matching: find.widgetWithText(InkWell, label));
+
+  /// Pushes the row until the market is in sight, as a finger does, and chooses it.
+  static Future<void> chooseMarket(WidgetTester tester, String label) async {
+    await tester.ensureVisible(marketChip(label));
+    await tester.pump();
+    await tester.tap(marketChip(label));
   }
 
   /// Every string on the screen, in the order it is drawn.

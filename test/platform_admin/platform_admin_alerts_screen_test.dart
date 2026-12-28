@@ -67,8 +67,7 @@ void main() {
   Finder severityChip(String label) =>
       find.descendant(of: find.byType(PlatformChipRow<String?>), matching: find.widgetWithText(InkWell, label));
 
-  Finder marketChip(String label) =>
-      find.descendant(of: find.byType(PlatformChipRow<String>), matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   Finder litChip() =>
       find.byWidgetPredicate((Widget widget) => widget is Semantics && widget.properties.selected == true);
@@ -187,7 +186,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpAlerts(tester);
 
-      await tester.tap(marketChip('Qatar'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Qatar');
       await tester.pump();
       await tester.pump();
 
@@ -257,7 +256,7 @@ void main() {
       await tester.pump();
       service.calls.clear();
 
-      await tester.tap(marketChip('Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -272,7 +271,7 @@ void main() {
       final Gate<PlatformAdminResult<PlatformAlertPage>> gate = Gate<PlatformAdminResult<PlatformAlertPage>>();
       service.onAlerts = (String market, int page, String? severity) => gate.future;
 
-      await tester.tap(marketChip('Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
 
       expect(find.byType(PlatformAlertTile), findsNothing);
@@ -368,7 +367,7 @@ void main() {
           ? PlatformAdminResult<PlatformAlertPage>.success(FakePlatformAdminService.alertsOf('all', page, severity))
           : refused<PlatformAlertPage>('error_market_not_allowed');
       await pumpAlerts(tester);
-      await tester.tap(marketChip('Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 

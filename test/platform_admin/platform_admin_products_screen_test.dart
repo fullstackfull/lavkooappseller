@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_products_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_tile.dart';
 
 import 'support/fake_service.dart';
@@ -72,9 +71,7 @@ void main() {
       .map((PlatformProductTile t) => t.product.id)
       .toList();
 
-  Finder marketChip(String label) => find.descendant(
-      of: find.byType(PlatformChipRow<String>),
-      matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   /// The four products of the Saudi pages, worst shelf first, as the server orders them.
   const int emptyShelf = 7;
@@ -112,7 +109,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpProducts(tester);
 
-      await tester.tap(marketChip('Saudi Arabia'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Saudi Arabia');
       await tester.pump();
       await tester.pump();
 
@@ -238,7 +235,7 @@ void main() {
           Gate<PlatformAdminResult<PlatformProductPage>>();
       service.onProducts = (String market, int page) => gate.future;
 
-      await tester.tap(marketChip('Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
 
       expect(find.byType(PlatformProductTile), findsNothing);

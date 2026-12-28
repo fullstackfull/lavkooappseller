@@ -11,7 +11,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_shell_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 
 import 'support/fake_service.dart';
 import 'support/fixtures.dart';
@@ -103,7 +102,7 @@ void main() {
 
       await pumpHome(tester);
 
-      final Finder chips = find.byType(PlatformChipRow<String>);
+      final Finder chips = find.byType(PlatformMarketSelector);
       expect(find.descendant(of: chips, matching: find.text('My markets')), findsOneWidget);
       expect(find.descendant(of: chips, matching: find.text('UAE')), findsOneWidget);
       expect(find.descendant(of: chips, matching: find.text('Kuwait')), findsOneWidget);

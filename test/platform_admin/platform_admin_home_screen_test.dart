@@ -129,7 +129,7 @@ void main() {
     testWidgets('a market chosen on one tab is the market of the next one, and the figures of the old market are gone',
         (WidgetTester tester) async {
       await pumpHome(tester);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -195,7 +195,7 @@ void main() {
 
     testWidgets('the market chosen on the overview is the market of the alerts', (WidgetTester tester) async {
       await pumpHome(tester, size: PlatformAdminHarness.tallPhone);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
       service.calls.clear();

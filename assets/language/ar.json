@@ -3162,5 +3162,10 @@
   "products_few": "{count} منتجات",
   "products_many": "{count} منتجًا",
   "products_other": "{count} منتج",
-  "steps_done": "اكتمل {done} من {all}"
+  "steps_done": "اكتمل {done} من {all}",
+  "orders_day_by_day": "الطلبات يومًا بيوم",
+  "platform_admin_market_by_market": "أداء كل سوق",
+  "platform_admin_alerts_waiting": "تنبيهات بانتظارك",
+  "platform_admin_nothing_waits": "لا شيء بانتظارك هنا",
+  "no_orders_these_days": "لا طلبات في هذه الأيام"
 }

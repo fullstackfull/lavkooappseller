@@ -3162,5 +3162,10 @@
   "products_few": "{count} products",
   "products_many": "{count} products",
   "products_other": "{count} products",
-  "steps_done": "{done} of {all} done"
+  "steps_done": "{done} of {all} done",
+  "orders_day_by_day": "Orders day by day",
+  "platform_admin_market_by_market": "Market by market",
+  "platform_admin_alerts_waiting": "Alerts waiting for you",
+  "platform_admin_nothing_waits": "Nothing is waiting for you here",
+  "no_orders_these_days": "No orders on these days"
 }

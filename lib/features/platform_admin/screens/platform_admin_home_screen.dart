@@ -43,6 +43,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_waiting_work.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/utill/styles.dart';
@@ -370,6 +371,7 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
     switch (tab) {
       case _Tab.overview:
         _controller.loadOverview();
+        _parts?.trends.load();
       case _Tab.orders:
         _controller.loadOrders();
       case _Tab.returns:
@@ -473,14 +475,43 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
 
   /// Every alert of the market is shown, whatever severity was being looked at: the
   /// card said how many there are, and the list must be able to show that many.
-  void _openAlertsOf(String market) {
+  void _openAlertsOf(String market, {String? severity}) {
     _controller.selectMarket(market);
-    _controller.selectAlertSeverity(null);
+    _controller.selectAlertSeverity(severity);
     _open(_Tab.alerts);
   }
 
+  /// The places where the work the overview counts is done, of the ones the grant includes. A list is narrowed to what was
+  /// counted where the server has a name for that.
+  Map<PlatformWork, VoidCallback> get _doors {
+    final String market = _controller.market;
+    final Map<PlatformWork, (_Tab, VoidCallback)> ways = <PlatformWork, (_Tab, VoidCallback)>{
+      PlatformWork.alerts: (_Tab.alerts, () => _openAlertsOf(market)),
+      PlatformWork.criticalAlerts: (_Tab.alerts, () => _openAlertsOf(market, severity: PlatformSeverity.critical)),
+      PlatformWork.warnings: (_Tab.alerts, () => _openAlertsOf(market, severity: PlatformSeverity.warning)),
+      PlatformWork.fulfilment: (_Tab.orders, () => _open(_Tab.orders)),
+      PlatformWork.refunds: (
+        _Tab.returns,
+        () => _follow(PlatformDeepLink.ofCounted(
+            place: PlatformAlertPlace.returns, market: market, condition: 'awaiting_approval'))
+      ),
+      PlatformWork.soldOut: (
+        _Tab.products,
+        () => _follow(PlatformDeepLink.ofCounted(
+            place: PlatformAlertPlace.products, market: market, condition: 'zero_stock'))
+      ),
+    };
+    final List<_Tab> tabs = _tabs;
+
+    return <PlatformWork, VoidCallback>{
+      for (final MapEntry<PlatformWork, (_Tab, VoidCallback)> way in ways.entries)
+        if (tabs.contains(way.value.$1)) way.key: way.value.$2,
+    };
+  }
+
   Widget _screenOf(_Tab tab) => switch (tab) {
-        _Tab.overview => PlatformAdminOverviewScreen(onOpenAlerts: _openAlertsOf),
+        _Tab.overview =>
+          PlatformAdminOverviewScreen(onOpenAlerts: _openAlertsOf, trends: _parts?.trends, doors: _doors),
         _Tab.orders => const PlatformAdminOrdersScreen(),
         _Tab.returns => const PlatformAdminReturnsScreen(),
         _Tab.products => const PlatformAdminProductsScreen(),

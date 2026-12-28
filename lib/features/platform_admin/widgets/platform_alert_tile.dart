@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_urgency_mark.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
@@ -66,7 +67,7 @@ class PlatformAlertTile extends StatelessWidget {
               border: Border.all(color: color.withValues(alpha: .35)),
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              PlatformAdminEmblem(icon: PlatformSeverityStyle.icon(alert.severity), color: color),
+              LavkooUrgencyMark(PlatformSeverityStyle.urgency(alert.severity), icon: PlatformSeverityStyle.icon(alert.severity)),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
