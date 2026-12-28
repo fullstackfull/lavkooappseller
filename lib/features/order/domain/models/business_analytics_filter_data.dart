@@ -8,6 +8,10 @@ class BusinessAnalyticsFilterDataModel {
   int? returned;
   int? failed;
 
+  /// Every order stands in exactly one of the eight.
+  int get all => <int?>[pending, confirmed, processing, outForDelivery, delivered, canceled, returned, failed]
+      .fold(0, (int sum, int? count) => sum + (count ?? 0));
+
   BusinessAnalyticsFilterDataModel(
       {this.pending,
         this.confirmed,

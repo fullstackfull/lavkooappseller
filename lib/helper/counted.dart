@@ -8,8 +8,20 @@ enum Counted {
   days('days_one', 'days_two', 'days_few', 'days_many', 'days_other'),
   orders(
       'orders_one', 'orders_two', 'orders_few', 'orders_many', 'orders_other'),
+  refunds('refunds_one', 'refunds_two', 'refunds_few', 'refunds_many',
+      'refunds_other'),
+  returns('returns_one', 'returns_two', 'returns_few', 'returns_many',
+      'returns_other'),
   products('products_one', 'products_two', 'products_few', 'products_many',
-      'products_other');
+      'products_other'),
+  pieces(
+      'pieces_one', 'pieces_two', 'pieces_few', 'pieces_many', 'pieces_other'),
+  minutesAgo('minutes_ago_one', 'minutes_ago_two', 'minutes_ago_few',
+      'minutes_ago_many', 'minutes_ago_other'),
+  hoursAgo('hours_ago_one', 'hours_ago_two', 'hours_ago_few', 'hours_ago_many',
+      'hours_ago_other'),
+  daysAgo('days_ago_one', 'days_ago_two', 'days_ago_few', 'days_ago_many',
+      'days_ago_other');
 
   const Counted(this._one, this._two, this._few, this._many, this._other);
 

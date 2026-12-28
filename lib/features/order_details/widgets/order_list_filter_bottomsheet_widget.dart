@@ -1,28 +1,20 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
-import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_list_filter_model.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_date_picker_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_state_mark.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tick_tiles_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_list_filter_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/helper/validation_helper.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-
-
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 enum FilterDateType {
   allTime('all_time'),
@@ -33,296 +25,302 @@ enum FilterDateType {
 
   final String key;
   const FilterDateType(this.key);
-
-  static FilterDateType fromKey(String key) {
-    return FilterDateType.values.firstWhere(
-          (e) => e.key == key,
-      orElse: () => FilterDateType.allTime,
-    );
-  }
 }
 
-
-
+/// What the list of orders is narrowed to: when, where it was sold, where it stands, how it was paid, whose it is.
 class OrderListFilterBottomSheet extends StatefulWidget {
   const OrderListFilterBottomSheet({super.key});
 
   @override
-  State<OrderListFilterBottomSheet> createState() => _OrderListFilterBottomSheetState();
+  State<OrderListFilterBottomSheet> createState() =>
+      _OrderListFilterBottomSheetState();
 }
 
-class _OrderListFilterBottomSheetState extends State<OrderListFilterBottomSheet> {
-  final TextEditingController minPriceController = TextEditingController();
-  final TextEditingController maxPriceController = TextEditingController();
+class _OrderListFilterBottomSheetState
+    extends State<OrderListFilterBottomSheet> {
+  /// What is wrong with the days, under the days.
+  String? _wrongDays;
 
+  String? _whatIsWrong(OrderController orders) {
+    if (orders.filterModel.filterDateType != FilterDateType.customDate.key) {
+      return null;
+    }
+    final DateTime? from = orders.startDateFilter;
+    final DateTime? to = orders.endDateFilter;
+    if (from == null || to == null) {
+      return getTranslated('please_select_start_and_end_date', context);
+    }
+    return to.isBefore(from)
+        ? getTranslated('end_date_should_not_before_start_date', context)
+        : null;
+  }
 
-  final List<String> filterDateType = [
-    'all_time',
-    'today',
-    'this_week',
-    'this_month',
-    'custom_date'
-  ];
+  void _show(OrderController orders) {
+    final String? wrong = _whatIsWrong(orders);
+    if (wrong != null) {
+      LavkooHaptics.warning();
+      setState(() => _wrongDays = wrong);
+      return;
+    }
+    orders.getOrderList(context, 1, orders.orderType, orders.filterModel);
+    Navigator.pop(context);
+  }
 
-
-
-
-  @override
-  void initState() {
-    final ProductController productController = Provider.of<ProductController>(context, listen: false);
-    productController.initFilterData(context);
-    minPriceController.text = PriceConverter.amountToType(context, productController.minPrice ?? 0);
-    maxPriceController.text = PriceConverter.amountToType(context, productController.maxPrice ?? 0);
-    super.initState();
+  void _clear(OrderController orders) {
+    orders
+      ..resetFilters(refreshOrderList: false)
+      ..getOrderList(context, 1, orders.orderType, orders.filterModel);
+    setState(() => _wrongDays = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    final Size size = MediaQuery.sizeOf(context);
-    bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final OrderController orderController = context.watch<OrderController>();
+    final OrderListFilterModel filter = orderController.filterModel;
+    final bool isOwnSpan =
+        filter.filterDateType == FilterDateType.customDate.key;
 
-    if(!isKeyboardOpen){
-      _onCheckPriceRangeValidity(minPriceController, maxPriceController);
-    }
-
-    return GestureDetector(
-      onTap: ()=> _onCloseKeyboard(minPriceController, maxPriceController),
-      child: Consumer<OrderController>(builder: (context, orderController, _) {
-        final OrderListFilterModel filter = orderController.filterModel;
-
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: size.height * 0.95),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            LavkooSheetHeadWidget(title: getTranslated('filter_data', context)!),
-
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  LavkooFilterPartWidget(title: getTranslated('date_type', context)!, children: [
-                    for (final String type in filterDateType)
-                      ChoiceChip(
-                        label: Text(getTranslated(type, context)!),
-                        selected: (filter.filterDateType ?? filterDateType[0]) == type,
-                        onSelected: (_) => setState(() => filter.filterDateType = type),
-                      ),
-                  ]),
-                  if (filter.filterDateType == 'custom_date')
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Row(children: [
-
-                                  Expanded(child: CustomDatePickerWidget(
-                                    prefixIcon: false,
-                                    fromClearance: true,
-                                    fromVacation: true,
-                                    iconHintColor: true,
-                                    title:  getTranslated('from', context),
-                                    image: Images.reviewCalenderIcon,
-                                    text: orderController.startDateFilter != null ?
-                                    orderController.dateFormat.format(orderController.startDateFilter!).toString() : getTranslated('select_date', context),
-                                    selectDate: () => orderController.selectFilterDate('start', context),
-                                    isTitleTransparent: true,
-                                  )),
-                                  const SizedBox(width: Dimensions.paddingSizeSmall),
-
-                                  Expanded(child: CustomDatePickerWidget(
-                                    prefixIcon: false,
-                                    fromClearance: true,
-                                    fromVacation: true,
-                                    iconHintColor: true,
-                                    title: getTranslated('to', context),
-                                    image: Images.reviewCalenderIcon,
-                                    text: orderController.endDateFilter != null ?
-                                    orderController.dateFormat.format(orderController.endDateFilter!).toString() : getTranslated('select_date', context),
-                                    selectDate: () => orderController.selectFilterDate('end', context),
-                                    isTitleTransparent: true,
-                                  )),
-
-                      ]),
-                    ),
-
-                  LavkooFilterPartWidget(title: getTranslated('show_order_for', context)!, children: [
-                    _toggle('only_pos_orders', filter.onlyPosOrder, (value) => filter.onlyPosOrder = value),
-                    _toggle('only_website_orders', filter.onlyWebsiteOrders, (value) => filter.onlyWebsiteOrders = value),
-                  ]),
-
-                  LavkooFilterPartWidget(title: getTranslated('edit_order_amount_settlement', context)!, children: [
-                    _toggle('has_return_amount', filter.hasReturnAmount, (value) => filter.hasReturnAmount = value),
-                    _toggle('has_due_amount', filter.hasDueAmount, (value) => filter.hasDueAmount = value),
-                  ]),
-
-                  if (orderController.orderType == 'all')
-                    LavkooFilterPartWidget(title: getTranslated('order_status', context)!, children: [
-                      for (final (String status, String name) in const [
-                        ('pending', 'pending'),
-                        ('confirmed', 'confirmed'),
-                        ('processing', 'packaging'),
-                        ('out_for_delivery', 'out_for_delivery'),
-                        ('delivered', 'delivered'),
-                        ('canceled', 'canceled'),
-                        ('returned', 'returned'),
-                        ('failed', 'failed'),
-                      ])
-                        FilterChip(
-                          label: Text(getTranslated(name, context)!),
-                          selected: filter.orderStatus.contains(status),
-                          onSelected: (bool isChosen) => setState(() => isChosen
-                              ? filter.orderStatus.add(status)
-                              : filter.orderStatus.remove(status)),
-                        ),
-                    ]),
-
-                  LavkooFilterPartWidget(title: getTranslated('payment_status', context)!, children: [
-                    _toggle('paid', filter.paymentStatusPaid, (value) => filter.paymentStatusPaid = value),
-                    _toggle('unpaid', filter.paymentStatusUnpaid, (value) => filter.paymentStatusUnpaid = value),
-                  ]),
-
-                  LavkooFilterPartWidget(title: getTranslated('customer', context)!, children: const []),
-                  Consumer<OrderController>(builder: (context, orderController, _) {
-                    final String customer = orderController.customerOfTheFilter ?? '';
-
-                    return LavkooCardWidget(
-                      corner: LavkooShape.input,
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomerSearchScreen(fromOrderFilter: true))),
-                      child: Row(children: [
-                        Icon(Icons.person_search_outlined, size: 20, color: LavkooPalette.of(context).primary),
-                        const SizedBox(width: 10),
-                        Expanded(child: Text(customer.isNotEmpty ? customer : '${getTranslated('select_customer', context)}',
-                          style: robotoRegular.copyWith(color: customer.isNotEmpty ? LavkooPalette.of(context).text : LavkooPalette.of(context).mutedText))),
-                        Icon(Icons.expand_more_rounded, color: LavkooPalette.of(context).mutedText),
-                      ]),
-                    );
-                  }),
-                ]),
-              ),
+    return LavkooSheetWidget(
+      title: getTranslated('filter_data', context)!,
+      actions: <Widget>[
+        OutlinedButton(
+            onPressed: () => _clear(orderController),
+            child: Text(getTranslated('clear_filter', context)!)),
+        FilledButton(
+            onPressed: () => _show(orderController),
+            child: Text(getTranslated('filter', context)!)),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          _Part(
+            title: getTranslated('date_type', context)!,
+            isFirst: true,
+            child: LavkooChoicesWidget<FilterDateType>(
+              padding: EdgeInsets.zero,
+              clipBehavior: Clip.none,
+              choices: <FilterDateType, String>{
+                for (final FilterDateType type in FilterDateType.values)
+                  type: getTranslated(type.key, context)!,
+              },
+              chosen: FilterDateType.values.firstWhere(
+                  (FilterDateType type) => type.key == filter.filterDateType,
+                  orElse: () => FilterDateType.allTime),
+              onChosen: (FilterDateType type) => setState(() {
+                filter.filterDateType = type.key;
+                _wrongDays = null;
+              }),
             ),
-
-            _ButtonWidget(minPriceController, maxPriceController)
-
-          ]),
-        );
-      }),
+          ),
+          LavkooGrowWidget(
+child: isOwnSpan
+                ? _Days(orders: orderController, wrong: _wrongDays)
+                : const SizedBox(width: double.infinity),
+          ),
+          _Part(
+            title: getTranslated('show_order_for', context)!,
+            child: LavkooTickTilesWidget(ticks: <LavkooTick>[
+              _tick('only_pos_orders', Icons.point_of_sale_outlined,
+                  filter.onlyPosOrder, (int on) => filter.onlyPosOrder = on),
+              _tick(
+                  'only_website_orders',
+                  Icons.public_rounded,
+                  filter.onlyWebsiteOrders,
+                  (int on) => filter.onlyWebsiteOrders = on),
+            ]),
+          ),
+          if (orderController.orderType == 'all')
+            _Part(
+              title: getTranslated('order_status', context)!,
+              child: LavkooTickTilesWidget(ticks: <LavkooTick>[
+                _stands('pending', getTranslated('pending', context)!, filter),
+                _stands(
+                    'confirmed', getTranslated('confirmed', context)!, filter),
+                _stands('processing', getTranslated('packaging', context)!,
+                    filter),
+                _stands('out_for_delivery',
+                    getTranslated('out_for_delivery', context)!, filter),
+                _stands(
+                    'delivered', getTranslated('delivered', context)!, filter),
+                _stands(
+                    'returned', getTranslated('returned', context)!, filter),
+                _stands('failed', getTranslated('failed', context)!, filter),
+                _stands(
+                    'canceled', getTranslated('canceled', context)!, filter),
+              ]),
+            ),
+          _Part(
+            title: getTranslated('payment_status', context)!,
+            child: LavkooTickTilesWidget(ticks: <LavkooTick>[
+              _tick(
+                  'paid',
+                  Icons.check_circle_outline_rounded,
+                  filter.paymentStatusPaid,
+                  (int on) => filter.paymentStatusPaid = on),
+              _tick(
+                  'unpaid',
+                  Icons.payments_outlined,
+                  filter.paymentStatusUnpaid,
+                  (int on) => filter.paymentStatusUnpaid = on),
+            ]),
+          ),
+          _Part(
+            title: getTranslated('edit_order_amount_settlement', context)!,
+            child: LavkooTickTilesWidget(ticks: <LavkooTick>[
+              _tick('has_due_amount', Icons.south_west_rounded,
+                  filter.hasDueAmount, (int on) => filter.hasDueAmount = on),
+              _tick(
+                  'has_return_amount',
+                  Icons.north_east_rounded,
+                  filter.hasReturnAmount,
+                  (int on) => filter.hasReturnAmount = on),
+            ]),
+          ),
+          _Part(
+            title: getTranslated('customer', context)!,
+            child: _Customer(name: orderController.customerOfTheFilter),
+          ),
+        ],
+      ),
     );
   }
 
   /// A yes-or-no part of the filter: the server reads 1 and 0.
-  Widget _toggle(String name, int? value, ValueChanged<int> onChanged) => FilterChip(
-        label: Text(getTranslated(name, context)!),
-        selected: value == 1,
-        onSelected: (bool isChosen) => setState(() => onChanged(isChosen ? 1 : 0)),
+  LavkooTick _tick(
+          String name, IconData icon, int? value, ValueChanged<int> onChanged) =>
+      LavkooTick(
+        name: getTranslated(name, context)!,
+        icon: icon,
+        isOn: value == 1,
+        onChanged: (bool isOn) => setState(() => onChanged(isOn ? 1 : 0)),
+      );
+
+  LavkooTick _stands(
+          String status, String name, OrderListFilterModel filter) =>
+      LavkooTick(
+        name: name,
+        mark: LavkooStateMark(LavkooState.ofOrder(status), size: 20),
+        isOn: filter.orderStatus.contains(status),
+        onChanged: (bool isOn) => setState(() => isOn
+            ? filter.orderStatus.add(status)
+            : filter.orderStatus.remove(status)),
       );
 }
 
-class _ButtonWidget extends StatelessWidget {
-  final TextEditingController minPriceController;
-  final TextEditingController maxPriceController;
+class _Part extends StatelessWidget {
+  const _Part({required this.title, required this.child, this.isFirst = false});
 
-  const _ButtonWidget(this.minPriceController, this.maxPriceController);
+  final String title;
+  final Widget child;
+  final bool isFirst;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: EdgeInsets.only(top: isFirst ? 0 : 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(title,
+                  style: LavkooType.label.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: LavkooPalette.of(context).text)),
+            ),
+            const SizedBox(height: 10),
+            child,
+          ],
+        ),
+      );
+}
+
+class _Days extends StatelessWidget {
+  const _Days({required this.orders, required this.wrong});
+
+  final OrderController orders;
+  final String? wrong;
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<OrderController>(
-      builder: (context, orderController, _) {
-        return Container(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-          decoration: LavkooShape.bar(context),
-          child: Consumer<ProductController>(builder: (ctx, productController, _) {
-            return Row(children: [
-              Expanded(child: CustomButtonWidget(
-                isColor: true,
-                btnTxt: '${getTranslated('clear_filter', context)}',
-                backgroundColor: Theme.of(context).hintColor.withValues(alpha: .1),
-                fontColor: Theme.of(context).textTheme.bodyLarge?.color,
-                onTap: () async {
-                  orderController.resetFilters(refreshOrderList: false);
-                  await orderController.getOrderList(context, 1, orderController.orderType, orderController.filterModel);
-                },
-              )),
-              const SizedBox(width: Dimensions.paddingSizeSmall),
+    final LavkooPalette palette = LavkooPalette.of(context);
+    String? written(DateTime? day) =>
+        day == null ? null : DayNames.day(context, day);
 
-              Expanded(child: CustomButtonWidget(
-                isLoading: false,
-                btnTxt: '${getTranslated('filter', context)}',
-                backgroundColor: ValidationHelper.canOrderFilter(orderController.filterModel) ? Theme.of(context).primaryColor : Theme.of(context).hintColor.withValues(alpha: .5),
-                onTap: !ValidationHelper.canOrderFilter(orderController.filterModel) ? null : () async {
-                  if (orderController.filterModel.filterDateType == 'custom_date' && (orderController.startDateFilter == null || orderController.endDateFilter == null)) {
-                    showCustomSnackBarWidget(getTranslated("please_select_start_and_end_date", context), context, isError: true);
-                    return;
-                  } else if (orderController.filterModel.filterDateType == 'custom_date' &&  orderController.endDateFilter!.isBefore(orderController.startDateFilter!)) {
-                    showCustomSnackBarWidget(getTranslated("end_date_should_not_before_start_date", context), context, isError: true);
-                    return;
-                  } else {
-                    await orderController.getOrderList(context, 1, orderController.orderType, orderController.filterModel);
-                  }
-                  if(context.mounted) Navigator.pop(context);
-                },
-              )),
-
-            ]);
-          }),
-        );
-      }
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(spacing: 10, children: <Widget>[
+            Expanded(
+              child: LavkooTapFieldWidget(
+                label: getTranslated('from', context)!,
+                value: written(orders.startDateFilter),
+                placeholder: getTranslated('select_date', context),
+                icon: Icons.calendar_today_rounded,
+                onTap: () => orders.selectFilterDate('start', context),
+              ),
+            ),
+            Expanded(
+              child: LavkooTapFieldWidget(
+                label: getTranslated('to', context)!,
+                value: written(orders.endDateFilter),
+                placeholder: getTranslated('select_date', context),
+                icon: Icons.calendar_today_rounded,
+                onTap: () => orders.selectFilterDate('end', context),
+              ),
+            ),
+          ]),
+          if (wrong != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Semantics(
+                liveRegion: true,
+                child: Text(wrong!,
+                    style: LavkooType.small.copyWith(color: palette.error)),
+              ),
+            ),
+        ],
+      ),
     );
   }
-  bool areSubCategoriesEqual(
-      List<CategoryModel>? categoryList,
-      List<int>? currentSubIds,
-      ) {
-    final Set<dynamic> selectedSet = (categoryList ?? [])
-        .expand((cat) => cat.subCategories ?? [])
-        .where((sub) => sub.checked == true)
-        .map((sub) => sub.id!)
-        .toSet();
-
-    final Set<int> currentSet = currentSubIds?.toSet() ?? {};
-
-    return selectedSet.length == currentSet.length &&
-        selectedSet.containsAll(currentSet);
-  }
-
-
-
-  bool areSubSubCategoriesEqual(
-      List<CategoryModel>? categoryList,
-      List<int>? currentSubSubIds,
-      ) {
-    final Set<dynamic> selectedSet = (categoryList ?? [])
-        .expand((cat) => cat.subCategories ?? [])
-        .expand((sub) => sub.subSubCategories ?? [])
-        .where((subSub) => subSub.checked == true)
-        .map((subSub) => subSub.id!)
-        .toSet();
-
-    final Set<int> currentSet = currentSubSubIds?.toSet() ?? {};
-
-    return selectedSet.length == currentSet.length &&
-        selectedSet.containsAll(currentSet);
-  }
 }
 
-void _onCloseKeyboard(TextEditingController minController, TextEditingController maxController){
-  _onCheckPriceRangeValidity(minController, maxController);
-  FocusManager.instance.primaryFocus?.unfocus();
-}
-void _onCheckPriceRangeValidity(TextEditingController minController, TextEditingController maxController){
-  final ProductController productController = Provider.of<ProductController>(Get.context!, listen: false);
-  if(!productController.isPriceRangeValid){
-    final ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-    final double systemMaxPrice = PriceConverter.convertAmount(configModel?.productMaxPriceRange ?? 1, Get.context!);
-    final double tempMin = productController.invalidMinPrice ?? 0;
-    final double tempMax = productController.invalidMaxPrice ?? 0;
+class _Customer extends StatelessWidget {
+  const _Customer({required this.name});
 
-    if(tempMin > systemMaxPrice || tempMax > systemMaxPrice){
-      productController.setPriceRange(systemMaxPrice, systemMaxPrice);
-      minController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
-      maxController.text = PriceConverter.amountToType(Get.context!, systemMaxPrice);
-    }
-    else if(tempMin > tempMax){
-      productController.setPriceRange(tempMin, tempMin);
-      minController.text = PriceConverter.amountToType(Get.context!, tempMin);
-      maxController.text = PriceConverter.amountToType(Get.context!, tempMin);
-    }
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isChosen = name?.isNotEmpty ?? false;
+
+    return LavkooPaneWidget(
+      corner: 18,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      edge: isChosen ? palette.accent : null,
+      onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+              builder: (_) => const CustomerSearchScreen(fromOrderFilter: true))),
+      child: Row(children: <Widget>[
+        if (isChosen)
+          LavkooFaceWidget(name: name!, size: 38)
+        else
+          SizedBox.square(
+              dimension: 38,
+              child: Icon(Icons.person_search_outlined,
+                  size: 22, color: palette.secondText)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+              isChosen ? name! : getTranslated('select_customer', context)!,
+              style: LavkooType.label.copyWith(
+                  color: isChosen ? palette.text : palette.secondText)),
+        ),
+        Icon(Icons.keyboard_arrow_down_rounded, color: palette.mutedText),
+      ]),
+    );
   }
 }

@@ -3,8 +3,9 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 class ValidationHelper {
 
 
-static  bool canOrderFilter(OrderListFilterModel filter) {
-    if (filter.filterDateType != null) {
+  /// Whether [filter] leaves any order out: every order of all time is no filter.
+  static bool canOrderFilter(OrderListFilterModel filter) {
+    if (filter.filterDateType != null && filter.filterDateType != 'all_time') {
       return true;
     }
 
@@ -24,7 +25,7 @@ static  bool canOrderFilter(OrderListFilterModel filter) {
       return true;
     }
 
-    if (filter.selectedCustomerId != null) {
+    if (filter.selectedCustomerId != null && filter.selectedCustomerId != 'all') {
       return true;
     }
 

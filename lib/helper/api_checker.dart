@@ -75,6 +75,13 @@ class ApiChecker {
     )));
   }
 
+  /// Why something was refused, for a sheet that tells it itself. A session that has ended signs out here as everywhere else.
+  static String reasonOf(ApiResponse answer) {
+    if (answer.error.toString() == 'unauthorized') checkApi(answer);
+    final BuildContext? context = Get.context;
+    return context == null ? '' : wordsOf(answer, context) ?? '';
+  }
+
   /// What went wrong, in the reader's language: for a message that passes and for a page that says it in the place of its content.
   /// [otherwise] is the word for an answer that gives no reason.
   static String? wordsOf(ApiResponse apiResponse, BuildContext context, {bool firebaseResponse = false, String? otherwise}) {

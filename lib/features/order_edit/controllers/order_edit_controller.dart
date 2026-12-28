@@ -276,25 +276,22 @@ class OrderEditController with ChangeNotifier {
   }
 
 
-  Future<ApiResponse> switchToCod(int orderId) async {
+  /// Has the difference of an edited order collected on delivery. Answers why not, or nothing when it is done.
+  Future<String?> switchToCod(int orderId) async {
     _isLoading = true;
     notifyListeners();
+    final ApiResponse answer = await orderEditServiceInterface.switchToCod(orderId);
+    final bool isDone = answer.response?.statusCode == 200;
 
-    ApiResponse apiResponse = await orderEditServiceInterface.switchToCod(orderId);
-
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
+    if (isDone) {
       Provider.of<OrderDetailsController>(Get.context!, listen: false)
-        ..getOrderDetails(orderId.toString())
-        ..getOrderBreakdown(orderId.toString());
-    } else {
-      ApiChecker.checkApi(apiResponse);
+        ..readOrderAgain('$orderId')
+        ..getOrderBreakdown('$orderId');
     }
-
     _isLoading = false;
     notifyListeners();
-    return apiResponse;
+    return isDone ? null : ApiChecker.reasonOf(answer);
   }
-
 
 
   int apiHitCount = 0;

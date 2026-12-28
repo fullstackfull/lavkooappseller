@@ -1,4 +1,6 @@
 
+import 'dart:convert';
+
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -10,6 +12,10 @@ class OrderDetailsModel {
   int? sellerId;
   String? digitalFileAfterSell;
   ProductDetails? productDetails;
+
+  /// The name and the photograph of the copy of the product the order keeps. The list of orders sends that copy as a text.
+  String? goodsName;
+  String? goodsPhoto;
   int? qty;
   double? price;
   double? tax;
@@ -75,6 +81,10 @@ class OrderDetailsModel {
     sellerId = json['seller_id'];
     digitalFileAfterSell = json['digital_file_after_sell'];
     productDetails = (json['product_details'] != null && json['product_details'] is !String) ? ProductDetails.fromJson(json['product_details']) : null;
+    final Map<String, dynamic>? copy = _copyOfTheProduct(json['product_details']);
+    goodsName = copy?['name']?.toString();
+    final dynamic photo = copy?['thumbnail_full_url'];
+    goodsPhoto = photo is Map ? photo['path']?.toString() : null;
     qty = json['qty'];
     price = json['price'].toDouble();
     tax = json['tax'].toDouble();
@@ -121,6 +131,17 @@ class OrderDetailsModel {
     (json['edit_order_payment_histories'] as List)
       .map((e) => EditOrderPaymentHistoryModel.fromJson(e))
       .toList() : null;
+  }
+
+  static Map<String, dynamic>? _copyOfTheProduct(dynamic kept) {
+    if (kept is Map<String, dynamic>) return kept;
+    if (kept is! String) return null;
+    try {
+      final dynamic read = jsonDecode(kept);
+      return read is Map<String, dynamic> ? read : null;
+    } on FormatException {
+      return null;
+    }
   }
 }
 

@@ -1,306 +1,266 @@
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_head_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:flutter/material.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_drop_down_item_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/order_facts.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/features/order/enums/delivery_way_enum.dart';
+import 'package:syriacosmeticsmanger/features/order/enums/order_step_enum.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/delivery_man_assign_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/order_status_road_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_setup_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// Everything that can be set about an order in one place: where it stands, whether it is paid, and who
+/// takes it to the customer.
 class OrderSetupBottomSheet extends StatefulWidget {
-  final Order? orderModel;
-  final bool onlyDigital;
-  final BuildContext bottomContext;
-  const OrderSetupBottomSheet({super.key, this.orderModel, this.onlyDigital = false, required this.bottomContext});
+  const OrderSetupBottomSheet(
+      {super.key, required this.order, required this.isOnlyDigital});
+
+  final Order order;
+  final bool isOnlyDigital;
+
+  static Future<void> show(BuildContext context,
+          {required Order order, required bool isOnlyDigital}) =>
+      showLavkooSheet<void>(
+          context,
+          (_) =>
+              OrderSetupBottomSheet(order: order, isOnlyDigital: isOnlyDigital));
 
   @override
   State<OrderSetupBottomSheet> createState() => _OrderSetupBottomSheetState();
 }
 
 class _OrderSetupBottomSheetState extends State<OrderSetupBottomSheet> {
-  bool isSellerWiseShipping = false;
-  bool inHouseShipping = false;
-  final List<String> paymentTypeList = ['paid', 'unpaid'];
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  late final OrderDetailsController _details =
+      context.read<OrderDetailsController>();
+  late final DeliveryManController _couriers =
+      context.read<DeliveryManController>();
+  bool _hasAsked = false;
+  bool _isUnchanged = false;
 
-  void _clearAllTextField(DeliveryManController deliveryManController) {
-    deliveryManController.deliveryManChargeTextEditingController.clear();
-    deliveryManController.expectedDeliveryDateTextEditingController.clear();
-    deliveryManController.thirdPartyShippingNameTextEditingController.clear();
-    deliveryManController.thirdPartyShippingTrackingIdTextEditingController.clear();
-  }
+  Order get _order => widget.order;
+
+  /// Once the platform has taken it over, only the platform moves it.
+  bool get _isInTheirHands =>
+      OrderStep.isDeliveredByThePlatform(_order) &&
+      !const <String>{'pending', 'confirmed', 'processing'}
+          .contains(_order.orderStatus);
+
+  bool get _isDelivered => _order.orderStatus == 'delivered';
+
+  bool get _isDeliveredByTheShop =>
+      _order.shippingResponsibility == 'sellerwise_shipping' &&
+      !widget.isOnlyDigital &&
+      !_order.isOfTheTill;
 
   @override
   void initState() {
-    final DeliveryManController deliveryManController = Provider.of<DeliveryManController>(Get.context!, listen: false);
-    deliveryManController.setDeliveryTypeIndex(_getIndexByDeliveryType(), false);
-    deliveryManController.getDeliveryManList(widget.orderModel);
-    _clearAllTextField(deliveryManController);
-
-    isSellerWiseShipping = widget.orderModel?.shippingResponsibility == 'sellerwise_shipping';
-    _getShippingMethod();
-
-    final OrderDetailsController orderDetailsController = Provider.of<OrderDetailsController>(Get.context!, listen: false);
-    orderDetailsController.initializeOrderSetupModel(order: widget.orderModel);
-
-
     super.initState();
+    _details.initializeOrderSetupModel(order: _order);
+    _couriers
+      ..setDeliveryTypeIndex(DeliveryWay.of(_order).index, false)
+      ..getDeliveryManList(_order);
+    _couriers.deliveryManChargeTextEditingController.text =
+        _feeInFigures(_order.deliverymanCharge);
+    _couriers.expectedDeliveryDateTextEditingController.text =
+        _order.expectedDeliveryDate ?? '';
+    _couriers.thirdPartyShippingNameTextEditingController.text =
+        _order.thirdPartyServiceName ?? '';
+    _couriers.thirdPartyShippingTrackingIdTextEditingController.text =
+        _order.thirdPartyTrackingId ?? '';
   }
-
-  int _getIndexByDeliveryType() {
-    return widget.orderModel?.deliveryType == 'by_self_delivery_man'
-      ? 1 : widget.orderModel?.deliveryType == 'third_party_delivery' ? 2 : 0;
-  }
-
-  void _getShippingMethod() {
-    String? shipping = widget.orderModel?.shippingResponsibility ?? '';
-
-    if(shipping == 'inhouse_shipping'
-        && (widget.orderModel?.orderStatus == 'out_for_delivery'
-        || widget.orderModel?.orderStatus == 'delivered'
-        || widget.orderModel?.orderStatus == 'returned'
-        || widget.orderModel?.orderStatus == 'failed'
-        || widget.orderModel?.orderStatus == 'canceled')
-    ){
-      inHouseShipping = true;
-    }else{
-      inHouseShipping = false;
-    }
-  }
-
 
   @override
   Widget build(BuildContext context) {
-  final double keyBoardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final OrderDetailsController details =
+        context.watch<OrderDetailsController>();
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final OrderSetupModel setUp = details.orderSetupModel;
 
-    return Container(
-      padding: const EdgeInsets.only(bottom: Dimensions.paddingSizeSmall),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-
-        LavkooSheetHeadWidget(title: getTranslated('order_setup', context)!),
-
-        Consumer<OrderDetailsController>(
-          builder: (_, orderDetailsController, __) {
-            bool paymentActive = _isPaymentActive(orderDetailsController);
-
-            return Flexible(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: keyBoardHeight),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-
-                      inHouseShipping ?
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                            Dimensions.paddingSizeDefault,
-                            Dimensions.paddingSizeExtraSmall,
-                            Dimensions.paddingSizeDefault,
-                            Dimensions.paddingSizeSmall,
-                        ),
-                        child: Container(
-                            width: MediaQuery.of(context).size.width,
-                            decoration: BoxDecoration(
-                                border: Border.all(width: .5,color: Theme.of(context).hintColor.withValues(alpha:.125)),
-                                color: Theme.of(context).hintColor.withValues(alpha:.12),
-                                borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(Dimensions.paddingSize),
-                              child: Text(getTranslated(widget.orderModel?.orderStatus, context)!),
-                            ),
-                        ),
-                      ) :
-                      CustomDropDownItemWidget(
-                        title: 'order_status',
-                        widget: DropdownButtonFormField<String>(
-                          initialValue: widget.orderModel?.orderStatus,
-                          isExpanded: true,
-                          decoration: const InputDecoration(border: InputBorder.none),
-                          iconSize: 24, elevation: 16, style: robotoRegular,
-                          onChanged: widget.orderModel?.orderStatus == 'delivered' ? null :  (value){
-                            orderDetailsController.orderSetupModel.orderStatus = value;
-                          },
-                          items: orderDetailsController.orderStatusList.map<DropdownMenuItem<String>>((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(getTranslated(value, context)!,
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-
-                      CustomDropDownItemWidget(
-                        title: 'payment_status',
-                        widget: DropdownButtonFormField<String>(
-                          initialValue: widget.orderModel?.paymentStatus,
-                          isExpanded: true,
-                          decoration: const InputDecoration(border: InputBorder.none),
-                          iconSize: 24, elevation: 16, style: robotoRegular,
-                          onChanged: !paymentActive ? null : (value) {
-                            orderDetailsController.setPaymentMethodIndex(value == 'paid' ? 0 : 1);
-                            orderDetailsController.orderSetupModel.paymentStatus = value;
-                          },
-                          items: paymentTypeList.map((String value) {
-                            return DropdownMenuItem<String>(
-                              value: value,
-                              child: Text(getTranslated(value, context)!,
-                                  style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-
-
-
-                      if(widget.orderModel?.shippingResponsibility == 'inhouse_shipping')...[
-                        LavkooNoticeWidget(
-                          icon: Icons.info_outline_rounded,
-                          margin: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                          child: Text(getTranslated('this_order_was_placed_with_the_inhouse_shipping', context)!),
-                        ),
-
-                        const SizedBox(height: Dimensions.paddingSizeSmall)
-                      ],
-
-
-                      _deliverySetUpExist() ?
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Dimensions.paddingSizeDefault),
-                        child: DeliveryManAssignWidget(
-                          orderType: widget.orderModel?.orderType,
-                          orderModel: widget.orderModel,
-                          orderId: widget.orderModel!.id,
-                        ),
-                      ) : const SizedBox(),
-
-                      _deliverySetUpExist() ?
-                      const SizedBox(height: Dimensions.paddingSizeSmall) : const SizedBox.shrink(),
-
-
-                      Padding(
-                        padding: const EdgeInsets.all(Dimensions.paddingSizeDefault),
-                        child: CustomButtonWidget(
-                          isLoading: orderDetailsController.isLoading,
-                          btnTxt: getTranslated('update', context),
-                          backgroundColor: Theme.of(context).primaryColor,
-                          onTap: () async {
-                            DeliveryManController deliveryManController = Provider.of<DeliveryManController>(context, listen: false);
-                            _populateOrderSetUpModel(orderDetailsController.orderSetupModel, deliveryManController);
-
-                            if(_canUpdate(orderDetailsController.orderSetupModel, widget.orderModel)){
-                             await orderDetailsController.setUpOrder(orderSetupModel: orderDetailsController.orderSetupModel);
-
-                              if(context.mounted) Navigator.pop(context);
-                            } else{
-                              final deliveryManController = Provider.of<DeliveryManController>(context, listen: false);
-
-                              if(deliveryManController.selectedDeliveryTypeIndex == 1 && deliveryManController.deliveryManIndex == 0){
-                                showToast(message: getTranslated('please_select_delivery_man', context)!);
-                                return false;
-                              }
-                              else if(deliveryManController.selectedDeliveryTypeIndex == 1
-                                  && deliveryManController.deliveryManIndex != 0
-                                  && deliveryManController.deliveryManChargeTextEditingController.text.isEmpty ){
-                                showToast(message: getTranslated('please_enter_delivery_incentive', context)!);
-                                return false;
-                              }
-                              else if(deliveryManController.selectedDeliveryTypeIndex == 2
-                                  && deliveryManController.thirdPartyShippingNameTextEditingController.text.isEmpty){
-                                showToast(message: getTranslated('please_enter_delivery_service_name', context)!);
-                                return false;
-                              }
-                              else if(deliveryManController.selectedDeliveryTypeIndex == 2
-                                  && deliveryManController.thirdPartyShippingTrackingIdTextEditingController.text.isEmpty) {
-                                showToast(message: getTranslated('please_enter_tracking_id', context)!);
-                                return false;
-                              }
-                              else{
-                                showToast(message: getTranslated('there_is_no_change_to_update', context)!);
-                              }
-                            }
-                          },
-
-
-                        ),
-                      ),
-                    ],
-                  ),
+    return LavkooSheetWidget(
+      title: getTranslated('set_up_the_order', context)!,
+      above: _isUnchanged
+          ? Text(getTranslated('there_is_no_change_to_update', context)!,
+              textAlign: TextAlign.center,
+              style: LavkooType.note.copyWith(color: palette.warning))
+          : null,
+      actions: <Widget>[
+        LavkooBusyButtonWidget(
+          text: getTranslated('update', context)!,
+          isBusy: details.isLoading,
+          onPressed: _update,
+        ),
+      ],
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (OrderStep.isDeliveredByThePlatform(_order))
+              LavkooNoticeWidget(
+                icon: Icons.local_shipping_outlined,
+                child: Text(getTranslated(
+                    'this_order_was_placed_with_the_inhouse_shipping',
+                    context)!),
+              ),
+            _Part(
+              title: getTranslated('where_the_order_stands', context)!,
+              child: OrderStatusRoadWidget(
+                statuses: _statuses(details),
+                now: _order.orderStatus,
+                chosen: setUp.orderStatus,
+                onChosen: _isInTheirHands || _isDelivered
+                    ? null
+                    : (String status) =>
+                        _change(() => setUp.orderStatus = status),
+              ),
+            ),
+            _Part(
+              title: getTranslated('payment_status', context)!,
+              child: IgnorePointer(
+                ignoring: _order.isPaid,
+                child: LavkooSegmentsWidget<String>(
+                  segments: <String, String>{
+                    for (final String status in const <String>[
+                      'paid',
+                      'unpaid'
+                    ])
+                      status: getTranslated(status, context)!,
+                  },
+                  chosen: setUp.paymentStatus,
+                  onChosen: (String status) =>
+                      _change(() => setUp.paymentStatus = status),
                 ),
               ),
-            );
-
-          }
+            ),
+            if (_isDeliveredByTheShop)
+              DeliveryManAssignWidget(
+                  order: _order, isLocked: _isDelivered, hasAsked: _hasAsked),
+          ],
         ),
-      ]),
+      ),
     );
   }
 
-  void showToast({required String message}) {
-    Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 1,
-        backgroundColor: Theme.of(context).colorScheme.error,
-        textColor: Theme.of(context).colorScheme.onPrimary,
-        fontSize: Dimensions.fontSizeDefault
+  /// The ones the server takes for this order, and where it stands although the shop could not put it there.
+  List<String> _statuses(OrderDetailsController details) {
+    final String now = _order.orderStatus ?? '';
+    return <String>[
+      ...details.orderStatusList,
+      if (now.isNotEmpty && !details.orderStatusList.contains(now)) now,
+    ];
+  }
+
+  void _change(VoidCallback change) => setState(() {
+        change();
+        _isUnchanged = false;
+      });
+
+  Future<void> _update() async {
+    setState(() => _hasAsked = true);
+    if (!_isFilledIn()) return;
+
+    final OrderSetupModel asked = _whatIsAsked();
+    final bool hasChanged = _isAnotherThanNow(asked);
+    setState(() => _isUnchanged = !hasChanged);
+    if (!hasChanged) return;
+
+    final bool isTaken = await _details.setUpOrder(orderSetupModel: asked);
+    if (isTaken && mounted) Navigator.pop(context);
+  }
+
+  bool _isFilledIn() {
+    final bool isCourierMissing = _isDeliveredByTheShop &&
+        !_isDelivered &&
+        _way == DeliveryWay.ownCourier &&
+        (_couriers.deliveryManIndex ?? 0) == 0;
+    return _form.currentState!.validate() && !isCourierMissing;
+  }
+
+  DeliveryWay get _way =>
+      DeliveryWay.values[_couriers.selectedDeliveryTypeIndex];
+
+  /// Only what belongs to the chosen way is sent: the number of a company's parcel means nothing once the
+  /// shop's own courier takes it.
+  OrderSetupModel _whatIsAsked() {
+    final OrderSetupModel asked = _details.orderSetupModel;
+    final bool isOurs = _isDeliveredByTheShop && !_isDelivered;
+    final bool isOwn = isOurs && _way == DeliveryWay.ownCourier;
+    final bool isCompany = isOurs && _way == DeliveryWay.company;
+
+    return OrderSetupModel(
+      orderId: asked.orderId,
+      orderStatus: asked.orderStatus,
+      paymentStatus: asked.paymentStatus,
+      deliveryType: isOurs ? _way.sent : null,
+      deliveryManId:
+          isOwn ? _couriers.deliveryManIds[_couriers.deliveryManIndex!] : null,
+      deliveryManCharge: isOwn
+          ? _written(_couriers.deliveryManChargeTextEditingController)
+          : null,
+      expectedDeliveryDate: isOwn
+          ? _written(_couriers.expectedDeliveryDateTextEditingController)
+          : null,
+      thirdPartyDeliveryServiceName: isCompany
+          ? _written(_couriers.thirdPartyShippingNameTextEditingController)
+          : null,
+      thirdPartyDeliveryServiceTrackingId: isCompany
+          ? _written(_couriers.thirdPartyShippingTrackingIdTextEditingController)
+          : null,
     );
   }
 
-  void _populateOrderSetUpModel(OrderSetupModel orderSetUpModel, DeliveryManController deliveryManController) {
+  bool _isAnotherThanNow(OrderSetupModel asked) =>
+      asked.orderStatus != _order.orderStatus ||
+      asked.paymentStatus != _order.paymentStatus ||
+      (asked.deliveryType != null &&
+          asked.deliveryType != DeliveryWay.of(_order).sent) ||
+      _differs(asked.deliveryManId, _order.deliveryManId) ||
+      _differs(double.tryParse(asked.deliveryManCharge ?? ''),
+          _order.deliverymanCharge ?? 0) ||
+      _differs(asked.expectedDeliveryDate, _order.expectedDeliveryDate) ||
+      _differs(
+          asked.thirdPartyDeliveryServiceName, _order.thirdPartyServiceName) ||
+      _differs(asked.thirdPartyDeliveryServiceTrackingId,
+          _order.thirdPartyTrackingId);
 
-    if(deliveryManController.deliveryManIndex != 0){
-      orderSetUpModel.deliveryManId = deliveryManController.deliveryManIds[deliveryManController.deliveryManIndex!];
-    }
-    if(deliveryManController.deliveryManChargeTextEditingController.text.isNotEmpty){
-      orderSetUpModel.deliveryManCharge = deliveryManController.deliveryManChargeTextEditingController.text;
-    }
-    if(deliveryManController.thirdPartyShippingNameTextEditingController.text.isNotEmpty){
-      orderSetUpModel.thirdPartyDeliveryServiceName = deliveryManController.thirdPartyShippingNameTextEditingController.text;
-    }
-    if(deliveryManController.thirdPartyShippingTrackingIdTextEditingController.text.isNotEmpty){
-      orderSetUpModel.thirdPartyDeliveryServiceTrackingId = deliveryManController.thirdPartyShippingTrackingIdTextEditingController.text;
-    }
-    if(deliveryManController.expectedDeliveryDateTextEditingController.text.isNotEmpty){
-      orderSetUpModel.expectedDeliveryDate = deliveryManController.expectedDeliveryDateTextEditingController.text;
-    }
-    if(deliveryManController.selectedDeliveryTypeIndex != 0 ){
-      orderSetUpModel.deliveryType = deliveryManController.selectedDeliveryTypeIndex == 1 ? 'by_self_delivery_man' : 'third_party_delivery';
-    }
-  }
+  /// Something that is not asked for stays as it is.
+  bool _differs(Object? asked, Object? now) => asked != null && asked != now;
 
-  bool _canUpdate(OrderSetupModel orderSetUpModel, Order? order) {
+  String? _written(TextEditingController field) =>
+      field.text.trim().isEmpty ? null : field.text.trim();
 
-    return order?.paymentStatus != orderSetUpModel.paymentStatus
-        || order?.orderStatus != orderSetUpModel.orderStatus
-        || order?.thirdPartyServiceName != orderSetUpModel.thirdPartyDeliveryServiceName
-        || order?.thirdPartyTrackingId != orderSetUpModel.thirdPartyDeliveryServiceTrackingId
-        || (orderSetUpModel.deliveryManId != null && order?.deliveryManId != orderSetUpModel.deliveryManId)
-        || order?.deliverymanCharge?.toString() != orderSetUpModel.deliveryManCharge
-        || order?.expectedDeliveryDate != orderSetUpModel.expectedDeliveryDate;
-  }
+  /// As somebody would write it, a whole amount without its empty decimals.
+  String _feeInFigures(double? fee) =>
+      (fee ?? 0) == 0 ? '' : fee.toString().replaceFirst(RegExp(r'\.0$'), '');
+}
 
-  bool _isPaymentActive(OrderDetailsController orderDetailsController) {
-    if(widget.orderModel?.paymentStatus == 'paid') return false;
+class _Part extends StatelessWidget {
+  const _Part({required this.title, required this.child});
 
-    return true;
-    // return orderDetailsController.orderDetails != null
-    //     ? widget.orderModel?.paymentMethod == 'cash_on_delivery'
-    //     ? (widget.orderModel?.paymentMethod == 'cash_on_delivery'
-    //     && widget.orderModel?.orderStatus == 'delivered'
-    //     && widget.orderModel?.paymentStatus != 'paid')
-    //     : true : false;
-  }
+  final String title;
+  final Widget child;
 
-  bool _deliverySetUpExist() => isSellerWiseShipping && !widget.onlyDigital && widget.orderModel?.orderType != 'POS';
-
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 28),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(title,
+                style: LavkooType.title
+                    .copyWith(color: LavkooPalette.of(context).text)),
+            const SizedBox(height: 12),
+            child,
+          ],
+        ),
+      );
 }

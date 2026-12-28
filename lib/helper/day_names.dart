@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Dates the way they are said in the language of the page: "23 December 2026", "today", "3:40 PM".
@@ -72,6 +73,23 @@ abstract final class DayNames {
                     : 'd MMM yyyy',
             _language(context))
         .format(read);
+  }
+
+  /// How long ago, for what waits: minutes, hours, days, and the date once a week has gone by.
+  static String ago(BuildContext context, Object? moment) {
+    final DateTime? read = _read(moment);
+    if (read == null) return '';
+    final Duration passed = DateTime.now().difference(read);
+    if (passed.inMinutes < 1) return getTranslated('just_now', context) ?? '';
+    if (passed.inHours < 1) {
+      return Counted.minutesAgo.inWords(context, passed.inMinutes);
+    }
+    if (passed.inDays < 1) {
+      return Counted.hoursAgo.inWords(context, passed.inHours);
+    }
+    return passed.inDays < 7
+        ? Counted.daysAgo.inWords(context, passed.inDays)
+        : DayNames.moment(context, read);
   }
 
   static const List<String> _weekdays = <String>[
