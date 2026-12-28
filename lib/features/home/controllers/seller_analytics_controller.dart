@@ -2,15 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/home/domain/services/seller_analytics_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/business_analytics_filter_data.dart';
-import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
 /// Home-dashboard analytics: order statistics and the earning-statistics chart.
 ///
 /// This state used to live in [BankInfoController] for historical reasons; it
 /// has nothing to do with bank information, so it now has its own controller.
-class SellerAnalyticsController extends ChangeNotifier {
+class SellerAnalyticsController extends ChangeNotifier with TellsWhatWasNotRead {
   final SellerAnalyticsServiceInterface sellerAnalyticsServiceInterface;
   SellerAnalyticsController({required this.sellerAnalyticsServiceInterface});
+
+  /// The two things that are read here, each with its own reason when it could not be.
+  static const String ordersPart = 'orders';
+  static const String earningsPart = 'earnings';
+
+  /// Of two periods asked for one after the other only the last is shown, whichever answer comes first.
+  int _ordersAsked = 0;
+  int _earningsAsked = 0;
 
   BusinessAnalyticsFilterDataModel? _businessAnalyticsFilterData;
   BusinessAnalyticsFilterDataModel? get businessAnalyticsFilterData => _businessAnalyticsFilterData;
@@ -54,12 +62,16 @@ class SellerAnalyticsController extends ChangeNotifier {
   }
 
   Future<void> getAnalyticsFilterData(String? type) async {
-    ApiResponse response = await sellerAnalyticsServiceInterface.getOrderStatistics(type);
-    if (response.response != null && response.response!.statusCode == 200) {
-      _businessAnalyticsFilterData = BusinessAnalyticsFilterDataModel.fromJson(response.response!.data);
-      if (type == 'overall') _standing = _businessAnalyticsFilterData;
-    } else {
-      ApiChecker.checkApi(response);
+    final int asked = ++_ordersAsked;
+    readsAgain(ordersPart);
+    final ApiResponse answer = await sellerAnalyticsServiceInterface.getOrderStatistics(type);
+    final bool isStillAsked = asked == _ordersAsked;
+    if (answer.response?.statusCode == 200) {
+      final BusinessAnalyticsFilterDataModel counts = BusinessAnalyticsFilterDataModel.fromJson(answer.response!.data);
+      if (type == 'overall') _standing = counts;
+      if (isStillAsked) _businessAnalyticsFilterData = counts;
+    } else if (isStillAsked) {
+      wasNotRead(answer, ordersPart);
     }
     notifyListeners();
   }
@@ -89,6 +101,8 @@ class SellerAnalyticsController extends ChangeNotifier {
   }
 
   void setRevenueFilterType(int index, {bool notify = true}) {
+    // What was earned in one period does not stand under the name of another until its own answer comes.
+    if (index != _revenueFilterTypeIndex) _forgetEarnings();
     _revenueFilterTypeIndex = index;
     if (notify) {
       notifyListeners();
@@ -96,25 +110,34 @@ class SellerAnalyticsController extends ChangeNotifier {
   }
 
   Future<void> getDashboardRevenueData(String? filterType) async {
+    final int asked = ++_earningsAsked;
+    readsAgain(earningsPart);
     _isEarningStatisticsLoading = true;
     ApiResponse apiResponse = await sellerAnalyticsServiceInterface.getEarningStatistics(filterType);
+    if (asked != _earningsAsked) return;
+
     _isEarningStatisticsLoading = false;
     if (apiResponse.response != null && apiResponse.response!.data != null && apiResponse.response!.statusCode == 200) {
       _userEarnings = _parseAmounts(apiResponse.response!.data['seller_earn']);
       _userCommissions = _parseAmounts(apiResponse.response!.data['commission_earn']);
       _earningsRefusedBecause = apiResponse.response!.data['totals_refused_because']?.toString();
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _forgetEarnings();
+      wasNotRead(apiResponse, earningsPart);
     }
     notifyListeners();
   }
 
   void clearEarningStatistics() {
+    _forgetEarnings();
+    _standing = null;
+    notifyListeners();
+  }
+
+  void _forgetEarnings() {
     _userEarnings = null;
     _userCommissions = null;
     _earningsRefusedBecause = null;
-    _standing = null;
-    notifyListeners();
   }
 
   /// The API mixes ints and numeric strings in one array. What is no amount stays null: it is not a zero.

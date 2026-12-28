@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_reading_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_skyline_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -31,16 +32,10 @@ class EarningsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final SellerAnalyticsController analytics =
         context.watch<SellerAnalyticsController>();
-    final List<double?>? earnings = analytics.userEarnings;
-    final List<double?>? commissions = analytics.userCommissions;
-    const EdgeInsets margin = EdgeInsets.fromLTRB(16, 24, 16, 0);
-    if (earnings == null || commissions == null) {
-      return const LavkooBonesWidget(height: 320, padding: margin);
-    }
 
     return LavkooCardWidget(
-      margin: margin,
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
@@ -64,21 +59,37 @@ class EarningsWidget extends StatelessWidget {
             },
           ),
           const SizedBox(height: 18),
-          if (analytics.earningsRefusedBecause != null)
-            _Refused(because: analytics.earningsRefusedBecause!)
-          else if (earnings
-              .followedBy(commissions)
-              .every((double? amount) => (amount ?? 0) == 0))
-            LavkooEmptyWidget(
-                scene: LavkooScene.lipstickChart,
-                sceneSize: 120,
-                padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
-                title: getTranslated('no_statistics_generated_yet', context)!)
-          else
-            _Earned(earnings: earnings, commissions: commissions),
+          _earned(context, analytics),
         ],
       ),
     );
+  }
+
+  Widget _earned(BuildContext context, SellerAnalyticsController analytics) {
+    final List<double?>? earnings = analytics.userEarnings;
+    final List<double?>? commissions = analytics.userCommissions;
+    final String? refusedBecause = analytics.earningsRefusedBecause;
+
+    if (earnings == null || commissions == null) {
+      return LavkooUnreadWidget.line(
+        why: analytics.whyNotRead(SellerAnalyticsController.earningsPart),
+        again: () => analytics
+            .setRevenueFilterName(_periods[analytics.revenueFilterTypeIndex]),
+        waiting: const LavkooBonesWidget(height: _Earned.height),
+      );
+    }
+    if (refusedBecause != null) return _Refused(because: refusedBecause);
+    if (earnings
+        .followedBy(commissions)
+        .every((double? amount) => (amount ?? 0) == 0)) {
+      return LavkooEmptyWidget(
+          scene: LavkooScene.lipstickChart,
+          sceneSize: 120,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+          title: getTranslated('no_statistics_generated_yet', context)!);
+    }
+
+    return _Earned(earnings: earnings, commissions: commissions);
   }
 }
 
@@ -97,6 +108,9 @@ class _Refused extends StatelessWidget {
 
 class _Earned extends StatelessWidget {
   const _Earned({required this.earnings, required this.commissions});
+
+  /// About as high as it is drawn, so that nothing under it moves much when the answer comes.
+  static const double height = 290;
 
   final List<double?> earnings;
   final List<double?> commissions;

@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_road_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/business_analytics_filter_data.dart';
@@ -50,8 +51,15 @@ class OrdersRoadWidget extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         if (counts == null)
-          const LavkooBonesWidget(
-              height: 158, padding: EdgeInsets.symmetric(horizontal: 16))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: LavkooUnreadWidget.line(
+              why: analytics.whyNotRead(SellerAnalyticsController.ordersPart),
+              again: () => analytics
+                  .getAnalyticsFilterData(_periods[analytics.analyticsIndex]),
+              waiting: const LavkooBonesWidget(height: 158),
+            ),
+          )
         else
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10),

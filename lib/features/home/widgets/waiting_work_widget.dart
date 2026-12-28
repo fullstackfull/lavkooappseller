@@ -27,9 +27,11 @@ class WaitingWorkWidget extends StatelessWidget {
         (ShopFiguresController figures) => figures.stock?.soldOut);
 
     if (standing == null) {
-      return const LavkooBonesWidget(
-          height: LavkooWaitingWidget.height,
-          padding: EdgeInsets.symmetric(horizontal: 16));
+      return context.select<SellerAnalyticsController, bool>(_isStillRead)
+          ? const LavkooBonesWidget(
+              height: LavkooWaitingWidget.height,
+              padding: EdgeInsets.symmetric(horizontal: 16))
+          : const SizedBox.shrink();
     }
     final List<_Work> works = <_Work>[
       _Work('awaiting_your_acceptance', standing.pending ?? 0, 1),
@@ -65,6 +67,11 @@ class WaitingWorkWidget extends StatelessWidget {
       after: <LavkooCountPillWidget>[after.first, after.last],
     );
   }
+
+  /// Where the orders could not be read, their road further down says why.
+  static bool _isStillRead(SellerAnalyticsController analytics) =>
+      analytics.businessAnalyticsFilterData == null &&
+      analytics.whyNotRead(SellerAnalyticsController.ordersPart) == null;
 
   void _open(BuildContext context, _Work work) {
     context.read<OrderController>().setIndex(context, work.list);

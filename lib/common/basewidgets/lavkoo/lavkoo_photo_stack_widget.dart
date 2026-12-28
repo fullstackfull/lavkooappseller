@@ -53,12 +53,18 @@ class LavkooPhotoStackWidget extends StatelessWidget {
               child: round(
                 Container(
                   alignment: Alignment.center,
+                  // In the middle of what the photograph before it leaves free.
+                  padding: EdgeInsetsDirectional.only(
+                      start: laid.isEmpty ? 0 : size - step),
                   decoration: BoxDecoration(
                       color: palette.surfaceAlt, shape: BoxShape.circle),
-                  child: Text('+$more',
-                      textDirection: TextDirection.ltr,
-                      style: LavkooType.figure(13,
-                          weight: 600, color: palette.text)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text('+$more',
+                        textDirection: TextDirection.ltr,
+                        style: LavkooType.figure(13,
+                            weight: 600, color: palette.text)),
+                  ),
                 ),
               ),
             ),
