@@ -155,7 +155,7 @@ class ProductRowWidget extends StatelessWidget {
     final int left = product.currentStock ?? 0;
     if (left <= 0) {
       return LavkooPillWidget(
-          text: getTranslated('stock_out', context)!, color: palette.error);
+          text: getTranslated('stock_out', context)!, color: palette.warning);
     }
     return onStock == null
         ? Text('$left ${getTranslated('in_stock', context)}', style: quiet)

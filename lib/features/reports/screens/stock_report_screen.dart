@@ -178,10 +178,10 @@ class _StockRowWidget extends StatelessWidget {
         Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Text('${product.currentStock}',
               style: robotoBold.copyWith(
-                  fontSize: 19, color: product.isLowStock ? palette.error : palette.success)),
+                  fontSize: 19, color: product.isLowStock ? palette.warning : palette.success)),
           if (product.isLowStock)
             Text(getTranslated('running_low', context)!,
-                style: robotoMedium.copyWith(fontSize: 12, color: palette.error)),
+                style: robotoMedium.copyWith(fontSize: 12, color: palette.warning)),
         ]),
       ]),
     );

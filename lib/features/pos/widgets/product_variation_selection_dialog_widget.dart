@@ -217,7 +217,7 @@ class CartBottomSheetWidgetState extends State<CartBottomSheetWidget> {
                             ),
                             LavkooPillWidget(
                               text: PriceConverter.percentageCalculation(context, price, discount.amount, discount.type),
-                              color: palette.error,
+                              color: palette.warning,
                               about: getTranslated('discount', context),
                             ),
                           ],

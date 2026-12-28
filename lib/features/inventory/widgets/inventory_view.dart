@@ -166,7 +166,7 @@ class _InventoryViewState extends State<InventoryView> {
         Row(children: [
           _count(context, 'products', overview.products, palette.text),
           _count(context, 'running_low', overview.runningLow, overview.runningLow > 0 ? palette.warning : palette.text),
-          _count(context, 'out_of_stock', overview.outOfStock, overview.outOfStock > 0 ? palette.error : palette.text),
+          _count(context, 'out_of_stock', overview.outOfStock, overview.outOfStock > 0 ? palette.warning : palette.text),
         ]),
         const Divider(height: 29),
         if (overview.lowStockThreshold != null)
@@ -190,7 +190,7 @@ class _InventoryViewState extends State<InventoryView> {
       margin: const EdgeInsets.only(bottom: 12),
       child: Row(children: [
         Expanded(child: Text(getTranslated('current_stock', context) ?? '', style: robotoMedium.copyWith(fontSize: 14.5, color: palette.mutedText))),
-        Text('$stock', style: robotoBold.copyWith(fontSize: 30, height: 1.2, color: stock > 0 ? palette.text : palette.error)),
+        Text('$stock', style: robotoBold.copyWith(fontSize: 30, height: 1.2, color: stock > 0 ? palette.text : palette.warning)),
       ]),
     );
   }
@@ -262,7 +262,7 @@ class _InventoryViewState extends State<InventoryView> {
 
   Widget _movement(BuildContext context, StockMovementModel movement) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final Color color = movement.isIncrease ? palette.success : palette.error;
+    final Color color = movement.isIncrease ? palette.success : palette.warning;
     final TextStyle quiet = robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText);
     final String about = [
       if (movement.reason != null) _reasonInWords(movement.reason!),

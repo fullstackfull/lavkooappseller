@@ -232,6 +232,10 @@ ThemeData _make(Brightness brightness, String languageCode) {
       checkmarkColor: palette.onPrimary,
       shape: const StadiumBorder(),
     ),
+    badgeTheme: BadgeThemeData(
+      backgroundColor: palette.badge,
+      textColor: palette.onBadge,
+    ),
     tabBarTheme: TabBarThemeData(
       labelColor: palette.text,
       unselectedLabelColor: palette.mutedText,

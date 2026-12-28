@@ -47,8 +47,6 @@ class HomeAppBarWidget extends StatelessWidget {
                   onPressed: ()=> Navigator.push(context, MaterialPageRoute(builder: (_)=> const NotificationScreen())),
                   icon: Badge(
                     isLabelVisible: unread > 0,
-                    backgroundColor: palette.badge,
-                    textColor: palette.onBadge,
                     label: Text('$unread'),
                     child: Icon(Icons.notifications_none_rounded, color: palette.text),
                   ),

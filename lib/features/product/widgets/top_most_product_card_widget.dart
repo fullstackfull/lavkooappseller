@@ -117,7 +117,7 @@ class TopMostProductWidget extends StatelessWidget {
                             textDirection: ui.TextDirection.ltr,
                             style: robotoBold.copyWith(
                                 fontSize: Dimensions.fontSizeSmall,
-                                color: palette.error)),
+                                color: palette.warning)),
                       ],
                     ]),
                 if (rating > 0)

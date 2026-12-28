@@ -64,7 +64,7 @@ class POSProductWidget extends StatelessWidget {
                   decoration: BoxDecoration(color: palette.surface, borderRadius: BorderRadius.circular(LavkooShape.button)),
                   child: LavkooPillWidget(
                     text: getTranslated(isOut ? 'stock_out' : productModel.productType, context) ?? '',
-                    color: isOut ? palette.error : palette.primary,
+                    color: isOut ? palette.warning : palette.primary,
                     about: isOut ? null : getTranslated('product_type', context),
                   ),
                 ),

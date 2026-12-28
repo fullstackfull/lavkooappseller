@@ -29,8 +29,6 @@ class PosAppbarWidget extends StatelessWidget implements PreferredSizeWidget {
             child: Badge(
               isLabelVisible: held > 0,
               label: Text('$held'),
-              backgroundColor: palette.error,
-              textColor: palette.onPrimary,
               child: TextButton.icon(
                 style: TextButton.styleFrom(
                   foregroundColor: palette.primary,

@@ -50,7 +50,6 @@ class _OrderScreenState extends State<OrderScreen> {
           builder: (context, orderController, _) => Badge(
             isLabelVisible: orderController.isFilterActive,
             smallSize: 9,
-            backgroundColor: LavkooPalette.of(context).error,
             child: LavkooIconButtonWidget(
               icon: Icons.tune_rounded,
               label: getTranslated('filter_data', context) ?? '',

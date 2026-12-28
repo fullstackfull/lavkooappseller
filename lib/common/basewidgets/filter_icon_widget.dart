@@ -1,6 +1,5 @@
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 
 class FilterIconWidget extends StatelessWidget {
@@ -16,7 +15,6 @@ class FilterIconWidget extends StatelessWidget {
     return Badge(
       isLabelVisible: (filterCount ?? 0) > 0,
       label: Text('$filterCount'),
-      backgroundColor: LavkooPalette.of(context).error,
       child: LavkooIconButtonWidget(
         icon: Icons.tune_rounded,
         label: getTranslated('filter_data', context) ?? '',

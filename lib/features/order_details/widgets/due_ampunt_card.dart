@@ -28,7 +28,7 @@ class AmountDueCard extends StatelessWidget {
 
     return LavkooNoticeWidget(
       icon: Icons.account_balance_wallet_outlined,
-      color: palette.error,
+      color: palette.warning,
       title: title,
       action: showButton ?? false
           ? FilledButton(

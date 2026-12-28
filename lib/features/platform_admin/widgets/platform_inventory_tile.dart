@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One product whose stock is promised to an order or divided between channels,
 /// as the platform admin API names it.
@@ -33,7 +34,7 @@ class PlatformInventoryTile extends StatelessWidget {
 
     return PlatformRowWidget(
       icon: Icons.inventory_outlined,
-      tone: row.isShort ? Theme.of(context).colorScheme.error : null,
+      tone: row.isShort ? LavkooPalette.of(context).warning : null,
       title: '${PlatformAdminTexts.product(context)} #${row.productId}',
       tags: [
         // Only a pool that could not give every channel its share is marked. A market whose pools all gave their shares
@@ -41,7 +42,7 @@ class PlatformInventoryTile extends StatelessWidget {
         if (row.isShort)
           PlatformAdminTag(
             label: getTranslated('platform_admin_short_units', context)!,
-            color: Theme.of(context).colorScheme.error,
+            color: LavkooPalette.of(context).warning,
           ),
       ],
       facts: [

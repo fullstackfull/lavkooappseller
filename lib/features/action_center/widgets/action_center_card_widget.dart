@@ -37,11 +37,7 @@ class ActionCenterCardWidget extends StatelessWidget {
           LavkooSectionTitleWidget(
             title: getTranslated('action_center', context) ?? '',
             trailing: actions.urgentCount > 0
-                ? Badge(
-                    backgroundColor: palette.badge,
-                    textColor: palette.onBadge,
-                    label: Text('${actions.urgentCount}'),
-                  )
+                ? Badge(label: Text('${actions.urgentCount}'))
                 : null,
             onViewAll: () => _openAll(context),
           ),

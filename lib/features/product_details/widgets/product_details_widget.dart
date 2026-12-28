@@ -271,7 +271,7 @@ class _ProductHead extends StatelessWidget {
               if (product.productType == 'physical')
                 LavkooPillWidget(
                   text: (product.currentStock ?? 0) > 0 ? '${product.currentStock} ${getTranslated('in_stock', context)}' : getTranslated('stock_out', context)!,
-                  color: (product.currentStock ?? 0) > 0 ? palette.primary : palette.error,
+                  color: (product.currentStock ?? 0) > 0 ? palette.primary : palette.warning,
                 ),
             ]),
             if ((product.deniedNote?.isNotEmpty ?? false) && product.requestStatus == 2)
@@ -503,7 +503,7 @@ class _VariationWidgetState extends State<_VariationWidget> {
         const SizedBox(width: 12),
         if (isPhysical)
           Text('$left ${getTranslated('in_stock', context)}',
-              style: robotoMedium.copyWith(fontSize: 14, color: left > 0 ? palette.text : palette.error))
+              style: robotoMedium.copyWith(fontSize: 14, color: left > 0 ? palette.text : palette.warning))
         else if (widget.productModel?.digitalProductType == 'ready_product')
           _DownloadButton(index: widget.index!, onTap: () => _downloadProduct(widget.index!, widget.digitalProduct!)),
       ]),
