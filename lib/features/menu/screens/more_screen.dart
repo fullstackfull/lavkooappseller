@@ -47,7 +47,7 @@ import 'package:syriacosmeticsmanger/features/splash/domain/models/business_page
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_selector_tile.dart';
-import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_management_screen.dart';
+import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -354,8 +354,7 @@ class _MoreScreenState extends State<MoreScreen> {
                       _Entry(
                         icon: Icons.percent_rounded,
                         title: getTranslated('vat_management', context),
-                        onTap: () =>
-                            _push(context, const VatManagementScreen()),
+                        onTap: () => _push(context, const VatReportScreen()),
                       ),
                     if (scope.allows(SellerScreen.orderReport))
                       _Entry(

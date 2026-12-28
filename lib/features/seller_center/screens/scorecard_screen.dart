@@ -1,26 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller_center_models.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/widgets/tier_badge_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figures_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_split_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_two_in_a_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller_center_models.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/rate_tubes_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/standing_stage_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The full performance scorecard — the same metrics and health tier the
 /// admin sees, so the seller always knows where they stand and why.
+/// How the shop stands with the marketplace: its standing as a stamp, how many of its orders it fulfils,
+/// and the rates that have to stay under a line.
 class ScorecardScreen extends StatefulWidget {
   const ScorecardScreen({super.key});
 
@@ -31,169 +33,196 @@ class ScorecardScreen extends StatefulWidget {
 class _ScorecardScreenState extends State<ScorecardScreen> {
   @override
   void initState() {
-    if (Provider.of<SellerCenterController>(context, listen: false).overview == null) {
-      Provider.of<SellerCenterController>(context, listen: false).getSellerCenterOverview();
-    }
+    final SellerCenterController sellerCenter =
+        context.read<SellerCenterController>();
+    if (sellerCenter.overview == null) sellerCenter.getSellerCenterOverview();
     super.initState();
+  }
+
+  /// First load (or a failed one) needs the whole overview; after that a pull only refreshes the
+  /// performance metrics.
+  Future<void> _readAgain() {
+    final SellerCenterController sellerCenter =
+        context.read<SellerCenterController>();
+
+    return sellerCenter.overview == null
+        ? sellerCenter.getSellerCenterOverview()
+        : sellerCenter.getScorecard();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('seller_center', context)),
+      appBar:
+          CustomAppBarWidget(title: getTranslated('seller_center', context)),
       body: RefreshIndicator(
-        onRefresh: () {
-          final SellerCenterController sellerCenter = Provider.of<SellerCenterController>(context, listen: false);
-
-          // First load (or a failed one) needs the whole overview; after that a pull only refreshes the
-          // performance metrics.
-          return sellerCenter.overview == null
-              ? sellerCenter.getSellerCenterOverview()
-              : sellerCenter.getScorecard();
-        },
-        child: Consumer<SellerCenterController>(builder: (context, sellerCenter, _) {
+        onRefresh: _readAgain,
+        child: Consumer<SellerCenterController>(builder:
+            (BuildContext context, SellerCenterController sellerCenter, _) {
           final ScorecardModel? scorecard = sellerCenter.scorecard;
-
-          if (scorecard == null) {
-            return ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [LavkooUnreadWidget(
-                why: sellerCenter.whyNotRead('overview'),
-                again: sellerCenter.getSellerCenterOverview,
-                waiting: const LavkooBonesWidget(height: 120, count: 5, padding: EdgeInsets.all(16)),
-              )],
-            );
-          }
 
           return ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-            children: _parts(context, sellerCenter, scorecard),
+            padding: const EdgeInsets.only(top: 6, bottom: 32),
+            children: scorecard == null
+                ? <Widget>[
+                    LavkooUnreadWidget(
+                      why: sellerCenter.whyNotRead('overview'),
+                      again: sellerCenter.getSellerCenterOverview,
+                      waiting: const Column(children: <Widget>[
+                        LavkooBonesWidget(of: LavkooBones.stage, height: 300),
+                        LavkooBonesWidget(of: LavkooBones.niches, height: 200),
+                        LavkooBonesWidget(of: LavkooBones.row, count: 3),
+                      ]),
+                    )
+                  ]
+                : _parts(context, sellerCenter, scorecard),
           );
         }),
       ),
     );
   }
 
-  List<Widget> _parts(BuildContext context, SellerCenterController sellerCenter, ScorecardModel scorecard) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return [
-      LavkooNightPanelWidget(
-        margin: const EdgeInsets.only(bottom: 12),
-        child: LavkooMainFigureWidget(
-          name: getTranslated('performance', context)!,
-          value: getTranslated('tier_${scorecard.tier}', context) ?? scorecard.tier,
-          note: getTranslated('performance_note', context),
-          trailing: Builder(
-            builder: (BuildContext context) => Icon(Icons.monitor_heart_outlined,
-                size: 28, color: TierBadgeWidget.tierColor(context, scorecard.tier)),
-          ),
-        ),
-      ).animateSectionEntrance(index: 0),
-      LavkooFiguresWidget(figures: [
-        LavkooFigure(
-            name: getTranslated('total_orders', context)!,
-            value: '${scorecard.ordersTotal}',
-            icon: Icons.receipt_long_outlined),
-        LavkooFigure(
-            name: getTranslated('rating', context)!,
-            value: scorecard.avgRating != null ? scorecard.avgRating!.toStringAsFixed(1) : '—',
-            icon: Icons.star_outline_rounded),
-        LavkooFigure(
-            name: getTranslated('reviews', context)!,
-            value: '${scorecard.reviewCount}',
-            icon: Icons.rate_review_outlined),
-      ]).animateSectionEntrance(index: 1),
-      // The record a suspension would rest on, so a seller learns about a breach before somebody acts on it.
-      if (scorecard.openBreaches.isNotEmpty)
-        LavkooNoticeWidget(
-          icon: Icons.warning_amber_rounded,
-          title: getTranslated('lines_you_are_currently_over', context),
-          color: palette.error,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (final SlaBreachModel breach in scorecard.openBreaches)
-              // The measurement beside the line it crossed. A breach without its threshold is an accusation;
-              // with it, a task.
-              Text('${getTranslated(breach.metric, context) ?? breach.metric}: '
-                  '${_asMetric(breach.metric, breach.actualValue)}'
-                  ' / ${_asMetric(breach.metric, breach.threshold)}'),
-          ]),
-        ).animateSectionEntrance(index: 2),
-      LavkooGroupWidget(
-        title: getTranslated('rates', context)!,
-        child: Column(children: [
-          // Fulfilment has no ceiling: it is the one rate a seller wants high.
-          _RateRowWidget(
-              title: 'fulfillment_rate', rate: scorecard.fulfillmentRate, color: palette.success),
+  List<Widget> _parts(BuildContext context, SellerCenterController sellerCenter,
+      ScorecardModel scorecard) {
+    return <Widget>[
+      StandingStageWidget(
+          scorecard: scorecard,
+          fulfilled: _asMetric('fulfillment_rate', scorecard.fulfillmentRate)),
+      if (scorecard.openBreaches.isNotEmpty) _breaches(context, scorecard),
+      LavkooSectionTitleWidget(title: getTranslated('rates', context)!),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: RateTubesWidget(rates: <LimitedRate>[
           for (final (String metric, double rate) in <(String, double)>[
             ('cancellation_rate', scorecard.cancellationRate),
             ('return_rate', scorecard.returnRate),
             ('refund_rate', scorecard.refundRate),
           ])
-            _RateRowWidget(
-              title: metric,
-              rate: rate,
-              ceiling: scorecard.ceilingFor(metric),
-              color: _riskColor(context, scorecard, metric, rate),
-            ),
+            _limited(context, scorecard, metric, rate),
         ]),
-      ).animateSectionEntrance(index: 3),
-      _outcomes(context, scorecard).animateSectionEntrance(index: 4),
-      LavkooRowsWidget(children: [
-        LavkooRowWidget(
-          icon: Icons.gavel_rounded,
-          title: getTranslated('moderation_strikes', context)!,
-          color: scorecard.moderationStrikes > 0 ? palette.error : null,
-          trailing: Text('${scorecard.moderationStrikes}',
-              style: robotoBold.copyWith(
-                  fontSize: 16, color: scorecard.moderationStrikes > 0 ? palette.error : palette.text)),
-        ),
-        LavkooRowWidget(
-          icon: Icons.verified_user_outlined,
-          title: getTranslated('verification', context)!,
-          trailing: StatusPillWidget(
-              status: sellerCenter.overview?.verificationStatus ?? scorecard.kycStatus ?? 'unverified'),
-        ),
-      ]).animateSectionEntrance(index: 5),
+      ),
+      LavkooSectionTitleWidget(
+          title: getTranslated('what_became_of_your_orders', context)!,
+          padding: const EdgeInsets.fromLTRB(20, 34, 20, 12)),
+      _outcomes(context, scorecard),
+      const SizedBox(height: 28),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: _record(context, sellerCenter, scorecard),
+      ),
     ];
   }
 
-  /// What became of the orders, as one whole and its parts.
-  Widget _outcomes(BuildContext context, ScorecardModel scorecard) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final List<(String, int, Color)> outcomes = [
-      ('delivered', scorecard.delivered, palette.success),
-      ('canceled', scorecard.canceled, palette.error),
-      ('returned', scorecard.returned, palette.warning),
-      ('failed', scorecard.failed, palette.mutedText),
-    ];
+  LimitedRate _limited(BuildContext context, ScorecardModel scorecard,
+      String metric, double rate) {
+    final double? ceiling = scorecard.ceilingFor(metric);
 
-    return LavkooGroupWidget(
-      title: getTranslated('what_became_of_your_orders', context)!,
-      child: Column(children: [
-        LavkooSplitBarWidget(parts: [for (final (_, int amount, Color color) in outcomes) (amount, color)]),
-        const SizedBox(height: 10),
-        for (final (String name, int amount, Color color) in outcomes)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Row(children: [
-              Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(getTranslated(name, context)!,
-                    style: robotoRegular.copyWith(fontSize: 14, color: palette.text)),
-              ),
-              Text('$amount', style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-            ]),
+    return LimitedRate(
+      name: metric,
+      rate: rate,
+      written: _asMetric(metric, rate),
+      color: _riskColor(context, scorecard, metric, rate),
+      isOver: scorecard.isOverTheLine(metric),
+      ceiling: ceiling,
+      ceilingWritten:
+          (ceiling ?? 0) > 0 ? _asMetric(metric, ceiling!) : null,
+    );
+  }
+
+  /// The record a suspension would rest on, so a seller learns about a breach before somebody acts on it.
+  /// The measurement stands beside the line it crossed: without its threshold a breach is an accusation,
+  /// with it a task.
+  Widget _breaches(BuildContext context, ScorecardModel scorecard) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooNoticeWidget(
+      icon: Icons.warning_amber_rounded,
+      title: getTranslated('lines_you_are_currently_over', context),
+      color: palette.error,
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child:
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        for (final SlaBreachModel breach in scorecard.openBreaches)
+          LavkooFairLineWidget(
+            words: Text(getTranslated(breach.metric, context) ?? breach.metric),
+            figure: Text(
+                lavkooApart(
+                    '${_asMetric(breach.metric, breach.actualValue)} / ${_asMetric(breach.metric, breach.threshold)}'),
+                style: LavkooType.figure(16,
+                    weight: 560, color: palette.error)),
           ),
       ]),
     );
   }
 
+  /// What became of the orders, as one whole and its parts.
+  Widget _outcomes(BuildContext context, ScorecardModel scorecard) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final List<(String, int, Color)> outcomes = <(String, int, Color)>[
+      ('delivered', scorecard.delivered, palette.successMark),
+      ('returned', scorecard.returned, palette.accent),
+      ('canceled', scorecard.canceled, palette.errorMark),
+      ('failed', scorecard.failed, palette.mutedText),
+    ];
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(children: <Widget>[
+        LavkooSplitBarWidget(height: 26, parts: <(int, Color)>[
+          for (final (_, int amount, Color color) in outcomes) (amount, color)
+        ]),
+        const SizedBox(height: 16),
+        LavkooTwoInARowWidget(children: <Widget>[
+          for (final (String name, int amount, Color color) in outcomes)
+            MergeSemantics(
+              child: Row(children: <Widget>[
+                Container(
+                    width: 11,
+                    height: 11,
+                    decoration:
+                        BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(getTranslated(name, context)!,
+                      style: LavkooType.label.copyWith(color: palette.text)),
+                ),
+                LavkooFigureText('$amount', size: 22, color: palette.text),
+              ]),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  Widget _record(BuildContext context, SellerCenterController sellerCenter,
+      ScorecardModel scorecard) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool hasStrikes = scorecard.moderationStrikes > 0;
+
+    return LavkooRowsWidget(margin: EdgeInsets.zero, children: <Widget>[
+      LavkooRowWidget(
+        icon: Icons.gavel_rounded,
+        title: getTranslated('moderation_strikes', context)!,
+        color: hasStrikes ? palette.error : null,
+        trailing: LavkooFigureText('${scorecard.moderationStrikes}',
+            size: 22, color: hasStrikes ? palette.error : palette.text),
+      ),
+      LavkooRowWidget(
+        icon: Icons.verified_user_outlined,
+        title: getTranslated('verification', context)!,
+        trailing: StatusPillWidget(
+            status: sellerCenter.overview?.verificationStatus ??
+                scorecard.kycStatus ??
+                'unverified'),
+      ),
+    ]);
+  }
+
   /// Colour a rate against the marketplace's published ceiling, never against a number written into this
   /// screen: with no published ceiling the rate is drawn plainly.
-  Color _riskColor(BuildContext context, ScorecardModel scorecard, String metric, double rate) {
+  Color _riskColor(BuildContext context, ScorecardModel scorecard,
+      String metric, double rate) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     // The server's own verdict wins where it has one. It evaluates on the same metrics but with the rounding
@@ -209,56 +238,8 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
     return rate >= ceiling * .8 ? palette.warning : palette.success;
   }
 
-  /// A metric in the units it is actually in: every SLA line but one is a rate; the rating is a rating.
-  String _asMetric(String metric, double value) =>
-      metric.endsWith('_rating') ? value.toStringAsFixed(2) : '${(value * 100).toStringAsFixed(1)}%';
-}
-
-class _RateRowWidget extends StatelessWidget {
-  final String title;
-  final double rate;
-  final Color color;
-
-  /// The marketplace's published limit, or null when it has not published one.
-  final double? ceiling;
-  const _RateRowWidget({required this.title, required this.rate, required this.color, this.ceiling});
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(getTranslated(title, context)!,
-                style: robotoRegular.copyWith(fontSize: 14.5, color: palette.text)),
-          ),
-          // The ceiling in words, because the bar alone cannot say where the line is.
-          if (ceiling != null && ceiling! > 0)
-            Padding(
-              padding: const EdgeInsetsDirectional.only(end: 12),
-              child: Text('${getTranslated('ceiling_is', context)} ${(ceiling! * 100).toStringAsFixed(1)}%',
-                  style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-            ),
-          Text('${(rate * 100).toStringAsFixed(1)}%', style: robotoBold.copyWith(fontSize: 15.5, color: color)),
-        ]),
-        const SizedBox(height: 7),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(4),
-          child: LinearProgressIndicator(
-            // Scaled to the ceiling rather than to 100%, so a bar that looks full means "at the line".
-            value: _fill(),
-            minHeight: 8,
-            backgroundColor: palette.surfaceAlt,
-            color: color,
-          ),
-        ),
-      ]),
-    );
-  }
-
-  double _fill() =>
-      (ceiling == null || ceiling! <= 0 ? rate : rate / ceiling!).clamp(0, 1).toDouble();
+  /// A metric in the units it is actually in: every line but one is a rate; the rating is a rating.
+  String _asMetric(String metric, double value) => metric.endsWith('_rating')
+      ? value.toStringAsFixed(2)
+      : '${(value * 100).toStringAsFixed(1)}%';
 }
