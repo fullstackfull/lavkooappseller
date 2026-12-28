@@ -1,266 +1,89 @@
-// import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
+import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
-
-import '../../../product/domain/models/product_model.dart';
 
 /// One line of who sold the goods, in the words every other copy of the order's invoice prints it with.
 class InvoiceIssuerLine {
-  final String? label;
-  final String value;
-
   InvoiceIssuerLine.fromJson(Map<String, dynamic> json)
       : label = json['label']?.toString(),
         value = json['value']?.toString() ?? '';
 
-  String get asPrinted => label == null ? value : '$label : $value';
+  final String? label;
+  final String value;
+
+  String get asPrinted => label == null ? value : '$label: $value';
 }
 
+/// A sale of the counter as the server keeps it. An older one may lack any part of it.
 class InvoiceModel {
-  double? orderAmount;
-  double? paidAmount;
-  String? createdAt;
-  double? discountAmount;
-  double? extraDiscount;
-  String? extraDiscountType;
-  String? paymentMethod;
-  List<Details>? details;
-  double? totalTaxAmount;
+  InvoiceModel.fromJson(Map<String, dynamic> json)
+      : orderAmount = doubleOf(json['order_amount']),
+        paidAmount = doubleOf(json['paid_amount']),
+        totalTaxAmount = doubleOf(json['total_tax_amount']),
+        discountAmount = doubleOf(json['discount_amount']),
+        extraDiscount = doubleOf(json['extra_discount']),
+        extraDiscountType = json['extra_discount_type']?.toString(),
+        paymentMethod = json['payment_method']?.toString(),
+        currencyCode = json['currency_code']?.toString(),
+        createdAt = json['created_at']?.toString(),
+        invoiceNumber = json['invoice_number']?.toString(),
+        issuerLines = <InvoiceIssuerLine>[
+          for (final dynamic line in json['invoice_issuer'] ?? <dynamic>[])
+            InvoiceIssuerLine.fromJson(line),
+        ],
+        lines = <InvoiceLine>[
+          for (final dynamic line in json['details'] ?? <dynamic>[])
+            InvoiceLine.fromJson(line),
+        ];
+
+  final double? orderAmount;
+  final double? paidAmount;
+  final double? totalTaxAmount;
+
+  /// What a coupon took off.
+  final double? discountAmount;
+
+  /// What the cashier took off, as a share of the goods where [extraDiscountType] is `percent`.
+  final double? extraDiscount;
+  final String? extraDiscountType;
+  final String? paymentMethod;
+  final String? currencyCode;
+  final String? createdAt;
 
   /// The legal company that sold it and the number of that company's invoice (GCC-13, D1-03). The server names neither for a sale that records no
   /// company, nor a number while numbering is off, and the receipt then says what it always said.
-  List<InvoiceIssuerLine> issuerLines = const <InvoiceIssuerLine>[];
-  String? invoiceNumber;
-
-  InvoiceModel(
-    {
-      this.orderAmount,
-      this.paidAmount,
-      this.createdAt,
-      this.extraDiscount,
-      this.extraDiscountType,
-      this.paymentMethod,
-      this.details,
-      this.totalTaxAmount
-    }
-  );
-
-  InvoiceModel.fromJson(Map<String, dynamic> json) {
-
-
-    if(json['order_amount'] != null){
-      try{
-        orderAmount = json['order_amount'].toDouble();
-      }catch(e){
-        orderAmount = double.parse(json['order_amount'].toString());
-      }
-    }
-
-    if(json['paid_amount'] != null){
-      try{
-        paidAmount = json['paid_amount'].toDouble();
-      }catch(e) {
-        paidAmount = double.parse(json['paid_amount'].toString());
-      }
-    }
-
-    createdAt = json['created_at'];
-    paymentMethod = json['payment_method'];
-
-    if(json['discount_amount'] != null){
-      try{
-        discountAmount = json['discount_amount'].toDouble();
-      }catch(e){
-        discountAmount = double.parse(json['discount_amount'].toString());
-      }
-    }
-    if(json['extra_discount'] != null){
-      try{
-        extraDiscount = json['extra_discount'].toDouble();
-      }catch(e){
-        extraDiscount = double.parse(json['extra_discount'].toString());
-      }
-    }
-
-    if(json['extra_discount_type'] != null){
-      try{
-        extraDiscountType = json['extra_discount_type'];
-      }catch(e){
-        extraDiscountType = json['extra_discount_type'];
-      }
-    }
-
-    if (json['details'] != null) {
-      details = <Details>[];
-      json['details'].forEach((v) {
-        details!.add(Details.fromJson(v));
-      });
-    }
-
-    if (json['total_tax_amount'] != null) {
-      totalTaxAmount = double.tryParse(json['total_tax_amount'].toString())  ;
-    }
-
-    invoiceNumber = json['invoice_number']?.toString();
-    if (json['invoice_issuer'] != null) {
-      issuerLines = <InvoiceIssuerLine>[for (final dynamic line in json['invoice_issuer']) InvoiceIssuerLine.fromJson(line)];
-    }
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['order_amount'] = orderAmount;
-    data['paid_amount'] = paidAmount;
-    data['created_at'] = createdAt;
-    data['discount_amount'] = discountAmount;
-    data['extra_discount'] = extraDiscount;
-    data['payment_method'] = paymentMethod;
-    data['total_tax_amount'] = totalTaxAmount;
-    if (details != null) {
-      data['details'] = details!.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
+  final List<InvoiceIssuerLine> issuerLines;
+  final String? invoiceNumber;
+  final List<InvoiceLine> lines;
 }
 
-class Details {
-  int? id;
-  ProductDetails? productDetails;
-  int? qty;
-  double? price;
-  double? tax;
-  double? discount;
-  String? discountType;
-  String? variant;
-  String? taxModel;
+/// Some pieces of one product on the receipt, at the price they were sold for.
+class InvoiceLine {
+  InvoiceLine.fromJson(Map<String, dynamic> json)
+      : name = json['product_details']?['name']?.toString(),
+        picture = _pictureOf(json['product_details']),
+        kind = json['variant']?.toString() ?? '',
+        quantity = intOf(json['qty']) ?? 0,
+        price = doubleOf(json['price']) ?? 0,
+        discount = doubleOf(json['discount']) ?? 0;
 
+  final String? name;
+  final String? picture;
 
-  Details(
-      {this.id,
-        this.productDetails,
-        this.qty,
-        this.price,
-        this.tax,
-        this.discount,
-        this.discountType,
-        this.variant,
-        this.taxModel
-        });
+  /// The shade or size that was sold, or nothing for a product without a choice.
+  final String kind;
+  final int quantity;
+  final double price;
 
-  Details.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    productDetails = json['product_details'] != null
-        ? ProductDetails.fromJson(json['product_details'])
+  /// Off all pieces of the line together.
+  final double discount;
+
+  double get total => price * quantity;
+
+  static String? _pictureOf(Object? product) {
+    final Object? picture =
+        product is Map ? product['thumbnail_full_url'] : null;
+    return picture is Map<String, dynamic>
+        ? ImageFullUrl.fromJson(picture).path
         : null;
-    qty = json['qty'];
-    if(json['price'] != null){
-      try{
-        price = json['price'].toDouble();
-      }catch(e){
-        price = double.parse(json['price'].toString());
-      }
-    }
-
-    if(json['tax'] != null){
-      try{
-        tax = json['tax'].toDouble();
-      }catch(e){
-        tax = double.parse(json['tax'].toString());
-      }
-    }
-
-    if(json['discount'] != null){
-      try{
-        discount = json['discount'].toDouble();
-      }catch(e){
-        discount = double.parse(json['discount'].toString());
-      }
-    }
-    discountType = json['discount_type'];
-
-    variant = json['variant'];
-
-    taxModel = json['tax_model'];
-
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['id'] = id;
-    if (productDetails != null) {
-      data['product_details'] = productDetails!.toJson();
-    }
-    data['qty'] = qty;
-    data['price'] = price;
-    data['tax'] = tax;
-    data['discount'] = discount;
-    data['discount_type'] = discountType;
-    data['variant'] = variant;
-    return data;
   }
 }
-
-class ProductDetails {
-
-  String? name;
-  String? taxModel;
-  double? discount;
-  double? unitPrice;
-  String? discountType;
-  String? productType;
-  List<Variation>? variation;
-  List<DigitalVariation>? digitalVariation;
-  ClearanceSale? clearanceSale;
-  double? tax;
-
-  ProductDetails(
-    {
-      this.name,
-      this.taxModel,
-      this.discount,
-      this.discountType,
-      this.variation,
-      this.digitalVariation,
-      this.productType,
-      this.unitPrice,
-      this.clearanceSale,
-      this.tax
-    });
-
-  ProductDetails.fromJson(Map<String, dynamic> json) {
-
-    name = json['name'];
-    taxModel = json['tax_model'];
-    discount = doubleOf(json['discount']) ?? 0;
-    discountType = json['discount_type'];
-    productType = json['product_type'];
-    unitPrice = double.parse(json['unit_price'].toString());
-
-    if (json['variation'] != null && json['category_ids'] is !String) {
-      variation = [];
-      json['variation'].forEach((v) {
-        variation!.add(Variation.fromJson(v));
-      });
-    }
-
-    if (json['digital_variation'] != null) {
-      digitalVariation = <DigitalVariation>[];
-      json['digital_variation'].forEach((v) {
-        digitalVariation!.add(DigitalVariation.fromJson(v));
-      });
-    }
-
-    clearanceSale = json['clearance_sale'] != null ? ClearanceSale.fromJson(json['clearance_sale']) : null;
-    tax =  json['tax'] != null ? double.tryParse(json['tax'].toString()) : 0;
-
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['name'] = name;
-    data['discount'] = taxModel;
-    data['tax_model'] = taxModel;
-
-    return data;
-  }
-}
-

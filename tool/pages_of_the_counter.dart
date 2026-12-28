@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
@@ -23,6 +24,10 @@ import 'package:syriacosmeticsmanger/features/order_edit/controllers/order_edit_
 import 'package:syriacosmeticsmanger/features/order_edit/screens/edit_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/widgets/edit%20_product_bottomsheet.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/widgets/edit_product_search_suggestion.dart';
+import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/services/receipt_printer.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/invoice_print_screen.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/invoice_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_choice.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
@@ -45,6 +50,7 @@ import 'package:syriacosmeticsmanger/features/returns/controllers/return_control
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/screens/return_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_deed_sheets.dart';
+import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 
 /// The pages a shop works on all day, for `tool/draw_the_app_test.dart`: orders, goods, stock and the till.
 ///
@@ -137,7 +143,40 @@ final Map<String, Widget Function()> pagesOfTheCounter =
   'stock-adjust': _theProduct,
   'barcode': () => _OfTheShop(
       page: (Product product) => BarCodeGenerateScreen(product: product)),
+  'invoice': () => InVoiceScreen(orderId: _order),
+  'invoice-print': () => _Over(
+      page: InVoiceScreen(orderId: _order),
+      open: (BuildContext context) async {
+        final CartController till = context.read<CartController>();
+        await till.getInvoiceData(_order);
+        till.setBluetoothMacAddress('00:00:00:00:00:01');
+        if (!context.mounted) return;
+        await showLavkooSheet<void>(
+            context,
+            (_) => InVoicePrintScreen(
+                sale: till.invoice!,
+                shop: context.read<ShopController>().shopModel,
+                orderId: _order,
+                printer: const _PrintersOfTheCounter()));
+      }),
 };
+
+/// Two printers, one of them connected: the pictures are drawn where there is no Bluetooth.
+class _PrintersOfTheCounter extends ReceiptPrinter {
+  const _PrintersOfTheCounter();
+
+  @override
+  Future<bool> askForLeave() async => true;
+
+  @override
+  Future<List<BluetoothInfo>> get paired async => <BluetoothInfo>[
+        BluetoothInfo(name: 'XP-P323B', macAdress: '00:00:00:00:00:01'),
+        BluetoothInfo(name: 'Counter 58', macAdress: '00:00:00:00:00:02'),
+      ];
+
+  @override
+  Future<bool> get isConnected async => true;
+}
 
 /// The words that are touched one after the other on a page before it is drawn.
 const Map<String, List<String>> touchedOnThePagesOfTheCounter =

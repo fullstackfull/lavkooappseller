@@ -5,11 +5,15 @@ import 'package:intl/intl.dart' as intl;
 /// written in and set where the page begins: "Lavkoo Trading Co." keeps its full stop at its own end on an
 /// Arabic page too.
 class LavkooNameText extends StatelessWidget {
-  const LavkooNameText(this.name, {super.key, this.style, this.maxLines});
+  const LavkooNameText(this.name,
+      {super.key, this.style, this.maxLines, this.align});
 
   final String name;
   final TextStyle? style;
   final int? maxLines;
+
+  /// Where the page begins, unless it stands in the middle of a paper.
+  final TextAlign? align;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +26,7 @@ class LavkooNameText extends StatelessWidget {
         maxLines: maxLines,
         overflow: maxLines == null ? null : TextOverflow.ellipsis,
         textDirection: isNameRtl ? TextDirection.rtl : TextDirection.ltr,
-        textAlign: isPageRtl ? TextAlign.right : TextAlign.left,
+        textAlign: align ?? (isPageRtl ? TextAlign.right : TextAlign.left),
         style: style);
   }
 }

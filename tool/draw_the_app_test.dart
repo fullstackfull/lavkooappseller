@@ -12,12 +12,9 @@ import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart
 import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
 import 'package:syriacosmeticsmanger/features/update/screen/update_screen.dart';
 import 'package:syriacosmeticsmanger/features/language/screens/change_language_screen.dart';
-import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/product_variation_selection_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/invoice_print_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/invoice_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/add_new_customer_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/customer_search_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/screens/hold_order_page.dart';
@@ -179,21 +176,6 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
   'pos-held': () => const _HeldBills(),
   'pos-customer': () => const CustomerSearchScreen(),
   'pos-new-customer': () => const AddNewCustomerScreen(),
-  'invoice': () => const InVoiceScreen(orderId: 1105),
-  'invoice-print': () => Scaffold(
-      body: Builder(
-          builder: (BuildContext context) => InVoicePrintScreen(
-              shopModel:
-                  Provider.of<ShopController>(context, listen: false).shopModel,
-              invoice:
-                  Provider.of<CartController>(context, listen: false).invoice,
-              orderId: 1105,
-              discountProduct: 0,
-              couponDiscountProduct: 0,
-              extraDiscountAmount: 0,
-              tax: 0,
-              total: 275,
-              subTotal: 275))),
   'add-product': () => const AddProductTabView(fromHome: false),
   'wallet': () => const WalletScreen(),
   'shop': () => const ShopScreen(),

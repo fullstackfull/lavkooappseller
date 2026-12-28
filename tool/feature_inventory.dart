@@ -576,10 +576,28 @@ bool isStillThere(Inventory now, String feature, String kind, String name) =>
         const <String>{'getOnPressChatTime', 'nextPage', 'previousPage'}
             .contains(name) &&
         isStillThere(now, feature, kind, 'animateToPage')) ||
-    // The heads of a table's columns: the ways of delivery are cards that name what is on them.
+    // The heads of a table's columns: the ways of delivery are cards that name what is on them, and a line of a
+    // receipt needs neither a number nor a name for its product.
     (feature == 'settings' &&
         kind == 'word' &&
         const <String>{'sl', 'action', 'details'}.contains(name)) ||
+    (feature == 'pos' &&
+        const <String>{'sl', 'product_info', 'select'}.contains(name) &&
+        isStillThere(now, feature, 'word', 'paper_width')) ||
+    // The button shows that it prints and then says what came of it; what to do where no printer is found is one sentence.
+    (feature == 'pos' &&
+        const <String>{
+          'printing',
+          'please_enable_your_location_and_bluetooth_in_your_system',
+        }.contains(name) &&
+        isStillThere(now, feature, kind, 'no_printer_is_paired')) ||
+    // The receipt adds up the prices the server recorded with the sale instead of working them out of the product again.
+    (feature == 'pos' &&
+        const <String>{
+          'calculateInvoiceProductPrice',
+          'calculateInvoiceProductDiscount',
+        }.contains(name) &&
+        isStillThere(now, feature, kind, 'getInvoiceData')) ||
     (now[feature]?[kind]?.contains(name) ?? false) ||
     (kind == 'word' && (now[feature]?['literal']?.contains(name) ?? false)) ||
     (kind == 'action' && (now[feature]?['member']?.contains(name) ?? false));
