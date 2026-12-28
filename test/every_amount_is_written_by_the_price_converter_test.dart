@@ -73,15 +73,10 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/reports/widgets/report_end_widget.dart': <String, String>{
     'total': _count,
   },
-  'lib/features/ai/controllers/ai_controller.dart': <String, String>{
-    '_pricingModel?.data?.unitPrice': _box,
-    '_pricingModel?.data?.discountAmount': _box,
-    '_pricingModel?.data?.shippingCost': _box,
-  },
   'lib/features/addProduct/controllers/variation_controller.dart':
-      <String, String>{'gVariation.price': _box},
+      <String, String>{"suggestion.price ?? ''": _box},
   'lib/features/addProduct/controllers/digital_product_controller.dart':
-      <String, String>{'editProduct.digitalVariation![j].price': _box},
+      <String, String>{'product.digitalVariation![j].price': _box},
 };
 
 const String _count = 'a count, not money';

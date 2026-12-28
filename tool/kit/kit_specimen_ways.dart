@@ -218,7 +218,7 @@ class _KitSpecimenWaysState extends State<KitSpecimenWays> {
               child: const LavkooPriceWidget(
                   now: 'SAR 76.00',
                   before: 'SAR 80.00',
-                  off: '-5 %',
+                  off: '-5%',
                   size: 26,
                   isInLine: true),
             ),

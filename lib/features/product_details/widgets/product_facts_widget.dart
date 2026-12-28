@@ -87,7 +87,6 @@ class ProductFactsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDigital = product.productType == 'digital';
-    final String type = getTranslated('${product.productType}', context) ?? '';
 
     return LavkooGroupWidget(
       title: getTranslated('general_information', context)!,
@@ -99,11 +98,12 @@ class ProductFactsWidget extends StatelessWidget {
           LavkooFactWidget(
               name: getTranslated('category', context)!, value: category!),
         LavkooFactWidget(
-          name: getTranslated('product_type', context)!,
-          value: isDigital && product.digitalProductType != null
-              ? '$type (${getTranslated(product.digitalProductType, context)})'
-              : type,
-        ),
+            name: getTranslated('product_type', context)!,
+            value: getTranslated('${product.productType}', context) ?? ''),
+        if (isDigital && product.digitalProductType != null)
+          LavkooFactWidget(
+              name: getTranslated('when_the_file_is_given', context)!,
+              value: getTranslated(product.digitalProductType, context)!),
         if (!isDigital && product.unit != null)
           LavkooFactWidget(
               name: getTranslated('product_unit', context)!,

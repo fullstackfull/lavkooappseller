@@ -46,9 +46,8 @@ class BestSellersWidget extends StatelessWidget {
         title: isMonthKnown
             ? getTranslated('best_sellers_of_the_month', context)!
             : getTranslated('top_selling_products', context)!,
-        onViewAll: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) =>
-                const ProductListScreen(title: 'top_selling_products'))),
+        onViewAll: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const ProductListScreen())),
       ),
       LavkooCardWidget(
         margin: const EdgeInsets.symmetric(horizontal: 16),

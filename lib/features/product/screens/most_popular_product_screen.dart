@@ -11,7 +11,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product/widgets/rated_product_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 
-/// What buyers rate highest: a wall of pictures, each with its mark in the corner.
+/// What buyers wrote about most: a wall of pictures, each with its mark in the corner.
 class MostPopularProductScreen extends StatefulWidget {
   const MostPopularProductScreen({super.key});
 

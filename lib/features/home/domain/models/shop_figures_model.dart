@@ -187,11 +187,14 @@ class BestSeller {
   final List<double?> series;
 
   /// How many days the stock lasts if the days to come sell like those of the period that have passed.
-  int? get daysTheStockLasts {
-    final int passed = series.where((double? sold) => sold != null).length;
-    if (stock == null || units <= 0 || passed == 0) return null;
+  int? get daysTheStockLasts => daysThatLast(stock);
 
-    return stock! * passed ~/ units;
+  /// The same for what stands on the shelf now, which may have changed since the figures were read.
+  int? daysThatLast(int? left) {
+    final int passed = series.where((double? sold) => sold != null).length;
+    if (left == null || units <= 0 || passed == 0) return null;
+
+    return left * passed ~/ units;
   }
 
   factory BestSeller.fromJson(Map<String, dynamic> json) => BestSeller(

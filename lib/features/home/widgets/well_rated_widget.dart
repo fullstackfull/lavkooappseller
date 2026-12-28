@@ -26,8 +26,7 @@ class WellRatedWidget extends StatelessWidget {
         title: getTranslated('most_popular_products', context)!,
         onViewAll: products.length > 4
             ? () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const ProductListScreen(
-                    isPopular: true, title: 'most_popular_products')))
+                builder: (_) => const ProductListScreen(isPopular: true)))
             : null,
       ),
       SingleChildScrollView(

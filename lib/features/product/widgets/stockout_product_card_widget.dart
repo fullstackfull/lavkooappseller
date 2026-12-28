@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/limited_stock_product_update_dialog.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_actions_widget.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/stock_lasts_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/screens/product_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -67,6 +68,8 @@ class StockOutProductWidget extends StatelessWidget {
               label: getTranslated('update_stock', context)!,
               onTap: () => _putMoreThere(context)),
         ]),
+        StockLastsWidget(
+            product: productModel, padding: const EdgeInsets.only(top: 4)),
         const SizedBox(height: 6),
         LavkooProductNameWidget(
             name: productModel.name,
@@ -118,7 +121,7 @@ class _Left extends StatelessWidget {
     final int left = product.currentStock ?? 0;
     if (LavkooVesselWidget.stateOf(left, 0) == LavkooLevel.gone) {
       return Text(getTranslated('stock_gone_one', context)!,
-          style: LavkooType.title.copyWith(color: palette.error));
+          style: LavkooType.title.copyWith(color: palette.warning));
     }
 
     return Row(

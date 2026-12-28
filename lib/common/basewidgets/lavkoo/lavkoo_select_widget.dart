@@ -19,6 +19,7 @@ class LavkooSelectWidget<T> extends StatelessWidget {
     this.isNamedAbove = false,
     this.leadingOf,
     this.isTaken,
+    this.fault,
   });
 
   /// Already in the words of the reader, as are [options] and [placeholder].
@@ -38,6 +39,9 @@ class LavkooSelectWidget<T> extends StatelessWidget {
   /// Whether an option was picked before and cannot be picked again.
   final bool Function(T option)? isTaken;
 
+  /// What is wrong with the answer.
+  final String? fault;
+
   static const int _fewEnoughToSee = 8;
 
   Future<void> _open(BuildContext context) async {
@@ -52,6 +56,7 @@ class LavkooSelectWidget<T> extends StatelessWidget {
         placeholder: placeholder,
         isRequired: isRequired,
         isNamedAbove: isNamedAbove,
+        fault: fault,
         onTap: onChosen == null ? null : () => _open(context),
       );
 }

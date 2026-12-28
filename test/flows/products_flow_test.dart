@@ -172,6 +172,7 @@ void main() {
           'end_date': '11/15/2026 06:05:00 PM',
           'brand_ids': jsonEncode(<int>[1, 2]),
           'category_ids': jsonEncode(<int>[3]),
+          'filter_category_ids': jsonEncode(<int>[3]),
           'filter_sub_category_ids': jsonEncode(<int>[4]),
           'product_status': jsonEncode(<int>[1]),
           'request_status': '2',

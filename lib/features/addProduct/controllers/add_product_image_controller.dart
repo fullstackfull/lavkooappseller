@@ -1,10 +1,9 @@
 import 'dart:convert';
-import 'dart:developer';
-import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
@@ -14,446 +13,279 @@ import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_pro
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
+/// What a picture of a product is for.
+enum ProductPicture { main, sharing, ofAShade, further }
 
-class AddProductImageController extends ChangeNotifier {
-  final AddProductServiceInterface shopServiceInterface;
-
+/// The pictures of a product: those the server has, and those chosen in the form and not yet sent.
+class AddProductImageController extends ChangeNotifier
+    with TellsWhatWasNotRead {
   AddProductImageController({required this.shopServiceInterface});
 
-  XFile? _selectedLogoFile;
-  XFile? _selectedCoverFile;
-  XFile? _selectedMetaImageFile;
-  XFile? _selectedCoveredImageFile;
-  List <XFile>_productImage = [];
-  final bool _isMultiply = false;
-  bool get isMultiply => _isMultiply;
-  XFile? get selectedLogoFile => _selectedLogoFile;
-  XFile? get selectedCoverFile => _selectedCoverFile;
-  XFile? get selectedMetaImageFile => _selectedMetaImageFile;
-  XFile? get selectedCoveredImageFile => _selectedCoveredImageFile;
-  List<XFile> get productImage => _productImage;
+  final AddProductServiceInterface shopServiceInterface;
 
+  ImageModel? _thumbnailImageModel;
+  ImageModel? get thumbnailImageModel => _thumbnailImageModel;
+  XFile? get selectedLogoFile => _thumbnailImageModel?.image;
 
+  /// Shown where somebody shares the product. It is the main picture until it gets one of its own.
+  ImageModel? _metaImageModel;
+  ImageModel? get metaImageModel => _metaImageModel;
+  XFile? get selectedMetaImageFile => _metaImageModel?.image;
+  bool _isSharedWithItsOwn = false;
 
-  late ImageModel thumbnailImageModel;
-  late ImageModel metaImageModel;
-  List<ImageModel> imagesWithColor = [];
-  List<ColorImage> previousColorImage = [];
-  List<ImageModel> withoutColor = [];
-  List<String> imageKeysWithColor = [];
-  List<String> imageKeysWithoutColor = [];
-  List<ColorImage> colorImageObject = [];
-  int totalSelectedImages = 0;
+  /// One place for every shade, in the order of the shades.
+  List<ImageModel> imagesWithColor = <ImageModel>[];
 
+  /// Further pictures that are still to be sent, and those the server has.
+  List<ImageModel> withoutColor = <ImageModel>[];
+  List<ImageFullUrl> imagesWithoutColor = <ImageFullUrl>[];
+
+  /// What the product is saved with: the names of all its pictures, and of those that belong to a shade.
+  List<Map<String, dynamic>>? productReturnImageList = <Map<String, dynamic>>[];
+  List<ColorImage> colorImageObject = <ColorImage>[];
+  List<ColorImage> _keptOfAShade = <ColorImage>[];
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
-  List<Map<String, dynamic>>? productReturnImageList  = [];
-  List<String> imagesWithColorForUpdate = [];
 
-
-  void pickImage(bool isLogo,bool isMeta, bool isRemove, int? index, {bool update = false, bool isAddProduct = false}) async {
-    if(isRemove) {
-      totalSelectedImages--;
-      _selectedLogoFile = null;
-      _selectedCoverFile = null;
-      _selectedMetaImageFile = null;
-      _selectedCoveredImageFile = null;
-      _productImage = [];
-      imagesWithColor =[];
-      withoutColor =[];
-    }else {
-
-      totalSelectedImages ++;
-      if (isLogo) {
-        _selectedLogoFile =  await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!,
-        );
-
-        if(_selectedLogoFile != null) {
-          thumbnailImageModel = ImageModel(type: 'thumbnail', color: '', image: _selectedLogoFile);
-          if(isAddProduct){
-            metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedLogoFile);
-            _selectedMetaImageFile = selectedLogoFile;
-          }
-        }
-      } else if(isMeta) {
-        _selectedMetaImageFile =  await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!,
-        );
-
-        if(_selectedMetaImageFile != null) {
-          metaImageModel = ImageModel(type: 'meta', color: '', image: _selectedMetaImageFile);
-        }
-      } else {
-        _selectedCoveredImageFile = await ImageValidationHelper.validateAndPickImage(
-          source: ImageSource.gallery,
-          context: Get.context!
-        );
-
-        if (_selectedCoveredImageFile != null && index != null) {
-          if(update) {
-            totalSelectedImages --;
-          }
-          imagesWithColor[index].image =  _selectedCoveredImageFile;
-          imagesWithColor[index].type =  'product';
-        } else if(_selectedCoveredImageFile != null) {
-          withoutColor.add(ImageModel(image: _selectedCoveredImageFile, type: 'product',color: ''));
-        }
-      }
-    }
-    notifyListeners();
-  }
-
-
-
-  Future addProductImage(BuildContext context, ImageModel imageForUpload, Function callback, {bool update =false, int? index, int? productId}) async {
-
-    bool isColorVariationActive = Provider.of<VariationController>(context, listen: false).attributeList![0].active;
-
-    _isLoading = true;
-    notifyListeners();
-
-    ApiResponse response = await shopServiceInterface.addImage(context, imageForUpload, isColorVariationActive);
-
-
-    if(response.response != null && response.response!.statusCode == 200) {
-      totalUploaded ++;
-      _isLoading = false;
-      Map map = jsonDecode(response.response!.data);
-
-
-      String? name = map["image_name"];
-      String? type = map["type"];
-      if (name != null) _uploadedInThisTry.add(name);
-      if(type == 'product'){
-        if(map["image_name"] != null && map["image_name"] != "null"){
-          productReturnImageList?.add({
-            "image_name" : name,
-            "storage" : map['storage'] ?? "public",
-          });
-        }
-
-        if(isColorVariationActive){
-
-          if(update && map["color_image"]['color'] != null && index != null && (index < imagesWithColorForUpdate.length )){
-
-
-            String? previousColor = map["color_image"]['color'];
-
-            int imageIndex = colorImageObject.indexWhere((v) => v.color == previousColor);
-
-            if(imageIndex != -1) {
-              colorImageObject[imageIndex] = ColorImage(
-                color: previousColor,
-                imageName: ImageFullUrl(key: name),
-                storage: map['storage'],
-              );
-            }else {
-              int i = imagesWithColor.indexWhere((v) => v.color == previousColor);
-              ///if previous color remove form previous screen and add new that time it will return -1
-              if(i == -1) {
-                colorImageObject.add(ColorImage(
-                  color: previousColor,
-                  imageName: ImageFullUrl(key: name),
-                  storage: map['storage'],
-                ));
-              }
-            }
-
-          }else{
-            colorImageObject.add(ColorImage(color:  map['color_image'] != null ? map['color_image']['color'] : null, imageName: ImageFullUrl(key: name), storage: map['storage']));
-          }
-        }
-      }
-
-      callback(true, name, type, map['color_image'] != null ? map['color_image']['color'] : null);
-      notifyListeners();
-    }else {
-      _isLoading = false;
-      ApiChecker.
-      checkApi( response);
-      showCustomSnackBarWidget(getTranslated('image_upload_failed', Get.context!), Get.context!);
-    }
-    notifyListeners();
-  }
-
-
-
-  final Set<String> _uploadedInThisTry = <String>{};
-
-  /// A product the server refused is sent again with all its pictures: those that were taken in with the refused one are not its own.
-  void forgetTheUploadsOfTheLastTry() {
-    productReturnImageList?.removeWhere((Map<String, dynamic> image) => _uploadedInThisTry.contains(image['image_name']));
-    colorImageObject.removeWhere((ColorImage image) => _uploadedInThisTry.contains(image.imageName?.key));
-    _uploadedInThisTry.clear();
-  }
-
+  /// How many pictures of this try the server has taken in.
   int totalUploaded = 0;
-  void initUpload(){
-    totalUploaded = 0;
+  final Set<String> _uploadedInThisTry = <String>{};
+  final List<ColorImage> _replaced = <ColorImage>[];
+
+  static String _bare(String? colour) => (colour ?? '').replaceAll('#', '');
+
+  Future<void> pickImage(ProductPicture picture, {int shade = 0}) async {
+    final XFile? picked = await ImageValidationHelper.validateAndPickImage(
+        source: ImageSource.gallery, context: Get.context!);
+    if (picked == null) return;
+
+    switch (picture) {
+      case ProductPicture.main:
+        _thumbnailImageModel =
+            ImageModel(type: 'thumbnail', color: '', image: picked);
+        if (!_isSharedWithItsOwn) {
+          _metaImageModel = ImageModel(type: 'meta', color: '', image: picked);
+        }
+      case ProductPicture.sharing:
+        _isSharedWithItsOwn = true;
+        _metaImageModel = ImageModel(type: 'meta', color: '', image: picked);
+      case ProductPicture.ofAShade:
+        imagesWithColor[shade]
+          ..image = picked
+          ..type = 'product';
+      case ProductPicture.further:
+        withoutColor.add(ImageModel(type: 'product', color: '', image: picked));
+    }
     notifyListeners();
   }
 
-  void removeImage(int index,bool fromColor){
-    if(fromColor){
-      if (kDebugMode) {
-        debugPrint('==$index/${imagesWithColor[index].image}/${imagesWithColor[index].color}');
-      }
+  /// Takes back a picture that was not sent yet.
+  void removeImage(int index, bool fromColor) {
+    if (fromColor) {
       imagesWithColor[index].image = null;
-    }else{
+    } else {
       withoutColor.removeAt(index);
     }
     notifyListeners();
   }
 
-
-  List<String> imagesWithoutColor = [];
-  ProductImagesModel? productImagesModel;
-
-  Future<void> getProductImage(String id, {bool isStorePreviousImage = false, bool isUpdate = true}) async {
-    imagesWithoutColor = [];
-    productReturnImageList = [];
-    colorImageObject = [];
-    imagesWithColorForUpdate =[];
-    imageKeysWithColor = [];
-    imageKeysWithoutColor = [];
+  /// Sends one picture. The product, which is sent after its pictures, names them by what the server answers here.
+  Future<bool> addProductImage(
+      BuildContext context,
+      ImageModel imageForUpload,
+      void Function(bool isTaken, String? name, String? type, String? colour)
+          callback) async {
+    final bool isOfAShade =
+        Provider.of<VariationController>(context, listen: false).hasColours;
     _isLoading = true;
-    if(isUpdate) {
-      notifyListeners();
-    }
-    ApiResponse apiResponse = await shopServiceInterface.getProductImage(id);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      imagesWithoutColor = [];
-      productReturnImageList = [];
-      imagesWithColorForUpdate =[];
-      colorImageObject.clear();
-      _isLoading = false;
-      productImagesModel = ProductImagesModel.fromJson(apiResponse.response?.data);
+    notifyListeners();
 
-      if(productImagesModel!.colorImage!.isNotEmpty) {
-        colorImageObject = productImagesModel?.colorImage ?? [];
+    final ApiResponse answer = await shopServiceInterface.addImage(
+        context, imageForUpload, isOfAShade);
+    _isLoading = false;
 
-        if(isStorePreviousImage) {
-          previousColorImage = [];
-          previousColorImage.addAll(productImagesModel?.colorImage ?? []);
-          // previousColorImage = productImagesModel?.colorImage ?? [];
-          for (var v in previousColorImage) {
-            debugPrint('-----------previous image value------${v.imageName?.key} || ${v.imageName?.path} || ${v.color} || ${v.storage}');
-          }
-        }
-
-        for(int i = 0; i<productImagesModel!.colorImage!.length; i++) {
-          ColorImage img = productImagesModel!.colorImage![i];
-
-          if(img.color != null){
-            imagesWithColorForUpdate.add(img.imageName?.key ??'');
-            log("===>vai response ==> ${img.color}");
-          }
-
-
-          if(imagesWithColor.isNotEmpty) {
-            for(int index=0; index<imagesWithColor.length; index++) {
-              log("withcolor==> ${imagesWithColor[index].color}----> ${img.color}");
-              String retColor = imagesWithColor[index].color!;
-              String? bb;
-              if(retColor.contains('#')){
-                bb = retColor.replaceAll('#', '');
-              }
-              log("withcolor==>chk $bb----> ${img.color}");
-              if(bb == img.color) {
-                setStringImage(index, img.imageName?.key  ?? '', img.color ?? '', path: img.imageName?.path);
-                imageKeysWithColor.add(img.imageName?.key ?? '');
-              }
-            }
-          }
-          // if(img.color == null){
-          //   imagesWithoutColor.add(img.imageName?.path ?? '');
-          //   withoutColorKeys.add(img.imageName?.key ?? '');
-          // }
-        }
-      }
-
-      List<String> pathList = [];
-      List<Map<String, dynamic>> keyList = [];
-      final Set<String> colorImagesPaths = {};
-
-      for(final imageModel in imagesWithColor) {
-        if(imageModel.colorImage?.imageName?.path != null) {
-          colorImagesPaths.add(imageModel.colorImage!.imageName!.path!);
-
-        }
-      }
-
-
-      for(int i = 0; i < (productImagesModel?.images?.length ?? 0); i++) {
-        if(productImagesModel?.images?[i].path != '') {
-
-          if(!colorImagesPaths.contains(productImagesModel?.images?[i].path)) {
-            pathList.add(productImagesModel?.images![i].path ?? '');
-
-          }
-
-          keyList.add({
-            "image_name" : productImagesModel?.images![i].key ?? '',
-            "storage" : productImagesModel?.imagesStorage![i].storage ?? 'public',
-          });
-
-          imageKeysWithoutColor.add(productImagesModel?.images![i].key ?? '');
-
-        }
-      }
-
-      imagesWithoutColor.addAll(pathList);
-      productReturnImageList?.addAll(keyList);
-
+    final bool isTaken = answer.response?.statusCode == 200;
+    if (isTaken) {
+      final Map<String, dynamic> taken = jsonDecode(answer.response!.data);
+      totalUploaded++;
+      _takeIn(taken, isOfAShade: isOfAShade);
+      callback(true, taken['image_name'], taken['type'],
+          taken['color_image']?['color']);
     } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
+      ApiChecker.checkApi(answer,
+          otherwise: getTranslated('image_upload_failed', Get.context!));
+    }
+    notifyListeners();
+
+    return isTaken;
+  }
+
+  void _takeIn(Map<String, dynamic> taken, {required bool isOfAShade}) {
+    final String? name = taken['image_name'];
+    if (name == null || name == 'null') return;
+
+    _uploadedInThisTry.add(name);
+    if (taken['type'] != 'product') return;
+
+    final String storage = taken['storage'] ?? 'public';
+    productReturnImageList
+        ?.add(<String, dynamic>{'image_name': name, 'storage': storage});
+    if (isOfAShade) {
+      _keepForItsShade(ColorImage(
+          color: taken['color_image']?['color'],
+          imageName: ImageFullUrl(key: name),
+          storage: storage));
+    }
+  }
+
+  void _keepForItsShade(ColorImage picture) {
+    final int place = picture.color == null
+        ? -1
+        : colorImageObject
+            .indexWhere((ColorImage known) => known.color == picture.color);
+    if (place < 0) {
+      colorImageObject.add(picture);
+    } else {
+      colorImageObject[place] = picture;
+    }
+  }
+
+  /// A product the server refused is sent again with all its pictures: those that were taken in with the refused one are not its own.
+  void forgetTheUploadsOfTheLastTry() {
+    totalUploaded = 0;
+    _replaced.clear();
+    productReturnImageList?.removeWhere((Map<String, dynamic> image) =>
+        _uploadedInThisTry.contains(image['image_name']));
+    colorImageObject.removeWhere((ColorImage image) =>
+        _uploadedInThisTry.contains(image.imageName?.key));
+    for (final ColorImage kept in _keptOfAShade) {
+      if (!colorImageObject.contains(kept)) _keepForItsShade(kept);
+    }
+    _uploadedInThisTry.clear();
+  }
+
+  /// The pictures the server has of a product. Read after its shades, so that each finds its own.
+  Future<void> getProductImage(String id) async {
+    _isLoading = true;
+    readsAgain();
+    final ApiResponse answer = await shopServiceInterface.getProductImage(id);
+    _isLoading = false;
+    if (answer.response?.statusCode == 200) {
+      _keep(ProductImagesModel.fromJson(answer.response!.data));
+    } else {
+      wasNotRead(answer);
     }
     notifyListeners();
   }
 
-  void setStringImage(int index, String image, String colorCode, {String? path}) {
-    imagesWithColor[index].imageString = image;
-    imagesWithColor[index].colorImage = ColorImage(color: colorCode, imageName: ImageFullUrl(key: image, path: path));
-  }
+  void _keep(ProductImagesModel atTheServer) {
+    _keptOfAShade = <ColorImage>[...?atTheServer.colorImage];
+    colorImageObject = <ColorImage>[..._keptOfAShade];
 
-
-
-  void removeProductImage ({bool isUpdate = false}) {
-    _selectedLogoFile = null;
-    _selectedCoverFile = null;
-    _selectedMetaImageFile = null;
-    _selectedCoveredImageFile = null;
-
-    withoutColor = [];
-    productReturnImageList = [];
-    colorImageObject = [];
-    imagesWithColor = [];
-    _productImage = [];
-
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-  Future<void> deleteProductImage(String id, String name, String? color, {bool updateProductImage = true, bool isCheckError = true}) async {
-    //_isLoading = true;
-    ApiResponse apiResponse = await shopServiceInterface.deleteProductImage(id, name, color);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      if(updateProductImage) {
-        getProductImage(id);
-      }
-    } else {
-      if(isCheckError) {
-        ApiChecker.checkApi(apiResponse);
-
+    final Set<String?> ofAShade = <String?>{};
+    for (final ImageModel place in imagesWithColor) {
+      place.colorImage = null;
+      for (final ColorImage picture in _keptOfAShade) {
+        if (picture.color == null || picture.color != _bare(place.color)) {
+          continue;
+        }
+        place
+          ..imageString = picture.imageName?.key
+          ..colorImage = picture;
+        ofAShade.add(picture.imageName?.key);
       }
     }
-    notifyListeners();
+
+    final List<ImageFullUrl> pictures = <ImageFullUrl>[
+      for (final ImageFullUrl picture
+          in atTheServer.images ?? const <ImageFullUrl>[])
+        if (picture.path?.isNotEmpty ?? false) picture,
+    ];
+    imagesWithoutColor = <ImageFullUrl>[
+      for (final ImageFullUrl picture in pictures)
+        if (!ofAShade.contains(picture.key)) picture,
+    ];
+    productReturnImageList = <Map<String, dynamic>>[
+      for (final ImageFullUrl picture in pictures)
+        <String, dynamic>{
+          'image_name': picture.key,
+          'storage': atTheServer.storageOf(picture.key) ?? 'public',
+        },
+    ];
+  }
+
+  /// Everything as for a product that has no picture yet.
+  void removeProductImage({bool isUpdate = false}) {
+    _thumbnailImageModel = null;
+    _metaImageModel = null;
+    _isSharedWithItsOwn = false;
+    imagesWithColor = <ImageModel>[];
+    withoutColor = <ImageModel>[];
+    imagesWithoutColor = <ImageFullUrl>[];
+    productReturnImageList = <Map<String, dynamic>>[];
+    colorImageObject = <ColorImage>[];
+    _keptOfAShade = <ColorImage>[];
+    _uploadedInThisTry.clear();
+    _replaced.clear();
+    if (isUpdate) notifyListeners();
+  }
+
+  /// Takes away a picture the server has. It cannot be brought back.
+  Future<bool> deleteProductImage(String id, String name, String? color) async {
+    final bool isGone = await _deleteAtTheServer(id, name, color);
+    if (isGone) await getProductImage(id);
+
+    return isGone;
+  }
+
+  Future<bool> _deleteAtTheServer(String id, String name, String? color) async {
+    final ApiResponse answer =
+        await shopServiceInterface.deleteProductImage(id, name, color);
+    final bool isGone = answer.response?.statusCode == 200;
+    if (!isGone) ApiChecker.checkApi(answer);
+
+    return isGone;
   }
 
   void addWithColorImage(String? colorCode, {bool isUpdate = false}) {
     imagesWithColor.add(ImageModel(color: colorCode));
-
-    if(isUpdate) {
-      notifyListeners();
-    }
+    if (isUpdate) notifyListeners();
   }
 
-  void removeWithColorImage(int index){
+  void removeWithColorImage(int index) {
     imagesWithColor.removeAt(index);
     notifyListeners();
   }
 
-
-
-
   void emptyWithColorImage() {
-    imagesWithColor = [];
+    imagesWithColor = <ImageModel>[];
   }
 
-  final List<ColorImage> _deletedColorImageList = [];
+  /// Sends the pictures of the shades that got a new one. Answers whether all of them were taken in.
+  Future<bool> onUploadColorImages(BuildContext context) async {
+    for (final ImageModel place in <ImageModel>[...imagesWithColor]) {
+      if (place.image == null) continue;
 
-  Future<void> onUploadColorImages({required BuildContext context, required bool isUpdate, required int? productId, required Function callBack}) async {
-    _deletedColorImageList.clear();
-
-    if(imagesWithColor.isNotEmpty){
-      for(int i = 0; i < imagesWithColor.length; i++) {
-
-        ///get delete productImages before update new Color image
-        await onDeleteAllProductImage(isUpdate, productId, i);
-
-        if(imagesWithColor[i].image != null && context.mounted){
-          await addProductImage(context, imagesWithColor[i], callBack, index: i, update: isUpdate);
-        }
-
+      final ColorImage? before = place.colorImage;
+      if (!context.mounted ||
+          !await addProductImage(context, place, (_, __, ___, ____) {})) {
+        return false;
       }
+      if (before?.imageName?.key != null) _replaced.add(before!);
     }
+
+    return true;
   }
 
-  Future<void> onDeleteAllProductImage(bool update, int? productId, int? index) async {
-    // Exit early if conditions aren't met
-    if (!update || productId == null || previousColorImage.isEmpty || index != 0) {
-      return;
-    }
-
-    bool isImageDeleted = false;
-
-    // Iterate over withColor list
-    for (var element in imagesWithColor) {
-      String? imgColor = element.color?.replaceAll('#', '');
-
-      // Find matching color index
-      int i = previousColorImage.indexWhere((v) => v.color == imgColor);
-
-      // Ensure valid index and both image and key are present
-      if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
-        isImageDeleted = true;
-      }
-    }
-
-    // If an image is marked for deletion, update state and delete images
-
-    debugPrint('-------is delete-----$isImageDeleted');
-    if (isImageDeleted) {
-      _isLoading = true;
-      notifyListeners();
-
-      // Perform image deletion
-      await Future.forEach(imagesWithColor, (element) async {
-        String? imgColor = element.color?.replaceAll('#', '');
-
-        int i = previousColorImage.indexWhere((v) => v.color == imgColor);
-
-        if (i != -1 && previousColorImage[i].imageName?.key != null && element.image != null) {
-          _deletedColorImageList.add(previousColorImage[i]);
-        }
-      });
-
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
-
-
+  /// The pictures that were replaced go once the product was saved without them.
   Future<void> onDeleteColorImages(Product product) async {
-    if(_deletedColorImageList.isNotEmpty){
-      await Future.forEach(_deletedColorImageList, (image) async {
-        await deleteProductImage(product.id.toString(), image.imageName!.key!, null, isCheckError: true);
-
-      });
-      await getProductImage(product.id.toString());
-
-      _deletedColorImageList.clear();
+    for (final ColorImage picture in <ColorImage>[..._replaced]) {
+      await _deleteAtTheServer('${product.id}', picture.imageName!.key!, null);
     }
+    _replaced.clear();
   }
-
-
 }

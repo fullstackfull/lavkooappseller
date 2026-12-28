@@ -62,6 +62,13 @@ class ProductImagesModel {
 
   }
 
+  String? storageOf(String? name) {
+    for (final ImagesStorage kept in imagesStorage ?? const <ImagesStorage>[]) {
+      if (kept.imageName == name) return kept.storage;
+    }
+    return null;
+  }
+
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['images'] = images;

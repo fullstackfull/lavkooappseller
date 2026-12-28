@@ -14,6 +14,7 @@ class LavkooFieldWidget extends StatelessWidget {
     this.media,
     this.isRequired = false,
     this.trailing,
+    this.fault,
     this.margin = const EdgeInsets.only(bottom: 16),
   });
 
@@ -29,6 +30,9 @@ class LavkooFieldWidget extends StatelessWidget {
   final String? media;
   final bool isRequired;
   final Widget? trailing;
+
+  /// What is wrong with the answer. A field that is typed in says it itself, through its `errorText`.
+  final String? fault;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -60,13 +64,13 @@ class LavkooFieldWidget extends StatelessWidget {
             ),
             child,
             if (fault != null)
-              LavkooGrowWidget(child: _fault(palette))
-            else if (media != null)
+              LavkooGrowWidget(child: LavkooFaultWidget(fault!)),
+            if (media != null)
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: MediaGuidanceWidget(of: media!, otherwise: note),
               )
-            else if (note?.isNotEmpty ?? false)
+            else if (fault == null && (note?.isNotEmpty ?? false))
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
                 child: Text(note!,
@@ -76,26 +80,33 @@ class LavkooFieldWidget extends StatelessWidget {
           ]),
     );
   }
+}
 
-  Widget _fault(LavkooPalette palette) => Semantics(
-        liveRegion: true,
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
-          child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: <Widget>[
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(Icons.error_outline_rounded,
-                      size: 16, color: palette.error),
-                ),
-                Expanded(
-                  child: Text(fault!,
-                      style: LavkooType.note.copyWith(
-                          fontSize: 13, height: 1.5, color: palette.error)),
-                ),
-              ]),
-        ),
-      );
+/// What is wrong with an answer that is not typed, right under it.
+class LavkooFaultWidget extends StatelessWidget {
+  const LavkooFaultWidget(this.words, {super.key});
+
+  final String words;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color ink = LavkooPalette.of(context).error;
+
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: 4, top: 7),
+        child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Icon(Icons.error_outline_rounded, size: 17, color: ink),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(words,
+                    style: LavkooType.small.copyWith(color: ink, height: 1.35)),
+              ),
+            ]),
+      ),
+    );
+  }
 }

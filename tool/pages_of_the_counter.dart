@@ -5,6 +5,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:print_bluetooth_thermal/print_bluetooth_thermal.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_tab_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/barcode/screens/bar_code_generator_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -141,6 +142,26 @@ final Map<String, Widget Function()> pagesOfTheCounter =
   'product-restock': () => _withAProduct((Product product) =>
       LimitedStockQuantityUpdateDialogWidget(product: product)),
   'stock-adjust': _theProduct,
+  'form-new-basics': () => const AddProductTabView(),
+  'form-new-missing': () => const AddProductTabView(),
+  'form-new-pictures': () => const AddProductTabView(),
+  'form-new-kinds': () => const AddProductTabView(),
+  'form-new-price': () => const AddProductTabView(),
+  'form': _theForm,
+  'form-basics': _theForm,
+  'form-pictures': _theForm,
+  'form-kinds': _theForm,
+  'form-files': _theForm,
+  'form-price': _theForm,
+  'form-price-alone': _theForm,
+  'form-search': _theForm,
+  'form-search-message': _theForm,
+  'form-pen-name': _theForm,
+  'form-pen-price': _theForm,
+  'form-pen-search': _theForm,
+  'form-helper': () => const AddProductTabView(),
+  'form-helper-words': () => const AddProductTabView(),
+  'form-helper-picture': () => const AddProductTabView(),
   'barcode': () => _OfTheShop(
       page: (Product product) => BarCodeGenerateScreen(product: product)),
   'invoice': () => InVoiceScreen(orderId: _order),
@@ -184,6 +205,42 @@ const Map<String, List<String>> touchedOnThePagesOfTheCounter =
   'product-reviews': <String>['reviews'],
   'product-stock': <String>['stock'],
   'stock-adjust': <String>['stock', 'correct_stock'],
+  'form-new-basics': <String>['chapter_basics'],
+  'form-new-missing': <String>['chapter_basics', 'next: chapter_pictures'],
+  'form-new-pictures': <String>['chapter_pictures', 'next: chapter_kinds'],
+  'form-new-kinds': <String>['chapter_kinds', 'comes_in_shades_or_sizes'],
+  'form-new-price': <String>['chapter_price', 'next: chapter_search'],
+  'form-basics': <String>['chapter_basics'],
+  'form-pictures': <String>['chapter_pictures'],
+  'form-kinds': <String>['chapter_kinds'],
+  'form-files': <String>['chapter_files'],
+  'form-price': <String>['chapter_price'],
+  'form-price-alone': <String>['chapter_price_alone'],
+  'form-search': <String>['chapter_search'],
+  'form-search-message': <String>[
+    'chapter_search',
+    'in_a_message',
+    'how_much_may_be_shown',
+  ],
+  'form-pen-name': <String>[
+    'chapter_basics',
+    'button ask_the_helper: product_name',
+    'button ask_the_helper: its_place_in_the_shop',
+  ],
+  'form-pen-price': <String>[
+    'chapter_price',
+    'button ask_the_helper: pricing_and_others',
+  ],
+  'form-pen-search': <String>[
+    'chapter_search',
+    'button ask_the_helper: product_seo',
+  ],
+  'form-helper': <String>['the_helper_can_begin'],
+  'form-helper-words': <String>[
+    'the_helper_can_begin',
+    'generate_product_name'
+  ],
+  'form-helper-picture': <String>['the_helper_can_begin', 'from_a_picture'],
   'order-edit-save': <String>['save_changes'],
   'order-address-empty': <String>['save_the_address'],
 };
@@ -309,6 +366,9 @@ Widget _overAReturn(
 
 Widget _theProduct() => _OfTheShop(
     page: (Product product) => ProductDetailsScreen(productModel: product));
+
+Widget _theForm() =>
+    _OfTheShop(page: (Product product) => AddProductTabView(product: product));
 
 /// A sheet about the product that is asked for, over the list of the goods.
 Widget _withAProduct(Widget Function(Product product) sheet) => _Over(

@@ -1,93 +1,63 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/tax_vat_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_product_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
-
-class AddProductTaxController extends ChangeNotifier {
-  final AddProductServiceInterface addProductServiceInterface;
-
+/// The taxes of the platform, and those a product is sold with.
+class AddProductTaxController extends ChangeNotifier with TellsWhatWasNotRead {
   AddProductTaxController({required this.addProductServiceInterface});
 
-  List<TaxVatModel>  _taxVatList = [];
+  final AddProductServiceInterface addProductServiceInterface;
+
+  List<TaxVatModel> _taxVatList = <TaxVatModel>[];
   List<TaxVatModel> get taxVatList => _taxVatList;
 
-  List<TaxVatModel>  _selectedTaxList = [];
+  List<TaxVatModel> _selectedTaxList = <TaxVatModel>[];
   List<TaxVatModel> get selectedTaxList => _selectedTaxList;
 
-
   Future<void> getTaxVatList() async {
-    _taxVatList = [];
-    _selectedTaxList = [];
-    ApiResponse response = await addProductServiceInterface.getTaxVatList();
-    if (response.response != null && response.response!.statusCode == 200) {
-      response.response?.data.forEach((vatTax) {
-        _taxVatList.add(TaxVatModel.fromJson(vatTax));
-      });
-
-      if (_taxVatList.isNotEmpty) {
-        _taxVatList.insert(0, TaxVatModel(id: 0, name: "All"));
-      }
+    readsAgain();
+    final ApiResponse answer = await addProductServiceInterface.getTaxVatList();
+    if (answer.response?.statusCode == 200) {
+      _taxVatList = <TaxVatModel>[
+        for (final dynamic tax in answer.response!.data)
+          TaxVatModel.fromJson(tax),
+      ];
     } else {
-      ApiChecker.checkApi(response);
+      wasNotRead(answer);
     }
     notifyListeners();
   }
 
-  void addToSelectedTaxList(TaxVatModel taxVatModel){
-    _selectedTaxList.add(taxVatModel);
-    notifyListeners();
-  }
-
-  void removeToSelectedTaxList(TaxVatModel taxVatModel, int index){
-    _selectedTaxList.removeAt(index);
-    notifyListeners();
-  }
-
-  bool isSelected (TaxVatModel taxVatModel) {
-    for(TaxVatModel tvModel in _selectedTaxList){
-      if(taxVatModel.id == tvModel.id) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-
+  /// The taxes [product] is sold with, or none for a new one.
   void setProductVatTax(List<TaxVats>? taxVats) {
-    if(taxVats != null && taxVats.isNotEmpty) {
-      for(TaxVats taxVat  in taxVats) {
-        _selectedTaxList.add(taxVat.tax!);
-      }
-    }
+    _selectedTaxList = <TaxVatModel>[
+      for (final TaxVats of in taxVats ?? const <TaxVats>[])
+        if (of.tax case final TaxVatModel tax) tax,
+    ];
   }
 
+  bool isSelected(TaxVatModel tax) => _selectedTaxList
+      .any((TaxVatModel selected) => selected.id == tax.id);
 
-  void setAIProductVatTax(List<TaxVatModel>? taxVats) {
-    if(taxVats != null && taxVats.isNotEmpty) {
-      for(TaxVatModel taxVat  in taxVats) {
-        if(!checkContains(taxVat)) {
-          _selectedTaxList.add(taxVat);
-        }
-      }
-    }
+  void addToSelectedTaxList(TaxVatModel tax) {
+    if (!isSelected(tax)) _selectedTaxList.add(tax);
     notifyListeners();
   }
 
-  bool checkContains(TaxVatModel? vatTRax) {
-    if(_selectedTaxList.isNotEmpty && vatTRax != null){
-      for(TaxVatModel tax in _selectedTaxList) {
-        if(tax.id == vatTRax.id) {
-          return true;
-        }
-      }
-    }
-    return false;
+  void removeToSelectedTaxList(TaxVatModel tax) {
+    _selectedTaxList
+        .removeWhere((TaxVatModel selected) => selected.id == tax.id);
+    notifyListeners();
   }
 
-
-
+  /// Adds the taxes the helper suggests.
+  void setAIProductVatTax(List<TaxVatModel>? taxes) {
+    for (final TaxVatModel tax in taxes ?? const <TaxVatModel>[]) {
+      if (!isSelected(tax)) _selectedTaxList.add(tax);
+    }
+    notifyListeners();
+  }
 }

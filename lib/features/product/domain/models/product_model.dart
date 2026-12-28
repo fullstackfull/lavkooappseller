@@ -1049,7 +1049,7 @@ class MetaSeoInfo {
       this.metaProductId,
       this.metaTitle,
       this.metaDescription,
-      this.metaIndex = '1',
+      this.metaIndex = 'index',
       this.metaNoIndex,
       this.metaNoFollow = '',
       this.metaNoImageIndex = '0',
