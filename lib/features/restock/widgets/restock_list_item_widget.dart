@@ -141,7 +141,7 @@ class _RestockListItemWidgetState extends State<RestockListItemWidget> {
                 TextSpan(text: '${widget.data?.restockProductCustomersCount ?? 0}', style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
               ])),
               Text('${getTranslated('last_request', context)}: ${DateConverter.isoStringToLocalDateAndTime(widget.data!.updatedAt!)}',
-                  maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontSize: 12)),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet.copyWith(fontSize: 12.5)),
             ]),
           ),
           TextButton.icon(

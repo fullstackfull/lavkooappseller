@@ -93,13 +93,13 @@ rose `#D9A3AD`. Inside a `LavkooStageWidget` the same call gives the colours of 
 | `LavkooType.label` | 14, 700 | the name of a figure, a row, a button |
 | `LavkooType.note` | 14, 500 | everything that is read |
 | `LavkooType.small` | 13, 700 | a word beside a figure |
-| `LavkooType.axis` | 12, 600 | the smallest there is: days under a chart |
+| `LavkooType.axis` | 12, 500 | a number on the axis of a chart, the smallest there is |
 | `LavkooType.figure(size)` | thin | a number that stands alone |
 
 * Arabic is written in Tajawal, English in Montserrat, figures in `LavkooFigures` (Montserrat drawn between 200 and 700, all digits equally wide). Digits are 0 to 9 in both languages.
 * Figures are thin and large, words heavy and small. Currency and fraction are set smaller by the part that writes the figure, not by the page.
-* No word below 12, none written in capitals. Facts are not joined into "A · B · C": each has its line, or room between it and the next.
-* Pages from before this look read their sizes from `Dimensions`; its two smallest are 13 and 12 now.
+* No word below 12.5 (12 only for the numbers on the axis of a chart), none written in capitals. Facts are not joined into "A · B · C": each has its line, or room between it and the next.
+* Pages from before this look read their sizes from `Dimensions`; its two smallest are 13 and 12.5 now.
 
 Corners: `LavkooShape.stage` 28 (stage, sheet), `card` 24, `inner`, `photo` and `input` 16, `button` round.
 Whatever is touched is at least `LavkooShape.touch` (48) high.
@@ -348,7 +348,7 @@ the address holds the answer, one that ends in `.404` or `.500` refuses it, one 
 the page waiting (`tool/answers_from_a_folder.dart`).
 
 Read the log as well as the pictures. `WRONG page` is something that did not fit or broke, `CUT page` names
-words that were shortened, `SMALL page` letters under 11.
+words that were shortened, `SMALL page` Arabic letters under 12.5 and any others under 11.
 
 Parts are tested in `test/lavkoo_kit/` with `showPart(tester, part, isStill: true, language: 'ar')` from
 `test/support/a_part_of_the_kit.dart`; `feltSince(tester)` tells what the hand felt. A page with its words

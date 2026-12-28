@@ -53,7 +53,7 @@ class OrderShimmerWidget extends StatelessWidget {
                     ),
                     child: Text('Name', style: titilliumBold.copyWith(color: Theme.of(context).hintColor,fontSize: 15))),
                 const Expanded(child: SizedBox()),
-                Text('${getTranslated('view_details', context)}', style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,fontSize: 12),),
+                Text('${getTranslated('view_details', context)}', style: titilliumRegular.copyWith(color: Theme.of(context).hintColor,fontSize: 12.5),),
                 Icon(Icons.arrow_forward_outlined, color: Theme.of(context).hintColor,)
               ],
             )

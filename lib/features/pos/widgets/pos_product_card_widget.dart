@@ -89,7 +89,7 @@ class POSProductWidget extends StatelessWidget {
                     if ((discount.amount ?? 0) > 0) Text(
                       PriceConverter.convertPrice(context, productModel.unitPrice),
                       maxLines: 1,
-                      style: robotoRegular.copyWith(fontSize: 12, height: 1.1, color: palette.mutedText, decoration: TextDecoration.lineThrough),
+                      style: robotoRegular.copyWith(fontSize: 12.5, height: 1.1, color: palette.mutedText, decoration: TextDecoration.lineThrough),
                     ),
                   ])),
                   if (quantity > 0 && !_hasKinds) IconButton(

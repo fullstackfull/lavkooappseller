@@ -181,7 +181,7 @@ class _StockRowWidget extends StatelessWidget {
                   fontSize: 19, color: product.isLowStock ? palette.warning : palette.success)),
           if (product.isLowStock)
             Text(getTranslated('running_low', context)!,
-                style: robotoMedium.copyWith(fontSize: 12, color: palette.warning)),
+                style: robotoMedium.copyWith(fontSize: 12.5, color: palette.warning)),
         ]),
       ]),
     );

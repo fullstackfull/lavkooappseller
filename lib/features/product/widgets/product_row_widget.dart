@@ -84,7 +84,7 @@ class ProductRowWidget extends StatelessWidget {
                             PriceConverter.convertPrice(
                                 context, product.unitPrice),
                             style: quiet.copyWith(
-                                fontSize: 12,
+                                fontSize: 12.5,
                                 decoration: TextDecoration.lineThrough)),
                     ]),
                 const SizedBox(height: 6),

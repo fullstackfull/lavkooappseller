@@ -480,7 +480,8 @@ class _MoreScreenState extends State<MoreScreen> {
                   'v - ${AppVersion.current}',
                   textAlign: TextAlign.center,
                   style: robotoRegular.copyWith(
-                      fontSize: 12, color: LavkooPalette.of(context).mutedText),
+                      fontSize: 12.5,
+                      color: LavkooPalette.of(context).mutedText),
                 ),
               ],
             ],

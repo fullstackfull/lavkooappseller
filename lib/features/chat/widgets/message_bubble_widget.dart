@@ -74,7 +74,7 @@ class MessageBubbleWidget extends StatelessWidget {
 
                         if (!(message.message?.isNotEmpty ?? false))
                           Text(DayNames.hour(context, message.createdAt),
-                              style: robotoRegular.copyWith(fontSize: 12, color: LavkooPalette.of(context).mutedText)),
+                              style: robotoRegular.copyWith(fontSize: 12.5, color: LavkooPalette.of(context).mutedText)),
                         const SizedBox(height: 4),
                       ],
                     ),
@@ -177,7 +177,7 @@ class _MessageText extends StatelessWidget {
                   ? chatProvider.getOnPressChatTime(message) ?? DayNames.dayAndHour(context, message.createdAt)
                   : DayNames.hour(context, message.createdAt),
               style: robotoRegular.copyWith(
-                  fontSize: 12, height: 1.6, color: isMe ? ink.withValues(alpha: .8) : palette.mutedText),
+                  fontSize: 12.5, height: 1.6, color: isMe ? ink.withValues(alpha: .8) : palette.mutedText),
             ),
           ]),
         ),

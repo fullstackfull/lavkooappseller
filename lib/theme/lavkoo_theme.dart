@@ -62,7 +62,7 @@ ThemeData _make(Brightness brightness, String languageCode) {
       titleSmall: words(14, FontWeight.w500, palette.text),
       bodyLarge: words(16, FontWeight.w400, palette.text),
       bodyMedium: words(14, FontWeight.w400, palette.text),
-      bodySmall: words(12, FontWeight.w400, palette.mutedText),
+      bodySmall: words(12.5, FontWeight.w400, palette.mutedText),
       labelLarge: words(14, FontWeight.w700, palette.text),
     ),
     colorScheme: ColorScheme(

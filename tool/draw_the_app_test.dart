@@ -621,7 +621,8 @@ class _APainter {
             object.text.toPlainText(includePlaceholders: false).trim();
         if (object.didExceedMaxLines) found.add('CUT $name: $words');
         final double size = _smallestLetter(object.text);
-        if (size < 11) found.add('SMALL $name: $words ($size)');
+        final double least = _arabic.hasMatch(words) ? 12.5 : 11;
+        if (size < least) found.add('SMALL $name: $words ($size)');
       }
       object.visitChildrenForSemantics(look);
     }
@@ -629,6 +630,8 @@ class _APainter {
     look(view);
     found.forEach(debugPrint);
   }
+
+  static final RegExp _arabic = RegExp('[\u0600-\u06FF]');
 
   double _smallestLetter(InlineSpan span, [double inherited = 14]) {
     if (span is! TextSpan) return double.infinity;

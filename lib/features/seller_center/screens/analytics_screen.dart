@@ -179,7 +179,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               trailing: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                 Text('${product.views}', style: robotoBold.copyWith(fontSize: 16, color: palette.primary)),
                 Text(getTranslated('views', context)!,
-                    style: robotoRegular.copyWith(fontSize: 12, color: palette.mutedText)),
+                    style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
               ]),
             ),
         ]).animateSectionEntrance(index: 3),

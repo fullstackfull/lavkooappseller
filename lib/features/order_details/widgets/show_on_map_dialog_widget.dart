@@ -161,7 +161,7 @@ class ShowOnMapDialogWidget extends StatelessWidget {
                   const SizedBox(width: 4),
                   Text(
                     'OpenStreetMap | ${lat.toStringAsFixed(5)}, ${lng.toStringAsFixed(5)}',
-                    style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+                    style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor),
                   ),
                 ],
               ),
