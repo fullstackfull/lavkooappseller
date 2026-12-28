@@ -142,9 +142,13 @@ class _HungFromTheTopState extends State<_HungFromTheTop> {
   Widget build(BuildContext context) {
     final double clock =
         MediaQueryData.fromView(View.of(context)).viewPadding.top;
-    final Animation<double> shown = LavkooMotion.isReducedByDevice(context)
-        ? kAlwaysCompleteAnimation
-        : context.findAncestorWidgetOfExactType<SnackBar>()!.animation!;
+    // Between two pages it is carried across outside its snack bar.
+    final Animation<double>? comesAndGoes =
+        context.findAncestorWidgetOfExactType<SnackBar>()?.animation;
+    final Animation<double> shown =
+        comesAndGoes == null || LavkooMotion.isReducedByDevice(context)
+            ? kAlwaysCompleteAnimation
+            : comesAndGoes;
 
     return OverlayPortal(
       controller: _layer,
@@ -162,8 +166,11 @@ class _HungFromTheTopState extends State<_HungFromTheTop> {
                 resizeDuration: null,
                 onDismissed: (_) =>
                     ScaffoldMessenger.of(context).removeCurrentSnackBar(),
-                child: Semantics(
-                    container: true, liveRegion: true, child: widget.child),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Semantics(
+                      container: true, liveRegion: true, child: widget.child),
+                ),
               ),
             ),
           ),

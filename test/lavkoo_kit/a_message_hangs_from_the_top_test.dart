@@ -85,4 +85,39 @@ void main() {
     expect(tester.getSemantics(message), isSemantics(isLiveRegion: true));
     hearing.dispose();
   });
+
+  testWidgets('goes along when the page it was told on closes',
+      (WidgetTester tester) async {
+    Widget page(String name, void Function(BuildContext) then) => Scaffold(
+          body: Builder(
+            builder: (BuildContext context) =>
+                TextButton(onPressed: () => then(context), child: Text(name)),
+          ),
+        );
+    await openWithWords(
+      tester,
+      locale: const Locale('en', 'US'),
+      page(
+        'Open',
+        (BuildContext context) => Navigator.push<void>(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) => page('Close', (BuildContext context) {
+              showLavkooUndo(context, message: 'Sent', onUndo: () {});
+              Navigator.pop(context);
+            }),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Close'));
+    for (int frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(message, findsOneWidget);
+  });
 }
