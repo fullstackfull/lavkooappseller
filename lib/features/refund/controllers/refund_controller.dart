@@ -101,7 +101,13 @@ class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
     final ApiResponse answer =
         await refundServiceInterface.getSingleRefundModel(refundId);
     if (answer.response?.statusCode == 200) {
-      _refundModel = RefundModel.fromJson(answer.response!.data);
+      final RefundModel request = RefundModel.fromJson(answer.response!.data);
+      // A request that is no longer there is answered with an empty body, which would keep the page waiting for good.
+      if (request.id == null) {
+        wasNotRead(ApiResponse.withError('refund_was_not_found'), oneRequest);
+      } else {
+        _refundModel = request;
+      }
     } else {
       wasNotRead(answer, oneRequest);
     }

@@ -224,7 +224,8 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
       _RiderTab(child: DeliveryManReviewListWidget(deliveryMan: _rider)),
   'rider-cash': () =>
       _RiderTab(child: CollectedCashFromDeliveryManScreen(deliveryMan: _rider)),
-  'rider-log': () => _sheet(const OrderChangeLogWidget(orderId: 1105)),
+  'rider-log': () => _sheet(OrderChangeLogWidget(
+      orderId: int.parse(_asked['RIDER_ORDER'] ?? '1105'))),
   'rider-collect': () => _sheet(const CollectedCashFromDeliveryManDialog(
       deliveryManId: 1, totalCashInHand: 1250)),
   'rider-withdraws': () => const DeliveryManWithdrawScreen(),
@@ -289,7 +290,7 @@ final Map<String, Widget Function()> _pages = <String, Widget Function()>{
 };
 
 final DeliveryMan _rider = DeliveryMan(
-    id: 1, fName: 'سالم', lName: 'الحربي', isOnline: 1, rating: [], orders: []);
+    id: int.parse(_asked['RIDER'] ?? '1'), fName: 'سالم', lName: 'الحربي', isOnline: 1, rating: [], orders: []);
 
 /// A sheet that rises from the foot of a page, drawn on its own.
 Widget _sheet(Widget sheet) => Scaffold(

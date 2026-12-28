@@ -3909,5 +3909,6 @@
   "card_number": "Card number",
   "bank_transfer": "Bank transfer",
   "bank_code": "Bank code",
-  "account_type": "Account type"
+  "account_type": "Account type",
+  "refund_was_not_found": "This refund request was not found"
 }

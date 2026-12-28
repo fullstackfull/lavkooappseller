@@ -3909,5 +3909,6 @@
   "card_number": "رقم البطاقة",
   "bank_transfer": "تحويل بنكي",
   "bank_code": "رمز البنك",
-  "account_type": "نوع الحساب"
+  "account_type": "نوع الحساب",
+  "refund_was_not_found": "طلب الاسترداد غير موجود"
 }

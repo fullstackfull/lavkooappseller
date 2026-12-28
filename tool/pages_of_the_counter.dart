@@ -58,6 +58,9 @@ import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.d
 /// `ORDER=124029` names the order, the request for money or the return of the shop that is opened, `PRODUCT=934` its
 /// product.
 final int _order = int.parse(Platform.environment['ORDER'] ?? '1105');
+/// A refund and a return of the shop that is drawn.
+final int _refund = int.parse(Platform.environment['REFUND'] ?? '$_order');
+final int _return = int.parse(Platform.environment['RETURN'] ?? '$_order');
 final int _product = int.parse(Platform.environment['PRODUCT'] ?? '934');
 
 final Map<String, Widget Function()> pagesOfTheCounter =
@@ -88,7 +91,7 @@ final Map<String, Widget Function()> pagesOfTheCounter =
           order: order,
           isOnlyDigital: false)),
   'refund-details': () => RefundDetailsScreen(
-      refundModel: RefundModel(id: _order), fromNotification: true),
+      refundModel: RefundModel(id: _refund), fromNotification: true),
   'refund-approve': () => _withARefund(RefundDecisionSheetWidget.approve),
   'refund-reject': () => _withARefund(RefundDecisionSheetWidget.reject),
   'refund-period': () => _Over(
@@ -99,13 +102,13 @@ final Map<String, Widget Function()> pagesOfTheCounter =
         page: const ChangeLogWidget(paidBy: 'cash_on_delivery'),
         open: (BuildContext context) async {
           final RefundController refunds = context.read<RefundController>();
-          await refunds.getSingleRefundModel(context, _order);
+          await refunds.getSingleRefundModel(context, _refund);
           if (!context.mounted) return;
           await refunds.getRefundReqInfo(
               context, refunds.refundModel!.orderDetailsId);
         },
       ),
-  'return-details': () => ReturnDetailsScreen(returnId: _order),
+  'return-details': () => ReturnDetailsScreen(returnId: _return),
   'return-receive': () => _overAReturn(ReceiveReturnSheetWidget.show),
   'return-on-its-way': () => _overAReturn(ReturnOnItsWaySheetWidget.show),
   'return-reject': () => _overAReturn(RejectReturnSheetWidget.show),
@@ -347,7 +350,7 @@ Widget _withARefund(
         open(
             context,
             refunds.refundList!
-                .firstWhere((RefundModel refund) => refund.id == _order));
+                .firstWhere((RefundModel refund) => refund.id == _refund));
       },
     );
 
@@ -356,10 +359,10 @@ Widget _overAReturn(
         void Function(BuildContext context, ReturnShipmentModel shipment)
             open) =>
     _Over(
-      page: ReturnDetailsScreen(returnId: _order),
+      page: ReturnDetailsScreen(returnId: _return),
       open: (BuildContext context) async {
         final ReturnController returns = context.read<ReturnController>();
-        await returns.getReturn(_order);
+        await returns.getReturn(_return);
         if (context.mounted) open(context, returns.current!);
       },
     );
