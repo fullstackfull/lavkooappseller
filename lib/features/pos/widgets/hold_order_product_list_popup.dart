@@ -56,7 +56,9 @@ class HoldOrderProductListPopup extends StatelessWidget {
         url: line.product?.thumbnailFullUrl?.path ?? '',
         name: line.product?.name,
         brand: line.product?.brand?.name,
-        note: line.kind,
+        note: line.kind == null
+            ? null
+            : ServedWords.ofKind(line.kind!, context),
         figure: PriceConverter.convertPrice(context, line.toPay),
         underFigure: Text('${_unitOf(context, line)}: ${line.quantity}',
             style: LavkooType.small.copyWith(

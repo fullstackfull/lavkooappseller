@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// How many of a product there are: one bottle to be filled for the whole of it, or a rack of small ones for its choices,
@@ -135,7 +136,7 @@ class _StockQuantitiesWidgetState extends State<StockQuantitiesWidget> {
   List<Widget> _rack(int few) => <Widget>[
         for (final (int index, Variation choice) in _choices.indexed)
           _Choice(
-            name: choice.type ?? '',
+            name: ServedWords.ofKind(choice.type ?? '', context),
             isAsked: widget.asked.contains(choice.type),
             product: widget.product.id,
             few: few,

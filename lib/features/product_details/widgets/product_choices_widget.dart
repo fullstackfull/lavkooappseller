@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The sizes and shades a product is sold in, each a bottle of its own on one shelf; of a digital product its files.
@@ -50,7 +51,7 @@ class ProductChoicesWidget extends StatelessWidget {
                     left: kind.qty ?? 0,
                     limit: limit,
                     isRunningLow: limit > 0 ? null : false,
-                    name: kind.type ?? '',
+                    name: ServedWords.ofKind(kind.type ?? '', context),
                     note: ProductPrice.of(context, product,
                             unitPrice: kind.price ?? 0)
                         .now,

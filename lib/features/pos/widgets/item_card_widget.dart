@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.da
 import 'package:syriacosmeticsmanger/features/pos/domain/models/cart_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_letters.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -106,7 +107,7 @@ class ItemCartWidget extends StatelessWidget {
               name: line.product?.name,
               maxLines: LavkooLetters.areLarge(context) ? 4 : 2),
           if (line.kind != null)
-            LavkooNameText(line.kind!,
+            LavkooNameText(ServedWords.ofKind(line.kind!, context),
                 maxLines: 1,
                 style: LavkooType.note.copyWith(color: palette.mutedText)),
         ],
