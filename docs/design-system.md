@@ -248,7 +248,7 @@ written beside it.
 | `LavkooQuantityWidget` | changing a stock by drawing the liquid, by a step or by typing | `LavkooQuantityWidget(quantity: 12, words: 'Pieces in stock', onChanged: keep)`; saving stays with the button of the sheet |
 | `LavkooStepperWidget` | how many pieces of a line: a bill, a basket, an order that is corrected | `LavkooStepperWidget(quantity: 2, most: left, onChanged: keep)`; `least: 0` where the last one may go |
 | `LavkooProductRowWidget` | a product as a line | `LavkooProductRowWidget(url: url, name: name, brand: brand, note: '8 sold', figure: amount, onTap: open)`; with a button in `trailing` say `isFigureUnderTheWords: true`, so the name keeps its width |
-| `LavkooPhotoWidget` | a photograph; it travels to the page it opens | `LavkooPhotoWidget.arched(url: url, travels: 'product-$id')` |
+| `LavkooPhotoWidget` | a photograph; it travels to the page it opens. With a size and no journey it is read into memory at twice its room (`CustomImageWidget.readAt`), never at the size of its file | `LavkooPhotoWidget.arched(url: url, travels: 'product-$id')` |
 | `showLavkooPhotos` | photographs, large | `showLavkooPhotos(context, urls, at: 2)` |
 | `LavkooFaceWidget` | a person or a shop | `LavkooFaceWidget(name: name, address: url)` |
 | `LavkooBubbleWidget` | a message of a talk | `LavkooBubbleWidget(isMine: true, when: '14:20', child: Text(...))` |
