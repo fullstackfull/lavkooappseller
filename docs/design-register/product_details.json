@@ -45,6 +45,14 @@
     "state": "composed",
     "composed": "The pages of the document in their own frame, turned by the two buttons under them or by a touch on their number, which opens the wheel of the pages; a locked one asks for its password, and one that cannot be read says so and offers a second try."
   },
+  "lib/features/product_details/widgets/pdf_preview_flutter.dart#_PageSheet": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Turns the pages of the document on one wheel under the thumb and opens the page that stands in its window"
+  },
   "lib/features/product_details/widgets/video_preview.dart#FullScreenVideoPlayer": {
     "family": "product_details",
     "kind": "page",
