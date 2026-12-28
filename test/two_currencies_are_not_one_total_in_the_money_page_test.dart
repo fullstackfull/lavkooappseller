@@ -127,6 +127,12 @@ void main() {
     ]) {
       expect(find.textContaining(figure), findsWidgets, reason: figure);
     }
+    for (final RegExp paidIn in <RegExp>[
+      RegExp(r'AED\s*6,265\.40'),
+      RegExp(r'SAR\s*6,375\.30'),
+    ]) {
+      expect(find.textContaining(paidIn), findsOneWidget);
+    }
     expect(find.text('لا تُجمع الإجماليات بعملات مختلفة'), findsOneWidget);
     expect(find.textContaining('0.00'), findsNothing);
     expect(find.text('هناك ما لا يتطابق في هذه الفترة.'), findsNothing);

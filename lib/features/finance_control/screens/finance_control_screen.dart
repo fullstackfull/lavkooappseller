@@ -242,14 +242,15 @@ class _FinanceControlScreenState extends State<FinanceControlScreen>
               // Two currencies have no total, and a refusal is never written as 0.00.
               if (report.totalsRefused) {
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  for (final (int place, CurrencyFiguresModel group) in report.creditedByCurrency.indexed) ...[
-                    if (place > 0) const SizedBox(height: 12),
-                    LavkooMainFigureWidget(
-                      name: place == 0 ? getTranslated('paid_into_your_balance', context) ?? '' : group.currencyCode,
-                      value: _figureOf(context, group, 'amount'),
-                      note: place == report.creditedByCurrency.length - 1 ? period : null,
-                    ),
-                  ],
+                  LavkooMainFigureWidget(
+                    name: getTranslated('paid_into_your_balance', context) ?? '',
+                    value: <String>[
+                      for (final CurrencyFiguresModel group in report.creditedByCurrency)
+                        if (group['amount'] != null)
+                          PriceConverter.amountOfBalance(context, group['amount']!, <String>[group.currencyCode]),
+                    ].join('\n'),
+                    note: period,
+                  ),
                   const SizedBox(height: 14),
                   Text(getTranslated(report.totalsRefusedBecause!, context) ?? report.totalsRefusedBecause!,
                       style: robotoMedium.copyWith(fontSize: 14, color: night.text)),
