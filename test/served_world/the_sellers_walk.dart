@@ -30,7 +30,7 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
   await seller.tap(find.text(seller.words('login')));
   await seller.see(find.byType(DashboardScreen));
   await seller.see(find.text(_riyadhProduct));
-  // A product runs low, and the notice of it lies over the foot of the screen until it is closed.
+  // A product runs low, and the notice of it stands on the first page until it is closed.
   await seller.tap(find.descendant(
       of: find.byType(CookiesWidget), matching: find.byType(InkWell)));
   await seller.wait(1000);

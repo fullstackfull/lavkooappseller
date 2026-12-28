@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lit_page_widget.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
@@ -154,7 +153,8 @@ class DashboardScreenState extends State<DashboardScreen> {
         key: _scaffoldKey,
         extendBody: true, // The page runs on behind the glass of the bar.
 
-        floatingActionButton: posEnabled && _pageIndex == 2 ? FloatingActionButton(
+        floatingActionButton: posEnabled && _pageIndex == 2 && context.watch<TutorialController>().isVisible ? FloatingActionButton(
+          tooltip: getTranslated('scan_a_barcode', context),
           onPressed: () {
             Provider.of<BarcodeScanController>(context, listen: false).scanProductBarCode(context);
           },
@@ -176,30 +176,27 @@ class DashboardScreenState extends State<DashboardScreen> {
         // IndexedStack keeps each tab's State alive. With PageView.builder the
         // Home tab was disposed on every switch and re-fired its ~16 startup
         // requests when the user came back to it.
-        body: Stack(children: [
-          NotificationListener<ScrollNotification>(
-            onNotification: _standAsideWhileScrolled,
-            child: LitPageWidget(
-              page: _pageIndex,
-              child: IndexedStack(
-                index: _pageIndex,
-                children: [
-                  for (int i = 0; i < _screens.length; i++)
-                    _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
-                ],
-              ),
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _clearTheFootWhileScrolled,
+          child: LitPageWidget(
+            page: _pageIndex,
+            child: IndexedStack(
+              index: _pageIndex,
+              children: [
+                for (int i = 0; i < _screens.length; i++)
+                  _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
+              ],
             ),
           ),
-          const CookiesWidget(),
-        ]),
+        ),
       ),
     );
   }
 
-  bool _standAsideWhileScrolled(ScrollNotification scroll) {
-    final TutorialController notice = Provider.of<TutorialController>(context, listen: false);
-    if (scroll is ScrollStartNotification) notice.setVisibility(false);
-    if (scroll is ScrollEndNotification) notice.setVisibility(true);
+  bool _clearTheFootWhileScrolled(ScrollNotification scroll) {
+    final TutorialController foot = Provider.of<TutorialController>(context, listen: false);
+    if (scroll is ScrollStartNotification) foot.setVisibility(false);
+    if (scroll is ScrollEndNotification) foot.setVisibility(true);
     return false;
   }
 

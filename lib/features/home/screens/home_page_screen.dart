@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/widgets/seller_cente
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/controllers/product_review_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
@@ -172,6 +173,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                   const ShopTodayWidget(),
                   const SizedBox(height: 12),
                   WaitingWorkWidget(onOpenOrders: openOrders),
+                  const CookiesWidget(),
                   const SetupStepsCardWidget(),
                   HomeShortcutsWidget(onSelectTab: widget.onSelectTab),
                   const ActionCenterCardWidget(),

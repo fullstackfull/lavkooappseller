@@ -267,6 +267,8 @@ class ARound {
     final Finder close = find.descendant(
         of: find.byType(CookiesWidget), matching: find.byType(InkWell));
     if (close.evaluate().isNotEmpty) {
+      await tester.ensureVisible(close.first);
+      await tester.pump();
       await tester.tap(close.first, warnIfMissed: false);
       await explorer.pump(1000);
     }

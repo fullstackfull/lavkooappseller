@@ -432,7 +432,6 @@ void main() {
             : find.byKey(const ValueKey<String>('login')));
     await painter.waitFor(find.byType(DashboardScreen));
     await painter.wait(6000);
-    await painter.keep('low-stock');
     await painter.closeTheNotice();
     await painter.keep('home');
     for (final String part in <String>['home-below', 'home-3', 'home-4']) {
@@ -569,12 +568,17 @@ class _APainter {
     }
   }
 
-  /// The notice of a product that runs low, which lies over the foot of the first page.
+  /// The notice of a product that runs low, which stands on the first page.
   Future<void> closeTheNotice() async {
     final Finder close = find.descendant(
         of: find.byType(CookiesWidget), matching: find.byType(InkWell));
     if (close.evaluate().isEmpty) return;
+    final ScrollPosition page = Scrollable.of(close.evaluate().first).position;
+    await tester.ensureVisible(close.first);
+    await wait(200);
+    await keep('low-stock');
     await tester.tap(close.first, warnIfMissed: false);
+    page.jumpTo(0);
     await wait(800);
   }
 

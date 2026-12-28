@@ -674,6 +674,7 @@
   "save_update": "حفظ التحديث",
   "shipping_method_title": "اسم طريقة الشحن",
   "enter_shipping_method_title": "مثال: داخل المدينة",
+  "scan_a_barcode": "مسح باركود منتج",
   "scan_item_or_add_from_item": "مسح العناصر ضوئيًا أو\nإضافة من العناصر",
   "scan_shared_code_title": "هذا الرمز مشترك بين عدة منتجات",
   "scan_shared_code_choose_country": "الرمز نفسه مستخدم في دول مختلفة. اضغط على المنتج الذي تريد إضافته.",
