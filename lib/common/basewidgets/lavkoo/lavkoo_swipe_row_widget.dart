@@ -203,6 +203,7 @@ class _Under extends StatelessWidget {
           child: SizedBox(
             width: aside,
             child: OverflowBox(
+              minWidth: 0,
               maxWidth: LavkooSwipeRowWidget.threshold,
               child: Opacity(
                 opacity: filled,

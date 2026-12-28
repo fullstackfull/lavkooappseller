@@ -32,16 +32,18 @@ class LavkooCountPillWidget extends StatelessWidget {
       child: LavkooPaneWidget(
         corner: height / 2,
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 17),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: height),
           child: Row(children: <Widget>[
             LavkooFigureText(figure,
-                size: 25, weight: 300, color: color ?? palette.text),
+                size: figure.length > 3 ? 21 : 25,
+                weight: 300,
+                color: color ?? palette.text),
             const SizedBox(width: 10),
             Expanded(
               child: Text(words,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: LavkooType.words(
                           13.5, FontWeight.w700, color ?? palette.text)

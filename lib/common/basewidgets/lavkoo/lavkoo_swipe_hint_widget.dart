@@ -19,9 +19,10 @@ abstract final class LavkooSwipesLearnt {
       (_kept?.getBool(_key(list, false)) ?? false);
 
   static void add(String list, {required bool isTowardsEnd}) {
+    final SharedPreferences? kept = _kept;
     final String key = _key(list, isTowardsEnd);
-    if (_kept?.getBool(key) ?? true) return;
-    _kept!.setBool(key, true);
+    if (kept == null || kept.getBool(key) == true) return;
+    kept.setBool(key, true);
     _learnt.value++;
   }
 }

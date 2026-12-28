@@ -62,6 +62,7 @@ class LavkooRoundButtonWidget extends StatelessWidget {
     final bool isWaiting = (count ?? 0) > 0;
 
     return Semantics(
+      container: true,
       button: true,
       enabled: onTap != null,
       label: lavkooSpoken(<String?>[label, if (isWaiting) '$count']),

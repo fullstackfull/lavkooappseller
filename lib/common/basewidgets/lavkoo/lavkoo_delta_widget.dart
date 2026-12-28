@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// How far a figure has moved since the period before: an arrow for the way, a colour for whether that
-/// is good. For what went back, less is good.
+/// How far a figure has moved since the period before. The arrow tells the way; what is good is green, a
+/// figure that fell stays quiet, and only more of what went back is rose.
 class LavkooDeltaWidget extends StatelessWidget {
   const LavkooDeltaWidget({
     super.key,
@@ -30,6 +30,8 @@ class LavkooDeltaWidget extends StatelessWidget {
 
   /// The change as it is read, without its sign.
   final String words;
+
+  /// For what was cancelled, failed or came back.
   final bool isLessBetter;
 
   /// What it is measured against, written after it.
@@ -41,7 +43,7 @@ class LavkooDeltaWidget extends StatelessWidget {
     final bool isStill = change == 0;
     final bool isUp = change > 0;
     final bool isGood = isUp != isLessBetter;
-    final (Color ink, Color ground) = isStill
+    final (Color ink, Color ground) = isStill || !(isGood || isLessBetter)
         ? (palette.secondText, palette.strongFill)
         : isGood
             ? (palette.success, palette.successMark.withValues(alpha: .15))
@@ -76,7 +78,7 @@ class LavkooDeltaWidget extends StatelessWidget {
         const SizedBox(width: 7),
         Flexible(
           child: Text(against!,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: LavkooType.note.copyWith(color: palette.secondText)),
         ),

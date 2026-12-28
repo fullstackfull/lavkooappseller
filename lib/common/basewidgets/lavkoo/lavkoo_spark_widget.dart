@@ -17,20 +17,38 @@ class LavkooSparkWidget extends StatelessWidget {
     this.isBars = false,
   });
 
-  /// One for every day or hour. Null is a day that has not come yet, and nothing is drawn for it.
+  /// One for every day or hour. Null is a day that has not come yet, and nothing is drawn for it. More of
+  /// them than can be told apart in so small a drawing are drawn as the middle of their neighbours.
   final List<num?> values;
   final Color? color;
   final double width;
   final double height;
   final bool isBars;
 
+  /// The least room one of them needs.
+  static const double _room = 5;
+
+  List<double?> get _apart {
+    final int together = (values.length * _room / width).ceil();
+    if (together <= 1) {
+      return <double?>[for (final num? value in values) value?.toDouble()];
+    }
+
+    return <double?>[
+      for (int first = 0; first < values.length; first += together)
+        _middle(values.skip(first).take(together).nonNulls),
+    ];
+  }
+
+  static double? _middle(Iterable<num> values) => values.isEmpty
+      ? null
+      : values.reduce((num sum, num value) => sum + value) / values.length;
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final List<double> drawn = <double>[
-      for (final num? value in values)
-        if (value != null) value.toDouble(),
-    ];
+    final List<double?> places = _apart;
+    final List<double> drawn = places.nonNulls.toList();
     if (drawn.length < 2) return const SizedBox.shrink();
 
     return ExcludeSemantics(
@@ -41,7 +59,7 @@ class LavkooSparkWidget extends StatelessWidget {
           data: Object.hashAll(drawn),
           painted: (LavkooGrowth growth) => _Spark(
             values: drawn,
-            places: values.length,
+            places: places.length,
             color: color ?? palette.accent,
             tip: palette.accentBright,
             quiet: palette.strongBorder,

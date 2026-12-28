@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:get_it/get_it.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/lit_page_widget.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';

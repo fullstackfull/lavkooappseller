@@ -14,6 +14,7 @@ class LavkooChoicesWidget<T> extends StatefulWidget {
     required this.onChosen,
     this.counts = const <Never, int>{},
     this.padding = const EdgeInsets.symmetric(horizontal: 20),
+    this.clipBehavior = Clip.hardEdge,
   });
 
   /// Each choice and the words it is offered with.
@@ -24,6 +25,9 @@ class LavkooChoicesWidget<T> extends StatefulWidget {
   /// How many things wait behind a choice, where that is known.
   final Map<T, int> counts;
   final EdgeInsetsGeometry padding;
+
+  /// [Clip.none] for a row inside the margins of a page, which then runs out to the edges of the screen.
+  final Clip clipBehavior;
 
   @override
   State<LavkooChoicesWidget<T>> createState() => _LavkooChoicesWidgetState<T>();
@@ -41,7 +45,11 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
   @override
   void didUpdateWidget(LavkooChoicesWidget<T> old) {
     super.didUpdateWidget(old);
-    if (old.chosen != widget.chosen) _bringIntoSight();
+    if (old.chosen != widget.chosen) {
+      _bringIntoSight();
+    } else if (old.choices.length != widget.choices.length) {
+      _bringIntoSight(isAtOnce: true);
+    }
   }
 
   void _bringIntoSight({bool isAtOnce = false}) {
@@ -70,6 +78,7 @@ class _LavkooChoicesWidgetState<T> extends State<LavkooChoicesWidget<T>> {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: widget.padding,
+      clipBehavior: widget.clipBehavior,
       child: Row(spacing: 7, children: <Widget>[
         for (final MapEntry<T, String> choice in widget.choices.entries)
           _Choice(

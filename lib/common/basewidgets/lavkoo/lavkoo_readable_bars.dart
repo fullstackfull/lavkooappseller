@@ -101,6 +101,7 @@ class _LavkooReadableBarsState extends State<LavkooReadableBars> {
 
     return Column(children: <Widget>[
       Semantics(
+        container: true,
         slider: true,
         label: widget.label,
         value: widget.bars[chosen].spoken,

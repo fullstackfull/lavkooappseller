@@ -21,7 +21,9 @@ class LavkooKeyWidget extends StatelessWidget {
                 color: mark.value, borderRadius: BorderRadius.circular(3)),
           ),
           const SizedBox(width: 7),
-          Text(mark.key, style: LavkooType.note.copyWith(color: ink)),
+          Flexible(
+              child:
+                  Text(mark.key, style: LavkooType.note.copyWith(color: ink))),
         ]),
     ]);
   }

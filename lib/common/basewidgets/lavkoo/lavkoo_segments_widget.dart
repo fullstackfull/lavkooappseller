@@ -21,7 +21,9 @@ class LavkooSegmentsWidget<T> extends StatefulWidget {
 
   /// Each segment and the word it is offered with.
   final Map<T, String> segments;
-  final T chosen;
+
+  /// None is lit where this is not one of them.
+  final T? chosen;
   final ValueChanged<T> onChosen;
 
   /// As wide as the page, or as wide as its words.
@@ -37,24 +39,29 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
     with SingleTickerProviderStateMixin {
   static const double _inset = 4;
 
+  /// Where the lit pill is, counted in segments.
   late final AnimationController _pill = AnimationController.unbounded(
-      vsync: this, value: _placeOf(widget).toDouble());
+      vsync: this, value: (_placeOf(widget) ?? 0).toDouble());
 
-  int _placeOf(LavkooSegmentsWidget<T> of) {
-    final int place = of.segments.keys.toList().indexOf(of.chosen);
-    return place < 0 ? 0 : place;
+  int? _placeOf(LavkooSegmentsWidget<T> of) {
+    final int place = of.segments.keys
+        .toList()
+        .indexWhere((T segment) => segment == of.chosen);
+    return place < 0 ? null : place;
   }
 
   @override
   void didUpdateWidget(LavkooSegmentsWidget<T> old) {
     super.didUpdateWidget(old);
-    final double goal = _placeOf(widget).toDouble();
-    if (_placeOf(old) == goal &&
-        old.segments.length == widget.segments.length) {
-      return;
-    }
+    final int? place = _placeOf(widget);
+    final int? before = _placeOf(old);
+    final bool isAnotherRow = old.segments.length != widget.segments.length;
+    if (place == null || (place == before && !isAnotherRow)) return;
+
+    final double goal = place.toDouble();
     if (LavkooMotion.isReducedByDevice(context) ||
-        old.segments.length != widget.segments.length) {
+        isAnotherRow ||
+        before == null) {
       _pill
         ..stop()
         ..value = goal;
@@ -79,6 +86,7 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final LavkooLight light = LavkooLight.of(context);
+    final bool isOneLit = _placeOf(widget) != null;
 
     final Widget track = Container(
       height: widget.height,
@@ -89,7 +97,7 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
       child: CustomPaint(
         painter: _Pill(
           at: _pill,
-          segments: widget.segments.length,
+          segments: isOneLit ? widget.segments.length : 0,
           light: light,
           isRtl: Directionality.of(context) == TextDirection.rtl,
         ),
@@ -103,7 +111,7 @@ class _LavkooSegmentsWidgetState<T> extends State<LavkooSegmentsWidget<T>>
                 pill: _pill,
                 isChosen: segment.key == widget.chosen,
                 quiet: palette.secondText,
-                lit: light.onLamp,
+                lit: isOneLit ? light.onLamp : palette.secondText,
                 onTap: () => _choose(segment.key),
               ),
             ),

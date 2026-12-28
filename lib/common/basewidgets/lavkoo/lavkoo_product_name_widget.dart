@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// What a product is called, in full, and under it who makes it, on a line of its own because the two
@@ -27,15 +28,13 @@ class LavkooProductNameWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Text(lavkooProductName(name),
+        LavkooNameText(lavkooProductName(name),
             maxLines: maxLines,
-            overflow: TextOverflow.ellipsis,
             style: (style ?? LavkooType.label)
                 .copyWith(height: 1.35, color: style?.color ?? palette.text)),
         if (maker.isNotEmpty)
-          Text(maker,
+          LavkooNameText(maker,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: LavkooType.note
                   .copyWith(height: 1.35, color: palette.mutedText)),
       ],

@@ -91,7 +91,7 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/screens/clearance_s
 import 'package:syriacosmeticsmanger/features/coupon/screens/add_new_coupon_screen.dart';
 import 'package:syriacosmeticsmanger/features/coupon/screens/coupon_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/screens/delivery_man_setup_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_steps_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';

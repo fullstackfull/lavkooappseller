@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_readable_b
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_reading_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
@@ -120,14 +121,15 @@ class _Days extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          _Name(
+          LavkooStageNameWidget(
               isToday
                   ? getTranslated('sales_today', context)!
                   : lately.period.longLabels[day],
-              orders: isToday
-                  ? figures.today?.orders.count
-                  : lately.orders.series.elementAtOrNull(day)?.round()),
-          const SizedBox(height: 4),
+              note: _ordersInWords(
+                  context,
+                  isToday
+                      ? figures.today?.orders.count
+                      : lately.orders.series.elementAtOrNull(day)?.round())),
           LavkooCountWidget(
               isToday ? soFar?.text ?? amountOf(today) : amountOf(day),
               markColor: LavkooPalette.of(context).warning,
@@ -188,7 +190,8 @@ class _DayOfTheBriefing extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        _Name(getTranslated('sales_today', context)!, orders: briefing.orders),
+        LavkooStageNameWidget(getTranslated('sales_today', context)!,
+            note: _ordersInWords(context, briefing.orders), buttons: 0),
         const SizedBox(height: 4),
         LavkooCountWidget(
             _sold(context, briefing.revenue, briefing.revenueByCurrency) ?? '',
@@ -212,35 +215,8 @@ class _DayOfTheBriefing extends StatelessWidget {
   }
 }
 
-/// Which day the figure is of, and in how many orders it came.
-class _Name extends StatelessWidget {
-  const _Name(this.words, {this.orders});
-
-  final String words;
-  final int? orders;
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: 52),
-      child: Row(children: <Widget>[
-        Flexible(
-          child: Text(words,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: LavkooType.label.copyWith(color: palette.text)),
-        ),
-        if (orders != null) ...<Widget>[
-          const SizedBox(width: 10),
-          Text(Counted.orders.inWords(context, orders!),
-              style: LavkooType.note.copyWith(color: palette.secondText)),
-        ],
-      ]),
-    );
-  }
-}
+String? _ordersInWords(BuildContext context, int? orders) =>
+    orders == null ? null : Counted.orders.inWords(context, orders);
 
 /// How the figure stands beside yesterday.
 class _UnderTheFigure extends StatelessWidget {
@@ -254,10 +230,11 @@ class _UnderTheFigure extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return SizedBox(
-      height: 26,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 26),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
+        heightFactor: 1,
         child: change != null
             ? LavkooDeltaWidget.percent(change: change!, against: against)
             : yesterday != null

@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_urgency_mark.dart';
 
 /// How bad, in one colour.
 ///
@@ -15,44 +16,24 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_wi
 class InsightSeverity {
   static const List<String> order = <String>['critical', 'high', 'medium', 'low'];
 
-  static Color color(BuildContext context, String severity) => switch (severity) {
-        'critical' || 'high' || 'medium' => LavkooPalette.of(context).warning,
-        _ => LavkooPalette.of(context).secondText,
+  static LavkooUrgency urgency(String severity) => switch (severity) {
+        'critical' => LavkooUrgency.now,
+        'high' => LavkooUrgency.soon,
+        'medium' => LavkooUrgency.later,
+        _ => LavkooUrgency.known,
       };
+
+  static Color color(BuildContext context, String severity) => urgency(severity).inkOf(LavkooPalette.of(context));
 }
 
-/// How pressing something is: the more so, the fuller the mark is lit. Its name is there for whoever hears the page.
+/// How pressing something is. Its name is there for whoever hears the page.
 class SeverityMarkWidget extends StatelessWidget {
   final String severity;
   const SeverityMarkWidget({super.key, required this.severity});
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    final Color color = InsightSeverity.color(context, severity);
-    final bool isCritical = severity == 'critical';
-
-    return Semantics(
-      label: getTranslated('severity_$severity', context) ?? severity,
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: isCritical ? palette.badge : color.withValues(alpha: severity == 'high' ? .16 : .07),
-          shape: BoxShape.circle,
-          border: severity == 'high' ? Border.all(color: palette.accent) : null,
-        ),
-        child: Icon(
-            switch (severity) {
-              'critical' => Icons.error_outline_rounded,
-              'high' || 'medium' => Icons.warning_amber_rounded,
-              _ => Icons.info_outline_rounded,
-            },
-            size: 21,
-            color: isCritical ? palette.onBadge : color),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooUrgencyMark(InsightSeverity.urgency(severity),
+      label: getTranslated('severity_$severity', context) ?? severity);
 }
 
 /// One thing waiting, with what it is about and the way to open it.
