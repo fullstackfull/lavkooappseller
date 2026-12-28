@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/services/return_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
 /// The goods coming back.
 ///
@@ -11,11 +11,19 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 /// return that cannot be received because it is already closed is a fact worth
 /// telling the seller — "it didn't work" is not something anyone can act on.
 class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
-  final ReturnServiceInterface returnServiceInterface;
   ReturnController({required this.returnServiceInterface});
+
+  final ReturnServiceInterface returnServiceInterface;
+
+  /// The page of one return says for itself that it could not be read.
+  static const String oneReturn = 'one return';
 
   ReturnListModel? _list;
   ReturnListModel? get list => _list;
+
+  /// The last page of the list that is held.
+  int _page = 1;
+  int get page => _page;
 
   ReturnShipmentModel? _current;
   ReturnShipmentModel? get current => _current;
@@ -26,16 +34,16 @@ class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  bool _isActing = false;
-  bool get isActing => _isActing;
-
   String? _status;
   String? get status => _status;
 
-  List<ReturnShipmentModel> get returns => _list?.returns ?? const <ReturnShipmentModel>[];
+  List<ReturnShipmentModel> get returns =>
+      _list?.returns ?? const <ReturnShipmentModel>[];
   List<String> get statuses => _list?.statuses ?? const <String>[];
 
-  Future<void> getReturns({String? status, bool clearStatus = false}) async {
+  /// The list from its first page on, or its next page behind what is held already.
+  Future<void> getReturns(
+      {String? status, bool clearStatus = false, int page = 1}) async {
     readsAgain();
     if (clearStatus) {
       _status = null;
@@ -43,86 +51,90 @@ class ReturnController with ChangeNotifier, TellsWhatWasNotRead {
       _status = status;
     }
 
-    _isLoading = true;
+    _isLoading = page == 1;
     // Asked for by a page that is just being built.
     Future<void>.microtask(notifyListeners);
 
-    final dynamic response = await returnServiceInterface.getReturns(status: _status);
-    if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
-      _list = ReturnListModel.fromJson(Map<String, dynamic>.from(response.response!.data));
-    } else if (response is ApiResponse) {
-      wasNotRead(response);
+    final dynamic answer =
+        await returnServiceInterface.getReturns(status: _status, offset: page);
+    if (_isAMap(answer)) {
+      final ReturnListModel read = ReturnListModel.fromJson(
+          Map<String, dynamic>.from(answer.response!.data));
+      _list = page == 1 ? read : _withThoseBefore(read);
+      _page = page;
+    } else if (answer is ApiResponse) {
+      wasNotRead(answer);
     }
 
     _isLoading = false;
     notifyListeners();
   }
 
+  ReturnListModel _withThoseBefore(ReturnListModel read) => ReturnListModel(
+        totalSize: read.totalSize,
+        statuses: read.statuses,
+        returns: <ReturnShipmentModel>[...returns, ...read.returns],
+      );
+
   Future<void> getReturn(int id) async {
-    _isLoading = true;
+    if (_current?.id != id) {
+      _current = null;
+      _ledger = const <ReturnLedgerEntryModel>[];
+    }
+    readsAgain(oneReturn);
     Future<void>.microtask(notifyListeners);
 
-    final dynamic response = await returnServiceInterface.getReturn(id);
-    if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
-      final Map<String, dynamic> data = Map<String, dynamic>.from(response.response!.data);
+    final dynamic answer = await returnServiceInterface.getReturn(id);
+    if (_isAMap(answer)) {
+      final Map<String, dynamic> data =
+          Map<String, dynamic>.from(answer.response!.data);
       _current = data['return'] is Map
-          ? ReturnShipmentModel.fromJson(Map<String, dynamic>.from(data['return'] as Map))
+          ? ReturnShipmentModel.fromJson(
+              Map<String, dynamic>.from(data['return'] as Map))
           : null;
       _ledger = data['ledger'] is List
           ? (data['ledger'] as List)
               .whereType<Map>()
-              .map((row) => ReturnLedgerEntryModel.fromJson(Map<String, dynamic>.from(row)))
+              .map((row) => ReturnLedgerEntryModel.fromJson(
+                  Map<String, dynamic>.from(row)))
               .toList()
           : const <ReturnLedgerEntryModel>[];
-    } else if (response is ApiResponse) {
-      ApiChecker.checkApi(response);
+    } else if (answer is ApiResponse) {
+      wasNotRead(answer, oneReturn);
     }
-
-    _isLoading = false;
     notifyListeners();
   }
 
-  Future<String?> markInTransit(int id, {String? carrier, String? trackingNumber}) => _act(
+  static bool _isAMap(dynamic answer) =>
+      answer is ApiResponse &&
+      answer.response?.statusCode == 200 &&
+      answer.response?.data is Map;
+
+  Future<String?> markInTransit(int id,
+          {String? carrier, String? trackingNumber}) =>
+      _act(
         id,
-        () => returnServiceInterface.markInTransit(id, carrier: carrier, trackingNumber: trackingNumber),
+        () => returnServiceInterface.markInTransit(id,
+            carrier: carrier, trackingNumber: trackingNumber),
       );
 
-  Future<String?> receive(int id, {required bool restock}) =>
-      _act(id, () => returnServiceInterface.receive(id, restock: restock));
+  Future<String?> receive(int id, {required bool restock}) => _act(
+      id, () => returnServiceInterface.receive(id, restock: restock));
 
   Future<String?> reject(int id, {required String reason}) =>
       _act(id, () => returnServiceInterface.reject(id, reason: reason));
 
-  /// Runs an action and reloads what the screen shows.
+  /// Runs an action, and reads again what the pages show once the server has taken it.
   ///
-  /// Returns null on success, or the refusal — which the caller shows in place
-  /// rather than as a snackbar over a screen that did not change.
+  /// Returns null on success, or the refusal, which the sheet tells in place.
   Future<String?> _act(int id, Future<dynamic> Function() action) async {
-    _isActing = true;
-    notifyListeners();
-
-    String? refusal;
-    final dynamic response = await action();
-
-    if (response is ApiResponse && response.response?.statusCode == 200) {
-      await getReturn(id);
-      await getReturns();
-    } else if (response is ApiResponse) {
-      refusal = _refusalFrom(response) ?? response.error?.toString();
-      if (refusal == null) ApiChecker.checkApi(response);
+    final dynamic answer = await action();
+    if (answer is ApiResponse && answer.response?.statusCode != 200) {
+      return ApiChecker.reasonOf(answer);
     }
 
-    _isActing = false;
-    notifyListeners();
-    return refusal;
-  }
-
-  String? _refusalFrom(ApiResponse response) {
-    final dynamic data = response.response?.data;
-    if (data is Map && data['errors'] is List && (data['errors'] as List).isNotEmpty) {
-      final dynamic first = (data['errors'] as List).first;
-      if (first is Map && first['message'] != null) return first['message'].toString();
-    }
+    getReturn(id);
+    getReturns();
     return null;
   }
 }

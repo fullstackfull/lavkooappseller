@@ -1,24 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_contact_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
+/// Who carried the goods that are sent back.
 class DeliveryManInfoWidget extends StatelessWidget {
-  final RefundController? refundReq;
-  const DeliveryManInfoWidget({super.key, this.refundReq});
+  const DeliveryManInfoWidget({super.key, required this.courier});
+
+  final DeliverymanDetails courier;
 
   @override
   Widget build(BuildContext context) {
-    final deliveryMan = refundReq!.refundDetailsModel!.deliverymanDetails!;
+    final String folder =
+        '${context.read<SplashController>().baseUrls?.deliveryManImageUrl}';
 
-    return RefundContactWidget(
+    return LavkooGroupWidget(
       title: getTranslated('deliveryman_contact_details', context)!,
-      name: '${deliveryMan.fName ?? ''} ${deliveryMan.lName ?? ''}',
-      image: '${Provider.of<SplashController>(context, listen: false).baseUrls!.deliveryManImageUrl}/${deliveryMan.image}',
-      phone: deliveryMan.phone,
-      email: deliveryMan.email,
+      margin: const EdgeInsets.only(top: 14),
+      child: RefundContactWidget(
+        name: '${courier.fName ?? ''} ${courier.lName ?? ''}'.trim(),
+        image: courier.image == null ? null : '$folder/${courier.image}',
+        phone: courier.phone,
+        email: courier.email,
+      ),
     );
   }
 }

@@ -1,102 +1,129 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/screens/add_product_screen.dart';
-import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
-import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/refund/controllers/refund_controller.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/features/refund/widgets/refund_status_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stamp_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
+import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
+import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
+import 'package:syriacosmeticsmanger/features/refund/enums/refund_stand_enum.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+/// How the amount that goes back comes about, on a strip of the bill it was paid with, and at its foot the
+/// order it belongs to with the last word about the request.
 class RefundPricingWidget extends StatelessWidget {
-  final RefundModel? refundModel;
-  const RefundPricingWidget({super.key, this.refundModel});
+  const RefundPricingWidget(
+      {super.key, required this.refund, required this.details});
 
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<RefundController>(
-      builder: (context, refund, _) {
-        final details = refund.refundDetailsModel;
-        if (details == null) return const SizedBox();
-        String money(double? amount) => PriceConverter.convertPrice(context, amount);
-
-        return LavkooGroupWidget(
-          title: getTranslated('billing_summery', context)!,
-          child: Column(children: [
-            LavkooFactWidget(
-              name: '${getTranslated('product_price', context)} (x${details.quntity})',
-              value: '+ ${money(details.productPrice! * (details.quntity ?? 1))}',
-            ),
-            LavkooFactWidget(name: getTranslated('product_discount', context)!, value: '- ${money(details.productTotalDiscount)}'),
-            LavkooFactWidget(name: getTranslated('coupon_discount', context)!, value: '- ${money(details.couponDiscount)}'),
-            LavkooFactWidget(name: getTranslated('product_tax', context)!, value: '+ ${money(details.productTotalTax)}'),
-            LavkooFactWidget(name: getTranslated('subtotal', context)!, value: money(details.subtotal)),
-            if (details.referralDiscount != null && details.referralDiscount! > 0)
-              LavkooFactWidget(name: getTranslated('referral_discount', context)!, value: '- ${money(details.referralDiscount)}'),
-            const Divider(height: 21),
-            LavkooFactWidget(name: getTranslated('total_refund_amount', context)!, value: money(details.refundAmount), isStrong: true),
-          ]),
-        );
-      },
-    );
-  }
-}
-
-/// The amount asked back and where the request stands, and under them what it belongs to.
-class RefundDataWidget extends StatelessWidget {
-  final RefundModel? refundModel;
-  const RefundDataWidget({super.key, this.refundModel});
+  final RefundModel refund;
+  final RefundDetailsModel details;
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    Widget line(String name, String value) =>
+        LavkooFactWidget(name: getTranslated(name, context)!, value: value);
 
-    return Consumer<RefundController>(
-      builder: (context, refund, _) {
-        final details = refund.refundDetailsModel;
-        if (details == null) return const SizedBox();
-        final request = details.refundRequest?.firstOrNull;
-        final order = refundModel?.order;
+    /// An amount the server says nothing of has no line.
+    Widget asItIs(String name, double? amount) => amount == null
+        ? const SizedBox.shrink()
+        : line(name, PriceConverter.convertPrice(context, amount));
+    Widget takenOff(String name, double? amount) => (amount ?? 0) > 0
+        ? line(name, '- ${PriceConverter.convertPrice(context, amount)}')
+        : const SizedBox.shrink();
 
-        return LavkooCardWidget(
-          margin: const EdgeInsets.only(bottom: 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Expanded(
-                child: Text('${getTranslated('refund_id', context)} #${refundModel!.id}',
-                    style: robotoMedium.copyWith(fontSize: 14, color: palette.mutedText)),
-              ),
-              RefundStatusWidget(status: request?.status ?? refundModel?.status),
-            ]),
-            const SizedBox(height: 4),
-            Text(PriceConverter.convertPrice(context, details.refundAmount),
-                style: robotoBold.copyWith(fontSize: 28, height: 1.4, color: palette.text)),
-            const Divider(height: 25),
-            if (request?.createdAt != null)
-              LavkooFactWidget(name: getTranslated('refund_requested_on', context)!, value: DateConverter.localDateToIsoStringAMPMOrder(DateTime.parse(request!.createdAt!))),
-            LavkooFactWidget(name: getTranslated('order_id_small', context) ?? '', value: '#${refundModel!.orderId}'),
-            LavkooFactWidget(
-              name: getTranslated('order_type', context) ?? '',
-              value: order?.orderType == 'POS' ? getTranslated('pos_order_small', context) : getTranslated('regular', context),
-            ),
-            if (order?.paymentStatus != null)
-              LavkooFactWidget(
-                name: getTranslated('payment_status_title', context) ?? '',
-                value: order!.paymentStatus!.isNotEmpty ? getTranslated(order.paymentStatus, context) ?? order.paymentStatus : getTranslated('digital_payment', context),
-                color: order.paymentStatus == 'paid' ? palette.success : palette.warning,
-              ),
-            if (order?.paymentMethod != null)
-              LavkooFactWidget(
-                name: getTranslated('payment_method', context) ?? '',
-                value: paymentMethodName(context, order!.paymentMethod!),
-              ),
-          ]),
+    return LavkooReceiptWidget(
+      margin: const EdgeInsets.only(top: 6),
+      head: Semantics(
+        header: true,
+        child: Text(getTranslated('billing_summery', context)!,
+            style: LavkooType.title.copyWith(color: palette.text)),
+      ),
+      lines: <Widget>[
+        asItIs('product_price', details.productPrice),
+        line('quantity', '${details.quntity ?? 1}'),
+        takenOff('product_discount', details.productTotalDiscount),
+        asItIs('product_tax', details.productTotalTax),
+        asItIs('subtotal', details.subtotal),
+        takenOff('coupon_discount', details.couponDiscount),
+        takenOff('referral_discount', details.referralDiscount),
+        takenOff('extra_discount', details.cashierDiscount),
+      ],
+      total: LavkooFactWidget(
+        name: getTranslated('total_refund_amount', context)!,
+        value: PriceConverter.convertPrice(
+            context, details.refundAmount ?? refund.amount ?? 0),
+        isStrong: true,
+      ),
+      foot: _Order(refund: refund, details: details),
+    );
+  }
+}
+
+class _Order extends StatelessWidget {
+  const _Order({required this.refund, required this.details});
+
+  final RefundModel refund;
+  final RefundDetailsModel details;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final Order? order = refund.order;
+    final String method = order?.paymentMethod ?? '';
+    final RefundStand stand = RefundStand.of(
+        details.refundRequest?.firstOrNull?.status ?? refund.status);
+
+    Widget fact(String name, String value) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(getTranslated(name, context)!,
+                  style: LavkooType.note.copyWith(color: palette.mutedText)),
+              Text(value,
+                  style: LavkooType.label
+                      .copyWith(fontSize: 15.5, color: palette.text)),
+            ],
+          ),
         );
-      },
+
+    return LavkooFairLineWidget(
+      words: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (method.isNotEmpty)
+            fact('payment_method', paymentMethodName(context, method)),
+          if (order?.paymentStatus case final String paid)
+            fact('payment_status_title', getTranslated(paid, context) ?? paid),
+          if (order?.orderType case final String type)
+            fact(
+                'order_type',
+                getTranslated(
+                    type == 'POS' ? 'pos_order_small' : 'regular', context)!),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                    builder: (_) =>
+                        OrderDetailsScreen(orderId: refund.orderId))),
+            icon: const Icon(Icons.receipt_long_outlined, size: 18),
+            label: Text('${getTranslated('order', context)} ${refund.orderId}'),
+          ),
+        ],
+      ),
+      figure: stand == RefundStand.waiting
+          ? const SizedBox.shrink()
+          : LavkooStampWidget(
+              words: getTranslated(stand.word, context)!,
+              icon: stand.mark.icon == Icons.close_rounded
+                  ? Icons.close_rounded
+                  : Icons.check_rounded,
+              color: stand == RefundStand.rejected ? palette.errorMark : null,
+              size: 88),
     );
   }
 }
@@ -105,5 +132,5 @@ class RefundDataWidget extends StatelessWidget {
 String paymentMethodName(BuildContext context, String method) {
   final String? name = getTranslated(method, context);
 
-  return name == null || name == method ? method.replaceAll('_', ' ').capitalize() : name;
+  return name == null || name == method ? method.toTitleCase() : name;
 }
