@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_butt
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pages_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
@@ -656,9 +657,9 @@ class _PlatformAdminHomeScreenState extends State<PlatformAdminHomeScreen> with 
               Expanded(
                 child: current == null
                     ? const _NoAccess()
-                    : IndexedStack(
-                        index: tabs.indexOf(current),
-                        children: [
+                    : LavkooPagesWidget(
+                        shown: tabs.indexOf(current),
+                        pages: [
                           for (final _Tab tab in tabs) _opened.contains(tab) ? _screenOf(tab) : const SizedBox.shrink()
                         ],
                       ),

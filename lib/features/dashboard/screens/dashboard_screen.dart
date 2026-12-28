@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/lit_page_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pages_widget.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
@@ -48,7 +48,7 @@ class DashboardScreenState extends State<DashboardScreen> {
   int _pageIndex = 0;
   late List<Widget> _screens;
 
-  // Tabs are built on first visit, then kept alive by the IndexedStack.
+  // Tabs are built on first visit, then kept as they were left.
   // Building all five eagerly fired the POS and catalogue requests on every
   // cold start before the user ever opened those tabs.
   final Set<int> _visitedTabs = {0, 1};
@@ -173,20 +173,17 @@ class DashboardScreenState extends State<DashboardScreen> {
           currentIndex: _selectedNavIndex(navItems),
           onTap: (int index) => setPage(navItems[index].page),
         ),
-        // IndexedStack keeps each tab's State alive. With PageView.builder the
-        // Home tab was disposed on every switch and re-fired its ~16 startup
-        // requests when the user came back to it.
+        // Each tab keeps its state. With PageView.builder the Home tab was
+        // disposed on every switch and re-fired its ~16 startup requests when
+        // the user came back to it.
         body: NotificationListener<ScrollNotification>(
           onNotification: _clearTheFootWhileScrolled,
-          child: LitPageWidget(
-            page: _pageIndex,
-            child: IndexedStack(
-              index: _pageIndex,
-              children: [
-                for (int i = 0; i < _screens.length; i++)
-                  _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
-              ],
-            ),
+          child: LavkooPagesWidget(
+            shown: _pageIndex,
+            pages: [
+              for (int i = 0; i < _screens.length; i++)
+                _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
+            ],
           ),
         ),
       ),

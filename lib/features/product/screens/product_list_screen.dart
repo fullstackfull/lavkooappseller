@@ -71,8 +71,8 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
     return PopScope(
       canPop: widget.isTab,
       onPopInvokedWithResult: (didPop, _) async {
-        // As a tab this widget stays mounted inside the dashboard's
-        // IndexedStack; back handling belongs to the shell alone there.
+        // As a tab this page stays mounted inside the dashboard; back
+        // handling belongs to the shell alone there.
         if(widget.isTab || didPop) return;
         if(widget.fromNotification) {
           Navigator.of(context).pushAndRemoveUntil(MaterialPageRoute(
