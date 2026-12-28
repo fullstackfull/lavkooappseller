@@ -10,7 +10,8 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Where the money is that does not stand in the balance: what was paid out and what is on its way, what
 /// the platform, the delivery and the tax took, and what was taken in cash. Each is measured against the
-/// largest of them; they are kinds of money and never one sum.
+/// largest of them; they are kinds of money and never one sum. What left the balance comes from the server as a debit: the
+/// words say that it went, so it is written without a minus.
 class RestOfTheMoneyWidget extends StatelessWidget {
   const RestOfTheMoneyWidget({super.key, required this.wallet});
 
@@ -19,8 +20,8 @@ class RestOfTheMoneyWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Map<String, double> kinds = <String, double>{
-      'withdrawn': wallet.withdrawn ?? 0,
-      'pending_withdrawn': wallet.pendingWithdraw ?? 0,
+      'withdrawn': wallet.withdrawn?.abs() ?? 0,
+      'pending_withdrawn': wallet.pendingWithdraw?.abs() ?? 0,
       'commission_given': wallet.commissionGiven ?? 0,
       'delivery_charge_earned': wallet.deliveryChargeEarned ?? 0,
       'total_collected_tax': wallet.totalTaxCollected ?? 0,
