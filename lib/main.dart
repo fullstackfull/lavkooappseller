@@ -35,6 +35,7 @@ import 'package:syriacosmeticsmanger/features/restock/controllers/restock_contro
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/names_of_the_months.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/settings/controllers/business_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
@@ -274,7 +275,7 @@ class MyApp extends StatelessWidget {
       },
       localizationsDelegates: const [
         AppLocalization.delegate,
-        GlobalMaterialLocalizations.delegate,
+        NamesOfTheMonths.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],

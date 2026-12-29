@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/names_of_the_months.dart';
 import 'package:syriacosmeticsmanger/theme/dark_theme.dart' as dark_theme;
 import 'package:syriacosmeticsmanger/theme/light_theme.dart';
 
@@ -40,7 +41,7 @@ abstract final class MarketHarness {
       locale: locale,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[
         _LoadedLocalization(localization),
-        GlobalMaterialLocalizations.delegate,
+        NamesOfTheMonths.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],

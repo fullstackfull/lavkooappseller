@@ -9,6 +9,7 @@ import 'package:provider/single_child_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/names_of_the_months.dart';
 
 /// What the server would answer with 200 and [data].
 ApiResponse answered(Object data) => ApiResponse.withSuccess(Response<Object>(
@@ -30,7 +31,7 @@ Future<void> openWithWords(WidgetTester tester, Widget page,
     supportedLocales: <Locale>[locale],
     localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
       AppLocalization.delegate,
-      GlobalMaterialLocalizations.delegate,
+      NamesOfTheMonths.delegate,
       GlobalWidgetsLocalizations.delegate,
       GlobalCupertinoLocalizations.delegate,
     ],

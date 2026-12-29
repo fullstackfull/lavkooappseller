@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart'
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/names_of_the_months.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 import 'scripted_adapter.dart';
@@ -83,7 +84,7 @@ abstract final class FlowHarness {
       locale: locale,
       localizationsDelegates: <LocalizationsDelegate<dynamic>>[
         _LoadedLocalization(localization),
-        GlobalMaterialLocalizations.delegate,
+        NamesOfTheMonths.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
