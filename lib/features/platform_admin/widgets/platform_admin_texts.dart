@@ -66,6 +66,8 @@ abstract final class PlatformAdminTexts {
         'OM' => getTranslated('platform_admin_market_om', context),
         'IQ' => getTranslated('market_iraq', context),
         'SY' => getTranslated('market_syria', context),
+        'IT' => getTranslated('market_italy', context),
+        'FR' => getTranslated('market_france', context),
         _ => null,
       };
 

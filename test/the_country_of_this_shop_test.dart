@@ -45,6 +45,11 @@ void main() {
           const HomeCountry(code: 'IQ', currency: 'IQD', dialCode: '+964');
 
       expect(HomeCountry.current.capital, const LatLng(33.3152, 44.3661));
+
+      HomeCountry.current =
+          const HomeCountry(code: 'IT', currency: 'EUR', dialCode: '+39');
+
+      expect(HomeCountry.current.capital, const LatLng(41.9028, 12.4964));
     });
 
     test('a shop of the Gulf is one of the six and no seventh', () {

@@ -390,6 +390,8 @@
   "market_oman": "Oman",
   "market_iraq": "Iraq",
   "market_syria": "Syria",
+  "market_italy": "Italy",
+  "market_france": "France",
   "market_not_changed": "The market was not changed. Please try again",
   "orders": "Orders",
   "confirmed": "Confirmed",

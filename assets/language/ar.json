@@ -319,6 +319,8 @@
   "market_oman": "عُمان",
   "market_iraq": "العراق",
   "market_syria": "سوريا",
+  "market_italy": "إيطاليا",
+  "market_france": "فرنسا",
   "market_not_changed": "لم يتم تغيير السوق. حاول مرة أخرى",
   "orders": "الطلبات",
   "confirmed": "مؤكد",

@@ -29,6 +29,8 @@ class HomeCountry {
         'IQ' => const LatLng(33.3152, 44.3661),
         'SY' => const LatLng(33.5138, 36.2765),
         'KW' => const LatLng(29.3759, 47.9774),
+        'IT' => const LatLng(41.9028, 12.4964),
+        'FR' => const LatLng(48.8566, 2.3522),
         'AE' => const LatLng(24.4539, 54.3773),
         'QA' => const LatLng(25.2854, 51.5310),
         'BH' => const LatLng(26.2285, 50.5860),
