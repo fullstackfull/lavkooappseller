@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:latlong2/latlong.dart';
 
 /// The country this shop is a shop of. The server writes the same one in `config/home.php`.
 ///
@@ -22,6 +23,18 @@ class HomeCountry {
 
   /// What its telephone numbers begin with, plus sign included.
   final String dialCode;
+
+  /// Its capital, where a map opens that was given no place.
+  LatLng get capital => switch (code) {
+        'IQ' => const LatLng(33.3152, 44.3661),
+        'SY' => const LatLng(33.5138, 36.2765),
+        'KW' => const LatLng(29.3759, 47.9774),
+        'AE' => const LatLng(24.4539, 54.3773),
+        'QA' => const LatLng(25.2854, 51.5310),
+        'BH' => const LatLng(26.2285, 50.5860),
+        'OM' => const LatLng(23.5880, 58.3829),
+        _ => const LatLng(24.7136, 46.6753),
+      };
 
   static HomeCountry _current = ofThisShop;
 

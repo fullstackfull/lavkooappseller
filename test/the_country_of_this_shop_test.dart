@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
@@ -34,6 +35,16 @@ void main() {
       expect(market.currencyCode, 'IQD');
       expect(MarketScope.gccMarkets, hasLength(7));
       expect(MarketScope.fromCountryCode('iq'), market);
+    });
+
+    /// Every map without a place opened on Riyadh, in a shop of Iraq as in one of Syria.
+    test('a map without a place opens on the capital of the shop', () {
+      expect(HomeCountry.current.capital, const LatLng(24.7136, 46.6753));
+
+      HomeCountry.current =
+          const HomeCountry(code: 'IQ', currency: 'IQD', dialCode: '+964');
+
+      expect(HomeCountry.current.capital, const LatLng(33.3152, 44.3661));
     });
 
     test('a shop of the Gulf is one of the six and no seventh', () {

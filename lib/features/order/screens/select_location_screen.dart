@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/order/widgets/place_map_widget.dar
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
+import 'package:syriacosmeticsmanger/utill/home_country.dart';
 
 /// Points a place out: the map is moved under a pin that stays in the middle. It lifts while the map moves, comes down
 /// where it stops, and then says what the place is called.
@@ -23,9 +24,6 @@ class SelectLocationScreen extends StatefulWidget {
   const SelectLocationScreen({super.key, this.initialPosition});
 
   final LatLng? initialPosition;
-
-  /// The middle of the lands the shops deliver to, for an address without a place.
-  static const LatLng _anywhere = LatLng(24.7136, 46.6753);
 
   @override
   SelectLocationScreenState createState() => SelectLocationScreenState();
@@ -35,8 +33,7 @@ class SelectLocationScreenState extends State<SelectLocationScreen> {
   static const Duration _untilItStands = Duration(milliseconds: 420);
 
   final MapController _map = MapController();
-  late LatLng _point =
-      widget.initialPosition ?? SelectLocationScreen._anywhere;
+  late LatLng _point = widget.initialPosition ?? HomeCountry.current.capital;
   Timer? _standing;
   bool _isMoving = false;
   bool _wasAsked = false;
