@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
@@ -16,6 +17,7 @@ void forgetThePreviousShop(BuildContext context) {
       ?.clearNotifications();
   Provider.of<SellerAnalyticsController?>(context, listen: false)
       ?.clearEarningStatistics();
+  Provider.of<ShopFiguresController?>(context, listen: false)?.forget();
   Provider.of<SellerCenterController?>(context, listen: false)
       ?.clearLoadedData();
   Provider.of<ActionCenterController?>(context, listen: false)?.clearInsights();

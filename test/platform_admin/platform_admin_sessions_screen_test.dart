@@ -224,19 +224,19 @@ void main() {
   group('signing out', () {
     testWidgets('is a button of its own, and says what it does', (WidgetTester tester) async {
       await pumpSessions(tester);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
 
-      expect(find.text('Logout'), findsOneWidget);
+      expect(find.text('Sign out'), findsOneWidget);
       expect(find.text('Sign out of platform admin on this phone'), findsOneWidget);
     });
 
     testWidgets('signs out here, and tells the server', (WidgetTester tester) async {
       await pumpSessions(tester);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
 
-      await tester.ensureVisible(find.text('Logout'));
+      await tester.ensureVisible(find.text('Sign out'));
       await tester.pump();
-      await tester.tap(find.text('Logout'));
+      await tester.tap(find.text('Sign out'));
       await tester.pump();
 
       expect(controller.stage, PlatformAdminStage.signedOut);
@@ -476,9 +476,11 @@ void main() {
       for (final Locale locale in <Locale>[PlatformAdminHarness.english, PlatformAdminHarness.arabic]) {
         await pumpSessions(tester,
             locale: locale, textScale: 2.0, size: PlatformAdminHarness.narrowPhone, darkTheme: true);
-        await tester.scrollUntilVisible(find.byType(OutlinedButton), 300, scrollable: find.byType(Scrollable).first);
+        final Finder endOthers = find.widgetWithText(OutlinedButton,
+            locale == PlatformAdminHarness.english ? 'End all other sessions' : 'إنهاء جميع الجلسات الأخرى');
+        await tester.scrollUntilVisible(endOthers, 300, scrollable: find.byType(Scrollable).first);
 
-        expect(find.byType(OutlinedButton), findsOneWidget, reason: locale.languageCode);
+        expect(endOthers, findsOneWidget, reason: locale.languageCode);
         expect(tester.takeException(), isNull, reason: '${locale.languageCode} dark');
         await tester.pumpWidget(const SizedBox());
       }

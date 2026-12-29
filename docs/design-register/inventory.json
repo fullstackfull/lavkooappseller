@@ -1,0 +1,25 @@
+{
+  "lib/features/inventory/screens/inventory_screen.dart#InventoryScreen": {
+    "family": "inventory",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "StockAdjustSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is on hand is one figure over the vessels that are full, low or empty, and the movements stand by day."
+  },
+  "lib/features/inventory/widgets/stock_adjust_sheet.dart#StockAdjustSheet": {
+    "family": "inventory",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The stock before and after stand as two vessels that fill while the figure is changed."
+  }
+}

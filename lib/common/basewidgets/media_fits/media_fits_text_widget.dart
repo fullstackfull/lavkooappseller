@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// What fits a picture or a file, in words: its best size, its shape, the formats and the weight the server takes.
 class MediaFitsTextWidget extends StatelessWidget {
@@ -54,10 +53,9 @@ class MediaFitsTextWidget extends StatelessWidget {
             words,
             textAlign: textAlign,
             style: style ??
-                robotoRegular.copyWith(
-                    fontSize: 12.5,
-                    height: 1.5,
-                    color: LavkooPalette.of(context).mutedText),
+                LavkooType.words(13, FontWeight.w500,
+                        LavkooPalette.of(context).mutedText)
+                    .copyWith(height: 1.5),
           );
   }
 }

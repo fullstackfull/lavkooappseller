@@ -1,43 +1,55 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_earning_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/rider_money.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pill_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// What an order brought him.
+/// One line of a statement of earnings: the order, its hour and what it brought him.
 class EarningCardWidget extends StatelessWidget {
+  const EarningCardWidget({super.key, required this.earning, this.isWithDay = false});
+
   final Earning earning;
-  final int? index;
-  const EarningCardWidget({super.key, required this.earning, this.index});
+
+  /// Whether the line says its day too, where no heading above it does.
+  final bool isWithDay;
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      child: Row(children: [
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('${getTranslated('order_no', context)} #${earning.id}',
-                style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-            Text(DayNames.dayAndHour(context, earning.updatedAt),
-                style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
-          ]),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: LavkooFairLineWidget(
+        words: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 3,
+          children: <Widget>[
+            Text('${getTranslated('order_no', context)} \u2066#${earning.id}\u2069',
+                style: LavkooType.label.copyWith(color: palette.text)),
+            Text(
+                isWithDay
+                    ? DayNames.dayAndHour(context, earning.updatedAt)
+                    : DayNames.hour(context, earning.updatedAt),
+                style: LavkooType.note
+                    .copyWith(fontSize: 13, color: palette.mutedText)),
+            // What is not delivered yet has not earned him anything for certain.
+            if (earning.orderStatus != 'delivered')
+              LavkooPillWidget.ofOrder(context,
+                  status: earning.orderStatus,
+                  text: getTranslated(earning.orderStatus, context) ??
+                      earning.orderStatus ??
+                      ''),
+          ],
         ),
-        const SizedBox(width: 12),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(RiderMoney.ofRow(context, earning.deliverymanCharge, earning.currencyCode),
-              style: robotoBold.copyWith(fontSize: 16, color: palette.success)),
-          const SizedBox(height: 4),
-          LavkooPillWidget.ofOrder(context,
-              status: earning.orderStatus,
-              text: getTranslated(earning.orderStatus, context) ?? earning.orderStatus ?? ''),
-        ]),
-      ]),
+        figure: LavkooFigureText(
+            RiderMoney.ofRow(
+                context, earning.deliverymanCharge, earning.currencyCode),
+            size: 18),
+      ),
     );
   }
 }

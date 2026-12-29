@@ -1,0 +1,27 @@
+{
+  "lib/features/transaction/screens/transaction_screen.dart#TransactionScreen": {
+    "family": "transaction",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "TransactionDetailsWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Withdrawals stand by month with their state, filtered in place."
+  },
+  "lib/features/transaction/widgets/transaction_details_widget.dart#TransactionDetailsWidget": {
+    "family": "transaction",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "CustomEditDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The request is a paper with the stamp of its state and what can still be done."
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "lib/features/product/screens/most_popular_product_screen.dart#MostPopularProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The most rated product leads large, the others follow in two columns."
+  },
+  "lib/features/product/screens/product_list_screen.dart#ProductListMenuScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "ProductFilterBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "All products, with the way to a new one floating over them."
+  },
+  "lib/features/product/screens/product_list_view_screen.dart#ProductListScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The products stand with picture, price, vessel of stock and state, and a line for what runs out."
+  },
+  "lib/features/product/screens/stock_out_product_screen.dart#StockOutProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "LimitedStockQuantityUpdateDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What runs out stands on a shelf with its vessel, sold out first."
+  },
+  "lib/features/product/screens/top_selling_product_screen.dart#TopSellingProductScreen": {
+    "family": "product",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The three best stand on steps, the rest as a list with their share."
+  },
+  "lib/features/product/widgets/delete_product_sheet_widget.dart#DeleteProductSheetWidget": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question says what goes with the product, with the harmful answer apart."
+  },
+  "lib/features/product/widgets/limited_stock_product_update_dialog.dart#LimitedStockQuantityUpdateDialogWidget": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Every kind has its vessel and its own count."
+  },
+  "lib/features/product/widgets/product_actions_widget.dart#ProductActionsWidget": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "DeleteProductSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The photograph and the name lead, three acts are panes, and deleting stands apart from them in a rose outline."
+  },
+  "lib/features/product/widgets/product_filter_bottomsheet_widget.dart#ProductFilterBottomSheet": {
+    "family": "product",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Order, kind and state are chosen as tiles."
+  }
+}

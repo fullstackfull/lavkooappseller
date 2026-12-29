@@ -46,7 +46,7 @@ void main() {
 
   Iterable<String> written(WidgetTester tester) => tester
       .widgetList<Text>(find.byType(Text))
-      .map((Text text) => (text.data ?? '')
+      .map((Text text) => (text.data ?? text.textSpan?.toPlainText() ?? '')
           .replaceAll(RegExp('[\u2066-\u2069\u200e\u200f\u00a0]'), ' ')
           .trim());
 
@@ -61,7 +61,8 @@ void main() {
   testWidgets('riyals and dirhams added together say that they are',
       (WidgetTester tester) async {
     await open(tester, wallet(currencies: <String>['AED', 'SAR']));
-    expect(written(tester), contains('38,111.60 (AED + SAR)'));
+    expect(written(tester), contains('38,111.60'));
+    expect(written(tester), contains(contains('AED + SAR')));
   });
 
   testWidgets('a platform that does not name the money is written as before',

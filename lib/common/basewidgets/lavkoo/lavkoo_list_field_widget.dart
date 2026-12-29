@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field that is filled from a list, drawn as the fields that are written into.
 class LavkooListFieldWidget<T> extends StatelessWidget {
@@ -10,6 +9,7 @@ class LavkooListFieldWidget<T> extends StatelessWidget {
     required this.chosen,
     required this.onChosen,
     this.hint,
+    this.leadingOf,
   });
 
   /// Each choice and the words it is offered with.
@@ -18,11 +18,13 @@ class LavkooListFieldWidget<T> extends StatelessWidget {
   final ValueChanged<T?>? onChosen;
   final String? hint;
 
+  /// A mark before the words of a choice, such as the flag of a market.
+  final Widget Function(T choice)? leadingOf;
+
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
-    final TextStyle style =
-        robotoRegular.copyWith(fontSize: 15, color: palette.text);
+    final TextStyle style = LavkooType.words(15, FontWeight.w500, palette.text);
 
     return DecoratedBox(
       decoration: ShapeDecoration(
@@ -45,8 +47,15 @@ class LavkooListFieldWidget<T> extends StatelessWidget {
             for (final MapEntry<T, String> choice in choices.entries)
               DropdownMenuItem<T>(
                 value: choice.key,
-                child: Text(choice.value,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: style),
+                child: Row(spacing: 10, children: <Widget>[
+                  if (leadingOf != null) leadingOf!(choice.key),
+                  Expanded(
+                    child: Text(choice.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: style),
+                  ),
+                ]),
               ),
           ],
           onChanged: onChosen,

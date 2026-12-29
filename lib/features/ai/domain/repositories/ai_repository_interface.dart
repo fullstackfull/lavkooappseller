@@ -11,7 +11,7 @@ abstract class AiRepositoryInterface implements RepositoryInterface {
   Future<ApiResponse?> generateTitleSuggestions({required String keywords});
   Future<ApiResponse?> generateFromImage({required XFile image});
 
-  Future<ApiResponse?>  generatePricing({required String title, required String langCode});
+  Future<ApiResponse?>  generatePricing({required String title, required String description});
 
   Future<ApiResponse?> generateVariationData({required String title,  required String description});
 

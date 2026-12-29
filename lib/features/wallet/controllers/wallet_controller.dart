@@ -113,6 +113,8 @@ class WalletController with ChangeNotifier{
     notifyListeners();
 
     if(methodSelected?.type == 'other') {
+      // What a refused request carried stays out of the next one, or a corrected account goes out as it was.
+      inputValueList = [];
       for(TextEditingController textEditingController in inputFieldControllerList) {
         inputValueList.add(textEditingController.text.trim());
       }
@@ -142,14 +144,17 @@ class WalletController with ChangeNotifier{
       notifyListeners();
       showCustomSnackBarWidget(getTranslated('withdraw_request_sent_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       Navigator.pop(Get.context!);
-    } else if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
-      showToast(message: apiResponse.error.toString());
-      _isLoading = false;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _tellsWhyItWasRefused(apiResponse);
     }
+    _isLoading = false;
     notifyListeners();
     return apiResponse;
+  }
+
+  void _tellsWhyItWasRefused(ApiResponse answer) {
+    final String why = ApiChecker.reasonOf(answer);
+    if (answer.error.toString() != 'unauthorized' && why.isNotEmpty) showToast(message: why);
   }
 
   Future<ApiResponse> updateWithdrawRequest(String balance, int requestId, BuildContext context) async {
@@ -157,6 +162,8 @@ class WalletController with ChangeNotifier{
     notifyListeners();
 
     if (methodSelected?.type == 'other') {
+      // What a refused request carried stays out of the next one, or a corrected account goes out as it was.
+      inputValueList = [];
       for (TextEditingController textEditingController in inputFieldControllerList) {
         inputValueList.add(textEditingController.text.trim());
       }
@@ -179,11 +186,8 @@ class WalletController with ChangeNotifier{
       Provider.of<ProfileController>(Get.context!, listen: false).getSellerInfo();
       showCustomSnackBarWidget(getTranslated('withdraw_request_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);
       Navigator.pop(Get.context!);
-    } else if (apiResponse.error != null && apiResponse.error.isNotEmpty) {
-      showToast(message: apiResponse.error.toString());
-      _isLoading = false;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      _tellsWhyItWasRefused(apiResponse);
     }
 
     _isLoading = false;
@@ -256,7 +260,7 @@ class WalletController with ChangeNotifier{
 
   void showToast({required String message}) {
     Fluttertoast.showToast(
-      msg: message,
+      msg: getTranslated(message, Get.context!) ?? message,
       toastLength: Toast.LENGTH_SHORT,
       gravity: ToastGravity.BOTTOM,
       timeInSecForIosWeb: 1,

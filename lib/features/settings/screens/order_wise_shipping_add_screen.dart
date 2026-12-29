@@ -1,163 +1,194 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/features/settings/widgets/way_of_delivery_widget.dart';
+import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriacosmeticsmanger/features/shipping/domain/models/shipping_model.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:syriacosmeticsmanger/features/settings/screens/order_wise_shipping_list_screen.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-
+/// Adds a way an order can be sent by, or changes one. The road above follows what is typed below it.
 class OrderWiseShippingAddScreen extends StatefulWidget {
-  final ShippingModel? shipping;
   const OrderWiseShippingAddScreen({super.key, this.shipping});
-  static Future<void> show(BuildContext context, {ShippingModel? shipping}) => showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        builder: (_) => OrderWiseShippingAddScreen(shipping: shipping),
-      );
+
+  final ShippingModel? shipping;
+
+  static Future<void> show(BuildContext context, {ShippingModel? shipping}) =>
+      showLavkooSheet<void>(
+          context, (_) => OrderWiseShippingAddScreen(shipping: shipping));
 
   @override
-  OrderWiseShippingAddScreenState createState() => OrderWiseShippingAddScreenState();
+  State<OrderWiseShippingAddScreen> createState() =>
+      _OrderWiseShippingAddScreenState();
 }
 
-class OrderWiseShippingAddScreenState extends State<OrderWiseShippingAddScreen> {
+class _OrderWiseShippingAddScreenState
+    extends State<OrderWiseShippingAddScreen> {
+  late final TextEditingController _titleController =
+      TextEditingController(text: widget.shipping?.title);
+  late final TextEditingController _durationController =
+      TextEditingController(text: widget.shipping?.duration);
+  late final TextEditingController _costController = TextEditingController(
+      text: widget.shipping == null
+          ? null
+          : PriceConverter.convertPriceWithoutSymbol(
+              context, widget.shipping!.cost));
 
-  TextEditingController? _titleController ;
-  TextEditingController? _durationController ;
-  TextEditingController? _costController ;
+  final FocusNode _durationNode = FocusNode();
+  final FocusNode _costNode = FocusNode();
 
-  final FocusNode _resNameNode = FocusNode();
-  final FocusNode _addressNode = FocusNode();
-  final FocusNode _phoneNode = FocusNode();
-  ShippingModel? shipping;
+  /// Whether it was tried to save: what a field lacks is said beside it from then on.
+  bool _wasTried = false;
+  String? _refusal;
 
-  @override
-  void initState() {
-    super.initState();
-    _titleController = TextEditingController();
-    _durationController = TextEditingController();
-    _costController = TextEditingController();
-    shipping = ShippingModel();
-
-    if (widget.shipping != null) {
-      _titleController!.text = widget.shipping!.title!;
-      _durationController!.text = widget.shipping!.duration!;
-      _costController!.text = PriceConverter.convertAmount(widget.shipping!.cost!, context).toString();
-    }
-  }
+  bool get _isChange => widget.shipping != null;
+  String get _title => _titleController.text.trim();
+  String get _duration => _durationController.text.trim();
+  double? get _cost => double.tryParse(_costController.text.trim());
 
   @override
   void dispose() {
-    _titleController!.dispose();
-    _durationController!.dispose();
-    _costController!.dispose();
+    _titleController.dispose();
+    _durationController.dispose();
+    _costController.dispose();
+    _durationNode.dispose();
+    _costNode.dispose();
     super.dispose();
   }
-  void callback(bool route, String error ){
-    if(route){
-      if(widget.shipping==null){
-        showCustomSnackBarWidget(getTranslated('shipping_method_added_successfully', context)!, context, isError: false);
-        Navigator.of(context).pop();
-      }else{
-        showCustomSnackBarWidget(getTranslated('shipping_method_update_successfully', context)!, context, isError: false);
-        Navigator.of(context).pop();
-      }
 
-        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const OrderWiseShippingScreen()));
+  Future<void> _save() async {
+    setState(() {
+      _wasTried = true;
+      _refusal = null;
+    });
+    if (_title.isEmpty || _duration.isEmpty || _cost == null) return;
 
-    }else{
-      showCustomSnackBarWidget(error,context,  sanckBarType: SnackBarType.warning);
-    }
+    final ShippingController shipping = context.read<ShippingController>();
+    final ShippingModel way = ShippingModel(
+      id: widget.shipping?.id,
+      title: _title,
+      duration: _duration,
+      cost: PriceConverter.systemCurrencyToDefaultCurrency(_cost!, context),
+      status: widget.shipping?.status,
+    );
+    final String? refusal = _isChange
+        ? await shipping.updateShippingMethod(way)
+        : await shipping.addShippingMethod(way);
+    if (!mounted) return;
+    if (refusal != null) return setState(() => _refusal = refusal);
 
-}
+    Navigator.pop(context);
+    showCustomSnackBarWidget(
+        getTranslated(
+            _isChange
+                ? 'shipping_method_update_successfully'
+                : 'shipping_method_added_successfully',
+            context),
+        context,
+        isError: false);
+  }
+
+  String? _lacks(bool isMissing, String word) =>
+      _wasTried && isMissing ? getTranslated(word, context) : null;
 
   @override
   Widget build(BuildContext context) {
-    final bool isUpdate = widget.shipping != null;
+    final String mark = PriceConverter.currencyMark(context);
 
-    return Consumer<ShippingController>(builder: (context, shipProvider, _) {
-      return LavkooSheetWidget(
-        title: getTranslated(isUpdate ? 'edit_shipping_way' : 'add_shipping_way', context)!,
-        actions: [
-          CustomButtonWidget(
-            btnTxt: getTranslated(isUpdate ? 'update' : 'save', context),
-            isLoading: shipProvider.isLoading,
-            onTap: () => _save(shipProvider),
+    return LavkooSheetWidget(
+      title: getTranslated(
+          _isChange ? 'edit_shipping_way' : 'add_shipping_way', context)!,
+      actions: <Widget>[
+        LavkooBusyButtonWidget(
+          text: getTranslated(_isChange ? 'update' : 'save', context)!,
+          isBusy: context.select((ShippingController it) => it.isLoading),
+          onPressed: _save,
+        ),
+      ],
+      child: Column(children: <Widget>[
+        _preview(mark),
+        LavkooFieldWidget(
+          name: getTranslated('shipping_method_title', context)!,
+          isRequired: true,
+          fault: _lacks(_title.isEmpty, 'enter_title'),
+          child: CustomTextFieldWidget(
+            border: true,
+            hintText: getTranslated('enter_shipping_method_title', context),
+            nextNode: _durationNode,
+            controller: _titleController,
+            textInputType: TextInputType.text,
+            textInputAction: TextInputAction.next,
           ),
-        ],
-        child: Column(children: [
-          LavkooFieldWidget(
-            name: getTranslated('shipping_method_title', context)!,
-            isRequired: true,
-            child: CustomTextFieldWidget(
-              border: true,
-              hintText: getTranslated('enter_shipping_method_title', context),
-              focusNode: _resNameNode,
-              nextNode: _addressNode,
-              controller: _titleController,
-              textInputType: TextInputType.text,
-              textInputAction: TextInputAction.next,
-            ),
+        ),
+        LavkooFieldWidget(
+          name: getTranslated('duration', context)!,
+          isRequired: true,
+          fault: _lacks(_duration.isEmpty, 'enter_duration'),
+          child: CustomTextFieldWidget(
+            border: true,
+            hintText: getTranslated('duration_example', context),
+            focusNode: _durationNode,
+            nextNode: _costNode,
+            controller: _durationController,
+            textInputType: TextInputType.text,
+            textInputAction: TextInputAction.next,
           ),
-          LavkooFieldWidget(
-            name: getTranslated('duration', context)!,
-            isRequired: true,
-            child: CustomTextFieldWidget(
-              border: true,
-              hintText: getTranslated('duration_example', context),
-              focusNode: _addressNode,
-              nextNode: _phoneNode,
-              controller: _durationController,
-              textInputType: TextInputType.streetAddress,
-              textInputAction: TextInputAction.next,
-            ),
+        ),
+        LavkooFieldWidget(
+          name: '${getTranslated('cost', context)} ($mark)',
+          isRequired: true,
+          note: getTranslated('write_nought_for_free_delivery', context),
+          fault: _lacks(_cost == null, 'enter_cost'),
+          margin: EdgeInsets.zero,
+          child: CustomTextFieldWidget(
+            border: true,
+            hintText: '25',
+            controller: _costController,
+            focusNode: _costNode,
+            textInputAction: TextInputAction.done,
+            textInputType: TextInputType.number,
+            isAmount: true,
           ),
-          LavkooFieldWidget(
-            name: '${getTranslated('cost', context)} (${PriceConverter.currencyMark(context)})',
-            isRequired: true,
-            margin: EdgeInsets.zero,
-            child: CustomTextFieldWidget(
-              border: true,
-              hintText: '25',
-              controller: _costController,
-              focusNode: _phoneNode,
-              textInputAction: TextInputAction.done,
-              textInputType: TextInputType.number,
-              isAmount: true,
-            ),
+        ),
+        if (_refusal != null)
+          LavkooNoticeWidget(
+            icon: Icons.error_outline_rounded,
+            color: LavkooPalette.of(context).error,
+            title: getTranslated('shipping_way_was_not_saved', context),
+            margin: const EdgeInsets.only(top: 16),
+            child: Text(_refusal!),
           ),
-        ]),
+      ]),
+    );
+  }
+
+  Widget _preview(String mark) => LavkooStageWidget(
+        margin: const EdgeInsets.only(bottom: 22),
+        padding: const EdgeInsets.fromLTRB(18, 14, 18, 20),
+        child: ListenableBuilder(
+          listenable: Listenable.merge(<Listenable>[
+            _titleController,
+            _durationController,
+            _costController
+          ]),
+          builder: (BuildContext context, _) => WayOfDeliveryWidget(
+            name: _title.isEmpty
+                ? getTranslated('shipping_method_title', context)!
+                : _title,
+            takes: _duration.isEmpty
+                ? getTranslated('duration', context)!
+                : _duration,
+            price: _cost == null ? '$mark 0' : '$mark ${_costController.text}',
+            isOffered: widget.shipping?.status != 0,
+          ),
+        ),
       );
-    });
-  }
-
-  void _save(ShippingController shipProvider) {
-    final String title = _titleController!.text.trim();
-    final String cost = _costController!.text.trim();
-    final String duration = _durationController!.text.trim();
-
-    if (title.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_title', context), context, sanckBarType: SnackBarType.warning);
-    } else if (cost.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_cost', context), context, sanckBarType: SnackBarType.warning);
-    } else if (duration.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_duration', context), context, sanckBarType: SnackBarType.warning);
-    } else {
-      shipping!.title = title;
-      shipping!.cost = PriceConverter.systemCurrencyToDefaultCurrency(double.parse(cost), context);
-      shipping!.duration = duration;
-
-      if (widget.shipping == null) {
-        shipProvider.addShippingMethod(shipping, callback);
-      } else {
-        shipProvider.updateShippingMethod(
-            shipping!.title, shipping!.duration, shipping!.cost, widget.shipping!.id, callback);
-      }
-    }
-  }
 }

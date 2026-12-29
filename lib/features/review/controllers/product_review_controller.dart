@@ -1,21 +1,22 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/coupon/controllers/coupon_controller.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/product_review_model.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/ratting_model.dart';
 import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart';
+import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart' as rm;
 import 'package:syriacosmeticsmanger/features/review/domain/services/review_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
-import 'package:syriacosmeticsmanger/features/review/domain/models/review_model.dart' as rm;
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class ProductReviewController extends ChangeNotifier{
+class ProductReviewController extends ChangeNotifier with TellsWhatWasNotRead {
   final ReviewServiceInterface reviewServiceInterface;
   ProductReviewController({required this.reviewServiceInterface});
 
@@ -82,6 +83,7 @@ class ProductReviewController extends ChangeNotifier{
 
   Future<void> getReviewList(BuildContext context) async{
     _isLoading = true;
+    readsAgain();
 
     ApiResponse apiResponse = await reviewServiceInterface.productReviewList();
 
@@ -95,7 +97,7 @@ class ProductReviewController extends ChangeNotifier{
         }
     }else{
       _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     notifyListeners();
   }
@@ -209,11 +211,11 @@ class ProductReviewController extends ChangeNotifier{
   DateFormat get dateFormat => _dateFormat;
 
   void selectDate(String type, BuildContext context){
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       if (type == 'start'){
@@ -252,11 +254,6 @@ class ProductReviewController extends ChangeNotifier{
       }
     }
   }
-
-  void emptyReplyText() {
-    reviewReplyController.text = '';
-  }
-
 
   Future<void> sendReviewReply (BuildContext context, int reviewId, int productId, String replyText, bool formProduct) async{
     _isLoading = true;

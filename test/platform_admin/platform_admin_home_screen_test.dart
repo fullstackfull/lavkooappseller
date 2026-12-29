@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
@@ -42,7 +43,7 @@ void main() {
     await tester.pump();
   }
 
-  Finder tab(String label) => find.descendant(of: find.byType(BottomNavigationBar), matching: find.text(label));
+  Finder tab(String label) => find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.text(label));
 
   Finder card(String code) =>
       find.byWidgetPredicate((Widget widget) => widget is PlatformMarketCard && widget.overview.market == code);
@@ -74,9 +75,9 @@ void main() {
     testWidgets('has a tab for each screen, which are the platform\'s and nobody else\'s', (WidgetTester tester) async {
       await pumpHome(tester);
 
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(LavkooNavBarWidget), findsOneWidget);
       expect(
-          find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse)), findsNWidgets(4));
+          find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse)), findsNWidgets(4));
       expect(tab('Overview'), findsOneWidget);
       expect(tab('Alerts'), findsOneWidget);
       expect(tab('Sessions'), findsOneWidget);
@@ -128,7 +129,7 @@ void main() {
     testWidgets('a market chosen on one tab is the market of the next one, and the figures of the old market are gone',
         (WidgetTester tester) async {
       await pumpHome(tester);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -194,7 +195,7 @@ void main() {
 
     testWidgets('the market chosen on the overview is the market of the alerts', (WidgetTester tester) async {
       await pumpHome(tester, size: PlatformAdminHarness.tallPhone);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
       service.calls.clear();
@@ -401,7 +402,7 @@ void main() {
         await pumpHome(tester, locale: locale, textScale: 2.0, size: PlatformAdminHarness.narrowPhone);
 
         expect(tester.takeException(), isNull, reason: locale.languageCode);
-        final Finder tabs = find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse));
+        final Finder tabs = find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse));
         for (int index = 1; index < 4; index++) {
           await tester.tap(tabs.at(index));
           await tester.pump();

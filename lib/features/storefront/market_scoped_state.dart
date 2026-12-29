@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
@@ -64,17 +65,20 @@ Future<void> _reloadNotifications(BuildContext context) {
 
 Future<void> _reloadDashboard(BuildContext context) {
   final SellerAnalyticsController analytics = Provider.of<SellerAnalyticsController>(context, listen: false);
+  final ShopFiguresController figures = Provider.of<ShopFiguresController>(context, listen: false);
   final SellerCenterController sellerCenter = Provider.of<SellerCenterController>(context, listen: false);
   final ActionCenterController actionCenter = Provider.of<ActionCenterController>(context, listen: false);
   analytics.setAnalyticsFilterType(0);
   analytics.setRevenueFilterType(0);
   analytics.clearEarningStatistics();
+  figures.forget();
   sellerCenter.clearLoadedData();
   actionCenter.clearInsights();
 
   return Future.wait<void>(<Future<void>>[
     analytics.getAnalyticsFilterData('overall'),
     analytics.getDashboardRevenueData('yearEarn'),
+    figures.load(),
     sellerCenter.getSellerCenterOverview(),
     sellerCenter.getActivities(),
     actionCenter.getInsights(clearSeverity: true),
@@ -97,7 +101,7 @@ Future<void> _reloadProducts(BuildContext context) {
     products.getStockLimitStatus(context),
     if (posListOpened) products.getPosProductList(1, context, products.posSelectedCategoryIds),
     if (productListOpened)
-      products.getSellerProductList(profile.userId.toString(), 1, languageCode, '', filterSearchModel: products.filterModel),
+      products.getSellerProductList(profile.userId.toString(), 1, languageCode, products.searched, filterSearchModel: products.filterModel),
   ]);
 }
 

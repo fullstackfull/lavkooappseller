@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The days a list or a figure is about: which they are, how to choose others and the way back to all
 /// of them.
@@ -44,7 +43,7 @@ class LavkooDaysWidget extends StatelessWidget {
                     : getTranslated('any_date', context)!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: robotoMedium.copyWith(fontSize: 13.5)),
+                style: LavkooType.words(14, FontWeight.w600)),
           ),
         ),
         if (from != null || to != null)

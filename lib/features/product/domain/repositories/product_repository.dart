@@ -37,7 +37,11 @@ class ProductRepository implements ProductRepositoryInterface{
         if (filterModel?.endDate != null) 'end_date': DateConverter.durationDateTime(filterModel!.endDate!),
         if (filterModel?.brandIds != null && filterModel!.brandIds!.isNotEmpty) 'brand_ids': jsonEncode(filterModel.brandIds),
         if (filterModel?.categoryIds != null && filterModel!.categoryIds!.isNotEmpty) 'category_ids': jsonEncode(filterModel.categoryIds),
-        if (filterModel?.filterSubCategoryIds != null && filterModel!.filterSubCategoryIds!.isNotEmpty) 'filter_sub_category_ids': jsonEncode(filterModel.filterSubCategoryIds),
+        // The server narrows to what is inside a category only where the category is named under this key as well.
+        if (filterModel?.filterSubCategoryIds?.isNotEmpty ?? false) ...<String, String>{
+          'filter_category_ids': jsonEncode(filterModel!.categoryIds),
+          'filter_sub_category_ids': jsonEncode(filterModel.filterSubCategoryIds),
+        },
         if (filterModel?.filterSubSubCategoryIds != null && filterModel!.filterSubSubCategoryIds!.isNotEmpty) 'filter_sub_sub_category_ids': jsonEncode(filterModel.filterSubSubCategoryIds),
         if (filterModel?.publishingHouseIds != null && filterModel!.publishingHouseIds!.isNotEmpty) 'publishing_house_ids': jsonEncode(filterModel.publishingHouseIds),
         if (filterModel?.authorIds != null && filterModel!.authorIds!.isNotEmpty) 'author_ids': jsonEncode(filterModel.authorIds),
@@ -74,7 +78,7 @@ class ProductRepository implements ProductRepositoryInterface{
   @override
   Future<ApiResponse> getSearchedPosProductList(String search, List <String> ids) async {
     try {
-      final response = await dioClient!.get('${AppConstants.searchPosProductList}?limit=10&offset=1&name=$search&category_id=${jsonEncode(ids)}');
+      final response = await dioClient!.get('${AppConstants.searchPosProductList}?limit=10&offset=1&name=${Uri.encodeQueryComponent(search)}&category_id=${jsonEncode(ids)}');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The name of a part of a page, with a line under it when it needs one and what leads further beside
 /// it.
@@ -36,31 +34,29 @@ class LavkooSectionTitleWidget extends StatelessWidget {
                 Semantics(
                   header: true,
                   child: Text(title,
-                      style: robotoBold.copyWith(
-                          fontSize: 18, color: palette.text)),
+                      style:
+                          LavkooType.words(19, FontWeight.w800, palette.text)),
                 ),
                 if (note != null)
                   Text(note!,
-                      style: robotoRegular.copyWith(
-                          fontSize: Dimensions.fontSizeSmall,
-                          color: palette.mutedText)),
+                      style: LavkooType.note
+                          .copyWith(height: 1.45, color: palette.mutedText)),
               ]),
         ),
         if (trailing != null) trailing!,
-        if (onViewAll != null)
+        if (onViewAll != null) ...<Widget>[
+          const SizedBox(width: 8),
           TextButton(
             onPressed: onViewAll,
             style: TextButton.styleFrom(
-                foregroundColor: palette.primary,
-                minimumSize: const Size(LavkooShape.touch, LavkooShape.touch)),
-            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              Text(getTranslated('view_all', context) ?? '',
-                  style: robotoMedium.copyWith(
-                      fontSize: Dimensions.fontSizeSmall)),
-              const SizedBox(width: 4),
-              const Icon(Icons.arrow_forward_rounded, size: 16),
-            ]),
+                foregroundColor: palette.text,
+                backgroundColor: palette.fill,
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                minimumSize: const Size(LavkooShape.touch, 36),
+                textStyle: LavkooType.words(13, FontWeight.w700)),
+            child: Text(getTranslated('view_all', context) ?? ''),
           ),
+        ],
       ]),
     );
   }

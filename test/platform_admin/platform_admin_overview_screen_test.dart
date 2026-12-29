@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
@@ -168,7 +169,8 @@ void main() {
 
       expect(find.textContaining('30 days'), findsWidgets);
       expect(find.textContaining(RegExp('19 Oct 2026.*17 Nov 2026')), findsOneWidget);
-      expect(find.text('Live · Updated ${PlatformAdminTexts.moment(DateTime.utc(2026, 11, 17, 6))}'), findsOneWidget);
+      expect(find.byTooltip('Live'), findsOneWidget);
+      expect(find.textContaining('Updated 17 Nov'), findsOneWidget);
       expect(find.text('Shortened to the longest window the server allows.'), findsNothing);
     });
 
@@ -191,7 +193,7 @@ void main() {
       await pumpOverview(tester);
 
       expect(find.textContaining('Saved copy'), findsOneWidget);
-      expect(find.textContaining('Live'), findsNothing);
+      expect(find.byTooltip('Live'), findsNothing);
     });
 
     testWidgets('has no restricted-view note', (WidgetTester tester) async {
@@ -233,7 +235,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpOverview(tester);
 
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -251,11 +253,11 @@ void main() {
       final Gate<PlatformAdminResult<PlatformOverviewModel>> gate = Gate<PlatformAdminResult<PlatformOverviewModel>>();
       service.onOverview = (String market, int? windowDays) => gate.future;
 
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
 
       expect(find.byType(PlatformMarketCard), findsNothing);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LavkooBonesWidget), findsOneWidget);
       gate.open(PlatformAdminResult<PlatformOverviewModel>.success(FakePlatformAdminService.overviewOf('KW', null)));
       await tester.pump();
       expect(card('KW'), findsOneWidget);
@@ -263,12 +265,12 @@ void main() {
 
     testWidgets('going back to all markets counts them again, and does not remember them', (WidgetTester tester) async {
       await pumpOverview(tester);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
       service.calls.clear();
 
-      await tester.tap(find.widgetWithText(InkWell, 'All markets'));
+      await PlatformAdminHarness.chooseMarket(tester, 'All markets');
       await tester.pump();
       await tester.pump();
 
@@ -282,7 +284,7 @@ void main() {
           find.byWidgetPredicate((Widget widget) => widget is Semantics && widget.properties.selected == true);
 
       expect(find.descendant(of: chosen, matching: find.text('All markets')), findsOneWidget);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -331,7 +333,7 @@ void main() {
 
     testWidgets('changing the window does not forget the market that was chosen', (WidgetTester tester) async {
       await pumpOverview(tester);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
       service.calls.clear();
@@ -557,7 +559,7 @@ void main() {
           ? PlatformAdminResult<PlatformOverviewModel>.success(FakePlatformAdminService.overviewOf('all', null))
           : refused<PlatformOverviewModel>('error_market_not_allowed');
       await pumpOverview(tester);
-      await tester.tap(find.widgetWithText(InkWell, 'Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
       await tester.pump();
 
@@ -612,7 +614,7 @@ void main() {
 
       await pumpOverview(tester, loaded: false);
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(LavkooBonesWidget), findsOneWidget);
       expect(find.byType(PlatformMarketCard), findsNothing);
       gate.open(PlatformAdminResult<PlatformOverviewModel>.success(FakePlatformAdminService.overviewOf('all', null)));
       await loading;

@@ -1,0 +1,23 @@
+{
+  "lib/features/bank_info/screens/bank_editing_screen.dart#BankEditingScreen": {
+    "family": "bank_info",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bank account is a card of the bank that fills while the form is written."
+  },
+  "lib/features/bank_info/screens/bank_info_screen.dart#BankInfoScreen": {
+    "family": "bank_info",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The account stands as a card of the bank, the ways of payment below it."
+  }
+}

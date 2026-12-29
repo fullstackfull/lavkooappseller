@@ -1,242 +1,324 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/features/order/enums/dleivery_type_enums.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/controllers/delivery_man_controller.dart';
-import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_model.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/features/order/enums/delivery_way_enum.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
+import 'package:intl/intl.dart';
 
-class DeliveryManAssignWidget extends StatefulWidget {
-  final int? orderId;
-  final String? orderType;
-  final Order? orderModel;
-  const DeliveryManAssignWidget({super.key, this.orderType, this.orderModel, this.orderId});
+/// Who takes the order to the customer: one of the shop's own couriers, chosen by the face, with a fee
+/// and a day, or a company with the number its parcel is followed by.
+class DeliveryManAssignWidget extends StatelessWidget {
+  const DeliveryManAssignWidget({
+    super.key,
+    required this.order,
+    required this.isLocked,
+    required this.hasAsked,
+  });
 
-  @override
-  State<DeliveryManAssignWidget> createState() => _DeliveryManAssignWidgetState();
-}
+  final Order order;
 
-class _DeliveryManAssignWidgetState extends State<DeliveryManAssignWidget> {
+  /// Nobody is chosen any more for an order that has arrived.
+  final bool isLocked;
 
-
-  final FocusNode _thirdPartyShippingNameNode = FocusNode();
-  final FocusNode _thirdPartyShippingIdNode = FocusNode();
-  String deliveryType = 'select delivery type';
-
-
-  @override
-  void initState() {
-    final DeliveryManController deliveryManController = Provider.of<DeliveryManController>(context, listen: false);
-
-    if(widget.orderModel!.deliverymanCharge != null){
-      deliveryManController.deliveryManChargeTextEditingController.text = widget.orderModel!.deliverymanCharge!.toString();
-    }
-    if(widget.orderModel!.expectedDeliveryDate != null){
-      deliveryManController.expectedDeliveryDateTextEditingController.text = widget.orderModel!.expectedDeliveryDate!;
-    }
-
-    if(widget.orderModel!.thirdPartyServiceName != null){
-      deliveryManController.thirdPartyShippingNameTextEditingController.text = widget.orderModel!.thirdPartyServiceName!;
-    }
-    if(widget.orderModel!.thirdPartyTrackingId != null){
-      deliveryManController.thirdPartyShippingTrackingIdTextEditingController.text = widget.orderModel!.thirdPartyTrackingId!;
-    }
-    if(widget.orderModel!.deliveryType != null){
-      if(widget.orderModel!.deliveryType == getDeliveryType(DeliveryType.bySelfDeliveryMan)){
-        Provider.of<DeliveryManController>(context, listen: false).setDeliveryTypeIndex(1, false);
-      }else{
-        Provider.of<DeliveryManController>(context, listen: false).setDeliveryTypeIndex(2, false);
-      }
-    }
-    super.initState();
-  }
+  /// The button was pressed: a courier who was not chosen is said to be missing.
+  final bool hasAsked;
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final DeliveryManController couriers =
+        context.watch<DeliveryManController>();
+    final DeliveryWay way =
+        DeliveryWay.values[couriers.selectedDeliveryTypeIndex];
 
-    return Consumer<DeliveryManController>(
-      builder: (context, deliverymanController, _) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-          Text(getTranslated('delivery_type', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-          const SizedBox(height: Dimensions.paddingSizeSmall),
-
-          SizedBox(
-            height: 45,
-            child: Container(padding: const EdgeInsets.symmetric(horizontal:Dimensions.fontSizeExtraSmall),
-                decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-                    border: Border.all(width: .5,color: Theme.of(context).hintColor.withValues(alpha:.5)),
-                    borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall)),
-                child: DropdownButton<String>(
-                  value: deliverymanController.selectedDeliveryTypeIndex == 0
-                      ? 'select_delivery_type'
-                      : deliverymanController.selectedDeliveryTypeIndex == 1
-                      ? 'by_self_delivery_man'
-                      : 'by_third_party_delivery_service',
-                  isExpanded: true,
-                  underline: const SizedBox(),
-                  onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (String? newValue) {
-                    deliverymanController.setDeliveryTypeIndex(newValue == 'select_delivery_type' ? 0 : newValue == 'by_self_delivery_man' ? 1 : 2, true);
-                  },
-                  items: deliverymanController.deliveryTypeList.map<DropdownMenuItem<String>>((String value) {
-                    return DropdownMenuItem<String>(
-                      value: value,
-                      child: Text(getTranslated(value, context)!),
-                    );
-                  }).toList(),
-                )
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Text(getTranslated('who_delivers_it', context)!,
+            style: LavkooType.title.copyWith(color: palette.text)),
+        const SizedBox(height: 12),
+        IgnorePointer(
+          ignoring: isLocked,
+          child: Semantics(
+            label: getTranslated('delivery_type', context),
+            child: LavkooSegmentsWidget<DeliveryWay>(
+              segments: <DeliveryWay, String>{
+                for (final DeliveryWay way in DeliveryWay.values)
+                  way: getTranslated(way.name, context)!,
+              },
+              chosen: way,
+              onChosen: (DeliveryWay way) =>
+                  couriers.setDeliveryTypeIndex(way.index, true),
             ),
           ),
-          const SizedBox(height: Dimensions.paddingSizeDefault),
-
-          deliverymanController.selectedDeliveryTypeIndex == 1 ?
-          Padding(padding: const EdgeInsets.only(bottom: 20.0),
-            child: widget.orderType == 'POS' ? const SizedBox() : Consumer<DeliveryManController>(builder: (context, deliveryMan, child) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-
-                  Text(getTranslated('deliveryman', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                  Row(children: [Expanded(child: Container(
-                    padding: const EdgeInsets.only(left: Dimensions.paddingSizeSmall, right: Dimensions.paddingSizeSmall,),
-                    decoration: BoxDecoration(color: Theme.of(context).highlightColor,
-                      border: Border.all(width: .5, color: Theme.of(context).hintColor.withValues(alpha:.5)),
-                      borderRadius: BorderRadius.circular(Dimensions.paddingSizeExtraSmall),),
-                    alignment: Alignment.center,
-                    child: DropdownButtonFormField<int>(
-                      initialValue: deliveryMan.deliveryManIndex,
-                      isExpanded: true,
-                      decoration: const InputDecoration(border: InputBorder.none),
-                      iconSize: 24, elevation: 16, style: titilliumRegular,
-                      items: deliveryMan.deliveryManIds.map((int? value) {
-                        return DropdownMenuItem<int>(
-                          value: deliveryMan.deliveryManIds.indexOf(value),
-                          child: Text(value != 0 ?
-                          '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].fName} '
-                              '${deliveryMan.deliveryManList![(deliveryMan.deliveryManIds.indexOf(value) - 1)].lName}' :
-                          getTranslated('select_delivery_man', context)!,
-                            style: TextStyle(color: Theme.of(context).textTheme.bodyLarge?.color),
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: widget.orderModel?.orderStatus == 'delivered' ? null : (int? value) {
-                        if(widget.orderModel?.orderStatus == 'delivered'){
-                          showCustomSnackBarWidget(getTranslated('order_is_delivered_you_cant_change_delivery_man', context)!, context, sanckBarType: SnackBarType.warning );
-                        }else{
-                          deliveryMan.setDeliverymanIndex(value, true);
-                        }
-                      },
-                    ),
-                  ))]),
-
-
-
-
-                  if(deliveryMan.deliveryManIndex != 0)...[
-                    const SizedBox(height: Dimensions.paddingSizeDefault),
-                    Text(getTranslated('additional_delivery_man_fee', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
-                      child: CustomTextFieldWidget(
-                        hintText: getTranslated('delivery_man_charge', context),
-                        idDate: widget.orderModel?.orderStatus == 'delivered' || deliveryMan.deliveryManIndex == 0,
-                        border: true,
-                        controller: deliveryMan.deliveryManChargeTextEditingController,
-                        isAmount: true,
-                      ),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Text(getTranslated('expected_delivery_date', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color) ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-
-                    Consumer<OrderController>(
-                      builder: (context, orderProvider, _) {
-                        return GestureDetector(
-                          onTap : deliveryMan.deliveryManIndex == 0 ? null : () {
-                            DateTime ? parsedDate;
-
-                            if(deliveryMan.expectedDeliveryDateTextEditingController.text != '') {
-                              parsedDate = DateTime.parse(deliveryMan.expectedDeliveryDateTextEditingController.text);
-                            }
-
-                            orderProvider.selectDate(context, dateTime: parsedDate).then((value) async {
-                              Future.delayed(const Duration(seconds: 1));
-                              String expectedDate = orderProvider.startDate != null  ?
-                              orderProvider.dateFormat.format(orderProvider.startDate!) : widget.orderModel!.expectedDeliveryDate != null ?
-                              widget.orderModel!.expectedDeliveryDate! : '';
-
-                              deliveryMan.expectedDeliveryDateTextEditingController.text = expectedDate;
-                            });
-                          },
-                          child: AbsorbPointer(
-                            child: CustomTextFieldWidget(
-                              hintText: widget.orderModel!.expectedDeliveryDate ?? getTranslated('expected_delivery_date', context),
-                              border: true,
-                              controller: deliveryMan.expectedDeliveryDateTextEditingController,
-                              idDate: false,
-                              suffixIconImage: Images.calenderIcon,
-                              readOnly: true,
-                            ),
-                          ),
-                        );
-                      }
-                    ),
-
-                  ],
-
-                ],
-              );
-            }),
-          ) :
-          deliverymanController.selectedDeliveryTypeIndex == 2 ?
-          Padding(padding: const EdgeInsets.only(bottom: 20.0),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-
-              Text(getTranslated('third_party_delivery_service', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              CustomTextFieldWidget(
-                border: true,
-                hintText: getTranslated('delivery_service_example', context),
-                idDate : widget.orderModel?.orderStatus == 'delivered',
-                controller: deliverymanController.thirdPartyShippingNameTextEditingController,
-                focusNode: _thirdPartyShippingNameNode,
-                nextNode: _thirdPartyShippingIdNode,
-                textInputAction: TextInputAction.next,
-                textInputType: TextInputType.name,
-                isAmount: false,
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-              Text(getTranslated('third_party_delivery_tracking_id', context)!, style: robotoRegular.copyWith(color: Theme.of(context).textTheme.bodyLarge?.color)),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-              CustomTextFieldWidget(
-                hintText: getTranslated('tracking_id_example', context),
-                border: true,
-                idDate : widget.orderModel?.orderStatus == 'delivered',
-                controller: deliverymanController.thirdPartyShippingTrackingIdTextEditingController,
-                focusNode: _thirdPartyShippingIdNode,
-                textInputAction: TextInputAction.done,
-                textInputType: TextInputType.text,
-                isAmount: false,
-              ),
-              const SizedBox(height: Dimensions.paddingSizeSmall),
-
-
-            ]),
-          ) : const SizedBox(),
-        ]);
-      }
+        ),
+        if (isLocked)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+                getTranslated(
+                    'order_is_delivered_you_cant_change_delivery_man',
+                    context)!,
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
+          ),
+        LavkooGrowWidget(
+child: Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: switch (way) {
+              DeliveryWay.notDecided => const SizedBox(width: double.infinity),
+              DeliveryWay.ownCourier => _OwnCourier(
+                  order: order,
+                  couriers: couriers,
+                  isLocked: isLocked,
+                  hasAsked: hasAsked),
+              DeliveryWay.company =>
+                _Company(couriers: couriers, isLocked: isLocked),
+            },
+          ),
+        ),
+      ],
     );
   }
+}
+
+class _OwnCourier extends StatelessWidget {
+  const _OwnCourier({
+    required this.order,
+    required this.couriers,
+    required this.isLocked,
+    required this.hasAsked,
+  });
+
+  final Order order;
+  final DeliveryManController couriers;
+  final bool isLocked;
+  final bool hasAsked;
+
+  static final DateFormat _asTheServerReadsIt = DateFormat('yyyy-MM-dd', 'en');
+
+  bool get _isChosen => (couriers.deliveryManIndex ?? 0) > 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextEditingController day =
+        couriers.expectedDeliveryDateTextEditingController;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        _Faces(couriers: couriers, isLocked: isLocked),
+        if (hasAsked && !_isChosen)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(getTranslated('please_select_delivery_man', context)!,
+                style: LavkooType.note.copyWith(color: palette.error)),
+          ),
+        if (_isChosen) ...<Widget>[
+          const SizedBox(height: 18),
+          LavkooFieldWidget(
+            name: getTranslated('additional_delivery_man_fee', context)!,
+            child: TextFormField(
+              enabled: !isLocked,
+              controller: couriers.deliveryManChargeTextEditingController,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp('[0-9.]'))
+              ],
+              decoration: InputDecoration(
+                  hintText: getTranslated('delivery_man_charge', context)),
+              validator: (String? fee) =>
+                  (fee ?? '').isEmpty && (order.deliverymanCharge ?? 0) > 0
+                      ? getTranslated('please_enter_delivery_incentive', context)
+                      : null,
+            ),
+          ),
+          LavkooTapFieldWidget(
+            label: getTranslated('expected_delivery_date', context)!,
+            value: day.text.isEmpty ? null : DayNames.day(context, day.text),
+            placeholder: getTranslated('select_date', context),
+            icon: Icons.calendar_today_rounded,
+            isNamedAbove: true,
+            onTap: isLocked ? null : () => _pickTheDay(context, day),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _pickTheDay(
+      BuildContext context, TextEditingController day) async {
+    final DateTime? picked = await pickLavkooDay(
+      context,
+      day: DateTime.tryParse(day.text) ?? DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
+    );
+    if (picked == null) return;
+    day.text = _asTheServerReadsIt.format(picked);
+    // Redraws the field, whose words are made from the text.
+    couriers.setDeliverymanIndex(couriers.deliveryManIndex, true);
+  }
+}
+
+/// The shop's couriers beside each other. The chosen one stands in the light.
+class _Faces extends StatelessWidget {
+  const _Faces({required this.couriers, required this.isLocked});
+
+  final DeliveryManController couriers;
+  final bool isLocked;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<DeliveryManModel>? own = couriers.deliveryManList;
+
+    if (own == null) {
+      return const LavkooBonesWidget(height: 96, padding: EdgeInsets.zero);
+    }
+    if (own.isEmpty) {
+      return Text(getTranslated('you_have_no_delivery_man', context)!,
+          style: LavkooType.note.copyWith(
+              height: 1.5, color: LavkooPalette.of(context).secondText));
+    }
+    return Semantics(
+      label: getTranslated('deliveryman', context),
+      hint: getTranslated('select_delivery_man', context),
+      child: SizedBox(
+        height: 108,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          itemCount: own.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 8),
+          itemBuilder: (BuildContext context, int index) => _Face(
+            name: '${own[index].fName ?? ''} ${own[index].lName ?? ''}'.trim(),
+            isChosen: couriers.deliveryManIndex == index + 1,
+            onTap: isLocked
+                ? null
+                : () {
+                    LavkooHaptics.selection();
+                    couriers.setDeliverymanIndex(index + 1, true);
+                  },
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Face extends StatelessWidget {
+  const _Face(
+      {required this.name, required this.isChosen, required this.onTap});
+
+  final String name;
+  final bool isChosen;
+  final VoidCallback? onTap;
+
+  static const BorderRadius _niche = BorderRadius.vertical(
+      top: Radius.circular(44), bottom: Radius.circular(18));
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Semantics(
+      button: true,
+      selected: isChosen,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: _niche,
+          child: AnimatedContainer(
+            duration: LavkooMotion.of(context).duration,
+            curve: LavkooMotion.curve,
+            width: 88,
+            padding: const EdgeInsets.fromLTRB(6, 10, 6, 6),
+            decoration: BoxDecoration(
+              borderRadius: _niche,
+              border: Border.all(
+                  color: isChosen ? palette.accent : palette.border,
+                  width: isChosen ? 2 : 1),
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: <Color>[
+                  palette.accent.withValues(alpha: isChosen ? .05 : 0),
+                  palette.accent.withValues(alpha: isChosen ? .28 : .04),
+                ],
+              ),
+            ),
+            child: Column(children: <Widget>[
+              LavkooFaceWidget(name: name, size: 46),
+              const SizedBox(height: 4),
+              Expanded(
+                child: Center(
+                  child: Text(name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: LavkooType.small.copyWith(
+                          height: 1.2,
+                          color:
+                              isChosen ? palette.text : palette.secondText)),
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Company extends StatelessWidget {
+  const _Company({required this.couriers, required this.isLocked});
+
+  final DeliveryManController couriers;
+  final bool isLocked;
+
+  @override
+  Widget build(BuildContext context) => Column(children: <Widget>[
+        LavkooFieldWidget(
+          name: getTranslated('third_party_delivery_service', context)!,
+          isRequired: true,
+          child: TextFormField(
+            enabled: !isLocked,
+            controller: couriers.thirdPartyShippingNameTextEditingController,
+            textInputAction: TextInputAction.next,
+            decoration: InputDecoration(
+                hintText: getTranslated('delivery_service_example', context)),
+            validator: (String? name) => (name ?? '').trim().isEmpty
+                ? getTranslated('please_enter_delivery_service_name', context)
+                : null,
+          ),
+        ),
+        LavkooFieldWidget(
+          name: getTranslated('third_party_delivery_tracking_id', context)!,
+          note: getTranslated('tracking_number_can_wait', context),
+          child: TextFormField(
+            enabled: !isLocked,
+            controller:
+                couriers.thirdPartyShippingTrackingIdTextEditingController,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+                hintText: getTranslated('tracking_id_example', context)),
+          ),
+        ),
+      ]);
 }

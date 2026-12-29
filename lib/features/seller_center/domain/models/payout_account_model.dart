@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 
 /// One balance of the shop: the money one company owes it in one currency. A payout is asked for from one of them, and a shop
 /// that sells in one market has one.
@@ -53,8 +54,9 @@ class PayoutAccountModel {
   /// What may be asked for, cut and not rounded: a ceiling is never shown higher than it is.
   String get ceiling => money.amountText(withdrawable, truncate: true);
 
-  String get ceilingWithCurrency =>
-      money.amountWithCurrency(withdrawable, markOnRight: true, truncate: true);
+  String ceilingIn(BuildContext context) =>
+      PriceConverter.amountOfBalance(context, withdrawable, <String>[currency],
+          truncate: true);
 
   /// The market and the company that owes the money, as far as the server names them.
   String nameIn(BuildContext context) => <String?>[

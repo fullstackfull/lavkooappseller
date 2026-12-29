@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_shell.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_refusal_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/ambiguous_code_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -73,10 +74,10 @@ Future<_Taps> _open(
 Finder get _sheet => find.byType(AmbiguousCodeSheetWidget);
 
 /// The button of the sheet, not the one of the screen underneath it.
-Finder get _sheetButton => find.descendant(of: _sheet, matching: find.byType(ElevatedButton));
+Finder get _sheetButton => find.descendant(of: _sheet, matching: find.byType(FilledButton));
 
-/// The rows of the sheet that answer to a tap.
-Finder get _tappableRows => find.descendant(of: _sheet, matching: find.byType(InkWell));
+/// The rows of the sheet that answer to a tap. They are read under the head of the sheet, whose closing button is measured by its own room and not by its ink.
+Finder get _tappableRows => find.ancestor(of: find.byIcon(Icons.chevron_right), matching: find.byType(InkWell));
 
 /// The surface of the row that holds [productName]: the one with the rounded corners of a row, not the sheet's own.
 Material _rowSurface(WidgetTester tester, String productName) {
@@ -261,7 +262,7 @@ void main() {
     testWidgets('a short sheet sits at the bottom of the screen, as a sheet does', (WidgetTester tester) async {
       await _open(tester, candidates: _differentCountries, canChooseCountry: true);
 
-      expect(tester.getRect(_sheet).bottom, PosScanHarness.phone.height);
+      expect(tester.getRect(_sheet).bottom, PosScanHarness.phone.height - LavkooSheetShell.inset);
     });
   });
 
@@ -354,7 +355,7 @@ void main() {
       expect(Directionality.of(tester.element(_sheet)), TextDirection.rtl);
 
       // The title starts at the right edge of the sheet's padding, the first product's chevron at the left edge of its row.
-      expect(tester.getTopRight(find.text(_arTitle)).dx, closeTo(320 - 20, 0.5));
+      expect(tester.getTopRight(find.text(_arTitle)).dx, closeTo(320 - 20 - LavkooSheetShell.inset, 0.5));
       final Rect row =
           tester.getRect(find.ancestor(of: find.text('Rose Serum 30 ml'), matching: find.byType(InkWell)).first);
       final Rect chevron = tester.getRect(find.byIcon(Icons.chevron_right).first);
@@ -366,7 +367,7 @@ void main() {
     testWidgets('the same sheet in English starts at the left edge', (WidgetTester tester) async {
       await _open(tester, candidates: _differentCountries, canChooseCountry: true, screen: PosScanHarness.narrowPhone);
 
-      expect(tester.getTopLeft(find.text(_enTitle)).dx, closeTo(20, 0.5));
+      expect(tester.getTopLeft(find.text(_enTitle)).dx, closeTo(20 + LavkooSheetShell.inset, 0.5));
     });
 
     testWidgets('offers the product list in Arabic', (WidgetTester tester) async {

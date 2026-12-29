@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_coupons_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
@@ -7,8 +9,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_form_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_switch_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -73,6 +75,7 @@ class _PlatformAdminCouponsScreenState
             getTranslated('platform_admin_coupons_one_market', context)!,
         nothingHere: getTranslated('platform_admin_no_coupons', context)!,
         onReadAgain: _part.readAgain,
+        emptyScene: LavkooScene.ticket,
         above: <Widget>[
           PlatformChipRow<String?>(
             selected: _part.state,
@@ -95,26 +98,24 @@ class _PlatformAdminCouponsScreenState
       );
 
   Widget _tile(BuildContext context, PlatformCoupon coupon) {
-    final String worth = coupon.isPercentage
-        ? '${coupon.discount} %'
-        : '${coupon.discount} ${coupon.currency}';
-
-    return PlatformRowWidget(
-      icon: Icons.confirmation_number_outlined,
+    return PlatformCouponTicket(
       title: coupon.title,
-      tags: <Widget>[PlatformOnOffTag(row: coupon)],
+      code: coupon.code,
+      worth: coupon.isPercentage
+          ? '${coupon.discount.replaceFirst(RegExp(r'\.0+$'), '')}%'
+          : PlatformAdminTexts.money(coupon.discount, coupon.currency),
+      isOn: coupon.isOn,
+      from: DateTime.tryParse(coupon.startDate),
+      until: DateTime.tryParse(coupon.expireDate),
       facts: <String>[
-        '${getTranslated('coupon_code', context)}: ${coupon.code}',
-        '${getTranslated('discount', context)}: $worth',
-        '${getTranslated('minimum_purchase', context)}: ${coupon.minPurchase} ${coupon.currency}',
-        PlatformAdminTexts.days(context, coupon.startDate, coupon.expireDate),
+        '${getTranslated('minimum_purchase', context)}: ${lavkooTogether(PlatformAdminTexts.money(coupon.minPurchase, coupon.currency))}',
         if (!coupon.mayChange)
           PlatformAdminTexts.notPossible(
               context, 'coupon_is_changed_on_the_web'),
       ],
       below: <Widget>[
         Padding(
-          padding: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.only(top: 12),
           child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
             if (_part.may(PlatformCapability.couponSwitch))
               PlatformSwitchButton(

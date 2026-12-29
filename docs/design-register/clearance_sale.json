@@ -1,0 +1,65 @@
+{
+  "lib/features/clearance_sale/screens/clearance_sale_screen.dart#ClearanceSaleScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "ClearanceProductUpdateWidget",
+        "DeleteConfirmationDialogWidget",
+        "ShowConfirmationBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The sale hangs under an awning with its days and hours drawn, the goods below with their tags."
+  },
+  "lib/features/clearance_sale/screens/clearance_search_product_screen.dart#ClearanceSearchProductScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Products are found by typing and gathered in one basket."
+  },
+  "lib/features/clearance_sale/screens/clearance_terms_screen.dart#ClearanceTermsScreen": {
+    "family": "clearance_sale",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The days are two leaves of a calendar, the hours one line of the day."
+  },
+  "lib/features/clearance_sale/widgets/clearance_product_update_widget.dart#ClearanceProductUpdateWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The price before and after stands above the one field that changes it."
+  },
+  "lib/features/clearance_sale/widgets/delete_confiramation_dialog_widget.dart#DeleteConfirmationDialogWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question names the product and what happens to it, with the harmful answer in rose."
+  },
+  "lib/features/clearance_sale/widgets/show_confirmation_bottom_sheet_widget.dart#ShowConfirmationBottomSheetWidget": {
+    "family": "clearance_sale",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question says what customers will see, with two answers."
+  }
+}

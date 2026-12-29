@@ -1,0 +1,78 @@
+{
+  "lib/features/product_details/screens/product_details_screen.dart#ProductDetailsScreen": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {
+      "lists": 4,
+      "opens": [
+        "AudioPreview",
+        "DownloadPreview",
+        "PdfPreview",
+        "StockAdjustSheet",
+        "VideoPreview"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The product stands on a stage with its state and price, the reviews and the stock on leaves of their own."
+  },
+  "lib/features/product_details/widgets/audio_preview.dart#AudioPreview": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The sound as a wave whose length is known before it is played, lit as far as it was heard and moved with a finger; the lit button stands between the two times and goes on where it was stopped, and a sound that cannot be played says what can be done and offers a second try."
+  },
+  "lib/features/product_details/widgets/download_preview_file.dart#DownloadPreview": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The file as a sheet of paper with its kind on it, standing in the niche over its name, and one button that brings it to the phone."
+  },
+  "lib/features/product_details/widgets/pdf_preview_flutter.dart#PdfPreview": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "_PageSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The pages of the document in their own frame, turned by the two buttons under them or by a touch on their number, which opens the wheel of the pages; a locked one asks for its password, and one that cannot be read says so and offers a second try."
+  },
+  "lib/features/product_details/widgets/pdf_preview_flutter.dart#_PageSheet": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Turns the pages of the document on one wheel under the thumb and opens the page that stands in its window"
+  },
+  "lib/features/product_details/widgets/video_preview.dart#FullScreenVideoPlayer": {
+    "family": "product_details",
+    "kind": "page",
+    "holds": {},
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "The film alone on black, turned the way it was filmed; a touch brings the lit button and the line of time with the way back, playing on takes them away.",
+    "keeps": "The line of time is the slider of the platform in the colours of the look, so that it is moved without seeing it too; black surrounds a film."
+  },
+  "lib/features/product_details/widgets/video_preview.dart#VideoPreview": {
+    "family": "product_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "The film in its own frame at its own shape, the lit button on it while it stands still, and under it one line of time that is moved with a finger, with the way to the whole screen at its end.",
+    "keeps": "The line of time is the slider of the platform in the colours of the look, so that it is moved without seeing it too."
+  }
+}

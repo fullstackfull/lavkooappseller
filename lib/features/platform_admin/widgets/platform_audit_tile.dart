@@ -1,71 +1,118 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_wayside_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_name.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// One line of what the platform admin API did, and who asked.
+/// One line of what the platform admin API did, and who asked, beside the road of its day.
 ///
-/// What it shows is what the server wrote and the app can say without guessing:
-/// the action, when, who, the market it was about, the status it was answered
-/// with, the name of the device that signed in, and the address and the program
-/// the request came from.
+/// What it shows is what the server wrote and the app can say without guessing: the action, when, who, the market it was
+/// about, whether it was answered or refused, the name of the device that signed in, and the address and the program the request
+/// came from.
 class PlatformAuditTile extends StatelessWidget {
   final PlatformAuditLine line;
 
   /// The signed-in admin's id, to tell their own lines from another admin's.
   final int? me;
+  final bool isLastOfItsDay;
 
-  const PlatformAuditTile({super.key, required this.line, required this.me});
+  const PlatformAuditTile(
+      {super.key,
+      required this.line,
+      required this.me,
+      this.isLastOfItsDay = false});
+
+  bool get _isRefused => (line.statusCode ?? 0) >= 400;
+
+  /// Most lines only say that somebody looked at something, and step back behind the ones that changed something.
+  bool get _isALook =>
+      line.action.endsWith('.view') || line.action.endsWith('.list');
+
+  IconData get _icon => _isRefused
+      ? Icons.block_rounded
+      : _isALook
+          ? Icons.visibility_outlined
+          : line.action.startsWith(RegExp('auth|session|mfa'))
+              ? Icons.key_outlined
+              : Icons.edit_outlined;
 
   @override
   Widget build(BuildContext context) {
-    final DateTime? createdAt = line.createdAt;
-    final String? market = line.market;
-    final int? status = line.statusCode;
-    final String? device = line.deviceName;
-    final String? ip = line.ip;
-    final String? userAgent = line.userAgent;
-    final List<String> origin = <String>[if (ip != null) ip, if (userAgent != null) userAgent];
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final DateTime? createdAt = line.createdAt?.toLocal();
+    final TextStyle about =
+        LavkooType.note.copyWith(height: 1.5, color: palette.mutedText);
 
-    return PlatformRowWidget(
-      title: PlatformAdminTexts.auditAction(context, line.action),
-      facts: [
-        [
-          if (createdAt != null) PlatformAdminTexts.moment(createdAt),
-          PlatformAdminTexts.auditActor(context, line, me: me),
-        ].join(' · '),
-      ],
-      below: [
-        if (market != null || status != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Wrap(spacing: 6, runSpacing: 6, children: [
-              if (market != null)
-                PlatformAdminTag(
-                    label: PlatformAdminTexts.marketName(context, market), color: Theme.of(context).primaryColor),
-              if (status != null)
-                PlatformAdminTag(
-                    label: '${getTranslated('platform_admin_audit_status', context)!} $status',
-                    color: _statusColor(context, status)),
-            ]),
-          ),
-        if (device != null) _detail(context, '${getTranslated('platform_admin_audit_device', context)!}: $device'),
-        if (origin.isNotEmpty) _detail(context, origin.join(' · ')),
-      ],
+    return LavkooWaysideWidget(
+      markSize: 34,
+      on: isLastOfItsDay ? LavkooRoadOn.ends : LavkooRoadOn.travelled,
+      mark: PlatformAdminEmblem(
+          icon: _icon,
+          size: 34,
+          color: _isRefused
+              ? palette.error
+              : _isALook
+                  ? palette.mutedText
+                  : palette.accent),
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Expanded(
+                    child: Text(PlatformAdminTexts.auditAction(context, line.action),
+                        style: LavkooType.words(
+                                15,
+                                _isALook && !_isRefused
+                                    ? FontWeight.w600
+                                    : FontWeight.w800,
+                                palette.text)
+                            .copyWith(height: 1.4)),
+                  ),
+                  if (createdAt != null) ...<Widget>[
+                    const SizedBox(width: 10),
+                    Text(DayNames.hour(context, createdAt), style: about),
+                  ],
+                ]),
+            const SizedBox(height: 2),
+            Wrap(
+                spacing: 12,
+                runSpacing: 2,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(PlatformAdminTexts.auditActor(context, line, me: me),
+                      style: about.copyWith(color: palette.secondText)),
+                  if (line.market case final String market)
+                    PlatformMarketNameWidget(market, style: about),
+                  if (line.statusCode case final int status)
+                    Text(
+                        _isRefused
+                            ? '${getTranslated('platform_admin_audit_refused', context)!}: $status'
+                            : getTranslated(
+                                'platform_admin_audit_answered', context)!,
+                        style: about.copyWith(
+                            fontWeight: _isRefused ? FontWeight.w800 : null,
+                            color: _isRefused ? palette.error : null)),
+                ]),
+            if (line.deviceName case final String device)
+              Text(
+                  '${getTranslated('platform_admin_audit_device', context)!}: $device',
+                  style: about),
+            if (line.ip != null || line.userAgent != null)
+              Wrap(spacing: 12, children: <Widget>[
+                for (final String from in <String?>[line.ip, line.userAgent]
+                    .nonNulls)
+                  Text(from,
+                      textDirection: TextDirection.ltr,
+                      style: LavkooType.axis
+                          .copyWith(height: 1.6, color: palette.mutedText)),
+              ]),
+          ]),
     );
   }
-
-  /// A refusal is told from an answer by its colour and by the number beside it.
-  Color _statusColor(BuildContext context, int status) =>
-      status >= 400 ? Theme.of(context).colorScheme.error : LavkooPalette.of(context).success;
-
-  Widget _detail(BuildContext context, String text) => Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(text,
-            style: robotoRegular.copyWith(fontSize: 12.5, color: Theme.of(context).hintColor)),
-      );
 }

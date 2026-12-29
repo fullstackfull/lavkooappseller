@@ -1,0 +1,1044 @@
+{
+ "x": [
+  "close",
+  "close_rounded",
+  "close_outlined",
+  "clear",
+  "clear_rounded"
+ ],
+ "pencil": [
+  "edit",
+  "edit_outlined",
+  "edit_rounded",
+  "mode_edit_outline",
+  "draw_sharp",
+  "draw_outlined"
+ ],
+ "square-pen": [
+  "edit_note_rounded",
+  "edit_note_outlined",
+  "note_alt_outlined"
+ ],
+ "map-pin-pen": [
+  "edit_location_alt_outlined"
+ ],
+ "trash-2": [
+  "delete",
+  "delete_outline",
+  "delete_outlined",
+  "delete_rounded",
+  "delete_outline_rounded",
+  "delete_sweep_outlined",
+  "delete_forever_outlined"
+ ],
+ "plus": [
+  "add",
+  "add_rounded",
+  "add_outlined"
+ ],
+ "info": [
+  "info_outline",
+  "info_outline_rounded",
+  "info_outlined"
+ ],
+ "fill:info": [
+  "info",
+  "info_rounded"
+ ],
+ "receipt-text": [
+  "receipt_long_outlined",
+  "receipt_long_rounded",
+  "receipt_outlined"
+ ],
+ "package": [
+  "inventory_2_outlined",
+  "inventory_2_rounded"
+ ],
+ "clipboard-list": [
+  "inventory_outlined",
+  "list_alt_rounded",
+  "list_alt_outlined",
+  "assignment_outlined"
+ ],
+ "history": [
+  "history",
+  "history_rounded"
+ ],
+ "circle-check": [
+  "check_circle_outline",
+  "check_circle_outline_rounded",
+  "check_circle_outlined",
+  "task_alt",
+  "task_alt_rounded"
+ ],
+ "fill:circle-check": [
+  "check_circle",
+  "check_circle_rounded"
+ ],
+ "triangle-alert": [
+  "warning_amber_rounded",
+  "warning_amber_outlined",
+  "warning_rounded",
+  "warning_amber",
+  "report_problem_outlined"
+ ],
+ "eye": [
+  "visibility",
+  "visibility_outlined",
+  "visibility_rounded"
+ ],
+ "eye-off": [
+  "visibility_off",
+  "visibility_off_outlined",
+  "visibility_off_rounded"
+ ],
+ "shield-check": [
+  "verified_user_outlined",
+  "verified_user_rounded"
+ ],
+ "shield": [
+  "shield_outlined"
+ ],
+ "shield-alert": [
+  "gpp_maybe_outlined",
+  "privacy_tip_outlined"
+ ],
+ "scroll-text": [
+  "policy_outlined"
+ ],
+ "fill:star": [
+  "star",
+  "star_rounded",
+  "star_rate_rounded"
+ ],
+ "star": [
+  "star_border",
+  "star_border_rounded",
+  "star_outline",
+  "star_outline_rounded"
+ ],
+ "download": [
+  "download_rounded",
+  "download_outlined",
+  "file_download_outlined",
+  "file_download_rounded"
+ ],
+ "upload": [
+  "publish_rounded",
+  "upload_rounded",
+  "upload_outlined",
+  "file_upload",
+  "file_upload_outlined"
+ ],
+ "calendar": [
+  "calendar_today",
+  "calendar_today_outlined",
+  "calendar_today_rounded",
+  "event_rounded"
+ ],
+ "calendar-days": [
+  "calendar_month_rounded",
+  "calendar_month_outlined"
+ ],
+ "calendar-range": [
+  "date_range_rounded",
+  "date_range_outlined"
+ ],
+ "calendar-x": [
+  "event_busy_outlined",
+  "event_busy_rounded"
+ ],
+ "calendar-check": [
+  "event_available_outlined",
+  "event_available_rounded"
+ ],
+ "arrow-right": [
+  "arrow_forward",
+  "arrow_forward_rounded",
+  "arrow_forward_outlined",
+  "arrow_forward_sharp"
+ ],
+ "arrow-left": [
+  "arrow_back",
+  "arrow_back_rounded",
+  "arrow_back_outlined",
+  "arrow_back_sharp"
+ ],
+ "arrow-up": [
+  "arrow_upward",
+  "arrow_upward_rounded",
+  "north_rounded"
+ ],
+ "arrow-down": [
+  "arrow_downward",
+  "arrow_downward_rounded",
+  "south_rounded"
+ ],
+ "arrow-up-right": [
+  "north_east_rounded",
+  "north_east"
+ ],
+ "arrow-down-left": [
+  "south_west_rounded",
+  "south_west"
+ ],
+ "circle-arrow-up": [
+  "arrow_circle_up_rounded",
+  "arrow_circle_up"
+ ],
+ "circle-arrow-down": [
+  "arrow_circle_down_rounded",
+  "arrow_circle_down"
+ ],
+ "chevron-left": [
+  "chevron_left",
+  "chevron_left_rounded",
+  "arrow_back_ios",
+  "arrow_back_ios_rounded",
+  "arrow_back_ios_outlined",
+  "arrow_back_ios_sharp",
+  "arrow_back_ios_new_rounded",
+  "arrow_back_ios_new",
+  "navigate_before",
+  "arrow_left"
+ ],
+ "chevron-right": [
+  "chevron_right",
+  "chevron_right_rounded",
+  "arrow_forward_ios",
+  "arrow_forward_ios_rounded",
+  "arrow_forward_ios_outlined",
+  "arrow_forward_ios_sharp",
+  "navigate_next",
+  "arrow_right"
+ ],
+ "chevron-down": [
+  "keyboard_arrow_down",
+  "keyboard_arrow_down_rounded",
+  "keyboard_arrow_down_sharp",
+  "expand_more",
+  "expand_more_rounded",
+  "arrow_drop_down",
+  "arrow_drop_down_rounded",
+  "arrow_drop_down_outlined"
+ ],
+ "chevron-up": [
+  "keyboard_arrow_up",
+  "keyboard_arrow_up_rounded",
+  "expand_less",
+  "expand_less_rounded",
+  "arrow_drop_up"
+ ],
+ "circle-chevron-down": [
+  "arrow_drop_down_circle"
+ ],
+ "chevrons-up-down": [
+  "unfold_more_rounded"
+ ],
+ "chevron-first": [
+  "first_page"
+ ],
+ "chevron-last": [
+  "last_page"
+ ],
+ "search": [
+  "search",
+  "search_rounded",
+  "search_outlined"
+ ],
+ "search-x": [
+  "search_off_rounded",
+  "search_off_outlined"
+ ],
+ "zoom-in": [
+  "zoom_in",
+  "zoom_in_rounded"
+ ],
+ "user-round": [
+  "person",
+  "person_rounded",
+  "person_outline",
+  "person_outline_rounded",
+  "person_outlined"
+ ],
+ "user-round-plus": [
+  "person_add_alt_rounded",
+  "person_add_alt_1_outlined",
+  "group_add_outlined",
+  "person_add_outlined"
+ ],
+ "user-round-minus": [
+  "person_remove_outlined"
+ ],
+ "user-round-x": [
+  "person_off_outlined"
+ ],
+ "user-round-search": [
+  "person_search_outlined"
+ ],
+ "users-round": [
+  "groups_outlined",
+  "groups_2_outlined",
+  "group_outlined",
+  "people_outline_rounded"
+ ],
+ "id-card": [
+  "badge_outlined"
+ ],
+ "banknote": [
+  "payments_outlined",
+  "payments_rounded"
+ ],
+ "banknote-arrow-up": [
+  "price_change_outlined"
+ ],
+ "truck": [
+  "local_shipping_outlined",
+  "local_shipping_rounded"
+ ],
+ "motorbike": [
+  "delivery_dining_outlined",
+  "delivery_dining_rounded",
+  "two_wheeler_rounded"
+ ],
+ "refresh-cw": [
+  "refresh",
+  "refresh_rounded",
+  "autorenew_rounded",
+  "sync_rounded"
+ ],
+ "refresh-cw-off": [
+  "sync_problem_rounded"
+ ],
+ "clock": [
+  "schedule",
+  "schedule_rounded",
+  "schedule_outlined",
+  "access_time",
+  "access_time_rounded"
+ ],
+ "timer": [
+  "timer_outlined",
+  "timer_rounded"
+ ],
+ "timer-off": [
+  "timer_off_outlined"
+ ],
+ "hourglass": [
+  "hourglass_top_rounded",
+  "hourglass_empty_rounded",
+  "hourglass_bottom_rounded"
+ ],
+ "globe": [
+  "public",
+  "public_rounded",
+  "public_outlined",
+  "language_rounded"
+ ],
+ "play": [
+  "play_arrow",
+  "play_arrow_rounded"
+ ],
+ "circle-play": [
+  "play_circle_outline_rounded",
+  "play_circle_outline"
+ ],
+ "pause": [
+  "pause",
+  "pause_rounded"
+ ],
+ "circle-pause": [
+  "pause_circle_outline_rounded",
+  "pause_circle_outline"
+ ],
+ "palette": [
+  "palette_outlined"
+ ],
+ "fill:map-pin": [
+  "location_on",
+  "location_on_rounded"
+ ],
+ "map-pin": [
+  "location_on_outlined",
+  "location_pin",
+  "place_outlined"
+ ],
+ "map-pin-off": [
+  "location_off",
+  "location_off_outlined"
+ ],
+ "map": [
+  "map_outlined"
+ ],
+ "tag": [
+  "local_offer_outlined",
+  "sell_outlined",
+  "label_outline_rounded"
+ ],
+ "circle-alert": [
+  "error_outline",
+  "error_outline_rounded",
+  "priority_high_rounded"
+ ],
+ "fill:circle-alert": [
+  "error",
+  "error_rounded"
+ ],
+ "octagon-alert": [
+  "report_gmailerrorred_outlined",
+  "report_outlined"
+ ],
+ "check": [
+  "check",
+  "check_rounded",
+  "check_outlined",
+  "done",
+  "done_rounded"
+ ],
+ "check-check": [
+  "done_all_rounded",
+  "done_all"
+ ],
+ "ban": [
+  "block_rounded",
+  "block_outlined",
+  "block"
+ ],
+ "wallet": [
+  "account_balance_wallet_outlined",
+  "account_balance_wallet_rounded"
+ ],
+ "store": [
+  "storefront_outlined",
+  "storefront_rounded",
+  "store_outlined"
+ ],
+ "circle-minus": [
+  "remove_circle_outline",
+  "remove_circle_outline_rounded"
+ ],
+ "minus": [
+  "remove",
+  "remove_rounded"
+ ],
+ "percent": [
+  "percent_rounded",
+  "percent"
+ ],
+ "ellipsis-vertical": [
+  "more_vert",
+  "more_vert_rounded",
+  "more_vert_outlined",
+  "more_vert_sharp"
+ ],
+ "ellipsis": [
+  "more_horiz",
+  "more_horiz_rounded",
+  "more_horiz_outlined",
+  "more_horiz_sharp"
+ ],
+ "mail": [
+  "mail_outline_rounded",
+  "email_outlined",
+  "mail_outline"
+ ],
+ "phone": [
+  "call",
+  "call_outlined",
+  "call_rounded",
+  "phone_outlined"
+ ],
+ "sparkles": [
+  "auto_awesome_rounded",
+  "auto_awesome_outlined",
+  "auto_awesome"
+ ],
+ "workflow": [
+  "auto_mode_outlined",
+  "account_tree_outlined"
+ ],
+ "package-x": [
+  "assignment_return_outlined",
+  "assignment_return_rounded"
+ ],
+ "package-check": [
+  "assignment_returned_outlined"
+ ],
+ "clipboard-check": [
+  "assignment_turned_in_outlined",
+  "fact_check_outlined"
+ ],
+ "clipboard-clock": [
+  "assignment_late_outlined",
+  "pending_actions_rounded"
+ ],
+ "list": [
+  "format_list_bulleted_rounded"
+ ],
+ "list-checks": [
+  "checklist_rounded",
+  "playlist_add_check_rounded",
+  "rule_rounded"
+ ],
+ "image-plus": [
+  "add_photo_alternate_outlined",
+  "add_a_photo_outlined"
+ ],
+ "image": [
+  "image_outlined",
+  "image_rounded"
+ ],
+ "images": [
+  "photo_library_outlined",
+  "collections_outlined"
+ ],
+ "camera": [
+  "photo_camera_outlined",
+  "photo_camera_rounded",
+  "camera_alt_outlined"
+ ],
+ "landmark": [
+  "account_balance_outlined",
+  "account_balance_rounded"
+ ],
+ "sliders-horizontal": [
+  "tune_rounded",
+  "tune_outlined",
+  "tune"
+ ],
+ "shopping-bag": [
+  "shopping_bag_outlined",
+  "shopping_bag_rounded"
+ ],
+ "shopping-basket": [
+  "shopping_basket_outlined"
+ ],
+ "shopping-cart": [
+  "shopping_cart",
+  "shopping_cart_outlined"
+ ],
+ "bell": [
+  "notifications_none_rounded",
+  "notifications_none",
+  "notifications_outlined"
+ ],
+ "bell-ring": [
+  "notifications_active_outlined"
+ ],
+ "bell-off": [
+  "notifications_off_outlined"
+ ],
+ "log-out": [
+  "logout_rounded",
+  "logout"
+ ],
+ "file": [
+  "insert_drive_file_outlined"
+ ],
+ "file-text": [
+  "description_outlined",
+  "picture_as_pdf_outlined",
+  "article_outlined"
+ ],
+ "file-plus": [
+  "note_add_outlined"
+ ],
+ "file-check": [
+  "task_outlined"
+ ],
+ "file-up": [
+  "upload_file_rounded",
+  "upload_file_outlined"
+ ],
+ "file-chart-column": [
+  "summarize_outlined"
+ ],
+ "sticky-note": [
+  "sticky_note_2_outlined"
+ ],
+ "paperclip": [
+  "attach_file_rounded",
+  "attach_file"
+ ],
+ "square-plus": [
+  "add_box_outlined"
+ ],
+ "sheet": [
+  "table_chart_outlined"
+ ],
+ "rows-2": [
+  "view_agenda_outlined"
+ ],
+ "lock": [
+  "lock_outline",
+  "lock_outline_rounded",
+  "lock_outlined"
+ ],
+ "lock-open": [
+  "lock_open",
+  "lock_open_rounded"
+ ],
+ "lock-keyhole": [
+  "lock_clock_outlined"
+ ],
+ "key-round": [
+  "vpn_key_outlined",
+  "key_rounded",
+  "key_outlined"
+ ],
+ "rectangle-ellipsis": [
+  "pin_outlined",
+  "password_rounded"
+ ],
+ "handshake": [
+  "handshake_outlined"
+ ],
+ "ticket": [
+  "confirmation_number_outlined"
+ ],
+ "zap": [
+  "bolt_outlined",
+  "bolt_rounded"
+ ],
+ "tree-palm": [
+  "beach_access_outlined",
+  "beach_access"
+ ],
+ "circle-plus": [
+  "add_circle_outline",
+  "add_circle_outline_rounded"
+ ],
+ "fill:circle-plus": [
+  "add_circle",
+  "add_circle_rounded"
+ ],
+ "wifi-off": [
+  "wifi_off_rounded",
+  "wifi_off"
+ ],
+ "warehouse": [
+  "warehouse_outlined",
+  "warehouse_rounded"
+ ],
+ "undo-2": [
+  "undo_rounded",
+  "undo"
+ ],
+ "redo-2": [
+  "redo_rounded",
+  "redo"
+ ],
+ "reply": [
+  "reply_rounded"
+ ],
+ "chart-column": [
+  "bar_chart_rounded",
+  "bar_chart"
+ ],
+ "chart-column-stacked": [
+  "stacked_bar_chart_rounded"
+ ],
+ "chart-line": [
+  "query_stats_rounded"
+ ],
+ "chart-spline": [
+  "insights_rounded",
+  "show_chart_rounded"
+ ],
+ "trending-up": [
+  "trending_up_rounded",
+  "trending_up"
+ ],
+ "trending-down": [
+  "trending_down_rounded",
+  "trending_down"
+ ],
+ "settings": [
+  "settings",
+  "settings_outlined",
+  "settings_rounded"
+ ],
+ "rotate-ccw": [
+  "settings_backup_restore_rounded",
+  "replay",
+  "replay_rounded",
+  "restart_alt_rounded"
+ ],
+ "scan-barcode": [
+  "point_of_sale_rounded",
+  "point_of_sale_outlined"
+ ],
+ "scan-line": [
+  "qr_code_scanner_rounded",
+  "document_scanner_outlined"
+ ],
+ "qr-code": [
+  "qr_code_2_rounded",
+  "qr_code_rounded"
+ ],
+ "smartphone": [
+  "phone_android_outlined",
+  "smartphone_rounded",
+  "phone_iphone_rounded"
+ ],
+ "monitor-smartphone": [
+  "devices_other_outlined",
+  "devices_rounded"
+ ],
+ "heart-pulse": [
+  "monitor_heart_outlined"
+ ],
+ "share": [
+  "ios_share",
+  "ios_share_rounded",
+  "ios_share_outlined",
+  "ios_share_sharp"
+ ],
+ "share-2": [
+  "share",
+  "share_rounded",
+  "share_outlined",
+  "share_sharp"
+ ],
+ "gavel": [
+  "gavel_rounded"
+ ],
+ "maximize": [
+  "fullscreen",
+  "fullscreen_rounded"
+ ],
+ "minimize": [
+  "fullscreen_exit",
+  "fullscreen_exit_rounded"
+ ],
+ "siren": [
+  "emergency_outlined"
+ ],
+ "copy": [
+  "copy",
+  "copy_rounded",
+  "content_copy_rounded"
+ ],
+ "library": [
+  "collections_bookmark_outlined"
+ ],
+ "cloud": [
+  "cloud_queue",
+  "cloud_outlined"
+ ],
+ "cloud-off": [
+  "cloud_off_rounded",
+  "cloud_off_outlined"
+ ],
+ "cloud-upload": [
+  "cloud_upload_rounded",
+  "cloud_upload_outlined"
+ ],
+ "circle": [
+  "circle_outlined",
+  "radio_button_unchecked",
+  "radio_button_unchecked_rounded",
+  "radio_button_off_rounded"
+ ],
+ "fill:circle": [
+  "circle",
+  "circle_rounded",
+  "brightness_1"
+ ],
+ "circle-dot": [
+  "radio_button_checked",
+  "radio_button_checked_rounded"
+ ],
+ "message-circle": [
+  "chat_bubble_outline_rounded",
+  "chat_outlined"
+ ],
+ "message-circle-plus": [
+  "add_comment_outlined"
+ ],
+ "message-circle-check": [
+  "mark_chat_read_outlined"
+ ],
+ "message-square-quote": [
+  "rate_review_outlined"
+ ],
+ "messages-square": [
+  "forum_outlined"
+ ],
+ "megaphone": [
+  "campaign_outlined",
+  "campaign_rounded"
+ ],
+ "award": [
+  "workspace_premium_outlined"
+ ],
+ "webhook": [
+  "webhook_rounded"
+ ],
+ "hand": [
+  "waving_hand_outlined"
+ ],
+ "gallery-horizontal": [
+  "view_carousel_outlined"
+ ],
+ "badge-check": [
+  "verified_outlined"
+ ],
+ "languages": [
+  "translate_rounded"
+ ],
+ "target": [
+  "track_changes_rounded"
+ ],
+ "pointer": [
+  "touch_app",
+  "touch_app_outlined"
+ ],
+ "toggle-right": [
+  "toggle_on_outlined"
+ ],
+ "toggle-left": [
+  "toggle_off_outlined"
+ ],
+ "type": [
+  "title_rounded"
+ ],
+ "headset": [
+  "support_agent_outlined",
+  "support_agent_rounded",
+  "headset_mic_outlined"
+ ],
+ "send": [
+  "send",
+  "send_rounded",
+  "send_outlined"
+ ],
+ "printer": [
+  "print_outlined",
+  "print_rounded"
+ ],
+ "power": [
+  "power_settings_new_rounded"
+ ],
+ "package-open": [
+  "outbox_outlined"
+ ],
+ "external-link": [
+  "open_in_new_rounded"
+ ],
+ "hash": [
+  "numbers_rounded"
+ ],
+ "inbox": [
+  "move_to_inbox_outlined",
+  "inbox_outlined"
+ ],
+ "lightbulb": [
+  "lightbulb_outline",
+  "lightbulb_outline_rounded"
+ ],
+ "sun": [
+  "light_mode_outlined",
+  "light_mode_rounded"
+ ],
+ "moon": [
+  "dark_mode_outlined",
+  "dark_mode_rounded"
+ ],
+ "layers": [
+  "layers_outlined"
+ ],
+ "keyboard": [
+  "keyboard_rounded",
+  "keyboard_outlined"
+ ],
+ "circle-question-mark": [
+  "help_outline",
+  "help_outline_rounded"
+ ],
+ "folder-open": [
+  "folder_open_rounded",
+  "folder_open_outlined"
+ ],
+ "flag": [
+  "flag",
+  "flag_outlined"
+ ],
+ "funnel": [
+  "filter_alt_outlined",
+  "filter_list_rounded"
+ ],
+ "funnel-x": [
+  "filter_alt_off_outlined"
+ ],
+ "arrow-down-wide-narrow": [
+  "sort_rounded",
+  "sort"
+ ],
+ "smile": [
+  "emoji_emotions_outlined",
+  "tag_faces"
+ ],
+ "grip-vertical": [
+  "drag_indicator_rounded",
+  "drag_indicator"
+ ],
+ "grip-horizontal": [
+  "drag_handle",
+  "drag_handle_rounded"
+ ],
+ "layout-dashboard": [
+  "dashboard_outlined"
+ ],
+ "layout-grid": [
+  "apps_rounded",
+  "apps",
+  "widgets",
+  "grid_view_rounded"
+ ],
+ "arrow-left-right": [
+  "currency_exchange_rounded",
+  "swap_horiz_rounded"
+ ],
+ "copyright": [
+  "copyright_rounded"
+ ],
+ "contrast": [
+  "contrast_rounded"
+ ],
+ "shapes": [
+  "category_outlined",
+  "widgets_outlined"
+ ],
+ "dices": [
+  "casino_outlined"
+ ],
+ "spray-can": [
+  "sanitizer_outlined"
+ ],
+ "heart": [
+  "favorite_border_rounded",
+  "favorite_border"
+ ],
+ "fill:heart": [
+  "favorite",
+  "favorite_rounded"
+ ],
+ "menu": [
+  "menu",
+  "menu_rounded"
+ ],
+ "circle-x": [
+  "cancel_outlined",
+  "highlight_off_rounded"
+ ],
+ "fill:circle-x": [
+  "cancel",
+  "cancel_rounded"
+ ],
+ "gauge": [
+  "speed",
+  "speed_rounded"
+ ],
+ "captions": [
+  "closed_caption_off_outlined",
+  "subtitles"
+ ],
+ "volume-2": [
+  "volume_up",
+  "volume_up_rounded"
+ ],
+ "volume-x": [
+  "volume_off",
+  "volume_off_rounded"
+ ],
+ "delete": [
+  "backspace",
+  "backspace_outlined"
+ ],
+ "house": [
+  "home_outlined",
+  "home_rounded"
+ ],
+ "door-open": [
+  "meeting_room_outlined"
+ ],
+ "arrow-up-down": [
+  "swap_vert_rounded"
+ ],
+ "fingerprint-pattern": [
+  "fingerprint_rounded"
+ ],
+ "log-in": [
+  "login_rounded"
+ ],
+ "link": [
+  "link_rounded"
+ ],
+ "unlink": [
+  "link_off_rounded"
+ ],
+ "gift": [
+  "card_giftcard_rounded"
+ ],
+ "credit-card": [
+  "credit_card_rounded"
+ ],
+ "piggy-bank": [
+  "savings_outlined"
+ ],
+ "chart-pie": [
+  "pie_chart_outline_rounded"
+ ],
+ "plane-takeoff": [
+  "flight_takeoff_rounded"
+ ],
+ "locate-fixed": [
+  "my_location_rounded"
+ ],
+ "route": [
+  "route_outlined"
+ ],
+ "scale": [
+  "scale_outlined"
+ ],
+ "ruler": [
+  "straighten_rounded"
+ ],
+ "archive": [
+  "archive_outlined"
+ ],
+ "archive-restore": [
+  "unarchive_outlined"
+ ],
+ "droplet": [
+  "water_drop_outlined"
+ ],
+ "flower-2": [
+  "spa_outlined"
+ ],
+ "star-half": [
+  "star_half_rounded"
+ ],
+ "wrench": [
+  "build_outlined"
+ ],
+ "brush": [
+  "brush_outlined"
+ ],
+ "thumbs-up": [
+  "thumb_up_outlined"
+ ],
+ "bookmark": [
+  "bookmark_border_rounded"
+ ],
+ "mic": [
+  "mic_none_rounded"
+ ],
+ "video": [
+  "videocam_outlined"
+ ],
+ "square": [
+  "stop_rounded"
+ ]
+}

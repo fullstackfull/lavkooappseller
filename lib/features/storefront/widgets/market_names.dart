@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
@@ -17,6 +18,19 @@ abstract final class MarketNames {
     'BH': 'market_bahrain',
     'OM': 'market_oman',
   };
+
+  /// What people call the two markets whose full names are long; the others have no shorter one.
+  static const Map<String, String> _short = <String, String>{
+    'SA': 'market_saudi_arabia_short',
+    'AE': 'market_united_arab_emirates_short',
+  };
+
+  /// The everyday name of a market, where there is little room for the full one.
+  static String? shortOf(MarketScope scope, BuildContext context) {
+    final String? key = _short[scope.countryCode];
+
+    return key == null ? of(scope, context) : getTranslated(key, context);
+  }
 
   /// All Markets has no name to show: it is a way of looking, not a market to work in.
   static String? of(MarketScope scope, BuildContext context) =>

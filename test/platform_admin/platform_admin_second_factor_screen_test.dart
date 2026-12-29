@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_second_factor_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_code_field.dart';
 
 import 'support/fake_service.dart';
 import 'support/fixtures.dart';
@@ -54,7 +55,7 @@ void main() {
   String typed(WidgetTester tester) => fieldWidget(tester).controller!.text;
 
   /// A message in the snack bar, and not a hint that says the same words.
-  Finder said(String text) => find.descendant(of: find.byType(SnackBar), matching: find.text(text));
+  Finder said(String text) => find.descendant(of: find.byType(PlatformCodeField), matching: find.text(text));
 
   Future<void> tapVerify(WidgetTester tester) async {
     await tester.tap(find.text('Verify'));

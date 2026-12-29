@@ -32,6 +32,9 @@ class NotificationItem {
   String? title;
   String? description;
   String? image;
+
+  /// Where the picture of the notice lies, if it has one.
+  String? imageUrl;
   String? createdAt;
   int? notificationSeenStatus;
 
@@ -48,6 +51,9 @@ class NotificationItem {
     title = json['title'];
     description = json['description'];
     image = json['image'];
+    imageUrl = json['image_full_url'] is Map
+        ? (json['image_full_url'] as Map<String, dynamic>)['path']?.toString()
+        : null;
     createdAt = json['created_at'];
     notificationSeenStatus = json['notification_seen_status'];
   }

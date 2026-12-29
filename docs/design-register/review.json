@@ -1,0 +1,51 @@
+{
+  "lib/features/review/screens/product_review_screen.dart#ProductReviewScreen": {
+    "family": "review",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "charts": 1,
+      "opens": [
+        "ReviewFilterBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The mean leads beside a bar for each star, the reviews read as a talk."
+  },
+  "lib/features/review/screens/review_reply_widget.dart#ReviewReplyScreen": {
+    "family": "review",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The answer is written under the words it answers."
+  },
+  "lib/features/review/widgets/review_filter_bottom_sheet_widget.dart#ReviewFilterBottomSheetWidget": {
+    "family": "review",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "ReviewProductFilterWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Stars, state and days in one sheet."
+  },
+  "lib/features/review/widgets/review_product_filter_widget.dart#ReviewProductFilterWidget": {
+    "family": "review",
+    "kind": "sheet",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The product is found by typing."
+  }
+}

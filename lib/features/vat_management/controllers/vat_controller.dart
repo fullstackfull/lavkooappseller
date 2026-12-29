@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/services/vat_service_interface.dart';
@@ -59,11 +60,11 @@ class VatController extends ChangeNotifier with TellsWhatWasNotRead {
 
 
   void selectDate(String type, BuildContext context) async {
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(1900),
+      last: DateTime(2030),
     ).then((date) async {
       if (date == null) return;
 

@@ -1,8 +1,8 @@
 import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
@@ -40,10 +40,6 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   bool assigning = false;
   final int _offset = 1;
   int get offset => _offset;
-  DateTime? _startDate;
-  final DateFormat _dateFormat = DateFormat('yyyy-MM-dd');
-  DateTime? get startDate => _startDate;
-  DateFormat get dateFormat => _dateFormat;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -70,6 +66,11 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
   OrderListFilterModel filterModel = OrderListFilterModel();
 
+  /// Rises each time an order was moved on, for whoever counts the orders that wait.
+  final ValueNotifier<int> movedOn = ValueNotifier<int>(0);
+
+  int _lastAsked = 0;
+
   Future<void> getOrderList(BuildContext? context, int offset, String status, OrderListFilterModel? filter, {bool reload = true}) async {
     readsAgain();
     if(reload) {
@@ -82,7 +83,10 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
     }
     _isLoading = true;
     _isFilterActive = false;
+    final int asked = ++_lastAsked;
     ApiResponse apiResponse = await orderServiceInterface.getOrderList(offset, status, filter);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       final OrderModel page = OrderModel.fromJson(apiResponse.response!.data);
       if(offset == 1 ) {
@@ -95,9 +99,7 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
       _paymentStatus = _orderModel!.orders!.isNotEmpty ? _orderModel!.orders!.last.paymentStatus : null;
 
-      if(filter != null && ValidationHelper.canOrderFilter(filter)) {
-        _isFilterActive = true;
-      }
+      _isFilterActive = filter != null && ValidationHelper.canOrderFilter(filter);
     } else {
       wasNotRead(apiResponse);
     }
@@ -105,6 +107,10 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
 
+
+  /// The list as it is now, after one of its orders was moved on. What is shown stays until the answer comes.
+  Future<void> readAgain() =>
+      getOrderList(Get.context!, 1, _orderType, filterModel, reload: false);
 
   /// Forgets the list of the shop that was signed in, so that the next one to sign in on this phone is asked for its own.
   void forgetOrders() {
@@ -129,20 +135,6 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
     if(notify) {
       notifyListeners();
     }
-  }
-
-
-  Future <void> selectDate(BuildContext context, {DateTime? dateTime})async {
-    await showDatePicker(
-      context: context,
-      initialDate: dateTime ?? DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
-    ).then((date) {
-      if (date == null) return;
-      _startDate = date;
-      notifyListeners();
-    });
   }
 
 
@@ -174,14 +166,13 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
   DateTime? get startDateFilter => _startDateFilter;
   DateTime? get endDateFilter => _endDateFilter;
-  DateFormat get dateFormatFilter => _dateFormat;
 
   void selectFilterDate(String type, BuildContext context){
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2022),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: DateTime.now(),
+      first: DateTime(2022),
+      last: DateTime(2030),
     ).then((date) {
       if (date == null) return;
       if (type == 'start') {

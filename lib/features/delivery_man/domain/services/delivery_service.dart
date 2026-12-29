@@ -5,7 +5,6 @@ import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart'
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_body.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_detail_model.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/order_history_log_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/repositories/delivery_man_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/services/delivery_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
@@ -202,21 +201,8 @@ class DeliveryService implements DeliveryServiceInterface {
   }
 
   @override
-  Future getDeliverymanOrderHistoryLog(int? orderId) async {
-    ApiResponse apiResponse =
-        await deliveryManRepoInterface.getDeliverymanOrderHistoryLog(orderId);
-    List<OrderHistoryLogModel> changeLogList = [];
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      apiResponse.response!.data.forEach((changeLog) {
-        OrderHistoryLogModel log = OrderHistoryLogModel.fromJson(changeLog);
-        changeLogList.add(log);
-      });
-    } else {
-      ApiChecker.checkApi(apiResponse);
-    }
-    return changeLogList;
-  }
+  Future<ApiResponse> getDeliverymanOrderHistoryLog(int? orderId) =>
+      deliveryManRepoInterface.getDeliverymanOrderHistoryLog(orderId);
 
   @override
   Future getTopDeliveryManList() async {

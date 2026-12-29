@@ -1,0 +1,17 @@
+{
+  "lib/features/wallet/screens/wallet_screen.dart#WalletScreen": {
+    "family": "wallet",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 2,
+      "opens": [
+        "CustomEditDialogWidget",
+        "TransactionDetailsWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The balance is a card of the house, with where the rest of the money is as bars below."
+  }
+}

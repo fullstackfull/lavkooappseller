@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart' show DateFormat;
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_audit_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_audit_tile.dart';
 
 import 'support/fake_service.dart';
@@ -58,7 +58,6 @@ void main() {
       .toList();
 
   /// The moment every line of the fixtures was written, as the phone writes it.
-  final String when = PlatformAdminTexts.moment(DateTime.utc(2026, 11, 17, 6));
 
   /// Answers every request with the same page of lines.
   void answerWith(List<Map<String, dynamic>> rows, {bool hasMore = false, String scope = 'all'}) {
@@ -169,9 +168,11 @@ void main() {
       await pumpAudit(tester);
 
       expect(inLine(33, find.text('Viewed audit log')), findsOneWidget);
-      expect(inLine(33, find.text('$when · You')), findsOneWidget, reason: 'admin 4 is the one signed in');
+      expect(inLine(33, find.text(DateFormat.jm('en').format(DateTime.utc(2026, 11, 17, 6).toLocal()))), findsOneWidget,
+          reason: 'the day stands once above its lines');
+      expect(inLine(33, find.text('You')), findsOneWidget, reason: 'admin 4 is the one signed in');
       expect(inLine(32, find.text('Access removed')), findsOneWidget);
-      expect(inLine(32, find.text('$when · Admin 7')), findsOneWidget);
+      expect(inLine(32, find.text('Admin 7')), findsOneWidget);
       expect(inLine(31, find.text('All sessions ended by an operator')), findsOneWidget);
       expect(inLine(30, find.text('Access granted')), findsOneWidget);
       expect(inLine(29, find.text('Ended a session')), findsOneWidget);
@@ -181,10 +182,11 @@ void main() {
         (WidgetTester tester) async {
       await pumpAudit(tester);
 
-      expect(inLine(33, find.text('Status 200')), findsOneWidget);
-      expect(inLine(33, find.text('127.0.0.1 \u00b7 Symfony')), findsOneWidget);
-      expect(inLine(29, find.text('Status 404')), findsOneWidget);
-      expect(inLine(32, find.textContaining('Status')), findsNothing, reason: 'a line written at the console has none');
+      expect(inLine(33, find.text('Answered')), findsOneWidget);
+      expect(inLine(33, find.text('127.0.0.1')), findsOneWidget);
+      expect(inLine(33, find.text('Symfony')), findsOneWidget);
+      expect(inLine(29, find.text('Refused: 404')), findsOneWidget);
+      expect(inLine(32, find.textContaining(RegExp('Answered|Refused'))), findsNothing, reason: 'a line written at the console has none');
       expect(inLine(32, find.textContaining('127.0.0.1')), findsNothing);
       expect(inLine(32, find.textContaining('Symfony')), findsNothing);
     });
@@ -209,8 +211,8 @@ void main() {
       Color? colourOf(int id, String text) => tester.widget<Text>(inLine(id, find.text(text))).style?.color;
 
       final Color refusal = Theme.of(tester.element(line(29))).colorScheme.error;
-      expect(colourOf(29, 'Status 404'), refusal);
-      expect(colourOf(33, 'Status 200'), isNot(refusal));
+      expect(colourOf(29, 'Refused: 404'), refusal);
+      expect(colourOf(33, 'Answered'), isNot(refusal));
     });
 
     testWidgets('a line the operator wrote at the console has no admin, and says so', (WidgetTester tester) async {
@@ -220,7 +222,7 @@ void main() {
 
       await pumpAudit(tester);
 
-      expect(inLine(99, find.text('$when · Operator')), findsOneWidget);
+      expect(inLine(99, find.text('Operator')), findsOneWidget);
     });
 
     testWidgets('names the market a line is about, and says nothing of one when it is about none',
@@ -452,7 +454,7 @@ void main() {
       await pumpAudit(tester);
 
       expect(find.byType(PlatformAuditTile), findsNWidgets(7));
-      expect(find.textContaining('· You'), findsNWidgets(7));
+      expect(find.text('You'), findsNWidgets(7));
       expect(find.textContaining('Admin '), findsNothing);
     });
 
@@ -461,7 +463,7 @@ void main() {
 
       expect(inLine(2, find.text('Signed in')), findsOneWidget);
       expect(inLine(2, find.text('Device: Country manager phone')), findsOneWidget);
-      expect(inLine(25, find.text('Status 403')), findsOneWidget);
+      expect(inLine(25, find.text('Refused: 403')), findsOneWidget);
       expect(inLine(25, find.text('Saudi Arabia')), findsOneWidget, reason: 'the market that was refused');
     });
   });
@@ -475,7 +477,7 @@ void main() {
       expect(Directionality.of(tester.element(find.byType(PlatformAdminAuditScreen))), TextDirection.rtl);
       expect(inLine(33, find.text('عرض سجل التدقيق')), findsOneWidget);
       expect(inLine(33, find.textContaining('أنت')), findsOneWidget);
-      expect(inLine(33, find.text('الحالة 200')), findsOneWidget);
+      expect(inLine(33, find.text('تمّ')), findsOneWidget);
       expect(inLine(32, find.text('سحب صلاحية')), findsOneWidget);
       expect(inLine(32, find.textContaining('مدير 7')), findsOneWidget);
       expect(find.text('عرض المزيد'), findsOneWidget);
@@ -487,7 +489,7 @@ void main() {
 
       final double screenRight = tester.getTopRight(find.byType(PlatformAdminAuditScreen)).dx;
       expect(tester.getTopRight(line(33)).dx, greaterThan(screenRight - 40));
-      expect(tester.getTopRight(inLine(33, find.text('عرض سجل التدقيق'))).dx, greaterThan(screenRight - 60));
+      expect(tester.getTopRight(inLine(33, find.text('عرض سجل التدقيق'))).dx, greaterThan(screenRight - 80));
     });
   });
 

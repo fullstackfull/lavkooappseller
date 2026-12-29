@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_two_in_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_part_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The form of a coupon: a new one, which is saved switched off, or the one that is [seen], which stays on or off as it is.
 class PlatformCouponFormPage extends StatefulWidget {
@@ -86,8 +88,19 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
 
   static String _day(DateTime day) => day.toIso8601String().split('T').first;
 
-  String _worth(String discount, {required bool isPercentage}) =>
-      isPercentage ? '$discount %' : '$discount ${_seen!.currency}';
+  String _worth(String discount, {required bool isPercentage}) => isPercentage
+      ? '$discount%'
+      : PlatformAdminTexts.money(discount, _seen!.currency);
+
+  /// What the ticket shows while it is written. A new coupon's money is named by its market, not by this form.
+  String get _worthAsTyped {
+    final String typed =
+        _discount.text.trim().isEmpty ? '—' : _discount.text.trim();
+
+    return _kind == PlatformCouponKind.percentage
+        ? '$typed%'
+        : PlatformAdminTexts.money(typed, _seen?.currency);
+  }
 
   List<PlatformChange> _changes(PlatformCoupon seen) =>
       PlatformChange.among(<PlatformChange>[
@@ -194,11 +207,23 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
         onPressed: _isComplete && (_seen == null || _isStarted) ? _save : null,
       ),
       children: <Widget>[
-        if (_seen == null) ...<Widget>[
-          PlatformAdminNote(
-              text: getTranslated('platform_admin_new_coupon_note', context)!),
-          const SizedBox(height: 14),
-        ],
+        PlatformCouponTicket(
+          title: _title.text,
+          code: _code.text,
+          worth: _worthAsTyped,
+          isOn: _seen?.isOn ?? false,
+          from: _from,
+          until: _until,
+        ),
+        if (_seen == null)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Text(
+                getTranslated('platform_admin_new_coupon_note', context)!,
+                style: LavkooType.note
+                    .copyWith(color: LavkooPalette.of(context).secondText)),
+          ),
+        const SizedBox(height: 22),
         PlatformRefusalView(part: widget.part, onReadAgain: widget.onReadAgain),
         PlatformTextField(
           name: getTranslated('platform_admin_coupon_title', context)!,
@@ -258,21 +283,23 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
           error: PlatformAdminTexts.fieldError(context, refused, 'limit'),
           onChanged: (_) => setState(() {}),
         ),
-        PlatformDayField(
-          name: getTranslated('start_date', context)!,
-          day: _from,
-          first: _from.isBefore(_today) ? _from : _today,
-          onChosen: (DateTime day) => setState(() {
-            _from = day;
-            if (_until.isBefore(day)) _until = day;
-          }),
-        ),
-        PlatformDayField(
-          name: getTranslated('expire_date', context)!,
-          day: _until,
-          first: _from,
-          onChosen: (DateTime day) => setState(() => _until = day),
-        ),
+        LavkooTwoInARowWidget(children: <Widget>[
+          PlatformDayField(
+            name: getTranslated('start_date', context)!,
+            day: _from,
+            first: _from.isBefore(_today) ? _from : _today,
+            onChosen: (DateTime day) => setState(() {
+              _from = day;
+              if (_until.isBefore(day)) _until = day;
+            }),
+          ),
+          PlatformDayField(
+            name: getTranslated('expire_date', context)!,
+            day: _until,
+            first: _from,
+            onChosen: (DateTime day) => setState(() => _until = day),
+          ),
+        ]),
       ],
     );
   }

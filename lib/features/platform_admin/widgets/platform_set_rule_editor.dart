@@ -4,10 +4,11 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_wid
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_commerce_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_sieve.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -26,7 +27,10 @@ String platformSetRuleText(BuildContext context, PlatformSetRule rule,
     for (final Object? part in value is List ? value : <Object?>[value])
       _nameOf(part, rule, names),
   ];
-  return '$field: ${PlatformAdminTexts.setOperator(context, rule.operator)} ${parts.join(rule.operator == _between ? ' – ' : ' · ')}';
+  final String values =
+      rule.operator == _between ? parts.join(' – ') : listed(context, parts);
+
+  return '$field: ${PlatformAdminTexts.setOperator(context, rule.operator)} $values';
 }
 
 String _nameOf(
@@ -140,7 +144,8 @@ class PlatformSetRuleEditor extends StatelessWidget {
       required this.onRemove});
 
   @override
-  Widget build(BuildContext context) => PlatformAdminPanel(
+  Widget build(BuildContext context) => PlatformSieveTray(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
         child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
@@ -165,6 +170,8 @@ class PlatformSetRuleEditor extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerEnd,
                 child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                      foregroundColor: LavkooPalette.of(context).error),
                   onPressed: onRemove,
                   icon: const Icon(Icons.close_rounded, size: 18),
                   label: Text(
@@ -243,7 +250,8 @@ class PlatformSetRuleEditor extends StatelessWidget {
         for (final PlatformProductCategory name in names)
           if (rule.ids.contains(name.id))
             InputChip(
-              label: Text(name.name),
+              label: Text(name.name,
+                  style: LavkooType.words(14, FontWeight.w600, palette.text)),
               backgroundColor: palette.surface,
               deleteButtonTooltipMessage:
                   getTranslated('platform_admin_remove_rule', context),

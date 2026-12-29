@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_seller_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sellers_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_staff_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_seller_tile.dart';
 
@@ -75,9 +74,7 @@ void main() {
       .map((PlatformSellerTile t) => t.seller.sellerId)
       .toList();
 
-  Finder marketChip(String label) => find.descendant(
-      of: find.byType(PlatformChipRow<String>),
-      matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   /// An answer of one market, with the two scopes and the rows a test asks for.
   PlatformSellerPage answer({
@@ -159,7 +156,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpSellers(tester);
 
-      await tester.tap(marketChip('Saudi Arabia'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Saudi Arabia');
       await tester.pump();
       await tester.pump();
 
@@ -200,7 +197,7 @@ void main() {
       expect(inTile(biggestShop, find.text('Approved')), findsOneWidget);
       expect(inTile(biggestShop, find.textContaining('Vendor #10')),
           findsOneWidget);
-      expect(inTile(biggestShop, find.textContaining('Shop Name #2')),
+      expect(inTile(biggestShop, find.textContaining('Shop number: 2')),
           findsOneWidget);
       expect(inTile(biggestShop, find.textContaining('Products: 9')),
           findsOneWidget);
@@ -280,7 +277,7 @@ void main() {
           findsOneWidget);
       // No shop row, so no shop id in the line and no word about its approval:
       // an account with no shop is not a shop whose approval is nothing.
-      expect(inTile(unnamedShop, find.textContaining('Shop Name #')),
+      expect(inTile(unnamedShop, find.textContaining('Shop number: ')),
           findsNothing);
       expect(inTile(unnamedShop, find.textContaining('Vendor #12')),
           findsOneWidget);

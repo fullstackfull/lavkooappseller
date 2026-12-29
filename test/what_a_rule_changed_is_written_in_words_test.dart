@@ -47,7 +47,7 @@ void main() {
     expect(written, contains('معروض في المتجر'));
     expect(written, contains('مخفي من المتجر'));
     expect(written, contains('دون خصم'));
-    expect(written, contains('12 %'));
+    expect(written, contains('12%'));
     expect(written, isNot(contains('status')));
     expect(written, isNot(contains('discount')));
   });

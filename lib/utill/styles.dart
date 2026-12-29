@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/app_glass.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
@@ -81,14 +81,12 @@ TextStyle get robotoMedium => TextStyle(
 
 
 class ThemeShadow {
-  static List<BoxShadow> getShadow(BuildContext context) => AppGlass.of(context).shadowSoft;
-  static List<BoxShadow> getMediumShadow(BuildContext context) => AppGlass.of(context).shadowMedium;
-  static List<BoxShadow> getStrongShadow(BuildContext context) => AppGlass.of(context).shadowStrong;
+  static List<BoxShadow> getShadow(BuildContext context) => LavkooLight.of(context).paneShadow;
 }
 
 /// Shimmer placeholder colours that follow the active brightness, replacing the
 /// hardcoded light-grey pair that glowed white in dark mode.
 class ShimmerColors {
-  static Color base(BuildContext context) => AppGlass.of(context).shimmerBase;
-  static Color highlight(BuildContext context) => AppGlass.of(context).shimmerHighlight;
+  static Color base(BuildContext context) => LavkooPalette.of(context).surfaceAlt;
+  static Color highlight(BuildContext context) => LavkooPalette.of(context).surface;
 }

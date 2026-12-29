@@ -1,7 +1,6 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/shipment_hold_model.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -20,27 +19,21 @@ class ShipmentHoldWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<OrderDetailsController>(
-      builder: (BuildContext context, OrderDetailsController orderDetails, _) {
-        final List<ShipmentHoldModel> holds = orderDetails.shipmentHolds;
+    final List<ShipmentHoldModel> holds =
+        context.watch<OrderDetailsController>().shipmentHolds;
+    if (holds.isEmpty) return const SizedBox.shrink();
 
-        if (holds.isEmpty) {
-          return const SizedBox();
-        }
-
-        return LavkooNoticeWidget(
-          icon: Icons.pause_circle_outline_rounded,
-          color: LavkooPalette.of(context).error,
-          title: getTranslated('shipment_on_hold', context) ?? '',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              for (final ShipmentHoldModel hold in holds)
-                Text(hold.reason ?? getTranslated('the_reason_was_not_recorded', context) ?? ''),
-            ],
-          ),
-        );
-      },
+    return LavkooNoticeWidget(
+      icon: Icons.pause_circle_outline_rounded,
+      title: getTranslated('shipment_on_hold', context)!,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final ShipmentHoldModel hold in holds)
+            Text(hold.reason ??
+                getTranslated('the_reason_was_not_recorded', context)!),
+        ],
+      ),
     );
   }
 }

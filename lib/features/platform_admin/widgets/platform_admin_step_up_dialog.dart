@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_mfa_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_code_field.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_second_factor_formatters.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// Asks for the second factor again and answers whether it was proved.
 ///
@@ -22,13 +26,14 @@ import 'package:syriacosmeticsmanger/utill/styles.dart';
 /// in it would throw the code away, and there is a button that says Cancel.
 Future<bool?> showPlatformStepUpDialog(
   BuildContext context,
-  PlatformAdminController controller,
-) =>
+  PlatformAdminController controller, {
+  String? act,
+}) =>
     showDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext dialogContext) =>
-          PlatformAdminStepUpDialog(controller: controller),
+          PlatformAdminStepUpDialog(controller: controller, act: act),
     );
 
 /// Carries out [act], and where the server wants the second factor proved again asks for it and carries [act] out once more.
@@ -37,8 +42,9 @@ Future<bool?> showPlatformStepUpDialog(
 Future<PlatformAdminFailure?> withAFreshProof(
   BuildContext context,
   PlatformAdminController controller,
-  Future<PlatformAdminFailure?> Function() act,
-) async {
+  Future<PlatformAdminFailure?> Function() act, {
+  String? title,
+}) async {
   // The row the act was asked from is drawn anew when a refusal appears above it, so what follows stands on the navigator.
   final BuildContext standing = Navigator.of(context).context;
   final PlatformAdminFailure? failure = await act();
@@ -48,7 +54,8 @@ Future<PlatformAdminFailure?> withAFreshProof(
   }
 
   final bool isProved =
-      await showPlatformStepUpDialog(standing, controller) ?? false;
+      await showPlatformStepUpDialog(standing, controller, act: title) ??
+          false;
 
   return isProved ? await act() : failure;
 }
@@ -70,7 +77,11 @@ Future<PlatformAdminFailure?> withAFreshProof(
 class PlatformAdminStepUpDialog extends StatefulWidget {
   final PlatformAdminController controller;
 
-  const PlatformAdminStepUpDialog({super.key, required this.controller});
+  /// What waits behind the lock, in the words it was asked with.
+  final String? act;
+
+  const PlatformAdminStepUpDialog(
+      {super.key, required this.controller, this.act});
 
   @override
   State<PlatformAdminStepUpDialog> createState() =>
@@ -93,139 +104,118 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
     super.dispose();
   }
 
+  /// What is wrong with the shape of what was typed, before it was sent anywhere.
+  String? _fault;
+
   bool get _usingRecoveryCode => _method == PlatformAdminMfaMethod.recoveryCode;
 
   @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Dimensions.radiusExtraLarge)),
-      insetPadding: const EdgeInsets.all(Dimensions.topSpace),
-      child: SizedBox(
-        width: 500,
-        child: Padding(
-          padding: const EdgeInsets.all(Dimensions.paddingSizeExtraLarge),
-          child: ListenableBuilder(
-            listenable: widget.controller,
-            builder: (BuildContext context, _) {
-              final PlatformAdminFailure? failure =
-                  widget.controller.stepUpFailure;
+  Widget build(BuildContext context) => LavkooDialogWidget(
+        width: 440,
+        padding: EdgeInsets.zero,
+        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              _TheLock(act: widget.act),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
+                child: ListenableBuilder(
+                  listenable: widget.controller,
+                  builder: (BuildContext context, _) => _proof(context),
+                ),
+              ),
+            ]),
+      );
 
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    getTranslated('platform_admin_step_up_required', context)!,
-                    style: titilliumBold.copyWith(
-                      fontSize: Dimensions.fontSizeLarge,
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeExtraSmall),
-                  Text(
-                    getTranslated(
-                        'platform_admin_step_up_required_hint', context)!,
-                    style: robotoRegular.copyWith(
-                        fontSize: 13.5,
-                        color: Theme.of(context).hintColor),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeDefault),
-                  if (failure != null) ...[
-                    PlatformAdminFailureBanner(
-                      failure: failure,
-                      message:
-                          PlatformAdminTexts.stepUpFailure(context, failure),
-                    ),
-                    const SizedBox(height: Dimensions.paddingSizeSmall),
-                  ],
-                  _codeField(context),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  Center(
-                    child: TextButton(
-                      onPressed:
-                          widget.controller.isSteppingUp ? null : _switchMethod,
-                      child: Text(
-                        _usingRecoveryCode
-                            ? getTranslated(
-                                'platform_admin_mfa_use_code', context)!
-                            : getTranslated(
-                                'platform_admin_mfa_use_recovery', context)!,
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: Dimensions.paddingSizeSmall),
-                  _buttons(context),
-                ],
-              );
-            },
+  Widget _proof(BuildContext context) {
+    final PlatformAdminFailure? failure = widget.controller.stepUpFailure;
+
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          PlatformCodeField(
+            controller: _code,
+            focusNode: _codeFocus,
+            isRecoveryCode: _usingRecoveryCode,
+            fault: _fault ??
+                (failure == null
+                    ? null
+                    : PlatformAdminTexts.stepUpFailure(context, failure)),
+            field: _codeField(context),
+          ),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: widget.controller.isSteppingUp ? null : _switchMethod,
+            child: Text(
+              _usingRecoveryCode
+                  ? getTranslated('platform_admin_mfa_use_code', context)!
+                  : getTranslated('platform_admin_mfa_use_recovery', context)!,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _buttons(context),
+        ]);
+  }
+
+  Widget _codeField(BuildContext context) => CustomTextFieldWidget(
+        key: ValueKey<PlatformAdminMfaMethod>(_method),
+        border: true,
+        prefixIcon: _usingRecoveryCode ? Icons.vpn_key_outlined : null,
+        hintText: _usingRecoveryCode
+          ? 'abcde-fghij'
+            : getTranslated('platform_admin_mfa_code_hint', context),
+        focusNode: _codeFocus,
+        controller: _code,
+        textInputType:
+            _usingRecoveryCode ? TextInputType.text : TextInputType.number,
+        textInputAction: TextInputAction.done,
+        inputFormatters: <TextInputFormatter>[
+          _usingRecoveryCode
+              ? platformRecoveryCodeInputFormatter
+              : const PlatformCodeInputFormatter(),
+        ],
+        maxSize: _usingRecoveryCode
+            ? platformRecoveryCodeMaxLength
+            : PlatformSecondFactorInput.codeLength,
+        autocorrect: false,
+        enableSuggestions: false,
+        enableIMEPersonalizedLearning: false,
+        onChanged: (_) => _forgetTheFault(),
+        onFieldSubmit: (_) => _submit(),
+      );
+
+  void _forgetTheFault() {
+    if (_fault != null) setState(() => _fault = null);
+  }
+
+  Widget _buttons(BuildContext context) => Row(children: <Widget>[
+        Expanded(
+          child: TextButton(
+            style: platformActionStyle(context),
+            onPressed: widget.controller.isSteppingUp
+                ? null
+                : () => Navigator.pop(context),
+            child: Text(getTranslated('cancel', context)!),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _codeField(BuildContext context) {
-    return CustomTextFieldWidget(
-      key: ValueKey<PlatformAdminMfaMethod>(_method),
-      border: true,
-      prefixIcon:
-          _usingRecoveryCode ? Icons.vpn_key_outlined : Icons.pin_outlined,
-      hintText: _usingRecoveryCode
-          ? getTranslated('platform_admin_mfa_recovery_hint', context)
-          : getTranslated('platform_admin_mfa_code_hint', context),
-      focusNode: _codeFocus,
-      controller: _code,
-      textInputType:
-          _usingRecoveryCode ? TextInputType.text : TextInputType.number,
-      textInputAction: TextInputAction.done,
-      inputFormatters: <TextInputFormatter>[
-        _usingRecoveryCode
-            ? platformRecoveryCodeInputFormatter
-            : const PlatformCodeInputFormatter(),
-      ],
-      maxSize: _usingRecoveryCode
-          ? platformRecoveryCodeMaxLength
-          : PlatformSecondFactorInput.codeLength,
-      autocorrect: false,
-      enableSuggestions: false,
-      enableIMEPersonalizedLearning: false,
-      onFieldSubmit: (_) => _submit(),
-    );
-  }
-
-  Widget _buttons(BuildContext context) {
-    return Row(children: [
-      Expanded(
-        child: TextButton(
-          onPressed: widget.controller.isSteppingUp
-              ? null
-              : () => Navigator.pop(context),
-          child: Text(getTranslated('cancel', context)!),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton(
+            onPressed: widget.controller.isSteppingUp ? null : _submit,
+            child: widget.controller.isSteppingUp
+                ? const SizedBox.square(
+                    dimension: 24, child: LavkooBusyMarkWidget(size: 20))
+                : Text(getTranslated(
+                    'platform_admin_mfa_verify_button', context)!),
+          ),
         ),
-      ),
-      const SizedBox(width: Dimensions.paddingSizeSmall),
-      Expanded(
-        child: ElevatedButton(
-          onPressed: widget.controller.isSteppingUp ? null : _submit,
-          child: widget.controller.isSteppingUp
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(strokeWidth: 2))
-              : Text(
-                  getTranslated('platform_admin_mfa_verify_button', context)!),
-        ),
-      ),
-    ]);
-  }
+      ]);
 
   void _switchMethod() {
     setState(() {
       _method = _usingRecoveryCode
           ? PlatformAdminMfaMethod.totp
           : PlatformAdminMfaMethod.recoveryCode;
+      _fault = null;
       _code.clear();
     });
   }
@@ -238,13 +228,10 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
     // Nothing that cannot be right is sent: a malformed attempt counts towards
     // the same lockout a wrong code counts towards.
     if (value == null) {
-      showCustomSnackBarWidget(
-        _usingRecoveryCode
-            ? getTranslated('platform_admin_mfa_enter_recovery', context)
-            : getTranslated('platform_admin_mfa_enter_code', context),
-        context,
-        sanckBarType: SnackBarType.warning,
-      );
+      LavkooHaptics.warning();
+      setState(() => _fault = _usingRecoveryCode
+          ? getTranslated('platform_admin_mfa_enter_recovery', context)
+          : getTranslated('platform_admin_mfa_enter_code', context));
       return;
     }
 
@@ -260,5 +247,47 @@ class _PlatformAdminStepUpDialogState extends State<PlatformAdminStepUpDialog> {
     // A code that was refused is not tried again; one that never got an answer
     // is kept, to be sent again.
     if (failure.kind == PlatformAdminFailureKind.unauthenticated) _code.clear();
+  }
+}
+
+/// The lock by night, and what waits behind it.
+class _TheLock extends StatelessWidget {
+  const _TheLock({required this.act});
+
+  final String? act;
+
+  @override
+  Widget build(BuildContext context) {
+    const LavkooPalette palette = LavkooPalette.dark;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: LavkooLight.day.stage),
+      ),
+      child: Column(children: <Widget>[
+        const LavkooSceneWidget(LavkooScene.lock, size: 96),
+        const SizedBox(height: 8),
+        Text(getTranslated('platform_admin_step_up_required', context)!,
+            textAlign: TextAlign.center,
+            style: LavkooType.words(19, FontWeight.w800, palette.text)),
+        if (act != null) ...<Widget>[
+          const SizedBox(height: 4),
+          Text(act!,
+              textAlign: TextAlign.center,
+              style: LavkooType.label
+                  .copyWith(height: 1.5, color: palette.accentBright)),
+        ],
+        const SizedBox(height: 4),
+        Text(getTranslated('platform_admin_step_up_required_hint', context)!,
+            textAlign: TextAlign.center,
+            style: LavkooType.note
+                .copyWith(height: 1.5, color: palette.secondText)),
+      ]),
+    );
   }
 }

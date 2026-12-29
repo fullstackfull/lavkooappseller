@@ -45,7 +45,7 @@ class DateConverter {
   }
 
   static String convertStringTimeToDateChatting(DateTime time) {
-    return DateFormat('EEEE · h:mm a').format(time.toLocal());
+    return DateFormat('EEEE${_andThen}h:mm a').format(time.toLocal());
   }
 
   static String isoStringToLocalDateOnly(String dateTime) {
@@ -65,20 +65,23 @@ class DateConverter {
   }
 
   static String convertStringTimeToDate(DateTime time) {
-    return DateFormat('EEEE · h:mm a').format(time.toLocal());
+    return DateFormat('EEEE${_andThen}h:mm a').format(time.toLocal());
   }
 
   static String dateTimeStringToMonthAndTime(String dateTime) {
-    return DateFormat('d MMM yyyy · HH:mm').format(isoStringToLocalDate(dateTime));
+    return DateFormat('d MMM yyyy${_andThen}HH:mm').format(isoStringToLocalDate(dateTime));
   }
 
+
+  /// What stands between a day and its hour, as the reader's language writes it.
+  static String get _andThen => Intl.getCurrentLocale().startsWith('ar') ? '، ' : ', ';
 
   static String _timeFormatter() {
     return 'hh:mm a';
   }
 
   static String localDateToIsoStringAMPMOrder(DateTime dateTime) {
-    return DateFormat('d MMM yyyy · h:mm a').format(dateTime.toLocal());
+    return DateFormat('d MMM yyyy${_andThen}h:mm a').format(dateTime.toLocal());
   }
 
 
@@ -87,7 +90,7 @@ class DateConverter {
   }
 
   static String reviewDate(DateTime dateTime) {
-    return DateFormat('d MMM yyyy · h:mm a').format(dateTime.toLocal());
+    return DateFormat('d MMM yyyy${_andThen}h:mm a').format(dateTime.toLocal());
   }
 
   static String localDateToIsoStringDate(DateTime dateTime) {
@@ -114,7 +117,7 @@ class DateConverter {
   }
 
   static String isoStringToLocalDateAndTime(String dateTime) {
-    return DateFormat('d MMM yyyy · h:mm a').format(isoStringToLocalDate(dateTime));
+    return DateFormat('d MMM yyyy${_andThen}h:mm a').format(isoStringToLocalDate(dateTime));
   }
 
   static String dateStringMonthYear(DateTime ? dateTime) {
@@ -135,11 +138,7 @@ class DateConverter {
   }
 
   static String formatTimeDateShort(DateTime dateTime) {
-    return DateFormat('d MMM yyyy · h:mm a').format(dateTime.toLocal());
-  }
-
-  static String formatDateWithCommaAnd24Hour(DateTime dateTime) {
-    return DateFormat('d MMM yyyy · HH:mm').format(dateTime.toLocal());
+    return DateFormat('d MMM yyyy${_andThen}h:mm a').format(dateTime.toLocal());
   }
 
 

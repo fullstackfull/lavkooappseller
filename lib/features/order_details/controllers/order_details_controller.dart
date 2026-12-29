@@ -21,10 +21,11 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/digital_file_address.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 
-class OrderDetailsController extends ChangeNotifier{
+class OrderDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
   final OrderDetailsServiceInterface orderDetailsServiceInterface;
   OrderDetailsController({required this.orderDetailsServiceInterface});
 
@@ -35,8 +36,6 @@ class OrderDetailsController extends ChangeNotifier{
   List<String> get orderStatusList => _orderStatusList;
   String? _orderStatusType = '';
   String? get orderStatusType => _orderStatusType;
-  int _paymentMethodIndex = 0;
-  int get paymentMethodIndex => _paymentMethodIndex;
   File? _selectedFileForImport ;
   File? get selectedFileForImport =>_selectedFileForImport;
   bool _isLoading = false;
@@ -70,15 +69,21 @@ class OrderDetailsController extends ChangeNotifier{
   List<ShipmentHoldModel> get shipmentHolds => _shipmentHolds;
 
 
-  Future<void> getOrderDetails( String orderID) async {
+  Future<void> getOrderDetails(String orderID) {
     _orderDetails = null;
+    return readOrderAgain(orderID);
+  }
+
+  /// Reads the order that is on the page once more. What is there stays until the answer comes.
+  Future<void> readOrderAgain(String orderID) async {
+    readsAgain();
     ApiResponse apiResponse = await orderDetailsServiceInterface.getOrderDetails(orderID);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       _orderDetails = [];
       apiResponse.response!.data.forEach((order) => _orderDetails!.add(OrderDetailsModel.fromJson(order)));
       initOrderStatusList(_orderDetails?[0].order?.shippingResponsibility ?? '');
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     notifyListeners();
   }
@@ -129,11 +134,6 @@ class OrderDetailsController extends ChangeNotifier{
     } else {
       ApiChecker.checkApi(apiResponse);
     }
-    notifyListeners();
-  }
-
-  void setPaymentMethodIndex(int index) {
-    _paymentMethodIndex = index;
     notifyListeners();
   }
 
@@ -295,11 +295,17 @@ class OrderDetailsController extends ChangeNotifier{
   }
 
 
+  /// Whether what is held here is the order [orderID], and not one that was opened over its page.
+  bool isAbout(int? orderID) {
+    final int? held = _orderDetails?.firstOrNull?.order?.id;
+    return held == null || orderID == null || held == orderID;
+  }
+
+  /// Lets go of an order whose page is closed. Nobody is told: there is no page left that shows it.
   void emptyOrderDetails() {
     _breakdown = null;
     _shipmentHolds = const <ShipmentHoldModel>[];
     _orderDetails = null;
-    notifyListeners();
   }
 
 
@@ -311,27 +317,54 @@ class OrderDetailsController extends ChangeNotifier{
     return told is Map && told['message'] is String ? told['message'] as String : getTranslated('something_went_wrong', Get.context!);
   }
 
-  Future<void> setUpOrder({required OrderSetupModel orderSetupModel}) async {
+  /// Tells the seller what the server said to it, and answers whether it was taken.
+  Future<bool> setUpOrder({required OrderSetupModel orderSetupModel}) async {
     _isLoading = true;
     notifyListeners();
+    bool isTaken = false;
     ApiResponse apiResponse = await orderDetailsServiceInterface.setUpOrder(orderSetupModel);
     if (apiResponse.response != null) {
       final String? refusal = _refusalOf(apiResponse);
+      isTaken = refusal == null;
       showCustomSnackBarWidget(refusal ?? getTranslated('updated_successfully', Get.context!), Get.context!,
         isToaster: refusal == null, isError: refusal != null, sanckBarType: refusal == null ? SnackBarType.success : SnackBarType.error);
 
-      final String orderID = orderSetupModel.orderId.toString();
-      await Future.wait(<Future<void>>[getOrderDetails(orderID), getOrderBreakdown(orderID)]);
-      final OrderController orders = Provider.of<OrderController>(Get.context!, listen: false);
-      orders.getOrderList(Get.context!, 1, orders.orderType, orders.filterModel);
+      await _readWhatChanged(orderSetupModel.orderId.toString());
     } else {
       ApiChecker.checkApi(apiResponse);
     }
     _isLoading = false;
     notifyListeners();
+    return isTaken;
   }
 
+  /// The order and its list as they are now, for whoever changed one of them.
+  Future<void> _readWhatChanged(String orderID) async {
+    await Future.wait(<Future<void>>[readOrderAgain(orderID), getOrderBreakdown(orderID)]);
+    _readTheListAgain();
+  }
 
+  void _readTheListAgain() {
+    final OrderController orders = Provider.of<OrderController>(Get.context!, listen: false);
+    orders.readAgain();
+    orders.movedOn.value++;
+  }
+
+  /// Moves [order] to [status]. Answers why the server refused, or nothing when it is done: the sheet that asked tells it.
+  Future<String?> moveOrder(Order order, String status) async {
+    _isLoading = true;
+    notifyListeners();
+    final ApiResponse answer = await orderDetailsServiceInterface.setUpOrder(
+        OrderSetupModel(orderId: order.id, orderStatus: status, paymentStatus: order.paymentStatus));
+    final String? refusal = answer.response != null ? _refusalOf(answer) : ApiChecker.reasonOf(answer);
+
+    if (refusal == null) {
+      _orderDetails == null ? _readTheListAgain() : await _readWhatChanged(order.id.toString());
+    }
+    _isLoading = false;
+    notifyListeners();
+    return refusal;
+  }
 
   void initializeOrderSetupModel({required Order? order}){
     orderSetupModel = OrderSetupModel(orderId: order?.id, paymentStatus: order?.paymentStatus, orderStatus: order?.orderStatus);

@@ -1,0 +1,10 @@
+{
+  "lib/features/storefront/widgets/market_picker_sheet.dart#MarketPickerSheet": {
+    "family": "storefront",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The markets stand with flag and name, and the open one is marked."
+  }
+}

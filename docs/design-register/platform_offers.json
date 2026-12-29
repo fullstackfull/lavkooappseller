@@ -1,0 +1,45 @@
+{
+  "lib/features/platform_offers/screens/platform_offers_history_screen.dart#PlatformOffersHistoryScreen": {
+    "family": "platform_offers",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The answers that were given hang on one line of time."
+  },
+  "lib/features/platform_offers/screens/platform_offers_screen.dart#PlatformOffersScreen": {
+    "family": "platform_offers",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 1,
+      "opens": [
+        "AgreeBeforehandSheetWidget",
+        "_BeforeTheYes"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Offers of the platform are cards with what the shop gives and what it gets."
+  },
+  "lib/features/platform_offers/screens/platform_offers_screen.dart#_BeforeTheYes": {
+    "family": "platform_offers",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The share the shop pays is drawn beside that of the platform before the yes."
+  },
+  "lib/features/platform_offers/widgets/agree_beforehand_sheet_widget.dart#AgreeBeforehandSheetWidget": {
+    "family": "platform_offers",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The agreement says in words what is agreed to before it is ticked."
+  }
+}

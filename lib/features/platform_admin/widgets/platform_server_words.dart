@@ -127,17 +127,15 @@ abstract final class PlatformServerWords {
   /// What a setting of a market is for.
   static String settingMeans(
           BuildContext context, String word, String fromTheServer) =>
-      _isRead(context)
-          ? fromTheServer
-          : switch (word) {
-              'support_telephone' => getTranslated(
-                  'platform_admin_setting_means_support_telephone', context)!,
-              'delivery_window' => getTranslated(
-                  'platform_admin_setting_means_delivery_window', context)!,
-              'order_note_template' => getTranslated(
-                  'platform_admin_setting_means_order_note_template', context)!,
-              _ => fromTheServer,
-            };
+      switch (word) {
+        'support_telephone' => getTranslated(
+            'platform_admin_setting_means_support_telephone', context)!,
+        'delivery_window' => getTranslated(
+            'platform_admin_setting_means_delivery_window', context)!,
+        'order_note_template' => getTranslated(
+            'platform_admin_setting_means_order_note_template', context)!,
+        _ => fromTheServer,
+      };
 
   static String settingNotHere(BuildContext context, String word) =>
       switch (word) {
@@ -162,70 +160,62 @@ abstract final class PlatformServerWords {
   /// Why something is not among the settings of a market.
   static String settingWhyNot(
           BuildContext context, String word, String fromTheServer) =>
-      _isRead(context)
-          ? fromTheServer
-          : switch (word) {
-              'currency' => getTranslated(
-                  'platform_admin_setting_why_not_currency', context)!,
-              'active' => getTranslated(
-                  'platform_admin_setting_why_not_active', context)!,
-              'lifecycle' => getTranslated(
-                  'platform_admin_setting_why_not_lifecycle', context)!,
-              'legal_entity' => getTranslated(
-                  'platform_admin_setting_why_not_legal_entity', context)!,
-              'tax' =>
-                getTranslated('platform_admin_setting_why_not_tax', context)!,
-              'commission' => getTranslated(
-                  'platform_admin_setting_why_not_commission', context)!,
-              'payment_gateways' => getTranslated(
-                  'platform_admin_setting_why_not_payment_gateways', context)!,
-              'theme' =>
-                getTranslated('platform_admin_setting_why_not_theme', context)!,
-              _ => fromTheServer,
-            };
+      switch (word) {
+        'currency' =>
+          getTranslated('platform_admin_setting_why_not_currency', context)!,
+        'active' =>
+          getTranslated('platform_admin_setting_why_not_active', context)!,
+        'lifecycle' =>
+          getTranslated('platform_admin_setting_why_not_lifecycle', context)!,
+        'legal_entity' => getTranslated(
+            'platform_admin_setting_why_not_legal_entity', context)!,
+        'tax' => getTranslated('platform_admin_setting_why_not_tax', context)!,
+        'commission' =>
+          getTranslated('platform_admin_setting_why_not_commission', context)!,
+        'payment_gateways' => getTranslated(
+            'platform_admin_setting_why_not_payment_gateways', context)!,
+        'theme' =>
+          getTranslated('platform_admin_setting_why_not_theme', context)!,
+        _ => fromTheServer,
+      };
 
   /// What a task of a shop allows.
   static String taskMeans(
           BuildContext context, String word, String fromTheServer) =>
-      _isRead(context)
-          ? fromTheServer
-          : switch (word) {
-              'payouts.request' => getTranslated(
-                  'platform_admin_task_means_payouts_request', context)!,
-              'promotions.manage' => getTranslated(
-                  'platform_admin_task_means_promotions_manage', context)!,
-              'staff.manage' => getTranslated(
-                  'platform_admin_task_means_staff_manage', context)!,
-              _ => fromTheServer,
-            };
+      switch (word) {
+        'payouts.request' =>
+          getTranslated('platform_admin_task_means_payouts_request', context)!,
+        'promotions.manage' => getTranslated(
+            'platform_admin_task_means_promotions_manage', context)!,
+        'staff.manage' =>
+          getTranslated('platform_admin_task_means_staff_manage', context)!,
+        _ => fromTheServer,
+      };
 
   /// Why a task is not one the platform decides on.
   static String taskWhyNot(
           BuildContext context, String word, String fromTheServer) =>
-      _isRead(context)
-          ? fromTheServer
-          : switch (word) {
-              'unsent_sales.write_off' => getTranslated(
-                  'platform_admin_task_why_not_unsent_sales_write_off',
-                  context)!,
-              'products.view' => getTranslated(
-                  'platform_admin_task_why_not_products_view', context)!,
-              'orders.view' => getTranslated(
-                  'platform_admin_task_why_not_orders_view', context)!,
-              'finance.view' => getTranslated(
-                  'platform_admin_task_why_not_finance_view', context)!,
-              'reviews.view' => getTranslated(
-                  'platform_admin_task_why_not_reviews_view', context)!,
-              'products.manage' => getTranslated(
-                  'platform_admin_task_why_not_products_manage', context)!,
-              'orders.manage' => getTranslated(
-                  'platform_admin_task_why_not_orders_manage', context)!,
-              'inventory.manage' => getTranslated(
-                  'platform_admin_task_why_not_inventory_manage', context)!,
-              'shop_settings.manage' => getTranslated(
-                  'platform_admin_task_why_not_shop_settings_manage', context)!,
-              _ => fromTheServer,
-            };
+      switch (word) {
+        'unsent_sales.write_off' => getTranslated(
+            'platform_admin_task_why_not_unsent_sales_write_off', context)!,
+        'products.view' =>
+          getTranslated('platform_admin_task_why_not_products_view', context)!,
+        'orders.view' =>
+          getTranslated('platform_admin_task_why_not_orders_view', context)!,
+        'finance.view' =>
+          getTranslated('platform_admin_task_why_not_finance_view', context)!,
+        'reviews.view' =>
+          getTranslated('platform_admin_task_why_not_reviews_view', context)!,
+        'products.manage' => getTranslated(
+            'platform_admin_task_why_not_products_manage', context)!,
+        'orders.manage' =>
+          getTranslated('platform_admin_task_why_not_orders_manage', context)!,
+        'inventory.manage' => getTranslated(
+            'platform_admin_task_why_not_inventory_manage', context)!,
+        'shop_settings.manage' => getTranslated(
+            'platform_admin_task_why_not_shop_settings_manage', context)!,
+        _ => fromTheServer,
+      };
 
   static String setting(BuildContext context, String word) => switch (word) {
         'support_telephone' =>

@@ -41,7 +41,8 @@ void main() {
     await open(tester, marketplace);
 
     for (final String words in <String>[
-      'Coupon · WINTER10',
+      'Coupon',
+      'WINTER10',
       'Waiting',
       '10%',
       '3.500KD',
@@ -226,7 +227,7 @@ void main() {
       await tester.enterText(textField(0), '50');
       await tester.enterText(textField(1), '15.5');
       await tapOn(tester, find.byIcon(Icons.calendar_today_outlined));
-      await tapOn(tester, find.text('OK'));
+      await tapOn(tester, find.text('Select'));
       await tapOn(tester, find.text('Save'));
       expect(find.text('Tick the box to agree'), findsOneWidget);
       expect(marketplace.asked, <String>['GET $offersPath'],

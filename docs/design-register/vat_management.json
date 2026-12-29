@@ -1,0 +1,35 @@
+{
+  "lib/features/vat_management/screens/vat_report_screen.dart#VatReportScreen": {
+    "family": "vat_management",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 1,
+      "opens": [
+        "VatFilterBottomSheet",
+        "_Line.build"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The tax of one currency at a time over the orders it comes from."
+  },
+  "lib/features/vat_management/widgets/tax_roll_widget.dart#_Line.build": {
+    "family": "vat_management",
+    "kind": "sheet",
+    "holds": {
+      "charts": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The tax of one order is a paper with its stamp."
+  },
+  "lib/features/vat_management/widgets/vat_filter_bottomsheet.dart#VatFilterBottomSheet": {
+    "family": "vat_management",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The days are two leaves of a calendar."
+  }
+}

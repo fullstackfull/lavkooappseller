@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/error_response.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/models/register_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/services/auth_service_interface.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
 class AuthService implements AuthServiceInterface {
   final AuthRepositoryInterface authRepoInterface;
@@ -90,20 +87,8 @@ class AuthService implements AuthServiceInterface {
       // preferences the moment login returns, and an unfinished write hands
       // those readers an empty token.
       await saveUserToken(token);
-    } else if (apiResponse.error == 'pending') {
-      showCustomSnackBarWidget(
-          getTranslated('your_account_is_in_review_process', Get.context!),
-          Get.context!,
-          sanckBarType: SnackBarType.error);
-    } else if (apiResponse.error == 'unauthorized') {
-      showCustomSnackBarWidget(
-          getTranslated('invalid_credential', Get.context!), Get.context!,
-          sanckBarType: SnackBarType.error);
-    } else {
-      showCustomSnackBarWidget(
-          getTranslated('account_not_verified_yet', Get.context!), Get.context!,
-          sanckBarType: SnackBarType.error);
     }
+
     return apiResponse;
   }
 

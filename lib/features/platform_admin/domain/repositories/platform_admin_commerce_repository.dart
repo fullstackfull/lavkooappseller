@@ -2,11 +2,12 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_commerce_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
 
-/// Asks for the prices, the stock, the offers, the coupons and the sets of products (F-048). It keeps nothing.
+/// Asks for the sales over time, the prices, the stock, the offers, the coupons and the sets of products (F-048). It keeps nothing.
 class PlatformAdminCommerceRepository
     implements PlatformAdminCommerceRepositoryInterface {
   final PlatformAdminApiClient apiClient;
@@ -14,6 +15,16 @@ class PlatformAdminCommerceRepository
 
   const PlatformAdminCommerceRepository(
       {required this.apiClient, required this.session});
+
+  /// The window is asked for as the overview's is, so that both count the same days.
+  @override
+  Future<PlatformAdminResult<PlatformTrends>> trends(
+          {required String market, String? from}) =>
+      _one('/figures', PlatformTrends.fromJson, query: <String, String>{
+        'market': market,
+        'period': 'custom_date',
+        if (from != null) 'from': from,
+      });
 
   @override
   Future<PlatformAdminResult<PlatformProductFigures>> figures(

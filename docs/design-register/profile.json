@@ -1,0 +1,27 @@
+{
+  "lib/features/profile/screens/profile_screen.dart#ProfileScreen": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "fields": 6,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The person can be changed in place, with the picture at the head."
+  },
+  "lib/features/profile/screens/profile_view_screen.dart#ProfileScreenView": {
+    "family": "profile",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "SignOutConfirmationDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The person stands with what belongs to the account below."
+  }
+}

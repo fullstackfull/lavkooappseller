@@ -1,0 +1,10 @@
+{
+  "lib/features/maintenance/maintenance_screen.dart#MaintenanceScreen": {
+    "family": "maintenance",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A drawing says that the shop is closed for work and that nothing is lost."
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "lib/features/addProduct/screens/add_product_next_screen.dart#AddProductNextScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The price stands on a large field with its currency, the stock as a vessel that fills with the count."
+  },
+  "lib/features/addProduct/screens/add_product_screen.dart#AddProductScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 6
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The chapters of a product stand under a small picture of how customers will see it, each with a drawing of what it holds."
+  },
+  "lib/features/addProduct/screens/add_product_seo_screen.dart#AddProductSeoScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 5
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A preview of the search result and of the shared message is drawn above the words it is made of."
+  },
+  "lib/features/addProduct/screens/add_product_tab_view_screen.dart#AddProductTabView": {
+    "family": "addProduct",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "AiGeneratorBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The five chapters are a row of marks that fill as each one is complete."
+  },
+  "lib/features/addProduct/screens/product_kinds_screen.dart#ProductKindsScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Shades and sizes are asked one after the other, as choices to touch and not as a table."
+  },
+  "lib/features/addProduct/screens/product_pictures_screen.dart#ProductPicturesScreen": {
+    "family": "addProduct",
+    "kind": "page",
+    "opened": false,
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The main picture stands in the arch it will have in the shop, the others in a row below it."
+  }
+}

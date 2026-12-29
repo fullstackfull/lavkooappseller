@@ -22,6 +22,14 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  bool _isLoadingMore = false;
+  bool get isLoadingMore => _isLoadingMore;
+
+  int _page = 1;
+
+  /// Whether the server holds more lines of this choice than have been read.
+  bool get hasMore => entries.length < (_statement?.totalSize ?? 0);
+
   bool _isExporting = false;
   bool get isExporting => _isExporting;
 
@@ -39,6 +47,8 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
 
   List<StatementEntryModel> get entries => _statement?.entries ?? const <StatementEntryModel>[];
   StatementSummaryModel get summary => _statement?.summary ?? const StatementSummaryModel();
+
+  int _lastAsked = 0;
 
   Future<void> getStatement({
     String? entryType,
@@ -71,15 +81,19 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
     _isLoading = true;
     notifyListeners();
 
+    final int asked = ++_lastAsked;
     final dynamic response = await statementServiceInterface.getStatement(
       entryType: _entryType,
       status: _status,
       from: _asDate(_from),
       to: _asDate(_to),
     );
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
 
     if (response is ApiResponse && response.response?.statusCode == 200 && response.response?.data is Map) {
       _statement = StatementModel.fromJson(Map<String, dynamic>.from(response.response!.data));
+      _page = 1;
     } else if (response is ApiResponse) {
       wasNotRead(response);
     }
@@ -87,6 +101,38 @@ class StatementController with ChangeNotifier, TellsWhatWasNotRead {
     _isLoading = false;
     notifyListeners();
   }
+
+  /// Reads the lines that come after those on the page.
+  Future<void> readFurther() async {
+    if (_isLoadingMore || _isLoading || !hasMore) return;
+    final StatementModel before = _statement!;
+    _isLoadingMore = true;
+    readsAgain(furtherLines);
+    notifyListeners();
+
+    final dynamic response = await statementServiceInterface.getStatement(
+      entryType: _entryType,
+      status: _status,
+      from: _asDate(_from),
+      to: _asDate(_to),
+      offset: _page + 1,
+    );
+
+    // Another choice may have been made meanwhile; its lines are not those of this one.
+    if (identical(before, _statement) && response is ApiResponse) {
+      if (response.response?.statusCode == 200 && response.response?.data is Map) {
+        _statement = before.followedBy(StatementModel.fromJson(Map<String, dynamic>.from(response.response!.data)));
+        _page++;
+      } else {
+        wasNotRead(response, furtherLines);
+      }
+    }
+
+    _isLoadingMore = false;
+    notifyListeners();
+  }
+
+  static const String furtherLines = 'further';
 
   void clearStatement() {
     _statement = null;

@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_themes_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_theme_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_changes_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_opening_stage.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Keeping the draft of a market under a name, and putting it in front of customers (F-048). What customers see now is
 /// shown beside what they are about to see, and what the server found in the draft stands before the button.
@@ -102,9 +103,10 @@ class _PlatformThemePublicationPageState
   String _marketsOf(BuildContext context, PlatformThemePublication seen) => seen
           .markets.isEmpty
       ? _market(context)
-      : seen.markets
-          .map((String code) => PlatformAdminTexts.marketName(context, code))
-          .join(' · ');
+      : listed(
+          context,
+          seen.markets.map(
+              (String code) => PlatformAdminTexts.marketName(context, code)));
 
   List<(String, String, PlatformThemeVersion?)> _live(
           BuildContext context, PlatformThemePublication seen) =>
@@ -122,32 +124,72 @@ class _PlatformThemePublicationPageState
       ];
 
   @override
-  Widget build(BuildContext context) => PlatformInsidePage(
-        title: getTranslated('platform_admin_publish_or_keep', context)!,
-        note: _market(context),
-        onBack: widget.onBack,
-        onRefresh: _part.readPublicationAgain,
-        children: <Widget>[
-          ..._refusal(context),
-          PlatformHeldView<PlatformThemePublication>(
-            held: _part.publication,
-            onRetry: () => _part.loadPublication(force: true),
-            builder: (BuildContext context, PlatformThemePublication seen) =>
-                <Widget>[
-              _whatStands(context, seen),
-              const SizedBox(height: 12),
-              if (seen.draft != null) ...<Widget>[
-                if (_part.may(PlatformCapability.themeVersions)) ...<Widget>[
-                  _keeping(context, seen),
-                  const SizedBox(height: 12),
-                ],
-                if (_part.may(PlatformCapability.themePublication))
-                  _publishing(context, seen),
+  Widget build(BuildContext context) {
+    final PlatformThemePublication? seen = _part.publication.value;
+    final bool mayPublish =
+        seen?.draft != null && _part.may(PlatformCapability.themePublication);
+
+    return PlatformInsidePage(
+      title: getTranslated('platform_admin_publish_or_keep', context)!,
+      note: _market(context),
+      onBack: widget.onBack,
+      onRefresh: _part.readPublicationAgain,
+      foot: mayPublish
+          ? PlatformFormFoot(
+              text: getTranslated('platform_admin_publish_theme', context)!,
+              icon: Icons.publish_rounded,
+              isBusy: _part.isWriting,
+              onPressed: seen!.canBePublished ? () => _publish(seen) : null,
+            )
+          : null,
+      children: <Widget>[
+        ..._refusal(context),
+        PlatformHeldView<PlatformThemePublication>(
+          held: _part.publication,
+          onRetry: () => _part.loadPublication(force: true),
+          builder: (BuildContext context, PlatformThemePublication seen) =>
+              <Widget>[
+            PlatformOpeningStage(
+              markets: _marketsOf(context, seen),
+              places: <PlatformOpeningPlace>[
+                for (final (
+                      String surface,
+                      String name,
+                      PlatformThemeVersion? live
+                    ) in _live(context, seen))
+                  (
+                    isTelephone: surface == PlatformThemePublication.apps,
+                    name: name,
+                    now: live == null
+                        ? getTranslated(
+                            'platform_admin_nothing_published', context)!
+                        : PlatformAdminTexts.themeVersion(context, live.label),
+                    changes: seen.draft != null &&
+                        (_surface == null || _surface == surface),
+                  ),
               ],
-            ],
-          ),
-        ],
-      );
+              draft: seen.draft == null
+                  ? null
+                  : PlatformAdminTexts.themeVersion(context, seen.draft!.label),
+            ),
+            const SizedBox(height: 20),
+            if (seen.draft == null)
+              Text(getTranslated('platform_admin_theme_no_draft', context)!,
+                  style: LavkooType.note.copyWith(
+                      height: 1.55, color: LavkooPalette.of(context).text)),
+            for (final PlatformThemeProblem problem in seen.blocking)
+              _Problem(problem: problem, isInTheWay: true),
+            for (final PlatformThemeProblem problem in seen.warnings)
+              _Problem(problem: problem, isInTheWay: false),
+            if (mayPublish) ..._publishing(context, seen),
+            if (seen.draft != null &&
+                _part.may(PlatformCapability.themeVersions))
+              _keeping(context, seen),
+          ],
+        ),
+      ],
+    );
+  }
 
   /// A draft that changed has a way on of its own, and here it is the same one.
   List<Widget> _refusal(BuildContext context) => <Widget>[
@@ -165,176 +207,127 @@ class _PlatformThemePublicationPageState
           ),
       ];
 
-  Widget _whatStands(BuildContext context, PlatformThemePublication seen) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title: getTranslated('platform_admin_what_customers_see', context)!,
-        children: <Widget>[
-          const SizedBox(height: 6),
-          _line(
-              context,
-              getTranslated('platform_admin_theme_markets', context)!,
-              _marketsOf(context, seen)),
-          for (final (_, String name, PlatformThemeVersion? live)
-              in _live(context, seen))
-            _line(
-                context,
-                name,
-                live == null
-                    ? getTranslated(
-                        'platform_admin_nothing_published', context)!
-                    : PlatformAdminTexts.themeVersion(context, live.label)),
-          _line(
-              context,
-              getTranslated('platform_admin_draft', context)!,
-              seen.draft == null
-                  ? getTranslated('platform_admin_theme_no_draft', context)!
-                  : PlatformAdminTexts.themeVersion(
-                      context, seen.draft!.label)),
-          for (final (
-                List<PlatformThemeProblem> found,
-                IconData icon,
-                Color color
-              ) in <(List<PlatformThemeProblem>, IconData, Color)>[
-            (seen.blocking, Icons.block_rounded, palette.error),
-            (seen.warnings, Icons.warning_amber_rounded, palette.warning),
-          ])
-            for (final PlatformThemeProblem problem in found)
-              _problem(context, problem, icon, color),
+  List<Widget> _publishing(
+          BuildContext context, PlatformThemePublication seen) =>
+      <Widget>[
+        const SizedBox(height: 12),
+        if (!seen.canBePublished)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Text(
+                PlatformAdminTexts.notPossible(
+                    context,
+                    seen.isReady
+                        ? 'theme_is_seen_in_markets_that_are_not_yours'
+                        : 'theme_is_not_ready_to_publish'),
+                style: LavkooType.label.copyWith(
+                    height: 1.5, color: LavkooPalette.of(context).error)),
+          ),
+        if (seen.surfaces.isNotEmpty) ...<Widget>[
+          PlatformChipRow<String?>(
+            selected: _surface,
+            options: <PlatformChipOption<String?>>[
+              PlatformChipOption<String?>(
+                  value: null,
+                  label: getTranslated(
+                      'platform_admin_website_and_apps', context)!),
+              for (final (String surface, String name, _)
+                  in _live(context, seen))
+                if (seen.surfaces.contains(surface))
+                  PlatformChipOption<String?>(value: surface, label: name),
+            ],
+            onSelected: (String? surface) => setState(() => _surface = surface),
+          ),
+          const SizedBox(height: 18),
         ],
-      ),
-    );
-  }
+        PlatformTextField(
+          name: getTranslated('note', context)!,
+          controller: _note,
+          most: _longestNote,
+          onChanged: (_) => setState(() {}),
+        ),
+      ];
 
-  Widget _line(BuildContext context, String name, String value) {
+  /// The draft in a drawer of its own, under a name that is written on its label.
+  Widget _keeping(BuildContext context, PlatformThemePublication seen) =>
+      Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: LavkooPaperWidget(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.all(18),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Row(children: <Widget>[
+                  Icon(Icons.archive_outlined,
+                      size: 24, color: LavkooPalette.of(context).accent),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                        getTranslated('platform_admin_keep_version', context)!,
+                        style: LavkooType.title
+                            .copyWith(color: LavkooPalette.of(context).text)),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Text(
+                    getTranslated('platform_admin_keep_version_note', context)!,
+                    style: LavkooType.note.copyWith(
+                        height: 1.55,
+                        color: LavkooPalette.of(context).mutedText)),
+                const SizedBox(height: 16),
+                PlatformTextField(
+                  name: getTranslated('platform_admin_version_name', context)!,
+                  controller: _name,
+                  isRequired: true,
+                  most: _longestName,
+                  onChanged: (_) => setState(() {}),
+                ),
+                OutlinedButton(
+                  onPressed: _part.isWriting || _name.text.trim().isEmpty
+                      ? null
+                      : () => _keep(seen),
+                  child: Text(
+                      getTranslated('platform_admin_keep_version', context)!),
+                ),
+              ]),
+        ),
+      );
+}
+
+/// Something the server found in the draft: what stands in the way of publishing, or what is good to know before.
+class _Problem extends StatelessWidget {
+  const _Problem({required this.problem, required this.isInTheWay});
+
+  final PlatformThemeProblem problem;
+  final bool isInTheWay;
+
+  @override
+  Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
+    final Color colour = isInTheWay ? palette.error : palette.warning;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(name,
-                style: robotoRegular.copyWith(
-                    fontSize: 12.5, color: palette.mutedText)),
-            Text(value,
-                style:
-                    robotoMedium.copyWith(fontSize: 14.5, color: palette.text)),
-          ]),
-    );
-  }
-
-  Widget _problem(BuildContext context, PlatformThemeProblem problem,
-      IconData icon, Color color) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.only(bottom: 16),
       child:
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-        Icon(icon, size: 20, color: color),
-        const SizedBox(width: 8),
+        Icon(isInTheWay ? Icons.block_rounded : Icons.warning_amber_rounded,
+            size: 22, color: colour),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text('${problem.section}: ${problem.reason}',
-                    style: robotoMedium.copyWith(
-                        fontSize: 13.5, color: palette.text)),
+                    style: LavkooType.label
+                        .copyWith(height: 1.5, color: palette.text)),
                 if (problem.remedy.isNotEmpty)
                   Text(problem.remedy,
-                      style: robotoRegular.copyWith(
-                          fontSize: 13, height: 1.5, color: palette.mutedText)),
+                      style: LavkooType.note
+                          .copyWith(height: 1.55, color: palette.mutedText)),
               ]),
         ),
       ]),
     );
   }
-
-  Widget _keeping(BuildContext context, PlatformThemePublication seen) =>
-      PlatformAdminPanel(
-        child: PlatformAdminPanelHeading(
-          title: getTranslated('platform_admin_keep_version', context)!,
-          children: <Widget>[
-            Text(getTranslated('platform_admin_keep_version_note', context)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5,
-                    height: 1.5,
-                    color: LavkooPalette.of(context).mutedText)),
-            const SizedBox(height: 10),
-            PlatformTextField(
-              name: getTranslated('platform_admin_version_name', context)!,
-              controller: _name,
-              isRequired: true,
-              most: _longestName,
-              onChanged: (_) => setState(() {}),
-            ),
-            OutlinedButton(
-              onPressed: _part.isWriting || _name.text.trim().isEmpty
-                  ? null
-                  : () => _keep(seen),
-              child:
-                  Text(getTranslated('platform_admin_keep_version', context)!),
-            ),
-          ],
-        ),
-      );
-
-  Widget _publishing(BuildContext context, PlatformThemePublication seen) =>
-      PlatformAdminPanel(
-        child: PlatformAdminPanelHeading(
-          title: getTranslated('platform_admin_publish_theme', context)!,
-          children: <Widget>[
-            const SizedBox(height: 8),
-            if (!seen.canBePublished)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(
-                    PlatformAdminTexts.notPossible(
-                        context,
-                        seen.isReady
-                            ? 'theme_is_seen_in_markets_that_are_not_yours'
-                            : 'theme_is_not_ready_to_publish'),
-                    style: robotoRegular.copyWith(
-                        fontSize: 13.5,
-                        height: 1.5,
-                        color: LavkooPalette.of(context).error)),
-              ),
-            if (seen.surfaces.isNotEmpty) ...<Widget>[
-              PlatformChipRow<String?>(
-                selected: _surface,
-                options: <PlatformChipOption<String?>>[
-                  PlatformChipOption<String?>(
-                      value: null,
-                      label: getTranslated(
-                          'platform_admin_website_and_apps', context)!),
-                  for (final (String surface, String name, _)
-                      in _live(context, seen))
-                    if (seen.surfaces.contains(surface))
-                      PlatformChipOption<String?>(value: surface, label: name),
-                ],
-                onSelected: (String? surface) =>
-                    setState(() => _surface = surface),
-              ),
-              const SizedBox(height: 14),
-            ],
-            PlatformTextField(
-              name: getTranslated('note', context)!,
-              controller: _note,
-              most: _longestNote,
-              onChanged: (_) => setState(() {}),
-            ),
-            FilledButton.icon(
-              onPressed: seen.canBePublished && !_part.isWriting
-                  ? () => _publish(seen)
-                  : null,
-              icon: const Icon(Icons.publish_rounded),
-              label:
-                  Text(getTranslated('platform_admin_publish_theme', context)!),
-            ),
-          ],
-        ),
-      );
 }

@@ -51,10 +51,6 @@ const String _belowZeroText =
     'This correction would take the stock below zero.';
 const String _deltaRequiredText = 'The delta field is required.';
 
-/// What a refusal the error handler does not name a branch for reads as by the time it reaches a screen: the handler
-/// answers the ErrorResponse object itself, and the screen prints it. Defect K-16.4-D5, asserted where it shows.
-const String _errorObjectText = "Instance of 'ErrorResponse'";
-
 /// The stock screens as the seller app runs them: the stock-out list and its quantity dialog, the restock requests, and
 /// the stock ledger with its correction sheet. The real controllers, services and repositories over the app's own Dio
 /// client, with a scripted server instead of the network.
@@ -246,7 +242,6 @@ void main() {
 
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(1, 'en'));
-      flow.products.setOffset(2);
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(2, 'en'));
       await FlowHarness.call(
@@ -259,7 +254,7 @@ void main() {
     });
 
     testWidgets(
-        'that is refused is shown in the server\'s words, throws nothing, and can be asked for again',
+        'that is refused is shown in words, throws nothing, and can be asked for again',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
         tester,
@@ -272,7 +267,7 @@ void main() {
       await FlowHarness.call(
           tester, () => flow.products.getStockOutProductList(1, 'en'));
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.products.stockOutProductList, isNull);
 
       await FlowHarness.dismissToast(tester);
@@ -655,7 +650,7 @@ void main() {
     });
 
     testWidgets(
-        'that fail to load are told on the page in the server\'s own words, and are not waited for',
+        'that fail to load are told on the page, and are not waited for',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
           tester, ScriptedAdapter.always(permissionRefusal()));
@@ -664,7 +659,7 @@ void main() {
       await FlowHarness.call(
           tester, () => flow.restock.getRestockProductList(1));
 
-      expect(flow.restock.whyNotRead(), permissionRefusalText);
+      expect(flow.restock.whyNotRead(), permissionRefusalShown);
       expect(flow.restock.isLoading, isFalse);
       expect(flow.adapter.requests, hasLength(1));
     });
@@ -712,7 +707,7 @@ void main() {
     });
 
     testWidgets(
-        'that is refused is shown in the server\'s words and leaves the ledger as it was',
+        'that is refused is shown in words and leaves the ledger as it was',
         (WidgetTester tester) async {
       final _StockFlow flow = await _StockFlow.pump(
         tester,
@@ -725,7 +720,7 @@ void main() {
 
       await FlowHarness.call(tester, flow.inventory.getOverview);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.inventory.overview!.unitsOnHand, 600);
       expect(flow.inventory.isLoading, isFalse);
     });
@@ -885,16 +880,12 @@ void main() {
                 'the Save button is released, so the change can be sent again');
       });
 
-      // DEFECT K-16.4-D5, written down as the app behaves today rather than as it should. A failed request comes back as
-      // `ApiResponse.withError`, which leaves `response` null, so the branch of `adjust` that reads the server's words out
-      // of the body has nothing to read and the refusal is always the error the handler produced. ApiErrorHandler.getMessage
-      // names every status it knows and answers a String for each, but its `default:` branch -- where the 422 the API
-      // documents for this refusal lands -- answers the ErrorResponse object itself, and the screen is handed the name of
-      // an object. The 403 of the test above takes a named branch and reads correctly, which is why only the 422 is
-      // wrong. Showing the name of an object is the mild end of it: the same object reaches the wallet, where the
-      // withdrawal 422 of withdrawals_flow_test.dart throws on it rather than showing anything at all.
+      // DEFECT K-16.4-D5, FIXED. A failed request comes back as `ApiResponse.withError`, which leaves `response` null, so
+      // the refusal is always the error the handler produced. Its `default:` branch, where the 422 the API documents for
+      // this refusal lands, answers the ErrorResponse object itself, and `adjust` handed on the name of that object. It
+      // asks ApiChecker for the reason now, which reads the server's words out of it.
       testWidgets(
-          'that would take the stock below zero answers the name of an object, which is a defect',
+          'that would take the stock below zero answers the words of the server',
           (WidgetTester tester) async {
         final _StockFlow flow = await _StockFlow.pump(
             tester,
@@ -906,9 +897,7 @@ void main() {
             () => flow.inventory
                 .adjust(productId: 7, delta: -900, reason: 'loss'));
 
-        expect(refusal, _errorObjectText,
-            reason:
-                'what the screen is handed today. It should be "$_belowZeroText", the server\'s own words');
+        expect(refusal, _belowZeroText);
         expect(flow.inventory.isAdjusting, isFalse);
       });
 
@@ -976,6 +965,16 @@ void main() {
       }
     }
 
+    Future<void> closeOnceItIsDone(WidgetTester tester) async {
+      expect(find.text('The stock was corrected'), findsOneWidget,
+          reason: 'the sheet says that the correction is in the ledger');
+      expect(find.text('Apply'), findsNothing);
+
+      await tester.tap(find.text('Close'));
+      await letTheTapFinish(tester);
+      expect(find.byType(StockAdjustSheet), findsNothing);
+    }
+
     Future<void> fill(WidgetTester tester,
         {String quantity = '5', String note = ''}) async {
       await tester.enterText(find.byType(TextField).at(0), quantity);
@@ -1005,7 +1004,7 @@ void main() {
     });
 
     testWidgets(
-        'sends the quantity as a negative change when the seller removes stock, with the reason and the note, and closes on success',
+        'sends the quantity as a negative change when the seller removes stock, with the reason and the note, and says what came of it until it is closed',
         (WidgetTester tester) async {
       final _StockFlow flow = await pumpSheet(tester, <ScriptedAnswer>[
         ScriptedAnswer.json(
@@ -1027,8 +1026,7 @@ void main() {
       });
       expect(flow.adapter.requests.map((request) => request.path),
           <String>[_adjustPath, _movementsPath, _overviewPath]);
-      expect(find.byType(StockAdjustSheet), findsNothing,
-          reason: 'the sheet closes once the correction is in the ledger');
+      await closeOnceItIsDone(tester);
       expect(flow.inventory.overview!.unitsOnHand, 595);
     });
 
@@ -1072,12 +1070,9 @@ void main() {
           reason: 'the words go when the seller changes the number');
     });
 
-    // DEFECT K-16.4-D5 again, this time as the seller meets it: the sheet shows whatever `adjust` answers, so the name of
-    // the object reaches the screen the seller is reading, in the place where the reason they must act on belongs.
-    // The quantity is immaterial here: the scripted server refuses whatever is sent. It is kept small because a quantity
-    // large enough to really take the stock below zero trips the overflow pinned by the test after this one.
+    // The quantity is immaterial here: the scripted server refuses whatever is sent.
     testWidgets(
-        'that the server refuses with a 422 shows the name of an object in the sheet, which is a defect',
+        'that the server refuses with a 422 shows the words of the server in the sheet',
         (WidgetTester tester) async {
       await pumpSheet(tester, <ScriptedAnswer>[
         errorsRefusal('stock', _belowZeroText, status: 422)
@@ -1087,9 +1082,7 @@ void main() {
       await tester.tap(find.text('Apply'));
       await letTheTapFinish(tester);
 
-      expect(find.text(_errorObjectText), findsOneWidget,
-          reason:
-              'what the sheet shows today. It should show "$_belowZeroText", the server\'s own words');
+      expect(find.text(_belowZeroText), findsOneWidget);
       expect(find.byType(StockAdjustSheet), findsOneWidget,
           reason: 'the sheet stays open, so the entry is not lost');
     });
@@ -1103,16 +1096,14 @@ void main() {
 
       await fill(tester, quantity: '900');
 
-      expect(find.text('will become -888'), findsOneWidget,
+      expect(find.text('Will become'), findsOneWidget);
+      expect(find.textContaining('-888'), findsOneWidget,
           reason: 'the number the seller came to read is drawn');
       expect(tester.takeException(), isNull);
     });
 
-    // DEFECT K-16.4-D2 again, in the sheet: it shows the error handler's key as it came, because `adjust` answers the key
-    // and nothing between it and the Text widget passes it through getTranslated. The stock-out dialog on the same failure
-    // shows "No internet connection", a few hundred lines above in this file, so the contrast is held either way.
     testWidgets(
-        'that fails in transport shows the seller the error handler\'s key, which is a defect',
+        'that fails in transport says in words that there is no connection',
         (WidgetTester tester) async {
       await pumpSheet(tester, <ScriptedAnswer>[ScriptedAnswer.offline()]);
 
@@ -1120,9 +1111,7 @@ void main() {
       await tester.tap(find.text('Apply'));
       await letTheTapFinish(tester);
 
-      expect(find.text('no_internet_connection'), findsOneWidget,
-          reason:
-              'what the sheet shows today. It should show "$_enNoInternet", as the stock-out dialog shows it');
+      expect(find.text(_enNoInternet), findsOneWidget);
     });
 
     testWidgets(
@@ -1148,7 +1137,7 @@ void main() {
       expect(
           flow.adapter.requests[1].fields, flow.adapter.requests.first.fields,
           reason: 'the second try is the same correction');
-      expect(find.byType(StockAdjustSheet), findsNothing);
+      await closeOnceItIsDone(tester);
     });
   });
 
@@ -1288,7 +1277,7 @@ void main() {
           tester, () => flow.bulk.submitStockUpdate(mode: 'set', value: 25));
 
       expect(refused, isNull);
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.bulk.job, isNull);
       expect(flow.bulk.isSubmitting, isFalse,
           reason: 'the button the seller pressed is usable again');

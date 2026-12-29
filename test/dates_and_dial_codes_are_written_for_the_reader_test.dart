@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
-import 'package:syncfusion_flutter_datepicker/datepicker.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_calendar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/domain/services/restock_service_interface.dart';
-import 'package:syriacosmeticsmanger/features/restock/widgets/restock_calender_widget.dart';
+import 'package:syriacosmeticsmanger/features/restock/widgets/product_filter_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 
@@ -36,7 +37,6 @@ void main() {
       DateConverter.convertStringTimeToDate(moment),
       DateConverter.convertStringTimeToDateChatting(moment),
       DateConverter.formatTimeDateShort(moment),
-      DateConverter.formatDateWithCommaAnd24Hour(moment),
       DateConverter.dateStringMonthYear(moment),
       DateConverter.dateTimeStringToMonthAndTime(iso),
       DayNames.ofTheServer(page, 'Dec'),
@@ -71,23 +71,21 @@ void main() {
 
   testWidgets('the restock calendar opens with no days of its own choosing',
       (WidgetTester tester) async {
-    await openWithWords(tester, const Scaffold(body: RestockCalenderWidget()),
+    await openWithWords(tester, const Scaffold(body: ProductFilterDialog()),
         providers: <ChangeNotifierProvider<dynamic>>[
           ChangeNotifierProvider<RestockController>(
               create: (_) =>
                   RestockController(restockServiceInterface: _Restock())),
         ]);
+    await tester.tap(find.byType(LavkooTapFieldWidget));
+    await tester.pumpAndSettle();
 
-    expect(
-        tester
-            .widget<SfDateRangePicker>(find.byType(SfDateRangePicker))
-            .initialSelectedRange,
-        isNull);
+    final Finder calendar = find.byType(LavkooCalendarWidget);
+    expect(tester.widget<LavkooCalendarWidget>(calendar).from, isNull);
+    expect(find.text('اختر اليوم الأول'), findsOneWidget);
 
-    await tester.tap(find.text('حسنًا'));
-    await tester.pump();
-
-    expect(find.text('اختر التاريخ'), findsOneWidget);
-    await tester.pumpAndSettle(const Duration(seconds: 5));
+    await tester.tap(find.text('اختر'));
+    await tester.pumpAndSettle();
+    expect(calendar, findsOneWidget, reason: 'no day, no answer');
   });
 }

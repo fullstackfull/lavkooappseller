@@ -1,0 +1,25 @@
+{
+  "lib/features/brand_claims/screens/brand_claims_screen.dart#BrandClaimsScreen": {
+    "family": "brand_claims",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ClaimSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The brands stand with their marks and the state of the claim on each."
+  },
+  "lib/features/brand_claims/widgets/claim_sheet_widget.dart#ClaimSheetWidget": {
+    "family": "brand_claims",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The claim is one sheet with the brand, the paper asked for and one button."
+  }
+}

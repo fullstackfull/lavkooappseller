@@ -1,0 +1,12 @@
+{
+  "lib/features/statement/screens/statement_screen.dart#StatementScreen": {
+    "family": "statement",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is ready, waits and is held stand for one currency at a time above the lines of the account."
+  }
+}

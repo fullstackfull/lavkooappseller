@@ -2,9 +2,14 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 
-/// Prices, stock, offers, coupons and sets of products (F-048). Every change carries what the person was looking at.
+/// Sales over time, prices, stock, offers, coupons and sets of products (F-048). Every change carries what the person was looking at.
 abstract class PlatformAdminCommerceServiceInterface {
+  /// The days of the overview's window, one by one. Null asks for the window the server chooses.
+  Future<PlatformAdminResult<PlatformTrends>> trends(
+      {required String market, int? windowDays});
+
   Future<PlatformAdminResult<PlatformProductFigures>> figures(
       {required int productId});
 

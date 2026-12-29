@@ -34,6 +34,12 @@ Map<String, dynamic> _language(Locale locale) => jsonDecode(
         File('assets/language/${locale.languageCode}.json').readAsStringSync())
     as Map<String, dynamic>;
 
+/// The everyday names of the two markets whose full names are long.
+final Map<MarketScope, String> _shortNameKeys = <MarketScope, String>{
+  MarketScope.saudiArabia: 'market_saudi_arabia_short',
+  MarketScope.unitedArabEmirates: 'market_united_arab_emirates_short',
+};
+
 final Map<MarketScope, String> _nameKeys = <MarketScope, String>{
   MarketScope.saudiArabia: 'market_saudi_arabia',
   MarketScope.unitedArabEmirates: 'market_united_arab_emirates',
@@ -43,8 +49,8 @@ final Map<MarketScope, String> _nameKeys = <MarketScope, String>{
   MarketScope.oman: 'market_oman',
 };
 
-/// What the seller sees and does to know and change the market: a tile with its name, the list of the six, and the label with its code
-/// and currency. Each is run in English and in Arabic with the real language files, and a pick has to reach all three.
+/// What the seller sees and does to know and change the market: a tile with its name, the doors of the six, and the label with its
+/// everyday name. Each is run in English and in Arabic with the real language files, and a pick has to reach all three.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -81,6 +87,10 @@ void main() {
 
   Finder inSheet(Finder finder) =>
       find.descendant(of: find.byType(MarketPickerSheet), matching: finder);
+  Finder onTile(String words) => find.descendant(
+      of: find.byType(MarketSelectorTile), matching: find.text(words));
+  Finder onLabel(String words) =>
+      find.descendant(of: find.byType(MarketLabel), matching: find.text(words));
 
   Future<void> openSheet(WidgetTester tester) async {
     await tester.tap(find.byType(MarketSelectorTile));
@@ -93,20 +103,22 @@ void main() {
   ]) {
     final Map<String, dynamic> words = _language(locale);
     String nameOf(MarketScope scope) => words[_nameKeys[scope]] as String;
+    String shortOf(MarketScope scope) =>
+        words[_shortNameKeys[scope] ?? _nameKeys[scope]] as String;
 
     group('in ${locale.languageCode == 'en' ? 'English' : 'Arabic'}', () {
       testWidgets(
-          'the tile names the market the seller works in and the label gives its code and currency',
+          'the tile names the market the seller works in and the label says its everyday name',
           (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
 
         expect(find.text(words['market'] as String), findsOneWidget);
-        expect(find.text(nameOf(MarketScope.saudiArabia)), findsOneWidget);
-        expect(find.text('SA · SAR'), findsOneWidget);
+        expect(onTile(nameOf(MarketScope.saudiArabia)), findsOneWidget);
+        expect(onLabel(shortOf(MarketScope.saudiArabia)), findsOneWidget);
       });
 
       testWidgets(
-          'the tile opens the six markets, in order, under a title, with the one worked in marked',
+          'the tile opens the doors of the six markets, in order, under a title, with the one worked in marked',
           (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
 
@@ -117,10 +129,7 @@ void main() {
         final List<double> tops = <double>[];
         for (final MarketScope scope in MarketScope.gccMarkets) {
           expect(inSheet(find.text(nameOf(scope))), findsOneWidget);
-          expect(
-              inSheet(
-                  find.text('${scope.countryCode} · ${scope.currencyCode}')),
-              findsOneWidget);
+          expect(inSheet(find.text(scope.currencyCode!)), findsOneWidget);
           tops.add(tester.getTopLeft(inSheet(find.text(nameOf(scope)))).dy);
         }
         expect(tops, orderedEquals(<double>[...tops]..sort()));
@@ -158,10 +167,10 @@ void main() {
         expect(preferences.getString(AppConstants.storefrontCountry), 'KW');
         expect(market.market, MarketScope.kuwait);
         expect(switches, 1);
-        expect(find.text(nameOf(MarketScope.kuwait)), findsOneWidget);
+        expect(onTile(nameOf(MarketScope.kuwait)), findsOneWidget);
         expect(find.text(nameOf(MarketScope.saudiArabia)), findsNothing);
-        expect(find.text('KW · KWD'), findsOneWidget);
-        expect(find.text('SA · SAR'), findsNothing);
+        expect(onLabel(shortOf(MarketScope.kuwait)), findsOneWidget);
+        expect(find.text(shortOf(MarketScope.saudiArabia)), findsNothing);
       });
 
       testWidgets('the list opened again marks the market picked, and no other',
@@ -199,8 +208,8 @@ void main() {
             find.text(words['market_not_changed'] as String), findsOneWidget);
         expect(market.market, MarketScope.saudiArabia);
         expect(switches, 0);
-        expect(find.text(nameOf(MarketScope.saudiArabia)), findsOneWidget);
-        expect(find.text('SA · SAR'), findsOneWidget);
+        expect(onTile(nameOf(MarketScope.saudiArabia)), findsOneWidget);
+        expect(onLabel(shortOf(MarketScope.saudiArabia)), findsOneWidget);
       });
 
       testWidgets('a pick that was saved says nothing of the kind',
@@ -225,7 +234,7 @@ void main() {
 
         expect(find.byType(MarketPickerSheet), findsNothing);
         expect(switches, 0);
-        expect(find.text('SA · SAR'), findsOneWidget);
+        expect(onLabel(shortOf(MarketScope.saudiArabia)), findsOneWidget);
       });
 
       for (final bool darkTheme in <bool>[false, true]) {
@@ -248,7 +257,7 @@ void main() {
       }
 
       testWidgets(
-          'the mark sits at the end of its row, whichever way the language is read',
+          'the mark sits at the end of its door, whichever way the language is read',
           (WidgetTester tester) async {
         await showTileAndLabel(tester, locale: locale);
         await openSheet(tester);
@@ -273,7 +282,9 @@ void main() {
         await tester.runAsync(() => market.choose(scope));
         await tester.pump();
 
-        expect(find.text('${scope.countryCode} · ${scope.currencyCode}'),
+        expect(
+            onLabel(_language(MarketHarness.english)[
+                _shortNameKeys[scope] ?? _nameKeys[scope]] as String),
             findsOneWidget);
       }
     });
@@ -347,7 +358,9 @@ void main() {
 
         final double label = tester.getCenter(find.byType(MarketLabel)).dx;
         final double action = tester.getCenter(find.byKey(actionKey)).dx;
-        expect(find.text('SA · SAR'), findsOneWidget);
+        expect(
+            onLabel(_language(locale)['market_saudi_arabia_short'] as String),
+            findsOneWidget);
         expect(action > label, locale == MarketHarness.english);
       });
     }

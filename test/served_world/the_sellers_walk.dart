@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_apart.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/login_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
@@ -29,8 +31,8 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
   await seller.write(find.byType(TextField).at(1), 'password-of-the-test');
   await seller.tap(find.text(seller.words('login')));
   await seller.see(find.byType(DashboardScreen));
-  await seller.see(find.text(_riyadhProduct));
-  // A product runs low, and the notice of it lies over the foot of the screen until it is closed.
+  await seller.see(_named(_riyadhProduct));
+  // A product runs low, and the notice of it stands on the first page until it is closed.
   await seller.tap(find.descendant(
       of: find.byType(CookiesWidget), matching: find.byType(InkWell)));
   await seller.wait(1000);
@@ -58,28 +60,36 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
       reason: 'a product of Riyadh is not sold at a till in Dubai');
 
   await seller.tap(find.text(seller.words('products')));
-  await seller.see(find.text(_dubaiProduct));
-  await seller.see(find.text('30.00 AED'));
-  expect(find.text(_riyadhProduct), findsNothing);
+  await seller.see(_named(_dubaiProduct));
+  await seller.see(_priced('30.00 AED'));
+  expect(_named(_riyadhProduct), findsNothing);
 
   await seller.tap(find.text(seller.words('home')));
-  await seller.see(find.text('AE · AED'));
+  await seller
+      .see(find.text(seller.words('market_united_arab_emirates_short')));
   await seller.wait(8000); // the home page's last figures arrive
-  expect(find.text(_riyadhProduct), findsNothing,
+  expect(_named(_riyadhProduct), findsNothing,
       reason: 'what runs low in Riyadh is not said in Dubai');
 
   await tester.pumpWidget(const SizedBox.shrink());
   // What a closed app loses, and what only the device keeps: everything but the storage.
   await GetIt.instance.reset();
   await _open(seller, on: DashboardScreen);
-  await seller.see(find.text('AE · AED'));
+  await seller
+      .see(find.text(seller.words('market_united_arab_emirates_short')));
   await seller.tap(find.text(seller.words('products')));
-  await seller.see(find.text(_dubaiProduct));
-  expect(find.text(_riyadhProduct), findsNothing);
+  await seller.see(_named(_dubaiProduct));
+  expect(_named(_riyadhProduct), findsNothing);
 }
 
 const String _riyadhProduct = 'Product 811';
 const String _dubaiProduct = 'Product 812';
+
+/// A name as the app writes it: the number at its end keeps to the word before it.
+Finder _named(String product) => find.text(lavkooProductName(product));
+
+Finder _priced(String amount) => find.byWidgetPredicate(
+    (Widget part) => part is LavkooFigureText && part.text == amount);
 
 int _productsInTheCart() =>
     Provider.of<CartController>(Get.context!, listen: false)
@@ -88,7 +98,7 @@ int _productsInTheCart() =>
         .length;
 
 Finder _onTheTill(String product) => find.descendant(
-    of: find.byType(POSProductWidget), matching: find.text(product));
+    of: find.byType(POSProductWidget), matching: _named(product));
 
 void _isReadFromTheRight(WidgetTester tester) => expect(
     Directionality.of(tester.element(find.byType(Scaffold).last)),

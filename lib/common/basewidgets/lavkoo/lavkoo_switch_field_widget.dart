@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Something that is on or off within a form, flush with the fields around it, with what that means under its name.
 class LavkooSwitchFieldWidget extends StatelessWidget {
@@ -38,15 +37,15 @@ class LavkooSwitchFieldWidget extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text(title,
-                        style: (isStrong ? robotoBold : robotoMedium).copyWith(
-                            fontSize: isStrong ? 16 : 14.5,
-                            color: palette.text)),
+                        style: LavkooType.words(
+                            isStrong ? 16 : 14.5,
+                            isStrong ? FontWeight.w700 : FontWeight.w600,
+                            palette.text)),
                     if (note != null)
                       Text(note!,
-                          style: robotoRegular.copyWith(
-                              fontSize: 12.5,
-                              height: 1.5,
-                              color: palette.mutedText)),
+                          style: LavkooType.words(
+                                  13, FontWeight.w500, palette.mutedText)
+                              .copyWith(height: 1.5)),
                   ]),
             ),
             const SizedBox(width: 12),

@@ -1,0 +1,58 @@
+{
+  "lib/features/refund/screens/refund_details_screen.dart#RefundDetailsScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "lists": 2,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The refund leads with amount and way, and what was said reads as a talk."
+  },
+  "lib/features/refund/screens/refund_screen.dart#RefundScreen": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "RefundPeriodSheetWidget",
+        "VatFilterBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each request carries the words of the customer, the goods and the amount."
+  },
+  "lib/features/refund/widgets/change_log_widget.dart#ChangeLogWidget": {
+    "family": "refund",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What happened hangs on one line of time with who did it."
+  },
+  "lib/features/refund/widgets/refund_decision_sheet_widget.dart#RefundDecisionSheetWidget": {
+    "family": "refund",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The answer stands beside the goods and the amount it is about."
+  },
+  "lib/features/refund/widgets/refund_period_sheet_widget.dart#RefundPeriodSheetWidget": {
+    "family": "refund",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The period is chosen among names or as two days."
+  }
+}

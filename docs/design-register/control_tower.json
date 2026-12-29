@@ -1,0 +1,24 @@
+{
+  "lib/features/control_tower/screens/control_tower_screen.dart#ControlTowerScreen": {
+    "family": "control_tower",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "IssueCardWidget._ask",
+        "RefusedListingWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The day so far stands beside yesterday, the parts of the shop are lamps that light where something is wrong."
+  },
+  "lib/features/control_tower/widgets/issue_card_widget.dart#IssueCardWidget._ask": {
+    "family": "control_tower",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The four answers to an open matter stand as four tiles."
+  }
+}

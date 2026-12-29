@@ -1,7 +1,5 @@
 import 'package:syriacosmeticsmanger/common/basewidgets/messages_above_all_widget.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/setup_guide_button_widget.dart';
 import 'dart:async';
-import 'dart:io';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
@@ -9,14 +7,14 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_ground.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
@@ -26,7 +24,6 @@ import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_c
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
 import 'package:syriacosmeticsmanger/features/barcode/controllers/barcode_controller.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearance_sale_controller.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/custom_tutorial_dialog.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/controllers/order_edit_controller.dart';
@@ -34,7 +31,6 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_contr
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/widgets/cookies_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
@@ -65,6 +61,7 @@ import 'package:syriacosmeticsmanger/notification/seller_deep_link_entry.dart';
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/shop_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/reports/controllers/report_controller.dart';
 import 'package:syriacosmeticsmanger/features/statement/controllers/statement_controller.dart';
@@ -78,20 +75,17 @@ import 'package:syriacosmeticsmanger/features/control_tower/controllers/control_
 import 'package:syriacosmeticsmanger/features/action_center/controllers/action_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/bulk_jobs/controllers/bulk_job_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/glass/glass_container.dart';
 import 'package:syriacosmeticsmanger/theme/dark_theme.dart';
 import 'package:syriacosmeticsmanger/theme/light_theme.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/splash/screens/splash_screen.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 export 'package:syriacosmeticsmanger/core/app_context.dart' show Get, navigatorKey, flutterLocalNotificationsPlugin;
 
 import 'di_container.dart' as di;
 import 'firebase_options.dart';
 import 'notification/my_notification.dart';
-import 'package:syriacosmeticsmanger/common/controller/show_bottom_sheet_controller.dart';
 import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 
 
@@ -199,6 +193,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<OrderController>()),
       ChangeNotifierProvider(create: (context) => di.sl<BankInfoController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SellerAnalyticsController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<ShopFiguresController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SellerCenterController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ReportController>()),
       ChangeNotifierProvider(create: (context) => di.sl<BulkJobController>()),
@@ -238,7 +233,6 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<VariationController>()),
       ChangeNotifierProvider(create: (context) => di.sl<DigitalProductController>()),
       ChangeNotifierProvider(create: (context) => di.sl<CategoryController>()),
-      ChangeNotifierProvider(create: (context) => di.sl<ShowBottomSheetController>()),
       ChangeNotifierProvider(create: (context) => di.sl<TutorialController>()),
       ChangeNotifierProvider(create: (context) => di.sl<AddProductTaxController>()),
       ChangeNotifierProvider(create: (context) => di.sl<VatController>()),
@@ -246,9 +240,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<OrderEditController>()),
       ChangeNotifierProvider(create: (context) => di.sl<OfflineSalesController>()..initialise()),
     ],
-      child: _GlobalScrollListener(
-        child: MyApp(body: body)
-      ),
+      child: MyApp(body: body),
 
     ));
   }, (Object error, StackTrace stack) {
@@ -263,8 +255,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isLtr  = Provider.of<LocalizationController>(context, listen: false).isLtr;
-
     // The shared text styles are read without a context, so they are told here whose letters to take.
     final Locale locale = Provider.of<LocalizationController>(context).locale;
     LavkooType.readIn(locale.languageCode);
@@ -275,85 +265,26 @@ class MyApp extends StatelessWidget {
     }
 
     return MaterialApp(
-      navigatorObservers: [_BottomSheetObserver(context: context)],
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: Provider.of<ThemeController>(context).darkTheme ? dark : light,
       locale: locale,
-      builder:(context,child) {
-        return Consumer<ShopController>(
-          builder: (context, shopController, _) {
-            return Consumer<ProductController>(
-                builder: (context, productController, _) {
-                  // System font scaling is honoured up to 1.3x instead of being
-                  // switched off entirely, which used to make the app unusable
-                  // for anyone relying on larger text.
-                  final double systemScale = MediaQuery.textScalerOf(context).scale(1.0);
-                  return MediaQuery(
-                    data: MediaQuery.of(context).copyWith(
-                      textScaler: TextScaler.linear(systemScale.clamp(1.0, 1.3)),
-                    ),
-                    child: MessagesAboveAllWidget(child: AmbientBackground(
-                      child: Stack(children: [
-                      SafeArea(top: false, child: child!),
-
-
-                      if(Provider.of<AuthController>(context, listen: false).isLoggedIn() && shopController.shopModel != null &&
-                        (100 != (shopController.shopModel?.setupGuideApp?.values.where((v) => v == 1).length ?? 0) / (shopController.shopModel?.setupGuideApp?.length ?? 0) * 100))
-                        Selector<ShowBottomSheetController, bool>(
-                          selector: (_, provider) => provider.isBottomSheetOpen,
-                          builder: (_, isBottomSheetOpen, __) {
-                            return  (!isBottomSheetOpen || TutorialDialogController().isDialogOpen) ? Positioned.fill(
-                              child: Align(alignment: AlignmentDirectional.bottomStart,
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: Platform.isIOS ? 130 : 100, left: Dimensions.paddingSizeDefault, right: Dimensions.paddingSizeDefault),
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      TutorialDialogController().show(context);
-                                    },
-                                    child: Stack(
-                                      children: [
-                                        Selector<TutorialController, bool>(
-                                          selector: (_, provider) => provider.isVisible,
-                                          builder: (_, isVisible, __) {
-                                            return isVisible ? const Padding(
-                                              padding: EdgeInsetsDirectional.only(top: 6, end: 6),
-                                              child: SetupGuideButtonWidget(),
-                                            ) : const SizedBox();
-                                          }
-                                        ) ,
-
-                                        if((Provider.of<ShopController>(context, listen: false).shopModel?.setupGuideApp?.length ?? 0) > 0)
-                                          Positioned(
-                                            top: 0,
-                                            right: isLtr ? 0 : null,
-                                            left: isLtr ? null : 0,
-                                            child: const Material(color: Colors.transparent, child: TutorialCountWidget()),
-                                          ),
-                                      ],
-                                    )
-                                  )
-                                )
-                              ),
-                            ) : const SizedBox();
-                          }
-                        ),
-
-                      if((productController.stockLimitStatus != null
-                          && Provider.of<AuthController>(context, listen: false).isLoggedIn()
-                          && productController.showCookies
-                          && !productController.isShowCookies()
-                          && (productController.stockLimitStatus?.productCount ?? 0) > 0))
-                        const Positioned.fill(child: Align(alignment: Alignment.bottomCenter, child: CookiesWidget())),
-
-
-                    ]),
-                    )),
-                  );
-                }
-            );
-          }
+      builder: (context, child) {
+        // System font scaling is honoured up to 1.3x instead of being
+        // switched off entirely, which used to make the app unusable
+        // for anyone relying on larger text.
+        final double systemScale = MediaQuery.textScalerOf(context).scale(1.0);
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(systemScale.clamp(1.0, 1.3)),
+          ),
+          child: MessagesAboveAllWidget(child: LavkooGroundWidget(
+            child: Listener(
+              onPointerDown: (PointerDownEvent finger) => LavkooOpening.touchedAt(finger.position),
+              child: SafeArea(top: false, child: child!),
+            ),
+          )),
         );
       },
       localizationsDelegates: const [
@@ -365,154 +296,5 @@ class MyApp extends StatelessWidget {
       supportedLocales: locals,
       home: SplashScreen(body: body),
     );
-  }
-}
-
-class TutorialDialogController {
-  static final TutorialDialogController _instance = TutorialDialogController._internal();
-  factory TutorialDialogController() => _instance;
-  TutorialDialogController._internal();
-
-  bool _isDialogOpen = false;
-  bool get isDialogOpen => _isDialogOpen;
-
-  Future<void> show(BuildContext context) async {
-    if (_isDialogOpen) return;
-
-    _isDialogOpen = true;
-
-    await showDialog(
-      context: Get.context!,
-      useRootNavigator: true,
-      barrierColor: Colors.black54,
-      builder: (_) => const CustomTutorialDialog(),
-    );
-
-    _isDialogOpen = false;
-  }
-
-  void close(BuildContext context) {
-    if (_isDialogOpen) {
-      Navigator.of(context, rootNavigator: true).pop();
-      _isDialogOpen = false;
-    }
-  }
-}
-
-
-class _GlobalScrollListener extends StatelessWidget {
-  final Widget child;
-
-  const _GlobalScrollListener({required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    bool isUserScrolling = false;
-
-    return NotificationListener<ScrollNotification>(
-      onNotification: (notification) {
-
-        if(TutorialDialogController().isDialogOpen) {
-          return false;
-        }
-
-        final tutorialController = Provider.of<TutorialController>(context, listen: false);
-
-        if (notification is ScrollStartNotification) {
-          tutorialController.setVisibility(false);
-
-        }else if (notification is ScrollEndNotification) {
-          tutorialController.setVisibility(true);
-        }
-
-        if (notification is UserScrollNotification) {
-          isUserScrolling = notification.direction != ScrollDirection.idle;
-        }
-
-        if(notification.metrics.pixels >= notification.metrics.maxScrollExtent && isUserScrolling) {
-          tutorialController.setVisibility(false);
-        }
-
-        return false;
-      },
-      child: child,
-    );
-  }
-}
-
-
-class _BottomSheetObserver extends NavigatorObserver {
-  final BuildContext context;
-  final Set<Route> _activeOverlayRoutes = {};
-
-  /// The pages, one over the other. The way to the setup steps belongs to the first of them, the tabs of the app; over a page of
-  /// work it lay on the button at its foot. It is one list for the app, whose observer is made anew whenever the look or the
-  /// language changes.
-  static final List<Route> _pages = [];
-
-  _BottomSheetObserver({required this.context});
-
-  bool _isOverlay(Route route) =>
-      route is ModalBottomSheetRoute || route is DialogRoute;
-
-  void _updateState() {
-    // The first page is pushed while the app is being built.
-    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) => _tellTheApp());
-    } else {
-      _tellTheApp();
-    }
-  }
-
-  void _tellTheApp() {
-    if (!context.mounted) return;
-    _pages.removeWhere((Route page) => !page.isActive);
-    final hasActiveOverlay = _activeOverlayRoutes.isNotEmpty || _pages.length > 1;
-    final controller = Provider.of<ShowBottomSheetController>(context, listen: false);
-    if (hasActiveOverlay == controller.isBottomSheetOpen) return;
-    hasActiveOverlay ? controller.openBottomSheet() : controller.closeBottomSheet();
-  }
-
-  @override
-  void didPush(Route route, Route? previousRoute) {
-    if (_isOverlay(route)) {
-      _activeOverlayRoutes.add(route);
-      _updateState();
-    } else if (route is PageRoute) {
-      _pages.add(route);
-      _updateState();
-    }
-  }
-
-  @override
-  void didPop(Route route, Route? previousRoute) {
-    if (_isOverlay(route)) {
-      _activeOverlayRoutes.remove(route);
-      _updateState();
-    } else {
-      _leave(route);
-    }
-  }
-
-  @override
-  void didRemove(Route route, Route? previousRoute) {
-    if (_isOverlay(route)) {
-      _activeOverlayRoutes.remove(route);
-      _updateState();
-    } else {
-      _leave(route);
-    }
-  }
-
-  @override
-  void didReplace({Route? newRoute, Route? oldRoute}) {
-    if (_isOverlay(oldRoute!)) _activeOverlayRoutes.remove(oldRoute);
-    if (_isOverlay(newRoute!)) _activeOverlayRoutes.add(newRoute);
-    if (_pages.remove(oldRoute) && newRoute is PageRoute) _pages.add(newRoute);
-    _updateState();
-  }
-
-  void _leave(Route route) {
-    if (_pages.remove(route)) _updateState();
   }
 }

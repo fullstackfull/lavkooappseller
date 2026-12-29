@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/chearance_slale_add_model.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/clearance_config_model.dart';
@@ -10,10 +12,11 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/show_custom
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/plain_number.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
 
-class ClearanceSaleController extends ChangeNotifier {
+class ClearanceSaleController extends ChangeNotifier with TellsWhatWasNotRead {
   final ClearanceSaleServiceInterface chatServiceInterface;
   ClearanceSaleController({required this.chatServiceInterface});
 
@@ -131,7 +134,7 @@ class ClearanceSaleController extends ChangeNotifier {
                 .products!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     _isLoading = false;
     notifyListeners();
@@ -200,6 +203,8 @@ class ClearanceSaleController extends ChangeNotifier {
     notifyListeners();
   }
 
+  int _lastSearched = 0;
+
   Future<void> getSearchProductList(String sellerId, int offset,
       BuildContext context, String languageCode, String search,
       {bool reload = true}) async {
@@ -208,8 +213,11 @@ class ClearanceSaleController extends ChangeNotifier {
       _sellerProductModel = null;
       notifyListeners();
     }
+    final int asked = ++_lastSearched;
     ApiResponse apiResponse = await chatServiceInterface.getSellerProductList(
         sellerId, offset, languageCode, search);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastSearched) return;
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
       if (offset == 1) {
@@ -241,6 +249,7 @@ class ClearanceSaleController extends ChangeNotifier {
 
   Future<void> getClearanceConfigData() async {
     _isLoading = true;
+    readsAgain();
     ApiResponse apiResponse = await chatServiceInterface.getConfigData();
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
@@ -250,18 +259,17 @@ class ClearanceSaleController extends ChangeNotifier {
       _isClearanceSaleActive = _clearanceConfigModel?.isActive == 1;
       _selectedDiscountType =
           _clearanceConfigModel?.discountType == 'product_wise' ? 2 : 1;
-      discountController.text = '${_clearanceConfigModel?.discountAmount ?? 0}';
+      discountController.text =
+          plainNumber(_clearanceConfigModel?.discountAmount ?? 0);
       _selectedOfferActiveType =
           _clearanceConfigModel?.offerActiveTime == 'specific_time' ? 2 : 1;
 
       _offerStartTime = _clearanceConfigModel!.offerActiveRangeStart != null
-          ? formatTime(DateFormat('hh:mm:ss a')
-              .parse(_clearanceConfigModel!.offerActiveRangeStart!))
+          ? _hourOf(_clearanceConfigModel!.offerActiveRangeStart!)
           : null;
 
       _offerEndTime = _clearanceConfigModel!.offerActiveRangeEnd != null
-          ? formatTime(DateFormat('hh:mm:ss a')
-              .parse(_clearanceConfigModel!.offerActiveRangeEnd!))
+          ? _hourOf(_clearanceConfigModel!.offerActiveRangeEnd!)
           : null;
 
       _startDate = _dayOf(_clearanceConfigModel?.durationStartDate);
@@ -270,7 +278,7 @@ class ClearanceSaleController extends ChangeNotifier {
 
       await getClearanceSaleProductList(1, reload: false);
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse);
     }
     _isLoading = false;
     notifyListeners();
@@ -281,7 +289,8 @@ class ClearanceSaleController extends ChangeNotifier {
     return formatter.format(dateTime);
   }
 
-  Future<void> saveClearanceConfigData() async {
+  /// Keeps the terms of the sale and answers whether the server took them.
+  Future<bool> saveClearanceConfigData() async {
     _isConfigLoading = true;
     notifyListeners();
 
@@ -300,8 +309,8 @@ class ClearanceSaleController extends ChangeNotifier {
 
     ApiResponse apiResponse =
         await chatServiceInterface.updateClearanceSaleConfigData(data);
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+    final bool isKept = apiResponse.response?.statusCode == 200;
+    if (isKept) {
       await getClearanceConfigData();
       showCustomSnackBarWidget(
           getTranslated('setup_updated_successfully', Get.context!),
@@ -312,24 +321,25 @@ class ClearanceSaleController extends ChangeNotifier {
     }
     _isConfigLoading = false;
     notifyListeners();
+
+    return isKept;
   }
 
   void resetConfig() {
     _isClearanceSaleActive = _clearanceConfigModel?.isActive == 1;
     _selectedDiscountType =
         _clearanceConfigModel?.discountType == 'product_wise' ? 2 : 1;
-    discountController.text = _clearanceConfigModel!.discountAmount.toString();
+    discountController.text =
+        plainNumber(_clearanceConfigModel!.discountAmount ?? 0);
     _selectedOfferActiveType =
         _clearanceConfigModel?.offerActiveTime == 'specific_time' ? 2 : 1;
 
     _offerStartTime = _clearanceConfigModel!.offerActiveRangeStart != null
-        ? formatTime(DateFormat('hh:mm:ss a')
-            .parse(_clearanceConfigModel!.offerActiveRangeStart!))
+        ? _hourOf(_clearanceConfigModel!.offerActiveRangeStart!)
         : null;
 
     _offerEndTime = _clearanceConfigModel!.offerActiveRangeEnd != null
-        ? formatTime(DateFormat('hh:mm:ss a')
-            .parse(_clearanceConfigModel!.offerActiveRangeEnd!))
+        ? _hourOf(_clearanceConfigModel!.offerActiveRangeEnd!)
         : null;
 
     _startDate = _dayOf(_clearanceConfigModel?.durationStartDate);
@@ -338,11 +348,17 @@ class ClearanceSaleController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The hours of the server and those it is sent are written in English, whichever language is read.
+  static const String _language = 'en_US';
+
+  String _hourOf(String written) =>
+      formatTime(DateFormat('hh:mm:ss a', _language).parse(written));
+
   static DateTime? _dayOf(String? written) =>
       written == null ? null : DateTime.tryParse(written)?.toLocal();
 
   String formatTime(DateTime dateTime) {
-    final DateFormat timeFormatter = DateFormat('hh:mm a');
+    final DateFormat timeFormatter = DateFormat('hh:mm a', _language);
     return timeFormatter.format(dateTime);
   }
 
@@ -390,9 +406,11 @@ class ClearanceSaleController extends ChangeNotifier {
       amount: 0,
       isWrongAmount: true,
       amountController: TextEditingController(
-        text: _clearanceConfigModel?.discountType == 'flat'
-            ? _clearanceConfigModel?.discountAmount.toString()
-            : '0',
+        text: switch (_clearanceConfigModel?.discountType) {
+          'flat' => plainNumber(_clearanceConfigModel?.discountAmount),
+          'product_wise' => '',
+          _ => '0',
+        },
       ),
     ));
     notifyListeners();
@@ -496,15 +514,17 @@ class ClearanceSaleController extends ChangeNotifier {
 
   void selectDate(String type, BuildContext context) async {
     TimeOfDay? time;
+    final DateTime now = DateTime.now();
+    final DateTime? chosen = type == 'start' ? _startDate : _endDate;
 
-    showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime.now(),
-      lastDate: DateTime(2030),
+    pickLavkooDay(
+      context,
+      day: chosen == null || chosen.isBefore(now) ? now : chosen,
+      first: now,
+      last: DateTime(2030),
     ).then((date) async {
       if (date == null) return;
-      time = await showCustomTimePicker();
+      time = await showCustomTimePicker(dateTime: chosen);
       if (time == null) return;
 
       DateTime combinedDateTime = DateTime(
@@ -530,7 +550,7 @@ class ClearanceSaleController extends ChangeNotifier {
   }
 
   bool isEndTimeValid(String startTime, String endTime) {
-    final DateFormat format = DateFormat.jm();
+    final DateFormat format = DateFormat('hh:mm a', _language);
 
     final DateTime start = format.parse(startTime);
     final DateTime end = format.parse(endTime);

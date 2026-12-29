@@ -1,30 +1,35 @@
-import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'dart:io';
+
 import 'package:country_code_picker/country_code_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_two_in_a_row_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
+import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/pass_view.dart';
+import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
+import 'package:syriacosmeticsmanger/features/media_guidance/media_guidance_widget.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_body.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
 import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_feild_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_face_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
+enum _Field { firstName, phone, password, confirmPassword }
+
+/// Changes what the seller is called, how they are reached, their picture and their password. Its button is shut until something is
+/// changed, and what is wrong is said under the field it is wrong in.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -43,248 +48,341 @@ class ProfileScreenState extends State<ProfileScreen> {
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
-  String? _countryDialCode = '+880';
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
 
+  /// Nothing where the number is kept without the code of a country.
+  String _countryDialCode = '';
+  bool _isFilled = false;
+  Map<_Field, String> _faults = const <_Field, String>{};
   File? file;
-  final picker = ImagePicker();
-  final GlobalKey<ScaffoldMessengerState> _scaffoldKey = GlobalKey<ScaffoldMessengerState>();
-
-  void _choose() async {
-    final pickedFile = await ImageValidationHelper.validateAndPickImage(
-      source: ImageSource.gallery,
-      context: context
-    );
-
-    if(pickedFile != null) {
-      setState(() {
-        file = File(pickedFile.path);
-      });
-    }
-  }
-
-  Future<void> _updateUserAccount() async {
-    String firstName = _firstNameController.text.trim();
-    String lastName = _firstNameController.text.trim();
-    String phoneNumber = _phoneController.text.trim();
-    String password0 = _passwordController.text.trim();
-    String confirmPassword = _confirmPasswordController.text.trim();
-
-    if(Provider.of<ProfileController>(context, listen: false).userInfoModel!.fName == _firstNameController.text
-        && Provider.of<ProfileController>(context, listen: false).userInfoModel!.lName == _lastNameController.text
-        && Provider.of<ProfileController>(context, listen: false).userInfoModel!.phone == _phoneController.text && file == null
-    && _passwordController.text.isEmpty && _confirmPasswordController.text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('change_something_to_update', context), context, sanckBarType: SnackBarType.warning);
-
-    }else if (firstName.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning);
-
-    }else if (lastName.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_first_name', context), context, sanckBarType: SnackBarType.warning);
-
-    }else if (phoneNumber.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_phone_number', context), context, sanckBarType: SnackBarType.warning);
-    }
-
-    else if((password0.isNotEmpty && password0.length < 6)
-        || (confirmPassword.isNotEmpty && confirmPassword.length < 6)) {
-      showCustomSnackBarWidget(getTranslated('password_be_at_least', context), context, sanckBarType: SnackBarType.warning);
-    }
-
-    else if(password0 != confirmPassword) {
-      showCustomSnackBarWidget(getTranslated('password_did_not_match', context), context, sanckBarType: SnackBarType.warning);
-
-    }
-    else if(password0.isNotEmpty && !Provider.of<AuthController>(context, listen: false).isPasswordValid()) {
-      showCustomSnackBarWidget(getTranslated('enter_valid_password', context), context, sanckBarType: SnackBarType.warning);
-    }
-
-    else {
-      ProfileInfoModel updateUserInfoModel = Provider.of<ProfileController>(context, listen: false).userInfoModel!;
-      updateUserInfoModel.fName = _firstNameController.text;
-      updateUserInfoModel.lName = _lastNameController.text;
-      updateUserInfoModel.phone = _countryDialCode! + _phoneController.text;
-      String password = _passwordController.text;
-
-      ProfileInfoModel bank = Provider.of<BankInfoController>(context, listen: false).bankInfoOrEmpty;
-      ProfileBody sellerBody = ProfileBody(
-          sMethod: '_put', fName: _firstNameController.text, lName: _lastNameController.text,
-        image: updateUserInfoModel.image,
-          bankName: bank.bankName, branch: bank.branch, holderName: bank.holderName, accountNo: bank.accountNo,
-      );
-
-      await Provider.of<ProfileController>(context, listen: false).updateUserInfo(
-        updateUserInfoModel, sellerBody, file, Provider.of<AuthController>(context, listen: false).getUserToken(), password);
-    }
-  }
 
   @override
   void initState() {
     super.initState();
-    Provider.of<AuthController>(context, listen: false).validPassCheck('', isUpdate: false);
+    final AuthController auth =
+        Provider.of<AuthController>(context, listen: false);
+    auth.validPassCheck('', isUpdate: false);
+    if (auth.showPassView) auth.showHidePass(isUpdate: false);
+    if (Provider.of<ProfileController>(context, listen: false).userInfoModel ==
+        null) {
+      Provider.of<ProfileController>(context, listen: false).getSellerInfo();
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final ChangeNotifier used in <ChangeNotifier>[
+      _fNameFocus,
+      _lNameFocus,
+      _phoneFocus,
+      _passwordFocus,
+      _confirmPasswordFocus,
+      _firstNameController,
+      _lastNameController,
+      _phoneController,
+      _passwordController,
+      _confirmPasswordController,
+    ]) {
+      used.dispose();
+    }
+    super.dispose();
+  }
+
+  void _fill(ProfileController profile) {
+    final ProfileInfoModel seller = profile.userInfoModel!;
+    _isFilled = true;
+    _firstNameController.text = seller.fName ?? '';
+    _lastNameController.text = seller.lName ?? '';
+    final String phone = seller.phone ?? '';
+    _countryDialCode = CountryCodeHelper.getCountryCode(phone) ?? '';
+    profile.setCountryDialCode(_countryDialCode);
+    _phoneController.text = _countryDialCode.isEmpty
+        ? phone
+        : CountryCodeHelper.extractPhoneNumber(_countryDialCode, phone);
+  }
+
+  bool _isChanged(ProfileInfoModel seller) =>
+      file != null ||
+      _firstNameController.text != (seller.fName ?? '') ||
+      _lastNameController.text != (seller.lName ?? '') ||
+      '$_countryDialCode${_phoneController.text}' != (seller.phone ?? '') ||
+      _passwordController.text.isNotEmpty ||
+      _confirmPasswordController.text.isNotEmpty;
+
+  Future<void> _choose() async {
+    final XFile? chosen = await ImageValidationHelper.validateAndPickImage(
+        source: ImageSource.gallery, context: context);
+    if (chosen != null && mounted) setState(() => file = File(chosen.path));
+  }
+
+  Map<_Field, String> _whatIsMissing() {
+    final String password = _passwordController.text;
+    final bool isStrong = Provider.of<AuthController>(context, listen: false)
+        .isPasswordValid();
+
+    return <_Field, String>{
+      if (_firstNameController.text.trim().isEmpty)
+        _Field.firstName: getTranslated('enter_first_name', context)!,
+      if (_phoneController.text.trim().isEmpty)
+        _Field.phone: getTranslated('enter_phone_number', context)!,
+      if (password.isNotEmpty && !isStrong)
+        _Field.password: getTranslated('enter_valid_password', context)!,
+      if (password != _confirmPasswordController.text)
+        _Field.confirmPassword:
+            getTranslated('password_did_not_match', context)!,
+    };
+  }
+
+  Future<void> _updateUserAccount() async {
+    FocusScope.of(context).unfocus();
+    setState(() => _faults = _whatIsMissing());
+    if (_faults.isNotEmpty) return LavkooHaptics.warning();
+
+    final ProfileController profile =
+        Provider.of<ProfileController>(context, listen: false);
+    final ProfileInfoModel seller = profile.userInfoModel!;
+    final ProfileInfoModel bank =
+        Provider.of<BankInfoController>(context, listen: false).bankInfoOrEmpty;
+
+    final bool isSaved = await profile.updateUserInfo(
+      ProfileInfoModel(
+        fName: _firstNameController.text,
+        lName: _lastNameController.text,
+        phone: '$_countryDialCode${_phoneController.text}',
+      ),
+      ProfileBody(
+        sMethod: '_put',
+        fName: _firstNameController.text,
+        lName: _lastNameController.text,
+        image: seller.image,
+        bankName: bank.bankName ?? seller.bankName,
+        branch: bank.branch ?? seller.branch,
+        holderName: bank.holderName ?? seller.holderName,
+        accountNo: bank.accountNo ?? seller.accountNo,
+      ),
+      file,
+      Provider.of<AuthController>(context, listen: false).getUserToken(),
+      _passwordController.text,
+    );
+    if (isSaved && mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final ProfileController profile = Provider.of<ProfileController>(context);
+    final ProfileInfoModel? seller = profile.userInfoModel;
+    if (seller != null && !_isFilled) _fill(profile);
 
     return Scaffold(
-      appBar: CustomAppBarWidget(isBackButtonExist: true, title: getTranslated('edit_profile', context)),
-      resizeToAvoidBottomInset: true,
-      key: _scaffoldKey,
-      body: Consumer<AuthController>(
-        builder: (context, authController, child) {
-          return Consumer<ProfileController>(
-            builder: (context, profile, child) {
-              if(_firstNameController.text.isEmpty || _lastNameController.text.isEmpty) {
-                _firstNameController.text = profile.userInfoModel!.fName!;
-                _lastNameController.text = profile.userInfoModel!.lName!;
-                if (profile.userInfoModel!.phone != null) {
-                String countryCode = CountryCodeHelper.getCountryCode(profile.userInfoModel!.phone!)!;
-                _countryDialCode = countryCode;
-                profile.setCountryDialCode(_countryDialCode);
-                String phoneNumberOnly = CountryCodeHelper.extractPhoneNumber(countryCode, profile.userInfoModel!.phone!);
-                _phoneController.text = phoneNumberOnly;
-                }
-              }
-              return ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 24), children: [
-                Center(
-                  child: LavkooFaceWidget(
-                    size: 104,
-                    name: profile.userInfoModel!.fName ?? '',
-                    address: profile.userInfoModel!.imageFullUrl?.path,
-                    path: file?.path,
-                    onPick: _choose,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const MediaGuidanceWidget(of: 'person', textAlign: TextAlign.center),
-                const SizedBox(height: 20),
-                LavkooGroupWidget(
-                  title: getTranslated('personal_information', context)!,
-                  child: Column(children: [
-                    LavkooFieldWidget(
-                      name: getTranslated('first_name', context)!,
-                      isRequired: true,
-                      child: CustomTextFieldWidget(
-                        border: true,
-                        textInputType: TextInputType.name,
-                        focusNode: _fNameFocus,
-                        nextNode: _lNameFocus,
-                        hintText: profile.userInfoModel!.fName ?? '',
-                        controller: _firstNameController,
-                      ),
-                    ),
-                    LavkooFieldWidget(
-                      name: getTranslated('last_name', context)!,
-                      child: CustomTextFieldWidget(
-                        border: true,
-                        textInputType: TextInputType.name,
-                        focusNode: _lNameFocus,
-                        nextNode: _phoneFocus,
-                        hintText: profile.userInfoModel!.lName,
-                        controller: _lastNameController,
-                      ),
-                    ),
-                    LavkooFieldWidget(
-                      name: getTranslated('phone', context)!,
-                      isRequired: true,
-                      child: Row(children: [
-                        CodePickerWidget(
-                          onChanged: (CountryCode countryCode) {
-                            _countryDialCode = countryCode.dialCode;
-                            profile.setCountryDialCode(_countryDialCode);
-                          },
-                          initialSelection: profile.countryDialCode,
-                          favorite: [profile.countryDialCode!],
-                          showDropDownButton: true,
-                          padding: EdgeInsets.zero,
-                          showFlagMain: true,
-                          textStyle: robotoRegular.copyWith(fontSize: 14, color: LavkooPalette.of(context).text),
-                        ),
-                        Expanded(
-                          child: CustomTextFieldWidget(
-                            border: true,
-                            textInputType: TextInputType.phone,
-                            focusNode: _phoneFocus,
-                            nextNode: _passwordFocus,
-                            hintText: profile.userInfoModel!.phone ?? "",
-                            controller: _phoneController,
-                            isPhoneNumber: true,
-                          ),
-                        ),
-                      ]),
-                    ),
-                    LavkooFieldWidget(
-                      name: getTranslated('email_address', context)!,
-                      note: getTranslated('your_email_stays_as_it_is', context),
-                      margin: EdgeInsets.zero,
-                      child: CustomTextFieldWidget(
-                        idDate: true,
-                        hintText: profile.userInfoModel!.email ?? "",
-                        border: true,
-                      ),
-                    ),
-                  ]),
-                ),
-                LavkooGroupWidget(
-                  title: getTranslated('change_password', context)!,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(getTranslated('leave_empty_to_keep_your_password', context)!,
-                        style: robotoRegular.copyWith(
-                            fontSize: 13, height: 1.5, color: LavkooPalette.of(context).mutedText)),
-                    const SizedBox(height: 16),
-                    LavkooFieldWidget(
-                      name: getTranslated('password', context)!,
-                      child: CustomTextFieldWidget(
-                        border: true,
-                        controller: _passwordController,
-                        focusNode: _passwordFocus,
-                        isPassword: true,
-                        nextNode: _confirmPasswordFocus,
-                        textInputAction: TextInputAction.next,
-                        onChanged: (value){
-                          if(value.isNotEmpty){
-                            if(!authController.showPassView) {
-                              authController.showHidePass();
-                            }
-                            authController.validPassCheck(value);
-                          }else{
-                            if(authController.showPassView){
-                              authController.showHidePass();
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                    if (authController.showPassView)
-                      const Padding(padding: EdgeInsets.only(bottom: 16), child: PassView()),
-                    LavkooFieldWidget(
-                      name: getTranslated('confirm_password', context)!,
-                      margin: EdgeInsets.zero,
-                      child: CustomTextFieldWidget(
-                        border: true,
-                        isPassword: true,
-                        controller: _confirmPasswordController,
-                        focusNode: _confirmPasswordFocus,
-                        textInputAction: TextInputAction.done,
-                      ),
-                    ),
-                  ]),
-                ),
-              ]);
-            },
-          );
-        }
+      appBar: CustomAppBarWidget(
+          isBackButtonExist: true,
+          title: getTranslated('edit_profile', context)),
+      body: SingleChildScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        child: seller == null
+            ? const LavkooBonesWidget(
+                height: 110, count: 4, padding: EdgeInsets.zero)
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  _picture(seller),
+                  const SizedBox(height: 28),
+                  _whoTheyAre(profile, seller),
+                  const SizedBox(height: 12),
+                  _newPassword(),
+                ]),
       ),
-      bottomNavigationBar: Consumer<ProfileController>(
-        builder: (context, profile, child) => LavkooFootWidget(children: [
-          CustomButtonWidget(
-            isLoading: profile.isLoading,
-            onTap: _updateUserAccount,
-            btnTxt: getTranslated('update_profile', context),
-          ),
-        ]),
-      ),
+      bottomNavigationBar: seller == null ? null : _save(profile, seller),
     );
   }
+
+  Widget _picture(ProfileInfoModel seller) => Column(children: <Widget>[
+        LavkooFaceWidget(
+          size: 124,
+          name: seller.fName ?? '',
+          address: seller.imageFullUrl?.path,
+          path: file?.path,
+          onPick: _choose,
+        ),
+        const SizedBox(height: 10),
+        const MediaGuidanceWidget(of: 'person', textAlign: TextAlign.center),
+      ]);
+
+  Widget _whoTheyAre(ProfileController profile, ProfileInfoModel seller) =>
+      LavkooGroupWidget(
+        title: getTranslated('personal_information', context)!,
+        child: Column(children: <Widget>[
+          LavkooTwoInARowWidget(children: <Widget>[
+            _field(
+              'first_name',
+              fault: _faults[_Field.firstName],
+              isRequired: true,
+              child: CustomTextFieldWidget(
+                border: true,
+                textInputType: TextInputType.name,
+                focusNode: _fNameFocus,
+                nextNode: _lNameFocus,
+                controller: _firstNameController,
+              ),
+            ),
+            _field(
+              'last_name',
+              child: CustomTextFieldWidget(
+                border: true,
+                textInputType: TextInputType.name,
+                focusNode: _lNameFocus,
+                nextNode: _phoneFocus,
+                controller: _lastNameController,
+              ),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          _field(
+            'phone',
+            fault: _faults[_Field.phone],
+            isRequired: true,
+            child: Row(children: <Widget>[
+              CodePickerWidget(
+                onChanged: (CountryCode country) => setState(() {
+                  _countryDialCode = country.dialCode ?? '';
+                  profile.setCountryDialCode(_countryDialCode);
+                }),
+                initialSelection: profile.countryDialCode,
+                favorite: <String>[profile.countryDialCode!],
+                showDropDownButton: true,
+                padding: EdgeInsets.zero,
+                showFlagMain: true,
+                textStyle: LavkooType.label
+                    .copyWith(color: LavkooPalette.of(context).text),
+              ),
+              Expanded(
+                child: CustomTextFieldWidget(
+                  border: true,
+                  textInputType: TextInputType.phone,
+                  focusNode: _phoneFocus,
+                  nextNode: _passwordFocus,
+                  controller: _phoneController,
+                  isPhoneNumber: true,
+                ),
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
+          _emailThatStays(seller.email ?? ''),
+        ]),
+      );
+
+  /// What they sign in with cannot be changed here, so it is not drawn as a field.
+  Widget _emailThatStays(String email) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: <Widget>[
+          Icon(Icons.mail_outline_rounded, size: 22, color: palette.mutedText),
+          Expanded(
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(email,
+                      textDirection: TextDirection.ltr,
+                      style: LavkooType.words(
+                          15, FontWeight.w700, palette.text)),
+                  Text(getTranslated('your_email_stays_as_it_is', context)!,
+                      style: LavkooType.note.copyWith(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: palette.mutedText)),
+                ]),
+          ),
+        ]);
+  }
+
+  Widget _newPassword() {
+    final AuthController auth = Provider.of<AuthController>(context);
+
+    return LavkooGroupWidget(
+      title: getTranslated('change_password', context)!,
+      margin: EdgeInsets.zero,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(getTranslated('leave_empty_to_keep_your_password', context)!,
+                style: LavkooType.note.copyWith(
+                    height: 1.5, color: LavkooPalette.of(context).mutedText)),
+            const SizedBox(height: 18),
+            _field(
+              'new_password',
+              fault: _faults[_Field.password],
+              child: CustomTextFieldWidget(
+                border: true,
+                controller: _passwordController,
+                focusNode: _passwordFocus,
+                isPassword: true,
+                nextNode: _confirmPasswordFocus,
+                onChanged: (String typed) {
+                  if (typed.isNotEmpty != auth.showPassView) auth.showHidePass();
+                  auth.validPassCheck(typed);
+                },
+              ),
+            ),
+            if (auth.showPassView) const PassView(),
+            const SizedBox(height: 16),
+            _field(
+              'confirm_password',
+              fault: _faults[_Field.confirmPassword],
+              child: CustomTextFieldWidget(
+                border: true,
+                isPassword: true,
+                controller: _confirmPasswordController,
+                focusNode: _confirmPasswordFocus,
+                textInputAction: TextInputAction.done,
+              ),
+            ),
+          ]),
+    );
+  }
+
+  Widget _field(String name,
+          {required Widget child, String? fault, bool isRequired = false}) =>
+      LavkooFieldWidget(
+        name: getTranslated(name, context)!,
+        fault: fault,
+        isRequired: isRequired,
+        margin: EdgeInsets.zero,
+        child: child,
+      );
+
+  Widget _save(ProfileController profile, ProfileInfoModel seller) =>
+      ListenableBuilder(
+        listenable: Listenable.merge(<Listenable>[
+          _firstNameController,
+          _lastNameController,
+          _phoneController,
+          _passwordController,
+          _confirmPasswordController,
+        ]),
+        builder: (BuildContext context, _) {
+          final bool isChanged = _isChanged(seller);
+
+          return LavkooBottomBarWidget(
+            above: isChanged
+                ? null
+                : Text(getTranslated('change_something_to_update', context)!,
+                    textAlign: TextAlign.center,
+                    style: LavkooType.note
+                        .copyWith(color: LavkooPalette.of(context).mutedText)),
+            children: <Widget>[
+              LavkooBusyButtonWidget(
+                isBusy: profile.isLoading,
+                onPressed: isChanged ? _updateUserAccount : null,
+                text: getTranslated('update_profile', context)!,
+              ),
+            ],
+          );
+        },
+      );
 }

@@ -15,7 +15,7 @@ class OrderEditRepository implements OrderEditRepositoryInterface {
   Future<ApiResponse> getSellerProductList({required String sellerId, required String orderId, required int offset, required String languageCode, required String search }) async {
     try {
       final response = await dioClient!.get(
-        '${AppConstants.editOrderAllProducts}$sellerId/edit-order-all-products?limit=20&offset=$offset&search=$search&request_status=1&order_id=$orderId',
+        '${AppConstants.editOrderAllProducts}$sellerId/edit-order-all-products?limit=20&offset=$offset&search=${Uri.encodeQueryComponent(search)}&request_status=1&order_id=$orderId',
         options: Options(headers: {AppConstants.langKey: languageCode}),
       );
       return ApiResponse.withSuccess(response);

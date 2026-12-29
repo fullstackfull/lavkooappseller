@@ -166,7 +166,7 @@ final List<_Store> _stores = <_Store>[
           'percentageCalculation 12.5 percent',
           (BuildContext c) =>
               PriceConverter.percentageCalculation(c, 100, 12.5, 'percent'),
-          '-12.5 %'),
+          '-12.5%'),
     ],
   ),
   _Store(
@@ -586,7 +586,7 @@ void main() {
             'percentageCalculation 12.5 percent',
             (BuildContext c) =>
                 PriceConverter.percentageCalculation(c, 100, 12.5, 'percent'),
-            '-12.5 %'),
+            '-12.5%'),
         _Check('currencyMark',
             (BuildContext c) => PriceConverter.currencyMark(c), 'KWD'),
       ]);

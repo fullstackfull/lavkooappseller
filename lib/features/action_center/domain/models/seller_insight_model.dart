@@ -21,6 +21,9 @@ class SellerInsightModel {
   final String? entityId;
   final double? metric;
   final double? impact;
+
+  /// The currency [impact] is in, where the server names it.
+  final String? impactCurrency;
   final String? actionKey;
   final Map<String, dynamic> actionParams;
 
@@ -40,6 +43,7 @@ class SellerInsightModel {
     this.entityId,
     this.metric,
     this.impact,
+    this.impactCurrency,
     this.actionKey,
     this.actionParams = const <String, dynamic>{},
     this.dismissible = true,
@@ -56,6 +60,7 @@ class SellerInsightModel {
         entityId: json['entity_id']?.toString(),
         metric: _double(json['metric']),
         impact: _double(json['impact']),
+        impactCurrency: json['impact_currency']?.toString(),
         actionKey: json['action_key']?.toString(),
         actionParams: json['action_params'] is Map
             ? Map<String, dynamic>.from(json['action_params'] as Map)

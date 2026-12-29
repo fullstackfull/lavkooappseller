@@ -19,7 +19,6 @@ class AiService implements AiServiceInterface {
     return await aiRepositoryInterface.generateDescription(title: title, langCode: langCode);
   }
 
-  // Future<ApiResponse?> required String title,  required String description, required String langCode({required String title,  required String description, required String langCode})=
 
   @override
   Future<dynamic> generateGeneralData({required String title,  required String description, required String langCode}) async {
@@ -38,8 +37,8 @@ class AiService implements AiServiceInterface {
 
 
   @override
-  Future<dynamic> generatePricing({required String title, required String langCode}) async {
-    return await aiRepositoryInterface.generatePricing(title: title, langCode: langCode);
+  Future<dynamic> generatePricing({required String title, required String description}) async {
+    return await aiRepositoryInterface.generatePricing(title: title, description: description);
   }
 
   @override

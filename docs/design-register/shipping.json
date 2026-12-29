@@ -1,0 +1,28 @@
+{
+  "lib/features/shipping/screens/category_wise_shipping_screen.dart#CategoryWiseShippingScreen": {
+    "family": "shipping",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each department has its price in one line, kept together."
+  },
+  "lib/features/shipping/screens/shipping_main_screen.dart#ShippingMainScreen": {
+    "family": "shipping",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The three ways of charging stand with what is set for each."
+  }
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_audit_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -10,7 +11,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_overview_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_shell_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_selector.dart';
 
 import 'support/fake_service.dart';
 import 'support/fixtures.dart';
@@ -63,7 +64,7 @@ void main() {
     await tester.pump();
   }
 
-  Finder tab(String label) => find.descendant(of: find.byType(BottomNavigationBar), matching: find.text(label));
+  Finder tab(String label) => find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.text(label));
 
   Finder inTitle(String title) => find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
@@ -80,7 +81,7 @@ void main() {
       expect(tab('Sessions'), findsNothing);
       expect(tab('Audit log'), findsNothing);
       expect(
-          find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse)), findsNWidgets(2));
+          find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse)), findsNWidgets(2));
       expect(inTitle('Overview'), findsOneWidget);
     });
 
@@ -102,7 +103,7 @@ void main() {
 
       await pumpHome(tester);
 
-      final Finder chips = find.byType(PlatformChipRow<String>);
+      final Finder chips = find.byType(PlatformMarketSelector);
       expect(find.descendant(of: chips, matching: find.text('My markets')), findsOneWidget);
       expect(find.descendant(of: chips, matching: find.text('UAE')), findsOneWidget);
       expect(find.descendant(of: chips, matching: find.text('Kuwait')), findsOneWidget);
@@ -175,7 +176,7 @@ void main() {
       await pumpHome(tester);
 
       expect(
-          find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse)), findsNWidgets(4));
+          find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse)), findsNWidgets(4));
     });
   });
 
@@ -186,7 +187,7 @@ void main() {
 
       await pumpHome(tester);
 
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(LavkooNavBarWidget), findsNothing);
       expect(inTitle('Alerts'), findsOneWidget);
       expect(signOutInTheBar(), findsOneWidget);
       expect(service.calls, <String>['alerts all p1 null', 'devices']);
@@ -198,11 +199,11 @@ void main() {
 
       await pumpHome(tester);
 
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(LavkooNavBarWidget), findsNothing);
       expect(inTitle('Sessions'), findsOneWidget);
       expect(signOutInTheBar(), findsNothing);
-      await tester.scrollUntilVisible(find.text('Logout'), 300, scrollable: find.byType(Scrollable).first);
-      expect(find.text('Logout'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Sign out'), 300, scrollable: find.byType(Scrollable).first);
+      expect(find.text('Sign out'), findsOneWidget);
     });
 
     testWidgets('no part says so, asks for nothing and still lets the admin out', (WidgetTester tester) async {
@@ -211,7 +212,7 @@ void main() {
       await pumpHome(tester);
 
       expect(find.text('No part of the platform admin is included in your access yet.'), findsOneWidget);
-      expect(find.byType(BottomNavigationBar), findsNothing);
+      expect(find.byType(LavkooNavBarWidget), findsNothing);
       expect(inTitle('Platform admin'), findsOneWidget);
       expect(signOutInTheBar(), findsOneWidget);
       expect(service.calls, isEmpty);
@@ -253,9 +254,9 @@ void main() {
       expect(tab('Audit log'), findsNothing);
       expect(inTitle('Overview'), findsOneWidget);
       expect(find.text('This part is not included in your access.'), findsNothing);
-      expect(find.byType(BottomNavigationBar), findsOneWidget);
+      expect(find.byType(LavkooNavBarWidget), findsOneWidget);
       expect(
-          find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse)), findsNWidgets(3));
+          find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse)), findsNWidgets(3));
       expect(controller.overview, isNotNull, reason: 'the screen it landed on asked for what it shows');
     });
 
@@ -289,7 +290,7 @@ void main() {
 
       expect(tab('Sessions'), findsOneWidget);
       expect(
-          find.descendant(of: find.byType(BottomNavigationBar), matching: find.byType(InkResponse)), findsNWidgets(3));
+          find.descendant(of: find.byType(LavkooNavBarWidget), matching: find.byType(InkResponse)), findsNWidgets(3));
       expect(signOutInTheBar(), findsNothing, reason: 'the sessions screen has the sign-out now');
 
       service.onProfile =

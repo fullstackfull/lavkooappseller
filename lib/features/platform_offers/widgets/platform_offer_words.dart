@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/helper/listed.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/platform_offer_models.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -29,18 +31,21 @@ abstract final class PlatformOfferWords {
     return '$from – $to';
   }
 
-  /// "Sara (owner) · 3 Dec 2026 · 3:40 PM · in the seller app".
-  static String whoAnswered(BuildContext context, OfferAnswerModel answer) {
+  /// "Sara (owner), 3 December 2026, 3:40 PM, in the seller app"; without the day where that stands beside it.
+  static String whoAnswered(BuildContext context, OfferAnswerModel answer,
+      {bool isWithTheDay = true}) {
     final String role = getTranslated(
             answer.byType == 'seller' ? 'owner' : 'a_staff_member', context) ??
         '';
 
-    return <String>[
+    return listed(context, <String?>[
       answer.by == null ? role : '${answer.by} ($role)',
-      DayNames.dayAndHour(context, answer.at),
+      isWithTheDay
+          ? DayNames.dayAndHour(context, answer.at)
+          : DayNames.hour(context, answer.at),
       if (answer.through != null)
-        getTranslated('through_${answer.through}', context) ?? '',
-    ].where((String part) => part.isNotEmpty).join(' · ');
+        getTranslated('through_${answer.through}', context),
+    ]);
   }
 
   static String _with(BuildContext context, String key, String number) =>

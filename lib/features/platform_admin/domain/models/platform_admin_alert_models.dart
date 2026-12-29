@@ -66,6 +66,11 @@ class PlatformDeepLink {
   PlatformDeepLink.ofMarket(String market)
       : this._(place: PlatformAlertPlace.market, market: PlatformMarketCode.normalize(market));
 
+  /// The part of a list of [market] that a figure of the overview counts, by the name the server has for it.
+  PlatformDeepLink.ofCounted({required this.place, required String market, required String condition})
+      : market = PlatformMarketCode.normalize(market),
+        narrowing = (condition: condition, id: null);
+
   static final RegExp _marketLink = RegExp(r'^markets/([A-Za-z]{2})$');
   static final RegExp _listLink = RegExp(r'^([a-z]+)\?(.+)$');
   static final RegExp _member = RegExp(r'^(market|condition|id)=([A-Za-z0-9_]+)$');

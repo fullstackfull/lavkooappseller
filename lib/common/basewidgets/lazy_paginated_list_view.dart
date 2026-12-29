@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_busy_mark_widget.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// A paginated list that actually builds lazily.
@@ -77,6 +79,15 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
     _controller.addListener(_onScroll);
   }
 
+  /// A list that was read again from its first page has the pages after it still before it.
+  @override
+  void didUpdateWidget(LazyPaginatedListView old) {
+    super.didUpdateWidget(old);
+    if (_currentPage < (old.offset ?? 1)) {
+      _requestedPages.removeWhere((int page) => page > _currentPage);
+    }
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_onScroll);
@@ -101,6 +112,9 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
     final double trigger = _controller.position.maxScrollExtent - 240;
     if (_controller.position.pixels >= trigger) {
       _paginate();
+    } else {
+      // A page that did not come is asked for again when the finger comes back to the end, and not before.
+      _requestedPages.remove(_currentPage + 1);
     }
   }
 
@@ -142,14 +156,7 @@ class _LazyPaginatedListViewState extends State<LazyPaginatedListView> {
           padding: const EdgeInsets.symmetric(vertical: Dimensions.paddingSizeSmall),
           child: Center(
             child: _isLoading
-                ? SizedBox(
-                    height: 24,
-                    width: 24,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Theme.of(context).primaryColor,
-                    ),
-                  )
+                ? LavkooBusyMarkWidget(size: 26, color: LavkooPalette.of(context).primary)
                 : const SizedBox.shrink(),
           ),
         );

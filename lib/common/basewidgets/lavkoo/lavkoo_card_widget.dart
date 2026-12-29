@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// A slab of paper on the page: solid, so figures on it stay readable, with a hairline for its edge.
+/// A pane whose content may reach to its very edge, such as a table or a photograph.
 class LavkooCardWidget extends StatelessWidget {
   const LavkooCardWidget({
     super.key,
@@ -23,21 +24,14 @@ class LavkooCardWidget extends StatelessWidget {
   final double corner;
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: margin,
-      child: Material(
-        color: color ?? palette.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(corner),
-          side: BorderSide(color: borderColor ?? palette.border),
-        ),
-        child: InkWell(
-            onTap: onTap, child: Padding(padding: padding, child: child)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LavkooPaneWidget(
+        onTap: onTap,
+        padding: padding,
+        margin: margin,
+        corner: corner,
+        colour: color,
+        edge: borderColor,
+        isClipped: true,
+        child: child,
+      );
 }

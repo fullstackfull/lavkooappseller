@@ -156,7 +156,7 @@ class Hand {
             await round.tester.tap(find
                 .descendant(
                     of: find.byType(PlatformAdminStepUpDialog),
-                    matching: find.byType(ElevatedButton))
+                    matching: find.byType(FilledButton))
                 .last);
             await round.explorer.settle();
           }

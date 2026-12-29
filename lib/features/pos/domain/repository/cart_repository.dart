@@ -114,7 +114,7 @@ class CartRepository implements CartRepositoryInterface{
   @override
   Future<ApiResponse> customerSearch(String name) async {
     try {
-      final response = await dioClient!.get('${AppConstants.customerSearchUri}?name=$name&type=all');
+      final response = await dioClient!.get('${AppConstants.customerSearchUri}?name=${Uri.encodeQueryComponent(name)}&type=all');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

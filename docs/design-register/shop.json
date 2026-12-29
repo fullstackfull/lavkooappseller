@@ -1,0 +1,94 @@
+{
+  "lib/features/shop/screens/add_payment_info_screen.dart#AddPaymentInfoScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 6,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of payment and its fields in one form."
+  },
+  "lib/features/shop/screens/other_setup_screen.dart#OtherSetupScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 10,
+      "lists": 1,
+      "opens": [
+        "AudioPreview",
+        "DownloadPreview",
+        "PdfPreview",
+        "VideoPreview"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The rules of the shop are drawn as a way from the least amount to free delivery."
+  },
+  "lib/features/shop/screens/payment_info_screen.dart#PaymentInfoScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "opens": [
+        "StatusChangeBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways of payment stand as cards with one switch each."
+  },
+  "lib/features/shop/screens/shop_screen.dart#ShopScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "BusinessSetupGuideline",
+        "StatusChangeBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The shop stands with its own front and what customers see of it."
+  },
+  "lib/features/shop/screens/shop_update_screen.dart#ShopUpdateScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 7,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The front of the shop changes while its words and pictures are chosen."
+  },
+  "lib/features/shop/screens/vacation_mode_setup_screen.dart#VacationModeScreen": {
+    "family": "shop",
+    "kind": "page",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The days away are chosen on two leaves with the words customers read."
+  },
+  "lib/features/shop/widgets/business_setup_guideline.dart#BusinessSetupGuideline": {
+    "family": "shop",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "What is left to do before selling is a list with a ring that closes."
+  },
+  "lib/features/shop/widgets/status_change_botomsheet_widget.dart#StatusChangeBottomSheetWidget": {
+    "family": "shop",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Closing for a while says what customers will see."
+  }
+}

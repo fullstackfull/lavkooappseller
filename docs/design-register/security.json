@@ -1,0 +1,102 @@
+{
+  "lib/features/security/screens/security_screen.dart#SecurityScreen": {
+    "family": "security",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "_Deliveries",
+        "_KeySheet",
+        "_PersonSheet",
+        "_RoleSheet",
+        "_SystemSheet",
+        "_askAbout",
+        "askToDeleteRole",
+        "askToRevokeKey",
+        "deleteSystem"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "People, roles, connections and the record are four leaves; roles are bunches of keys."
+  },
+  "lib/features/security/widgets/deliveries_sheet.dart#_Deliveries": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "What was sent hangs on one line of time with the answer of the other side."
+  },
+  "lib/features/security/widgets/key_sheet.dart#_KeySheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The key grows a tooth for each thing it opens."
+  },
+  "lib/features/security/widgets/key_sheet.dart#askToRevokeKey": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The key itself lies on the stage and loses its shine when it opens nothing any more."
+  },
+  "lib/features/security/widgets/person_sheet.dart#_PersonSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 6
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A person is a card with what he may do, filled while it is written."
+  },
+  "lib/features/security/widgets/person_sheet.dart#_askAbout": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Taking a person off says what ends and what stays, in rose."
+  },
+  "lib/features/security/widgets/role_sheet.dart#_RoleSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bunch of keys grows with what the role may do."
+  },
+  "lib/features/security/widgets/role_sheet.dart#askToDeleteRole": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The ring with its keys lies on the stage, with how many people hold it."
+  },
+  "lib/features/security/widgets/system_sheet.dart#_SystemSheet": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {
+      "fields": 5
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The other system is one end of a line, with what it is told."
+  },
+  "lib/features/security/widgets/system_sheet.dart#deleteSystem": {
+    "family": "security",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The line from the shop to the system is drawn, and is cut with the answer."
+  }
+}

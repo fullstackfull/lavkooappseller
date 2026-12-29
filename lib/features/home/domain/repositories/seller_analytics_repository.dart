@@ -27,4 +27,14 @@ class SellerAnalyticsRepository implements SellerAnalyticsRepositoryInterface {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
   }
+
+  @override
+  Future<ApiResponse> getFigures(Map<String, String> period) async {
+    try {
+      final response = await dioClient!.get(AppConstants.shopFiguresUri, queryParameters: period);
+      return ApiResponse.withSuccess(response);
+    } catch (e) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
 }

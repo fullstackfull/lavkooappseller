@@ -70,7 +70,7 @@ void main() {
     await act(tester);
     expect(find.byType(PlatformAdminStepUpDialog), findsOneWidget);
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(find.byType(PlatformAdminStepUpDialog), findsNothing);
     expect(sent, 2);
@@ -108,7 +108,7 @@ void main() {
     await tester.tap(find.text('send'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
-    await tester.tap(find.byType(ElevatedButton));
+    await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
     expect(sent, 2);
     expect(left, isNull);
@@ -138,11 +138,12 @@ void main() {
 
   test('every page that acts on the session itself can ask for the proof', () {
     final RegExp acts = RegExp(
-        r'controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
+        r'(?:widget\s*\.\s*)?controller\s*\.\s*(assignSupportIssue|writeMarketNote|changeMarketSetting|acknowledgeAlert|askForAStockReview|decideSellerTask)\(');
     int found = 0;
-    for (final File file in Directory('lib/features/platform_admin/screens')
-        .listSync()
-        .whereType<File>()) {
+    for (final File file in <String>['screens', 'widgets'].expand(
+        (String folder) => Directory('lib/features/platform_admin/$folder')
+            .listSync()
+            .whereType<File>())) {
       final String source = file.readAsStringSync();
       for (final RegExpMatch act in acts.allMatches(source)) {
         found++;

@@ -1,0 +1,771 @@
+{
+  "lib/features/platform_admin/screens/platform_admin_alerts_screen.dart#PlatformAdminAlertsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The alerts hang as lamps by urgency under the row of markets, each with what it means and who has seen it."
+  },
+  "lib/features/platform_admin/screens/platform_admin_audit_screen.dart#PlatformAdminAuditScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The acts hang on one line of time, by day, with who, where and how it ended."
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#PlatformAdminBannersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each banner hangs in its frame as customers see it, beside a small phone that shows its place."
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_BannerPicturesPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The picture is set in the frame it will have, with its best size beside it."
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_BannerWordsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The words are written over the picture they belong to."
+  },
+  "lib/features/platform_admin/screens/platform_admin_banners_screen.dart#_NewBannerPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The new banner begins with the place it will stand in, drawn on a small phone."
+  },
+  "lib/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart#PlatformAdminCampaignDraftsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each campaign lies over the days it will run, beside the place it will take."
+  },
+  "lib/features/platform_admin/screens/platform_admin_campaign_drafts_screen.dart#_NewCampaignPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The days of the campaign are marked on a calendar while they are chosen."
+  },
+  "lib/features/platform_admin/screens/platform_admin_configuration_screen.dart#PlatformAdminConfigurationScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The rules of every market stand under seals that say what is ready."
+  },
+  "lib/features/platform_admin/screens/platform_admin_coupon_drafts_screen.dart#PlatformAdminCouponDraftsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Drafts are tickets with a stamp in place of the discount."
+  },
+  "lib/features/platform_admin/screens/platform_admin_coupons_screen.dart#PlatformAdminCouponsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Coupons are tickets with the discount on the stub and the time that has passed as a line."
+  },
+  "lib/features/platform_admin/screens/platform_admin_health_screen.dart#PlatformAdminHealthScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The state of every connection stands by market with what failed first."
+  },
+  "lib/features/platform_admin/screens/platform_admin_home_screen.dart#PlatformAdminHomeScreen": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {
+      "opens": [
+        "PlatformAdminHomeScreen._chooseAPart",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A bar of five named places with what waits on its lamp."
+  },
+  "lib/features/platform_admin/screens/platform_admin_home_screen.dart#PlatformAdminHomeScreen._chooseAPart": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "All parts of the platform stand in named groups in one sheet, the open one lit."
+  },
+  "lib/features/platform_admin/screens/platform_admin_inventory_screen.dart#PlatformAdminInventoryScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What runs out stands first, by market, with the shop that holds it."
+  },
+  "lib/features/platform_admin/screens/platform_admin_logistics_screen.dart#PlatformAdminLogisticsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The carriers stand with their state in every market."
+  },
+  "lib/features/platform_admin/screens/platform_admin_market_notes_screen.dart#PlatformAdminMarketNotesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The log is a ruled book with the day at the margin, and the next note is written on its first page."
+  },
+  "lib/features/platform_admin/screens/platform_admin_market_settings_screen.dart#PlatformAdminMarketSettingsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Each setting is a plate with its value in large letters and one pen."
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#PlatformAdminOffersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Offers are tags on a string with the time that has passed as a line."
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#_OfferForm": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 4,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The tag fills while the form is written."
+  },
+  "lib/features/platform_admin/screens/platform_admin_offers_screen.dart#_OfferPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The tag stands above the goods it holds, which can be taken off or added."
+  },
+  "lib/features/platform_admin/screens/platform_admin_orders_screen.dart#PlatformAdminOrdersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "_OrderSteps"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Orders hang on a line of time with the mark of their state and one button for the next step."
+  },
+  "lib/features/platform_admin/screens/platform_admin_overview_screen.dart#PlatformAdminOverviewScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 4,
+      "opens": [
+        "_openTheDays"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The sales of all markets stand first, then what waits, then one shopfront for each market."
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#PlatformAdminOwnProductsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The goods stand in arches with name, code and whether they are shown."
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#_NewProductPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The new product begins with its picture and says that customers do not see it yet."
+  },
+  "lib/features/platform_admin/screens/platform_admin_own_products_screen.dart#_ProductPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The product stands on a stage with its state, its price and its pictures."
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#PlatformAdminProductSetsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A set is drawn as the sieves that products pass through."
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#_SetForm": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each rule becomes one sieve of the drawing."
+  },
+  "lib/features/platform_admin/screens/platform_admin_product_sets_screen.dart#_SetPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The sieves stand above the goods that pass them today."
+  },
+  "lib/features/platform_admin/screens/platform_admin_products_screen.dart#PlatformAdminProductsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Products that wait for a decision stand first with what is missing."
+  },
+  "lib/features/platform_admin/screens/platform_admin_readiness_screen.dart#PlatformAdminReadinessScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is missing before a market opens is a stair that ends at its flag."
+  },
+  "lib/features/platform_admin/screens/platform_admin_report_screen.dart#PlatformAdminReportScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The figures of the period stand as bars of their states, with what cannot be summed said in words."
+  },
+  "lib/features/platform_admin/screens/platform_admin_returns_screen.dart#PlatformAdminReturnsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Returns stand by market with their step."
+  },
+  "lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart#PlatformAdminSecondFactorScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A locked bag stands above six places for the code, with the way to a recovery code."
+  },
+  "lib/features/platform_admin/screens/platform_admin_seller_task_approvals_screen.dart#PlatformAdminSellerTaskApprovalsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A box with two keys shows whose decision counts."
+  },
+  "lib/features/platform_admin/screens/platform_admin_sellers_screen.dart#PlatformAdminSellersScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Shops stand with their state and what they wait for."
+  },
+  "lib/features/platform_admin/screens/platform_admin_sessions_screen.dart#PlatformAdminSessionsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each device is a key with its tag and what it was used for last."
+  },
+  "lib/features/platform_admin/screens/platform_admin_shell_screen.dart#PlatformAdminShellScreen": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The platform wears the same hall as the shops, with its own name on it."
+  },
+  "lib/features/platform_admin/screens/platform_admin_sign_in_screen.dart#PlatformAdminSignInScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 6
+    },
+    "ios": [
+      "TargetPlatform.android",
+      "TargetPlatform.iOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "The door of the platform with its own sign."
+  },
+  "lib/features/platform_admin/screens/platform_admin_stock_reviews_screen.dart#PlatformAdminStockReviewsScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A product that is asked about is an outlined vessel with a question on it."
+  },
+  "lib/features/platform_admin/screens/platform_admin_support_issues_screen.dart#PlatformAdminSupportIssuesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "PlatformAssigneeSheet",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each issue is a ticket with number and age on the stub."
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#PlatformAdminThemesScreen": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Every market stands as a phone with its flag and what customers see today."
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_DraftPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The parts of the page stand in their order as they will be drawn."
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_LookPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "_ColourSheet",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A small shop at the top wears every colour while it is chosen."
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_SectionPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "_ColourSheet",
+        "_Pictures",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The pictures of the part run as a strip above its settings."
+  },
+  "lib/features/platform_admin/screens/platform_admin_themes_screen.dart#_VersionsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The versions hang on one line with the published one marked."
+  },
+  "lib/features/platform_admin/widgets/platform_act_flow.dart#askThePlatformOperator": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question names the act and its place, with a reason where one is asked for."
+  },
+  "lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart#PlatformAdminStepUpDialog": {
+    "family": "platform_admin",
+    "kind": "dialog",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A fresh proof is asked for in the frame of a question, with the act that waits for it named."
+  },
+  "lib/features/platform_admin/widgets/platform_assignee_sheet.dart#PlatformAssigneeSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One field for the person who takes the issue, with the issue above it."
+  },
+  "lib/features/platform_admin/widgets/platform_coupon_form_page.dart#PlatformCouponFormPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The coupon is drawn as a ticket while the form is written."
+  },
+  "lib/features/platform_admin/widgets/platform_inside_page.dart#PlatformInsidePage": {
+    "family": "platform_admin",
+    "kind": "frame",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The pages inside a part share one bar with the market under the name."
+  },
+  "lib/features/platform_admin/widgets/platform_order_step_sheet.dart#_OrderSteps": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of the order with its present stop, and the next step as the one act."
+  },
+  "lib/features/platform_admin/widgets/platform_product_details_page.dart#PlatformProductDetailsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The code of the product is drawn as the label it is printed on, over its category and unit."
+  },
+  "lib/features/platform_admin/widgets/platform_product_figures_page.dart#PlatformProductFiguresPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The price hangs as a tag that follows what is typed, the stock is the liquid in a bottle."
+  },
+  "lib/features/platform_admin/widgets/platform_seller_task_sheet.dart#PlatformSellerTaskSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The three tasks are choices, with withholding and approving side by side."
+  },
+  "lib/features/platform_admin/widgets/platform_setting_sheet.dart#PlatformSettingSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One setting at a time with its words and its length."
+  },
+  "lib/features/platform_admin/widgets/platform_signpost_sheet.dart#PlatformSignpostSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Where an alert leads is a signpost with one board for each place."
+  },
+  "lib/features/platform_admin/widgets/platform_stock_review_sheet.dart#PlatformStockReviewSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The question to the shop with the outlined vessel it is about."
+  },
+  "lib/features/platform_admin/widgets/platform_theme_fields.dart#_ColourSheet": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The colour is seen large with words on it that say whether they can be read."
+  },
+  "lib/features/platform_admin/widgets/platform_theme_parts_page.dart#PlatformThemePartsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The ready-made sections stand under each other, each as the strip of a page it would be."
+  },
+  "lib/features/platform_admin/widgets/platform_theme_picture_sheet.dart#_Pictures": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The best size and the formats stand beside the two frames of the picture."
+  },
+  "lib/features/platform_admin/widgets/platform_theme_publication_page.dart#PlatformThemePublicationPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The draft and its two ways, to the site and to the apps, are drawn with what customers see now."
+  },
+  "lib/features/platform_admin/widgets/platform_theme_starts_page.dart#PlatformThemeStartsPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A design begins from another market or from a ready one, each with a small picture."
+  },
+  "lib/features/platform_admin/widgets/platform_trends_stage.dart#_openTheDays": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "charts": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The orders day by day stand as a list with the same figures as the chart, so that no chart needs a finger."
+  },
+  "lib/features/platform_admin/widgets/platform_watched_page.dart#PlatformWatchedPage": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The frame of the pages that watch a market: its markets stand in niches over what each page draws."
+  }
+}

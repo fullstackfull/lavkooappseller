@@ -1,14 +1,18 @@
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/foundation.dart' as foundation;
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_button_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/message_body.dart';
 import 'package:syriacosmeticsmanger/features/chat/widgets/custom_image_pick_bottom_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/chat/controllers/chat_controller.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:flutter/foundation.dart' as foundation;
+import 'package:syriacosmeticsmanger/theme/lavkoo_light.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-
+import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 class SendMessageWidget extends StatefulWidget {
   final int? id;
@@ -64,12 +68,49 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
   }
 
 
+  Future<void> _send(ChatController chats) async {
+    final http.StreamedResponse answer = await chats.sendMessage(
+        MessageBody(sellerId: widget.id, message: _controller.text.trim()));
+    if (answer.statusCode != 200) return;
+
+    LavkooHaptics.light();
+    _controller.clear();
+    if (chats.isSendButtonActive) chats.toggleSendButtonActivity();
+  }
+
+  void _swapFacesAndKeys(ChatController chats) => setState(() {
+        chats.setEmojiPickerValue(!emojiPicker, notify: true);
+        emojiPicker = !emojiPicker;
+        FocusManager.instance.primaryFocus?.unfocus();
+      });
+
+  Widget _field(ChatController chats, LavkooPalette palette) => TextField(
+        controller: _controller,
+        style: LavkooType.note.copyWith(fontSize: 15, height: 1.4, color: palette.text),
+        keyboardType: TextInputType.multiline,
+        minLines: 1,
+        maxLines: 5,
+        onTap: () => setState(() {
+          emojiPicker = false;
+          chats.setEmojiPickerValue(false, notify: true);
+        }),
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: getTranslated('type_here', context),
+          contentPadding: const EdgeInsetsDirectional.fromSTEB(18, 14, 8, 14),
+          suffixIcon: IconButton(
+            tooltip: getTranslated('emoji', context),
+            onPressed: () => _swapFacesAndKeys(chats),
+            icon: Icon(emojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined, color: palette.mutedText),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Consumer<ChatController>(
       builder: (context, chatController, _) {
         final LavkooPalette palette = LavkooPalette.of(context);
-        final bool isReady = _isSendingButtonActive(chatController);
 
         return DecoratedBox(
           decoration: LavkooShape.bar(context),
@@ -77,73 +118,20 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
             top: false,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(6, 8, 10, 8),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  IconButton(
-                    tooltip: getTranslated('add_photos_or_a_video', context),
-                    onPressed: () => showModalBottomSheet(context: context, builder: (context) => CustomImagePickBottomSheet(chatController)),
-                    icon: Icon(Icons.photo_camera_outlined, color: palette.primary),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.end, spacing: 8, children: [
+                  LavkooRoundButtonWidget(
+                    icon: Icons.add_rounded,
+                    label: getTranslated('add_photos_or_a_video', context)!,
+                    size: 50,
+                    onTap: () => showLavkooSheet<void>(context, (_) => CustomImagePickBottomSheet(chatController)),
                   ),
-                  IconButton(
-                    tooltip: getTranslated('attach_a_file', context),
-                    onPressed: () => chatController.pickOtherFile(false),
-                    icon: Icon(Icons.attach_file_rounded, color: palette.primary),
-                  ),
-                  Expanded(
-                    child: TextField(
-                      controller: _controller,
-                      style: robotoRegular.copyWith(fontSize: 15, height: 1.4, color: palette.text),
-                      keyboardType: TextInputType.multiline,
-                      minLines: 1,
-                      maxLines: 5,
-                      onTap: (){
-                        setState(() {
-                          emojiPicker = false;
-                          chatController.setEmojiPickerValue(false, notify: true);
-                        });
-                      },
-                      decoration: InputDecoration(
-                        isDense: true,
-                        hintText: getTranslated('type_here', context),
-                        contentPadding: const EdgeInsetsDirectional.fromSTEB(16, 13, 8, 13),
-                        suffixIcon: IconButton(
-                          tooltip: getTranslated('emoji', context),
-                          onPressed: () {
-                            setState(() {
-                              chatController.setEmojiPickerValue(!emojiPicker, notify: true);
-                              emojiPicker = !emojiPicker;
-                              FocusManager.instance.primaryFocus?.unfocus();
-                            });
-                          },
-                          icon: Icon(emojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined,
-                              color: palette.mutedText),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton.filled(
-                    tooltip: getTranslated('send', context),
-                    onPressed: chatController.isLoading || !isReady ? null : () {
-                      MessageBody messageBody = MessageBody(sellerId: widget.id, message: _controller.text.trim());
-                      chatController.sendMessage(messageBody).then((value){
-                        if(value.statusCode == 200){
-                          _controller.clear();
-                          if (chatController.isSendButtonActive) chatController.toggleSendButtonActivity();
-                        }
-                      });
-                    },
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size.square(LavkooShape.touch),
-                      backgroundColor: palette.primary,
-                      foregroundColor: palette.onPrimary,
-                      disabledBackgroundColor: palette.surfaceAlt,
-                      disabledForegroundColor: palette.mutedText,
-                    ),
-                    icon: chatController.isLoading
-                        ? SizedBox.square(
-                            dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: palette.primary))
-                        : const Icon(Icons.send_rounded, size: 21),
+                  Expanded(child: _field(chatController, palette)),
+                  _SendButton(
+                    isOnItsWay: chatController.isLoading,
+                    onSend: chatController.isLoading || !_isSendingButtonActive(chatController)
+                        ? null
+                        : () => _send(chatController),
                   ),
                 ]),
               ),
@@ -160,7 +148,7 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
                       emojiViewConfig: EmojiViewConfig(
                         backgroundColor: palette.surface,
                         noRecents: Text(getTranslated('no_faces_used_yet', context)!,
-                            textAlign: TextAlign.center, style: robotoRegular.copyWith(fontSize: 15, color: palette.mutedText)),
+                            textAlign: TextAlign.center, style: LavkooType.note.copyWith(fontSize: 15, color: palette.mutedText)),
                         // Issue: https://github.com/flutter/flutter/issues/28894
                         emojiSizeMax: 28 *
                             (foundation.defaultTargetPlatform ==
@@ -193,6 +181,44 @@ class _SendMessageWidgetState extends State<SendMessageWidget> {
           ),
         );
       }
+    );
+  }
+}
+
+/// Lies in the shade while there is nothing to send, and is lit once there is.
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.isOnItsWay, required this.onSend});
+
+  final bool isOnItsWay;
+  final VoidCallback? onSend;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final bool isLit = onSend != null;
+
+    return AnimatedContainer(
+      duration: LavkooMotion.isReducedByDevice(context) ? Duration.zero : LavkooMotion.lightOut,
+      curve: LavkooMotion.curve,
+      width: 50,
+      height: 50,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isLit ? LavkooLight.sandLamp : <Color>[for (final Color _ in LavkooLight.sandLamp) palette.fill],
+        ),
+      ),
+      child: IconButton(
+        tooltip: getTranslated('send', context),
+        onPressed: onSend,
+        icon: Icon(
+          isOnItsWay ? Icons.schedule_rounded : Icons.send_rounded,
+          size: 22,
+          color: isLit ? LavkooLight.onSandLamp : palette.mutedText,
+        ),
+      ),
     );
   }
 }

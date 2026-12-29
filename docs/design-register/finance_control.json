@@ -1,0 +1,14 @@
+{
+  "lib/features/finance_control/screens/finance_control_screen.dart#FinanceControlScreen": {
+    "family": "finance_control",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "lists": 4,
+      "charts": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What was delivered, recorded and paid stand as three vessels side by side for each currency, the simulator and the prices behind their own tabs."
+  }
+}

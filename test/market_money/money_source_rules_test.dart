@@ -113,7 +113,8 @@ final List<({String path, String field, String controller, RegExp call})>
     call: _ownFunctionOutsideAMarket
   ),
   (
-    path: 'lib/features/finance_control/screens/finance_control_screen.dart',
+    path:
+        'lib/features/finance_control/widgets/price_floor_part_widget.dart',
     field: 'the price below which a product is never sold',
     controller: 'controller: _minPrice',
     call: _noFormattersOfItsOwn
@@ -365,7 +366,7 @@ void main() {
         'the price and the discount of the fee simulator are money and take their formatters from the market, its quantity is not money',
         () {
       final String code = _codeOf(
-          'lib/features/finance_control/screens/finance_control_screen.dart');
+          'lib/features/finance_control/widgets/fee_simulator_part_widget.dart');
 
       expect(_callAround(code, "_price, 'price_you_are_considering'"),
           contains('isMoney: true'));

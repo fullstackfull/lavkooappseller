@@ -4,7 +4,6 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// A field whose answer is picked from a list. The list rises as a sheet, and a long one can be
 /// searched.
@@ -17,8 +16,10 @@ class LavkooSelectWidget<T> extends StatelessWidget {
     required this.onChosen,
     this.placeholder,
     this.isRequired = false,
+    this.isNamedAbove = false,
     this.leadingOf,
     this.isTaken,
+    this.fault,
   });
 
   /// Already in the words of the reader, as are [options] and [placeholder].
@@ -29,11 +30,17 @@ class LavkooSelectWidget<T> extends StatelessWidget {
   final String? placeholder;
   final bool isRequired;
 
+  /// Under its name like a [LavkooFieldWidget], for a form that holds both.
+  final bool isNamedAbove;
+
   /// What stands before the words of an option, such as a dot of its colour.
   final Widget Function(T option)? leadingOf;
 
   /// Whether an option was picked before and cannot be picked again.
   final bool Function(T option)? isTaken;
+
+  /// What is wrong with the answer.
+  final String? fault;
 
   static const int _fewEnoughToSee = 8;
 
@@ -48,6 +55,8 @@ class LavkooSelectWidget<T> extends StatelessWidget {
         value: options[chosen],
         placeholder: placeholder,
         isRequired: isRequired,
+        isNamedAbove: isNamedAbove,
+        fault: fault,
         onTap: onChosen == null ? null : () => _open(context),
       );
 }
@@ -92,7 +101,7 @@ class _OptionsState<T> extends State<_Options<T>> {
           Padding(
             padding: const EdgeInsets.all(24),
             child: Text(getTranslated('nothing_found', context) ?? '',
-                style: robotoRegular.copyWith(color: palette.mutedText)),
+                style: LavkooType.note.copyWith(color: palette.mutedText)),
           ),
         for (final MapEntry<T, String> option in shown) _row(palette, option),
       ]),
@@ -111,9 +120,10 @@ class _OptionsState<T> extends State<_Options<T>> {
       selected: isMarked,
       leading: field.leadingOf?.call(option.key),
       title: Text(option.value,
-          style: (isMarked ? robotoBold : robotoRegular).copyWith(
-              fontSize: 14.5,
-              color: isMarked ? palette.primary : palette.text)),
+          style: LavkooType.words(
+              14.5,
+              isMarked ? FontWeight.w700 : FontWeight.w500,
+              isMarked ? palette.primary : palette.text)),
       trailing: isMarked
           ? Icon(Icons.check_rounded, size: 20, color: palette.primary)
           : null,

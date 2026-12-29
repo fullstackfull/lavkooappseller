@@ -1,0 +1,14 @@
+{
+  "lib/features/splash/screens/splash_screen.dart#SplashScreen": {
+    "family": "splash",
+    "kind": "frame",
+    "holds": {},
+    "ios": [
+      "Platform.isAndroid",
+      "Platform.isIOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "The sign of the house stands still until the shop is ready."
+  }
+}

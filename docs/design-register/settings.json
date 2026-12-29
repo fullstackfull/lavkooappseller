@@ -1,0 +1,55 @@
+{
+  "lib/features/settings/screens/order_wise_shipping_add_screen.dart#OrderWiseShippingAddScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "fields": 6
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of delivery is written as the customer will read it."
+  },
+  "lib/features/settings/screens/order_wise_shipping_list_screen.dart#OrderWiseShippingScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ChooseShippingDialogWidget",
+        "_Way._delete"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways of delivery stand with price, time and a switch."
+  },
+  "lib/features/settings/screens/order_wise_shipping_list_screen.dart#_Way._delete": {
+    "family": "settings",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of delivery stands in the question before it is deleted, with what customers lose."
+  },
+  "lib/features/settings/screens/setting_screen.dart#SettingsScreen": {
+    "family": "settings",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ChooseShippingDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The settings stand in named groups with what is chosen today."
+  },
+  "lib/features/settings/widgets/choose_shipping_dialog_widget.dart#ChooseShippingDialogWidget": {
+    "family": "settings",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The way in which delivery is charged is a choice between three drawings."
+  }
+}

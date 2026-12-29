@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_names_field_widget.dart';
 
 import 'support/a_page_with_words.dart';
@@ -34,11 +35,12 @@ void main() {
     await open(tester);
     await tester.enterText(find.byType(TextField).first, 'hu');
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(ListTile, 'Huda Writer'));
+    await tester.tap(find.widgetWithText(LavkooChipWidget, 'Huda Writer'));
     await tester.pumpAndSettle();
 
     expect(names, <String>['Huda Writer']);
-    expect(find.widgetWithText(InputChip, 'Huda Writer'), findsOneWidget);
+    expect(
+        find.widgetWithText(LavkooChipWidget, 'Huda Writer'), findsOneWidget);
     expect(
         tester.widget<TextField>(find.byType(TextField).first).controller!.text,
         isEmpty);

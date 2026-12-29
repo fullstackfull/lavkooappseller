@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_report_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_report_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_report_card.dart';
 
 import 'support/fake_service.dart';
@@ -69,9 +68,7 @@ void main() {
     await tester.pump();
   }
 
-  Finder marketChip(String label) => find.descendant(
-      of: find.byType(PlatformChipRow<String>),
-      matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   Finder inCard(Finder what) =>
       find.descendant(of: find.byType(PlatformReportCard), matching: what);
@@ -151,7 +148,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpReport(tester);
 
-      await tester.tap(marketChip('Saudi Arabia'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Saudi Arabia');
       await tester.pump();
       await tester.pump();
 
@@ -363,7 +360,7 @@ void main() {
       expect(inCard(find.text('Paid orders')), findsNWidgets(2));
       expect(inCard(find.text('Unpaid orders')), findsNWidgets(2));
       expect(inCard(find.text('Money received')), findsNWidgets(2));
-      expect(inCard(find.text('92140.00')), findsOneWidget);
+      expect(inCard(find.text('SAR 92,140.00')), findsOneWidget);
     });
 
     testWidgets(
@@ -428,9 +425,9 @@ void main() {
       await pumpReport(tester, market: 'SA');
 
       expect(inCard(find.text('Tax charged on top')), findsOneWidget);
-      expect(inCard(find.text('21430.80')), findsOneWidget);
+      expect(inCard(find.text('SAR 21,430.80')), findsOneWidget);
       expect(inCard(find.text('Tax inside the price')), findsOneWidget);
-      expect(inCard(find.text('4012.05')), findsOneWidget);
+      expect(inCard(find.text('SAR 4,012.05')), findsOneWidget);
       expect(
           inCard(find.text(
               'These are the amounts the orders recorded, not a tax return.')),
@@ -786,7 +783,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(
           inCard(find.textContaining('A_CURRENCY_CODE_NOBODY_WOULD_EVER_MINT')),
-          findsOneWidget);
+          findsNWidgets(2));
     });
   });
 }

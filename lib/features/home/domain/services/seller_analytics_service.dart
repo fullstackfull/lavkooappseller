@@ -14,4 +14,9 @@ class SellerAnalyticsService implements SellerAnalyticsServiceInterface {
   Future getOrderStatistics(String? type) {
     return sellerAnalyticsRepoInterface.getOrderStatistics(type);
   }
+
+  @override
+  Future getFigures(Map<String, String> period) {
+    return sellerAnalyticsRepoInterface.getFigures(period);
+  }
 }

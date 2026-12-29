@@ -33,16 +33,17 @@ import 'pos_scan/support/harness.dart';
 /// The two lists below are what was looked at: each entry says what the number is, so that a new one is looked at as well.
 const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/seller_center/screens/scorecard_screen.dart': <String, String>{
-    'scorecard.ordersTotal': _count,
     'amount': _count,
   },
+  'lib/features/seller_center/widgets/standing_stage_widget.dart':
+      <String, String>{'scorecard.ordersTotal': _count},
+  'lib/features/seller_center/widgets/look_to_order_widget.dart':
+      <String, String>{'amount': _count},
+  'lib/features/seller_center/widgets/most_viewed_widget.dart':
+      <String, String>{'amount': _count},
   'lib/features/seller_center/screens/analytics_screen.dart': <String, String>{
     'amount': _count,
   },
-  'lib/features/platform_admin/screens/platform_admin_support_issues_screen.dart':
-      <String, String>{'controller.supportIssuesTotal': _count},
-  'lib/features/platform_admin/screens/platform_admin_coupons_screen.dart':
-      <String, String>{'coupon.discount': _theServersText},
   'lib/features/platform_admin/widgets/platform_product_figures_page.dart':
       <String, String>{'amount': _theServersText},
   'lib/features/platform_admin/widgets/platform_coupon_form_page.dart':
@@ -51,18 +52,15 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
       <String, String>{'orders.total': _count},
   'lib/features/platform_admin/widgets/platform_report_card.dart':
       <String, String>{'orders.total': _count},
-  'lib/features/automation/widgets/automation_widgets.dart': <String, String>{
-    'discount == discount.roundToDouble() ? discount.toInt() : discount':
-        'a percentage, not money',
-  },
-  'lib/features/bulk_jobs/widgets/bulk_job_widgets.dart': <String, String>{
+  'lib/features/bulk_jobs/widgets/receipt_of_a_job_widget.dart':
+      <String, String>{'job.total': _count},
+  'lib/features/bulk_jobs/widgets/words_of_a_job.dart': <String, String>{
     'job.total': _count,
   },
-  'lib/features/finance_control/screens/finance_control_screen.dart':
-      <String, String>{
-    'policy.productsWithACost': _count,
-    'policy.productsTotal': _count,
-    'policy.minPrice?': _box,
+  'lib/features/finance_control/widgets/price_floor_part_widget.dart':
+      <String, String>{'widget.policy.minPrice?': _box},
+  'lib/features/statement/widgets/statement_line_widget.dart': <String, String>{
+    'amount': 'written by PriceConverter, after the sign the line gives it',
   },
   'lib/features/reports/screens/order_report_screen.dart': <String, String>{
     'report.total': _count,
@@ -70,34 +68,13 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/reports/screens/product_report_screen.dart': <String, String>{
     'report.listedTotal': _count,
   },
-  'lib/features/product_details/widgets/product_details_widget.dart':
-      <String, String>{'discount.amount': 'a discount in per cent'},
-  'lib/features/ai/controllers/ai_controller.dart': <String, String>{
-    '_pricingModel?.data?.unitPrice': _box,
-    '_pricingModel?.data?.discountAmount': _box,
-    '_pricingModel?.data?.shippingCost': _box,
-  },
-  'lib/features/clearance_sale/controllers/clearance_sale_controller.dart':
-      <String, String>{
-    '_clearanceConfigModel!.discountAmount': _box,
-    '_clearanceConfigModel?.discountAmount ?? 0': _box,
-  },
-  'lib/features/coupon/screens/add_new_coupon_screen.dart': <String, String>{
-    'widget.coupons!.discount':
-        'a discount in per cent; an amount is written beside it by PriceConverter',
-  },
-  'lib/features/shop/screens/other_setup_screen.dart': <String, String>{
-    'profileController.userInfoModel?.minimumOrderAmount?': _box,
-    'profileController.userInfoModel?.freeOverDeliveryAmount?': _box,
-  },
-  'lib/features/shop/screens/shop_screen.dart': <String, String>{
-    '.userInfoModel!.minimumOrderAmount': _box,
-    '.userInfoModel!.freeOverDeliveryAmount': _box,
+  'lib/features/reports/widgets/report_end_widget.dart': <String, String>{
+    'total': _count,
   },
   'lib/features/addProduct/controllers/variation_controller.dart':
-      <String, String>{'gVariation.price': _box},
+      <String, String>{"suggestion.price ?? ''": _box},
   'lib/features/addProduct/controllers/digital_product_controller.dart':
-      <String, String>{'editProduct.digitalVariation![j].price': _box},
+      <String, String>{'product.digitalVariation![j].price': _box},
 };
 
 const String _count = 'a count, not money';
@@ -109,6 +86,7 @@ const String _box =
 /// The files that give a number a count of decimals themselves, and what the number is.
 const Map<String, (int, String)> _fixed = <String, (int, String)>{
   'lib/helper/price_converter.dart': (4, 'a count of reviews in short form'),
+  'lib/helper/counted.dart': (1, 'a count with its thousands apart'),
   'lib/helper/image_size_checker.dart': (4, 'the size of a file'),
   'lib/features/storefront/market_money.dart': (2, 'the writer itself'),
   'lib/common/basewidgets/product_widget.dart': (1, 'a rating'),
@@ -116,26 +94,21 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     1,
     'the size of a file'
   ),
-  'lib/features/control_tower/widgets/control_tower_widgets.dart': (
-    1,
-    'a change in per cent'
-  ),
   'lib/features/seller_center/screens/scorecard_screen.dart': (
-    5,
+    2,
     'ratings and rates in per cent'
+  ),
+  'lib/features/seller_center/widgets/standing_stage_widget.dart': (
+    1,
+    'a rating'
   ),
   'lib/features/seller_center/screens/analytics_screen.dart': (
     1,
     'a rate in per cent'
   ),
-  'lib/features/review/widgets/review_widget.dart': (1, 'a rating'),
-  'lib/features/delivery_man/widgets/delivery_man_card_widget.dart': (
-    2,
-    'a rating and a count of orders'
-  ),
-  'lib/features/delivery_man/widgets/top_delivery_man_widget.dart': (
-    2,
-    'a rating and a count of orders'
+  'lib/features/review/widgets/stars_wall_widget.dart': (
+    1,
+    'the average of the ratings'
   ),
   'lib/features/order_details/widgets/order_earning_widget.dart': (
     1,
@@ -149,39 +122,22 @@ const Map<String, (int, String)> _fixed = <String, (int, String)>{
     2,
     'a place on the map'
   ),
-  'lib/features/order_edit/widgets/edit _product_bottomsheet.dart': (
-    1,
-    'a rating'
-  ),
-  'lib/features/home/widgets/transaction_chart_widget.dart': (
-    1,
-    'the scale beside the chart; the amount under the finger is written by PriceConverter'
-  ),
-  'lib/features/reports/widgets/report_widgets.dart': (
-    1,
-    'the scale beside the chart; the amount under the finger is written by PriceConverter'
-  ),
-  'lib/features/shop/widgets/shop_information_widget.dart': (
+  'lib/features/home/widgets/well_rated_widget.dart': (1, 'a rating'),
+  'lib/features/reports/widgets/sellers_podium_widget.dart': (
     2,
-    'a rating and counts'
-  ),
-  'lib/features/product/widgets/top_most_product_card_widget.dart': (
-    2,
-    'a rating and a count of sales'
-  ),
-  'lib/features/reports/screens/product_report_screen.dart': (
-    5,
     'quantities of products'
   ),
-  'lib/features/action_center/widgets/action_center_widgets.dart': (
-    4,
-    'hours, a score and a stock'
+  'lib/features/product/widgets/product_rating_widget.dart': (1, 'a rating'),
+  'lib/features/product/widgets/rated_product_widget.dart': (1, 'a rating'),
+  'lib/features/reports/screens/product_report_screen.dart': (
+    2,
+    'quantities of products'
   ),
-  'lib/features/product_details/widgets/product_details_widget.dart': (
+  'lib/features/product_details/widgets/product_facts_widget.dart': (
     1,
     'a tax in per cent'
   ),
-  'lib/features/pos/widgets/product_variation_selection_dialog_widget.dart': (
+  'lib/features/product_details/widgets/product_details_review_widget.dart': (
     1,
     'a rating'
   ),
@@ -197,6 +153,9 @@ final RegExp _putIntoAText =
 final RegExp _madeAText = RegExp(
     r'''([\w.!?\[\]]*(?:price|amount|balance|cost|discount|payable)\w*[!?]*)\.toString\(\)''',
     caseSensitive: false);
+
+/// Thousands apart and no decimals: right for a count, never for money.
+final RegExp _madeACount = RegExp(r'([\w.!?\[\]]+)\.grouped\b');
 
 final RegExp _givenDecimals = RegExp(r'\btoStringAsFixed\b|\bNumberFormat\.');
 
@@ -222,6 +181,8 @@ Set<String> amountsWrittenAsTheyAre(String source) {
       if (line.contains(RegExp(r'Text\(|\.text\s*=|\btext:|SnackBar')))
         for (final RegExpMatch match in _madeAText.allMatches(line))
           match.group(1)!,
+      for (final RegExpMatch match in _madeACount.allMatches(line))
+        match.group(1)!,
     ];
     for (final String expression in texts) {
       final String name = expression
@@ -305,6 +266,7 @@ void main() {
         r'Text(order.shippingCost.toString())',
         r'controller.text = order.shippingCost.toString();',
         r"text: 'KD ${wallet?.balance}',",
+        r"Text('${order.orderAmount!.grouped}')",
       ]) {
         expect(amountsWrittenAsTheyAre(offender), isNotEmpty, reason: offender);
       }

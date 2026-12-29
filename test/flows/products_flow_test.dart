@@ -3,19 +3,24 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/filter_model.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/repositories/product_repository.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/services/product_service.dart';
+import 'package:syriacosmeticsmanger/features/product/widgets/delete_product_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/domain/repositories/product_details_repository.dart';
 import 'package:syriacosmeticsmanger/features/product_details/domain/services/product_details_service.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 
 import 'support/fixtures.dart';
 import 'support/flow_harness.dart';
 import 'support/scripted_adapter.dart';
+import 'support/unused_services.dart';
 
 const String _listPath = '/api/v3/seller/products/3/all-products';
 const String _deletePath = '/api/v3/seller/products/delete/7';
@@ -49,11 +54,15 @@ class _ProductsFlow {
           ProductDetailsService(productDetailsRepositoryInterface: ProductDetailsRepository(dioClient: client)),
     );
 
+    final ProfileController seller = ProfileController(profileServiceInterface: UnusedProfileService());
+
     await FlowHarness.pump(tester, providers: [
       ChangeNotifierProvider<ProductController>.value(value: products),
       ChangeNotifierProvider<ProductDetailsController>.value(value: details),
+      ChangeNotifierProvider<ProfileController>.value(value: seller),
     ]);
 
+    addTearDown(seller.dispose);
     addTearDown(products.dispose);
     addTearDown(details.dispose);
 
@@ -72,7 +81,17 @@ class _ProductsFlow {
         () => products.getSellerProductList('3', offset, language, search, filterSearchModel: filter),
       );
 
-  Future<void> delete(WidgetTester tester) => FlowHarness.call(tester, () => products.deleteProduct(Get.context!, 7));
+  Future<String?> delete(WidgetTester tester) => FlowHarness.call(tester, () => products.deleteProduct(7));
+
+  Future<void> askToDelete(WidgetTester tester) async {
+    showLavkooSheet<bool>(Get.context!, (_) => DeleteProductSheetWidget(product: Product.fromJson(productJson())));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> sayYes(WidgetTester tester) async {
+    await FlowHarness.call(tester, () => tester.tap(find.text('Delete')));
+    await tester.pumpAndSettle();
+  }
 
   Future<void> loadDetails(WidgetTester tester) => FlowHarness.call(tester, () => details.getProductDetails(7));
 
@@ -153,6 +172,7 @@ void main() {
           'end_date': '11/15/2026 06:05:00 PM',
           'brand_ids': jsonEncode(<int>[1, 2]),
           'category_ids': jsonEncode(<int>[3]),
+          'filter_category_ids': jsonEncode(<int>[3]),
           'filter_sub_category_ids': jsonEncode(<int>[4]),
           'product_status': jsonEncode(<int>[1]),
           'request_status': '2',
@@ -246,12 +266,12 @@ void main() {
     });
 
     group('a refusal', () {
-      testWidgets('is shown in the server\'s words and leaves the list without a page', (WidgetTester tester) async {
+      testWidgets('is shown in words and leaves the list without a page', (WidgetTester tester) async {
         final _ProductsFlow flow = await _ProductsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
 
         await flow.loadPage(tester);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.products.sellerProductModel, isNull);
         expect(flow.products.isLoading, isFalse);
       });
@@ -268,7 +288,7 @@ void main() {
         await flow.loadPage(tester);
         await flow.loadPage(tester, offset: 2);
 
-        expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+        expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
         expect(flow.products.sellerProductModel!.products!.map((product) => product.id), <int?>[7]);
       });
     });
@@ -324,30 +344,39 @@ void main() {
       FlowHarness.expectSignedIn(flow.adapter.only);
     });
 
-    testWidgets('that was accepted is told to the seller and closes the screen it was started from',
+    testWidgets('that was accepted is told to the seller in the sheet it was started from, which closes on a touch',
         (WidgetTester tester) async {
       final _ProductsFlow flow = await _ProductsFlow.pump(
         tester,
         ScriptedAdapter.always(ScriptedAnswer.json(<String, Object?>{'message': 'successfully product deleted!'})),
       );
+      await flow.askToDelete(tester);
 
-      await flow.delete(tester);
+      await flow.sayYes(tester);
 
-      expect(FlowHarness.shown(tester), <String>[_enDeleted]);
-      expect(FlowHarness.screenIsOpen(tester), isFalse);
-    });
+      expect(find.text(_enDeleted), findsOneWidget);
+      expect(FlowHarness.shown(tester), isEmpty, reason: 'the sheet says it, and no message says it a second time');
 
-    testWidgets('that the server refuses is shown in its words and leaves the screen open',
-        (WidgetTester tester) async {
-      final _ProductsFlow flow = await _ProductsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
 
-      await flow.delete(tester);
-
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(find.byType(DeleteProductSheetWidget), findsNothing);
       expect(FlowHarness.screenIsOpen(tester), isTrue);
     });
 
-    testWidgets('survives a transport failure, leaves the screen open, and sends the same delete again on retry',
+    testWidgets('that the server refuses is shown in its words and leaves the sheet open',
+        (WidgetTester tester) async {
+      final _ProductsFlow flow = await _ProductsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
+      await flow.askToDelete(tester);
+
+      await flow.sayYes(tester);
+
+      expect(find.text(permissionRefusalShown), findsOneWidget);
+      expect(find.text(_enDeleted), findsNothing);
+      expect(find.byType(DeleteProductSheetWidget), findsOneWidget);
+    });
+
+    testWidgets('survives a transport failure, leaves the sheet open, and sends the same delete again on retry',
         (WidgetTester tester) async {
       final _ProductsFlow flow = await _ProductsFlow.pump(
         tester,
@@ -356,18 +385,19 @@ void main() {
           ScriptedAnswer.json(<String, Object?>{'message': 'successfully product deleted!'}),
         ]),
       );
+      await flow.askToDelete(tester);
 
-      await flow.delete(tester);
+      await flow.sayYes(tester);
 
-      expect(FlowHarness.shown(tester), <String>[_enNoInternet]);
-      expect(FlowHarness.screenIsOpen(tester), isTrue);
+      expect(find.text(_enNoInternet), findsOneWidget);
+      expect(find.byType(DeleteProductSheetWidget), findsOneWidget);
 
-      await FlowHarness.dismissToast(tester);
-      await flow.delete(tester);
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+      await flow.sayYes(tester);
 
-      expect(flow.adapter.requests.map((request) => request.path), <String>[_deletePath, _deletePath]);
-      expect(FlowHarness.shown(tester), <String>[_enDeleted]);
-      expect(FlowHarness.screenIsOpen(tester), isFalse);
+      expect(flow.adapter.requests.take(2).map((request) => request.path), <String>[_deletePath, _deletePath]);
+      expect(find.text(_enDeleted), findsOneWidget);
     });
   });
 
@@ -459,7 +489,7 @@ void main() {
       expect(flow.details.productDetails!.status, 1);
     });
 
-    testWidgets('that cannot be reached for the product details is shown in the server\'s words',
+    testWidgets('that cannot be reached for the product details is shown in words',
         (WidgetTester tester) async {
       final _ProductsFlow flow = await _ProductsFlow.pump(
           tester, ScriptedAdapter.always(errorsRefusal('product', 'Product not found.', status: 404)));

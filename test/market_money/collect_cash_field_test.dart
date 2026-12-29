@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
@@ -76,7 +77,7 @@ class _RecordingDeliveryService implements DeliveryServiceInterface {
       throw UnimplementedError();
 
   @override
-  Future<dynamic> getDeliverymanOrderHistoryLog(int? orderId) =>
+  Future<ApiResponse> getDeliverymanOrderHistoryLog(int? orderId) =>
       throw UnimplementedError();
 
   @override

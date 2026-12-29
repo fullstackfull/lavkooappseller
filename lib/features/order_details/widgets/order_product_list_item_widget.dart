@@ -1,289 +1,202 @@
-import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'dart:io';
-import 'dart:isolate';
-import 'dart:ui';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_downloader/flutter_downloader.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_price_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_product_name_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
-import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
+import 'package:syriacosmeticsmanger/features/order_details/widgets/file_of_digital_goods_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
-import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
+import 'package:syriacosmeticsmanger/helper/counted.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/utill/app_constants.dart';
-import 'package:syriacosmeticsmanger/utill/dimensions.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/localization/served_words.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-import 'package:syriacosmeticsmanger/core/app_context.dart';
+/// One line of an order: its photograph with how many of it on the corner, its name and kind, and the
+/// price of one. A digital product has its file under it.
+class OrderedProductListItemWidget extends StatelessWidget {
+  const OrderedProductListItemWidget(
+      {super.key, required this.orderDetailsModel, required this.index});
 
+  final OrderDetailsModel orderDetailsModel;
 
+  /// Its place in the order, by which the download that is going on is told.
+  final int index;
 
-class OrderedProductListItemWidget extends StatefulWidget {
-  final OrderDetailsModel? orderDetailsModel;
-  final String? paymentStatus;
-  final OrderModel? orderModel;
-  final int? orderId;
-  final int? index;
-  final int? length;
-  const OrderedProductListItemWidget({super.key, this.orderDetailsModel, this.paymentStatus, this.orderModel, this.orderId, this.index, this.length});
+  bool get _isDigital =>
+      orderDetailsModel.productDetails?.productType == 'digital';
 
-  @override
-  State<OrderedProductListItemWidget> createState() => _OrderedProductListItemWidgetState();
-}
+  bool get _isMadeAfterTheSale =>
+      orderDetailsModel.productDetails?.digitalProductType ==
+      'ready_after_sell';
 
-class _OrderedProductListItemWidgetState extends State<OrderedProductListItemWidget> {
-  final ReceivePort _port = ReceivePort();
-
-
-  @override
-  void initState() {
-    super.initState();
-
-    IsolateNameServer.registerPortWithName(_port.sendPort, 'downloader_send_port');
-    _port.listen((dynamic data) {
-      setState((){ });
-    });
-
-    FlutterDownloader.registerCallback(downloadCallback);
-  }
-
-  static void downloadCallback(String id, int status, int progress) {
-    final SendPort? send = IsolateNameServer.lookupPortByName('downloader_send_port');
-    send?.send([id, status, progress]);
-  }
-
-
-  PlatformFile? fileNamed;
-  File? file;
-  int?  fileSize;
-  DigitalVariation? digitalVariation;
-  Variation? variation;
   @override
   Widget build(BuildContext context) {
-    if(widget.orderDetailsModel!.productDetails != null && widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty && widget.orderDetailsModel!.productDetails?.productType == 'digital') {
-      for(DigitalVariation dv in widget.orderDetailsModel!.productDetails!.digitalVariation ?? []) {
-        if(dv.variantKey == widget.orderDetailsModel!.variant){
-          digitalVariation = dv;
-        }
-      }
-    }
-
-    if (widget.orderDetailsModel?.productDetails?.productType == 'physical' && widget.orderDetailsModel!.productDetails?.variation != null && widget.orderDetailsModel!.productDetails!.variation!.isNotEmpty) {
-      for(Variation v in widget.orderDetailsModel!.productDetails!.variation ?? []) {
-        if(v.type == widget.orderDetailsModel!.variant){
-          variation = v;
-        }
-      }
-    }
-
-    if (widget.orderDetailsModel!.productDetails == null) return const SizedBox();
-
     final LavkooPalette palette = LavkooPalette.of(context);
-    final product = widget.orderDetailsModel!.productDetails!;
-    final bool hasVariant = widget.orderDetailsModel!.variant != null && widget.orderDetailsModel!.variant!.isNotEmpty;
-    final double price = (hasVariant && product.productType == 'digital' && digitalVariation != null) ?
-      double.parse(digitalVariation!.price!.toString()) :
-      (product.productType == 'physical' && product.variation != null && product.variation!.isNotEmpty) ?
-      variation?.price ?? 0 : product.unitPrice!.toDouble();
-    final bool hasDiscount = (product.discount ?? 0) > 0;
+    final ProductDetails? product = orderDetailsModel.productDetails;
+    if (product == null) return const SizedBox.shrink();
 
-    return Column(children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Stack(children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(LavkooShape.inner),
-                child: CustomImageWidget(height: 72, width: 72,
-                  image: '${product.thumbnailFullUrl?.path}'),
-              ),
+    final String kind =
+        ServedWords.ofKind(orderDetailsModel.variant ?? '', context);
+    final int pieces = orderDetailsModel.qty ?? 0;
 
-              if(hasDiscount || product.clearanceSale != null)
-                PositionedDirectional(bottom: 4, start: 4, child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(color: palette.primary, borderRadius: BorderRadius.circular(LavkooShape.button)),
-                  child: Text(PriceConverter.percentageCalculation(
-                      context,
-                      product.unitPrice,
-                      product.clearanceSale != null ? product.clearanceSale?.discountAmount : product.discount,
-                      product.clearanceSale != null ? product.clearanceSale?.discountType : product.discountType,
-                    ), style: robotoBold.copyWith(color: palette.onPrimary, fontSize: 11)),
-                )),
-            ]),
-            const SizedBox(width: 12),
-
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(product.name ?? '',
-                  style: robotoMedium.copyWith(fontSize: 14, height: 1.4, color: palette.text),
-                  maxLines: 2, overflow: TextOverflow.ellipsis),
-                if(hasVariant)
-                  Text(widget.orderDetailsModel!.variant!,
-                    style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText)),
-                const SizedBox(height: 6),
-                Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Text(PriceConverter.convertPrice(context, price, discount: product.discount, discountType: product.discountType),
-                    style: robotoBold.copyWith(fontSize: 14.5, color: palette.primary)),
-                  if(hasDiscount)
-                    Text(PriceConverter.convertPrice(context, price),
-                      style: robotoRegular.copyWith(fontSize: 12.5, color: palette.mutedText, decoration: TextDecoration.lineThrough)),
-                ]),
-              ]),
+    return Column(children: <Widget>[
+      MergeSemantics(
+        child: Row(children: <Widget>[
+          _Photo(url: product.thumbnailFullUrl?.path ?? '', pieces: pieces),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                LavkooProductNameWidget(name: product.name, maxLines: 4),
+                if (kind.isNotEmpty)
+                  Text(kind,
+                      style: LavkooType.note
+                          .copyWith(height: 1.4, color: palette.secondText)),
+                Text(Counted.pieces.inWords(context, pieces),
+                    semanticsLabel: '${getTranslated('qty', context)}: $pieces',
+                    style: LavkooType.note
+                        .copyWith(height: 1.4, color: palette.mutedText)),
+              ],
             ),
-            const SizedBox(width: 8),
-
-            Semantics(
-              label: '${getTranslated('qty', context)}: ${widget.orderDetailsModel!.qty}',
-              excludeSemantics: true,
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 40),
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                decoration: BoxDecoration(color: palette.surfaceAlt, borderRadius: BorderRadius.circular(LavkooShape.button)),
-                child: Text('\u00d7 ${widget.orderDetailsModel!.qty}', textDirection: TextDirection.ltr,
-                  style: robotoBold.copyWith(fontSize: 13, color: palette.text)),
-              ),
-            ),
-          ]),
-
-
-          SizedBox(height: widget.orderDetailsModel!.productDetails!.productType =='digital'?
-          Dimensions.paddingSizeSmall : 0),
-          widget.orderDetailsModel!.productDetails!.productType =='digital' ?
-          Consumer<OrderDetailsController>(
-              builder: (context, orderDetailsController, _) {
-                return Row(mainAxisAlignment: MainAxisAlignment.end,crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  FilledButton.icon(
-                    onPressed: () {
-                      if(widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell' &&
-                          widget.orderDetailsModel!.digitalFileAfterSell == null ){
-                        showCustomSnackBarWidget(getTranslated('product_not_uploaded_yet', context), context, isToaster: true);
-                      }else{
-                        _downloadProduct(widget.index!);
-                      }
-                    },
-                    icon: (orderDetailsController.isDownloadLoading && orderDetailsController.downloadIndex == widget.index) ?
-                      SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onPrimary)) :
-                      const Icon(Icons.download_rounded, size: 18),
-                    label: Text('${getTranslated('download', context)}'),
-                  ),
-                  const SizedBox(width: Dimensions.paddingSizeDefault),
-                  widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell' ?
-                  Expanded(
-                    child: Column(children: [
-                      InkWell(onTap: ()async {
-                        List<String> disallowedFileExtensions = [];
-                        disallowedFileExtensions.addAll(AppConstants.disallowedExtensions);
-
-                        if(AppConstants.demo) {
-                          disallowedFileExtensions.addAll(['zip']);
-                        }
-
-                        FilePickerResult? result = await FilePicker.platform.pickFiles();
-
-                        bool hasInvalidFile = false;
-
-                        if(result != null) {
-                          if (disallowedFileExtensions.contains(result.files.first.extension?.toLowerCase())) {
-                            hasInvalidFile = true;
-                            result = null;
-                          }
-                        }
-
-                        if(hasInvalidFile) {
-                          showCustomSnackBarWidget('${getTranslated('invalid_file_type', Get.context!)} ', Get.context!, sanckBarType: SnackBarType.error);
-                        }
-
-                        ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-
-                        if (result != null) {
-                          file = File(result.files.single.path!);
-                          double fileSizeInMB = ImageValidationHelper.getFileSizeFromFile(file!);
-
-                          if(fileSizeInMB > (configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)) {
-                            if(context.mounted){
-                              showCustomSnackBarWidget('${getTranslated('maximum_image_size', context)} ${(configModel?.systemGeneralFileUploadMaxSize ?? AppConstants.fileImageMaxLimit)}MB', context, sanckBarType: SnackBarType.warning);
-                            }
-                          } else {
-                            fileSize = await file!.length();
-                            fileNamed = result.files.first;
-                            orderDetailsController.setSelectedFileName(file);
-                          }
-                        } else {
-
-                        }
-                      },
-                        child: Builder(
-                            builder: (context) {
-                              return Column(mainAxisAlignment: MainAxisAlignment.center,crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    widget.orderDetailsModel!.digitalFileAfterSell != null && fileNamed == null?
-                                    Text(widget.orderDetailsModel!.digitalFileAfterSell!, maxLines: 2,overflow: TextOverflow.ellipsis,
-                                        style: robotoRegular.copyWith()):
-                                    Text(fileNamed != null? fileNamed?.name??'':'',maxLines: 2,overflow: TextOverflow.ellipsis,
-                                        style: robotoRegular.copyWith()),
-                                    if(fileNamed == null)
-                                    IgnorePointer(child: OutlinedButton.icon(onPressed: () {},
-                                      icon: const Icon(Icons.attach_file_rounded, size: 18),
-                                      label: Text('${getTranslated('choose_file', context)}'))),
-                                  ]);
-                            }
-                        ),
-                      ),
-
-                      if(fileNamed != null)
-                      FilledButton.icon(
-                        onPressed: () async {
-                          final ApiResponse answer = await orderDetailsController.uploadReadyAfterSellDigitalProduct(context, orderDetailsController.selectedFileForImport,
-                              Provider.of<AuthController>(context, listen: false).getUserToken(), widget.orderDetailsModel!.id.toString());
-                          if (answer.response?.statusCode != 200) return;
-
-                          if (mounted) setState(() => fileNamed = null);
-                          final int? orderId = widget.orderDetailsModel!.orderId;
-                          if (orderId != null) await orderDetailsController.getOrderDetails('$orderId');
-                        },
-                        icon: orderDetailsController.isUploadLoading ?
-                          SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2, color: palette.onPrimary)) :
-                          const Icon(Icons.upload_rounded, size: 18),
-                        label: Text('${getTranslated('upload', context)}'),
-                      ),
-                    ]),
-                  ) : const SizedBox()
-                ]);
-              }
-          ) : const SizedBox(),
-        ]);
+          ),
+          const SizedBox(width: 12),
+          _PriceOfOne(product: product, price: _price, pieces: pieces),
+        ]),
+      ),
+      if (_isDigital)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: FileOfDigitalGoodsWidget(
+            goods: orderDetailsModel,
+            index: index,
+            isMadeAfterTheSale: _isMadeAfterTheSale,
+            onDownload: () => _downloadProduct(context),
+          ),
+        ),
+    ]);
   }
 
-  void _downloadProduct(int index ){
+  /// Of the kind that was chosen, where the product has kinds.
+  double get _price {
+    final ProductDetails product = orderDetailsModel.productDetails!;
+    final String? chosen = orderDetailsModel.variant;
+    final List<Variation> kinds = product.variation ?? const <Variation>[];
+
+    if (_isDigital && (chosen?.isNotEmpty ?? false)) {
+      for (final DigitalVariation kind
+          in product.digitalVariation ?? const <DigitalVariation>[]) {
+        if (kind.variantKey == chosen) {
+          return doubleOf(kind.price) ?? 0;
+        }
+      }
+    }
+    if (product.productType == 'physical' && kinds.isNotEmpty) {
+      return kinds
+              .where((Variation kind) => kind.type == chosen)
+              .lastOrNull
+              ?.price ??
+          0;
+    }
+    return product.unitPrice?.toDouble() ?? 0;
+  }
+
+  void _downloadProduct(BuildContext context) {
     // Read, not interpolated. A file the platform cannot address answers `path: null` beside its 404, and interpolating that
     // null handed the downloader the four letters "null" as a URL (K-17).
-    final bool afterSell = widget.orderDetailsModel!.productDetails!.digitalProductType == 'ready_after_sell';
-    final ImageFullUrl? file = afterSell
-        ? widget.orderDetailsModel?.digitalFileAfterSellFullUrl
-        : widget.orderDetailsModel?.productDetails?.digitalFileReadyFullUrl;
+    final ImageFullUrl? file = _isMadeAfterTheSale
+        ? orderDetailsModel.digitalFileAfterSellFullUrl
+        : orderDetailsModel.productDetails?.digitalFileReadyFullUrl;
 
     String url = file?.path ?? '';
 
-    String filename = file?.key ?? '';
-
-    Provider.of<OrderDetailsController>(context, listen: false).productDownload(
-        url: url,
-        fileName: filename,
-        index: index
-    );
+    context.read<OrderDetailsController>().productDownload(
+        url: url, fileName: file?.key ?? '', index: index);
   }
-
 }
 
+/// More than one of a thing is easily overlooked while an order is packed: the count lies on the picture.
+class _Photo extends StatelessWidget {
+  const _Photo({required this.url, required this.pieces});
 
+  final String url;
+  final int pieces;
 
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
 
+    return ExcludeSemantics(
+      child: Stack(clipBehavior: Clip.none, children: <Widget>[
+        LavkooPhotoWidget.arched(url: url, size: 66),
+        if (pieces > 1)
+          PositionedDirectional(
+            bottom: -5,
+            end: -7,
+            child: Container(
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
+              padding: const EdgeInsets.symmetric(horizontal: 7),
+              alignment: Alignment.center,
+              decoration: ShapeDecoration(
+                shape: StadiumBorder(
+                    side: BorderSide(color: palette.surface, width: 2)),
+                color: palette.badge,
+              ),
+              child: Text('$pieces',
+                  style: LavkooType.words(
+                      15, FontWeight.w800, palette.onBadge)),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+class _PriceOfOne extends StatelessWidget {
+  const _PriceOfOne(
+      {required this.product, required this.price, required this.pieces});
+
+  final ProductDetails product;
+  final double price;
+  final int pieces;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isReduced = (product.discount ?? 0) > 0;
+    final bool isInTheSale = product.clearanceSale != null;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        LavkooPriceWidget(
+          align: CrossAxisAlignment.end,
+          now: PriceConverter.convertPrice(context, price,
+              discount: product.discount, discountType: product.discountType),
+          before:
+              isReduced ? PriceConverter.convertPrice(context, price) : null,
+          off: isReduced || isInTheSale
+              ? PriceConverter.percentageCalculation(
+                  context,
+                  product.unitPrice,
+                  isInTheSale
+                      ? product.clearanceSale?.discountAmount
+                      : product.discount,
+                  isInTheSale
+                      ? product.clearanceSale?.discountType
+                      : product.discountType,
+                )
+              : null,
+        ),
+        if (pieces > 1)
+          Text(getTranslated('each_piece', context)!,
+              style: LavkooType.small.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: LavkooPalette.of(context).mutedText)),
+      ],
+    );
+  }
+}

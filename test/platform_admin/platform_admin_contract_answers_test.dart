@@ -22,6 +22,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_setting_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_stock_review_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_support_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 
 import 'support/contract.dart';
 
@@ -71,6 +72,9 @@ void main() {
     'error_order_market_not_recorded',
     'error_step_up_required',
     'error_unauthenticated',
+    'figures_all',
+    'figures_all_sold',
+    'figures_sa',
     'health',
     'inventory_qa',
     'inventory_sa',
@@ -124,6 +128,59 @@ void main() {
         expect(answer['status'], isA<int>(), reason: name);
         expect(answer['body'], isA<Map<String, dynamic>>(), reason: name);
       }
+    });
+  });
+
+  /// The three files of this route come from the server's own branch for it, which was not merged when they were copied. A
+  /// server without the route answers 404, and the page is then what it was.
+  group('GET /figures', () {
+    test('is read as the orders of every day, of all markets and of each', () {
+      final PlatformTrends trends =
+          PlatformTrends.fromJson(contractData('figures_all_sold'));
+
+      expect(trends.window.from, '2026-11-11');
+      expect(trends.window.days, 7);
+      expect(trends.words.period, '11 – 17 November 2026');
+      expect(trends.words.marks, hasLength(7));
+      expect(trends.words.days.first, 'Wednesday 11 November');
+      expect(trends.orders.count, 7);
+      expect(trends.orders.change, 600);
+      expect(trends.orders.perDay, hasLength(7));
+      expect(trends.markets.map((PlatformMarketTrend market) => market.market),
+          <String>['SA', 'AE', 'KW', 'QA', 'BH', 'OM']);
+      expect(trends.marketOf('AE')?.orders.change, isNull,
+          reason: 'nothing was ordered before, so there is nothing to compare');
+    });
+
+    test('keeps the currencies of a market apart, in the words of the server',
+        () {
+      final List<PlatformSalesTrend> sales =
+          PlatformTrends.fromJson(contractData('figures_all_sold'))
+              .marketOf('SA')!
+              .sales;
+
+      expect(sales.map((PlatformSalesTrend sale) => sale.sold),
+          <String>['4.500KWD', '439.95SAR']);
+      expect(sales.last.average, '219.98SAR');
+      expect(sales.last.back, isNull, reason: 'nothing went back');
+      expect(sales.last.heights, <int?>[0, 0, 0, 0, 1000, 0, 419]);
+    });
+
+    test('names what went back only where something did', () {
+      final PlatformMarketTrend kuwait =
+          PlatformTrends.fromJson(contractData('figures_all_sold'))
+              .marketOf('KW')!;
+
+      expect(kuwait.sales.single.back, '9.250KWD');
+    });
+
+    test('has no sales where the orders do not record their currency', () {
+      final PlatformTrends trends =
+          PlatformTrends.fromJson(contractData('figures_sa'));
+
+      expect(trends.markets.single.sales, isEmpty);
+      expect(trends.orders.perDay.last, isNull,
+          reason: 'the days of the week that have not come yet');
     });
   });
 

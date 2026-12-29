@@ -22,7 +22,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
 import 'package:syriacosmeticsmanger/main.dart' as app;
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
@@ -326,7 +326,7 @@ void main() {
         find.descendant(
             of: find.ancestor(
                 of: find.textContaining(_order),
-                matching: find.byType(PlatformRowWidget)),
+                matching: find.byType(PlatformOrderTile)),
             matching: find.text(word('platform_admin_move_order'))),
         then: find.byType(BottomSheet));
     await wait(2200);

@@ -1,0 +1,50 @@
+{
+  "lib/features/returns/screens/return_details_screen.dart#ReturnDetailsScreen": {
+    "family": "returns",
+    "kind": "page",
+    "holds": {
+      "lists": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The return leads with its goods and its way, the effect on the balance stands on a paper."
+  },
+  "lib/features/returns/screens/returns_screen.dart#ReturnsScreen": {
+    "family": "returns",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each return is a parcel with the stops it has passed."
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#ReceiveReturnSheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Whether the goods can be sold again is answered on two pictures."
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#RejectReturnSheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The goods that are not taken back stand over the reason, which has to be given."
+  },
+  "lib/features/returns/widgets/return_deed_sheets.dart#ReturnOnItsWaySheetWidget": {
+    "family": "returns",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The number of the parcel can be kept with the step."
+  }
+}

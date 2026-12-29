@@ -55,9 +55,9 @@ class SplashController extends ChangeNotifier {
 
   BuildContext? _buildContext;
 
-  ///Refector this
+  /// Reads the settings of the platform. Those the app already holds stay until the new ones are here, and stay when they do not come:
+  /// every page that writes an amount leans on them.
   Future<bool> initConfig() async {
-    _configModel = null;
     _hasConnection = true;
     ApiResponse apiResponse = await serviceInterface.getConfig();
     bool isSuccess;

@@ -23,6 +23,29 @@
       "path": "tool/draw_the_app_test.dart",
       "line": 266,
       "reason": "An all-zero number nobody can own, typed by a drawing tool to fill a sign-in field; the tool no longer has it, and it stands only in an earlier commit of this change."
+    },
+    {
+      "rule": "credential-file",
+      "path": "docs/design-register/auth.json",
+      "reason": "The register of how the screens of the feature `auth` are drawn: names of widgets and one sentence about each. It holds no credential; only its file name looks like one."
+    },
+    {
+      "rule": "credential-literal",
+      "path": "lib/features/delivery_man/helper/faults_of_a_rider.dart",
+      "line": 59,
+      "reason": "The KEY of the sentence that says a password is too short, not a password."
+    },
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/pages_of_the_till.dart",
+      "line": 158,
+      "reason": "A made-up number of a made-up customer, typed by the tool that draws the till; its digits are zeros and a counter."
+    },
+    {
+      "rule": "saudi-mobile-number",
+      "path": "tool/pages_of_the_till.dart",
+      "line": 172,
+      "reason": "A made-up number of a made-up customer, typed by the tool that draws the till; its digits are zeros and a counter."
     }
   ]
 }

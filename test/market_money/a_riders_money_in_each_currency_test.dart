@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/rider_balance_model.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
@@ -249,7 +251,7 @@ void main() {
       final _RecordingDeliveryService service =
           await _show(tester, _dialog(<Map<String, dynamic>>[_riyals]));
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(LavkooSegmentsWidget<RiderBalance>), findsNothing);
       expect(find.text('SR'), findsOneWidget);
       expect(find.textContaining('40.00SR'), findsOneWidget);
       await _collect(tester, '12.5');
@@ -262,9 +264,9 @@ void main() {
       final _RecordingDeliveryService service = await _show(
           tester, _dialog(<Map<String, dynamic>>[_riyals, _dinars]));
 
-      expect(find.byType(ChoiceChip), findsNWidgets(2));
+      expect(find.byType(LavkooSegmentsWidget<RiderBalance>), findsOneWidget);
       expect(find.text('40.00 SAR'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'KWD'));
+      await tester.tap(find.text('KWD'));
       await tester.pump();
       expect(find.text('10.500 KWD'), findsOneWidget);
       expect(find.text('40.00 SAR'), findsNothing);
@@ -279,7 +281,7 @@ void main() {
         (WidgetTester tester) async {
       final _RecordingDeliveryService service = await _show(
           tester, _dialog(<Map<String, dynamic>>[_riyals, _dinars]));
-      await tester.tap(find.widgetWithText(ChoiceChip, 'KWD'));
+      await tester.tap(find.text('KWD'));
       await tester.pump();
 
       await _collect(tester, '20');
@@ -292,7 +294,7 @@ void main() {
       final _RecordingDeliveryService service =
           await _show(tester, _dialog(<Map<String, dynamic>>[_dinars]));
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(LavkooSegmentsWidget<RiderBalance>), findsNothing);
       await _collect(tester, '1.250');
       expect(service.collected, <(String, String?)>[('1.250', 'KWD')]);
     });
@@ -325,7 +327,9 @@ void main() {
         (WidgetTester tester) async {
       await show(tester, <Map<String, dynamic>>[_riyals, _dinars]);
 
-      expect(find.text('40.00 SAR\n10.500 KWD'), findsOneWidget);
+      final Offset riyals = tester.getTopLeft(find.text('40.00 SAR'));
+      final Offset dinars = tester.getTopLeft(find.text('10.500 KWD'));
+      expect(riyals.dy, lessThan(dinars.dy));
       expect(tester.takeException(), isNull);
     });
 

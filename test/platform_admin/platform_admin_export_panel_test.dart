@@ -99,7 +99,7 @@ void main() {
 
   Future<void> typeTheCode(WidgetTester tester, String code) async {
     await tester.enterText(find.byType(TextField), code);
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Verify'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Verify'));
     await tester.pumpAndSettle();
   }
 

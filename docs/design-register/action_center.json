@@ -1,0 +1,23 @@
+{
+  "lib/features/action_center/screens/action_center_screen.dart#ActionCenterScreen": {
+    "family": "action_center",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "RefusedListingWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "All that waits is counted once at the top as four urgencies, and below stands one card for each kind of work with its goods as rows."
+  },
+  "lib/features/action_center/widgets/refused_listing_widget.dart#RefusedListingWidget": {
+    "family": "action_center",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The refused product and the reason of the platform stand together with the way to put it right."
+  }
+}

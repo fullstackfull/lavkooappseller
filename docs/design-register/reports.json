@@ -1,0 +1,51 @@
+{
+  "lib/features/reports/screens/order_report_screen.dart#OrderReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 4,
+      "opens": [
+        "ReportExportButtonWidget._choose"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Settled and due are one bar over the days, and the orders are one dot each."
+  },
+  "lib/features/reports/screens/product_report_screen.dart#ProductReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 2,
+      "opens": [
+        "ReportExportButtonWidget._choose"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The best sellers stand on steps under the figure of the period."
+  },
+  "lib/features/reports/screens/stock_report_screen.dart#StockReportScreen": {
+    "family": "reports",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ReportExportButtonWidget._choose"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The vessels of the lowest stock stand on one shelf above the list."
+  },
+  "lib/features/reports/widgets/report_export_button_widget.dart#ReportExportButtonWidget._choose": {
+    "family": "reports",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The kinds of file stand under each other, each with its sign."
+  }
+}

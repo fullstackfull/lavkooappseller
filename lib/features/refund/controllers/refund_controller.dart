@@ -1,203 +1,178 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_details_model.dart';
+import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_facts.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/services/refund_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/refund/enums/refund_period_enum.dart';
+import 'package:syriacosmeticsmanger/features/refund/enums/refund_stand_enum.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/utill/app_constants.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
-
+/// The requests for money of the shop's customers: the list, one of them in full, and the shop's answer.
 class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
-  final RefundServiceInterface refundServiceInterface;
   RefundController({required this.refundServiceInterface});
 
+  final RefundServiceInterface refundServiceInterface;
+
+  /// The page of one request says for itself that it could not be read.
+  static const String oneRequest = 'one request';
+
+  /// After "all", in the order they are chosen from.
+  static const List<RefundStand> stands = <RefundStand>[
+    RefundStand.waiting,
+    RefundStand.approved,
+    RefundStand.rejected,
+    RefundStand.refunded,
+  ];
 
   List<RefundModel>? _refundList;
-  List<RefundModel>? get refundList => _refundList ?? _refundList;
-
-  List<RefundModel>? _pendingList;
-  List<RefundModel>? _approvedList;
-  List<RefundModel>? _deniedList;
-  List<RefundModel>? _doneList;
-
-  List<RefundModel>? get pendingList => _pendingList ?? _pendingList;
-  List<RefundModel>? get approvedList => _approvedList ?? _approvedList;
-  List<RefundModel>? get deniedList => _deniedList ?? _deniedList;
-  List<RefundModel>? get doneList => _doneList ?? _doneList;
+  List<RefundModel>? get refundList => _refundList;
 
   RefundModel? _refundModel;
   RefundModel? get refundModel => _refundModel;
 
+  RefundDetailsModel? _refundDetailsModel;
+  RefundDetailsModel? get refundDetailsModel => _refundDetailsModel;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
+  /// 0 for all of them, and otherwise one more than the place in [stands].
   int _refundTypeIndex = 0;
   int get refundTypeIndex => _refundTypeIndex;
 
-  final List<String> _refundStatusList = [];
-  String _refundStatusType = '';
-  List<String> get refundStatusList => _refundStatusList;
-  String get refundStatusType => _refundStatusType;
+  RefundPeriod _period = RefundPeriod.all;
+  RefundPeriod get period => _period;
+  String? _from;
+  String? _to;
 
-  RefundDetailsModel? _refundDetailsModel;
-  RefundDetailsModel? get refundDetailsModel => _refundDetailsModel;
-  final bool _isSendButtonActive = false;
-  bool get isSendButtonActive => _isSendButtonActive;
-  final bool _adminReplied = true;
-  bool get adminReplied => _adminReplied;
+  List<RefundModel> thoseThatStand(RefundStand stand) => <RefundModel>[
+        for (final RefundModel refund in _refundList ?? const <RefundModel>[])
+          if (refund.stand == stand) refund,
+      ];
 
-  bool _showRejectButton = false;
-  bool get showRejectButton => _showRejectButton;
-
-
-  bool?_isFilterActive = false;
-  bool? get isFilterActive => _isFilterActive;
-
-  Future<ApiResponse> updateRefundStatus(BuildContext context,int? id, String status, String note) async {
-    _isLoading = true;
-    notifyListeners();
-    ApiResponse apiResponse;
-    apiResponse = await refundServiceInterface.refundStatus(id, status, note);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      showCustomSnackBarWidget(getTranslated('successfully_updated_refund_status', Get.context!), Get.context!,isError: false);
-      _isLoading = false;
-      if(status == 'approved'){
-        _refundTypeIndex = 2;
-      } else if(status == 'rejected') {
-        _refundTypeIndex = 3;
-      }
-    } else {
-      Navigator.of(Get.context!).pop();
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-    return apiResponse;
-  }
-
-
-  Future<ApiResponse> getRefundReqInfo(BuildContext context, int? orderDetailId) async {
-    _isLoading = true;
-
-    ApiResponse apiResponse = await refundServiceInterface.getRefundReqDetails(orderDetailId);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _refundDetailsModel = RefundDetailsModel.fromJson(apiResponse.response!.data);
-
-      if(refundDetailsModel?.refundRequest != null && refundDetailsModel!.refundRequest!.isNotEmpty) {
-        setShowResetButton(refundDetailsModel?.refundRequest![0].refundStatus);
-      }
-      _isLoading = false;
-    } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-    return apiResponse;
-  }
-
-  Future<void> getRefundList(BuildContext context, {bool isReload = false, String? type = 'all', String? startDate, String? endDate}) async {
-    readsAgain();
-    if(isReload) {
-      _refundList = null;
-      _pendingList = null;
-      _approvedList = null;
-      _deniedList = null;
-      _doneList = null;
-      notifyListeners();
-    }
-
-    ApiResponse apiResponse = await refundServiceInterface.getRefundList(type, startDate, endDate);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _refundList = [];
-      _pendingList = [];
-      _approvedList = [];
-      _deniedList = [];
-      _doneList = [];
-      apiResponse.response!.data.forEach((refund) {
-
-        RefundModel refundModel = RefundModel.fromJson(refund);
-        _refundList!.add(refundModel);
-        if (refundModel.status == AppConstants.pending) {
-          _pendingList!.add(refundModel);
-        } else if (refundModel.status == AppConstants.approved) {
-          _approvedList!.add(refundModel);
-        }else if (refundModel.status == AppConstants.rejected) {
-          _deniedList!.add(refundModel);
-        }else if (refundModel.status == AppConstants.done) {
-          _doneList!.add(refundModel);
-        }
-      });
-    } else {
-      wasNotRead(apiResponse);
-    }
-    notifyListeners();
-  }
-
+  List<RefundModel> get shownList => _refundTypeIndex == 0
+      ? _refundList ?? const <RefundModel>[]
+      : thoseThatStand(stands[_refundTypeIndex - 1]);
 
   void setIndex(int index) {
     _refundTypeIndex = index;
     notifyListeners();
   }
 
-  void updateStatus(String value) {
-    _refundStatusType = value;
-    notifyListeners();
+  Future<void> getRefundList(BuildContext context,
+      {bool isReload = false,
+      String type = 'all',
+      String? startDate,
+      String? endDate}) {
+    _period = RefundPeriod.of(type);
+    _from = startDate;
+    _to = endDate;
+
+    return readListAgain(isReload: isReload);
   }
 
-  void setShowResetButton(List<RefundStatus>? refundStatus) {
-    List<RefundStatus>? status = refundStatus;
+  int _lastAsked = 0;
 
-    String changeBy = '';
-    for(RefundStatus action in status!){
-      if(action.changeBy == 'admin'){
-        changeBy = 'admin';
-        _showRejectButton = false;
-      }
-    }
-
-    if(changeBy != 'admin'){
-      _showRejectButton = true;
-    }
-  }
-
-  void setInitialResetButton() {
-    _showRejectButton = false;
-  }
-
-  void emptyRefundModel() {
-    _refundModel = null;
-  }
-
-
-  Future<ApiResponse> getSingleRefundModel(BuildContext context, int? refundId) async {
-    _isLoading = true;
-
-    ApiResponse apiResponse = await refundServiceInterface.getSingleRefundModel(refundId);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _refundModel = RefundModel.fromJson(apiResponse.response!.data);
-      _isLoading = false;
-    } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-    return apiResponse;
-  }
-
-  void emptyRefundDetailsModel() {
-    _refundDetailsModel = null;
-  }
-
-  void setFilterActive(bool value, {bool isUpdate = true}) {
-    _isFilterActive = value;
-    if(isUpdate) {
+  /// The list of the days that are shown, as it stands now.
+  Future<void> readListAgain({bool isReload = false}) async {
+    readsAgain();
+    if (isReload) {
+      _refundList = null;
       notifyListeners();
     }
+
+    final int asked = ++_lastAsked;
+    final ApiResponse answer = await refundServiceInterface.getRefundList(
+        _period.asked, _from, _to);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAsked) return;
+    if (answer.response?.statusCode == 200) {
+      _refundList = <RefundModel>[
+        for (final Map<String, dynamic> refund
+            in (answer.response!.data as List<dynamic>)
+                .cast<Map<String, dynamic>>())
+          RefundModel.fromJson(refund),
+      ];
+    } else {
+      wasNotRead(answer);
+    }
+    notifyListeners();
   }
 
+  Future<void> getSingleRefundModel(BuildContext context, int? refundId) async {
+    readsAgain(oneRequest);
+    final ApiResponse answer =
+        await refundServiceInterface.getSingleRefundModel(refundId);
+    if (answer.response?.statusCode == 200) {
+      final RefundModel request = RefundModel.fromJson(answer.response!.data);
+      // A request that is no longer there is answered with an empty body, which would keep the page waiting for good.
+      if (request.id == null) {
+        wasNotRead(ApiResponse.withError('refund_was_not_found'), oneRequest);
+      } else {
+        _refundModel = request;
+      }
+    } else {
+      wasNotRead(answer, oneRequest);
+    }
+    notifyListeners();
+  }
+
+  Future<void> getRefundReqInfo(BuildContext context, int? orderDetailId) =>
+      _readRequest(orderDetailId);
+
+  Future<void> _readRequest(int? orderDetailId) async {
+    readsAgain(oneRequest);
+    final ApiResponse answer =
+        await refundServiceInterface.getRefundReqDetails(orderDetailId);
+    if (answer.response?.statusCode == 200) {
+      _refundDetailsModel = RefundDetailsModel.fromJson(answer.response!.data);
+    } else {
+      wasNotRead(answer, oneRequest);
+    }
+    notifyListeners();
+  }
+
+  void emptyRefundModel() => _refundModel = null;
+
+  void emptyRefundDetailsModel() => _refundDetailsModel = null;
+
+  /// Sends the shop's answer to a request. Answers nothing when the server took it, and otherwise why it did
+  /// not. The list then stands at the answer that was given.
+  Future<String?> updateRefundStatus(
+      BuildContext context, int? id, String status, String note) async {
+    _isLoading = true;
+    notifyListeners();
+
+    final ApiResponse answer =
+        await refundServiceInterface.refundStatus(id, status, note);
+    final String? refusal = _refusalOf(answer);
+    if (refusal == null) {
+      _refundTypeIndex = stands.indexOf(RefundStand.of(status)) + 1;
+      _readWhatChanged();
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return refusal;
+  }
+
+  void _readWhatChanged() {
+    final int? line =
+        _refundDetailsModel?.refundRequest?.firstOrNull?.orderDetailsId;
+    if (line != null) _readRequest(line);
+    if (_refundList != null) readListAgain();
+  }
+
+  /// A field the server could not do with is answered with 200 and its complaint.
+  static String? _refusalOf(ApiResponse answer) {
+    if (answer.response?.statusCode != 200) return ApiChecker.reasonOf(answer);
+    final Object? said = answer.response!.data;
+    final Object? faults = said is Map ? said['errors'] : null;
+    if (faults is! List || faults.isEmpty) return null;
+    final Object? first = faults.first;
+
+    return first is Map ? '${first['message']}' : '$first';
+  }
 }

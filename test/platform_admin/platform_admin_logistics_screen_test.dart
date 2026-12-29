@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_logistics_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_logistics_card.dart';
 
 import 'support/fake_service.dart';
@@ -67,9 +66,7 @@ void main() {
     await tester.pump();
   }
 
-  Finder marketChip(String label) => find.descendant(
-      of: find.byType(PlatformChipRow<String>),
-      matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   Finder inCard(Finder what) =>
       find.descendant(of: find.byType(PlatformLogisticsCard), matching: what);
@@ -138,7 +135,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpLogistics(tester);
 
-      await tester.tap(marketChip('Saudi Arabia'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Saudi Arabia');
       await tester.pump();
       await tester.pump();
 

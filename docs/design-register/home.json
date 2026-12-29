@@ -1,0 +1,27 @@
+{
+  "lib/features/home/screens/home_page_screen.dart#HomePageScreen": {
+    "family": "home",
+    "kind": "page",
+    "holds": {
+      "charts": 4,
+      "opens": [
+        "RefusedListingWidget",
+        "SalesSheetWidget",
+        "SetupStepsSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The sales of the day lead with fourteen days behind them, what waits for a hand stands next, then the ways that are used most."
+  },
+  "lib/features/home/widgets/sales_sheet_widget.dart#SalesSheetWidget": {
+    "family": "home",
+    "kind": "sheet",
+    "holds": {
+      "charts": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The leading amount stands over a skyline of the days beside the period before, and a finger reads one day of it."
+  }
+}

@@ -35,6 +35,15 @@ class FilterModel {
     this.sorting,
   });
 
+  /// The order the server lays a list in that asks for none.
+  static const String newestFirst = 'latest';
+
+  /// How many things the list is narrowed by. Whether a product was let into the shop is chosen on the page itself, and
+  /// is not one of them.
+  int get count => <List<Object>?>[
+    productType, status, brandIds, categoryIds, filterSubCategoryIds, filterSubSubCategoryIds, publishingHouseIds, authorIds,
+  ].fold(sorting == null || sorting == newestFirst ? 0 : 1, (int count, List<Object>? chosen) => count + (chosen?.length ?? 0));
+
   FilterModel copyWith({
     bool? reload,
     List<String>? productType,

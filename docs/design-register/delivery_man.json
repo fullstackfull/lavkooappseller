@@ -1,0 +1,163 @@
+{
+  "lib/features/delivery_man/screens/add_new_delivery_man_screen.dart#AddNewDeliveryManScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The person is asked for in three parts, with a card that fills."
+  },
+  "lib/features/delivery_man/screens/collect_cash_from_delivery_man_screen.dart#CollectedCashFromDeliveryManScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount in the hands of the courier stands above the field of what is handed over."
+  },
+  "lib/features/delivery_man/screens/delivery_man_details_screen.dart#DeliveryManDetailsScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The courier stands with his face, his state and his money, and his orders, earnings, reviews and cash are leaves of one page."
+  },
+  "lib/features/delivery_man/screens/delivery_man_earning_view_all_screen.dart#DeliveryManEarningViewAllScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The earnings are lines of one paper, the newest first."
+  },
+  "lib/features/delivery_man/screens/delivery_man_list_screen.dart#DeliveryManListScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Couriers stand as people with their state, what they carry and one touch to call."
+  },
+  "lib/features/delivery_man/screens/delivery_man_order_history_screen.dart#DeliveryManOrderListScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "OrderChangeLogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "His orders stand by day with their state."
+  },
+  "lib/features/delivery_man/screens/delivery_man_overview_screen.dart#DeliveryManOverViewScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "charts": 1,
+      "opens": [
+        "CollectedCashFromDeliveryManDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What the courier holds, has earned and waits for are three figures of one drawing."
+  },
+  "lib/features/delivery_man/screens/delivery_man_setup_screen.dart#DeliveryManSetupScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The team stands as a ring of faces above the three places that lead on."
+  },
+  "lib/features/delivery_man/screens/top_delivery_man_screen.dart#TopDeliveryMAnScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The three best stand on steps with their orders, the rest as a list."
+  },
+  "lib/features/delivery_man/screens/withdraw/delivery_man_collect_cash_widget.dart#CollectedCashFromDeliveryManDialog": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One field over the amount that is in his hands, never more than that."
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_approve_deny_widget.dart#ApproveAndDenyWidget": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The answer to a request is asked once more with the amount in sight."
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_details_screen.dart#WithdrawDetailsScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ApproveAndDenyWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The request is a paper with the stamp of its state."
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_list.dart#WithdrawListView": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "ApproveAndDenyWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Requests stand by day with the amount and the state."
+  },
+  "lib/features/delivery_man/screens/withdraw/withdraw_screen.dart#DeliveryManWithdrawScreen": {
+    "family": "delivery_man",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The requests that wait for an answer are counted first and can be filtered by state."
+  },
+  "lib/features/delivery_man/widgets/order_change_log_widget.dart#OrderChangeLogWidget": {
+    "family": "delivery_man",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "What happened to the order hangs on one line of time, and a refused read says so."
+  }
+}

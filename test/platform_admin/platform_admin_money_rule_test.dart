@@ -117,13 +117,13 @@ void main() {
       return body;
     }
 
-    testWidgets('an amount is shown character for character beside its own currency, and no other figure is one',
+    testWidgets('an amount is shown digit for digit with its thousands set apart beside its own currency, and no other figure is one',
         (WidgetTester tester) async {
       final List<String> texts = await textsOfOverview(tester, answerWithSales());
 
       expect(
           texts.where((String text) => RegExp(r'\d[.,]\d').hasMatch(text)).map((String text) => text.replaceAll(RegExp('[\u2066\u2069]'), '')),
-          <String>['1234567.89 SAR', '90.125 KWD', '10.00 SAR']);
+          <String>['SAR 1,234,567.89', 'KWD 90.125', 'SAR 10.00']);
       expect(texts.where((String text) => text.contains('4242424')), isEmpty,
           reason: 'a member the app does not know is not shown');
     });

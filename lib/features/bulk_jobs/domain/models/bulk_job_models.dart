@@ -19,6 +19,10 @@ class BulkJobModel {
   final String? finishedAt;
   final List<BulkJobFailure> failures;
 
+  /// What was asked for. Only the receipt of one job carries it, not the list of all of them.
+  final String? mode;
+  final num? value;
+
   const BulkJobModel({
     required this.id,
     required this.type,
@@ -33,6 +37,8 @@ class BulkJobModel {
     this.createdAt,
     this.finishedAt,
     this.failures = const <BulkJobFailure>[],
+    this.mode,
+    this.value,
   });
 
   factory BulkJobModel.fromJson(Map<String, dynamic> json) => BulkJobModel(
@@ -53,7 +59,17 @@ class BulkJobModel {
                 .map(BulkJobFailure.fromJson)
                 .toList()
             : const <BulkJobFailure>[],
+        mode: _settings(json)['mode']?.toString(),
+        value: num.tryParse('${_settings(json)['value']}'),
       );
+
+  static Map<dynamic, dynamic> _settings(Map<String, dynamic> json) => switch (json['input']) {
+        {'settings': final Map<dynamic, dynamic> settings} => settings,
+        _ => const <dynamic, dynamic>{},
+      };
+
+  /// How many rows the platform has not come to yet.
+  int get waiting => total - succeeded - failed;
 
   /// A job that ran to the end and refused some rows. Not an error — the rest of
   /// the work landed, and the failure list says what did not.

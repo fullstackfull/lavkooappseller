@@ -1,194 +1,181 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_grow_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// Names written one after the other, helped along by the [known] ones: authors, or publishing houses.
-class ProductNamesFieldWidget extends StatelessWidget {
+/// Names that belong to the product, such as its authors or the sizes it comes in. Each is written, and stands in the field
+/// from then on until it is taken out again. What was typed and then left counts as written.
+class ProductNamesFieldWidget extends StatefulWidget {
   const ProductNamesFieldWidget({
     super.key,
     required this.label,
-    required this.known,
     required this.names,
     required this.onAdded,
     required this.onRemoved,
-    this.onFocus,
+    this.known = const <String>[],
+    this.controller,
+    this.placeholder,
+    this.note,
+    this.fault,
+    this.isRequired = false,
+    this.isEndedByAComma = false,
+    this.margin = const EdgeInsets.only(bottom: 16),
   });
 
+  /// Already in the words of the reader, as are [placeholder], [note] and [fault].
   final String label;
-  final List<String> known;
   final List<String> names;
   final ValueChanged<String> onAdded;
   final ValueChanged<int> onRemoved;
 
-  /// Told whenever the field is entered or left.
-  final ValueChanged<bool>? onFocus;
+  /// Names the shop has used before, offered while one is typed.
+  final List<String> known;
 
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-    TextEditingController? typed;
-
-    void add(String name) {
-      if (name.trim().isNotEmpty) onAdded(name.trim());
-      typed?.clear();
-    }
-
-    return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          LayoutBuilder(
-            builder: (BuildContext context, BoxConstraints room) =>
-                Autocomplete<String>(
-              optionsViewOpenDirection: OptionsViewOpenDirection.mostSpace,
-              optionsBuilder: (TextEditingValue value) => value.text.isEmpty
-                  ? const Iterable<String>.empty()
-                  : known.where((String name) =>
-                      name.toLowerCase().contains(value.text.toLowerCase())),
-              onSelected: add,
-              fieldViewBuilder: (BuildContext context,
-                  TextEditingController controller,
-                  FocusNode node,
-                  VoidCallback onComplete) {
-                typed = controller;
-
-                return Focus(
-                  canRequestFocus: false,
-                  onFocusChange: (bool isEntered) {
-                    // A name that is still in the field belongs to the product as well.
-                    if (!isEntered) add(controller.text);
-                    onFocus?.call(isEntered);
-                  },
-                  child: TextField(
-                    controller: controller,
-                    focusNode: node,
-                    onEditingComplete: onComplete,
-                    onSubmitted: add,
-                    decoration: InputDecoration(
-                      isDense: true,
-                      contentPadding: const EdgeInsets.all(14),
-                      labelText: label,
-                      suffixIcon: IconButton(
-                        tooltip: getTranslated('add', context),
-                        onPressed: () => add(controller.text),
-                        icon: Icon(Icons.add_rounded, color: palette.primary),
-                      ),
-                    ),
-                  ),
-                );
-              },
-              optionsViewBuilder: (BuildContext context,
-                      AutocompleteOnSelected<String> onSelected,
-                      Iterable<String> options) =>
-                  Align(
-                alignment: AlignmentDirectional.topStart,
-                child: Container(
-                  width: room.maxWidth,
-                  constraints: const BoxConstraints(maxHeight: 220),
-                  decoration:
-                      LavkooShape.paper(context, corner: LavkooShape.inner),
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: ListView(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        shrinkWrap: true,
-                        children: <Widget>[
-                          for (final String option in options)
-                            ListTile(
-                                minTileHeight: LavkooShape.touch,
-                                title: Text(option,
-                                    style: robotoRegular.copyWith(
-                                        color: palette.text)),
-                                onTap: () => onSelected(option)),
-                        ]),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          if (names.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 10),
-            ProductChosenWidget(names: names, onRemoved: onRemoved),
-          ],
-        ]);
-  }
-}
-
-/// A field for one more of something, with the button that adds it.
-class ProductAddFieldWidget extends StatelessWidget {
-  const ProductAddFieldWidget({
-    super.key,
-    required this.label,
-    required this.controller,
-    required this.onAdd,
-    this.isRequired = false,
-    this.capitalization = TextCapitalization.none,
-  });
-
-  final String label;
-  final TextEditingController controller;
-  final ValueChanged<String> onAdd;
+  /// Where what is half typed has to outlive the field.
+  final TextEditingController? controller;
+  final String? placeholder;
+  final String? note;
+  final String? fault;
   final bool isRequired;
-  final TextCapitalization capitalization;
+
+  /// A comma ends a name, for names in which none can stand.
+  final bool isEndedByAComma;
+  final EdgeInsetsGeometry margin;
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return TextField(
-      controller: controller,
-      textCapitalization: capitalization,
-      textInputAction: TextInputAction.done,
-      onSubmitted: onAdd,
-      decoration: InputDecoration(
-        isDense: true,
-        contentPadding: const EdgeInsets.all(14),
-        label: Text.rich(TextSpan(children: <InlineSpan>[
-          TextSpan(text: label),
-          if (isRequired)
-            TextSpan(text: ' *', style: TextStyle(color: palette.error)),
-        ])),
-        suffixIcon: IconButton(
-          tooltip: getTranslated('add', context),
-          onPressed: () => onAdd(controller.text),
-          icon: Icon(Icons.add_circle_rounded, color: palette.primary),
-        ),
-      ),
-    );
-  }
+  State<ProductNamesFieldWidget> createState() =>
+      _ProductNamesFieldWidgetState();
 }
 
-/// What was chosen so far, each with the way to take it back.
-class ProductChosenWidget extends StatelessWidget {
-  const ProductChosenWidget(
-      {super.key, required this.names, required this.onRemoved, this.dotOf});
+class _ProductNamesFieldWidgetState extends State<ProductNamesFieldWidget> {
+  static const int _offered = 6;
 
-  final List<String> names;
-  final ValueChanged<int> onRemoved;
-  final Color? Function(int index)? dotOf;
+  late final TextEditingController _typed =
+      widget.controller ?? TextEditingController();
+  final FocusNode _focus = FocusNode();
+  bool _isThereAlready = false;
 
   @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Wrap(spacing: 8, runSpacing: 4, children: <Widget>[
-      for (final (int index, String name) in names.indexed)
-        InputChip(
-          avatar: dotOf?.call(index) == null
-              ? null
-              : DecoratedBox(
-                  decoration: BoxDecoration(
-                      color: dotOf!(index),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: palette.border)),
-                  child: const SizedBox.square(dimension: 18)),
-          backgroundColor: palette.surfaceAlt,
-          label: Text(name),
-          deleteIcon:
-              Icon(Icons.close_rounded, size: 18, color: palette.mutedText),
-          deleteButtonTooltipMessage: getTranslated('delete', context),
-          onDeleted: () => onRemoved(index),
-        ),
-    ]);
+  void initState() {
+    super.initState();
+    _focus.addListener(_whenLeft);
   }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    if (widget.controller == null) _typed.dispose();
+    super.dispose();
+  }
+
+  void _whenLeft() {
+    if (!_focus.hasFocus) _add(_typed.text);
+    setState(() {});
+  }
+
+  static final RegExp _commas = RegExp('[,،]');
+
+  void _typing(String written) {
+    if (widget.isEndedByAComma && _commas.hasMatch(written)) {
+      written.split(_commas).forEach(_add);
+    } else {
+      setState(() => _isThereAlready = false);
+    }
+  }
+
+  void _add(String written) {
+    final String name = written.trim();
+    if (name.isEmpty) return;
+
+    final bool isThere = widget.names.contains(name);
+    setState(() => _isThereAlready = isThere);
+    if (isThere) return;
+
+    _typed.clear();
+    LavkooHaptics.selection();
+    widget.onAdded(name);
+  }
+
+  Iterable<String> get _suggestions {
+    final String typed = _typed.text.trim().toLowerCase();
+
+    return widget.known
+        .where((String name) =>
+            !widget.names.contains(name) && name.toLowerCase().contains(typed))
+        .take(_offered);
+  }
+
+  @override
+  Widget build(BuildContext context) => LavkooFieldWidget(
+        name: widget.label,
+        isRequired: widget.isRequired,
+        note: widget.note,
+        margin: widget.margin,
+        fault: _isThereAlready
+            ? getTranslated('it_is_there_already', context)
+            : widget.fault,
+        child: LavkooGrowWidget(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (widget.names.isNotEmpty) ...<Widget>[
+                _written(context),
+                const SizedBox(height: 8),
+              ],
+              _field(context),
+              if (_focus.hasFocus && _suggestions.isNotEmpty) ...<Widget>[
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+                  for (final String name in _suggestions)
+                    LavkooChipWidget(
+                      label: name,
+                      icon: Icons.add_rounded,
+                      isChosen: null,
+                      does: getTranslated('add', context),
+                      onTap: () => _add(name),
+                    ),
+                ]),
+              ],
+            ],
+          ),
+        ),
+      );
+
+  Widget _written(BuildContext context) =>
+      Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+        for (final (int place, String name) in widget.names.indexed)
+          LavkooChipWidget(
+            label: name,
+            icon: Icons.close_rounded,
+            isChosen: null,
+            does: getTranslated('delete', context),
+            onTap: () => widget.onRemoved(place),
+          ),
+      ]);
+
+  Widget _field(BuildContext context) => TextField(
+        controller: _typed,
+        focusNode: _focus,
+        textInputAction: TextInputAction.done,
+        onChanged: _typing,
+        onSubmitted: (String name) {
+          _add(name);
+          _focus.requestFocus();
+        },
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: widget.placeholder,
+          suffixIcon: IconButton(
+            tooltip: getTranslated('add', context),
+            onPressed: () => _add(_typed.text),
+            icon: Icon(Icons.add_circle_rounded,
+                color: _typed.text.trim().isEmpty
+                    ? LavkooPalette.of(context).mutedText
+                    : LavkooPalette.of(context).primary),
+          ),
+        ),
+      );
 }

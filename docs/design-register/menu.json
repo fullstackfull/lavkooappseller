@@ -1,0 +1,24 @@
+{
+  "lib/features/menu/screens/more_screen.dart#MoreScreen": {
+    "family": "menu",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "opens": [
+        "MarketPickerSheet",
+        "SignOutConfirmationDialogWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "All other places stand in named groups, the shop itself at the top."
+  },
+  "lib/features/menu/widgets/sign_out_confirmation_dialog_widget.dart#SignOutConfirmationDialogWidget": {
+    "family": "menu",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question says what stays on the device, with two answers."
+  }
+}

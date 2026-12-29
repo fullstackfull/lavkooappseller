@@ -1,9 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The face of a person: the picture just chosen, else the one the server has, else the first letter of
 /// the name. With [onPick] it is pressed to choose another.
@@ -31,8 +31,9 @@ class LavkooFaceWidget extends StatelessWidget {
       child: letter.isEmpty
           ? Icon(Icons.person_rounded, size: size * .5, color: palette.primary)
           : Text(letter,
-              style: robotoBold.copyWith(
-                  fontSize: size * .4, height: 1.2, color: palette.primary)),
+              style:
+                  LavkooType.words(size * .4, FontWeight.w700, palette.primary)
+                      .copyWith(height: 1.2)),
     );
 
     final Widget face = Container(
@@ -50,6 +51,7 @@ class LavkooFaceWidget extends StatelessWidget {
               : CachedNetworkImage(
                   imageUrl: address!,
                   fit: BoxFit.cover,
+                  memCacheWidth: CustomImageWidget.readAt(context, width: size),
                   placeholder: (_, __) => nameless,
                   errorWidget: (_, __, ___) => nameless,
                 ),

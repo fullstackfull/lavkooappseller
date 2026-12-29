@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
@@ -68,7 +69,7 @@ void main() {
     await settle(tester);
   }
 
-  Finder bar() => find.byType(BottomNavigationBar);
+  Finder bar() => find.byType(LavkooNavBarWidget);
   Finder inBar(String label) =>
       find.descendant(of: bar(), matching: find.text(label));
   Finder part(String label) => find.descendant(
@@ -126,7 +127,7 @@ void main() {
       expect(find.byType(BottomSheet), findsNothing);
       expect(inTitle(label), findsOneWidget, reason: label);
       expect(
-          tester.widget<BottomNavigationBar>(bar()).currentIndex,
+          tester.widget<LavkooNavBarWidget>(bar()).currentIndex,
           <String>['Overview', 'Orders', 'Alerts', 'Vendors'].contains(label)
               ? lessThan(4)
               : 4,
@@ -214,7 +215,7 @@ void main() {
         'The courier collects at four this week, not at six.'
       ],
       'Market settings': <String>['support_note', 'contact_hours'],
-      'Shop task decisions': <String>['#3 · orders', '#6 · stock'],
+      'Shop task decisions': <String>['Shop number: 3', 'Shop number: 6'],
     };
     for (final MapEntry<String, List<String>> page in said.entries) {
       await openPart(tester, page.key);
@@ -269,14 +270,14 @@ void main() {
       await tester.enterText(
           find
               .descendant(
-                  of: find.byType(AlertDialog),
+                  of: find.byType(BottomSheet),
                   matching: find.byType(TextField))
               .first,
           '12');
       await tester.binding.handlePopRoute();
       await settle(tester);
       expect(tester.takeException(), isNull, reason: page);
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(BottomSheet), findsNothing);
       expect(inTitle(page), findsOneWidget);
     }
   });

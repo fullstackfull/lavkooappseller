@@ -51,6 +51,8 @@ class PlatformWindowModel {
         clamped: PlatformJson.flag(json['clamped']),
         timezone: PlatformJson.string(json['timezone']),
       );
+
+  bool isSameAs(PlatformWindowModel? other) => other != null && other.from == from && other.to == to;
 }
 
 /// How the figures were obtained: counted at the moment of the request, or kept.
@@ -282,6 +284,9 @@ class PlatformOverviewModel {
             ? PlatformUnattributedOverview.fromJson(PlatformJson.map(json['unattributed']))
             : null,
       );
+
+  /// Every alert of the markets in view, so that the number of the bar is the length of the list behind it.
+  int get alertsWaiting => markets.fold(0, (int sum, PlatformMarketOverview market) => sum + market.alerts.total);
 
   PlatformMarketOverview? marketOf(String code) {
     for (final PlatformMarketOverview overview in markets) {

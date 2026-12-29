@@ -1,0 +1,62 @@
+{
+  "lib/features/order_details/screens/order_details_screen.dart#OrderDetailsScreen": {
+    "family": "order_details",
+    "kind": "page",
+    "holds": {
+      "lists": 2,
+      "charts": 1,
+      "opens": [
+        "ShowOnMapDialogWidget",
+        "_EditButton._ask"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The order leads with its number, its way and its amount, then the goods, the envelope, the courier, the bill and the share of the shop."
+  },
+  "lib/features/order_details/widgets/order_bar_widget.dart#_EditButton._ask": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The question before an order is changed names whose it is and its amount."
+  },
+  "lib/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart#OrderListFilterBottomSheet": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The states, the days and the kinds of the list are chosen in one sheet."
+  },
+  "lib/features/order_details/widgets/order_setup_bottom_sheet.dart#OrderSetupBottomSheet": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 7,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The way of the order, the payment and the courier are set in one sheet."
+  },
+  "lib/features/order_details/widgets/settlement_ticket_widget.dart#SwitchToCashSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount that is still owed is a ticket, and moving it to payment at delivery is asked once more."
+  },
+  "lib/features/order_details/widgets/show_on_map_dialog_widget.dart#ShowOnMapDialogWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The place is shown on a map with the address under it."
+  }
+}

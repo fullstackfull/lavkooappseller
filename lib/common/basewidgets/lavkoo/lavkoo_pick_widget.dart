@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Stands in a form where a field would, for what is picked rather than typed: a day, a file, a person.
 class LavkooPickWidget extends StatelessWidget {
@@ -43,9 +42,10 @@ class LavkooPickWidget extends StatelessWidget {
                 child: Text(isPicked ? value! : hint,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: (isPicked ? robotoMedium : robotoRegular).copyWith(
-                        fontSize: 14,
-                        color: isPicked ? palette.text : palette.mutedText)),
+                    style: LavkooType.words(
+                        14,
+                        isPicked ? FontWeight.w600 : FontWeight.w500,
+                        isPicked ? palette.text : palette.mutedText)),
               ),
               if (trailing != null) trailing!,
             ]),

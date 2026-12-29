@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/barcode/domain/services/barcode_service_interface.dart';
@@ -21,9 +20,6 @@ class BarcodeController extends ChangeNotifier{
 
   void setBarCodeQuantity(int quantity){
     _barCodeQuantity = quantity;
-    if (kDebugMode) {
-      print('Quantity is ==>$_barCodeQuantity');
-    }
     notifyListeners();
   }
 
@@ -31,6 +27,7 @@ class BarcodeController extends ChangeNotifier{
   Future<String?> barCodeDownload(BuildContext context,int? id, int quantity) async {
     String? labels;
     _isGetting = true;
+    notifyListeners();
     ApiResponse apiResponse = await barcodeServiceInterface.barCodeDownLoad(id, quantity);
     if(apiResponse.response?.statusCode == 200) {
       labels = '${apiResponse.response!.data}';

@@ -1,36 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart' as intl;
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-
-/// The languages a shop writes in, by the codes its server uses for them.
-abstract final class PlatformLanguages {
-  /// Codes of this platform that are not the codes of their language: Arabic is also kept under the country it is written for.
-  static const Set<String> _alsoArabic = <String>{'sa', 'ae', 'sy'};
-  static const String _kurdish = 'ks';
-
-  static String name(BuildContext context, String locale) =>
-      switch (locale.toLowerCase()) {
-        'en' => getTranslated('english', context)!,
-        'ar' || 'sa' || 'ae' || 'sy' => getTranslated('arabic', context)!,
-        _ => locale.toUpperCase(),
-      };
-
-  static TextDirection directionOf(String locale) {
-    final String code = locale.toLowerCase();
-
-    return _alsoArabic.contains(code) ||
-            code == _kurdish ||
-            intl.Bidi.isRtlLanguage(code)
-        ? TextDirection.rtl
-        : TextDirection.ltr;
-  }
-}
 
 /// A field of a form of the shell under its name.
 class PlatformTextField extends StatelessWidget {
@@ -71,6 +46,7 @@ class PlatformTextField extends StatelessWidget {
   Widget build(BuildContext context) => LavkooFieldWidget(
         name: name,
         note: note,
+        fault: error,
         isRequired: isRequired,
         child: TextField(
           controller: controller,
@@ -83,13 +59,9 @@ class PlatformTextField extends StatelessWidget {
           inputFormatters: formatters,
           textDirection: direction,
           onChanged: onChanged,
-          style: robotoRegular.copyWith(
-              fontSize: 14.5, color: LavkooPalette.of(context).text),
-          decoration: InputDecoration(
-              errorText: error,
-              errorMaxLines: 3,
-              prefixIcon: leading,
-              counterText: ''),
+          style: LavkooType.words(
+              15, FontWeight.w600, LavkooPalette.of(context).text),
+          decoration: InputDecoration(prefixIcon: leading, counterText: ''),
         ),
       );
 }
@@ -111,11 +83,12 @@ class PlatformDayField extends StatelessWidget {
   static const int _yearsAhead = 5;
 
   Future<void> _choose(BuildContext context) async {
-    final DateTime? chosen = await showDatePicker(
-      context: context,
-      initialDate: day.isBefore(first) ? first : day,
-      firstDate: first,
-      lastDate: DateTime(first.year + _yearsAhead),
+    final DateTime? chosen = await pickLavkooDay(
+      context,
+      title: name,
+      day: day.isBefore(first) ? first : day,
+      first: first,
+      last: DateTime(first.year + _yearsAhead),
     );
     if (chosen != null) onChosen(chosen);
   }
@@ -127,9 +100,7 @@ class PlatformDayField extends StatelessWidget {
           label: name,
           isRequired: true,
           icon: Icons.calendar_today_outlined,
-          value: intl.DateFormat.yMMMd(
-                  Localizations.localeOf(context).languageCode)
-              .format(day),
+          value: DayNames.day(context, day),
           onTap: () => _choose(context),
         ),
       );
@@ -141,9 +112,11 @@ class PlatformFormFoot extends StatelessWidget {
       {super.key,
       required this.text,
       required this.onPressed,
-      required this.isBusy});
+      required this.isBusy,
+      this.icon});
 
   final String text;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final bool isBusy;
 
@@ -151,7 +124,7 @@ class PlatformFormFoot extends StatelessWidget {
   Widget build(BuildContext context) => LavkooBottomBarWidget(
         children: <Widget>[
           LavkooBusyButtonWidget(
-              text: text, isBusy: isBusy, onPressed: onPressed)
+              text: text, icon: icon, isBusy: isBusy, onPressed: onPressed)
         ],
       );
 }

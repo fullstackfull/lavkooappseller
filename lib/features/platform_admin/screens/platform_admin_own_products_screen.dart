@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_press_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_two_in_a_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_figures_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_own_products_controller.dart';
@@ -11,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_act_flow.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_beginning_product.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
@@ -18,9 +26,10 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_in
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_details_page.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_product_figures_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_shop_window.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// The platform's own products of one market: their words, their pictures, whether customers see them, and a new one
 /// begun as a draft. How a product is filed, and its price and stock, are pages of their own, each by its own key.
@@ -127,6 +136,20 @@ class _PlatformAdminOwnProductsScreenState
             nothingHere:
                 getTranslated('platform_admin_no_own_products', context)!,
             above: _above(context),
+            gap: 20,
+            emptyScene: LavkooScene.shelf,
+            foot: _part.may(PlatformCapability.productDrafts) &&
+                    _part.products.value != null
+                ? PlatformFormFoot(
+                    text: getTranslated('platform_admin_new_product', context)!,
+                    icon: Icons.add_rounded,
+                    isBusy: false,
+                    onPressed: () {
+                      _part.forgetRefusal();
+                      setState(() => _isAdding = true);
+                    },
+                  )
+                : null,
             tileOf: (PlatformOwnProduct product) =>
                 _ProductTile(product: product, onOpen: () => _open(product.id)),
           );
@@ -170,22 +193,11 @@ class _PlatformAdminOwnProductsScreenState
           ],
           onSelected: (String? state) => _part.show(state: state),
         ),
-        const SizedBox(height: 12),
-        if (_part.may(PlatformCapability.productDrafts) &&
-            _part.products.value != null) ...<Widget>[
-          FilledButton.icon(
-            onPressed: () {
-              _part.forgetRefusal();
-              setState(() => _isAdding = true);
-            },
-            icon: const Icon(Icons.add_rounded),
-            label: Text(getTranslated('platform_admin_new_product', context)!),
-          ),
-          const SizedBox(height: 12),
-        ],
+        const SizedBox(height: 18),
       ];
 }
 
+/// One product in its window, with its name and its code beside it.
 class _ProductTile extends StatelessWidget {
   final PlatformOwnProduct product;
   final VoidCallback onOpen;
@@ -196,49 +208,40 @@ class _ProductTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return Semantics(
-      button: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(LavkooShape.card),
-        onTap: onOpen,
-        child: PlatformAdminPanel(
-          child: Row(
+    return LavkooPressWidget(
+      onTap: onOpen,
+      child: Row(children: <Widget>[
+        PlatformShopWindow(
+            picture: product.picture,
+            isShown: product.isVisible,
+            width: 88,
+            height: 108),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                PlatformPicture(address: product.picture),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(product.name,
-                            style: robotoBold.copyWith(
-                                fontSize: 15, color: palette.text)),
-                        const SizedBox(height: 6),
-                        Wrap(
-                            spacing: 8,
-                            runSpacing: 4,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: <Widget>[
-                              PlatformAdminTag(
-                                label: PlatformAdminTexts.shownOrHidden(
-                                    context, product.state),
-                                color: product.isVisible
-                                    ? palette.success
-                                    : palette.mutedText,
-                              ),
-                              if (product.code != null)
-                                Text(product.code!,
-                                    style: robotoRegular.copyWith(
-                                        fontSize: 13,
-                                        color: palette.mutedText)),
-                            ]),
-                      ]),
+                LavkooNameText(product.name,
+                    style: LavkooType.words(16, FontWeight.w800, palette.text)
+                        .copyWith(height: 1.35)),
+                if (product.code != null)
+                  Text(product.code!,
+                      textDirection: TextDirection.ltr,
+                      style: LavkooType.words(
+                              13, FontWeight.w600, palette.mutedText)
+                          .copyWith(height: 1.7, letterSpacing: 1.4)),
+                const SizedBox(height: 4),
+                PlatformAdminTag(
+                  label:
+                      PlatformAdminTexts.shownOrHidden(context, product.state),
+                  color:
+                      product.isVisible ? palette.success : palette.mutedText,
                 ),
-                Icon(Icons.chevron_right_rounded, color: palette.mutedText),
               ]),
         ),
-      ),
+        const SizedBox(width: 8),
+        Icon(Icons.chevron_right_rounded, color: palette.mutedText),
+      ]),
     );
   }
 }
@@ -390,10 +393,11 @@ class _ProductPageState extends State<_ProductPage> {
           builder: (BuildContext context, PlatformOwnProduct product) =>
               <Widget>[
             _visibility(context, product),
-            const SizedBox(height: 12),
-            ..._otherPages(context, product),
+            const SizedBox(height: 16),
+            LavkooTwoInARowWidget(children: _otherPages(context, product)),
+            const SizedBox(height: 14),
             _pictures(context, product),
-            const SizedBox(height: 12),
+            const SizedBox(height: 28),
             _words(context, product, mayWrite: mayWrite),
           ],
         ),
@@ -425,68 +429,100 @@ class _ProductPageState extends State<_ProductPage> {
             ),
         ])
           if (_part.may(key))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: OutlinedButton.icon(
-                onPressed: _isChanged || _part.isWriting ? null : open,
-                icon: Icon(icon),
-                label: Text(name),
-              ),
-            ),
+            _WayKey(
+                icon: icon,
+                name: name,
+                onPressed: _isChanged || _part.isWriting ? null : open),
       ];
 
-  Widget _visibility(BuildContext context, PlatformOwnProduct product) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+  Widget _visibility(BuildContext context, PlatformOwnProduct product) =>
+      LavkooStageWidget(
+        margin: EdgeInsets.zero,
+        child: Builder(builder: (BuildContext context) {
+          final LavkooPalette palette = LavkooPalette.of(context);
 
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title: getTranslated('platform_admin_in_the_shop', context)!,
-        beside: PlatformAdminTag(
-          label: PlatformAdminTexts.shownOrHidden(context, product.state),
-          color: product.isVisible ? palette.success : palette.mutedText,
-        ),
-        children: <Widget>[
-          if (!product.hasPrice)
-            Text(getTranslated('platform_admin_product_needs_price', context)!,
-                style: robotoRegular.copyWith(
-                    fontSize: 13.5, height: 1.5, color: palette.mutedText)),
-          if (_part.may(PlatformCapability.productVisibility) &&
-              (product.isVisible || product.hasPrice))
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: TextButton.icon(
-                style: platformActionStyle(context),
-                onPressed: _part.isWriting ? null : () => _showOrHide(product),
-                icon: Icon(
-                    product.isVisible
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    size: 18),
-                label: Text(getTranslated(
-                    product.isVisible
-                        ? 'platform_admin_hide_product'
-                        : 'platform_admin_show_product',
-                    context)!),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Center(
+                  child: PlatformShopWindow(
+                      picture: product.pictures.firstOrNull ?? product.picture,
+                      isShown: product.isVisible,
+                      width: 172,
+                      height: 206),
+                ),
+                const SizedBox(height: 16),
+                Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 6,
+                    children: <Widget>[
+                      Text(
+                          getTranslated('platform_admin_in_the_shop', context)!,
+                          style: LavkooType.words(
+                              16, FontWeight.w800, palette.text)),
+                      PlatformAdminTag(
+                        label: PlatformAdminTexts.shownOrHidden(
+                            context, product.state),
+                        color: product.isVisible
+                            ? palette.success
+                            : palette.mutedText,
+                      ),
+                    ]),
+                if (!product.hasPrice)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                        getTranslated(
+                            'platform_admin_product_needs_price', context)!,
+                        textAlign: TextAlign.center,
+                        style: LavkooType.note
+                            .copyWith(height: 1.5, color: palette.secondText)),
+                  ),
+                if (_part.may(PlatformCapability.productVisibility) &&
+                    (product.isVisible || product.hasPrice))
+                  Padding(
+                    padding: const EdgeInsets.only(top: 14),
+                    child: LavkooBusyButtonWidget(
+                      icon: product.isVisible
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      text: getTranslated(
+                          product.isVisible
+                              ? 'platform_admin_hide_product'
+                              : 'platform_admin_show_product',
+                          context)!,
+                      isBusy: false,
+                      onPressed:
+                          _part.isWriting ? null : () => _showOrHide(product),
+                    ),
+                  ),
+              ]);
+        }),
+      );
 
   Widget _pictures(BuildContext context, PlatformOwnProduct product) {
     final bool mayAdd = _part.may(PlatformCapability.productPictures);
 
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title:
-            '${getTranslated('platform_admin_pictures', context)!} (${product.pictures.length})',
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const SizedBox(height: 4),
-          Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-            for (final String picture in product.pictures)
-              PlatformPicture(address: picture, size: 84),
-          ]),
+          LavkooSectionTitleWidget(
+              title:
+                  '${getTranslated('platform_admin_pictures', context)!} (${product.pictures.length})',
+              padding: const EdgeInsets.only(bottom: 12)),
+          SizedBox(
+            height: 124,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: product.pictures.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (_, int at) => PlatformPicture(
+                  address: product.pictures[at], size: 124, width: 102),
+            ),
+          ),
           if (mayAdd && _part.fits != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -496,28 +532,29 @@ class _ProductPageState extends State<_ProductPage> {
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                TextButton(
+                TextButton.icon(
                   style: platformActionStyle(context),
                   onPressed: _part.isWriting
                       ? null
                       : () => _addPicture(product, isMain: true),
-                  child: Text(getTranslated(
+                  icon: const Icon(Icons.image_outlined, size: 18),
+                  label: Text(getTranslated(
                       'platform_admin_change_main_picture', context)!),
                 ),
                 if (product.pictures.length < product.mostPictures)
-                  TextButton(
+                  TextButton.icon(
                     style: platformActionStyle(context),
                     onPressed: _part.isWriting
                         ? null
                         : () => _addPicture(product, isMain: false),
-                    child: Text(
+                    icon: const Icon(Icons.add_photo_alternate_outlined,
+                        size: 18),
+                    label: Text(
                         getTranslated('platform_admin_add_picture', context)!),
                   ),
               ]),
             ),
-        ],
-      ),
-    );
+        ]);
   }
 
   Widget _words(BuildContext context, PlatformOwnProduct product,
@@ -525,13 +562,14 @@ class _ProductPageState extends State<_ProductPage> {
     final PlatformProductWords? shown = _shown;
     final List<String> refused = _part.refusal?.fields ?? const <String>[];
     final TextDirection? direction =
-        shown == null ? null : PlatformLanguages.directionOf(shown.locale);
+        shown == null ? null : WrittenLanguages.directionOf(shown.locale);
 
-    return PlatformAdminPanel(
-      child: PlatformAdminPanelHeading(
-        title: getTranslated('platform_admin_words', context)!,
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const SizedBox(height: 4),
+          LavkooSectionTitleWidget(
+              title: getTranslated('platform_admin_words', context)!,
+              padding: const EdgeInsets.only(bottom: 12)),
           if (product.words.length > 1) ...<Widget>[
             PlatformChipRow<String>(
               selected: shown?.locale,
@@ -539,7 +577,7 @@ class _ProductPageState extends State<_ProductPage> {
                 for (final PlatformProductWords words in product.words)
                   PlatformChipOption<String>(
                       value: words.locale,
-                      label: PlatformLanguages.name(context, words.locale)),
+                      label: WrittenLanguages.name(context, words.locale)),
               ],
               onSelected: (String locale) => _choose(locale, product.words),
             ),
@@ -564,8 +602,44 @@ class _ProductPageState extends State<_ProductPage> {
                 PlatformAdminTexts.fieldError(context, refused, 'description'),
             onChanged: (_) => setState(() {}),
           ),
-        ],
+        ]);
+  }
+}
+
+/// A key to another page about the product.
+class _WayKey extends StatelessWidget {
+  const _WayKey(
+      {required this.icon, required this.name, required this.onPressed});
+
+  final IconData icon;
+  final String name;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        alignment: AlignmentDirectional.centerStart,
+        padding: const EdgeInsets.all(16),
+        backgroundColor: palette.surface,
+        foregroundColor: palette.text,
+        side: BorderSide(color: palette.border),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(LavkooShape.photo)),
       ),
+      onPressed: onPressed,
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(icon, size: 24, color: palette.accent),
+            const SizedBox(height: 12),
+            Text(name,
+                style: LavkooType.words(14, FontWeight.w700, palette.text)
+                    .copyWith(height: 1.4)),
+          ]),
     );
   }
 }
@@ -625,11 +699,24 @@ class _NewProductPageState extends State<_NewProductPage> {
               }) words) =>
           words.name.text.isNotEmpty || words.description.text.isNotEmpty);
 
-  bool get _isComplete =>
-      _picture != null &&
-      _categoryId != null &&
-      _code.text.trim().isNotEmpty &&
-      (_words[_neededLocale]?.name.text.trim().isNotEmpty ?? false);
+  /// What a draft cannot be saved without, in the order of the form.
+  List<bool> get _needed => <bool>[
+        _picture != null,
+        _words[_neededLocale]?.name.text.trim().isNotEmpty ?? false,
+        _code.text.trim().isNotEmpty,
+        _categoryId != null,
+      ];
+
+  bool get _isComplete => _needed.every((bool isThere) => isThere);
+
+  String get _nameSoFar => <String>[
+        for (final ({
+          TextEditingController name,
+          TextEditingController description
+        }) words in _words.values)
+          words.name.text.trim(),
+      ].firstWhere((String name) => name.isNotEmpty,
+          orElse: () => getTranslated('platform_admin_new_product', context)!);
 
   Future<void> _save() async {
     final PlatformNewProduct product = PlatformNewProduct(
@@ -677,9 +764,15 @@ class _NewProductPageState extends State<_NewProductPage> {
         onPressed: _isComplete ? _save : null,
       ),
       children: <Widget>[
-        PlatformAdminNote(
-            text: getTranslated('platform_admin_new_product_note', context)!),
-        const SizedBox(height: 14),
+        PlatformBeginningProduct(
+          name: _nameSoFar,
+          code: _code.text,
+          picture: _picture,
+          filled:
+              _needed.where((bool isThere) => isThere).length / _needed.length,
+          note: getTranslated('platform_admin_new_product_note', context)!,
+        ),
+        const SizedBox(height: 24),
         if (refusal != null) ...<Widget>[
           PlatformAdminFailureBanner(failure: refusal),
           const SizedBox(height: 14)
@@ -705,20 +798,20 @@ class _NewProductPageState extends State<_NewProductPage> {
             })> words in _words.entries) ...<Widget>[
           PlatformTextField(
             name:
-                '${getTranslated('name', context)!} · ${PlatformLanguages.name(context, words.key)}',
+                '${getTranslated('name', context)!} (${WrittenLanguages.name(context, words.key)})',
             controller: words.value.name,
             isRequired: words.key == _neededLocale,
-            direction: PlatformLanguages.directionOf(words.key),
+            direction: WrittenLanguages.directionOf(words.key),
             error: PlatformAdminTexts.fieldError(
                 context, refused, 'words.${words.key}.name'),
             onChanged: (_) => setState(() {}),
           ),
           PlatformTextField(
             name:
-                '${getTranslated('description', context)!} · ${PlatformLanguages.name(context, words.key)}',
+                '${getTranslated('description', context)!} (${WrittenLanguages.name(context, words.key)})',
             controller: words.value.description,
             lines: 3,
-            direction: PlatformLanguages.directionOf(words.key),
+            direction: WrittenLanguages.directionOf(words.key),
             error: PlatformAdminTexts.fieldError(
                 context, refused, 'words.${words.key}.description'),
             onChanged: (_) => setState(() {}),

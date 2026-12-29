@@ -1,0 +1,37 @@
+{
+  "lib/features/coupon/screens/add_new_coupon_screen.dart#AddNewCouponScreen": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "opens": [
+        "LavkooRingsWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The coupon is drawn as the customer will get it while the form is written."
+  },
+  "lib/features/coupon/screens/coupon_list_screen.dart#CouponListScreen": {
+    "family": "coupon",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "CouponDetailsDialogWidget",
+        "LavkooRingsWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The coupons are tickets with the discount on the stub and their days as a line."
+  },
+  "lib/features/coupon/widgets/coupon_details_dialog_widget.dart#CouponDetailsDialogWidget": {
+    "family": "coupon",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The ticket stands whole with its code to copy and its terms."
+  }
+}

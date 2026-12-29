@@ -1,25 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_inventory_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_promised_shelf.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// One product whose stock is promised to an order or divided between channels,
-/// as the platform admin API names it.
+/// One product whose stock is promised to an order or divided between channels, as a row of its bottles: the promised
+/// ones wear their ribbon, and one that is promised without being there is only an outline.
 ///
-/// The product is named by its id alone, because this answer names it by its id
-/// alone: it is about the counts and not about the catalogue, and the name is on
-/// the stock list, which is the list made from the catalogue.
-///
-/// Each half of the question gets its own line, and a half this installation
-/// does not keep gets NO line at all. Nothing here stands in for an absent half:
-/// a zero means a count that was made and came to nothing, which is a different
-/// answer from a count nobody keeps. Why a line is missing is said once above the
-/// list, not once a row.
-///
-/// The tile does not open: this part of the API lists the counts and has no
-/// answer for one product, so a tile that could be tapped would lead nowhere.
+/// The product is named by its number alone, because this answer names it so. A half of the question this installation
+/// does not keep gets no line at all: a zero means a count that was made and came to nothing, which is a different answer
+/// from a count nobody keeps. Why a line is missing is said once above the list.
 class PlatformInventoryTile extends StatelessWidget {
   final PlatformInventoryRow row;
 
@@ -27,52 +20,70 @@ class PlatformInventoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final String? source = row.fulfillmentSource;
     final int? holds = row.holds;
     final int? pools = row.pools;
 
-    return PlatformRowWidget(
-      icon: Icons.inventory_outlined,
-      tone: row.isShort ? Theme.of(context).colorScheme.error : null,
-      title: '${PlatformAdminTexts.product(context)} #${row.productId}',
-      tags: [
-        // Only a pool that could not give every channel its share is marked. A market whose pools all gave their shares
-        // is the absence of a problem, and an installation that keeps no pools is not a market whose pools are fine.
-        if (row.isShort)
-          PlatformAdminTag(
-            label: getTranslated('platform_admin_short_units', context)!,
-            color: Theme.of(context).colorScheme.error,
-          ),
-      ],
-      facts: [
-        _shelf(context, source),
-        if (holds != null) _held(context, holds),
-        if (pools != null) _divided(context, pools),
-      ],
+    return PlatformAdminPanel(
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 10,
+                runSpacing: 4,
+                children: <Widget>[
+                  Text(
+                      '${PlatformAdminTexts.product(context)} #${row.productId}',
+                      style:
+                          LavkooType.words(16, FontWeight.w800, palette.text)),
+                  // Only a pool that could not give every channel its share is marked.
+                  if (row.isShort)
+                    PlatformAdminTag(
+                      label:
+                          getTranslated('platform_admin_short_units', context)!,
+                      color: palette.warning,
+                    ),
+                ]),
+            const SizedBox(height: 14),
+            PlatformPromisedShelf(
+                stock: row.stock, promised: row.reservedUnits ?? 0),
+            const SizedBox(height: 10),
+            _line(
+                palette,
+                listed(context, <String?>[
+                  '${getTranslated('stock', context)!}: ${row.stock}',
+                  if (source != null)
+                    PlatformAdminTexts.fulfillmentSource(context, source),
+                ]),
+                isStrong: true),
+            if (holds != null)
+              _line(
+                  palette,
+                  listed(context, <String?>[
+                    '${getTranslated('platform_admin_holds', context)!}: $holds',
+                    '${getTranslated('reserved', context)!}: ${row.reservedUnits ?? 0}',
+                  ])),
+            // The shortfall is shown even at nought: pools that are kept and gave every share is the answer.
+            if (pools != null)
+              _line(
+                  palette,
+                  listed(context, <String?>[
+                    '${getTranslated('platform_admin_pools', context)!}: $pools',
+                    '${getTranslated('platform_admin_short_units', context)!}: ${row.shortUnits ?? 0}',
+                  ])),
+          ]),
     );
   }
 
-  /// What is on the shelf before anything is promised out of it, and where it
-  /// would ship from.
-  String _shelf(BuildContext context, String? source) => <String>[
-        '${getTranslated('stock', context)!}: ${row.stock}',
-        if (source != null)
-          PlatformAdminTexts.fulfillmentSource(context, source),
-      ].join(' \u00b7 ');
-
-  /// How much of the shelf is promised to orders: the holds, and the units they
-  /// promise between them.
-  String _held(BuildContext context, int holds) => <String>[
-        '${getTranslated('platform_admin_holds', context)!}: $holds',
-        '${getTranslated('reserved', context)!}: ${row.reservedUnits ?? 0}',
-      ].join(' \u00b7 ');
-
-  /// How the shelf is divided between channels, and how many units the pools
-  /// could not give. The shortfall is shown even at nought, because pools that
-  /// are kept and gave every share IS the answer, and leaving it out would read
-  /// as a question nobody asked.
-  String _divided(BuildContext context, int pools) => <String>[
-        '${getTranslated('platform_admin_pools', context)!}: $pools',
-        '${getTranslated('platform_admin_short_units', context)!}: ${row.shortUnits ?? 0}',
-      ].join(' \u00b7 ');
+  static Widget _line(LavkooPalette palette, String words,
+          {bool isStrong = false}) =>
+      Text(words,
+          style: LavkooType.words(
+                  14,
+                  isStrong ? FontWeight.w700 : FontWeight.w500,
+                  isStrong ? palette.text : palette.secondText)
+              .copyWith(height: 1.6));
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_capability_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_market_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
@@ -278,9 +279,9 @@ void main() {
 
       await ManagementShell.press(
           tester, ManagementShell.button('Choose a picture'));
-      await ManagementShell.type(tester, 'Name · English', 'Amber mist');
+      await ManagementShell.type(tester, 'Name (English)', 'Amber mist');
       await ManagementShell.type(tester, 'Product code', 'AMBER1');
-      await ManagementShell.press(tester, find.text('Select Category'));
+      await ManagementShell.press(tester, find.text('Select category'));
       await ManagementShell.press(tester, find.text('Serums'));
       await ManagementShell.press(tester, save());
       await ManagementShell.agree(tester);
@@ -541,9 +542,9 @@ void main() {
       await ManagementShell.press(
           tester, ManagementShell.button('New coupon draft'));
       await ManagementShell.type(tester, 'Name of the coupon', 'Eid');
-      await ManagementShell.type(tester, 'Coupon Code', 'EID10');
+      await ManagementShell.type(tester, 'Coupon code', 'EID10');
       await ManagementShell.type(tester, 'Discount', '10');
-      await ManagementShell.type(tester, 'Minimum Purchase', '5.250');
+      await ManagementShell.type(tester, 'Smallest purchase', '5.250');
       expect(
           tester
               .widget<ButtonStyleButton>(
@@ -551,7 +552,7 @@ void main() {
               .onPressed,
           isNull,
           reason: 'a percentage has a most it can take off');
-      await ManagementShell.type(tester, 'Maximum Discount', '3.500');
+      await ManagementShell.type(tester, 'Maximum discount', '3.500');
       await ManagementShell.press(
           tester, ManagementShell.button('Save as a draft'));
       await ManagementShell.agree(tester);
@@ -662,19 +663,32 @@ void main() {
           tester, ManagementShell.button('Move to the next step'));
       final Finder sheet = find.byType(BottomSheet);
       expect(find.descendant(of: sheet, matching: find.byType(TextButton)),
-          findsNWidgets(3));
+          findsNWidgets(2));
+      expect(
+          find.descendant(
+              of: sheet, matching: find.byType(LavkooBusyButtonWidget)),
+          findsOneWidget,
+          reason:
+              'the first step that comes is the main button, two others stand under it');
       for (final String forbidden in <String>[
         'Delivered',
         'Canceled',
         'Returned',
         'Failed'
       ]) {
-        expect(find.descendant(of: sheet, matching: find.text(forbidden)),
-            findsNothing);
+        expect(
+            find.descendant(
+                of: find.descendant(
+                    of: sheet,
+                    matching: find.byWidgetPredicate(
+                        (Widget widget) => widget is ButtonStyleButton)),
+                matching: find.text(forbidden)),
+            findsNothing,
+            reason: 'the road names where it ends, no button goes there');
       }
 
       await ManagementShell.press(
-          tester, find.descendant(of: sheet, matching: find.text('Confirmed')));
+          tester, find.widgetWithText(LavkooBusyButtonWidget, 'Confirmed'));
       expect(shell.writes, isEmpty);
       await ManagementShell.agree(tester);
 

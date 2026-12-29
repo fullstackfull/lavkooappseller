@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_text_widget.dart';
@@ -82,23 +84,23 @@ class _Pictures extends StatelessWidget {
                           <Widget>[
                     if (pictures.items.isEmpty)
                       PlatformAdminEmpty(
-                          icon: Icons.image_outlined,
+                          scene: LavkooScene.searchNone,
                           text: getTranslated(
                               'platform_admin_no_theme_pictures', context)!),
-                    Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-                      for (final PlatformThemePicture picture in pictures.items)
-                        Semantics(
-                          button: true,
-                          label: picture.label,
-                          child: InkWell(
-                            borderRadius:
-                                BorderRadius.circular(LavkooShape.inner),
-                            onTap: () => Navigator.pop(context, picture.url),
-                            child:
-                                PlatformPicture(address: picture.url, size: 96),
-                          ),
-                        ),
-                    ]),
+                    LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints room) {
+                        final double side = (room.maxWidth - 12 * 2) / 3;
+
+                        return Wrap(
+                            spacing: 12,
+                            runSpacing: 14,
+                            children: <Widget>[
+                              for (final PlatformThemePicture picture
+                                  in pictures.items)
+                                _Print(picture: picture, side: side),
+                            ]);
+                      },
+                    ),
                     if (pictures.hasMore)
                       Center(
                         child: TextButton(
@@ -113,4 +115,57 @@ class _Pictures extends StatelessWidget {
               ]),
         ),
       );
+}
+
+/// One kept picture as a print, with its name under it.
+class _Print extends StatelessWidget {
+  final PlatformThemePicture picture;
+  final double side;
+
+  const _Print({required this.picture, required this.side});
+
+  @override
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Semantics(
+      button: true,
+      label: picture.label,
+      excludeSemantics: true,
+      onTap: () => Navigator.pop(context, picture.url),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(LavkooShape.inner),
+        onTap: () => Navigator.pop(context, picture.url),
+        child: SizedBox(
+          width: side,
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Container(
+                  height: side,
+                  padding: const EdgeInsets.all(5),
+                  decoration: BoxDecoration(
+                    color: palette.surface,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: palette.border),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: PlatformPicture(
+                        address: picture.url,
+                        size: side,
+                        width: double.infinity,
+                        isBare: true),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                LavkooNameText(picture.label,
+                    maxLines: 1,
+                    style: LavkooType.words(
+                        13, FontWeight.w500, palette.mutedText)),
+              ]),
+        ),
+      ),
+    );
+  }
 }

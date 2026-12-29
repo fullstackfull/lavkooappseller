@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
+/// Whether what floats over the foot of a page may stand there now. It steps aside while the page is scrolled.
 class TutorialController extends ChangeNotifier {
   bool _isVisible = true;
   bool get isVisible => _isVisible;

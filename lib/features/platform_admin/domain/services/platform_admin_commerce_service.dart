@@ -3,6 +3,8 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_commerce_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_commerce_service_interface.dart';
 
@@ -14,8 +16,22 @@ class PlatformAdminCommerceService
   final PlatformAdminCommerceRepositoryInterface repository;
   final Future<PlatformPickedPicture?> Function() choosePicture;
 
+  final DateTime Function() now;
+
   const PlatformAdminCommerceService(
-      {required this.repository, required this.choosePicture});
+      {required this.repository,
+      required this.choosePicture,
+      this.now = DateTime.now});
+
+  @override
+  Future<PlatformAdminResult<PlatformTrends>> trends(
+          {required String market, int? windowDays}) =>
+      repository.trends(
+        market: market,
+        from: windowDays == null
+            ? null
+            : PlatformWindows.firstDay(days: windowDays, today: now()),
+      );
 
   @override
   Future<PlatformAdminResult<PlatformProductFigures>> figures(

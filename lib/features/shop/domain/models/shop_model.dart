@@ -35,6 +35,12 @@ class ShopModel {
   int? reorderLevel;
   Map<String, dynamic>? setupGuideApp;
 
+  /// The steps of setting the shop up, by the names the server gives them, that are still to be done.
+  List<String> get setupStepsLeft => [
+    for (final MapEntry<String, dynamic> step in (setupGuideApp ?? const {}).entries)
+      if (step.value != 1) step.key,
+  ];
+
   ShopModel(
       {this.id,
         this.name,

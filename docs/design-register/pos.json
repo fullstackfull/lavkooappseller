@@ -1,0 +1,172 @@
+{
+  "lib/features/pos/screens/add_new_customer_screen.dart#AddNewCustomerScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A card of the customer fills while the form is written."
+  },
+  "lib/features/pos/screens/customer_search_screen.dart#CustomerSearchScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Customers stand by letter with what is in their wallet."
+  },
+  "lib/features/pos/screens/hold_order_page.dart#HoldOrderScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "HoldOrderProductListPopup"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Held sales hang as receipts on a spike."
+  },
+  "lib/features/pos/screens/invoice_print_screen.dart#InVoicePrintScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The receipt is shown as it will be printed, under the printer that is chosen."
+  },
+  "lib/features/pos/screens/invoice_screen.dart#InVoiceScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bill is a paper that comes out of the till under what was paid."
+  },
+  "lib/features/pos/screens/pos_product_screen.dart#POSProductScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 4,
+      "opens": [
+        "CartBottomSheetWidget",
+        "CategoryFilterBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Goods stand in arches with their count, departments at the side, the bill at the foot."
+  },
+  "lib/features/pos/screens/pos_screen.dart#PosScreen": {
+    "family": "pos",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "CouponDialogWidget",
+        "ExtraDiscountAndCouponDialogWidget",
+        "_PayingSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The bill is a paper with the goods, the two discounts and the taking of the money."
+  },
+  "lib/features/pos/screens/pos_screen.dart#_PayingSheet": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What is to pay, what is given and what goes back stand as three lines, with the notes to touch."
+  },
+  "lib/features/pos/widgets/ambiguous_code_sheet_widget.dart#AmbiguousCodeSheetWidget": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The same code in several countries is told apart by country and price."
+  },
+  "lib/features/pos/widgets/category_filter_botto_sheet_widget.dart#CategoryFilterBottomSheetWidget": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The departments are round pictures, several at once."
+  },
+  "lib/features/pos/widgets/coupon_apply_widget.dart#CouponDialogWidget": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The coupon is a ticket with one field."
+  },
+  "lib/features/pos/widgets/extra_discount_and_coupon_dialog_widget.dart#ExtraDiscountAndCouponDialogWidget": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The discount is one large figure as an amount or a percentage."
+  },
+  "lib/features/pos/widgets/failed_sales_sheet.dart#FailedSalesSheet": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "WriteOffSaleDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "An hourglass stands above the sales that were not sent, each with its reason."
+  },
+  "lib/features/pos/widgets/hold_order_product_list_popup.dart#HoldOrderProductListPopup": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The goods of the held sale with their total and the way to go on."
+  },
+  "lib/features/pos/widgets/product_variation_selection_dialog_widget.dart#CartBottomSheetWidget": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Shades are dots, sizes are rows with stock and one touch to take one."
+  },
+  "lib/features/pos/widgets/write_off_sale_dialog.dart#WriteOffSaleDialog": {
+    "family": "pos",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Letting a sale go asks for a reason and says that it stays on record."
+  }
+}

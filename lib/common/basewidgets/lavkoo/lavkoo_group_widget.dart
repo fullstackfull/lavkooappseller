@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
-/// One subject of a page on its own slab: its name, what can be done with it beside the name, and the
+/// One subject of a page on its own pane: its name, what can be done with it beside the name, and the
 /// facts under it.
 class LavkooGroupWidget extends StatelessWidget {
   const LavkooGroupWidget({
@@ -33,9 +34,8 @@ class LavkooGroupWidget extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     child: Text(title,
-                        style: robotoBold.copyWith(
-                            fontSize: 16,
-                            color: LavkooPalette.of(context).text)),
+                        style: LavkooType.title
+                            .copyWith(color: LavkooPalette.of(context).text)),
                   ),
                 ),
                 if (trailing != null) trailing!,
@@ -73,31 +73,19 @@ class LavkooFactWidget extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: valueWidget == null
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
-          children: <Widget>[
-            Flexible(
-              child: Text(name,
-                  style: isStrong
-                      ? robotoBold.copyWith(fontSize: 15, color: palette.text)
-                      : robotoRegular.copyWith(
-                          fontSize: 13.5, color: palette.mutedText)),
-            ),
-            const SizedBox(width: 12),
-            valueWidget ??
-                Flexible(
-                  child: Text(value ?? '',
-                      textAlign: TextAlign.end,
-                      style: isStrong
-                          ? robotoBold.copyWith(
-                              fontSize: 18, color: color ?? palette.primary)
-                          : robotoMedium.copyWith(
-                              fontSize: 13.5, color: color ?? palette.text)),
-                ),
-          ]),
+      child: LavkooFairLineWidget(
+        words: Text(name,
+            style: isStrong
+                ? LavkooType.words(15.5, FontWeight.w800, palette.text)
+                : LavkooType.words(14, FontWeight.w500, palette.mutedText)),
+        figure: valueWidget ??
+            LavkooFigureText(value ?? '',
+                maxLines: null,
+                align: TextAlign.end,
+                size: isStrong ? 24 : 16.5,
+                weight: isStrong ? 330 : 450,
+                color: color ?? palette.text),
+      ),
     );
   }
 }

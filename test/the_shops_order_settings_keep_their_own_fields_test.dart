@@ -83,6 +83,6 @@ void main() {
         .widgetList<EditableText>(find.byType(EditableText))
         .map((EditableText field) => field.controller.text)
         .toList();
-    expect(fields.take(2), <String>['75.0', '300.0']);
+    expect(fields.take(2), <String>['75', '300']);
   });
 }

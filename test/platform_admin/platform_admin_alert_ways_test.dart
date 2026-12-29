@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_signpost_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_alert_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
@@ -571,7 +573,7 @@ void main() {
 
   group('on the screen', () {
     Finder tab(String label) => find.descendant(
-        of: find.byType(BottomNavigationBar), matching: find.text(label));
+        of: find.byType(LavkooNavBarWidget), matching: find.text(label));
 
     void raise(List<Map<String, dynamic>> rows) {
       service.onAlerts = (String market, int page, String? severity) async =>
@@ -628,7 +630,7 @@ void main() {
       expect(service.calls, contains('products KW p1 condition=oversold id=7'));
       expect(
           find.text(
-              'Only what the alert counted \u00b7 Products sold beyond stock \u00b7 #7'),
+              'Only what the alert counted, Products sold beyond stock, #7'),
           findsOneWidget);
     });
 
@@ -649,8 +651,7 @@ void main() {
 
       await openTheAlert(tester);
       expect(service.calls, contains('products KW p1 condition=zero_stock'));
-      expect(
-          find.text('Only what the alert counted \u00b7 Products out of stock'),
+      expect(find.text('Only what the alert counted, Products out of stock'),
           findsOneWidget);
       expect(
           find.text('Nothing is behind this alert any more.'), findsOneWidget,
@@ -701,7 +702,7 @@ void main() {
       expect(find.text('Failed webhook events'), findsOneWidget);
 
       await openTheAlert(tester);
-      final Finder choices = find.byType(SimpleDialog);
+      final Finder choices = find.byType(PlatformSignpostSheet);
       expect(find.descendant(of: choices, matching: find.text('Orders')),
           findsOneWidget);
       expect(find.descendant(of: choices, matching: find.text('Open market')),
@@ -732,12 +733,13 @@ void main() {
       ]);
       await pumpAtTheAlerts(tester);
       await openTheAlert(tester);
-      expect(find.byType(SimpleDialog), findsOneWidget);
+      expect(find.byType(PlatformSignpostSheet), findsOneWidget);
 
       await tester.tapAt(const Offset(5, 5));
       await settle(tester);
+      await settle(tester);
 
-      expect(find.byType(SimpleDialog), findsNothing);
+      expect(find.byType(PlatformSignpostSheet), findsNothing);
       expect(controller.market, PlatformMarketCode.all);
       expect(service.count('orders'), 0);
     });
@@ -853,7 +855,7 @@ void main() {
 
       await openTheAlert(tester);
       expect(find.text('ماذا تريد أن تفتح؟'), findsOneWidget);
-      await tester.tap(find.byType(SimpleDialogOption).first);
+      await tester.tap(find.byType(PlatformSignBoard).first);
       await settle(tester);
 
       expect(find.textContaining('ما أحصاه التنبيه فقط'), findsOneWidget);

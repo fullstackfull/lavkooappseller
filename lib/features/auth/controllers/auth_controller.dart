@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
@@ -63,7 +62,7 @@ class AuthController with ChangeNotifier {
   bool _isPhoneNumberVerificationButtonLoading = false;
   bool get isPhoneNumberVerificationButtonLoading =>
       _isPhoneNumberVerificationButtonLoading;
-  String? _countryDialCode = '+880';
+  String? _countryDialCode = '+966';
   String? get countryDialCode => _countryDialCode;
 
   bool _resendButtonLoading = false;
@@ -180,116 +179,6 @@ class AuthController with ChangeNotifier {
     notifyListeners();
     return responseModel;
   }
-
-/*
-  Future<ResponseModel?> forgotPassword(
-      String email,
-      bool isNumber,
-      ConfigModel? config,
-      {FromPage? fromPage}
-      ) async {
-
-    bool isResend = fromPage == FromPage.verification;
-    ResponseModel? responseModel;
-
-    debugPrint("========== AUTH CONTROLLER FORGOT START ==========");
-    debugPrint("EMAIL/IDENTITY: $email");
-    debugPrint("IS NUMBER: $isNumber");
-    debugPrint("FORGOT TYPE: ${config?.forgotPasswordVerification}");
-    debugPrint("SMS METHOD: ${config?.vendorForgotPasswordSmsMethod}");
-    debugPrint("=================================================");
-
-
-    _isLoading = true;
-
-    if(isResend) {
-      _resendButtonLoading = true;
-    }
-
-    notifyListeners();
-
-
-    if(isNumber &&
-        config?.forgotPasswordVerification == 'phone' &&
-        config?.vendorForgotPasswordSmsMethod == 'firebase') {
-
-
-      debugPrint("========== FIREBASE PHONE FLOW ==========");
-
-
-      checkVendorExistPhone(email).then((response) {
-
-        debugPrint("CHECK PHONE STATUS: ${response.response?.statusCode}");
-        debugPrint("CHECK PHONE DATA: ${response.response?.data}");
-        debugPrint("CHECK PHONE ERROR: ${response.error}");
-
-
-        if(response.response?.statusCode == 200) {
-
-          debugPrint("PHONE EXISTS -> START FIREBASE OTP");
-
-          firebaseVerifyPhoneNumber(
-            email,
-            isResend: isResend,
-            isForgetPassword: true,
-          );
-
-
-        } else {
-
-          debugPrint("PHONE NOT FOUND");
-
-          _isLoading = false;
-
-          if(isResend) {
-            _resendButtonLoading = false;
-          }
-
-          notifyListeners();
-
-
-          showCustomSnackBarWidget(
-            response.error,
-            Get.context!,
-            sanckBarType: SnackBarType.error,
-          );
-        }
-
-      });
-
-
-    } else {
-
-
-      debugPrint("========== EMAIL API FLOW ==========");
-
-
-      responseModel = await authServiceInterface.forgotPassword(email);
-
-
-      debugPrint("API RESPONSE MODEL: ${responseModel?.isSuccess}");
-      debugPrint("API MESSAGE: ${responseModel?.message}");
-
-
-      _isLoading = false;
-
-    }
-
-
-    if(isResend) {
-      _resendButtonLoading = false;
-    }
-
-
-    notifyListeners();
-
-
-    debugPrint("========== AUTH CONTROLLER FORGOT END ==========");
-
-
-    return responseModel;
-  }
- */
 
   /// Tells the server where this phone's notices go. Nobody waits for it before the app opens: a phone without Google's services is answered after
   /// ten seconds or not at all.
@@ -448,6 +337,7 @@ class AuthController with ChangeNotifier {
       _shopLogo = null;
       _shopBanner = null;
       secondaryBanner = null;
+      offerBanner = null;
     } else {
       XFile? image = await ImageValidationHelper.validateAndPickImage(
           source: ImageSource.gallery, context: Get.context!);
@@ -479,81 +369,13 @@ class AuthController with ChangeNotifier {
         registerModel,
         tinCertificate);
 
-    if (response.response?.statusCode == 200) {
-      _isLoading = false;
-      firstNameController.clear();
-      lastNameController.clear();
-      phoneController.clear();
-      emailController.clear();
-      passwordController.clear();
-      confirmPasswordController.clear();
-      shopNameController.clear();
-      shopAddressController.clear();
-      _sellerProfileImage = null;
-      _shopLogo = null;
-      _shopBanner = null;
-      secondaryBanner = null;
-      Provider.of<ShopController>(Get.context!, listen: false).clearShopModel();
-      showCustomSnackBarWidget(
-          getTranslated("you_are_successfully_registered", Get.context!),
-          Get.context!,
-          isError: false,
-          sanckBarType: SnackBarType.success);
-    } else {
-      _isLoading = false;
-      // The old code claimed "The email has already been taken" for every
-      // failure shape, and threw (leaving the spinner stuck) whenever the body
-      // was not the one JSON layout it expected. Parse defensively and report
-      // whatever the server actually said.
-      final String? serverMessage = _extractRegistrationError(response);
-      final BuildContext? context = Get.context;
-      if (context != null && context.mounted) {
-        showCustomSnackBarWidget(
-          serverMessage ?? getTranslated('something_went_wrong', context),
-          context,
-          sanckBarType: SnackBarType.warning,
-        );
-      }
-    }
     _isLoading = false;
+    if (response.response?.statusCode == 200) {
+      emptyRegistrationData();
+      Provider.of<ShopController>(Get.context!, listen: false).clearShopModel();
+    }
     notifyListeners();
     return response;
-  }
-
-  /// Pulls a human-readable validation message out of a registration response
-  /// whose body may be a JSON string, a decoded map, or an HTML error page.
-  String? _extractRegistrationError(ApiResponse response) {
-    dynamic data = response.response?.data;
-    try {
-      if (data is String) {
-        final String trimmed = data.trim();
-        if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return null;
-        data = jsonDecode(trimmed);
-      }
-      if (data is Map) {
-        final dynamic message = data['message'];
-        if (message is List && message.isNotEmpty) {
-          final dynamic first = message.first;
-          if (first is Map && first['message'] != null) {
-            return first['message'].toString();
-          }
-          return first.toString();
-        }
-        if (message is String && message.isNotEmpty) return message;
-        final dynamic errors = data['errors'];
-        if (errors is List && errors.isNotEmpty) {
-          final dynamic first = errors.first;
-          if (first is Map && first['message'] != null) {
-            return first['message'].toString();
-          }
-        }
-      }
-    } catch (e) {
-      debugPrint('registration error parse failed: $e');
-    }
-    final Object? fallback = response.error;
-    if (fallback is String && fallback.isNotEmpty) return fallback;
-    return null;
   }
 
   void setCountryDialCode(String? setValue) {
@@ -569,6 +391,8 @@ class AuthController with ChangeNotifier {
     confirmPasswordController.clear();
     shopNameController.clear();
     shopAddressController.clear();
+    tinNumberController.clear();
+    _isTermsAndCondition = false;
     _sellerProfileImage = null;
     _shopLogo = null;
     _shopBanner = null;
@@ -715,7 +539,8 @@ class AuthController with ChangeNotifier {
     return responseModel;
   }
 
-  Future<void> firebaseOtpVerification(
+  /// Whether the code was the right one; if so, the page of the new password opens.
+  Future<bool> firebaseOtpVerification(
       {required String phoneNumber,
       required String session,
       required String otp,
@@ -730,31 +555,25 @@ class AuthController with ChangeNotifier {
       isForgetPassword: isForgetPassword,
     );
 
-    if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
-      Navigator.pushAndRemoveUntil(
+    // A wrong or expired code answers 401, which ApiChecker reads as an
+    // expired session and responds to by wiping one. There is no session to
+    // wipe here -- the seller is verifying a phone number to reset a password
+    // -- so the page is told that the code was wrong, and nothing else happens.
+    final bool isRight = apiResponse.response?.statusCode == 200;
+    _isPhoneNumberVerificationButtonLoading = false;
+    notifyListeners();
+    if (isRight) {
+      unawaited(Navigator.pushAndRemoveUntil(
           Get.context!,
-          MaterialPageRoute(
+          MaterialPageRoute<void>(
               builder: (_) => ResetPasswordWidget(
                     mobileNumber: phoneNumber,
                     otp: otp,
                     token: session,
                   )),
-          (route) => false);
-    } else {
-      // A wrong or expired code answers 401, which ApiChecker reads as an
-      // expired session and responds to by wiping one. There is no session to
-      // wipe here — the seller is verifying a phone number to reset a password
-      // — so the failure is reported as what it is.
-      showCustomSnackBarWidget(
-        getTranslated('input_valid_otp', Get.context!) ??
-            '${apiResponse.error ?? ''}',
-        Get.context!,
-        sanckBarType: SnackBarType.error,
-      );
+          (Route<dynamic> route) => false));
     }
 
-    _isPhoneNumberVerificationButtonLoading = false;
-    notifyListeners();
+    return isRight;
   }
 }

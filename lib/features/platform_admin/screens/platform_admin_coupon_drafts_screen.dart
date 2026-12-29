@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_promotions_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_form_page.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_ticket.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// The coupons of one market that are switched off, and writing a new one down. The ones that are on, and switching one, are a part of their own.
 class PlatformAdminCouponDraftsScreen extends StatefulWidget {
@@ -58,30 +58,20 @@ class _PlatformAdminCouponDraftsScreenState
               PlatformAdminNote(
                   text: getTranslated(
                       'platform_admin_coupon_drafts_note', context)!),
-              const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => _setAdding(true),
-                icon: const Icon(Icons.add_rounded),
-                label:
-                    Text(getTranslated('platform_admin_new_coupon', context)!),
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
             ],
-            tileOf: (PlatformCouponDraft coupon) => PlatformRowWidget(
-              icon: Icons.local_offer_outlined,
+            emptyScene: LavkooScene.ticket,
+            foot: PlatformFormFoot(
+              text: getTranslated('platform_admin_new_coupon', context)!,
+              icon: Icons.add_rounded,
+              isBusy: false,
+              onPressed: () => _setAdding(true),
+            ),
+            tileOf: (PlatformCouponDraft coupon) => PlatformCouponTicket(
               title: coupon.title,
-              tags: <Widget>[
-                PlatformAdminTag(
-                  label: getTranslated('platform_admin_draft', context)!,
-                  color: LavkooPalette.of(context).mutedText,
-                ),
-              ],
-              facts: <String>[
-                '${getTranslated('coupon_code', context)!}: ${coupon.code}',
-                if (coupon.startDate != null && coupon.expireDate != null)
-                  PlatformAdminTexts.days(
-                      context, coupon.startDate!, coupon.expireDate!),
-              ],
+              code: coupon.code,
+              from: DateTime.tryParse(coupon.startDate ?? ''),
+              until: DateTime.tryParse(coupon.expireDate ?? ''),
             ),
           );
         },

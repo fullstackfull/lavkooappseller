@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_session_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_returns_screen.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_choice_chips.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_return_tile.dart';
 
 import 'support/fake_service.dart';
@@ -70,9 +69,7 @@ void main() {
       .map((PlatformReturnTile t) => t.request.id)
       .toList();
 
-  Finder marketChip(String label) => find.descendant(
-      of: find.byType(PlatformChipRow<String>),
-      matching: find.widgetWithText(InkWell, label));
+  Finder marketChip(String label) => PlatformAdminHarness.marketChip(label);
 
   const int waiting = 3;
   const int paidBack = 2;
@@ -109,7 +106,7 @@ void main() {
         (WidgetTester tester) async {
       await pumpReturns(tester);
 
-      await tester.tap(marketChip('Saudi Arabia'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Saudi Arabia');
       await tester.pump();
       await tester.pump();
 
@@ -241,7 +238,7 @@ void main() {
       service.onReturns =
           (String market, int page, int? windowDays) => gate.future;
 
-      await tester.tap(marketChip('Kuwait'));
+      await PlatformAdminHarness.chooseMarket(tester, 'Kuwait');
       await tester.pump();
 
       expect(find.byType(PlatformReturnTile), findsNothing);

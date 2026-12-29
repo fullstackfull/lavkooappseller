@@ -1,187 +1,107 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:syriacosmeticsmanger/features/order/domain/models/geo_point.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/geo_point.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/place_details_model.dart';
-import 'package:syriacosmeticsmanger/features/order/domain/models/prediction_model.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/prediction_model.dart'
+    hide Text;
 import 'package:syriacosmeticsmanger/features/order/domain/services/location_service_interface.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 
-class LocationController with ChangeNotifier {
-  final LocationServiceInterface locationServiceInterface;
+/// Where on the map an address lies, and what the place at a point is called.
+class LocationController with ChangeNotifier, TellsWhatWasNotRead {
   LocationController({required this.locationServiceInterface});
 
-  GeoPoint _position = GeoPoint.zero;
-  GeoPoint _pickPosition = GeoPoint.zero;
+  final LocationServiceInterface locationServiceInterface;
+
+  /// What is written in the field of the address.
+  final TextEditingController _locationTextEditingController =
+      TextEditingController();
+  TextEditingController get locationTextEditingController =>
+      _locationTextEditingController;
+
   bool _loading = false;
   bool get loading => _loading;
-  final TextEditingController _locationTextEditingController = TextEditingController();
 
-  GeoPoint get position => _position;
-  GeoPoint get pickPosition => _pickPosition;
   String? _address;
-  String? _pickAddress;
 
+  /// What the place is called that was looked at last. Nothing where nobody knows its name.
   String? get address => _address;
-  String? get pickAddress => _pickAddress;
-  TextEditingController get locationTextEditingController => _locationTextEditingController;
+  int _asked = 0;
 
-  bool _changeAddress = true;
-  bool _updateAddAddressData = true;
-
-
-
-  PredictionListModel? _predictionListModel;
-  PredictionListModel? get predictionListModel => _predictionListModel;
-
-
-
-  void updatePosition(MapCameraPosition? position, bool fromAddress, String? address, BuildContext context) async {
-    if(_updateAddAddressData) {
-      _loading = true;
-      notifyListeners();
-      try {
-        if (fromAddress) {
-          _position = GeoPoint(latitude: position!.target.latitude, longitude: position.target.longitude);
-        } else {
-          _pickPosition = GeoPoint(latitude: position!.target.latitude, longitude: position.target.longitude);
-        }
-        if (_changeAddress) {
-            String? previousAddress = await getAddressFromGeocode(LatLng(position.target.latitude, position.target.longitude), context);
-            fromAddress ? _address = previousAddress : _pickAddress = previousAddress;
-
-          if(address != null) {
-            _locationTextEditingController.text = address;
-          }else if(fromAddress) {
-            _locationTextEditingController.text = previousAddress;
-          }
-        } else {
-          _changeAddress = true;
-        }
-      } catch (e) {
-        if (kDebugMode) {
-          print(e);
-        }
-      }
-      _loading = false;
-      notifyListeners();
-    }else {
-      _updateAddAddressData = true;
-    }
-  }
-
-  bool isLoading = false;
-
-  int _selectAddressIndex = 0;
-
-  int get selectAddressIndex => _selectAddressIndex;
-
-  void updateAddressIndex(int index, bool notify) {
-    _selectAddressIndex = index;
-    if(notify) {
-      notifyListeners();
-    }
-  }
-
-  void setLocationIntoSelectLocationScreen( String locationAddress){
-    locationTextEditingController.text = locationAddress;
-  }
-
-  String? chosenAddress = '';
-  /// Resolves a place id to a coordinate. [mapController] is a flutter_map
-  /// controller; when given, the map is recentred on the resolved point.
-  Future<GeoPoint> setLocation(String? placeID, String? address, MapController? mapController) async {
+  /// Asks what the place at a point is called. With [isChosen] that name is written into the field of the address; a place
+  /// without a name leaves there what was written by hand.
+  Future<void> updatePosition(GeoPoint point, {bool isChosen = false}) async {
+    final int question = ++_asked;
     _loading = true;
     notifyListeners();
+    final String name = await getAddressFromGeocode(point.toLatLng());
+    if (question != _asked) return;
 
-    LatLng latLng = const LatLng(0, 0);
-    ApiResponse response = await locationServiceInterface.getPlaceDetails(placeID);
-    if(response.response?.statusCode == 200) {
-      PlaceDetailsModel placeDetails = PlaceDetailsModel.fromJson(response.response?.data);
-
-      latLng = LatLng(placeDetails.location?.latitude ?? 0, placeDetails.location?.longitude ?? 0);
-    }
-
-    _pickPosition = GeoPoint.fromLatLng(latLng);
-
-    chosenAddress = address;
-    locationTextEditingController.text = address??'';
-    _changeAddress = false;
-
-    if(mapController != null) {
-      try {
-        mapController.move(latLng, 16);
-      } catch (e) {
-        debugPrint('Map recentre failed: $e');
-      }
-    }
+    _address = name.isEmpty ? null : name;
+    if (isChosen && name.isNotEmpty) _locationTextEditingController.text = name;
     _loading = false;
     notifyListeners();
-    return _pickPosition;
   }
 
+  Future<String> getAddressFromGeocode(LatLng point) async {
+    final ApiResponse answer =
+        await locationServiceInterface.getAddressFromGeocode(point);
+    final Object? told = answer.response?.data;
+    final Object? places =
+        told is Map && told['status'] == 'OK' ? told['results'] : null;
 
-  void setAddAddressData() {
-    _position = _pickPosition;
-    _address = _pickAddress!;
-    if(_pickAddress != null && _pickAddress!.isNotEmpty) {
-      debugPrint("Save Address Data: $_pickAddress");
-      _locationTextEditingController.text = _address ?? '';
+    return places is List && places.isNotEmpty
+        ? '${places.first['formatted_address'] ?? ''}'
+        : '';
+  }
+
+  /// The places that are called like this, or nothing where they could not be asked for.
+  Future<List<Suggestions>?> searchLocation(String text) async {
+    readsAgain();
+    final ApiResponse answer =
+        await locationServiceInterface.searchLocation(text);
+    final Object? told = answer.response?.data;
+    if (answer.response?.statusCode != 200) {
+      wasNotRead(answer);
+      return null;
     }
-    _updateAddAddressData = false;
+
+    return told is Map<String, dynamic>
+        ? PredictionListModel.fromJson(told).suggestions ?? <Suggestions>[]
+        : <Suggestions>[];
   }
 
+  /// The point of a place that was found by its name. Null when the server does not know it.
+  Future<GeoPoint?> setLocation(String? placeId) async {
+    if (placeId == null) return null;
+    final ApiResponse details =
+        await locationServiceInterface.getPlaceDetails(placeId);
+    final Object? place = details.response?.data;
+    final location = place is Map<String, dynamic>
+        ? PlaceDetailsModel.fromJson(place).location
+        : null;
+    final double? latitude = location?.latitude;
+    final double? longitude = location?.longitude;
 
-  Future<String> getAddressFromGeocode(LatLng latLng, BuildContext context) async {
-    ApiResponse response = await locationServiceInterface.getAddressFromGeocode(latLng);
-    String address = '';
-    if(response.response?.statusCode == 200 && response.response!.data['status'] == 'OK') {
-      address = response.response!.data['results'][0]['formatted_address'].toString();
-    }else {
-      //ApiChecker.checkApi( response);
-    }
-    return address;
+    return latitude == null || longitude == null
+        ? null
+        : GeoPoint(latitude: latitude, longitude: longitude);
   }
-
-
-
-  Future<List<Suggestions>> searchLocation(BuildContext context, String text) async {
-    if(text.isNotEmpty) {
-      _predictionListModel = null;
-
-      ApiResponse response = await locationServiceInterface.searchLocation(text);
-      if (response.response!.data is !List) {
-        _predictionListModel =  PredictionListModel.fromJson(response.response!.data);
-      }
-    }
-    return _predictionListModel?.suggestions ?? [];
-  }
-
 
   /// The point of an address somebody typed, asked of the platform's own server and of no map service directly: the address is a customer's, and which service it
   /// is looked up in is for the platform to decide. Null when the server finds none.
   Future<GeoPoint?> findAddress(String address) async {
-    final ApiResponse found = await locationServiceInterface.searchLocation(address);
+    final ApiResponse found =
+        await locationServiceInterface.searchLocation(address);
     final Object? answer = found.response?.data;
-    final String? placeId = answer is Map<String, dynamic>
-        ? PredictionListModel.fromJson(answer).suggestions?.firstOrNull?.placePrediction?.placeId
-        : null;
-    if (placeId == null) return null;
 
-    final ApiResponse details = await locationServiceInterface.getPlaceDetails(placeId);
-    final Object? place = details.response?.data;
-    final location = place is Map<String, dynamic> ? PlaceDetailsModel.fromJson(place).location : null;
-    final double? latitude = location?.latitude;
-    final double? longitude = location?.longitude;
-
-    return latitude == null || longitude == null ? null : GeoPoint(latitude: latitude, longitude: longitude);
+    return setLocation(answer is Map<String, dynamic>
+        ? PredictionListModel.fromJson(answer)
+            .suggestions
+            ?.firstOrNull
+            ?.placePrediction
+            ?.placeId
+        : null);
   }
-
-
-  void updateInitialPosition(LatLng latLng){
-    _position = GeoPoint.fromLatLng(latLng);
-  }
-
-
 }

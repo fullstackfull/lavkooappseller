@@ -1,0 +1,78 @@
+{
+  "lib/common/basewidgets/custom_edit_dialog_widget.dart#CustomEditDialogWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount is typed on a dark stage over what may be drawn, and the ways to be paid stand under it."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_ask_widget.dart#LavkooAskWidget": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A drawn scene, the question, the act and the way out: one sheet for everything that cannot be taken back."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart#LavkooNavBarWidget": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A glass bar with a word under every icon, counts in sand and one lamp that travels to the chosen place."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_rings_widget.dart#LavkooRingsWidget": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two rings of the house turn while something is sent, and stand still where movement is not wanted."
+  },
+  "lib/common/basewidgets/lavkoo/lavkoo_select_widget.dart#_Options": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A long list to choose from is a sheet of the kit with a field that finds and a lit mark at what is chosen."
+  },
+  "lib/common/basewidgets/lavkoo/pick_lavkoo_days.dart#_DaysSheet": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One calendar of the app in its own language and light asks for a day or for days, felt in the hand."
+  },
+  "lib/common/basewidgets/lavkoo/pick_lavkoo_days.dart#_HourSheet": {
+    "family": "shared",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One wheel of the app in its own language and light asks for an hour, felt in the hand."
+  },
+  "lib/common/basewidgets/lavkoo/show_lavkoo_photos.dart#_Photos": {
+    "family": "shared",
+    "kind": "dialog",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Photographs are shown large in a dark room, one beside the other, and are drawn apart with two fingers."
+  },
+  "lib/common/basewidgets/no_data_screen.dart#NoDataScreen": {
+    "family": "shared",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A drawing and one sentence say what is missing here and what can be done."
+  }
+}

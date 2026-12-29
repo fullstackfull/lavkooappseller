@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_row_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_return_models.dart';
-import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_way_back.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
-/// One refund request of one market, as the platform admin API names it.
+/// One refund request of one market, drawn as the way back it has come: asked for, agreed to, paid back. One that was
+/// turned down stops at the first bend.
 ///
-/// Everything on it is what the server sent and nothing else: the request's own
-/// number, where it stands in the reader's language, when it was asked for, and
-/// the order and product it is against. There is no customer here, nothing the
-/// customer wrote, and no amount, because the answer this is made from carries
-/// none of them.
-///
-/// The tile does not open: this part of the API lists returns and has no answer
-/// for one return, so a tile that could be tapped would lead nowhere.
+/// The order and the product are what an operator follows a return back through, and each is left out when the row it
+/// pointed at is gone. There is no customer here, nothing the customer wrote, and no amount, because the answer this is
+/// made from carries none of them; and the tile does not open, because the server has no answer for one return.
 class PlatformReturnTile extends StatelessWidget {
   final PlatformReturnModel request;
 
@@ -23,35 +20,61 @@ class PlatformReturnTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
     final DateTime? requestedAt = request.requestedAt;
     final int? orderId = request.orderId;
     final int? productId = request.productId;
-    final Color statusColor = _statusColor(context, request.status);
+    final String status = request.status;
 
-    return PlatformRowWidget(
-      icon: Icons.assignment_return_outlined,
-      title: '${getTranslated('platform_admin_return', context)!} #${request.id}',
-      tags: [PlatformAdminTag(label: PlatformAdminTexts.returnStatus(context, request.status), color: statusColor)],
-      facts: [
-        // The order and the product are what an operator follows a return back through, and each is left out when the
-        // row it pointed at is gone: a return of a deleted product says nothing about a product rather than naming one
-        // that is not there.
-        [
-          if (requestedAt != null) PlatformAdminTexts.moment(requestedAt),
-          if (orderId != null) '${getTranslated('order_id', context)!} #$orderId',
-          if (productId != null) '${PlatformAdminTexts.product(context)} #$productId',
-        ].join(' · '),
-      ],
+    return PlatformAdminPanel(
+      child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Wrap(
+                spacing: 10,
+                runSpacing: 2,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  Text(
+                      '${getTranslated('platform_admin_return', context)!} #${request.id}',
+                      style:
+                          LavkooType.words(16, FontWeight.w800, palette.text)),
+                  if (requestedAt != null)
+                    Text(PlatformAdminTexts.moment(requestedAt),
+                        style:
+                            LavkooType.note.copyWith(color: palette.mutedText)),
+                ]),
+            const SizedBox(height: 14),
+            PlatformWayBack(status: status),
+            const SizedBox(height: 10),
+            Wrap(
+                spacing: 14,
+                runSpacing: 4,
+                alignment: WrapAlignment.spaceBetween,
+                children: <Widget>[
+                  Text(PlatformAdminTexts.returnStatus(context, status),
+                      style: LavkooType.words(
+                          14, FontWeight.w700, _inkOf(palette, status))),
+                  if (orderId != null || productId != null)
+                    Text(
+                        listed(context, <String?>[
+                          if (orderId != null)
+                            '${getTranslated('order_id', context)!} #$orderId',
+                          if (productId != null)
+                            '${PlatformAdminTexts.product(context)} #$productId',
+                        ]),
+                        style: LavkooType.note
+                            .copyWith(color: palette.secondText)),
+                ]),
+          ]),
     );
   }
 
-  /// A return that was turned down or paid out is told from one still waiting by
-  /// its colour, and the colour never says more than the word beside it, so a
-  /// status this version of the app has not heard of is shown without a claim
-  /// about it.
-  Color _statusColor(BuildContext context, String status) => switch (status) {
-        'refunded' => LavkooPalette.of(context).success,
-        'rejected' => Theme.of(context).colorScheme.error,
-        _ => Theme.of(context).hintColor,
+  /// The colour never says more than the word: a status this version of the app has not heard of is written without a claim.
+  static Color _inkOf(LavkooPalette palette, String status) => switch (status) {
+        'refunded' => palette.success,
+        'rejected' => palette.error,
+        _ => palette.secondText,
       };
 }

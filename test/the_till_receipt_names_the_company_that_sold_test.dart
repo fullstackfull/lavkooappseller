@@ -74,7 +74,7 @@ const Map<String, dynamic> _theCompany = <String, dynamic>{
 const List<String> _theCompanysLines = <String>[
   'Company of Kuwait',
   'Head office, Kuwait City',
-  'Commercial registration number : CR-77'
+  'Commercial registration number: CR-77'
 ];
 
 class _Till implements CartServiceInterface {
@@ -192,13 +192,12 @@ void main() {
     final List<String> read = await onTheScreen(
         tester, _sale(<String, dynamic>{..._theCompany, ..._theNumber}));
 
-    expect(read.take(8), <String>[
+    expect(read.take(7), <String>[
       'The counter shop',
-      'Phone : +96550000000',
+      'Phone: \u2068+96550000000\u2069',
       ..._theCompanysLines,
-      'ORDER ID # 100123',
-      'Payment Method',
-      'Invoice number : KW-000001',
+      'Order ID: 100123',
+      'Invoice number: KW-000001',
     ]);
   });
 
@@ -206,13 +205,12 @@ void main() {
     final List<String> read = await onThePaper(
         tester, _sale(<String, dynamic>{..._theCompany, ..._theNumber}));
 
-    expect(read.take(8), <String>[
+    expect(read.take(7), <String>[
       'The counter shop',
-      '+96550000000',
+      'Phone: \u2068+96550000000\u2069',
       ..._theCompanysLines,
-      'ORDER ID#100123',
-      'Payment Method',
-      'Invoice number : KW-000001',
+      'Order ID: 100123',
+      'Invoice number: KW-000001',
     ]);
   });
 
@@ -221,8 +219,7 @@ void main() {
     expect(
         await onTheScreen(tester, _sale(_theNumber),
             locale: PosScanHarness.arabic),
-        containsAll(
-            <String>['رقم الطلب # 100123', 'رقم الفاتورة : KW-000001']));
+        containsAll(<String>['رقم الطلب: 100123', 'رقم الفاتورة: KW-000001']));
   });
 
   testWidgets(
@@ -231,7 +228,7 @@ void main() {
     final List<String> read = await onTheScreen(tester, _sale(_theCompany));
 
     expect(read,
-        containsAllInOrder(<String>[..._theCompanysLines, 'INVOICE # 100123']));
+        containsAllInOrder(<String>[..._theCompanysLines, 'Invoice: 100123']));
     expect(
         read.where((String text) => text.contains('Invoice number')), isEmpty);
   });
@@ -242,18 +239,13 @@ void main() {
     final List<String> screen = await onTheScreen(tester, _sale());
     final List<String> paper = await onThePaper(tester, _sale());
 
-    expect(screen.take(4), <String>[
+    const List<String> head = <String>[
       'The counter shop',
-      'Phone : +96550000000',
-      'INVOICE # 100123',
-      'Payment Method',
-    ]);
-    expect(paper.take(4), <String>[
-      'The counter shop',
-      '+96550000000',
-      'INVOICE#100123',
-      'Payment Method',
-    ]);
+      'Phone: \u2068+96550000000\u2069',
+      'Invoice: 100123',
+    ];
+    expect(screen.take(3), head);
+    expect(paper.take(3), head);
     expect(
         <String>[...screen, ...paper]
             .where((String text) => text.contains('Invoice number')),
@@ -265,6 +257,6 @@ void main() {
     final List<String> read = await onTheScreen(
         tester, _sale(<String, dynamic>{'paid_amount': 60.75}));
 
-    expect(read[read.indexOf('Change Amount') + 1], contains('0.75'));
+    expect(read[read.indexOf('Change') + 1], contains('0.75'));
   });
 }

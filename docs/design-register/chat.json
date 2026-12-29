@@ -1,0 +1,50 @@
+{
+  "lib/features/chat/screens/chat_screen.dart#ChatScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 3,
+      "opens": [
+        "CustomImagePickBottomSheet"
+      ]
+    },
+    "ios": [
+      "Platform.isAndroid",
+      "TargetPlatform.iOS"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "Messages stand by day with pictures in one frame and papers as leaves with their size."
+  },
+  "lib/features/chat/screens/inbox_screen.dart#InboxScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "People who wait for an answer stand first in a row, the talks below by day."
+  },
+  "lib/features/chat/screens/media_viewer_screen.dart#MediaViewerScreen": {
+    "family": "chat",
+    "kind": "page",
+    "holds": {},
+    "ios": [
+      "Platform.isAndroid"
+    ],
+    "old look": {},
+    "state": "composed",
+    "composed": "One picture fills the page, the others stand in a row to touch below it."
+  },
+  "lib/features/chat/widgets/custom_image_pick_bottom_sheet.dart#CustomImagePickBottomSheet": {
+    "family": "chat",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The three ways to add something stand as three doors."
+  }
+}

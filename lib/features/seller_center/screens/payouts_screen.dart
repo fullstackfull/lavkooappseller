@@ -1,32 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
-import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_count_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pane_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_name_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
+import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/controllers/seller_center_controller.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_account_model.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/domain/models/payout_models.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/money_flacon_widget.dart';
+import 'package:syriacosmeticsmanger/features/seller_center/widgets/payout_cheque_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/request_payout_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
-import 'package:syriacosmeticsmanger/data/model/currency_figures.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_foot_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_main_figure_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_night_panel_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
-import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
 
 /// Ledger payouts: what is available, pending and reserved, what can actually
 /// be withdrawn right now, and the history of requests with their state.
@@ -58,22 +56,18 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SellerCenterController>(builder: (context, sellerCenter, _) {
+    return Consumer<SellerCenterController>(builder: (BuildContext context, SellerCenterController sellerCenter, _) {
       final PayoutOverviewModel? payouts = sellerCenter.payouts;
 
       return Scaffold(
         appBar: CustomAppBarWidget(title: getTranslated('payouts', context)),
         bottomNavigationBar: payouts == null
             ? null
-            : LavkooFootWidget(children: [
-                ElevatedButton(
+            : LavkooBottomBarWidget(children: <Widget>[
+                FilledButton(
                   onPressed: !_canRequest(payouts)
                       ? null
-                      : () => showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            builder: (_) => RequestPayoutSheetWidget(payouts: payouts),
-                          ),
+                      : () => showLavkooSheet<void>(context, (_) => RequestPayoutSheetWidget(payouts: payouts)),
                   child: Text(getTranslated('request_payout', context)!),
                 ),
               ]),
@@ -81,13 +75,19 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
           onRefresh: () => Provider.of<SellerCenterController>(context, listen: false).getPayouts(),
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.only(top: 8, bottom: 32),
             children: payouts == null
-                ? [LavkooUnreadWidget(
-                    why: sellerCenter.whyNotRead('payouts'),
-                    again: sellerCenter.getPayouts,
-                    waiting: const LavkooBonesWidget(height: 112, count: 5, padding: EdgeInsets.zero),
-                  )]
+                ? <Widget>[
+                    LavkooUnreadWidget(
+                      why: sellerCenter.whyNotRead('payouts'),
+                      again: sellerCenter.getPayouts,
+                      waiting: const Column(children: <Widget>[
+                        LavkooBonesWidget(of: LavkooBones.stage, height: 230),
+                        SizedBox(height: 28),
+                        LavkooBonesWidget(height: 150, count: 2),
+                      ]),
+                    ),
+                  ]
                 : _parts(context, payouts),
           ),
         ),
@@ -96,225 +96,196 @@ class _PayoutsScreenState extends State<PayoutsScreen> {
   }
 
   List<Widget> _parts(BuildContext context, PayoutOverviewModel payouts) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return [
-      _WithdrawableWidget(payouts: payouts).animateSectionEntrance(index: 0),
+    return <Widget>[
+      _WithdrawableStage(payouts: payouts),
       // A refusal the seller can act on beats a disabled button with no reason.
-      if (!payouts.choosesAnAccount) ..._reasons(context, !payouts.payoutEligible, payouts.inCoolingPeriod),
+      if (!payouts.choosesAnAccount)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Column(children: _reasons(context, !payouts.payoutEligible, payouts.inCoolingPeriod)),
+        ),
       if (payouts.choosesAnAccount)
         for (final PayoutAccountModel account in payouts.accounts)
-          _AccountCardWidget(
+          _AccountWidget(
             account: account,
             reasons: _reasons(context, !payouts.isEligible(account), payouts.isHeldUp(account)),
           ),
-      // Every bucket the ledger reports, including the ones it returns as negatives (money held for a request,
-      // money already paid out): they sum to the total, so none can be left out.
-      //
-      // Two currencies and there are no combined buckets to show, so each currency's own are listed instead.
-      // The screen must never print the refusal as 0.00: a zero is a figure a seller acts on (K-04.2).
-      if (payouts.totalsRefused)
-        for (final CurrencyFiguresModel group in payouts.balancesByCurrency)
-          _buckets(context, group.currencyCode, <String, double?>{
-            'available': group['available'],
-            'pending': group['pending'],
-            'on_hold': group['reserved'],
-            'already_paid_out': group['paid'],
-            'total_balance': group['balance'],
-          }, currencyCode: group.currencyCode)
-      else
-        _buckets(context, getTranslated('where_your_money_stands', context)!, <String, double?>{
-          'available': payouts.available,
-          'pending': payouts.pending,
-          'on_hold': payouts.reserved,
-          'already_paid_out': payouts.paid,
-          'total_balance': payouts.balance,
-        }).animateSectionEntrance(index: 1),
+      LavkooSectionTitleWidget(
+        title: getTranslated('where_your_money_stands', context)!,
+        padding: const EdgeInsets.fromLTRB(20, 32, 20, 16),
+      ),
+      ..._ledgers(context, payouts),
+      LavkooSectionTitleWidget(
+        title: getTranslated('payout_history', context)!,
+        note: payouts.requests.length > 1 ? getTranslated('newest_first', context) : null,
+        padding: const EdgeInsets.fromLTRB(20, 34, 20, 14),
+      ),
       if (payouts.requests.isEmpty)
         LavkooEmptyWidget(
-          icon: Icons.outbox_outlined,
+          scene: LavkooScene.card,
           title: getTranslated('no_payout_request_yet', context)!,
           note: getTranslated('no_payout_request_yet_note', context),
-        )
-      else ...[
-        LavkooSectionTitleWidget(
-          title: getTranslated('payout_history', context)!,
-          padding: const EdgeInsetsDirectional.only(start: 4, top: 8, bottom: 10),
         ),
-        LavkooCardWidget(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Column(children: [
-            for (final (int index, PayoutRequestModel request) in payouts.requests.indexed) ...[
-              if (index > 0) Divider(height: 1, indent: 16, endIndent: 16, color: palette.border),
-              _PayoutRequestWidget(request: request, inOwnCurrency: payouts.choosesAnAccount),
-            ],
-          ]),
-        ).animateSectionEntrance(index: 2),
-      ],
+      for (final PayoutRequestModel request in payouts.requests)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: PayoutChequeWidget(
+            request: request,
+            amount: _amountOf(context, request, payouts),
+            onCancel: request.isOpen && request.id != null
+                ? () => Provider.of<SellerCenterController>(context, listen: false).cancelPayout(request.id!)
+                : null,
+          ),
+        ),
     ];
+  }
+
+  /// Where the shop is owed several currencies, each request is written in the one it was made in.
+  String _amountOf(BuildContext context, PayoutRequestModel request, PayoutOverviewModel payouts) {
+    final String currency = request.currency ?? '';
+
+    return payouts.choosesAnAccount && currency.isNotEmpty
+        ? PriceConverter.amountOfBalance(context, request.amount, <String>[currency])
+        : PriceConverter.convertPrice(context, request.amount);
+  }
+
+  /// Every bucket the ledger reports. What is held for a request and what was paid out arrive as sums taken off, with a
+  /// minus; their names say that already, so they are written without it.
+  ///
+  /// Two currencies have no combined buckets, so each currency's own are shown. A figure in a currency that
+  /// is named is written as it came rather than converted: these are different kinds of money. The refusal
+  /// is never printed as 0.00, because a zero is a figure a seller acts on (K-04.2).
+  List<Widget> _ledgers(BuildContext context, PayoutOverviewModel payouts) {
+    if (!payouts.totalsRefused) {
+      return <Widget>[
+        _ledger(null, <String, double?>{
+          'available': payouts.available,
+          'pending': payouts.pending,
+          'on_hold': payouts.reserved?.abs(),
+          'already_paid_out': payouts.paid?.abs(),
+          'total_balance': payouts.balance,
+        }, (double amount) => PriceConverter.convertPrice(context, amount)),
+      ];
+    }
+
+    return <Widget>[
+      for (final CurrencyFiguresModel group in payouts.balancesByCurrency)
+        _ledger(group.currencyCode, <String, double?>{
+          'available': group['available'],
+          'pending': group['pending'],
+          'on_hold': group['reserved']?.abs(),
+          'already_paid_out': group['paid']?.abs(),
+          'total_balance': group['balance'],
+        }, (double amount) => PriceConverter.amountOfCurrency(context, amount, group.currencyCode)),
+    ];
+  }
+
+  Widget _ledger(String? currency, Map<String, double?> buckets, String Function(double amount) written) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 22),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        if (currency != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(currency, style: LavkooType.title.copyWith(color: LavkooPalette.of(context).accent)),
+          ),
+        MoneyFlaconWidget(buckets: buckets, written: written),
+      ]),
+    );
   }
 
   /// What stands between the seller and a payout.
   List<Widget> _reasons(BuildContext context, bool isUnverified, bool isHeldUp) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
-    return [
+    return <Widget>[
       if (isUnverified)
         LavkooNoticeWidget(
           icon: Icons.verified_user_outlined,
           color: palette.warning,
+          margin: const EdgeInsets.only(top: 12),
           child: Text(getTranslated('kyc_verification_required', context)!),
         ),
       if (isHeldUp)
         LavkooNoticeWidget(
           icon: Icons.schedule_rounded,
-          color: palette.error,
+          color: palette.warning,
+          margin: const EdgeInsets.only(top: 12),
           child: Text(getTranslated('bank_details_recently_changed', context)!),
         ),
     ];
-  }
-
-  /// The buckets of one ledger, the last of them their sum.
-  ///
-  /// A figure in a currency the card names is written as it came rather than converted to the display currency:
-  /// these are different kinds of money. A figure the server refused to produce is a dash, never a zero.
-  Widget _buckets(BuildContext context, String title, Map<String, double?> buckets, {String? currencyCode}) {
-    return LavkooGroupWidget(
-      title: title,
-      child: Column(children: [
-        for (final MapEntry<String, double?> bucket in buckets.entries) ...[
-          if (bucket.key == 'total_balance') const Divider(height: 18),
-          LavkooFactWidget(
-            name: getTranslated(bucket.key, context)!,
-            value: _figure(context, bucket.value, currencyCode),
-            isStrong: bucket.key == 'total_balance',
-          ),
-        ],
-      ]),
-    );
-  }
-
-  /// Kept from left to right, or the minus of a held amount lands on its wrong side in Arabic.
-  String _figure(BuildContext context, double? amount, String? currencyCode) {
-    if (amount == null) return '—';
-    final String figure = currencyCode == null
-        ? PriceConverter.convertPrice(context, amount)
-        : PriceConverter.amountOfCurrency(context, amount, currencyCode);
-
-    return amount < 0 ? '\u2066$figure\u2069' : figure;
   }
 }
 
 /// What may be asked for now. Two currencies and there is no one ceiling, so the reason the server gave stands
 /// where the figure would have been: a zero looks authoritative in a way a sentence does not (K-04.2).
-class _WithdrawableWidget extends StatelessWidget {
+class _WithdrawableStage extends StatelessWidget {
+  const _WithdrawableStage({required this.payouts});
+
   final PayoutOverviewModel payouts;
-  const _WithdrawableWidget({required this.payouts});
 
   @override
   Widget build(BuildContext context) {
-    return LavkooNightPanelWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: !payouts.totalsRefused
-          // The withdrawable figure is a ceiling, so it truncates rather than rounds: rounding up would
-          // advertise more than the ledger allows.
-          ? LavkooMainFigureWidget(
-              name: getTranslated('withdrawable_balance', context)!,
-              value: PriceConverter.convertPriceForWithdraw(context, payouts.withdrawable ?? 0),
-            )
-          : Builder(builder: (BuildContext context) {
-              final LavkooPalette palette = LavkooPalette.of(context);
+    return LavkooStageWidget(
+      child: Builder(builder: (BuildContext context) {
+        final LavkooPalette palette = LavkooPalette.of(context);
 
-              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(getTranslated('withdrawable_balance', context)!,
-                    style: robotoRegular.copyWith(fontSize: 14, color: palette.mutedText)),
-                const SizedBox(height: 6),
-                Text(getTranslated(payouts.totalsRefusedBecause!, context) ?? payouts.totalsRefusedBecause!,
-                    style: robotoMedium.copyWith(fontSize: 16, height: 1.5, color: palette.text)),
-              ]);
-            }),
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          LavkooStageNameWidget(getTranslated('withdrawable_balance', context)!, buttons: 0),
+          const SizedBox(height: 12),
+          if (payouts.totalsRefused)
+            Text(getTranslated(payouts.totalsRefusedBecause!, context) ?? payouts.totalsRefusedBecause!,
+                style: LavkooType.title.copyWith(height: 1.5, color: palette.text))
+          else
+            // The figure is a ceiling, so it is cut and not rounded: rounding up would advertise more than
+            // the ledger allows.
+            LavkooCountWidget(PriceConverter.convertPriceForWithdraw(context, payouts.withdrawable ?? 0),
+                markColor: palette.accent),
+          if ((payouts.withdrawable ?? 0) < 0 && !payouts.totalsRefused) const _BelowZero(),
+        ]);
+      }),
     );
   }
 }
 
+/// Why there can be less than nothing to withdraw, and what becomes of it.
+class _BelowZero extends StatelessWidget {
+  const _BelowZero();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 10),
+        child: Text(getTranslated('withdrawable_below_zero', context)!,
+            style: LavkooType.note.copyWith(height: 1.55, color: LavkooPalette.of(context).secondText)),
+      );
+}
+
 /// One balance of a shop that has several: what may be asked from it, and what stands in the way.
-class _AccountCardWidget extends StatelessWidget {
+class _AccountWidget extends StatelessWidget {
+  const _AccountWidget({required this.account, required this.reasons});
+
   final PayoutAccountModel account;
   final List<Widget> reasons;
-  const _AccountCardWidget({required this.account, required this.reasons});
 
   @override
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final String name = account.nameIn(context);
 
-    return LavkooCardWidget(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(name.isEmpty ? account.currency : name,
-            style: robotoBold.copyWith(fontSize: 15, color: palette.text)),
-        const SizedBox(height: 6),
-        Text(getTranslated('withdrawable_balance', context)!,
-            style: robotoRegular.copyWith(fontSize: 13, color: palette.mutedText)),
-        Text(account.ceilingWithCurrency, style: robotoBold.copyWith(fontSize: 22, color: palette.primary)),
-        if (reasons.isNotEmpty) const SizedBox(height: 12),
+    return LavkooPaneWidget(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        Text(name.isEmpty ? account.currency : name, style: LavkooType.title.copyWith(color: palette.text)),
+        const SizedBox(height: 8),
+        LavkooFairLineWidget(
+          words: Text(getTranslated('withdrawable_balance', context)!,
+              style: LavkooType.note.copyWith(color: palette.mutedText)),
+          figure: LavkooFigureText(account.ceilingIn(context),
+              size: 27, color: palette.text, markColor: palette.accent),
+        ),
+        if (account.withdrawable < 0) const _BelowZero(),
         ...reasons,
-      ]),
-    );
-  }
-}
-
-class _PayoutRequestWidget extends StatelessWidget {
-  final PayoutRequestModel request;
-
-  /// Whether the shop is owed several currencies, so that each request is written in the one it was made in.
-  final bool inOwnCurrency;
-  const _PayoutRequestWidget({required this.request, this.inOwnCurrency = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 12, 12),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(
-            child: Text(
-                inOwnCurrency && (request.currency ?? '').isNotEmpty
-                    ? MarketMoney.forCurrency(request.currency!).amountWithCurrency(request.amount, markOnRight: true)
-                    : PriceConverter.convertPrice(context, request.amount),
-                style: robotoBold.copyWith(fontSize: 17, color: palette.text)),
-          ),
-          StatusPillWidget(status: request.status),
-        ]),
-        const SizedBox(height: 2),
-        Row(children: [
-          Expanded(
-            child: Text(
-                [if (request.reference != null) '\u2068${request.reference}\u2069', if (request.createdAt != null) DayNames.day(context, request.createdAt)]
-                    .join(' · '),
-                style: robotoRegular.copyWith(fontSize: 13, height: 1.6, color: palette.mutedText)),
-          ),
-          if (request.isOpen && request.id != null)
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: palette.error),
-              onPressed: () => showAnimatedDialogWidget(
-                context,
-                ConfirmationDialogWidget(
-                  icon: Images.accountDeleteWarning,
-                  title: getTranslated('cancel_payout_request', context),
-                  description: getTranslated('cancel_payout_request_confirmation', context),
-                  onYesPressed: () {
-                    Navigator.pop(context);
-                    Provider.of<SellerCenterController>(context, listen: false).cancelPayout(request.id!);
-                  },
-                ),
-                isFlip: true,
-              ),
-              child: Text(getTranslated('cancel_request', context)!),
-            ),
-        ]),
       ]),
     );
   }

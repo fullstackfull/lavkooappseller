@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:get_it/get_it.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/widgets/lavkoo_nav_bar_widget.dart';
-import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
-import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
-import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/confirmation_dialog_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_dialog_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ask_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_pages_widget.dart';
+import 'package:syriacosmeticsmanger/common/controller/tutorial_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
+import 'package:syriacosmeticsmanger/features/dashboard/domain/seller_dashboard_tabs.dart';
+import 'package:syriacosmeticsmanger/features/home/controllers/seller_analytics_controller.dart';
+import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
+import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
+import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
+import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
+import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
+import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/helper/network_info.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/images.dart';
-import 'package:syriacosmeticsmanger/features/home/screens/home_page_screen.dart';
-import 'package:syriacosmeticsmanger/features/menu/screens/more_screen.dart';
-import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
-import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
-import 'package:syriacosmeticsmanger/features/pos/screens/pos_product_screen.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
-import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 
 class DashboardScreen extends StatefulWidget {
   /// What the signed-in role may use. Null in the app, where it is taken from the registered objects; a test hands its own
@@ -44,16 +44,19 @@ class DashboardScreenState extends State<DashboardScreen> {
   int _pageIndex = 0;
   late List<Widget> _screens;
 
-  // Tabs are built on first visit, then kept alive by the IndexedStack.
+  // Tabs are built on first visit, then kept as they were left.
   // Building all five eagerly fired the POS and catalogue requests on every
   // cold start before the user ever opened those tabs.
   final Set<int> _visitedTabs = {0, 1};
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey();
   FlutterLocalNotificationsPlugin? flutterLocalNotificationsPlugin;
+  late final ValueNotifier<int> _ordersMovedOn;
 
   @override
   void initState() {
     super.initState();
+    _ordersMovedOn = Provider.of<OrderController>(context, listen: false).movedOn
+      ..addListener(_countTheOrders);
     String languageCode = LocalizationController.apiLanguageCode(context);
     // getSellerInfo() is fetched by HomePageScreen; calling it here too meant
     // two identical requests on every cold start.
@@ -91,6 +94,14 @@ class DashboardScreenState extends State<DashboardScreen> {
   }
 
   @override
+  void dispose() {
+    _ordersMovedOn.removeListener(_countTheOrders);
+    super.dispose();
+  }
+
+  void _countTheOrders() => Provider.of<SellerAnalyticsController>(context, listen: false).readStanding();
+
+  @override
   Widget build(BuildContext context) {
     final GetIt locator = GetIt.instance;
     final SellerPermissionController? permissions = widget.permissionController ??
@@ -115,6 +126,8 @@ class DashboardScreenState extends State<DashboardScreen> {
     final bool posEnabled = Provider.of<SplashController>(context).configModel?.posActive == 1
         && Provider.of<ProfileController>(context).userInfoModel?.posActive == 1;
     final List<SellerDashboardTab> navItems = SellerDashboardTab.visible(posEnabled: posEnabled, scope: scope);
+    final int? ordersToAccept = context.select<SellerAnalyticsController, int?>(
+        (SellerAnalyticsController analytics) => analytics.standing?.pending);
     if (!navItems.any((SellerDashboardTab item) => item.page == _pageIndex)) {
       // The tab was open and its entry has gone -- POS access revoked while it was showing, or the role read after the first
       // frame -- so land back on Home instead of leaving an orphaned page on screen.
@@ -124,45 +137,52 @@ class DashboardScreenState extends State<DashboardScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
         if (_pageIndex != 0) {
           setPage(0);
         } else {
           _onWillPop(context);
         }
-        if(didPop) return;
       },
 
       child: Scaffold(
         key: _scaffoldKey,
         extendBody: true, // The page runs on behind the glass of the bar.
 
-        floatingActionButton: posEnabled && _pageIndex == 2 ? FloatingActionButton(
-          onPressed: () {
-            Provider.of<BarcodeScanController>(context, listen: false).scanProductBarCode(context);
-          },
-          child: Padding(padding: const EdgeInsets.all(12.0), child: Image.asset(Images.scanner, color: Theme.of(context).colorScheme.onPrimary)),
-        ) : null,
-
         bottomNavigationBar: LavkooNavBarWidget(
           places: [
             for (final item in navItems)
-              LavkooNavPlace(icon: item.icon, label: getTranslated(item.label, context) ?? item.label),
+              LavkooNavPlace(
+                icon: item.icon,
+                label: getTranslated(item.label, context) ?? item.label,
+                count: item == SellerDashboardTab.orders ? ordersToAccept : null,
+              ),
           ],
           currentIndex: _selectedNavIndex(navItems),
           onTap: (int index) => setPage(navItems[index].page),
         ),
-        // IndexedStack keeps each tab's State alive. With PageView.builder the
-        // Home tab was disposed on every switch and re-fired its ~16 startup
-        // requests when the user came back to it.
-        body: IndexedStack(
-          index: _pageIndex,
-          children: [
-            for (int i = 0; i < _screens.length; i++)
-              _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
-          ],
+        // Each tab keeps its state. With PageView.builder the Home tab was
+        // disposed on every switch and re-fired its ~16 startup requests when
+        // the user came back to it.
+        body: NotificationListener<ScrollNotification>(
+          onNotification: _clearTheFootWhileScrolled,
+          child: LavkooPagesWidget(
+            shown: _pageIndex,
+            pages: [
+              for (int i = 0; i < _screens.length; i++)
+                _visitedTabs.contains(i) ? _screens[i] : const SizedBox(),
+            ],
+          ),
         ),
       ),
     );
+  }
+
+  bool _clearTheFootWhileScrolled(ScrollNotification scroll) {
+    final TutorialController foot = Provider.of<TutorialController>(context, listen: false);
+    if (scroll is ScrollStartNotification) foot.setVisibility(false);
+    if (scroll is ScrollEndNotification) foot.setVisibility(true);
+    return false;
   }
 
   int _selectedNavIndex(List<SellerDashboardTab> navItems) {
@@ -179,13 +199,12 @@ class DashboardScreenState extends State<DashboardScreen> {
 
 
   Future<bool> _onWillPop(BuildContext context) async {
-    showAnimatedDialogWidget(context,  ConfirmationDialogWidget(icon: Images.logOut, color: LavkooPalette.of(context).primary,
-      title: getTranslated('exit_app', context),
-      description: getTranslated('do_you_want_to_exit_the_app', context),
-      onYesPressed: () {
-        SystemNavigator.pop();
-      },
-    ), isFlip: true);
+    LavkooAskWidget.show(context,
+      title: getTranslated('exit_app', context)!,
+      note: getTranslated('do_you_want_to_exit_the_app', context)!,
+      action: getTranslated('exit_app', context)!,
+      onYes: SystemNavigator.pop,
+    );
 
     return true;
   }

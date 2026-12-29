@@ -164,12 +164,14 @@ void main() {
       expect(screen, isNot(contains('canRequest = payouts.withdrawable > 0')));
     });
 
-    test('the tile and the briefing draw a dash rather than a zero', () {
+    test('the tile writes the balance of each currency and the briefing a dash, and neither a zero', () {
       final String tile = codeOf('lib/features/seller_center/widgets/seller_center_card_widget.dart');
       final String briefing = codeOf('lib/features/control_tower/widgets/control_tower_widgets.dart');
 
-      expect(tile, contains('overview.finance?.withdrawable == null'));
-      expect(tile, contains("'—'"));
+      expect(tile, contains('finance?.withdrawable != null'), reason: 'the one figure only where the server gives one');
+      expect(tile, contains('finance?.balancesByCurrency'));
+      expect(tile, contains("held['withdrawable'] != null"));
+      expect(tile, isNot(contains("held['withdrawable'] ?? 0")));
       expect(tile, isNot(contains('overview.finance?.withdrawable ?? 0')), reason: 'the zero it used to draw');
       expect(briefing, contains("briefing.withdrawable == null ? '—'"));
       expect(briefing, contains('briefing.totalsRefused'), reason: 'and the reason under the card');

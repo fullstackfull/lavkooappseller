@@ -1,0 +1,23 @@
+{
+  "lib/features/notification/screens/notification_screen.dart#NotificationScreen": {
+    "family": "notification",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "NotificationDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Notices stand by day with the unread ones marked and counted."
+  },
+  "lib/features/notification/widgets/notification_dialog.dart#NotificationDialog": {
+    "family": "notification",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One notice whole, with its picture and its button."
+  }
+}

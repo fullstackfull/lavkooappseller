@@ -2,11 +2,18 @@ import 'dart:developer';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
+import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/collected_cash_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_body.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_detail_model.dart'
+    as d;
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_earning_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_order_history_model.dart';
@@ -14,20 +21,14 @@ import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_detail_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_withdraw_model.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/order_history_log_model.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/delivery_man_detail_model.dart'
-    as d;
-import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/services/delivery_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
-import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/top_delivery_man.dart';
-import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/image_size_checker.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 
-class DeliveryManController extends ChangeNotifier {
+class DeliveryManController extends ChangeNotifier with TellsWhatWasNotRead {
   final DeliveryServiceInterface deliveryServiceInterface;
   DeliveryManController({required this.deliveryServiceInterface});
   List<DeliveryManModel>? _deliveryManList;
@@ -36,6 +37,12 @@ class DeliveryManController extends ChangeNotifier {
   List<DeliveryMan>? get topDeliveryManList => _topDeliveryManList;
   List<DeliveryMan>? _listOfDeliveryMan;
   List<DeliveryMan>? get listOfDeliveryMan => _listOfDeliveryMan;
+
+  /// How many riders the list has in all, and the page of it that was read last.
+  int _ridersInAll = 0;
+  int get ridersInAll => _ridersInAll;
+  int _pageOfRiders = 1;
+  int get pageOfRiders => _pageOfRiders;
   int? _deliveryManIndex = 0;
   int? get deliveryManIndex => _deliveryManIndex;
   bool _isLoading = false;
@@ -89,8 +96,20 @@ class DeliveryManController extends ChangeNotifier {
   List<String> get deliveryTypeList => _deliveryTypeList;
   List<Withdraws> _withdrawList = [];
   List<Withdraws> get withdrawList => _withdrawList;
+  int _withdrawsInAll = 0;
+  int get withdrawsInAll => _withdrawsInAll;
+  int _pageOfWithdraws = 1;
+  int get pageOfWithdraws => _pageOfWithdraws;
+
+  /// How many riders wait for the answer to what they asked to be paid; nothing until it was read.
+  int? _withdrawsThatWait;
+  int? get withdrawsThatWait => _withdrawsThatWait;
   List<DeliveryManReview> _deliveryManReviewList = [];
   List<DeliveryManReview> get deliveryManReviewList => _deliveryManReviewList;
+
+  /// The page of the reviews that was read last, with their average and how many there are in all.
+  DeliveryManReviewModel? _judged;
+  DeliveryManReviewModel? get judged => _judged;
   Details? _details;
   Details? get details => _details;
   int _selectedDeliveryTypeIndex = 0;
@@ -181,8 +200,9 @@ class DeliveryManController extends ChangeNotifier {
 
   Future<void> deliveryManListURI(int offset, String search,
       {bool reload = true, bool isUpdate = false}) async {
-    if (reload || offset == 1) {
+    if (offset == 1) {
       _listOfDeliveryMan = null;
+      readsAgain('riders');
 
       if (isUpdate) {
         notifyListeners();
@@ -192,12 +212,16 @@ class DeliveryManController extends ChangeNotifier {
         await deliveryServiceInterface.deliveryManList(offset, search);
     if (apiResponse.response != null &&
         apiResponse.response!.statusCode == 200) {
-      _listOfDeliveryMan = [];
-      _listOfDeliveryMan!.addAll(
-          TopDeliveryManModel.fromJson(apiResponse.response!.data)
-              .deliveryMan!);
+      final TopDeliveryManModel page =
+          TopDeliveryManModel.fromJson(apiResponse.response!.data);
+      _listOfDeliveryMan = <DeliveryMan>[
+        if (offset > 1) ...?_listOfDeliveryMan,
+        ...?page.deliveryMan,
+      ];
+      _ridersInAll = page.totalSize ?? _listOfDeliveryMan!.length;
+      _pageOfRiders = offset;
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, 'riders');
     }
     _isLoading = false;
     notifyListeners();
@@ -211,10 +235,11 @@ class DeliveryManController extends ChangeNotifier {
       _isLoading = true;
       notifyListeners();
     }
+    if (offset == 1) readsAgain('orders');
 
     ApiResponse apiResponse = await deliveryServiceInterface
         .deliveryManOrderList(offset, deliveryManId);
-    if (apiResponse.response != null) {
+    if (apiResponse.response?.statusCode == 200) {
       final DeliveryManOrderHistoryModel page =
           DeliveryManOrderHistoryModel.fromJson(apiResponse.response!.data);
       if (offset == 1 || _deliverymanOrderList == null) {
@@ -224,6 +249,8 @@ class DeliveryManController extends ChangeNotifier {
         _deliverymanOrderList!.offset = page.offset;
         _deliverymanOrderList!.orders!.addAll(page.orders!);
       }
+    } else {
+      wasNotRead(apiResponse, 'orders');
     }
 
     _isLoading = false;
@@ -236,6 +263,7 @@ class DeliveryManController extends ChangeNotifier {
     if (reload) {
       _deliveryManEarning = null;
     }
+    if (offset == 1) readsAgain('earnings');
     _isLoading = true;
     ApiResponse apiResponse = await deliveryServiceInterface
         .deliveryManEarningList(offset, deliveryManId);
@@ -255,7 +283,7 @@ class DeliveryManController extends ChangeNotifier {
                 .orders!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, 'earnings');
     }
     _isLoading = false;
     notifyListeners();
@@ -263,11 +291,18 @@ class DeliveryManController extends ChangeNotifier {
 
   Future<void> getDeliveryManDetails(int? deliveryManId) async {
     _isLoading = true;
+    // The page of another rider never shows the money of the one before.
+    if (_deliveryManDetails?.deliveryMan?.id != deliveryManId) {
+      _deliveryManDetails = null;
+    }
+    readsAgain('rider');
     ApiResponse apiResponse =
         await deliveryServiceInterface.deliveryManDetails(deliveryManId);
-    if (apiResponse.response != null) {
+    if (apiResponse.response?.statusCode == 200) {
       _deliveryManDetails =
           d.DeliveryManDetailsModel.fromJson(apiResponse.response!.data);
+    } else {
+      wasNotRead(apiResponse, 'rider');
     }
     _isLoading = false;
     notifyListeners();
@@ -276,17 +311,19 @@ class DeliveryManController extends ChangeNotifier {
   Future<void> getTopDeliveryManList(BuildContext context,
       {bool reload = true}) async {
     if (reload) {
-      _isLoading = false;
       _topDeliveryManList = [];
     }
+    readsAgain('best');
     _isLoading = true;
     ApiResponse apiResponse =
         await deliveryServiceInterface.getTopDeliveryManList();
-    if (apiResponse.response != null) {
-      _topDeliveryManList!.addAll(
+    if (apiResponse.response?.statusCode == 200) {
+      _topDeliveryManList =
           TopDeliveryManModel.fromJson(apiResponse.response!.data)
                   .deliveryMan ??
-              []);
+              <DeliveryMan>[];
+    } else {
+      wasNotRead(apiResponse, 'best');
     }
     _isLoading = false;
     notifyListeners();
@@ -295,9 +332,18 @@ class DeliveryManController extends ChangeNotifier {
   Future<void> getDeliveryManOrderHistoryLogList(
       BuildContext context, int? orderId) async {
     _isLoading = true;
-    _changeLogList = [];
-    _changeLogList =
+    _changeLogList = null;
+    readsAgain('log');
+    final ApiResponse answer =
         await deliveryServiceInterface.getDeliverymanOrderHistoryLog(orderId);
+    if (answer.response?.statusCode == 200) {
+      _changeLogList = <OrderHistoryLogModel>[
+        for (final dynamic step in answer.response!.data)
+          OrderHistoryLogModel.fromJson(step),
+      ];
+    } else {
+      wasNotRead(answer, 'log');
+    }
     _isLoading = false;
     notifyListeners();
   }
@@ -440,43 +486,70 @@ class DeliveryManController extends ChangeNotifier {
   Future<void> getDeliveryManWithdrawDetails(
       BuildContext context, int? id) async {
     _isLoading = true;
+    _details = null;
     _details = await deliveryServiceInterface.deliveryManWithdrawDetails(id);
     log("===response==>${_details?.toJson()}");
     _isLoading = false;
     notifyListeners();
   }
 
+  int _lastAskedForWithdraws = 0;
+
   Future<void> getDeliveryManWithdrawList(int offset, String status,
       {bool reload = true}) async {
+    if (offset == 1) readsAgain('withdraws');
     if (reload) {
       _withdrawList = [];
       _isLoading = true;
     }
+    final int asked = ++_lastAskedForWithdraws;
     ApiResponse apiResponse =
         await deliveryServiceInterface.deliveryManWithdrawList(offset, status);
-    if (apiResponse.response != null) {
-      _withdrawList.addAll(
-          DeliveryManWithdrawModel.fromJson(apiResponse.response!.data)
-                  .withdraws ??
-              []);
+    // The answer to a question that another one has overtaken.
+    if (asked != _lastAskedForWithdraws) return;
+    if (apiResponse.response?.statusCode == 200) {
+      final DeliveryManWithdrawModel page =
+          DeliveryManWithdrawModel.fromJson(apiResponse.response!.data);
+      _withdrawList = <Withdraws>[
+        if (offset > 1) ..._withdrawList,
+        ...?page.withdraws,
+      ];
+      _withdrawsInAll = page.totalSize ?? _withdrawList.length;
+      _pageOfWithdraws = offset;
+    } else {
+      wasNotRead(apiResponse, 'withdraws');
     }
     _isLoading = false;
+    notifyListeners();
+  }
+
+  /// Asks only how many wait, for the page that leads to them.
+  Future<void> countWithdrawsThatWait() async {
+    final ApiResponse answer =
+        await deliveryServiceInterface.deliveryManWithdrawList(1, 'pending');
+    if (answer.response?.statusCode != 200) return;
+
+    _withdrawsThatWait =
+        DeliveryManWithdrawModel.fromJson(answer.response!.data).totalSize;
     notifyListeners();
   }
 
   Future<void> getDeliveryManReviewList(
       BuildContext context, int offset, int? id,
       {bool reload = true}) async {
-    if (reload) {
+    if (offset == 1) {
       _deliveryManReviewList = [];
+      _judged = null;
       _isLoading = true;
+      readsAgain('reviews');
     }
     ApiResponse apiResponse =
         await deliveryServiceInterface.getDeliveryManReviewList(offset, id);
-    if (apiResponse.response != null) {
-      _deliveryManReviewList.addAll(
-          DeliveryManReviewModel.fromJson(apiResponse.response!.data).reviews ??
-              []);
+    if (apiResponse.response?.statusCode == 200) {
+      _judged = DeliveryManReviewModel.fromJson(apiResponse.response!.data);
+      _deliveryManReviewList.addAll(_judged?.reviews ?? <DeliveryManReview>[]);
+    } else {
+      wasNotRead(apiResponse, 'reviews');
     }
     _isLoading = false;
     notifyListeners();
@@ -490,7 +563,7 @@ class DeliveryManController extends ChangeNotifier {
     if (responseModel.isSuccess) {
       Navigator.pop(Get.context!);
       _withdrawList[index!].approved = approved;
-      getDeliveryManWithdrawList(1, 'all');
+      _readTheChosenWithdraws();
     }
     _isLoading = false;
     notifyListeners();
@@ -499,25 +572,31 @@ class DeliveryManController extends ChangeNotifier {
   int _withdrawTypeIndex = 0;
   int get withdrawTypeIndex => _withdrawTypeIndex;
 
+  static const List<String> _withdrawStates = <String>[
+    'all',
+    'pending',
+    'approved',
+    'denied'
+  ];
+
+  /// How the server names the part of the list that is shown.
+  String get withdrawState => _withdrawStates[_withdrawTypeIndex];
+
   void setIndex(BuildContext context, int index) {
     _withdrawTypeIndex = index;
-    if (_withdrawTypeIndex == 0) {
-      getDeliveryManWithdrawList(1, 'all', reload: true);
-    } else if (_withdrawTypeIndex == 1) {
-      getDeliveryManWithdrawList(1, 'pending', reload: true);
-    } else if (_withdrawTypeIndex == 2) {
-      getDeliveryManWithdrawList(1, 'approved', reload: true);
-    } else if (_withdrawTypeIndex == 3) {
-      getDeliveryManWithdrawList(1, 'denied', reload: true);
-    }
+    _readTheChosenWithdraws();
     notifyListeners();
   }
+
+  Future<void> _readTheChosenWithdraws() =>
+      getDeliveryManWithdrawList(1, withdrawState);
 
   CollectedCashModel? _collectedCashModel;
   CollectedCashModel? get collectedCashModel => _collectedCashModel;
 
   Future<void> getDeliveryCollectedCashList(
       BuildContext context, int? deliveryManId, int offset) async {
+    if (offset == 1) readsAgain('cash');
     ApiResponse apiResponse = await deliveryServiceInterface
         .getDeliveryManCollectedCashList(deliveryManId, offset);
     if (apiResponse.response != null &&
@@ -536,7 +615,7 @@ class DeliveryManController extends ChangeNotifier {
                 .collectedCash!);
       }
     } else {
-      ApiChecker.checkApi(apiResponse);
+      wasNotRead(apiResponse, 'cash');
     }
     _isLoading = false;
     notifyListeners();

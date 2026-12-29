@@ -12,23 +12,11 @@ const List<String> _newFiles = <String>[
   'lib/features/pos/widgets/ambiguous_code_sheet_widget.dart',
 ];
 
-/// The branch of the scan that handles a product, as it was before the scan learnt to refuse: text, spacing aside.
-const String _productBranchAsItWas = '''
+/// The branch of the scan that handles a product: it goes on the bill the way it does when it is touched on the shelf.
+const String _productBranch = '''
 if(response.response?.statusCode == 200) {
   _scanProduct = Product.fromJson(response.response!.data);
-  Provider.of<ProductController>(Get.context!, listen: false).initData(_scanProduct!,1, Get.context!);
-  if(scanProduct!.variation!.isNotEmpty || scanProduct!.digitalProductFileTypes!.isNotEmpty){
-    showModalBottomSheet(context: Get.context!, isScrollControlled: true,
-        backgroundColor: Theme.of(Get.context!).primaryColor.withValues(alpha:0),
-        builder: (con) => CartBottomSheetWidget(product: _scanProduct, callback: () {
-          showCustomSnackBarWidget(getTranslated('added_to_cart', context), context, isError: false);},));
-
-  } else{
-    CartModel cartModel = CartModel(_scanProduct!.unitPrice, _scanProduct!.discount, 1, _scanProduct!.tax, null,null,null,null, _scanProduct, _scanProduct!.taxModel);
-    Provider.of<CartController>(Get.context!, listen: false).addToCart(Get.context!, cartModel);
-  }
-
-  _isLoading = false;
+  putOnTheBill(Get.context!, _scanProduct!);
 }''';
 
 String _squeezed(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
@@ -40,14 +28,14 @@ Iterable<File> _libraryFiles() =>
     Directory('lib').listSync(recursive: true).whereType<File>().where((File file) => file.path.endsWith('.dart'));
 
 void main() {
-  test('a scan that finds a product still handles it with the code it always had', () {
+  test('a scan that finds a product puts it on the bill as a touch on it does', () {
     final String controller = _read(_controllerPath);
     final int start = controller.indexOf('if(response.response?.statusCode == 200) {');
     final int end = controller.indexOf('}else if(response.error is AmbiguousScanCodeError)');
 
     expect(start, isNonNegative);
     expect(end, greaterThan(start));
-    expect(_squeezed(controller.substring(start, end + 1)), _squeezed(_productBranchAsItWas));
+    expect(_squeezed(controller.substring(start, end + 1)), _squeezed(_productBranch));
   });
 
   test('a failure that is not a refusal still goes to the app error handler', () {
@@ -56,8 +44,8 @@ void main() {
     expect(controller, contains('}else { ApiChecker.checkApi( response); } _isLoading = false; notifyListeners(); }'));
   });
 
-  test('no new place dereferences the navigator context: the seven it had are the seven it has', () {
-    expect('Get.context!'.allMatches(_read(_controllerPath)).length, 7);
+  test('no new place dereferences the navigator context: two are left of the seven there were', () {
+    expect('Get.context!'.allMatches(_read(_controllerPath)).length, 2);
   });
 
   test('only the cart repository asks the server for the scan', () {

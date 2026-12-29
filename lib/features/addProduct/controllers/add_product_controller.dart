@@ -1,735 +1,423 @@
-import 'package:flutter/foundation.dart';
-import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/core/app_context.dart';
+import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/add_product_model.dart';
-import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/attribute_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/product_image_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/variant_type_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_product_service_interface.dart';
-import 'package:syriacosmeticsmanger/features/ai/controllers/ai_controller.dart';
-import 'package:syriacosmeticsmanger/features/ai/domain/models/ai_meta_seo_model.dart';
-import 'package:syriacosmeticsmanger/features/ai/domain/models/genara_setup_model.dart';
-import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
-import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
-import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
-import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart' as edited show Translations;
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/image_model.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_product_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/ai/domain/models/ai_meta_seo_model.dart';
+import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
-import 'package:syriacosmeticsmanger/helper/api_checker.dart';
-import 'package:syriacosmeticsmanger/helper/product_helper.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/core/app_context.dart';
-import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/helper/number_of.dart';
+import 'package:syriacosmeticsmanger/helper/price_converter.dart';
+import 'package:syriacosmeticsmanger/helper/product_helper.dart';
+import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-
-
-class AddProductController extends ChangeNotifier {
-  final AddProductServiceInterface shopServiceInterface;
-
+/// What is written down of a product, and the way it is sent.
+class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
   AddProductController({required this.shopServiceInterface});
 
-  final int _totalQuantity = 0;
-  int get totalQuantity => _totalQuantity;
+  final AddProductServiceInterface shopServiceInterface;
+
+  static const List<String> imagePreviewType = <String>[
+    'large',
+    'medium',
+    'small'
+  ];
+
+  /// One of each for every language of the shop.
+  List<TextEditingController> _titleControllerList = <TextEditingController>[];
+  List<TextEditingController> get titleControllerList => _titleControllerList;
+
+  List<TextEditingController> _descriptionControllerList =
+      <TextEditingController>[];
+  List<TextEditingController> get descriptionControllerList =>
+      _descriptionControllerList;
+
+  /// The descriptions as they were written elsewhere, with their headings and lists, beside their bare words.
+  List<({String bare, String written})> _descriptionsAsTheyWere =
+      <({String bare, String written})>[];
+
+  final TextEditingController productCode = TextEditingController();
+  final TextEditingController unitPriceController = TextEditingController();
+  final TextEditingController discountController = TextEditingController();
+  final TextEditingController shippingCostController = TextEditingController();
+  final TextEditingController minimumOrderQuantityController =
+      TextEditingController();
+  final TextEditingController youtubeLinkController = TextEditingController();
+  final TextEditingController maxSnippetController =
+      TextEditingController(text: '-1');
+
+  /// How many seconds of its film may be shown where the product is found.
+  final TextEditingController maxImagePreviewController =
+      TextEditingController(text: '-1');
+
   String? _unitValue;
   String? get unitValue => _unitValue;
-  int _discountTypeIndex = 0;
-  int _taxTypeIndex = -1;
-  String _imagePreviewSelectedType = 'large';
-  int _unitIndex = 0;
 
-  MetaSeoInfo? _metaSeoInfo = MetaSeoInfo();
-  final TextEditingController maxSnippetController = TextEditingController(text: '-1');
-  final TextEditingController maxImagePreviewController = TextEditingController(text: '-1');
-
-
-  int get unitIndex => _unitIndex;
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
-
-
-  bool _isAttributeActive = false;
-  bool get isAttributeActive => _isAttributeActive;
-
-
-  EditProductModel? _editProduct;
-  EditProductModel? get editProduct => _editProduct;
-  int get discountTypeIndex => _discountTypeIndex;
-  int get taxTypeIndex => _taxTypeIndex;
-  String get imagePreviewSelectedType => _imagePreviewSelectedType;
-
-  bool _isMultiply = false;
-  bool get isMultiply => _isMultiply;
-
-  final picker = ImagePicker();
-  List<TextEditingController> _titleControllerList = [];
-  List<TextEditingController> _descriptionControllerList = [];
-
-  List<TextEditingController>  get titleControllerList=> _titleControllerList;
-  List<TextEditingController> get descriptionControllerList=> _descriptionControllerList;
-  final TextEditingController _productCode = TextEditingController();
-  TextEditingController get productCode => _productCode;
-  List<FocusNode>? _titleNode;
-  List<FocusNode>? _descriptionNode;
-  List<FocusNode>? get titleNode => _titleNode;
-  List<FocusNode>? get descriptionNode => _descriptionNode;
+  /// 0 is sent in a parcel, 1 is a file.
   int _productTypeIndex = 0;
   int get productTypeIndex => _productTypeIndex;
 
+  /// 0 is a part of the price, 1 an amount.
+  int _discountTypeIndex = 0;
+  int get discountTypeIndex => _discountTypeIndex;
+  String get discountType => _discountTypeIndex == 0 ? 'percent' : 'flat';
 
-  int _totalVariantQuantity = 0;
-  int get totalVariantQuantity => _totalVariantQuantity;
+  /// 0 is inside the price, 1 comes on top of it.
+  int _taxTypeIndex = -1;
+  int get taxTypeIndex => _taxTypeIndex;
 
-  List<Map<String, dynamic>>? productReturnImage  = [];
-  final int _variationTotalQuantity = 0;
-  int get variationTotalQuantity  => _variationTotalQuantity;
-  final bool _isCategoryLoading = false;
-  bool get isCategoryLoading => _isCategoryLoading;
-  int? _selectedPageIndex = 0;
-  int? get selectedPageIndex => _selectedPageIndex;
+  /// The way of every piece is paid for, not only that of the parcel.
+  bool _isMultiply = false;
+  bool get isMultiply => _isMultiply;
 
+  /// It comes in kinds: in shades, in sizes, in sorts of file.
+  bool _isAttributeActive = false;
+  bool get isAttributeActive => _isAttributeActive;
+
+  String _imagePreviewSelectedType = imagePreviewType.first;
+  String get imagePreviewSelectedType => _imagePreviewSelectedType;
+
+  MetaSeoInfo? _metaSeoInfo = MetaSeoInfo();
   MetaSeoInfo? get metaSeoInfo => _metaSeoInfo;
 
-  List<String> pages = ['general_info', 'variation_setup', 'product_seo'];
-  List<String> imagePreviewType = ['large', 'medium', 'small'];
+  EditProductModel? _editProduct;
+  EditProductModel? get editProduct => _editProduct;
 
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
 
-  TextEditingController unitPriceController = TextEditingController();
-  TextEditingController discountController = TextEditingController();
-  TextEditingController shippingCostController = TextEditingController();
-  TextEditingController minimumOrderQuantityController = TextEditingController();
-  TextEditingController youtubeLinkController = TextEditingController();
+  /// Lays out what [product] has already, or an empty form. The words in every language are read by [getEditProduct].
+  void fill(BuildContext context, Product? product) {
+    String inItsMoney(double? amount) =>
+        PriceConverter.convertPriceWithoutSymbol(context, amount ?? 0,
+            money: product?.money);
 
+    _editProduct = null;
+    productCode.text = product == null ? ProductHelper.generateSKU() : product.code ?? '';
+    unitPriceController.text = product == null ? '' : inItsMoney(product.unitPrice);
+    shippingCostController.text = product == null ? '0' : inItsMoney(product.shippingCost);
+    minimumOrderQuantityController.text = '${product?.minimumOrderQty ?? 1}';
+    youtubeLinkController.text = product?.videoUrl ?? '';
 
-  @override
-  void dispose() {
-    unitPriceController.dispose();
-    discountController.dispose();
-    shippingCostController.dispose();
-    minimumOrderQuantityController.dispose();
-    youtubeLinkController.dispose();
-    super.dispose();
+    _discountTypeIndex = product == null || product.discountType == 'percent' ? 0 : 1;
+    discountController.text = product == null
+        ? '0'
+        : _discountTypeIndex == 0
+            ? typed(product.discount ?? 0)
+            : inItsMoney(product.discount);
+
+    _unitValue = product?.unit;
+    _productTypeIndex = product?.productType == 'digital' ? 1 : 0;
+    _taxTypeIndex = product?.taxModel == 'include' ? 0 : 1;
+    _isMultiply = product?.multiplyWithQuantity == 1;
+    _isAttributeActive = (product?.variation?.isNotEmpty ?? false) ||
+        (product?.digitalVariation?.isNotEmpty ?? false) ||
+        (product?.colors?.isNotEmpty ?? false);
+
+    resetMetaSeoInfo();
+    if (product == null) {
+      getTitleAndDescriptionList(_languages, null);
+    } else {
+      _titleControllerList = <TextEditingController>[];
+      _descriptionControllerList = <TextEditingController>[];
+    }
   }
 
-
+  List<Language> get _languages =>
+      Provider.of<SplashController>(Get.context!, listen: false)
+          .configModel
+          ?.languageList ??
+      <Language>[];
 
   void setTitle(int index, String title, {bool isUpdate = false}) {
     _titleControllerList[index].text = title;
-
-    if(isUpdate) {
-      notifyListeners();
-    }
+    if (isUpdate) notifyListeners();
   }
-  
+
   void setDescription(int index, String description) {
     _descriptionControllerList[index].text = description;
   }
-  
-  void getTitleAndDescriptionList(List<Language> languageList, EditProductModel? edtProduct){
-    _titleControllerList = [];
-    _descriptionControllerList = [];
-    for (final Language language in languageList) {
-      _titleControllerList.add(TextEditingController(text: _writtenIn(language.code, 'name', edtProduct) ?? edtProduct?.name));
-      _descriptionControllerList.add(TextEditingController(
-        text: edtProduct == null ? null : ProductHelper.htmlToPlainText(_writtenIn(language.code, 'description', edtProduct) ?? edtProduct.details ?? ''),
-      ));
-    }
+
+  void getTitleAndDescriptionList(
+      List<Language> languageList, EditProductModel? edtProduct) {
+    _titleControllerList = <TextEditingController>[
+      for (final Language language in languageList)
+        TextEditingController(
+            text: _writtenIn(language.code, 'name', edtProduct) ??
+                edtProduct?.name),
+    ];
+    _descriptionsAsTheyWere = <({String bare, String written})>[
+      for (final Language language in languageList)
+        _withItsBareWords(_writtenIn(language.code, 'description', edtProduct) ??
+            edtProduct?.details ??
+            ''),
+    ];
+    _descriptionControllerList = <TextEditingController>[
+      for (final ({String bare, String written}) description
+          in _descriptionsAsTheyWere)
+        TextEditingController(text: description.bare),
+    ];
   }
+
+  static ({String bare, String written}) _withItsBareWords(String written) =>
+      (bare: ProductHelper.htmlToPlainText(written), written: written);
 
   /// What the shop wrote in one language. The shop's default language has none of its own: its words are the product's name and details.
   String? _writtenIn(String? code, String part, EditProductModel? product) {
-    for (final edited.Translations written in product?.translations ?? const <edited.Translations>[]) {
-      if (written.locale == code && written.key == part && (written.value ?? '').isNotEmpty) return written.value;
+    for (final edited.Translations written
+        in product?.translations ?? const <edited.Translations>[]) {
+      if (written.locale == code &&
+          written.key == part &&
+          (written.value ?? '').isNotEmpty) {
+        return written.value;
+      }
     }
 
     return null;
   }
 
+  /// The descriptions to be saved: one that was not touched keeps the headings and lists it was given elsewhere.
+  List<String> get descriptionsToSave => <String>[
+        for (final (int index, TextEditingController typed)
+            in _descriptionControllerList.indexed)
+          typed.text == _descriptionsAsTheyWere.elementAtOrNull(index)?.bare
+              ? _descriptionsAsTheyWere[index].written
+              : typed.text.trim(),
+      ];
 
-  void resetDiscountTypeIndex() {
-    _discountTypeIndex = 0;
-  }
-
-
-  String discountType= 'percent';
-
-  void setDiscountTypeIndex(int index, bool notify) {
-    _discountTypeIndex = index;
-    if(_discountTypeIndex == 0){
-      discountType = 'percent';
-    }else{
-      discountType = 'flat';
-    }
-    if(notify) {
-      notifyListeners();
-    }
-  }
-  
-  void setTaxTypeIndex(int index, bool notify) {
-    _taxTypeIndex = index;
-    if(notify) {
-      notifyListeners();
-    }
-  }
-
-  void setImagePreviewType(String type, bool notify) {
-    _imagePreviewSelectedType = type;
-    if(notify) {
-      notifyListeners();
-    }
-  }
-
-  void toggleMultiply(BuildContext context) {
-    _isMultiply = !_isMultiply;
-    notifyListeners();
-  }
-
-  ///Move to Add Product Directory
-  Future<void> getEditProduct(BuildContext context,int? id) async {
-    _editProduct = null;
-    ApiResponse response = await shopServiceInterface.getEditProduct(id);
-    if (response.response != null && response.response!.statusCode == 200) {
-      _editProduct = EditProductModel.fromJson(response.response!.data);
-      if(_editProduct?.seoInfo != null) {
-        convertSeoInfoToMetaSeoInfo(_editProduct!.seoInfo!);
-      }
-
-      getTitleAndDescriptionList(Provider.of<SplashController>(Get.context!,listen: false).configModel!.languageList!, _editProduct);
-      Provider.of<DigitalProductController>(Get.context!,listen: false).initDigitalProductVariation(_editProduct!);
-    } else {
-      ApiChecker.checkApi(response);
-    }
-    notifyListeners();
-  }
-
-  void convertSeoInfoToMetaSeoInfo(SeoInfo seoInfo) {
-    _metaSeoInfo = MetaSeoInfo(
-      metaIndex: seoInfo.index,
-      metaNoFollow: seoInfo.noFollow,
-      metaNoImageIndex: seoInfo.noImageIndex,
-      metaNoArchive: seoInfo.noArchive,
-      metaNoSnippet: seoInfo.noSnippet,
-      metaMaxSnippet: seoInfo.maxSnippet,
-      metaMaxSnippetValue: seoInfo.maxSnippetValue,
-      metaMaxVideoPreview: seoInfo.maxVideoPreview,
-      metaMaxVideoPreviewValue: seoInfo.maxVideoPreviewValue,
-      metaMaxImagePreview: seoInfo.maxImagePreview,
-      metaMaxImagePreviewValue: seoInfo.maxImagePreviewValue,
-      imageFullUrl: seoInfo.imageFullUrl
-    );
-  }
-
-
-
-  void setUnitIndex(int index, bool notify) {
-    _unitIndex = index;
-    if(notify) {
-      notifyListeners();
-    }
-  }
-
-
-  int totalUploaded = 0;
-  void initUpload(){
-    totalUploaded = 0;
-    notifyListeners();
-  }
-
-
-
-
-
-  Future<void> addProduct(BuildContext context, Product product, AddProductModel addProduct, String? thumbnail, String? metaImage, bool isAdd, List<String?> tags) async {
-    _isLoading = true;
-    notifyListeners();
-
-    final addProductImageController = Provider.of<AddProductImageController>(context, listen: false);
-    bool isDigitalVariationEmpty =  Provider.of<DigitalProductController>(context, listen: false).selectedDigitalVariation.isNotEmpty;
-
-    DigitalVariationModel? digitalVariationModel;
-    String? token;
-
-    List<AttributeModel>? attributeList = Provider.of<VariationController>(context, listen: false).attributeList;
-
-    Map<String, dynamic> variationFields = Provider.of<VariationController>(context, listen: false).processVariantData(context);
-
-    Provider.of<VariationController>(context, listen: false).onClearColorVariations(addProduct);
-
-    List<Map<String, dynamic>>? productReturnImages = addProductImageController.productReturnImageList;
-
-    List<ColorImage> colorImageObjects = addProductImageController.colorImageObject;
-
-    String? digitalProductFileName = Provider.of<DigitalProductController>(context, listen: false).digitalProductFileName;
-
-    if(_productTypeIndex == 1) {
-      digitalVariationModel = Provider.of<DigitalProductController>(context, listen: false).getDigitalVariationModel();
-    } else {
-      digitalVariationModel =  DigitalVariationModel();
-    }
-
-    token = Provider.of<AuthController>(context,listen: false).getUserToken();
-
-    setMetaSeoData(product);
-
-
-
-    ApiResponse response = await shopServiceInterface.addProduct(product, addProduct ,variationFields, productReturnImages, thumbnail, metaImage, isAdd, attributeList![0].active, colorImageObjects, tags, digitalProductFileName, digitalVariationModel, isDigitalVariationEmpty, token);
-    if(response.response != null && response.response?.statusCode == 200) {
-
-    await addProductImageController.onDeleteColorImages(product);
-
-     _productCode.clear();
-      Navigator.pushAndRemoveUntil(Get.context!, MaterialPageRoute(builder: (_) => const ProductListMenuScreen(fromNotification: true)), (route) => false);
-      showCustomSnackBarWidget(isAdd ? getTranslated('product_added_successfully', Get.context!): getTranslated('product_updated_successfully', Get.context!),Get.context!, isError: false);
-       titleControllerList.clear();
-      descriptionControllerList.clear();
-      Provider.of<AddProductImageController>(Get.context!, listen: false).removeProductImage();
-      emptyDigitalProductData();
-      _isLoading = false;
-      _metaSeoInfo = MetaSeoInfo();
-    }else {
-      _isLoading = false;
-      ApiChecker.checkApi(response, otherwise: getTranslated('product_add_failed', Get.context!));
-    }
-    _isLoading = false;
-    notifyListeners();
-  }
-
-
-
-  void setMetaSeoData(Product product) {
-    metaSeoInfo?.metaMaxImagePreviewValue = _imagePreviewSelectedType;
-    product.metaSeoInfo = metaSeoInfo;
-  }
-
-  void loadingFalse() {
-    _isLoading = false;
-    notifyListeners();
-  }
-
-
-
-
-  void setValueForUnit (String? setValue){
-    if (kDebugMode) {
-      debugPrint('------$setValue====$_unitValue');
-    }
-    _unitValue = setValue;
+  void setValueForUnit(String? unit, {bool notify = false}) {
+    _unitValue = unit;
+    if (notify) notifyListeners();
   }
 
   void setProductTypeIndex(int index, bool notify) {
     _productTypeIndex = index;
-    if(notify) {
-      notifyListeners();
-    }
-  }
-  
-  void setTotalVariantTotalQuantity(int total){
-    _totalVariantQuantity = total;
+    if (notify) notifyListeners();
   }
 
-  Future<void> updateProductQuantity(BuildContext context, int? productId, int currentStock, List<Variation> variations) async {
-    if(kDebugMode){
-      debugPrint("variation======>${variations.length}/${variations.toList()}");
-    }
-    List<Variation> updatedVariations = [];
-    for(int i=0; i<variations.length; i++){
-      updatedVariations.add(Variation(type: variations[i].type,
-          sku: variations[i].sku,
-          price: variations[i].price,
-          qty: int.parse( Provider.of<VariationController>(context, listen: false).variantTypeList[i].qtyController.text)
-      ));
-    }
-    _isLoading = true;
+  void setDiscountTypeIndex(int index, bool notify) {
+    _discountTypeIndex = index;
+    if (notify) notifyListeners();
+  }
+
+  void setTaxTypeIndex(int index, bool notify) {
+    _taxTypeIndex = index;
+    if (notify) notifyListeners();
+  }
+
+  void toggleMultiply() {
+    _isMultiply = !_isMultiply;
     notifyListeners();
-    ApiResponse apiResponse = await shopServiceInterface.updateProductQuantity(productId, currentStock, updatedVariations);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
-      Navigator.pop(Get.context!);
-      showCustomSnackBarWidget(getTranslated('quantity_updated_successfully', Get.context!), Get.context!, isError: false);
-      Provider.of<ProductController>(Get.context!, listen: false).getStockOutProductList(1, LocalizationController.apiLanguageCode(Get.context!));
-    } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-  }
-
-
-  Future<void> updateRestockProductQuantity(BuildContext context, int? productId, int currentStock, List<Variation> variations,{int? index}) async {
-    if(kDebugMode){
-      debugPrint("variation======>${variations.length}/${variations.toList()}");
-    }
-    List<Variation> updatedVariations = [];
-    for(int i=0; i<variations.length; i++){
-      updatedVariations.add(Variation(type: variations[i].type,
-          sku: variations[i].sku,
-          price: variations[i].price,
-          qty: int.parse(Provider.of<VariationController>(context, listen: false).variantTypeList[i].qtyController.text)
-      ));
-    }
-    _isLoading = true;
-    notifyListeners();
-    ApiResponse apiResponse = await shopServiceInterface.updateRestockProductQuantity(productId, currentStock, updatedVariations);
-    if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
-      _isLoading = false;
-      Navigator.pop(Get.context!);
-      showCustomSnackBarWidget(getTranslated('quantity_updated_successfully', Get.context!), Get.context!, isError: false);
-      await Provider.of<RestockController>(Get.context!, listen: false).getRestockProductList(1);
-      // Provider.of<RestockController>(Get.context!, listen: false).removeItem(index);
-    } else {
-      _isLoading = false;
-      ApiChecker.checkApi(apiResponse);
-    }
-    notifyListeners();
-  }
-
-
-
-  List<String> imagesWithoutColor = [];
-  List<String> imagesWithColorForUpdate = [];
-  ProductImagesModel? productImagesModel;
-
-
-  void  setSelectedPageIndex (int index, {bool isUpdate = true}){
-    _selectedPageIndex = index;
-    if(isUpdate) {
-      notifyListeners();
-    }
-  }
-
-
-  List<String> processList(List<String> inputList) {
-    return inputList.map((str) => str.toLowerCase().trim()).toList();
-  }
-
-
-
-  void updateState(){
-    notifyListeners();
-  }
-
-
-  void emptyDigitalProductData() {
-    Provider.of<DigitalProductController>(Get.context!, listen: false).emptyDigitalProductData();
-  }
-
-
-
-
-
-  Future<void> generateAndSetOtherData({String? title, String? description, String? langCode}) async {
-    AiController aiController = Provider.of<AiController>(Get.context!, listen: false);
-
-    await aiController.generateGeneralSetup(
-      title: title ?? '',
-      description: description ?? '',
-      langCode: langCode ?? '',
-    ).then((value) {
-      GeneralSetupModel? generalSetupModel = aiController.generalSetupModel;
-
-      //Set brand
-      if(generalSetupModel != null) {
-        ProductController productController = Provider.of<ProductController>(Get.context!, listen: false);
-        productController.setAiBrandIndex(generalSetupModel.data?.brandId ?? 0);
-      }
-
-      //Set category
-      if(generalSetupModel != null) {
-        CategoryController categoryController = Provider.of<CategoryController>(Get.context!, listen: false);
-        categoryController.setAiCategoryIndex(generalSetupModel.data?.categoryId, generalSetupModel.data?.subCategoryId, generalSetupModel.data?.subSubCategoryId);
-      }
-
-
-      // print('---UnitValue---${generalSetupModel?.data?.unitName}--');
-
-      //print('---UnitValue--01--${generalSetupModel != null && generalSetupModel.data?.unitName != null && generalSetupModel.data!.unitName!.isNotEmpty}--');
-
-      if(generalSetupModel != null && generalSetupModel.data?.unitName != null && generalSetupModel.data!.unitName!.isNotEmpty ) {
-        _unitValue = generalSetupModel.data?.unitName;
-      }
-
-      if(generalSetupModel != null && generalSetupModel.data?.productType != null) {
-        _productTypeIndex = generalSetupModel.data?.productType == 'physical' ? 0 : 1;
-      }
-
-      if(generalSetupModel != null && generalSetupModel.data?.productType != null && generalSetupModel.data?.productType == 'digital' && generalSetupModel.data?.deliveryType != null) {
-        Provider.of<DigitalProductController>(Get.context!, listen: false).setDigitalProductTypeIndex(
-          generalSetupModel.data?.deliveryType == 'ready_product' ? 1 : 0, true
-        );
-      }
-      notifyListeners();
-    });
-  }
-
-
-  void updateMetaSeoInfo(AiMetaSEOModel? aiMetaSeoModel) {
-    if(aiMetaSeoModel != null) {
-      _metaSeoInfo?.metaIndex = aiMetaSeoModel.data?.metaIndex == '0' ? '0' : '1';
-      _metaSeoInfo?.metaNoFollow = aiMetaSeoModel.data?.metaNoFollow == 0 ? '0' : 'nofollow';
-      _metaSeoInfo?.metaNoIndex = aiMetaSeoModel.data?.metaNoImageIndex == 0 ? '0' : '1';
-      _metaSeoInfo?.metaNoArchive = aiMetaSeoModel.data?.metaNoArchive == 0 ? '0' : '1';
-      _metaSeoInfo?.metaNoSnippet = aiMetaSeoModel.data?.metaNoSnippet == 0 ? '0' : '1';
-      _metaSeoInfo?.metaMaxSnippet = aiMetaSeoModel.data?.metaMaxSnippet == 0 ? '0' : '1';
-      _metaSeoInfo?.metaMaxVideoPreview = aiMetaSeoModel.data?.metaMaxVideoPreview == 0 ? '0' : '1';
-      _metaSeoInfo?.metaMaxImagePreview = aiMetaSeoModel.data?.metaMaxImagePreview == 0 ? '0' : '1';
-
-      _metaSeoInfo?.metaMaxSnippetValue = aiMetaSeoModel.data?.metaMaxSnippetValue.toString();
-      _metaSeoInfo?.metaMaxVideoPreviewValue = aiMetaSeoModel.data?.metaMaxVideoPreviewValue.toString();
-      _metaSeoInfo?.metaMaxImagePreviewValue = aiMetaSeoModel.data?.metaMaxImagePreviewValue.toString();
-      notifyListeners();
-    }
   }
 
   void setIsAttributeActive(bool isActive, {bool notify = false}) {
     _isAttributeActive = isActive;
-    if(notify) {
-      notifyListeners();
-    }
+    if (notify) notifyListeners();
   }
 
-
-  // Inside AddProductController class
-  bool validateGeneralInfo(BuildContext context, {
-    required CategoryController categoryController,
-    required AddProductImageController imageController,
-    required Product? existingProduct, // For update checks/ For update checks
-    required String? youtubeLink,
-  }) {
-    bool isUpdate = existingProduct != null;
-
-    // 1. Check Titles
-    if(titleControllerList.isNotEmpty && titleControllerList[0].text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_input_all_title', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 2. Check Description
-    if(descriptionControllerList.isNotEmpty && descriptionControllerList[0].text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_input_all_des', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 3. Check Category
-    if (categoryController.categoryIndex == 0 || categoryController.categoryIndex == -1) {
-      showCustomSnackBarWidget(getTranslated('select_a_category', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 4. Check Unit
-    if ((unitValue == 'select_unit' || unitValue == null) && productTypeIndex == 0) {
-      showCustomSnackBarWidget(getTranslated('select_a_unit', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 5. Check Product Code
-    if (productCode.text.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('product_code_is_required', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    if (productCode.text.length < 6 || productCode.text == '000000') {
-      showCustomSnackBarWidget(getTranslated('product_code_minimum_6_digit', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 6. Check Thumbnail
-    bool hasExistingThumbnail = isUpdate && (existingProduct.thumbnailFullUrl?.path != null && existingProduct.thumbnailFullUrl?.path != '');
-
-    if (!isUpdate && imageController.selectedLogoFile == null) {
-      showCustomSnackBarWidget(getTranslated('upload_thumbnail_image', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    } else if (isUpdate && imageController.selectedLogoFile == null && !hasExistingThumbnail) {
-      showCustomSnackBarWidget(getTranslated('upload_thumbnail_image', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    // 7. Check Product Images
-    // Optional: Add logic to check if existing images are valid (not null path) if needed
-
-
-
-    // if (!isUpdate && newImageCount == 0) {
-    //   showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
-    //   return false;
-    // } else if (isUpdate && newImageCount == 0 && !hasExistingImages) {
-    //   showCustomSnackBarWidget(getTranslated('upload_product_image', context), context, sanckBarType: SnackBarType.warning);
-    //   return false;
-    // } else
-
-    if(youtubeLink != null && youtubeLink.trim().isNotEmpty && !youtubeLink.contains('youtube.com/embed/')) {
-      showCustomSnackBarWidget(getTranslated('provide_embedded_link', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    return true;
+  void setImagePreviewType(String type, bool notify) {
+    _imagePreviewSelectedType = type;
+    if (notify) notifyListeners();
   }
 
-
-
-  // Inside AddProductController class
-
-  bool validateVariations(BuildContext context, {
-    required DigitalProductController digitalProductController,
-    required VariationController variationController,
-    required AddProductTaxController taxController,
-    required AddProductImageController imageController,
-    required ConfigModel? configModel, // Pass ConfigModel from SplashController
-
-    // Pass the text values from your UI TextControllers
-    required String unitPrice,
-    required String currentStock,
-    required String orderQuantity,
-    required String shippingCost,
-    required bool isUpdate,
-  }) {
-
-    bool digitalProductVariationEmpty = false;
-    bool isFileEmpty = false;
-    bool isPriceEmpty = false;
-    bool isSKUEmpty = false;
-
-    // 1. Digital Product Checks
-    for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-      if(digitalProductController.digitalVariationExtantion[index].isEmpty) {
-        digitalProductVariationEmpty = true;
-        break;
-      }
+  /// Reads the words of a product in every language, its files and how it may be found.
+  Future<void> getEditProduct(int? id) async {
+    _editProduct = null;
+    readsAgain();
+    final ApiResponse answer = await shopServiceInterface.getEditProduct(id);
+    if (answer.response?.statusCode == 200) {
+      final EditProductModel product =
+          EditProductModel.fromJson(answer.response!.data);
+      if (product.seoInfo != null) convertSeoInfoToMetaSeoInfo(product.seoInfo!);
+      getTitleAndDescriptionList(_languages, product);
+      Provider.of<DigitalProductController>(Get.context!, listen: false)
+          .initDigitalProductVariation(product);
+      _editProduct = product;
+    } else {
+      wasNotRead(answer);
     }
-
-    for (int index = 0; index < digitalProductController.selectedDigitalVariation.length; index++) {
-      for(int i =0; i< digitalProductController.variationFileList[index].length; i++) {
-        if(digitalProductController.variationFileList[index][i].fileName == null) {
-          isFileEmpty = true;
-          break;
-        }
-        if(digitalProductController.variationFileList[index][i].priceController?.text.trim() == ''){
-          isPriceEmpty = true;
-          break;
-        }
-        if(digitalProductController.variationFileList[index][i].skuController?.text.trim() == ''){
-          isSKUEmpty = true;
-          break;
-        }
-      }
-    }
-
-    // 2. Physical Variant Checks
-    bool haveBlankVariant = false;
-    bool blankVariantPrice = false;
-    bool blankVariantQuantity = false;
-
-    if (variationController.attributeList != null) {
-      for (AttributeModel attr in variationController.attributeList!) {
-        if (attr.active && attr.variants.isEmpty) {
-          haveBlankVariant = true;
-          break;
-        }
-      }
-    }
-
-    for (VariantTypeModel variantType in variationController.variantTypeList) {
-      if (variantType.controller.text.isEmpty) {
-        blankVariantPrice = true;
-        break;
-      }
-      if (variantType.qtyController.text.isEmpty) {
-        blankVariantQuantity = true;
-        break;
-      }
-    }
-
-    // 3. Color Image Checks
-    bool isColorImageEmpty = false;
-    if(imageController.imagesWithColor.isNotEmpty) {
-      for (int i=0; i<imageController.imagesWithColor.length; i++) {
-        if (!isUpdate && imageController.imagesWithColor[i].image == null && !isColorImageEmpty) {
-          isColorImageEmpty = true;
-        } else if (isUpdate && imageController.imagesWithColor[i].colorImage?.imageName == null && !isColorImageEmpty){
-          isColorImageEmpty = true;
-        }
-      }
-    }
-
-    // 4. MAIN VALIDATIONS
-    if (unitPrice.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_unit_price', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (currentStock.isEmpty && productTypeIndex == 0) {
-      showCustomSnackBarWidget(getTranslated('enter_total_quantity', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (orderQuantity.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_minimum_order_quantity', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (haveBlankVariant) {
-      showCustomSnackBarWidget(getTranslated('add_at_least_one_variant_for_every_attribute', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (blankVariantPrice) {
-      showCustomSnackBarWidget(getTranslated('enter_price_for_every_variant', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (blankVariantQuantity) {
-      showCustomSnackBarWidget(getTranslated('enter_quantity_for_every_variant', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (productTypeIndex == 0 && shippingCost.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('enter_shipping_cost', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if((isUpdate || !isUpdate) && productTypeIndex == 1 && digitalProductController.digitalProductTypeIndex == 1 && isFileEmpty) {
-      showCustomSnackBarWidget(getTranslated('digital_product_file_empty', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if(productTypeIndex == 1 && isPriceEmpty) {
-      showCustomSnackBarWidget(getTranslated('digital_product_price_empty', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if(productTypeIndex == 1 && isSKUEmpty) {
-      showCustomSnackBarWidget(getTranslated('digital_product_sku_empty', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if(productTypeIndex == 1 && digitalProductVariationEmpty) {
-      showCustomSnackBarWidget(getTranslated('digital_product_variation_empty', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if (!isUpdate && (productTypeIndex == 1 && digitalProductController.digitalProductTypeIndex == 1 &&
-        digitalProductController.selectedFileForImport == null) && digitalProductController.selectedDigitalVariation.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_choose_digital_product', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if(configModel?.systemTaxType == 'product_wise' && configModel?.systemTaxIncludeStatus == 0 && taxController.selectedTaxList.isEmpty) {
-      showCustomSnackBarWidget(getTranslated('please_add_your_product_tax', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-    else if(!isUpdate && variationController.attributeList![0].active && variationController.attributeList![0].variants.isNotEmpty && isColorImageEmpty) {
-      showCustomSnackBarWidget(getTranslated('upload_product_color_image', context), context, sanckBarType: SnackBarType.warning);
-      return false;
-    }
-
-    return true; // Validation Passed
+    notifyListeners();
   }
 
-  void resetMetaSeoInfo({bool isUpdate = false}) {
+  /// The server keeps the words a page is written with ("", "noindex", "noarchive"), and wants to hear "index" or a flag.
+  void convertSeoInfoToMetaSeoInfo(SeoInfo seoInfo) {
+    String flag(String? kept) =>
+        kept == null || kept.isEmpty || kept == '0' ? '0' : '1';
+
+    _metaSeoInfo = MetaSeoInfo(
+        metaIndex: seoInfo.index == 'noindex' ? 'noindex' : 'index',
+        metaNoFollow: seoInfo.noFollow,
+        metaNoImageIndex: flag(seoInfo.noImageIndex),
+        metaNoArchive: flag(seoInfo.noArchive),
+        metaNoSnippet: flag(seoInfo.noSnippet),
+        metaMaxSnippet: seoInfo.maxSnippet,
+        metaMaxSnippetValue: seoInfo.maxSnippetValue,
+        metaMaxVideoPreview: seoInfo.maxVideoPreview,
+        metaMaxVideoPreviewValue: seoInfo.maxVideoPreviewValue,
+        metaMaxImagePreview: seoInfo.maxImagePreview,
+        metaMaxImagePreviewValue: seoInfo.maxImagePreviewValue,
+        imageFullUrl: seoInfo.imageFullUrl);
+    _showTheLimits();
+  }
+
+  void resetMetaSeoInfo() {
     _metaSeoInfo = MetaSeoInfo();
-    if(isUpdate) {
-      notifyListeners();
-    }
+    _showTheLimits();
   }
 
+  static const String _noLimit = '-1';
 
+  void _showTheLimits() {
+    final MetaSeoInfo info = _metaSeoInfo!;
+    maxSnippetController.text = info.metaMaxSnippetValue ?? _noLimit;
+    maxImagePreviewController.text = info.metaMaxVideoPreviewValue ?? _noLimit;
+    _imagePreviewSelectedType =
+        imagePreviewType.contains(info.metaMaxImagePreviewValue)
+            ? info.metaMaxImagePreviewValue!
+            : imagePreviewType.first;
+  }
 
+  /// Takes over how the helper would have the product found.
+  void updateMetaSeoInfo(AiMetaSEOModel? suggested) {
+    final MetaSeoInfo? info = _metaSeoInfo;
+    if (suggested?.data == null || info == null) return;
+
+    final data = suggested!.data!;
+    String flag(int? value) => (value ?? 0) == 0 ? '0' : '1';
+
+    info
+      ..metaIndex = data.metaIndex == 'noindex' || data.metaIndex == '0'
+          ? 'noindex'
+          : 'index'
+      ..metaNoFollow = (data.metaNoFollow ?? 0) == 0 ? '0' : 'nofollow'
+      ..metaNoImageIndex = flag(data.metaNoImageIndex)
+      ..metaNoArchive = flag(data.metaNoArchive)
+      ..metaNoSnippet = flag(data.metaNoSnippet)
+      ..metaMaxSnippet = flag(data.metaMaxSnippet)
+      ..metaMaxSnippetValue = data.metaMaxSnippetValue?.toString()
+      ..metaMaxVideoPreview = flag(data.metaMaxVideoPreview)
+      ..metaMaxVideoPreviewValue = data.metaMaxVideoPreviewValue?.toString()
+      ..metaMaxImagePreview = flag(data.metaMaxImagePreview)
+      ..metaMaxImagePreviewValue = data.metaMaxImagePreviewValue;
+    _showTheLimits();
+    notifyListeners();
+  }
+
+  void updateState() => notifyListeners();
+
+  void setMetaSeoData(Product product) {
+    _metaSeoInfo?.metaMaxImagePreviewValue = _imagePreviewSelectedType;
+    product.metaSeoInfo = _metaSeoInfo;
+  }
+
+  void emptyDigitalProductData() =>
+      Provider.of<DigitalProductController>(Get.context!, listen: false)
+          .emptyDigitalProductData();
+
+  /// Saves the product. One that was taken in leaves the form behind and goes to the products; answers whether it was.
+  Future<bool> addProduct(
+      BuildContext context,
+      Product product,
+      AddProductModel addProduct,
+      String? thumbnail,
+      String? metaImage,
+      bool isAdd,
+      List<String?> tags) async {
+    _isLoading = true;
+    notifyListeners();
+
+    final AddProductImageController pictures =
+        Provider.of<AddProductImageController>(context, listen: false);
+    final VariationController kinds =
+        Provider.of<VariationController>(context, listen: false);
+    final DigitalProductController digital =
+        Provider.of<DigitalProductController>(context, listen: false);
+    final String token =
+        Provider.of<AuthController>(context, listen: false).getUserToken();
+    final bool isPhysical = _productTypeIndex == 0;
+    final Map<String, dynamic> variationFields =
+        kinds.processVariantData(context);
+    kinds.onClearColorVariations(addProduct);
+    setMetaSeoData(product);
+
+    final ApiResponse answer = await shopServiceInterface.addProduct(
+        product,
+        addProduct,
+        variationFields,
+        pictures.productReturnImageList,
+        thumbnail,
+        metaImage,
+        isAdd,
+        isPhysical && kinds.hasColours,
+        pictures.colorImageObject,
+        tags,
+        digital.digitalProductFileName,
+        isPhysical ? DigitalVariationModel() : digital.getDigitalVariationModel(),
+        !isPhysical && digital.selectedDigitalVariation.isNotEmpty,
+        token);
+
+    final bool isTaken = answer.response?.statusCode == 200;
+    if (isTaken) {
+      await pictures.onDeleteColorImages(product);
+      _leave(isAdd: isAdd);
+      pictures.removeProductImage();
+      emptyDigitalProductData();
+    } else {
+      ApiChecker.checkApi(answer,
+          otherwise: getTranslated('product_add_failed', Get.context!));
+    }
+    _isLoading = false;
+    notifyListeners();
+
+    return isTaken;
+  }
+
+  void _leave({required bool isAdd}) {
+    productCode.clear();
+    _titleControllerList.clear();
+    _descriptionControllerList.clear();
+    resetMetaSeoInfo();
+    Navigator.pushAndRemoveUntil(
+        Get.context!,
+        MaterialPageRoute<void>(
+            builder: (_) => const ProductListMenuScreen(fromNotification: true)),
+        (Route<dynamic> route) => false);
+    showCustomSnackBarWidget(
+        getTranslated(
+            isAdd
+                ? 'product_added_successfully'
+                : 'product_updated_successfully',
+            Get.context!),
+        Get.context!,
+        isError: false);
+  }
+
+  @override
+  void dispose() {
+    for (final TextEditingController field in <TextEditingController>[
+      productCode,
+      unitPriceController,
+      discountController,
+      shippingCostController,
+      minimumOrderQuantityController,
+      youtubeLinkController,
+      maxSnippetController,
+      maxImagePreviewController,
+    ]) {
+      field.dispose();
+    }
+    super.dispose();
+  }
 }

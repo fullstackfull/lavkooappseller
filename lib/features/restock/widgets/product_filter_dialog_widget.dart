@@ -1,88 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_chip_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_filter_part_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_button_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_loader_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_tap_field_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
-import 'package:syriacosmeticsmanger/features/restock/widgets/restock_calender_widget.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/features/restock/domain/models/restock_brand_model.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
-
+/// Of which days and of which brands the requests are to be. What is chosen is kept in the sheet until it is asked for.
 class ProductFilterDialog extends StatefulWidget {
-  final int? sellerId;
-  final bool fromShop;
-  const ProductFilterDialog({super.key, this.sellerId,  this.fromShop = true});
+  const ProductFilterDialog({super.key});
 
   @override
   ProductFilterDialogState createState() => ProductFilterDialogState();
 }
 
 class ProductFilterDialogState extends State<ProductFilterDialog> {
-  List<int> authors = [];
-  List<int> publishingHouses = [];
+  late final RestockController _restock = context.read<RestockController>();
+  late DateTime? _from = DateTime.tryParse(_restock.startDate ?? '');
+  late DateTime? _to = DateTime.tryParse(_restock.endDate ?? '');
+  late final Set<int> _brands = <int>{
+    for (final (int index, Brands brand) in _all.indexed)
+      if (brand.checked ?? false) index,
+  };
+  bool _isOpen = false;
 
+  List<Brands> get _all => _restock.brands ?? const <Brands>[];
 
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Consumer<RestockController>(builder: (context, restockProvider, child) {
-      final bool hasChoice = restockProvider.startDate != null || restockProvider.selectedBrandIds.isNotEmpty;
-
-      return LavkooSheetWidget(
-        title: getTranslated('filter_data', context)!,
-        actions: [
-          CustomButtonWidget(
-            btnTxt: getTranslated('clear_filter', context),
-            backgroundColor: LavkooPalette.of(context).mutedText,
-            onTap: () async {
-              showDialog(context: context, builder: (ctx) => const CustomLoaderWidget());
-              await restockProvider.resetChecked();
-              if (context.mounted) {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
-              }
-            },
-          ),
-          CustomButtonWidget(
-            btnTxt: getTranslated('apply', context),
-            backgroundColor: hasChoice ? null : LavkooPalette.of(context).mutedText,
-            onTap: () {
-              if (!hasChoice) return;
-              restockProvider.getRestockProductList(1);
-              Navigator.pop(context);
-            },
-          ),
-        ],
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          LavkooFilterPartWidget(title: getTranslated('restoke_request_date', context)!, children: [
-            ActionChip(
-              avatar: Icon(Icons.calendar_today_outlined, size: 17, color: LavkooPalette.of(context).primary),
-              label: Text('${_day(restockProvider.startDate, 'start_date')} – ${_day(restockProvider.endDate, 'end_date')}'),
-              onPressed: () => showDialog(context: context, builder: (_) => const RestockCalenderWidget()),
-            ),
-          ]),
-          if (restockProvider.brands?.isNotEmpty ?? false)
-            LavkooFilterPartWidget(title: getTranslated('brand', context)!, children: [
-              for (int index = 0; index < restockProvider.brands!.length; index++)
-                FilterChip(
-                  label: Text('${restockProvider.brands![index].name} (${restockProvider.brands![index].productCount})'),
-                  selected: restockProvider.brands![index].checked!,
-                  onSelected: (_) => restockProvider.checkedToggleBrand(index),
-                ),
-            ]),
-        ]),
-      );
+  Future<void> _chooseTheDays() async {
+    final DateTimeRange? days = await pickLavkooDays(
+      context,
+      title: getTranslated('restoke_request_date', context),
+      first: DateTime(2020),
+      last: DateTime.now(),
+      from: _from,
+      to: _to,
+    );
+    if (days == null || !mounted) return;
+    setState(() {
+      _from = days.start;
+      _to = days.end;
     });
   }
 
-  String _day(String? date, String name) => date != null
-      ? DateConverter.localDateToIsoStringDate(DateTime.parse(date))
-      : getTranslated(name, context)!;
+  void _show() {
+    final DateFormat written = DateFormat('yyyy-MM-dd', 'en');
+    _restock.selectDate(_from == null ? null : written.format(_from!),
+        _to == null ? null : written.format(_to!));
+    for (final (int index, Brands brand) in _all.indexed) {
+      if ((brand.checked ?? false) != _brands.contains(index)) {
+        _restock.checkedToggleBrand(index);
+      }
+    }
+    _restock.getRestockProductList(1);
+    Navigator.pop(context);
+  }
+
+  void _clear() {
+    if (_restock.filterCount > 0) _restock.resetChecked();
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => LavkooSheetWidget(
+        title: getTranslated('filter_data', context)!,
+        actions: <Widget>[
+          OutlinedButton(
+              onPressed: _clear,
+              child: Text(getTranslated('clear_filter', context)!)),
+          FilledButton(
+              onPressed: _show, child: Text(getTranslated('apply', context)!)),
+        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            LavkooTapFieldWidget(
+              label: getTranslated('restoke_request_date', context)!,
+              icon: Icons.calendar_today_rounded,
+              placeholder: getTranslated('all_days', context),
+              value: _from == null || _to == null
+                  ? null
+                  : DayNames.range(context, _from!, _to!),
+              onTap: _chooseTheDays,
+            ),
+            if (_all.isNotEmpty)
+              LavkooFilterPartWidget(
+                title: getTranslated('brand', context)!,
+                isOpen: _isOpen,
+                onMore: () => setState(() => _isOpen = !_isOpen),
+                children: <Widget>[
+                  for (final (int index, Brands brand) in _all.indexed)
+                    LavkooChipWidget(
+                      label: brand.name ?? '',
+                      count: brand.productCount ?? 0,
+                      isChosen: _brands.contains(index),
+                      onTap: () => setState(() => _brands.contains(index)
+                          ? _brands.remove(index)
+                          : _brands.add(index)),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      );
 }

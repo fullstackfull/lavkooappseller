@@ -1,20 +1,25 @@
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bubble_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_deed_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_receipt_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/features/order_details/screens/order_details_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/controllers/return_controller.dart';
 import 'package:syriacosmeticsmanger/features/returns/domain/models/return_models.dart';
+import 'package:syriacosmeticsmanger/features/returns/widgets/return_deed_sheets.dart';
+import 'package:syriacosmeticsmanger/features/returns/widgets/return_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/returns/widgets/return_widgets.dart';
-import 'package:syriacosmeticsmanger/helper/date_converter.dart';
+import 'package:syriacosmeticsmanger/helper/copy_number.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_group_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 /// One return, and what its refund did to the balance.
 ///
@@ -30,206 +35,220 @@ class ReturnDetailsScreen extends StatefulWidget {
 }
 
 class _ReturnDetailsScreenState extends State<ReturnDetailsScreen> {
-  String? _refusal;
-
   @override
   void initState() {
     super.initState();
-    Provider.of<ReturnController>(context, listen: false).getReturn(widget.returnId);
+    _read();
   }
 
-  Future<void> _run(Future<String?> Function() action) async {
-    final String? refusal = await action();
-    if (!mounted) return;
-    setState(() => _refusal = refusal);
-  }
+  Future<void> _read() =>
+      context.read<ReturnController>().getReturn(widget.returnId);
 
-  /// Receiving asks the one question nobody can answer before opening the box.
-  Future<void> _receive(ReturnController returns) async {
-    final bool? restock = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(getTranslated('receive_return', dialogContext) ?? '',
-            style: robotoBold.copyWith(fontSize: 17)),
-        content: Text(getTranslated('can_these_goods_be_sold_again', dialogContext) ?? '',
-            style: robotoRegular.copyWith(fontSize: 14.5, height: 1.6)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(getTranslated('no_do_not_restock', dialogContext) ?? ''),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(getTranslated('yes_restock', dialogContext) ?? ''),
-          ),
-        ],
-      ),
-    );
+  @override
+  Widget build(BuildContext context) => Consumer<ReturnController>(
+        builder: (BuildContext context, ReturnController returns, _) {
+          final ReturnShipmentModel? shipment = returns.current;
 
-    if (restock == null || !mounted) return;
-    await _run(() => returns.receive(widget.returnId, restock: restock));
-  }
+          return Scaffold(
+            appBar: CustomAppBarWidget(
+                title: getTranslated('return_details', context)),
+            body: shipment == null
+                ? LavkooUnreadWidget(
+                    why: returns.whyNotRead(ReturnController.oneReturn),
+                    again: _read,
+                    waiting: const _Bones(),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _read,
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+                      children: <Widget>[
+                        ReturnStageWidget(shipment: shipment)
+                            .animateSectionEntrance(index: 0),
+                        const SizedBox(height: 20),
+                        _Said(shipment: shipment),
+                        _Facts(shipment: shipment)
+                            .animateSectionEntrance(index: 1),
+                        if (returns.ledger.isNotEmpty)
+                          _Ledger(lines: returns.ledger),
+                      ],
+                    ),
+                  ),
+            bottomNavigationBar: shipment != null && shipment.isOpen
+                ? _Foot(shipment: shipment)
+                : null,
+          );
+        },
+      );
+}
 
-  /// The words the seller wrote, or null when they went back.
-  Future<String?> _ask({required String title, required String label, required String action, bool isRequired = false, int? maxLength}) =>
-      showLavkooSheet<String>(context, (_) => _AskSheet(title: title, label: label, action: action, isRequired: isRequired, maxLength: maxLength));
+/// Why it comes back in the customer's words, and what the shop wrote to it.
+class _Said extends StatelessWidget {
+  const _Said({required this.shipment});
 
-  Future<void> _reject(ReturnController returns) async {
-    final String? reason = await _ask(
-      title: getTranslated('reject_return', context) ?? '',
-      label: getTranslated('reason', context) ?? '',
-      action: getTranslated('reject', context) ?? '',
-      isRequired: true,
-      maxLength: 255,
-    );
-
-    if (reason == null || reason.isEmpty || !mounted) return;
-    await _run(() => returns.reject(widget.returnId, reason: reason));
-  }
-
-  Future<void> _markInTransit(ReturnController returns) async {
-    final String? tracking = await _ask(
-      title: getTranslated('mark_in_transit', context) ?? '',
-      label: getTranslated('tracking_number_optional', context) ?? '',
-      action: getTranslated('confirm', context) ?? '',
-    );
-
-    if (tracking == null || !mounted) return;
-    await _run(() => returns.markInTransit(widget.returnId, trackingNumber: tracking));
-  }
+  final ReturnShipmentModel shipment;
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+    final String reason = shipment.reason?.trim() ?? '';
+    final String note = shipment.note?.trim() ?? '';
 
-    return Scaffold(
-      appBar: CustomAppBarWidget(title: getTranslated('return_details', context)),
-      body: Consumer<ReturnController>(
-        builder: (context, returns, _) {
-          final ReturnShipmentModel? shipment = returns.current;
-          if (shipment == null) return const LavkooBonesWidget(height: 170, count: 3, padding: EdgeInsets.fromLTRB(16, 4, 16, 0));
-
-          return Column(children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                children: [
-                  if (_refusal != null)
-                    LavkooNoticeWidget(icon: Icons.error_outline_rounded, color: palette.error, child: Text(_refusal!)),
-
-                  LavkooCardWidget(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(
-                          child: Text(shipment.productName ?? shipment.reference ?? '#${shipment.id}',
-                              style: robotoBold.copyWith(fontSize: 17, height: 1.45, color: palette.text)),
-                        ),
-                        const SizedBox(width: 10),
-                        ReturnStatusChip(status: shipment.status),
-                      ]),
-                      const Divider(height: 25),
-                      _fact('reference', shipment.reference ?? '—'),
-                      _fact('quantity', '${shipment.qty}'),
-                      if (shipment.reason != null && shipment.reason!.isNotEmpty) _fact('reason', shipment.reason!),
-                      if (shipment.orderId != null) _fact('order', '#${shipment.orderId}'),
-                      if (shipment.trackingNumber != null && shipment.trackingNumber!.isNotEmpty) _fact('tracking_number', shipment.trackingNumber!),
-                      if (shipment.receivedAt != null) _fact('received_at', DateConverter.isoStringToLocalDateAndTime(shipment.receivedAt!)),
-                      if (shipment.isRestocked) _fact('restocked', getTranslated('yes', context) ?? '', color: palette.success),
-                      if (shipment.note != null && shipment.note!.isNotEmpty) _fact('note', shipment.note!),
-                    ]),
-                  ),
-
-                  if (returns.ledger.isNotEmpty)
-                    LavkooGroupWidget(
-                      title: getTranslated('effect_on_your_balance', context) ?? '',
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        for (final entry in returns.ledger)
-                          ReturnLedgerLineWidget(entry: entry),
-                        const SizedBox(height: 8),
-                        Text(getTranslated('commission_on_a_refund_is_given_back', context) ?? '',
-                            style: robotoRegular.copyWith(fontSize: 12.5, height: 1.5, color: palette.mutedText)),
-                      ]),
-                    ),
-                ],
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        if (reason.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: LavkooBubbleWidget(
+              isMine: false,
+              when: getTranslated('reason', context),
+              child: LavkooNameText(reason),
             ),
-            if (shipment.isOpen) _actions(returns, shipment),
-          ]);
-        },
-      ),
-    );
-  }
-
-  Widget _fact(String name, String value, {Color? color}) =>
-      LavkooFactWidget(name: getTranslated(name, context) ?? name, value: value, color: color);
-
-  Widget _actions(ReturnController returns, ReturnShipmentModel shipment) {
-    final LavkooPalette palette = LavkooPalette.of(context);
-
-    return LavkooBottomBarWidget(
-      isShareEven: true,
-      above: shipment.isAuthorized
-          ? SizedBox(
-              width: double.infinity,
-              child: TextButton.icon(
-                onPressed: returns.isActing ? null : () => _markInTransit(returns),
-                icon: const Icon(Icons.local_shipping_outlined, size: 20),
-                label: Text(getTranslated('mark_in_transit', context) ?? ''),
-              ),
-            )
-          : null,
-      children: [
-        OutlinedButton(
-          style: OutlinedButton.styleFrom(foregroundColor: palette.error, side: BorderSide(color: palette.error)),
-          onPressed: returns.isActing ? null : () => _reject(returns),
-          child: Text(getTranslated('reject_return', context) ?? ''),
-        ),
-        LavkooBusyButtonWidget(
-          text: getTranslated('receive_return', context) ?? '',
-          isBusy: returns.isActing,
-          onPressed: () => _receive(returns),
-        ),
+          ),
+        if (note.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: LavkooBubbleWidget(
+              isMine: true,
+              when: getTranslated('note', context),
+              child: LavkooNameText(note),
+            ),
+          ),
       ],
     );
   }
 }
 
-/// One question answered in words, with the action it is asked for.
-class _AskSheet extends StatefulWidget {
-  const _AskSheet({required this.title, required this.label, required this.action, required this.isRequired, this.maxLength});
+class _Facts extends StatelessWidget {
+  const _Facts({required this.shipment});
 
-  final String title;
-  final String label;
-  final String action;
-  final bool isRequired;
-  final int? maxLength;
+  final ReturnShipmentModel shipment;
 
   @override
-  State<_AskSheet> createState() => _AskSheetState();
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    Widget fact(String name, String value, {Color? color}) => LavkooFactWidget(
+        name: getTranslated(name, context)!, value: value, color: color);
+    final String carrier = shipment.carrier?.trim() ?? '';
+    final String trackingNumber = shipment.trackingNumber?.trim() ?? '';
+
+    return LavkooGroupWidget(
+      title: getTranslated('about_this_return', context)!,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (shipment.reference != null)
+            fact('reference', shipment.reference!),
+          if (shipment.receivedAt != null)
+            fact('received_at',
+                DayNames.dayAndHour(context, shipment.receivedAt)),
+          if (shipment.isRestocked)
+            fact('restocked', getTranslated('yes', context)!,
+                color: palette.success),
+          if (carrier.isNotEmpty) fact('return_carrier', carrier),
+          if (trackingNumber.isNotEmpty)
+            LavkooFactWidget(
+              name: getTranslated('tracking_number', context)!,
+              valueWidget: TextButton.icon(
+                onPressed: () => copyNumber(context, trackingNumber),
+                icon: const Icon(Icons.content_copy_rounded, size: 17),
+                label: Text(trackingNumber, textDirection: TextDirection.ltr),
+              ),
+            ),
+          if (shipment.orderId != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: OutlinedButton.icon(
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OrderDetailsScreen(orderId: shipment.orderId))),
+                icon: const Icon(Icons.receipt_long_outlined, size: 18),
+                label: Text(
+                    '${getTranslated('order', context)} ${shipment.orderId}'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
-class _AskSheetState extends State<_AskSheet> {
-  String _answer = '';
+/// What the refund behind it took from the balance and gave back to it.
+class _Ledger extends StatelessWidget {
+  const _Ledger({required this.lines});
+
+  final List<ReturnLedgerEntryModel> lines;
 
   @override
-  Widget build(BuildContext context) => LavkooSheetWidget(
-    title: widget.title,
-    actions: [
-      OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(getTranslated('cancel', context) ?? '')),
-      FilledButton(
-        onPressed: widget.isRequired && _answer.trim().isEmpty ? null : () => Navigator.of(context).pop(_answer.trim()),
-        child: Text(widget.action),
+  Widget build(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return LavkooReceiptWidget(
+      margin: const EdgeInsets.only(top: 6),
+      head: Semantics(
+        header: true,
+        child: Text(getTranslated('effect_on_your_balance', context)!,
+            style: LavkooType.title.copyWith(color: palette.text)),
       ),
-    ],
-    child: Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: TextField(
-        autofocus: true,
-        maxLength: widget.maxLength,
-        onChanged: (String answer) => setState(() => _answer = answer),
-        decoration: InputDecoration(labelText: widget.label),
-      ),
-    ),
-  );
+      lines: <Widget>[
+        for (final ReturnLedgerEntryModel line in lines)
+          ReturnLedgerLineWidget(entry: line),
+      ],
+      foot: Text(getTranslated('commission_on_a_refund_is_given_back', context)!,
+          style: LavkooType.note
+              .copyWith(height: 1.6, color: palette.mutedText)),
+    );
+  }
+}
+
+/// Over the thumb: the goods are here. That they are on their way can be said before, and not taking them
+/// back stands apart.
+class _Foot extends StatelessWidget {
+  const _Foot({required this.shipment});
+
+  final ReturnShipmentModel shipment;
+
+  @override
+  Widget build(BuildContext context) => LavkooBottomBarWidget(
+        above: shipment.isAuthorized
+            ? SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () =>
+                      ReturnOnItsWaySheetWidget.show(context, shipment),
+                  icon: const Icon(Icons.local_shipping_outlined, size: 20),
+                  label: Text(getTranslated('mark_in_transit', context)!),
+                ),
+              )
+            : null,
+        children: <Widget>[
+          LavkooGraveButtonWidget(
+            text: getTranslated('reject', context)!,
+            onPressed: () => RejectReturnSheetWidget.show(context, shipment),
+          ),
+          FilledButton.icon(
+            onPressed: () => ReceiveReturnSheetWidget.show(context, shipment),
+            icon: const Icon(Icons.check_rounded, size: 20),
+            label: Text(getTranslated('receive_return', context)!),
+          ),
+        ],
+      );
+}
+
+class _Bones extends StatelessWidget {
+  const _Bones();
+
+  @override
+  Widget build(BuildContext context) => ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        children: const <Widget>[
+          LavkooBonesWidget(
+              of: LavkooBones.stage, height: 300, padding: EdgeInsets.zero),
+          SizedBox(height: 18),
+          LavkooBonesWidget(height: 150, padding: EdgeInsets.zero),
+        ],
+      );
 }

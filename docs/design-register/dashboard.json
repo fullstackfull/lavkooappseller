@@ -1,0 +1,18 @@
+{
+  "lib/features/dashboard/screens/dashboard_screen.dart#DashboardScreen": {
+    "family": "dashboard",
+    "kind": "frame",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A floating bar of five named places, with one lamp that travels to the open one."
+  },
+  "lib/features/dashboard/widgets/setup_steps_sheet_widget.dart#SetupStepsSheetWidget": {
+    "family": "dashboard",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A bar of what is done stands over the five steps as rows, in place of the button that floated over every page."
+  }
+}

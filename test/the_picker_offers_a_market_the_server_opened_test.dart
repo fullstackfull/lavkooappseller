@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/storefront/controllers/seller_market_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/seller_market_grant.dart';
+import 'package:syriacosmeticsmanger/features/storefront/domain/seller_markets_source.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
 import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 
@@ -178,6 +181,34 @@ void main() {
     );
   });
 
+  test(
+      'a shop that sells only in a market this build was not released with is led there once the server has listed it',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final SharedPreferences stored = await SharedPreferences.getInstance();
+    int led = 0;
+    final SellerMarketController controller = SellerMarketController(
+      marketChoice: SellerMarketChoice(stored, enabled: true),
+      onMarketSwitched: () async => led++,
+      marketsSource: const _TheServersList(),
+      storedMarkets: StoredServerMarkets(stored),
+    );
+
+    // The grant is answered before the list, as it is when the first page asks for both at once.
+    await controller
+        .applyGrant(SellerMarketGrant.fromPrincipal(<String, dynamic>{
+      'allowed_markets': <String>['EG'],
+    }));
+    expect(led, 0, reason: 'there was nowhere to lead it to yet');
+
+    await controller.refreshMarkets();
+
+    expect(controller.market.countryCode, 'EG',
+        reason:
+            'left where it was, every page of the first opening was refused');
+    expect(led, 1, reason: 'and what the pages show is loaded for that market');
+  });
+
   test('a build with no source asks for nothing and offers the six', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final SharedPreferences stored = await SharedPreferences.getInstance();
@@ -209,4 +240,12 @@ void main() {
     expect(_codesOf(controller.markets), <String>['SA', 'KW', 'EG'],
         reason: 'a request that failed must not empty the picker');
   });
+}
+
+class _TheServersList implements SellerMarketsSource {
+  const _TheServersList();
+
+  @override
+  Future<List<OfferedMarket>> markets() async =>
+      OfferedMarket.listFromJson(jsonDecode(_theServersList));
 }

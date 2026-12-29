@@ -101,12 +101,14 @@ class ManagementShell {
     'POST /theme-look': 'theme_change',
   };
 
-  /// Signs an operator in. [without] are the parts their grant does not hold, out of every one this app knows.
+  /// Signs an operator in. [without] are the parts their grant does not hold, out of every one this app knows, and
+  /// [addedMarkets] the markets it holds besides the six this app was released with.
   static Future<ManagementShell> signIn({
     int level = 2,
     Set<PlatformCapability> without = const <PlatformCapability>{},
     PlatformPickedPicture? chosen,
     String market = market,
+    List<String> addedMarkets = const <String>[],
   }) async {
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
     final Map<String, List<ServerAnswer>> answers =
@@ -117,7 +119,8 @@ class ManagementShell {
       final String route = routeOf(request);
       final List<ServerAnswer>? queued = answers[route];
       final ServerAnswer answer = queued == null || queued.isEmpty
-          ? _usual(route, level: level, without: without)
+          ? _usual(route,
+              level: level, without: without, addedMarkets: addedMarkets)
           : queued.length == 1
               ? queued.single
               : queued.removeAt(0);
@@ -197,10 +200,17 @@ class ManagementShell {
   static const ServerAnswer offline = (status: 0, body: null);
 
   static ServerAnswer _usual(String route,
-      {required int level, required Set<PlatformCapability> without}) {
+      {required int level,
+      required Set<PlatformCapability> without,
+      List<String> addedMarkets = const <String>[]}) {
+    final Map<String, dynamic> granted = fixtureData('me_with_capabilities');
     final Map<String, dynamic> me = <String, dynamic>{
-      ...fixtureData('me_with_capabilities'),
+      ...granted,
       'level': level,
+      'markets': <Object?>[
+        ...granted['markets'] as List<dynamic>,
+        ...addedMarkets
+      ],
       'capabilities': <String>[
         for (final PlatformCapability capability in PlatformCapability.values)
           if (!without.contains(capability)) capability.wireName,

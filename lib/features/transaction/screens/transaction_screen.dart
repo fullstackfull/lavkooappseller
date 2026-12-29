@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_choices_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_days_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
-import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
-import 'package:syriacosmeticsmanger/helper/day_names.dart';
-import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
-import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
-import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
-import 'package:provider/provider.dart';
-import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_wayside_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/pick_lavkoo_days.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
-import 'package:syriacosmeticsmanger/utill/styles.dart';
-import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.dart';
+import 'package:syriacosmeticsmanger/features/transaction/domain/models/transaction_model.dart';
+import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_shimmer_widget.dart';
 import 'package:syriacosmeticsmanger/features/transaction/widgets/transaction_widget.dart';
-import 'package:syriacosmeticsmanger/core/animations/app_animations.dart';
+import 'package:syriacosmeticsmanger/helper/day_names.dart';
+import 'package:syriacosmeticsmanger/helper/report_export_helper.dart';
+import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
+import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
 class TransactionScreen extends StatefulWidget {
   const TransactionScreen({super.key});
@@ -34,14 +37,12 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   Future<void> _pickDateRange(BuildContext context, TransactionController controller) async {
     final DateTime now = DateTime.now();
-    final DateTimeRange? picked = await showDateRangePicker(
-      context: context,
-      firstDate: DateTime(now.year - 5),
-      lastDate: now,
-      initialDateRange: controller.fromDate != null && controller.toDate != null
-          ? DateTimeRange(start: controller.fromDate!, end: controller.toDate!)
-          : null,
-      helpText: getTranslated('select_date_range', context),
+    final DateTimeRange? picked = await pickLavkooDays(
+      context,
+      first: DateTime(now.year - 5),
+      last: now,
+      from: controller.fromDate,
+      to: controller.toDate,
     );
     if (picked != null && context.mounted) {
       await controller.applyDateRange(context, picked.start, picked.end);
@@ -81,8 +82,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
     3: 'denied',
   };
 
-  TextEditingController searchController = TextEditingController();
-
   @override
   void initState() {
     super.initState();
@@ -94,10 +93,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
   @override
   Widget build(BuildContext context) {
     return Consumer<TransactionController>(
-      builder: (BuildContext context, TransactionController transactions, _) {
-        final List<TransactionModel>? list = transactions.transactionList;
-        final bool isFiltered =
-            transactions.hasDateFilter || transactions.transactionTypeIndex != 0;
+      builder: (BuildContext context, TransactionController requests, _) {
+        final List<TransactionModel>? list = requests.transactionList;
 
         return Scaffold(
           appBar: CustomAppBarWidget(
@@ -108,79 +105,107 @@ class _TransactionScreenState extends State<TransactionScreen> {
               tooltip: getTranslated('export_csv', context),
               onPressed: (list?.isEmpty ?? true)
                   ? null
-                  : () => _export(context, transactions),
+                  : () => _export(context, requests),
               icon: const Icon(Icons.ios_share_rounded, size: 21),
             ),
           ),
           body: Column(children: <Widget>[
             const SizedBox(height: 6),
             LavkooChoicesWidget<int>(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
               choices: <int, String>{
                 for (final MapEntry<int, String> state in _states.entries)
                   state.key: getTranslated(state.value, context) ?? '',
               },
-              chosen: transactions.transactionTypeIndex,
-              onChosen: (int index) => transactions.setIndex(context, index),
+              chosen: requests.transactionTypeIndex,
+              onChosen: (int index) => requests.setIndex(context, index),
             ),
+            const SizedBox(height: 4),
             LavkooDaysWidget(
-              from: transactions.fromDate,
-              to: transactions.toDate,
-              onPick: () => _pickDateRange(context, transactions),
-              onClear: () => transactions.applyDateRange(context, null, null),
+              from: requests.fromDate,
+              to: requests.toDate,
+              onPick: () => _pickDateRange(context, requests),
+              onClear: () => requests.applyDateRange(context, null, null),
             ),
-            Expanded(
-              child: list == null
-                  ? const SingleChildScrollView(
-                      child: TransactionShimmerWidget())
-                  : list.isEmpty
-                      ? LavkooEmptyWidget(
-                          icon: Icons.receipt_long_outlined,
-                          title: getTranslated('no_withdrawals_yet', context)!,
-                          note: getTranslated(
-                              isFiltered
-                                  ? 'nothing_for_this_choice'
-                                  : 'withdrawals_will_stand_here',
-                              context),
-                        )
-                      : _list(context, list),
-            ),
+            Expanded(child: _road(context, requests)),
           ]),
         );
       },
     );
   }
 
-  /// By day, the newest on top as the server sends them.
-  Widget _list(BuildContext context, List<TransactionModel> list) {
+  Widget _road(BuildContext context, TransactionController requests) {
+    final List<TransactionModel>? list = requests.transactionList;
+    if (list == null) {
+      return LavkooUnreadWidget(
+        why: requests.whyNotRead(),
+        again: () =>
+            requests.applyDateRange(context, requests.fromDate, requests.toDate),
+        waiting: const Padding(
+            padding: EdgeInsets.only(top: 20),
+            child: TransactionShimmerWidget()),
+      );
+    }
+    if (list.isEmpty) {
+      final bool isNarrowed =
+          requests.hasDateFilter || requests.transactionTypeIndex != 0;
+
+      return LavkooEmptyWidget(
+        scene: LavkooScene.receipt,
+        title: getTranslated('no_withdrawals_yet', context)!,
+        note: getTranslated(
+            isNarrowed ? 'nothing_for_this_choice' : 'withdrawals_will_stand_here',
+            context),
+      );
+    }
+
     return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 32),
       itemCount: list.length,
       itemBuilder: (BuildContext context, int index) {
-        final DateTime? day = DayNames.dateOnly(list[index].createdAt);
-        final bool startsADay = day != null &&
-            (index == 0 ||
-                day != DayNames.dateOnly(list[index - 1].createdAt));
+        final DateTime? month = _monthOf(list[index]);
+        final bool startsAMonth =
+            index == 0 || month != _monthOf(list[index - 1]);
+        final bool endsTheRoad = index == list.length - 1 ||
+            month != _monthOf(list[index + 1]);
 
         return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (startsADay)
-                Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                      20, index == 0 ? 4 : 14, 20, 8),
-                  child: Semantics(
-                    header: true,
-                    child: Text(DayNames.near(context, day),
-                        style: robotoMedium.copyWith(
-                            fontSize: 13.5,
-                            color: LavkooPalette.of(context).mutedText)),
-                  ),
-                ),
-              TransactionWidget(transactionModel: list[index])
-                  .animateListEntrance(index),
-            ]);
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            if (startsAMonth && month != null)
+              _monthName(context, month, isFirst: index == 0),
+            TransactionWidget(
+                transactionModel: list[index],
+                on: endsTheRoad ? LavkooRoadOn.ends : LavkooRoadOn.travelled),
+          ],
+        );
       },
+    );
+  }
+
+  DateTime? _monthOf(TransactionModel request) {
+    final DateTime? day = DayNames.dateOnly(request.createdAt);
+
+    return day == null ? null : DateTime(day.year, day.month);
+  }
+
+  /// The name of a month over the first request of it; over the first of all stands how they are sorted.
+  Widget _monthName(BuildContext context, DateTime month,
+      {required bool isFirst}) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+
+    return Padding(
+      padding: EdgeInsets.only(top: isFirst ? 8 : 26, bottom: 16),
+      child: LavkooFairLineWidget(
+        words: Semantics(
+          header: true,
+          child: Text(DayNames.month(context, month),
+              style: LavkooType.words(19, FontWeight.w800, palette.text)),
+        ),
+        figure: isFirst
+            ? Text(getTranslated('newest_first', context)!,
+                style: LavkooType.note.copyWith(color: palette.mutedText))
+            : const SizedBox.shrink(),
+      ),
     );
   }
 }

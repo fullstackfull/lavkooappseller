@@ -1,0 +1,46 @@
+{
+  "lib/features/order_edit/screens/edit_product_screen.dart#EditProductScreen": {
+    "family": "order_edit",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "EditProductSearchSuggestion",
+        "SaveOrderEditSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The goods of the order stand with their counts, and the difference to the old bill is told at the foot."
+  },
+  "lib/features/order_edit/widgets/edit _product_bottomsheet.dart#EditProductCartBottomSheetWidget": {
+    "family": "order_edit",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The kinds of the product stand as rows with stock and price."
+  },
+  "lib/features/order_edit/widgets/edit_product_search_suggestion.dart#EditProductSearchSuggestion": {
+    "family": "order_edit",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "lists": 1,
+      "opens": [
+        "EditProductCartBottomSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Products to add are found by typing."
+  },
+  "lib/features/order_edit/widgets/save_order_edit_sheet_widget.dart#SaveOrderEditSheetWidget": {
+    "family": "order_edit",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The old and the new amount stand together before the change is kept."
+  }
+}

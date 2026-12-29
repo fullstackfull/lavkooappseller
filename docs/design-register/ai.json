@@ -1,0 +1,33 @@
+{
+  "lib/features/ai/widgets/ai_generator_bottom_sheet.dart#AiGeneratorBottomSheet": {
+    "family": "ai",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "GenerateTitleBottomSheet",
+        "ImageAnalyzeBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two niches, a picture and a few words, are the two ways to begin with the helper."
+  },
+  "lib/features/ai/widgets/generate_title_bottom_sheet.dart#GenerateTitleBottomSheet": {
+    "family": "ai",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A few words go in, and names come out on slips of paper that a touch takes."
+  },
+  "lib/features/ai/widgets/image_analyze_bottom_sheet.dart#ImageAnalyzeBottomSheet": {
+    "family": "ai",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "One large niche waits for the picture the helper is to read."
+  }
+}

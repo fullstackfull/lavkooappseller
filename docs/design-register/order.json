@@ -1,0 +1,72 @@
+{
+  "lib/features/order/screens/edit_address_screen.dart#EditAddressScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "fields": 10,
+      "lists": 1,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The address is an envelope that is written while the form is filled."
+  },
+  "lib/features/order/screens/order_screen.dart#OrderScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "OrderListFilterBottomSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The states are stops of one line with their counts, the orders below as cards with number, goods and amount."
+  },
+  "lib/features/order/screens/select_location_screen.dart#SelectLocationScreen": {
+    "family": "order",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The map fills the page, the address and the one button lie over its foot."
+  },
+  "lib/features/order/widgets/location_search_dialog_widget.dart#LocationSearchDialogWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Places are found by typing and stand as a list."
+  },
+  "lib/features/order/widgets/order_step_sheet_widget.dart#CancelOrderSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Cancelling stands in a sheet of its own and asks before it acts."
+  },
+  "lib/features/order/widgets/order_step_sheet_widget.dart#OrderStepSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The next step stands with what follows from it and one button."
+  },
+  "lib/features/order/widgets/reach_customer_sheet_widget.dart#ReachCustomerSheetWidget": {
+    "family": "order",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The ways to reach the customer stand side by side."
+  }
+}

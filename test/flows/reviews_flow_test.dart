@@ -107,7 +107,7 @@ void main() {
       expect(FlowHarness.shown(tester), isEmpty);
     });
 
-    testWidgets('that is refused is shown in the server\'s words, and keeps the reviews already on screen',
+    testWidgets('that is refused is shown in words, and keeps the reviews already on screen',
         (WidgetTester tester) async {
       final _ReviewsFlow flow = await _ReviewsFlow.pump(
         tester,
@@ -120,7 +120,7 @@ void main() {
       await flow.loadList(tester);
       await flow.loadList(tester);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.reviews.reviewList.map((review) => review.id), <int?>[31]);
       expect(flow.reviews.isLoading, isFalse);
     });
@@ -201,12 +201,12 @@ void main() {
       expect(flow.reviews.productReviewList.map((review) => review.id), <int?>[34]);
     });
 
-    testWidgets('that are refused are shown in the server\'s words', (WidgetTester tester) async {
+    testWidgets('that are refused are shown in words', (WidgetTester tester) async {
       final _ReviewsFlow flow = await _ReviewsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
 
       await flow.loadProductReviews(tester);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.reviews.productReviewList, isEmpty);
     });
 
@@ -282,7 +282,7 @@ void main() {
       expect(FlowHarness.screenIsOpen(tester), isFalse, reason: 'the success handler closed the filter');
     });
 
-    testWidgets('that is refused is shown in the server\'s words, keeps the list, and leaves the filter open',
+    testWidgets('that is refused is shown in words, keeps the list, and leaves the filter open',
         (WidgetTester tester) async {
       final _ReviewsFlow flow = await _ReviewsFlow.pump(
         tester,
@@ -295,7 +295,7 @@ void main() {
 
       await FlowHarness.call(tester, () => flow.reviews.filterReviewList(Get.context!, 7, '55'));
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.reviews.reviewList.map((review) => review.id), <int?>[31]);
       expect(FlowHarness.screenIsOpen(tester), isTrue, reason: 'the seller keeps the filter to change it');
       expect(flow.reviews.isLoading, isFalse);
@@ -349,13 +349,13 @@ void main() {
       expect(flow.reviews.selectedProductId, 7, reason: 'and still to the one product');
     });
 
-    testWidgets('by a search that is refused is shown in the server\'s words and does not leave the search spinning',
+    testWidgets('by a search that is refused is shown in words and does not leave the search spinning',
         (WidgetTester tester) async {
       final _ReviewsFlow flow = await _ReviewsFlow.pump(tester, ScriptedAdapter.always(permissionRefusal()));
 
       await FlowHarness.call(tester, () => flow.reviews.searchReviewList(Get.context!, 'serum'));
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(flow.reviews.isSearching, isFalse);
     });
   });
@@ -505,7 +505,7 @@ void main() {
 
       await flow.reply(tester);
 
-      expect(FlowHarness.shown(tester), <String>[permissionRefusalText]);
+      expect(FlowHarness.shown(tester), <String>[permissionRefusalShown]);
       expect(FlowHarness.screenIsOpen(tester), isTrue, reason: 'the seller keeps what they wrote');
       expect(flow.adapter.requests, hasLength(1));
       expect(flow.reviews.isLoading, isFalse, reason: 'the send button is usable again');

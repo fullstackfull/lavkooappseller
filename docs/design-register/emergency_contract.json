@@ -1,0 +1,26 @@
+{
+  "lib/features/emergency_contract/screens/emergency_contact_screen.dart#EmergencyContactScreen": {
+    "family": "emergency_contract",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The numbers for an emergency stand as people with one touch to call and a switch."
+  },
+  "lib/features/emergency_contract/widgets/add_emergency_contact_widget.dart#AddEmergencyContactWidget": {
+    "family": "emergency_contract",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4,
+      "opens": [
+        "_CountriesSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A name and a number in one short sheet."
+  }
+}
