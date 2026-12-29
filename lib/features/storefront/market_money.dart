@@ -169,8 +169,10 @@ class MarketMoney {
     }
 
     final String guarded = amount.toStringAsFixed(decimals + _guardDigits);
+    final int point = guarded.length - decimals - _guardDigits - 1;
 
-    return guarded.substring(0, guarded.length - _guardDigits);
+    // Money without decimals ends before the point, not on it.
+    return guarded.substring(0, decimals == 0 ? point : point + 1 + decimals);
   }
 }
 

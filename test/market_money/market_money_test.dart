@@ -341,6 +341,17 @@ void main() {
           '-12.34');
     });
 
+    test('ends with its last digit in a currency that is written whole', () {
+      final MarketMoney dinars = MarketMoney.forCurrency('IQD', decimals: 0);
+
+      expect(dinars.amountText(947642.9, truncate: true), '947642');
+      expect(dinars.amountText(-0.4, truncate: true), '0');
+      expect(
+          dinars.amountWithCurrency(947642.9,
+              markOnRight: true, truncate: true),
+          '947,642 IQD');
+    });
+
     test(
         'is not cut a cent short when floating point puts a product a hair under it',
         () {
