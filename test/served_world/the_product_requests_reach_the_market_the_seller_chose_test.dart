@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,6 +95,9 @@ class _SellerApp {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     FlutterSecureStorage.setMockInitialValues(<String, String>{});
     final SharedPreferences preferences = await SharedPreferences.getInstance();
+    // Where the app looks up the money of the market it works in, to name it beside the price of a new product.
+    GetIt.instance.registerSingleton<SharedPreferences>(preferences);
+    addTearDown(GetIt.instance.reset);
     final SellerSessionToken session =
         SellerSessionToken(preferences: preferences);
     await session.prime();
