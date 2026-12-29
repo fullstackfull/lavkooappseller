@@ -54,13 +54,17 @@ void main() {
 
     try {
       await app.main();
-      for (int past = 0;
-          past < 100 && find.byType(SplashScreen).evaluate().isEmpty;
-          past++) {
+      // The first page asks the shop, and nobody answers a test. It says so then, and has done with asking: an app that is closed in
+      // the middle of a question is another story.
+      final Finder saysSo = find.descendant(
+          of: find.byType(SplashScreen), matching: find.byType(FilledButton));
+      final Stopwatch waited = Stopwatch()..start();
+      while (saysSo.evaluate().isEmpty &&
+          waited.elapsed < const Duration(minutes: 1)) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(Firebase.apps, isEmpty);
-      expect(find.byType(SplashScreen), findsOneWidget);
+      expect(saysSo, findsOneWidget);
 
       final SharedPreferences kept = await SharedPreferences.getInstance();
       final int before = kept.getInt(_crashes) ?? 0;
