@@ -74,6 +74,7 @@ class ASeller {
   Iterable<String> get whatIsWritten => find
       .byType(Text)
       .evaluate()
-      .map((Element text) => (text.widget as Text).data)
+      .map((Element text) => text.widget as Text)
+      .map((Text text) => text.data ?? text.textSpan?.toPlainText())
       .whereType<String>();
 }
