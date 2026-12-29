@@ -55,15 +55,15 @@ class NotificationMarket {
 
   static NotificationMarketDecision decide(
     NotificationBody? payload, {
-    // Defaults to the build flag so no caller in the app states it: a screen or a handler that says whether storefronts are on is a
-    // second answer to a question the build already answers (the market source rule forbids it). A test names it to drive both ways.
-    bool storefrontsEnabled = StorefrontConfig.enabled,
+    // What the shop said where nothing is given, so no caller in the app states it: a screen or a handler that says whether storefronts are
+    // on is a second answer to a question already answered (the market source rule forbids it). A test names it to drive both ways.
+    bool? storefrontsEnabled,
     required MarketScope current,
     required SellerMarketGrant grant,
     MarketScope? Function(String? code) marketNamed =
         MarketScope.fromCountryCode,
   }) {
-    if (!storefrontsEnabled) {
+    if (!(storefrontsEnabled ?? StorefrontConfig.enabled)) {
       return const NotificationMarketDecision(MarketVerdict.openHere);
     }
 

@@ -94,13 +94,11 @@ class MarketMoney {
   }
 
   /// The money of the market stored in the registered preferences while
-  /// storefronts are [enabled], and null while they are off. [enabled] is the
-  /// flag of the build, which is a compile-time constant: a test gives it the
-  /// value the build has not.
+  /// storefronts are [enabled], and null while they are off. [enabled] is what
+  /// the shop said as the app opened, unless a test gives the other answer.
   @visibleForTesting
-  static MarketMoney? fromStoredMarket(
-          {bool enabled = StorefrontConfig.enabled}) =>
-      enabled ? fromRegisteredPreferences() : null;
+  static MarketMoney? fromStoredMarket({bool? enabled}) =>
+      enabled ?? StorefrontConfig.enabled ? fromRegisteredPreferences() : null;
 
   /// The formatters of a field that takes money. In a market they are the
   /// shared [MoneyInputFormatter] with the decimals of the market's currency;

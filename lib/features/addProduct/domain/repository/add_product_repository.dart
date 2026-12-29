@@ -20,7 +20,6 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
@@ -28,11 +27,11 @@ import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 class AddProductRepository implements AddProductRepositoryInterface {
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
-  final bool storefrontsEnabled;
+  final bool? storefrontsEnabled;
   AddProductRepository({
     required this.dioClient,
     this.sharedPreferences,
-    this.storefrontsEnabled = StorefrontConfig.enabled,
+    this.storefrontsEnabled,
   });
 
   /// The attributes a product form may offer, for the market the product is being authored IN (B-12).

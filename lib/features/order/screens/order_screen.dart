@@ -19,7 +19,6 @@ import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.da
 import 'package:syriacosmeticsmanger/features/order/widgets/order_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/order_road_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_labeled_action.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
@@ -33,13 +32,13 @@ class OrderScreen extends StatefulWidget {
   final bool isBacButtonExist;
   final bool fromHome;
 
-  /// Whether the market label is part of the title area: only in a build with storefronts on.
-  final bool storefrontsEnabled;
+  /// Whether the market label is part of the title area: as the shop says when nothing is given.
+  final bool? storefrontsEnabled;
   const OrderScreen({
     super.key,
     this.isBacButtonExist = false,
     this.fromHome = false,
-    this.storefrontsEnabled = StorefrontConfig.enabled,
+    this.storefrontsEnabled,
   });
 
   @override

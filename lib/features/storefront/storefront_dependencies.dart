@@ -10,13 +10,25 @@ import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.da
 import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 
-/// Registers the market the seller works in, and nothing at all while storefronts are off, so that an ordinary build has no market
-/// controller, screen or listener to speak of.
+/// Takes what the shop says of its countries as the app opens: [StorefrontConfig.openWith].
+void openWithTheMarketsOfTheShop(GetIt locator,
+    {required bool? sellsInSeveralCountries}) {
+  StorefrontConfig.openWith(sellsInSeveralCountries: sellsInSeveralCountries);
+  if (StorefrontConfig.enabled) {
+    registerStorefrontDependencies(locator);
+  } else if (locator.isRegistered<SellerMarketController>()) {
+    locator.unregister<SellerMarketController>();
+  }
+}
+
+/// Registers the market the seller works in, and nothing at all while storefronts are off, so that an app of one country has no market
+/// controller, screen or listener to speak of. It is called as the app is built and again once the shop has said whether it has several
+/// countries, and registers once.
 ///
 /// The controller is one for the app, because the tile that changes the market and the labels that show it must read the same one.
-void registerStorefrontDependencies(GetIt locator,
-    {bool enabled = StorefrontConfig.enabled}) {
-  if (!enabled) {
+void registerStorefrontDependencies(GetIt locator, {bool? enabled}) {
+  if (!(enabled ?? StorefrontConfig.enabled) ||
+      locator.isRegistered<SellerMarketController>()) {
     return;
   }
 

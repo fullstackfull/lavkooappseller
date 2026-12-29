@@ -67,12 +67,12 @@ void main() {
     expect(repository, contains('SellerMarketChoice(preferences, enabled: storefrontsEnabled).current().countryCode'));
   });
 
-  test('the repository follows the storefront flag unless it is told otherwise, and the flag ships off', () {
+  test('the repository says nothing of its own about storefronts, and they ship off', () {
     final String repository = _squeezed(_read(_repositoryPath));
 
-    expect(repository, contains('this.storefrontsEnabled = StorefrontConfig.enabled'));
+    expect(repository, contains('this.storefrontsEnabled}'));
     expect(_read('lib/features/storefront/storefront_config.dart'),
-        contains("bool.fromEnvironment('GCC_STOREFRONTS_ENABLED', defaultValue: false)"));
+        contains("isBuiltIn = bool.fromEnvironment('GCC_STOREFRONTS_ENABLED');"));
   });
 
   test('nothing in the new code prints, logs or reaches the network on its own', () {

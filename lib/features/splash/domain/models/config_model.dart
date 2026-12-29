@@ -54,6 +54,9 @@ class ConfigModel {
   String? serverUploadMaxFileSize;
   SellerAppVersionControl? _sellerAppVersionControl;
   String? systemTaxType;
+
+  /// Whether the shop sells in several countries, null where the server does not say.
+  bool? sellsInSeveralCountries;
   int? systemTaxIncludeStatus;
   int? isAiFeatureActive;
   String? vendorForgotPasswordSmsMethod;
@@ -353,6 +356,8 @@ class ConfigModel {
     }
 
     systemTaxType = json['system_tax_type'];
+    final Object? sellsInSeveral = json['sells_in_several_countries'];
+    sellsInSeveralCountries = sellsInSeveral is bool ? sellsInSeveral : null;
     systemTaxIncludeStatus = json['system_tax_include_status'];
     isAiFeatureActive = json['is_ai_features_enabled'];
     vendorForgotPasswordSmsMethod = json['vendor_forgot_password_sms_method'];

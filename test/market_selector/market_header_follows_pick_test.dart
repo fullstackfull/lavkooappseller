@@ -144,11 +144,10 @@ void main() {
       }
     });
 
-    test('the client gets no interceptor for it, and the headers of the client are the ones it always had', () async {
+    test('the headers of the client are the ones it always had', () async {
       final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
       final DioClient client = clientOn(preferences, RecordingAdapter(), storefrontsEnabled: false);
 
-      expect(client.dio!.interceptors.whereType<StorefrontInterceptor>(), isEmpty);
       expect(
         client.dio!.options.headers.keys.map((String name) => name.toLowerCase()).toSet(),
         <String>{'content-type', 'accept', 'authorization', AppConstants.langKey, 'x-localization', 'accept-language'},
@@ -168,7 +167,7 @@ void main() {
       return client;
     }
 
-    test('follows the build flag: it names the market of the seller on every request when storefronts are on, and none when they are off', () async {
+    test('follows what the shop said: it names the market of the seller on every request when storefronts are on, and none when they are off', () async {
       final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
       final RecordingAdapter adapter = RecordingAdapter();
       final DioClient client = containerClient(preferences, adapter);
@@ -180,10 +179,11 @@ void main() {
       for (final RecordedRequest request in adapter.requests) {
         expect(request.header(AppConstants.storefrontHeader), StorefrontConfig.enabled ? 'AE' : isNull);
       }
-      expect(client.dio!.interceptors.whereType<StorefrontInterceptor>(), hasLength(StorefrontConfig.enabled ? 1 : 0));
+      expect(client.dio!.interceptors.whereType<StorefrontInterceptor>(), hasLength(1),
+          reason: 'the shop may say it has several countries after the client is made');
     });
 
-    test('follows the build flag for the headers of an upload too', () async {
+    test('follows what the shop said for the headers of an upload too', () async {
       final SharedPreferences preferences = await preferencesWith(<String, Object>{AppConstants.storefrontCountry: 'AE'});
       final DioClient client = containerClient(preferences, RecordingAdapter());
 

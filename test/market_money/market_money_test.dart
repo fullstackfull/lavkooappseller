@@ -199,7 +199,7 @@ void main() {
       GetIt.instance.registerSingleton<SharedPreferences>(
           await _preferencesWith(
               <String, Object>{AppConstants.storefrontCountry: 'KW'}));
-      const String? expectedCode = StorefrontConfig.enabled ? 'KWD' : null;
+      final String? expectedCode = StorefrontConfig.enabled ? 'KWD' : null;
 
       expect(MarketMoney.fromStoredMarket()?.currencyCode, expectedCode);
       expect(MarketMoney.current()?.currencyCode, expectedCode);
