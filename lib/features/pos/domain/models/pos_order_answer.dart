@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 /// What the server answered to a POS sale. It refuses a sale with HTTP 200 and no order number (a product that is not available, a digital product for a walk-in), so the status code alone
 /// says nothing about whether a sale was recorded: the answer must name the order. An earlier version took every 200 for a sale, showed "order placed", emptied the cart, opened an invoice
 /// of no order, and counted a queued sale the server had refused as synced.
@@ -33,6 +35,20 @@ class PosOrderAnswer {
   static bool isPlacedAnswer(
           {required int? statusCode, required dynamic data}) =>
       statusCode == 200 && isPlaced(data);
+
+  /// Whether this is the shop's own application telling what became of the sale. A failure of the server, a request it gave up on, the page of
+  /// whatever stands before it and half an answer tell nothing: the sale may have been recorded.
+  static bool isClear(Response<dynamic> answer) {
+    final int status = answer.statusCode ?? 0;
+    if (status == 408 || status >= 500) return false;
+
+    return switch (answer.data) {
+      Map() || List() => true,
+      final String said => said.trim().isNotEmpty &&
+          '${answer.headers.value(Headers.contentTypeHeader)}'.contains('json'),
+      _ => false,
+    };
+  }
 
   /// What the server said when it refused the sale, or null when it said nothing.
   static String? refusalMessage(dynamic data) {

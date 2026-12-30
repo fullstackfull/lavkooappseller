@@ -19,6 +19,21 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+// `ORG_GRADLE_PROJECT_testSigning=true flutter build apk --release`: a release to try out, never for a store.
+val isTestSigning = providers.gradleProperty("testSigning").orNull == "true"
+
+if (!keystorePropertiesFile.exists() && !isTestSigning) {
+    tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+        doFirst {
+            throw GradleException(
+                "android/key.properties is missing, so this release cannot be signed with the key of the shop. " +
+                    "MIGRATION.md, 1.1, says how to make it. For a release only to try out: " +
+                    "ORG_GRADLE_PROJECT_testSigning=true flutter build apk --release"
+            )
+        }
+    }
+}
+
 android {
     namespace = "com.lavkoocosmeticsmanager.app"
     compileSdk = 36
@@ -54,15 +69,12 @@ android {
     }
     buildTypes {
         getByName("release") {
-            // Release builds are signed with the real upload keystore whenever
-            // android/key.properties is present. Debug signing is only a local
-            // fallback: a debug-signed AAB is rejected by Play, and its update
-            // identity is tied to one machine's throwaway debug key.
-            signingConfig = if (keystorePropertiesFile.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                logger.warn("WARNING: android/key.properties not found - signing the release build with the DEBUG key. This build cannot be published.")
-                signingConfigs.getByName("debug")
+            // The key of the shop. The test key signs a release only when the build says that it is a test: a store refuses such a build,
+            // and it cannot update an app that is installed already.
+            signingConfig = when {
+                keystorePropertiesFile.exists() -> signingConfigs.getByName("release")
+                isTestSigning -> signingConfigs.getByName("debug")
+                else -> null
             }
 
             isMinifyEnabled = true

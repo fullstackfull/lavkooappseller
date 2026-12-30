@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_image_widget.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -49,7 +50,7 @@ class LavkooFaceWidget extends StatelessWidget {
           : (address?.isEmpty ?? true)
               ? nameless
               : CachedNetworkImage(
-                  imageUrl: address!,
+                  imageUrl: onlyHttps(address!),
                   fit: BoxFit.cover,
                   memCacheWidth: CustomImageWidget.readAt(context, width: size),
                   placeholder: (_, __) => nameless,

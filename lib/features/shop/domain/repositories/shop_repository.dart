@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/shop/domain/models/withdrawal_meth
 import 'package:syriacosmeticsmanger/features/shop/domain/repositories/shop_repository_interface.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
@@ -74,10 +75,6 @@ class ShopRepository implements ShopRepositoryInterface{
     };
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);
-    if(kDebugMode){
-      print("======>response body==> ${fields.toString()}");
-      print("======>response body==> ${response.stream}");
-    }
     return response;
   }
 
@@ -202,7 +199,7 @@ class ShopRepository implements ShopRepositoryInterface{
   @override
   Future<HttpClientResponse> downloadTinCertificate (String? url) async {
     HttpClient client = HttpClient();
-    final response = await client.getUrl(Uri.parse(url!)).then((HttpClientRequest request) {
+    final response = await client.getUrl(Uri.parse(onlyHttps(url!))).then((HttpClientRequest request) {
       return request.close();
     });
     return response;

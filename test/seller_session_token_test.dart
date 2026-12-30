@@ -68,6 +68,19 @@ void main() {
           reason: 'the seller stays signed in across the migration');
     });
 
+    test('the old value stays until the secure store gave the same one back',
+        () async {
+      final SharedPreferences preferences =
+          await preferencesWith(<String, Object>{AppConstants.token: token});
+      final SellerSessionToken store = SellerSessionToken(
+          preferences: preferences, storage: const _AStoreThatForgets());
+
+      await store.prime();
+
+      expect(preferences.getString(AppConstants.token), token);
+      expect(store.value, token);
+    });
+
     test(
         'an unprimed store still reads the old place, so no session is lost waiting for a migration',
         () async {
@@ -195,4 +208,19 @@ void main() {
       expect(secure[AppConstants.token], isNull);
     });
   });
+}
+
+class _AStoreThatForgets extends FlutterSecureStorage {
+  const _AStoreThatForgets();
+
+  @override
+  Future<void> write(
+      {required String key,
+      required String? value,
+      AppleOptions? iOptions,
+      AndroidOptions? aOptions,
+      LinuxOptions? lOptions,
+      WebOptions? webOptions,
+      AppleOptions? mOptions,
+      WindowsOptions? wOptions}) async {}
 }

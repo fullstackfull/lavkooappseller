@@ -286,6 +286,7 @@
   "login": "Sign in",
   "email": "Email",
   "password_did_not_match": "The two passwords do not match",
+  "present_password": "Password you have now",
   "mobile_number": "Mobile Number",
   "number_hint": "1234567890",
   "password": "Password",

@@ -239,22 +239,30 @@ class CartController extends ChangeNotifier with TellsWhatWasNotRead {
     notifyListeners();
   }
 
+  /// The sale of which it is not known whether the server recorded it, where it could not be put aside either. Sent once more as it is, it is the
+  /// same sale to the server.
+  ({String key, String sale})? _unsettled;
+
   /// Sends a sale. What came of it is told by a message, unless the sheet that sends it tells it in its own place.
   Future<ApiResponse> placeOrder(BuildContext context, PlaceOrderBody placeOrderBody, {bool isToldByItsSheet = false}) async {
     _isLoading = true;
     notifyListeners();
 
     // One key for this sale: the request carries it, and when the answer is lost the outbox replays the sale under the same one, so the server records it once.
-    final String idempotencyKey = PosIdempotencyKey.generate();
+    final String sale = '${placeOrderBody.toJson()}';
+    final String idempotencyKey = _unsettled?.sale == sale ? _unsettled!.key : PosIdempotencyKey.generate();
     ApiResponse response = await cartServiceInterface.placeOrder(placeOrderBody, idempotencyKey: idempotencyKey);
     _isLoading = false;
+    _unsettled = null;
 
-    // The request never reached the server (no connectivity, timeout, DNS).
+    // Nothing clear came back (no connectivity, timeout, DNS, a server or a proxy that failed).
     // Park the sale in the offline outbox instead of dereferencing a null
     // response, which used to throw in the middle of checkout.
     if(response.response == null) {
+      _unsettled = (key: idempotencyKey, sale: sale);
       if (context.mounted) {
         final bool isKept = await _handleOfflineOrder(context, placeOrderBody, idempotencyKey);
+        if (isKept) _unsettled = null;
         if (context.mounted && !isToldByItsSheet) {
           showCustomSnackBarWidget(
             getTranslated(isKept ? 'sale_saved_offline' : 'no_internet_connection', context),

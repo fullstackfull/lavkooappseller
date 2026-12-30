@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart'
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product_details/domain/services/product_details_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -122,7 +123,7 @@ class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
         showCustomSnackBarWidget(getTranslated('file_already_downloaded', Get.context!), Get.context!);
       } else{
         task  = await FlutterDownloader.enqueue(
-          url: url,
+          url: onlyHttps(url),
           savedDir: downloadDirectory.path,
           fileName: fileName,
           showNotification: true,

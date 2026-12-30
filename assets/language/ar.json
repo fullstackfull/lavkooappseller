@@ -215,6 +215,7 @@
   "login": "تسجيل الدخول",
   "email": "البريد الإلكتروني",
   "password_did_not_match": "كلمتا المرور غير متطابقتين",
+  "present_password": "كلمة مرورك الحالية",
   "mobile_number": "رقم الجوال",
   "number_hint": "1234567890",
   "password": "كلمة المرور",

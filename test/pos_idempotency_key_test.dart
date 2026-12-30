@@ -19,13 +19,14 @@ class _RecordingAdapter implements HttpClientAdapter {
   final List<RequestOptions> requests = <RequestOptions>[];
   int status = 200;
   String body = '{"order_id": 7}';
+  String type = Headers.jsonContentType;
 
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     requests.add(options);
 
     return ResponseBody.fromString(body, status, headers: <String, List<String>>{
-      Headers.contentTypeHeader: <String>[Headers.jsonContentType],
+      Headers.contentTypeHeader: <String>[type],
     });
   }
 
@@ -104,6 +105,29 @@ void main() {
 
         expect(answer.response?.statusCode, isRefused ? status : isNull, reason: 'a sale with no answer goes to the outbox and is sent again');
         if (isRefused) expect('${answer.error}', 'Paid amount is less than total amount');
+      });
+    }
+
+    for (final (int status, String type, String body) in <(int, String, String)>[
+      (200, 'text/html', '<html>One moment</html>'),
+      (200, Headers.jsonContentType, '{"order_i'),
+      (200, Headers.jsonContentType, ''),
+      (403, 'text/html', '<html>Blocked</html>'),
+      (408, Headers.jsonContentType, '{"message": "Request timeout"}'),
+      (502, 'text/html', '<html>Bad gateway</html>'),
+      (504, 'text/html', '<html>Gateway timeout</html>'),
+      (524, Headers.jsonContentType, '{"status": 524}'),
+    ]) {
+      test('has no answer where a $status brought ${body.isEmpty ? 'nothing' : body}', () async {
+        final env = await _repository();
+        env.adapter
+          ..status = status
+          ..type = type
+          ..body = body;
+
+        final ApiResponse answer = await env.repository.placeOrder(_sale(), idempotencyKey: PosIdempotencyKey.generate());
+
+        expect(answer.response, isNull, reason: 'it goes to the outbox with its key; told as refused, the next press would be a second sale');
       });
     }
 

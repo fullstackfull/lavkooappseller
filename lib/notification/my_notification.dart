@@ -51,11 +51,6 @@ class MyNotification {
     });
 
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
-      debugPrint('======================================');
-      debugPrint('FCM FOREGROUND MESSAGE');
-      debugPrint('Notification: ${message.notification?.toMap()}');
-      debugPrint('Data: ${message.data}');
-      debugPrint('======================================');
 
       // A chat push while the app is open now refreshes the conversation and
       // the inbox instead of only raising a banner.
@@ -139,9 +134,6 @@ class MyNotification {
 
 
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message)  async {
-      if (kDebugMode) {
-        debugPrint("onOpenApp: ${message.notification?.title}/${message.toMap()}/${message.notification?.titleLocKey}");
-      }
       if (_openPlatformPush(PlatformAdminPush.of(message.data, sentTo: message.from))) {
         return;
       }
@@ -155,7 +147,6 @@ class MyNotification {
 
         bool isMaintenanceRoute = Provider.of<SplashController>(Get.context!,listen: false).isMaintenanceModeScreen();
 
-        debugPrint("--------(NOTIFICATION HELPER)-----------${Provider.of<SplashController>(Get.context!, listen: false).isMaintenanceModeScreen()}-------");
 
         if(config?.maintenanceModeData?.maintenanceStatus == 1 && (config?.maintenanceModeData?.selectedMaintenanceSystem?.vendorApp == 1)) {
           Navigator.of(Get.context!).pushReplacement(MaterialPageRoute(
@@ -281,8 +272,6 @@ class MyNotification {
               message.data['body']?.toString() ??
               '';
 
-      debugPrint('Notification title: $title');
-      debugPrint('Notification body: $body');
 
       if (title.isEmpty && body.isEmpty) {
         debugPrint('FCM: notification has no title or body');
@@ -376,10 +365,4 @@ Future<void> myBackgroundMessageHandler(RemoteMessage message) async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  debugPrint(
-    'FCM BACKGROUND: '
-        '${message.notification?.title} / '
-        '${message.notification?.body} / '
-        '${message.data}',
-  );
 }

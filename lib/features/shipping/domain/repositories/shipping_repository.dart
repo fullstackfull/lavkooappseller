@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -76,14 +75,6 @@ class ShippingRepository implements ShippingRepositoryInterface{
 
   @override
   Future<ApiResponse> setCategoryWiseShippingCost(List<int? >  ids, List<double> cost, List<int> multiPly) async {
-
-    Map<String,dynamic> data = {'ids' : ids, 'cost' : cost, 'multiply_qty' : multiPly};
-
-    if (kDebugMode) {
-      print("===010203===>>$data===");
-    }
-
-
     try {
       final response = await dioClient!.post(AppConstants.setCategoryWiseShippingCost,
           data: {'ids' : ids, 'cost' : cost, 'multiply_qty' : multiPly});

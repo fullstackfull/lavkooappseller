@@ -1,13 +1,13 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_body.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/place_order_body.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_idempotency_key.dart';
+import 'package:syriacosmeticsmanger/features/pos/domain/models/pos_order_answer.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_refusal_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
@@ -39,12 +39,10 @@ class CartRepository implements CartRepositoryInterface{
 
   @override
   Future<ApiResponse> placeOrder(PlaceOrderBody placeOrderBody, {String? idempotencyKey}) async {
-    if (kDebugMode) {
-      print('order place===>${placeOrderBody.toJson()}');
-    }
     try {
       final response = await dioClient!.post(AppConstants.placeOrderUri, data: placeOrderBody.toJson(), options: _headersOf(idempotencyKey: idempotencyKey));
-      return ApiResponse.withSuccess(response);
+      // A page or half an answer with a 200 says nothing about the sale: it goes the way of one that was not answered.
+      return PosOrderAnswer.isClear(response) ? ApiResponse.withSuccess(response) : ApiResponse.withError('something_went_wrong');
     } catch (e) {
       return ApiResponse(_refusalIn(e), ApiErrorHandler.getMessage(e));
     }
@@ -55,7 +53,7 @@ class CartRepository implements CartRepositoryInterface{
   Response? _refusalIn(Object failure) {
     final Response? answer = failure is DioException ? failure.response : null;
 
-    return <int>[403, 422].contains(answer?.statusCode) ? answer : null;
+    return answer != null && <int>[403, 422].contains(answer.statusCode) && PosOrderAnswer.isClear(answer) ? answer : null;
   }
 
   @override

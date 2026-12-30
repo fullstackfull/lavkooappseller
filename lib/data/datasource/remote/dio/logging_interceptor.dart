@@ -10,9 +10,6 @@ class LoggingInterceptor extends InterceptorsWrapper {
       print("--> ${options.method} ${options.path}");
     }
     if (kDebugMode) {
-      print("Headers: ${options.headers.toString()}");
-    }
-    if (kDebugMode) {
       print("<-- END HTTP");
     }
 

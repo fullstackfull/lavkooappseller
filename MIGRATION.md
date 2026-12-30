@@ -12,9 +12,11 @@ These are blocked on credentials and consoles this repo has no access to.
 
 ### 1.1 Create a release keystore
 
-`android/app/build.gradle.kts` now signs release builds with the real keystore
-whenever `android/key.properties` exists, and prints a loud warning when it
-falls back to debug signing. Create the keystore once:
+`android/app/build.gradle.kts` signs release builds with the real keystore of
+`android/key.properties`, and stops with a message when that file is missing.
+Only a build that names itself a test is signed with the debug key:
+`ORG_GRADLE_PROJECT_testSigning=true flutter build apk --release`. Create the
+keystore once:
 
 ```bash
 keytool -genkey -v -keystore ~/siller-center-upload.jks \

@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/chat/domain/models/media_file_model.dart';
@@ -516,7 +517,7 @@ class ChatController extends ChangeNotifier with TellsWhatWasNotRead {
 
   void downloadFile(String url, String dir, String openFileUrl, String fileName) async {
     final task  = await FlutterDownloader.enqueue(
-      url: url,
+      url: onlyHttps(url),
       savedDir: dir,
       fileName: fileName,
       showNotification: true,

@@ -43,6 +43,7 @@ class ProfileScreenState extends State<ProfileScreen> {
   final FocusNode _phoneFocus = FocusNode();
   final FocusNode _passwordFocus = FocusNode();
   final FocusNode _confirmPasswordFocus = FocusNode();
+  final FocusNode _presentPasswordFocus = FocusNode();
 
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
@@ -50,6 +51,11 @@ class ProfileScreenState extends State<ProfileScreen> {
   final TextEditingController _passwordController = TextEditingController();
   final TextEditingController _confirmPasswordController =
       TextEditingController();
+  final TextEditingController _presentPasswordController =
+      TextEditingController();
+
+  /// What the shop said when it wanted the present password. A shop that wants none never makes the field appear.
+  String? _whyThePresentPassword;
 
   /// Nothing where the number is kept without the code of a country.
   String _countryDialCode = '';
@@ -78,11 +84,13 @@ class ProfileScreenState extends State<ProfileScreen> {
       _phoneFocus,
       _passwordFocus,
       _confirmPasswordFocus,
+      _presentPasswordFocus,
       _firstNameController,
       _lastNameController,
       _phoneController,
       _passwordController,
       _confirmPasswordController,
+      _presentPasswordController,
     ]) {
       used.dispose();
     }
@@ -164,8 +172,14 @@ class ProfileScreenState extends State<ProfileScreen> {
       file,
       Provider.of<AuthController>(context, listen: false).getUserToken(),
       _passwordController.text,
+      presentPassword: _presentPasswordController.text,
     );
-    if (isSaved && mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    if (isSaved) return Navigator.of(context).pop();
+    final String? why = profile.whyThePresentPassword;
+    if (why == null) return;
+    setState(() => _whyThePresentPassword = why);
+    _presentPasswordFocus.requestFocus();
   }
 
   @override
@@ -342,14 +356,32 @@ class ProfileScreenState extends State<ProfileScreen> {
                 textInputAction: TextInputAction.done,
               ),
             ),
+            if (_whyThePresentPassword != null) ...<Widget>[
+              const SizedBox(height: 16),
+              _field(
+                'present_password',
+                note: _whyThePresentPassword,
+                child: CustomTextFieldWidget(
+                  border: true,
+                  isPassword: true,
+                  controller: _presentPasswordController,
+                  focusNode: _presentPasswordFocus,
+                  textInputAction: TextInputAction.done,
+                ),
+              ),
+            ],
           ]),
     );
   }
 
   Widget _field(String name,
-          {required Widget child, String? fault, bool isRequired = false}) =>
+          {required Widget child,
+          String? note,
+          String? fault,
+          bool isRequired = false}) =>
       LavkooFieldWidget(
         name: getTranslated(name, context)!,
+        note: note,
         fault: fault,
         isRequired: isRequired,
         margin: EdgeInsets.zero,
