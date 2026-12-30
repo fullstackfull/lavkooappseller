@@ -7,6 +7,6 @@ import 'package:syriacosmeticsmanger/interface/repository_interface.dart';
 
 abstract class ProfileRepositoryInterface implements RepositoryInterface{
   Future<ApiResponse> getSellerInfo();
-  Future<http.StreamedResponse> updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller,  File? file, String token, String password);
+  Future<http.StreamedResponse> updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller,  File? file, String token, String password, {String presentPassword = ''});
   Future<ApiResponse> deleteUserAccount();
 }

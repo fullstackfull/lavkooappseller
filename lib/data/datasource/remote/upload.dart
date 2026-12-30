@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -23,6 +24,20 @@ abstract final class Upload {
       return _nobody(request);
     } on TimeoutException {
       return _nobody(request);
+    }
+  }
+
+  /// Whether the shop refused the form because of this field of it.
+  static bool isRefusedFor(String field, String answer) {
+    try {
+      return switch (jsonDecode(answer)) {
+        {'errors': final List<dynamic> faults} => faults.any((fault) =>
+            fault is Map &&
+            (fault['error_code'] == field || fault['code'] == field)),
+        _ => false,
+      };
+    } on FormatException {
+      return false;
     }
   }
 

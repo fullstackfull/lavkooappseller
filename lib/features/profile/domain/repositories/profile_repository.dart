@@ -26,7 +26,7 @@ class ProfileRepository implements ProfileRepositoryInterface{
   }
 
   @override
-  Future<http.StreamedResponse> updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller,  File? file, String token, String password) async {
+  Future<http.StreamedResponse> updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller,  File? file, String token, String password, {String presentPassword = ''}) async {
     http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}${AppConstants.sellerAndBankUpdate}'));
     request.headers.addAll(dioClient!.multipartHeaders(token: token));
     Map<String, String> fields = {};
@@ -46,6 +46,7 @@ class ProfileRepository implements ProfileRepositoryInterface{
     if(password.isNotEmpty) {
       fields.addAll({'password': password});
     }
+    if (presentPassword.isNotEmpty) fields['current_password'] = presentPassword;
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);
     return response;

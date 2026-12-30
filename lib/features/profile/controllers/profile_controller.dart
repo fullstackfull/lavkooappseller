@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_body.dart';
+import 'package:syriacosmeticsmanger/data/datasource/remote/upload.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/profile/domain/models/profile_info.dart';
@@ -80,17 +81,28 @@ class ProfileController with ChangeNotifier {
     notifyListeners();
   }
 
+  String? _whyThePresentPassword;
+
+  /// What the shop said when it wanted the present password beside the last update, and nothing when it did not want it.
+  String? get whyThePresentPassword => _whyThePresentPassword;
+
   /// Whether the server took it. What is known on the phone is changed only then.
   Future<bool> updateUserInfo(ProfileInfoModel updateUserModel,
-      ProfileBody seller, File? file, String token, String password) async {
+      ProfileBody seller, File? file, String token, String password,
+      {String presentPassword = ''}) async {
     _isLoading = true;
     notifyListeners();
 
     http.StreamedResponse response = await profileServiceInterface
-        .updateProfile(updateUserModel, seller, file, token, password);
+        .updateProfile(updateUserModel, seller, file, token, password,
+            presentPassword: presentPassword);
     final String body = await response.stream.bytesToString();
     _isLoading = false;
     final bool isTaken = response.statusCode == 200;
+    _whyThePresentPassword = !isTaken &&
+            Upload.isRefusedFor('current_password', body)
+        ? ApiChecker.reasonOf(ApiChecker.refusalOf(response.statusCode, body))
+        : null;
 
     if (isTaken) {
       // A password change ends every other session, this one included. The

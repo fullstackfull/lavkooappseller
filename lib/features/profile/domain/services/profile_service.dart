@@ -40,8 +40,8 @@ class ProfileService implements ProfileServiceInterface{
 
 
   @override
-  Future updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller, File? file, String token, String password) {
-    return profileRepoInterface.updateProfile(userInfoModel, seller, file, token, password);
+  Future updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller, File? file, String token, String password, {String presentPassword = ''}) {
+    return profileRepoInterface.updateProfile(userInfoModel, seller, file, token, password, presentPassword: presentPassword);
   }
 
 }
