@@ -1,5 +1,4 @@
 
-import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
@@ -14,9 +13,6 @@ class EmergencyContactRepository implements EmergencyContractRepositoryInterface
   @override
   Future<ApiResponse> addNewEmergencyContact(String name, String phone,int? id, {bool isUpdate = false}) async {
     try {
-      if (kDebugMode) {
-        print('==id=$id, name=$name, phone = $phone, isUpdate=$isUpdate');
-      }
       final response = await dioClient!.post(isUpdate? AppConstants.emergencyContactUpdate : AppConstants.emergencyContactAdd,
           data: {
             'id': id,

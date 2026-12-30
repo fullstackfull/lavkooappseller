@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
@@ -39,9 +38,6 @@ class CartRepository implements CartRepositoryInterface{
 
   @override
   Future<ApiResponse> placeOrder(PlaceOrderBody placeOrderBody, {String? idempotencyKey}) async {
-    if (kDebugMode) {
-      print('order place===>${placeOrderBody.toJson()}');
-    }
     try {
       final response = await dioClient!.post(AppConstants.placeOrderUri, data: placeOrderBody.toJson(), options: _headersOf(idempotencyKey: idempotencyKey));
       return ApiResponse.withSuccess(response);

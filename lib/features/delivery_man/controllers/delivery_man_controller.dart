@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -488,7 +486,6 @@ class DeliveryManController extends ChangeNotifier with TellsWhatWasNotRead {
     _isLoading = true;
     _details = null;
     _details = await deliveryServiceInterface.deliveryManWithdrawDetails(id);
-    log("===response==>${_details?.toJson()}");
     _isLoading = false;
     notifyListeners();
   }

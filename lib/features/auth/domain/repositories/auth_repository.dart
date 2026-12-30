@@ -132,15 +132,7 @@ class AuthRepository implements AuthRepositoryInterface {
   }
 
   Future<String?> _getDeviceToken() async {
-    String? deviceToken;
-    deviceToken = await FirebaseMessaging.instance.getToken();
-
-    if (deviceToken != null) {
-      if (kDebugMode) {
-        print('--------Device Token---------- $deviceToken');
-      }
-    }
-    return deviceToken;
+    return FirebaseMessaging.instance.getToken();
   }
 
   @override
@@ -340,17 +332,11 @@ class AuthRepository implements AuthRepositoryInterface {
     });
 
     request.fields.addAll(fields);
-    if (kDebugMode) {
-      print('=====> ${request.url.path}\n${request.fields}');
-    }
 
     http.StreamedResponse response = await Upload.send(request);
     if (response.statusCode == Upload.unreachable)
       return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
-    if (kDebugMode) {
-      print('=====Response body is here==>${res.body}');
-    }
 
     try {
       return ApiResponse.withSuccess(Response(

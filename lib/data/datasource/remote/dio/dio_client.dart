@@ -180,8 +180,6 @@ class DioClient {
     ProgressCallback? onReceiveProgress,
     Map<String, dynamic>? otherFiles
   }) async {
-    debugPrint('apiCall ==> url=> $uri \nparams---> $queryParameters\nheader=> ${dio!.options.headers}');
-
     try {
       // List<MultipartFile> fileList = [];
       //
@@ -207,20 +205,11 @@ class DioClient {
       //   });
       // }
 
-    } catch(e) {
-      debugPrint('----exImage---$e-----');
+    } catch(_) {
       rethrow;
     }
 
     try {
-
-
-      for(int i=0; i<FormData.fromMap(data ?? {}).fields.length; i++){
-
-        debugPrint("=====FromData==$i=>>${FormData.fromMap(data ?? {}).fields[i]}");
-
-      }
-
 
       var response = await dio!.post(
         uri,

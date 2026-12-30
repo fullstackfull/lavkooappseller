@@ -71,9 +71,6 @@ class SplashController extends ChangeNotifier {
       if (isTheOpening) {
         onOpening?.call(_configModel!);
       }
-      debugPrint(
-        'FORGOT PASSWORD METHOD = ${_configModel?.forgotPasswordVerification}',
-      );
       _baseUrls = ConfigModel.fromJson(apiResponse.response!.data).baseUrls;
       String? currencyCode = serviceInterface.getCurrency();
       for(CurrencyList currencyList in _configModel!.currencyList!) {

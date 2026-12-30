@@ -74,10 +74,6 @@ class ShopRepository implements ShopRepositoryInterface{
     };
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);
-    if(kDebugMode){
-      print("======>response body==> ${fields.toString()}");
-      print("======>response body==> ${response.stream}");
-    }
     return response;
   }
 
