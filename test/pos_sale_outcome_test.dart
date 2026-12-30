@@ -124,6 +124,26 @@ void main() {
     expect(counter.cart.isLoading, isFalse);
   });
 
+  testWidgets('a sale that got no clear answer and could not be put aside is the same sale when it is sent again', (WidgetTester tester) async {
+    final _Counter counter = await _counter(tester);
+    counter.service.answer = ApiResponse.withError('service_unavailable');
+    await tester.pumpWidget(MaterialApp(navigatorKey: navigatorKey, home: const Scaffold(body: SizedBox.shrink())));
+
+    await counter.cart.placeOrder(Get.context!, _sale());
+    await counter.cart.placeOrder(Get.context!, _sale());
+    expect(counter.cart.collectedCashController.text, '1600', reason: 'nobody holds the sale but the cart');
+    expect(counter.service.keysSent.toSet(), hasLength(1));
+
+    // Another bill is another sale, and so is the same one after the server has answered.
+    await counter.cart.placeOrder(Get.context!, PlaceOrderBody(cart: <dynamic>[].cast(), orderAmount: 900, userId: 0, paymentMethod: 'cash'));
+    expect(counter.service.keysSent.toSet(), hasLength(2));
+    counter.service.answer = _answer(200, <String, dynamic>{'message': 'done'});
+    await counter.cart.placeOrder(Get.context!, _sale());
+    await counter.cart.placeOrder(Get.context!, _sale());
+    expect(counter.service.keysSent.toSet(), hasLength(4));
+    await tester.pump(const Duration(seconds: 10));
+  });
+
   group('a sale whose request got no answer', () {
     testWidgets('is kept with what the customer owed, not with the total before the discounts and the tax', (WidgetTester tester) async {
       final _Counter counter = await _counter(tester);
