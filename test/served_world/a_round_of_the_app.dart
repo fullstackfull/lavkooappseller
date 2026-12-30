@@ -210,9 +210,9 @@ class ARound {
     await explorer.settle();
   }
 
-  Future<void> see(Finder wanted, {int seconds = 40}) async {
+  Future<void> see(Finder wanted, {int atLeast = 1, int seconds = 40}) async {
     final Stopwatch watch = Stopwatch()..start();
-    while (wanted.evaluate().isEmpty) {
+    while (wanted.evaluate().length < atLeast) {
       if (watch.elapsed.inSeconds >= seconds) {
         await explorer.photograph('missing');
         fail(
@@ -244,19 +244,20 @@ class ARound {
     await explorer.settle();
   }
 
-  Future<void> type(Finder field, String text) async {
-    await see(field);
+  Future<void> type(Finder fields, String text, {int at = 0}) async {
+    await see(fields, atLeast: at + 1);
+    final Finder field = fields.at(at);
     await Scrollable.ensureVisible(field.evaluate().first, alignment: 0.4);
     await explorer.pump(200);
-    await tester.enterText(field.first, text);
+    await tester.enterText(field, text);
     await explorer.pump(300);
   }
 
   Future<void> signIn({String? email, String? password}) async {
     await see(find.byType(TextField));
     await explorer.pump(1500);
-    await type(find.byType(TextField).at(0), email ?? told('EMAIL'));
-    await type(find.byType(TextField).at(1), password ?? told('PASSWORD'));
+    await type(find.byType(TextField), email ?? told('EMAIL'));
+    await type(find.byType(TextField), password ?? told('PASSWORD'), at: 1);
     await tap(find.text(word('login')));
     await see(find.byType(DashboardScreen));
     await explorer.settle(most: 20000);

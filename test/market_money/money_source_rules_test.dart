@@ -43,8 +43,8 @@ final RegExp _multiplies =
     RegExp(r'exchangeRate|_inTheMoneyOfThePlatform\(splashProvider');
 
 /// Where a function of the formatter asks whether a market is working, itself or through `_moneyInForce`, which asks it first.
-final RegExp _asksTheMarket =
-    RegExp(r'MarketMoney\.current\(\)|_moneyInForce\(context\)|_moneyAt\(context\)');
+final RegExp _asksTheMarket = RegExp(
+    r'MarketMoney\.current\(\)|_moneyInForce\(context\)|_moneyAt\(context\)');
 
 /// A function a screen can call; a private one is reached only through them.
 bool _isOfAScreen(MapEntry<String, String> function) =>
@@ -113,8 +113,7 @@ final List<({String path, String field, String controller, RegExp call})>
     call: _ownFunctionOutsideAMarket
   ),
   (
-    path:
-        'lib/features/finance_control/widgets/price_floor_part_widget.dart',
+    path: 'lib/features/finance_control/widgets/price_floor_part_widget.dart',
     field: 'the price below which a product is never sold',
     controller: 'controller: _minPrice',
     call: _noFormattersOfItsOwn
@@ -217,13 +216,14 @@ void main() {
 
   test('the two helpers that stand for the question ask it themselves', () {
     for (final String helper in <String>['_moneyAt', '_moneyInForce']) {
-      expect(_formatterFunctions()[helper], contains('MarketMoney.current()'), reason: helper);
+      expect(_formatterFunctions()[helper], contains('MarketMoney.current()'),
+          reason: helper);
     }
   });
 
   group('the market the app works in', () {
     test(
-        'is looked up in the preferences, and only while storefronts are on: the flag of the build is the default of the look-up',
+        'is looked up in the preferences, and only while storefronts are on: what the shop said is the default of the look-up',
         () {
       final String code = _codeOf('lib/features/storefront/market_money.dart');
 
@@ -234,11 +234,10 @@ void main() {
       expect(
         code,
         matches(RegExp(
-            r'fromStoredMarket\(\s*\{\s*bool\s+enabled\s*=\s*StorefrontConfig\.enabled\s*\}\s*\)\s*=>')),
+            r'fromStoredMarket\(\s*\{\s*bool\?\s+enabled\s*\}\s*\)\s*=>\s*enabled\s*\?\?\s*StorefrontConfig\.enabled\s*\?\s*fromRegisteredPreferences\(\)\s*:\s*null')),
         reason:
-            'the default of the look-up is the flag of the build, however the formatter lays it out',
+            'the default of the look-up is what the shop said, however the formatter lays it out',
       );
-      expect(code, contains('enabled ? fromRegisteredPreferences() : null'));
       expect(
           RegExp(r'StorefrontConfig\.enabled').allMatches(code), hasLength(1),
           reason: 'the flag is read in one place only');
@@ -430,7 +429,8 @@ void main() {
       expect(_noFormattersOfItsOwn.hasMatch(platformDecimals), isFalse);
       expect(_noFormattersOfItsOwn.hasMatch(ownFunction), isFalse);
 
-      expect(_platformDecimalsOutsideAMarket.hasMatch(platformDecimals), isTrue);
+      expect(
+          _platformDecimalsOutsideAMarket.hasMatch(platformDecimals), isTrue);
       expect(_platformDecimalsOutsideAMarket.hasMatch(typedDecimals), isFalse);
       expect(_platformDecimalsOutsideAMarket.hasMatch(none), isFalse);
 

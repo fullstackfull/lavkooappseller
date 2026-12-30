@@ -66,8 +66,8 @@ class MoreScreen extends StatefulWidget {
   /// there now, so those ways select a tab instead of pushing a route).
   final Function(int pageIndex)? onSelectTab;
 
-  /// Whether the market tile is part of the screen: only in a build with storefronts on.
-  final bool storefrontsEnabled;
+  /// Whether the market tile is part of the screen: as the shop says when nothing is given.
+  final bool? storefrontsEnabled;
 
   /// What the signed-in role may use; the controller of the app when none is given, and no limit at all when the container has
   /// none — a build whose role screens are off draws every entry, as this screen always did.
@@ -79,7 +79,7 @@ class MoreScreen extends StatefulWidget {
   const MoreScreen({
     super.key,
     this.onSelectTab,
-    this.storefrontsEnabled = StorefrontConfig.enabled,
+    this.storefrontsEnabled,
     this.permissionController,
     this.platformOffers,
   });
@@ -156,7 +156,7 @@ class _MoreScreenState extends State<MoreScreen> {
               if (!isFinding) ...<Widget>[
                 WhoIsHereWidget(
                   onTap: () => _push(const ProfileScreenView()),
-                  foot: widget.storefrontsEnabled
+                  foot: widget.storefrontsEnabled ?? StorefrontConfig.enabled
                       ? const MarketSelectorTile()
                       : null,
                 ),

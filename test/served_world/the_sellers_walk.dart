@@ -27,8 +27,8 @@ Future<void> walkFromTheSignInToTheOtherMarket(WidgetTester tester) async {
 
   await _open(seller, on: LoginScreen);
   await seller.wait(1000);
-  await seller.write(find.byType(TextField).at(0), 'seller-one@example.test');
-  await seller.write(find.byType(TextField).at(1), 'password-of-the-test');
+  await seller.write(find.byType(TextField), 'seller-one@example.test');
+  await seller.write(find.byType(TextField), 'password-of-the-test', at: 1);
   await seller.tap(find.text(seller.words('login')));
   await seller.see(find.byType(DashboardScreen));
   await seller.see(_named(_riyadhProduct));

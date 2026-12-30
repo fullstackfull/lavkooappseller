@@ -27,14 +27,14 @@ class SellerPushTopics {
   static const List<String> platformWide = <String>[AppConstants.topic, AppConstants.maintenanceModeTopic];
 
   /// The maintenance topic of one market, or null while storefronts are off or the scope names no market (All Markets).
-  static String? maintenanceOf(MarketScope? scope, {bool storefrontsEnabled = StorefrontConfig.enabled}) {
+  static String? maintenanceOf(MarketScope? scope, {bool? storefrontsEnabled}) {
     final String? code = scope?.countryCode;
 
-    return !storefrontsEnabled || code == null ? null : '${AppConstants.maintenanceModeTopic}_$code';
+    return !(storefrontsEnabled ?? StorefrontConfig.enabled) || code == null ? null : '${AppConstants.maintenanceModeTopic}_$code';
   }
 
   /// Every topic a device working in [scope] should be subscribed to, platform-wide ones first.
-  static List<String> forMarket(MarketScope? scope, {bool storefrontsEnabled = StorefrontConfig.enabled}) {
+  static List<String> forMarket(MarketScope? scope, {bool? storefrontsEnabled}) {
     final String? market = maintenanceOf(scope, storefrontsEnabled: storefrontsEnabled);
 
     return <String>[...platformWide, if (market != null) market];
@@ -47,7 +47,7 @@ class SellerPushTopics {
   static TopicChange switching({
     required MarketScope? from,
     required MarketScope? to,
-    bool storefrontsEnabled = StorefrontConfig.enabled,
+    bool? storefrontsEnabled,
   }) {
     final String? leaving = maintenanceOf(from, storefrontsEnabled: storefrontsEnabled);
     final String? joining = maintenanceOf(to, storefrontsEnabled: storefrontsEnabled);

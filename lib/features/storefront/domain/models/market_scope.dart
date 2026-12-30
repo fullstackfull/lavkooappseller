@@ -1,3 +1,5 @@
+import 'package:syriacosmeticsmanger/utill/home_country.dart';
+
 /// The market a seller is working in.
 ///
 /// Each GCC market trades in its own currency, so amounts from different
@@ -89,13 +91,7 @@ class MarketScope {
   static const MarketScope oman =
       MarketScope(countryCode: 'OM', currencyCode: 'OMR', decimals: 3);
 
-  static const MarketScope defaultScope = MarketScope.saudiArabia;
-
-  /// The scopes compiled into this build, in the order they were released: All
-  /// Markets and the six. A market the server opens later is not here, and
-  /// [ofOfferedMarket] is how it is reached.
-  static const List<MarketScope> values = <MarketScope>[
-    allMarkets,
+  static const List<MarketScope> _ofTheGulf = <MarketScope>[
     saudiArabia,
     unitedArabEmirates,
     kuwait,
@@ -104,10 +100,38 @@ class MarketScope {
     oman,
   ];
 
-  static List<MarketScope> get gccMarkets =>
-      values.where((MarketScope scope) => scope.countryCode != null).toList();
+  /// The market of the shop's own country, where a seller works until the shop
+  /// or the seller says otherwise.
+  static MarketScope get defaultScope => gccMarkets.firstWhere(
+      (MarketScope scope) => scope.countryCode == HomeCountry.current.code);
 
-  /// The GCC market for [code] that this BUILD carries, or null when [code] is
+  /// The scopes compiled into this build: All Markets and [gccMarkets]. A
+  /// market the server opens later is not here, and [ofOfferedMarket] is how it
+  /// is reached.
+  static List<MarketScope> get values =>
+      <MarketScope>[allMarkets, ...gccMarkets];
+
+  /// The markets this build carries: the shop's own country and the six of the
+  /// Gulf, in the order they were released.
+  static List<MarketScope> get gccMarkets => _knownFrom.putIfAbsent(
+      HomeCountry.current.code, () => _knownAt(HomeCountry.current));
+
+  static final Map<String, List<MarketScope>> _knownFrom =
+      <String, List<MarketScope>>{};
+
+  static List<MarketScope> _knownAt(HomeCountry home) =>
+      _ofTheGulf.any((MarketScope scope) => scope.countryCode == home.code)
+          ? _ofTheGulf
+          : List<MarketScope>.unmodifiable(<MarketScope>[
+              MarketScope(
+                countryCode: home.code,
+                currencyCode: home.currency,
+                decimals: decimalsOfCurrency(home.currency),
+              ),
+              ..._ofTheGulf,
+            ]);
+
+  /// The market for [code] that this BUILD carries, or null when [code] is
   /// missing or names none of them. It is the floor under
   /// `StoredServerMarkets.marketNamed`, which asks the server's answer first
   /// and is what a caller that was handed a code uses.
@@ -121,7 +145,7 @@ class MarketScope {
     return null;
   }
 
-  /// Whether this market is one of the six this build was released with, which
+  /// Whether this market is one of those this build was released with, which
   /// is what a screen asks when it needs a compiled string or an asset.
   bool get isCompiledIntoThisBuild =>
       countryCode == null || fromCountryCode(countryCode) != null;

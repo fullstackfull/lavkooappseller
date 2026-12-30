@@ -199,7 +199,7 @@ void main() {
       GetIt.instance.registerSingleton<SharedPreferences>(
           await _preferencesWith(
               <String, Object>{AppConstants.storefrontCountry: 'KW'}));
-      const String? expectedCode = StorefrontConfig.enabled ? 'KWD' : null;
+      final String? expectedCode = StorefrontConfig.enabled ? 'KWD' : null;
 
       expect(MarketMoney.fromStoredMarket()?.currencyCode, expectedCode);
       expect(MarketMoney.current()?.currencyCode, expectedCode);
@@ -339,6 +339,17 @@ void main() {
           _moneyOf(MarketScope.saudiArabia)
               .amountText(-12.3459, truncate: true),
           '-12.34');
+    });
+
+    test('ends with its last digit in a currency that is written whole', () {
+      final MarketMoney dinars = MarketMoney.forCurrency('IQD', decimals: 0);
+
+      expect(dinars.amountText(947642.9, truncate: true), '947642');
+      expect(dinars.amountText(-0.4, truncate: true), '0');
+      expect(
+          dinars.amountWithCurrency(947642.9,
+              markOnRight: true, truncate: true),
+          '947,642 IQD');
     });
 
     test(

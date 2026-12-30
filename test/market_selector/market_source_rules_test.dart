@@ -49,14 +49,14 @@ void main() {
       }
     });
 
-    test('no screen of the app says whether its market label, its tile or its client is on: all of them follow the build flag', () {
+    test('no screen of the app says whether its market label, its tile or its client is on: all of them follow what the shop said', () {
       for (final File file in _dartFilesUnder('lib')) {
         final String source = file.readAsStringSync();
 
-        // A helper that TAKES the flag, with the build flag as its default, may pass its own parameter on -- that is still one answer,
-        // the build's. What the rule forbids is a caller stating an answer of its own, so a file naming a literal is caught either way.
-        // `NotificationMarket` and `SellerPushTopics` are written this way: a test drives them both ways, and no screen names the flag.
-        final bool takesTheFlagItself = source.contains('bool storefrontsEnabled = StorefrontConfig.enabled');
+        // A helper that TAKES the answer, and goes by the shop's where none is given, may pass its own parameter on -- that is still one
+        // answer, the shop's. What the rule forbids is a caller stating an answer of its own, so a file naming a literal is caught either
+        // way. `NotificationMarket` and `SellerPushTopics` are written this way: a test drives them both ways, and no screen names it.
+        final bool takesTheFlagItself = source.contains('bool? storefrontsEnabled,') || source.contains('bool? storefrontsEnabled}');
 
         if (takesTheFlagItself) {
           expect(RegExp(r'storefrontsEnabled:\s*(true|false)\b').hasMatch(source), isFalse, reason: file.path);
@@ -72,6 +72,7 @@ void main() {
       final String container = File('lib/di_container.dart').readAsStringSync();
 
       expect(container, contains('registerStorefrontDependencies(sl);'));
+      expect(container, contains('openWithTheMarketsOfTheShop(sl,'));
       expect(container, isNot(contains('SellerMarketController')));
     });
 

@@ -17,6 +17,10 @@ abstract final class MarketNames {
     'QA': 'market_qatar',
     'BH': 'market_bahrain',
     'OM': 'market_oman',
+    'IQ': 'market_iraq',
+    'SY': 'market_syria',
+    'IT': 'market_italy',
+    'FR': 'market_france',
   };
 
   /// What people call the two markets whose full names are long; the others have no shorter one.

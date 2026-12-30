@@ -29,13 +29,13 @@ class ASeller {
     }
   }
 
-  /// Waits until [wanted] is on screen. Says what was there instead when it never comes.
-  Future<Finder> see(Finder wanted, {int seconds = 40}) async {
+  /// Waits until [wanted] is on screen, and [atLeast] so many of it. Says what was there instead when it never comes.
+  Future<Finder> see(Finder wanted, {int atLeast = 1, int seconds = 40}) async {
     final Stopwatch watch = Stopwatch()..start();
-    while (wanted.evaluate().isEmpty) {
+    while (wanted.evaluate().length < atLeast) {
       if (watch.elapsed.inSeconds >= seconds) {
         fail(
-            'Not on screen after $seconds seconds: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
+            'Not on screen after $seconds seconds, $atLeast wanted: $wanted\nWhat is: ${whatIsWritten.join(' | ')}');
       }
       await wait(100);
     }
@@ -79,10 +79,14 @@ class ASeller {
     }
   }
 
-  Future<void> write(Finder field, String text) async {
-    await see(field);
-    await tester.ensureVisible(field.first);
-    await tester.enterText(field.first, text);
+  /// Writes [text] into the field that stands [at] this place among [fields]. A page that is drawn anew has no field for a moment, so the
+  /// place itself is waited for.
+  Future<void> write(Finder fields, String text,
+      {int at = 0, int seconds = 40}) async {
+    await see(fields, atLeast: at + 1, seconds: seconds);
+    final Finder field = fields.at(at);
+    await tester.ensureVisible(field);
+    await tester.enterText(field, text);
     await wait();
   }
 

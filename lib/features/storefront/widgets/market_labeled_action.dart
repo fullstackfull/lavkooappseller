@@ -8,19 +8,21 @@ class MarketLabeledAction extends StatelessWidget {
   const MarketLabeledAction({
     super.key,
     required this.action,
-    this.enabled = StorefrontConfig.enabled,
+    this.enabled,
     this.marketController,
   });
 
   final Widget action;
-  final bool enabled;
+
+  /// Whether the label is there: as the shop says when nothing is given.
+  final bool? enabled;
 
   /// The market controller the label follows; the one of the app when none is given.
   final SellerMarketController? marketController;
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) {
+    if (!(enabled ?? StorefrontConfig.enabled)) {
       return action;
     }
 

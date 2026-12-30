@@ -5,6 +5,9 @@ import '../features/shop/domain/models/guideline_model.dart';
 class AppConstants {
   static const String appName = 'Seller Center LV';
   static const String companyName = 'Lavkoo';
+
+  /// The id this app is built with (`applicationId` in android/app/build.gradle.kts), by which Google Play finds its page.
+  static const String androidApplicationId = 'com.lavkoocosmeticsmanager.app';
   static const bool demo = false;
   static const int imageQuality = 100;
 

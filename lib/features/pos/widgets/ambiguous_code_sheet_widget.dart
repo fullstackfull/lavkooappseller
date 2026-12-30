@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_refusal_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_scope.dart';
+import 'package:syriacosmeticsmanger/features/storefront/widgets/market_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
@@ -277,10 +278,8 @@ class _CandidateRowWidget extends StatelessWidget {
       MarketScope.qatar => getTranslated('scan_country_qa', context),
       MarketScope.bahrain => getTranslated('scan_country_bh', context),
       MarketScope.oman => getTranslated('scan_country_om', context),
-      // All Markets, nothing matched, and -- since `MarketScope` became a value object that can carry a market the server lists --
-      // any market this build has no `scan_country_*` string for: the country code itself, which is what the row showed before any
-      // of these strings existed.
-      _ => candidate.country,
+      // Any other market is called as the rest of the app calls it, and by its code where nothing names it.
+      _ => MarketNames.ofCode(candidate.country, context) ?? candidate.country,
     };
   }
 }

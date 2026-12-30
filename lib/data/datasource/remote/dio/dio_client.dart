@@ -6,7 +6,6 @@ import 'package:syriacosmeticsmanger/data/datasource/local/seller_session_token.
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/logging_interceptor.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/storefront_interceptor.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 class DioClient {
@@ -44,7 +43,7 @@ class DioClient {
         required this.loggingInterceptor,
         required this.sharedPreferences,
         this.sessionToken,
-        bool storefrontsEnabled = StorefrontConfig.enabled,
+        bool? storefrontsEnabled,
       }) : _marketChoice = SellerMarketChoice(sharedPreferences, enabled: storefrontsEnabled) {
     final String? stored = sessionToken == null ? sharedPreferences.getString(AppConstants.token) : sessionToken!.value;
     token = stored == null || stored.isEmpty ? null : stored;
@@ -68,9 +67,7 @@ class DioClient {
         ..._languageHeaders,
       };
     _instances.add(this);
-    if (_marketChoice.enabled) {
-      dio!.interceptors.add(StorefrontInterceptor(marketChoice: _marketChoice));
-    }
+    dio!.interceptors.add(StorefrontInterceptor(marketChoice: _marketChoice));
     // The logging interceptor stringifies every response body; that cost (and
     // the token in the log) has no place in a release build.
     if (kDebugMode) {

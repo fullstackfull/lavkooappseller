@@ -1,9 +1,7 @@
 import 'package:syriacosmeticsmanger/common/basewidgets/messages_above_all_widget.dart';
 import 'dart:async';
-import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +15,7 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart';
 import 'package:syriacosmeticsmanger/helper/app_health_reporter.dart';
+import 'package:syriacosmeticsmanger/helper/crash_reports.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -36,6 +35,7 @@ import 'package:syriacosmeticsmanger/features/restock/controllers/restock_contro
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
 import 'package:syriacosmeticsmanger/features/wallet/controllers/wallet_controller.dart';
 import 'package:syriacosmeticsmanger/localization/app_localization.dart';
+import 'package:syriacosmeticsmanger/localization/names_of_the_months.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/settings/controllers/business_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
@@ -105,34 +105,23 @@ Future<void> main() async {
         } catch (_) {}
       }
     }
-    // Route every uncaught framework and async error to Crashlytics, so a crash
-    // on a seller's phone is visible without waiting for a phone call.
-    FlutterError.onError = (FlutterErrorDetails details) {
-      FlutterError.presentError(details);
-      FirebaseCrashlytics.instance.recordFlutterFatalError(details);
-      // Banked locally and sent on the next launch. Crashlytics gets the stack
-      // trace; the server gets the count, which is what turns crashes into a
-      // crash-free RATE on the monitoring console's mobile sections.
-      AppHealthReporter.recordCrash();
-    };
-    PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-      AppHealthReporter.recordCrash();
-      return true;
-    };
-    await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(!kDebugMode);
+    await CrashReports.start();
 
     // Background notifications
     FirebaseMessaging.onBackgroundMessage(
       myBackgroundMessageHandler,
     );
 
-    // TLS verification stays on in release; verbose download logging is debug-only.
+    // TLS verification stays on in release; verbose download logging is debug-only. A phone that refuses to download still sells.
     if (!FlutterDownloader.initialized) {
-      await FlutterDownloader.initialize(
-        debug: kDebugMode,
-        ignoreSsl: false,
-      );
+      try {
+        await FlutterDownloader.initialize(
+          debug: kDebugMode,
+          ignoreSsl: false,
+        );
+      } catch (e) {
+        debugPrint('The downloads did not start: $e');
+      }
     }
 
     await di.init();
@@ -243,10 +232,7 @@ Future<void> main() async {
       child: MyApp(body: body),
 
     ));
-  }, (Object error, StackTrace stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
-    AppHealthReporter.recordCrash();
-  });
+  }, CrashReports.tell);
 }
 
 class MyApp extends StatelessWidget {
@@ -289,7 +275,7 @@ class MyApp extends StatelessWidget {
       },
       localizationsDelegates: const [
         AppLocalization.delegate,
-        GlobalMaterialLocalizations.delegate,
+        NamesOfTheMonths.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],

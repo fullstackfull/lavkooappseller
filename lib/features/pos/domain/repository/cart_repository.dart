@@ -13,15 +13,14 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/product_scan_ref
 import 'package:syriacosmeticsmanger/features/pos/domain/models/temporary_cart_for_customer_model.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/repository/cart_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 
 class CartRepository implements CartRepositoryInterface{
   final DioClient? dioClient;
   final SharedPreferences? sharedPreferences;
-  final bool storefrontsEnabled;
-  CartRepository({required this.dioClient, required this.sharedPreferences, this.storefrontsEnabled = StorefrontConfig.enabled});
+  final bool? storefrontsEnabled;
+  CartRepository({required this.dioClient, required this.sharedPreferences, this.storefrontsEnabled});
 
   @override
   Future<ApiResponse> getCouponDiscount(String couponCode, int? userId, double orderAmount) async {

@@ -27,6 +27,7 @@ import 'package:syriacosmeticsmanger/localization/app_localization.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
+import 'package:syriacosmeticsmanger/utill/home_country.dart';
 
 class AuthController with ChangeNotifier {
   final AuthServiceInterface authServiceInterface;
@@ -62,7 +63,7 @@ class AuthController with ChangeNotifier {
   bool _isPhoneNumberVerificationButtonLoading = false;
   bool get isPhoneNumberVerificationButtonLoading =>
       _isPhoneNumberVerificationButtonLoading;
-  String? _countryDialCode = '+966';
+  String? _countryDialCode = HomeCountry.current.dialCode;
   String? get countryDialCode => _countryDialCode;
 
   bool _resendButtonLoading = false;

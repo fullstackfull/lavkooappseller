@@ -14,7 +14,6 @@ import 'package:syriacosmeticsmanger/features/pos/domain/models/unsent_sale_auth
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/unsent_sale_server.dart';
 import 'package:syriacosmeticsmanger/features/storefront/seller_market_choice.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 
 /// Outbox for POS sales made while the device was offline.
 ///
@@ -61,7 +60,7 @@ class OfflineSalesController extends ChangeNotifier {
     int Function()? sessionsEnded,
     DateTime Function()? now,
     UnsentSaleServer? server,
-    bool storefrontsEnabled = StorefrontConfig.enabled,
+    bool? storefrontsEnabled,
   })  : _server = server,
         _hasSessionOverride = hasSession,
         _signedInSellerIdOverride = signedInSellerId,

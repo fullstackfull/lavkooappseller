@@ -483,7 +483,10 @@ Future<void> init() async {
   sl.registerFactory(() => BusinessController(businessServiceInterface: sl()));
   sl.registerFactory(() => ShippingController(shippingServiceInterface: sl()));
   sl.registerFactory(() => AddProductController(shopServiceInterface: sl()));
-  sl.registerFactory(() => SplashController(serviceInterface: sl()));
+  sl.registerFactory(() => SplashController(
+      serviceInterface: sl(),
+      onOpening: (config) => openWithTheMarketsOfTheShop(sl,
+          sellsInSeveralCountries: config.sellsInSeveralCountries)));
   sl.registerFactory(() => TransactionController(transactionServiceInterface: sl()));
   sl.registerFactory(() => NotificationController(notificationServiceInterface: sl()));
   sl.registerFactory(() => WalletController(walletServiceInterface: sl()));

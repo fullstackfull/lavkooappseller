@@ -9,11 +9,13 @@ import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 class SellerMarketChoice {
   const SellerMarketChoice(
     this._preferences, {
-    this.enabled = StorefrontConfig.enabled,
-  });
+    bool? enabled,
+  }) : _enabled = enabled;
 
   final SharedPreferences _preferences;
-  final bool enabled;
+  final bool? _enabled;
+
+  bool get enabled => _enabled ?? StorefrontConfig.enabled;
 
   MarketScope current() {
     if (!enabled) {

@@ -6,16 +6,15 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo_logo_widget.dart';
 import 'package:syriacosmeticsmanger/features/notification/controllers/notification_controller.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
-import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_labeled_action.dart';
 import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 
 /// The title area of the dashboard: the logo, and the bell of the notifications with the market in front of it while storefronts are on.
 class HomeAppBarWidget extends StatelessWidget {
-  const HomeAppBarWidget({super.key, this.storefrontsEnabled = StorefrontConfig.enabled});
+  const HomeAppBarWidget({super.key, this.storefrontsEnabled});
 
-  /// Whether the market label is part of the title area: only in a build with storefronts on.
-  final bool storefrontsEnabled;
+  /// Whether the market label is part of the title area: as the shop says when nothing is given.
+  final bool? storefrontsEnabled;
 
   @override
   Widget build(BuildContext context) {
