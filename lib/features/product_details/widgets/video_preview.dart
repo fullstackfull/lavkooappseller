@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_butt
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/file_not_shown_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/playing_line_widget.dart';
+import 'package:syriacosmeticsmanger/helper/only_https.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
@@ -33,7 +34,7 @@ class _VideoPreviewState extends State<VideoPreview> {
 
   Future<void> _open() async {
     final VideoPlayerController film = _film = VideoPlayerController.networkUrl(
-      Uri.parse(widget.url),
+      Uri.parse(onlyHttps(widget.url)),
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     )..setLooping(true);
     try {

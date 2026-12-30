@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_rings_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_scene_widget.dart';
+import 'package:syriacosmeticsmanger/helper/only_https.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:video_player/video_player.dart';
 
@@ -22,7 +23,7 @@ class FilmWidget extends StatefulWidget {
 
 class _FilmWidgetState extends State<FilmWidget> {
   late final VideoPlayerController _film = widget.isFromTheServer
-      ? VideoPlayerController.networkUrl(Uri.parse(widget.address))
+      ? VideoPlayerController.networkUrl(Uri.parse(onlyHttps(widget.address)))
       : VideoPlayerController.file(File(widget.address));
   ChewieController? _screen;
   bool _isUnreadable = false;
