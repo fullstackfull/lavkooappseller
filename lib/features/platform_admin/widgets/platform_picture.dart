@@ -5,7 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_fits_te
 import 'package:syriacosmeticsmanger/common/basewidgets/media_fits/media_specification.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
-import 'package:syriacosmeticsmanger/helper/only_https.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';

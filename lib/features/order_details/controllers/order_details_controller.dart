@@ -21,7 +21,7 @@ import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_
 import 'package:syriacosmeticsmanger/features/order_details/domain/services/order_details_service_interface.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/digital_file_address.dart';
-import 'package:syriacosmeticsmanger/helper/only_https.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/helper/tells_what_was_not_read.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';

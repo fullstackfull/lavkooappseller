@@ -6,7 +6,7 @@ import 'package:syriacosmeticsmanger/data/datasource/remote/dio/dio_client.dart'
 import 'package:syriacosmeticsmanger/data/datasource/remote/exception/api_error_handler.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
 import 'package:syriacosmeticsmanger/features/product_details/domain/repositories/product_details_repository_interface.dart';
-import 'package:syriacosmeticsmanger/helper/only_https.dart';
+import 'package:syriacosmeticsmanger/utill/only_https.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 class ProductDetailsRepository implements ProductDetailsRepositoryInterface{
