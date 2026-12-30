@@ -90,6 +90,9 @@ class SellerSessionToken {
     try {
       if (legacy.isNotEmpty) {
         await _storage.write(key: AppConstants.token, value: legacy);
+        if (await _storage.read(key: AppConstants.token) != legacy) {
+          throw StateError('the secure store did not give the token back');
+        }
         await _preferences?.remove(AppConstants.token);
         _cached = legacy;
       } else {
