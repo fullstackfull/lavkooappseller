@@ -1,6 +1,6 @@
 The shapes in this folder were copied from fullstackfull/lavkoo by tool/sync_seller_v3_shapes.sh.
 Do not edit them here: edit the answer, re-record them there, and run the script again.
 
-backend branch: claude/stage2-sellers
-backend commit: 0dd901063b2bf5d33b8f76d69c0784ce76dba8f7
+backend branch: claude/stage2-rest
+backend commit: bfccd23726572c08b17c919c2a0ff2b474afbd5f
 copied files:   35
