@@ -421,8 +421,7 @@ const List<_Binding> _bindings = <_Binding>[
     model: 'lib/features/home/domain/models/shop_figures_model.dart',
     classes: <String>['ShopFigures'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -431,8 +430,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['FiguresPeriod'],
     nestedAt: <String>['period'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -441,8 +439,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['OrderFigures'],
     nestedAt: <String>['orders'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -451,8 +448,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['MoneyFigures'],
     nestedAt: <String>['sales'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -461,8 +457,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['HoursOfOrdering'],
     nestedAt: <String>['hours'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -471,8 +466,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['BestSeller'],
     nestedAt: <String>['products'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -481,8 +475,7 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['StockFigures'],
     nestedAt: <String>['stock'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason:
-        'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -917,10 +910,9 @@ const List<_Binding> _bindings = <_Binding>[
     model: 'lib/features/refund/domain/models/refund_model.dart',
     endpoints: <String>['refund-list', 'refund-single-item'],
     noRowOfThatKindReason:
-        'the world keeps its refunds in a table written before a guest could ask for one, so it has no `is_guest`; the server\'s '
-        'own table has it (2027_05_05_100000). The other key neither answer carries is in neverAnswered, because it is not a '
-        'gap of this world but a column the answer\'s own query leaves out',
-    noRowOfThatKind: <String>['is_guest'],
+        'nothing: there is no row this world lacks. The one key neither answer carries is in neverAnswered, because it is not a '
+        'missing row but a column the answer\'s own query leaves out',
+    noRowOfThatKind: <String>[],
     neverAnswered: <String, String>{
       'order_type': 'both refund answers narrow the order they nest to two columns -- `->with([\'order\' => fn (\$q) => \$q->select(\'id\', '
           '\'payment_method\')])` in `RefundController::list()` and `getSingleItem()` -- so no refund answer carries '
