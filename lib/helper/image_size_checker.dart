@@ -89,14 +89,15 @@ class ImageValidationHelper{
           AppConstants.fileImageMaxLimit;
       final List<XFile> fitting = <XFile>[];
       final List<String> refusals = <String>[];
-      for (final XFile file in picked) {
+      for (final (int place, XFile file) in picked.indexed) {
         final String? refusal =
             validateFileExtension(file: file, context: context) ??
                 await validateFileSizeAsync(
                     file: file, maxSizeInBytes: most, context: Get.context!);
         refusal == null
             ? fitting.add(file)
-            : refusals.add('${file.name}: $refusal');
+            : refusals.add(
+                '${getTranslated('file', Get.context!)} ${place + 1}: $refusal');
       }
 
       if (refusals.isNotEmpty) {
