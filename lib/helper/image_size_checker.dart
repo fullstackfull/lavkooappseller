@@ -97,7 +97,7 @@ class ImageValidationHelper{
         refusal == null
             ? fitting.add(file)
             : refusals.add(
-                '${getTranslated('file', Get.context!)} ${place + 1}: $refusal');
+                '${getTranslated('file', Get.context!)} ${place + 1} (${file.name}): $refusal');
       }
 
       if (refusals.isNotEmpty) {

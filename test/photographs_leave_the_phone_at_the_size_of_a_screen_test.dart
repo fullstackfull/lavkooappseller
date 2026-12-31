@@ -74,7 +74,7 @@ void main() {
 
     expect(pictures.withoutColor.map((picture) => picture.image?.name),
         <String>['side.jpg', 'back.webp']);
-    expect(find.textContaining('notes.txt'), findsOneWidget,
+    expect(find.textContaining(' 2 (notes.txt)'), findsOneWidget,
         reason: 'what does not fit is named, and keeps nothing else back');
     expectTheSizeOfAScreen(asked.single);
     await tester.pumpAndSettle(const Duration(seconds: 10));
