@@ -176,6 +176,24 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('a price the platform refuses stays on the sheet with its reason',
+      (WidgetTester tester) async {
+    await open(tester, _Platform(refusal: 'السعر أعلى من المسموح'));
+    await tester.tap(find.byType(FilledButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'كريم');
+    await tester.tap(find.byIcon(Icons.search_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('كريم').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(1), '99');
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('السعر أعلى من المسموح'), findsOneWidget);
+    expect(find.text('99'), findsOneWidget);
+  });
+
   testWidgets('a price goes only after a yes', (WidgetTester tester) async {
     final _Platform platform = _Platform();
     await open(tester, platform);
