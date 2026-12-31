@@ -1,0 +1,25 @@
+{
+  "lib/features/wholesale/screens/wholesale_screen.dart#WholesaleScreen": {
+    "family": "wholesale",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "WholesalePriceSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The groups in a row of words, then every product with its price as stairs: each step from more pieces stands further in, and says when it is below what the goods cost."
+  },
+  "lib/features/wholesale/widgets/wholesale_price_sheet.dart#WholesalePriceSheet": {
+    "family": "wholesale",
+    "kind": "sheet",
+    "holds": {
+      "fields": 6
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A sheet in two moments: the product is found, then its kind, from how many pieces and the price in the money of the product."
+  }
+}

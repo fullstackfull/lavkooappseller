@@ -239,6 +239,9 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/controllers/wholesale_controller.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/domain/repositories/wholesale_repository.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/domain/repositories/wholesale_repository_interface.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'data/datasource/local/seller_session_token.dart';
 import 'data/datasource/remote/dio/dio_client.dart';
@@ -325,6 +328,7 @@ Future<void> init() async {
   sl.registerLazySingleton(() => refundRepoInterface);
   ProductReviewRepositoryInterface productReviewRepoInterface = ProductReviewRepository(dioClient: sl());
   sl.registerLazySingleton(() => productReviewRepoInterface);
+  sl.registerLazySingleton<WholesaleRepositoryInterface>(() => WholesaleRepository(dioClient: sl()));
   sl.registerLazySingleton<ProductQuestionRepositoryInterface>(() => ProductQuestionRepository(dioClient: sl()));
   BusinessRepositoryInterface businessRepoInterface = BusinessRepository();
   sl.registerLazySingleton(() => businessRepoInterface);
@@ -473,6 +477,7 @@ Future<void> init() async {
   sl.registerFactory(() => FinanceControlController(financeControlServiceInterface: sl()));
   sl.registerFactory(() => SecurityController(securityServiceInterface: sl()));
   sl.registerFactory(() => BrandClaimController(brandClaimServiceInterface: sl()));
+  sl.registerFactory(() => WholesaleController(repository: sl()));
   sl.registerFactory(() => ProductQuestionController(repository: sl()));
   sl.registerFactory(() => InventoryController(inventoryServiceInterface: sl()));
   sl.registerFactory(() => ReturnController(returnServiceInterface: sl()));
