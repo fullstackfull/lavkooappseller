@@ -106,7 +106,10 @@ void main() {
         ConfigModel.fromJson(<String, dynamic>{
           'colors': <Object>[],
           'unit': <Object>[],
-          'features': <String, dynamic>{'product_questions': true, 'other': false}
+          'features': <String, dynamic>{
+            'product_questions': true,
+            'other': false
+          }
         }).features,
         <String>{'product_questions'});
   });

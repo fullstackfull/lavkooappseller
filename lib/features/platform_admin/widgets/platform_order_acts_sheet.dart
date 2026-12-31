@@ -347,8 +347,8 @@ class _Payment extends StatelessWidget {
                 name: name,
                 // A reference is not a figure: it stands as it was typed, for it to be compared letter by letter.
                 valueWidget: SelectableText(value,
-                    style: LavkooType.words(14, FontWeight.w700,
-                        LavkooPalette.of(context).text)),
+                    style: LavkooType.words(
+                        14, FontWeight.w700, LavkooPalette.of(context).text)),
               ),
             if (payment.note case final String note)
               LavkooFactWidget(

@@ -223,8 +223,7 @@ class _TheLock extends StatelessWidget {
               const SizedBox(height: 8),
               TextButton(
                   onPressed: onSignOut,
-                  child:
-                      Text(getTranslated('logout', context)!)),
+                  child: Text(getTranslated('logout', context)!)),
             ]),
       );
 }
