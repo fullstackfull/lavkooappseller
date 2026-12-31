@@ -4044,5 +4044,15 @@
   "member_more_advice": "More advice",
   "member_no_advice_now": "Nothing to suggest now",
   "member_no_advice_now_note": "Small figures say little. Come back when more orders have come through your page.",
-  "member_advice_note": "Counted from the last {days}. Nothing changes until you save it yourself. We never show who the customers are, and we hide small figures."
+  "member_advice_note": "Counted from the last {days}. Nothing changes until you save it yourself. We never show who the customers are, and we hide small figures.",
+  "change_waits_for_the_platform": "The change waits for the platform",
+  "change_was_refused": "The change was refused",
+  "take_the_change_back": "Take the change back",
+  "buyers_see_it_as_it_was": "Until then buyers see the product as it was. Price and stock are changed at once.",
+  "change_was_taken_back": "The change was taken back",
+  "change_waits_buyers_see_it_as_it_was": "Saved. The change waits for the platform, and buyers see the product as it was until then",
+  "the_terms_changed": "The terms you sell under changed",
+  "the_terms_changed_note": "Read them and agree, so that your shop goes on under the terms in force.",
+  "read_and_agree": "Read and agree",
+  "i_read_them_and_agree": "I read them and I agree"
 }

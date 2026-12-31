@@ -1,4 +1,5 @@
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
+import 'package:syriacosmeticsmanger/features/profile/domain/models/waiting_agreement.dart';
 
 class ProfileInfoModel {
   int? id;
@@ -27,6 +28,9 @@ class ProfileInfoModel {
   double? minimumOrderAmount;
   double? freeOverDeliveryAmount;
   int? freeOverDeliveryAmountStatus;
+
+  /// The words the shop sells under, while its owner has still to agree to them.
+  WaitingAgreement? agreementWaits;
 
   ProfileInfoModel(
       {this.id,
@@ -58,6 +62,7 @@ class ProfileInfoModel {
       });
 
   ProfileInfoModel.fromJson(Map<String, dynamic> json) {
+    agreementWaits = WaitingAgreement.of(json['agreement_waits']);
     id = json['id'];
     fName = json['f_name'];
     lName = json['l_name'];

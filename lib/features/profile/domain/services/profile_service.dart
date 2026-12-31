@@ -38,6 +38,11 @@ class ProfileService implements ProfileServiceInterface{
     return profileRepoInterface.getSellerInfo();
   }
 
+  @override
+  Future agree(String version) {
+    return profileRepoInterface.agree(version);
+  }
+
 
   @override
   Future updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller, File? file, String token, String password, {String presentPassword = ''}) {

@@ -130,7 +130,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [delivery_man](delivery_man.json) | 0 | 15 | 0 | 15 |
 | [emergency_contract](emergency_contract.json) | 0 | 2 | 0 | 2 |
 | [finance_control](finance_control.json) | 0 | 1 | 0 | 1 |
-| [home](home.json) | 0 | 2 | 0 | 2 |
+| [home](home.json) | 0 | 3 | 0 | 3 |
 | [inventory](inventory.json) | 0 | 2 | 0 | 2 |
 | [language](language.json) | 0 | 1 | 0 | 1 |
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |

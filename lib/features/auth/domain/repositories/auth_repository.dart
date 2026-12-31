@@ -329,7 +329,9 @@ class AuthRepository implements AuthRepositoryInterface {
       'shop_name': registerModel.shopName!,
       'shop_address': registerModel.shopAddress!,
       'tax_identification_number': registerModel.businessTin!,
-      'tin_expire_date': registerModel.tinExpireDate ?? ''
+      'tin_expire_date': registerModel.tinExpireDate ?? '',
+      // The form is only sent once its terms are ticked.
+      'agreed_to_the_terms': '1',
     });
 
     request.fields.addAll(fields);

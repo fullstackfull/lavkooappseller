@@ -20,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/waiting_change.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
@@ -71,8 +72,9 @@ enum ProductPart {
 /// The answers themselves stand in the controllers of the form. The draft opens them for one product, watches them, and
 /// never writes into the product of the page that opened it.
 class ProductDraft extends ChangeNotifier {
-  ProductDraft.of(BuildContext context, {this.original})
-      : form = context.read<AddProductController>(),
+  ProductDraft.of(BuildContext context, {Product? original})
+      : original = _asAskedFor(original),
+        form = context.read<AddProductController>(),
         pictures = context.read<AddProductImageController>(),
         kinds = context.read<VariationController>(),
         files = context.read<DigitalProductController>(),
@@ -86,6 +88,13 @@ class ProductDraft extends ChangeNotifier {
     _watch();
     _asOpened = _written;
   }
+
+  /// A change that waits is gone on with, so that saving the form again does not take it back.
+  static Product? _asAskedFor(Product? product) =>
+      switch (product?.waitingChange) {
+        final WaitingChange change when change.isWaiting => change.product,
+        _ => product,
+      };
 
   /// The product that is edited, or nothing for a new one.
   final Product? original;
@@ -739,7 +748,9 @@ class ProductDraft extends ChangeNotifier {
       minimumOrderQty: numberOf(form.minimumOrderQuantityController).toInt(),
       metaTitle: seoTitle.text.trim(),
       metaDescription: seoDescription.text.trim(),
-    )..money = original?.money;
+    )
+      ..money = original?.money
+      ..waitingChange = original?.waitingChange;
   }
 
   /// "No brand" is a brand of its own at the server.
