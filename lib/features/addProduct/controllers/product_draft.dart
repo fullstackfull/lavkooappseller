@@ -170,6 +170,7 @@ class ProductDraft extends ChangeNotifier {
         ...form.titleControllerList,
         ...form.descriptionControllerList,
         form.productCode,
+        form.barcode,
         form.unitPriceController,
         form.discountController,
         form.shippingCostController,
@@ -721,6 +722,7 @@ class ProductDraft extends ChangeNotifier {
           ? null
           : files.digitalProductFileName ?? original?.digitalFileReady,
       code: form.productCode.text.trim(),
+      barcode: _barcode,
       unit: form.unitValue,
       brandId: hasBrands ? _brandId : null,
       categoryIds: _categoryIds,
@@ -740,6 +742,13 @@ class ProductDraft extends ChangeNotifier {
       metaTitle: seoTitle.text.trim(),
       metaDescription: seoDescription.text.trim(),
     )..money = original?.money;
+  }
+
+  /// Named only where it was changed, so that a product read without one keeps what the server has.
+  String? get _barcode {
+    final String written = form.barcode.text.trim();
+
+    return written == (original?.barcode ?? '') ? null : written;
   }
 
   /// "No brand" is a brand of its own at the server.

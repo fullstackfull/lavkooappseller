@@ -157,6 +157,9 @@ class Product {
   String? slug;
   String? productType;
   String? code;
+
+  /// What the maker printed on the box, where the shop wrote it down.
+  String? barcode;
   int? brandId;
   List<CategoryIds>? categoryIds;
   String? unit;
@@ -226,6 +229,7 @@ class Product {
       this.slug,
       this.productType,
       this.code,
+      this.barcode,
       this.brandId,
       this.categoryIds,
       this.unit,
@@ -321,6 +325,7 @@ class Product {
     slug = json['slug'];
     productType = json['product_type'];
     code = json['code'];
+    barcode = json['barcode'];
     brandId = json['brand_id'];
     if (json['category_ids'] != null && json['category_ids'] is! String) {
       categoryIds = [];
@@ -550,6 +555,7 @@ class Product {
     data['slug'] = slug;
     data['product_type'] = productType;
     data['code'] = code;
+    data['barcode'] = barcode;
     data['brand_id'] = brandId;
     if (categoryIds != null) {
       data['category_ids'] = categoryIds!.map((v) => v.toJson()).toList();

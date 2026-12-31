@@ -49,6 +49,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
       <({String bare, String written})>[];
 
   final TextEditingController productCode = TextEditingController();
+  final TextEditingController barcode = TextEditingController();
   final TextEditingController unitPriceController = TextEditingController();
   final TextEditingController discountController = TextEditingController();
   final TextEditingController shippingCostController = TextEditingController();
@@ -106,6 +107,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
 
     _editProduct = null;
     productCode.text = product == null ? ProductHelper.generateSKU() : product.code ?? '';
+    barcode.text = product?.barcode ?? '';
     unitPriceController.text = product == null ? '' : inItsMoney(product.unitPrice);
     shippingCostController.text = product == null ? '0' : inItsMoney(product.shippingCost);
     minimumOrderQuantityController.text = '${product?.minimumOrderQty ?? 1}';
@@ -386,6 +388,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
 
   void _leave({required bool isAdd}) {
     productCode.clear();
+    barcode.clear();
     _titleControllerList.clear();
     _descriptionControllerList.clear();
     resetMetaSeoInfo();
@@ -408,6 +411,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
   void dispose() {
     for (final TextEditingController field in <TextEditingController>[
       productCode,
+      barcode,
       unitPriceController,
       discountController,
       shippingCostController,

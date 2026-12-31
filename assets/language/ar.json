@@ -4053,5 +4053,7 @@
   "record_the_cash": "استلمت المبلغ",
   "record_the_cash_ask": "يُسجَّل الفرق على أنه مدفوع، ولا يمكن التراجع عنه من التطبيق، فتأكد من المبلغ أولًا.",
   "cash_was_recorded": "دُفع الفرق",
-  "cash_was_not_recorded": "لم يُسجَّل الدفع"
+  "cash_was_not_recorded": "لم يُسجَّل الدفع",
+  "barcode_on_the_box": "الباركود المطبوع على العلبة",
+  "barcode_on_the_box_hint": "اتركه فارغًا إذا لم يكن على العلبة باركود."
 }

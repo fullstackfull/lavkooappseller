@@ -4053,5 +4053,7 @@
   "record_the_cash": "I have the cash",
   "record_the_cash_ask": "This writes the difference down as paid. It cannot be taken back from the app, so count the money first.",
   "cash_was_recorded": "The difference is paid",
-  "cash_was_not_recorded": "The payment was not recorded"
+  "cash_was_not_recorded": "The payment was not recorded",
+  "barcode_on_the_box": "Barcode on the box",
+  "barcode_on_the_box_hint": "Leave it empty if the box has none."
 }
