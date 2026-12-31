@@ -31,6 +31,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_contr
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
+import 'package:syriacosmeticsmanger/features/product_questions/controllers/product_question_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
@@ -193,6 +194,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<AutomationController>()),
       ChangeNotifierProvider(create: (context) => di.sl<FinanceControlController>()),
       ChangeNotifierProvider(create: (context) => di.sl<BrandClaimController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<ProductQuestionController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SecurityController>()),
       ChangeNotifierProvider(create: (context) => di.sl<InventoryController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ReturnController>()),

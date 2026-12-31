@@ -4037,5 +4037,15 @@
   "member_one_moment": "The last change is still on its way. One moment",
   "member_sign_in_is_over": "Your sign-in has ended. Please sign in again",
   "member_sign_out_ask": "Sign out?",
-  "member_sign_out_note": "What you kept as a draft stays with the shop."
+  "member_sign_out_note": "What you kept as a draft stays with the shop.",
+  "product_questions": "Customer questions",
+  "question_waiting": "Waiting for your answer",
+  "question_answered": "Waiting for approval",
+  "question_shown": "Shown to customers",
+  "question_hidden": "Hidden",
+  "no_question_here": "No questions here",
+  "customers_ask_on_the_page_of_a_product": "Customers ask on the page of a product, and their questions arrive here.",
+  "change_the_answer": "Change the answer",
+  "write_the_answer": "Write the answer",
+  "an_answer_is_shown_once_it_was_approved": "Customers see the answer once it is approved."
 }
