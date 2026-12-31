@@ -60,7 +60,8 @@ class SharedCardController with ChangeNotifier, TellsWhatWasNotRead {
         ];
       } else {
         order = <String>[
-          for (final Object? what in told['order'] as List? ?? const <dynamic>[])
+          for (final Object? what
+              in told['order'] as List? ?? const <dynamic>[])
             '$what'
         ];
         offers = <SharedOffer>[
@@ -111,6 +112,7 @@ class SharedCardController with ChangeNotifier, TellsWhatWasNotRead {
     return null;
   }
 
-  static Iterable<Map<dynamic, dynamic>> _rows(Object? told) =>
-      told is List ? told.whereType<Map<dynamic, dynamic>>() : const <Map<dynamic, dynamic>>[];
+  static Iterable<Map<dynamic, dynamic>> _rows(Object? told) => told is List
+      ? told.whereType<Map<dynamic, dynamic>>()
+      : const <Map<dynamic, dynamic>>[];
 }
