@@ -84,8 +84,8 @@ class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
     }
 
     final int asked = ++_lastAsked;
-    final ApiResponse answer = await refundServiceInterface.getRefundList(
-        _period.asked, _from, _to);
+    final ApiResponse answer =
+        await refundServiceInterface.getRefundList(_period.asked, _from, _to);
     // The answer to a question that another one has overtaken.
     if (asked != _lastAsked) return;
     if (answer.response?.statusCode == 200) {
@@ -155,6 +155,21 @@ class RefundController extends ChangeNotifier with TellsWhatWasNotRead {
 
     _isLoading = false;
     notifyListeners();
+    return refusal;
+  }
+
+  /// Sends the other one of an exchange. Answers nothing when it was sent, and otherwise why it was not.
+  Future<String?> sendAnother(int? refundId) async =>
+      _take(await refundServiceInterface.sendAnother(refundId));
+
+  /// Says the shop's side of a request the platform looks at again.
+  Future<String?> answerSecondLook(int? refundId, String message) async =>
+      _take(await refundServiceInterface.answerSecondLook(refundId, message));
+
+  String? _take(ApiResponse answer) {
+    final String? refusal = _refusalOf(answer);
+    if (refusal == null) _readWhatChanged();
+
     return refusal;
   }
 

@@ -19,21 +19,19 @@ class ApprovedAndRejectWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RefundRequest? request = details.refundRequest?.firstOrNull;
+    final RefundRequest? request = details.requestOf(refund.id);
     final bool hasThePlatformDecided =
         request?.refundStatus?.lastOrNull?.changeBy == 'admin';
     if (hasThePlatformDecided) return const SizedBox.shrink();
-    final RefundStand stand =
-        RefundStand.of(request?.status ?? refund.status);
+    final RefundStand stand = RefundStand.of(request?.status ?? refund.status);
 
-    if (refund.customer == null) {
+    if (refund.customer == null && !refund.isOfAGuest) {
       return LavkooBottomBarWidget(children: <Widget>[
         LavkooNoticeWidget(
           icon: Icons.person_off_outlined,
           margin: EdgeInsets.zero,
           child: Text(getTranslated(
-              'customer_account_was_deleted_you_cant_update_status',
-              context)!),
+              'customer_account_was_deleted_you_cant_update_status', context)!),
         ),
       ]);
     }

@@ -5,15 +5,15 @@ import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart'
 import 'package:syriacosmeticsmanger/features/refund/domain/repositories/refund_repository_interface.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
-class RefundRepository implements RefundRepositoryInterface{
+class RefundRepository implements RefundRepositoryInterface {
   final DioClient? dioClient;
   RefundRepository({required this.dioClient});
-
 
   @override
   Future<ApiResponse> getRefundReqDetails(int? orderDetailsId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.refundItemDetails}?order_details_id=$orderDetailsId');
+      final response = await dioClient!.get(
+          '${AppConstants.refundItemDetails}?order_details_id=$orderDetailsId');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -21,11 +21,16 @@ class RefundRepository implements RefundRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> refundStatus(int? refundId , String status, String note) async {
+  Future<ApiResponse> refundStatus(
+      int? refundId, String status, String note) async {
     try {
       Response response = await dioClient!.post(
         AppConstants.refundReqStatusUpdate,
-        data: {'refund_status': status, 'refund_request_id': refundId, 'note' : note},
+        data: {
+          'refund_status': status,
+          'refund_request_id': refundId,
+          'note': note
+        },
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {
@@ -38,11 +43,14 @@ class RefundRepository implements RefundRepositoryInterface{
     try {
       List<String> refundTypeList = [];
       refundTypeList = [
-          'Select Refund Status',
-          AppConstants.approved,
-          AppConstants.rejected,
-        ];
-      Response response = Response(requestOptions: RequestOptions(path: ''), data: refundTypeList, statusCode: 200);
+        'Select Refund Status',
+        AppConstants.approved,
+        AppConstants.rejected,
+      ];
+      Response response = Response(
+          requestOptions: RequestOptions(path: ''),
+          data: refundTypeList,
+          statusCode: 200);
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -68,7 +76,7 @@ class RefundRepository implements RefundRepositoryInterface{
   }
 
   @override
-  Future getList({int? offset = 1}) async{
+  Future getList({int? offset = 1}) async {
     try {
       final response = await dioClient!.get(AppConstants.refundListUri);
       return ApiResponse.withSuccess(response);
@@ -84,9 +92,10 @@ class RefundRepository implements RefundRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> getSingleRefundModel(int? refundId) async{
+  Future<ApiResponse> getSingleRefundModel(int? refundId) async {
     try {
-      final response = await dioClient!.get('${AppConstants.getSingleRefundModel}$refundId');
+      final response =
+          await dioClient!.get('${AppConstants.getSingleRefundModel}$refundId');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -94,13 +103,33 @@ class RefundRepository implements RefundRepositoryInterface{
   }
 
   @override
-  Future<ApiResponse> getRefundList(String? status, String? startDate, String? endDate) async {
+  Future<ApiResponse> getRefundList(
+      String? status, String? startDate, String? endDate) async {
     try {
-      final response = await dioClient!.get('${AppConstants.refundListUri}?date_type=$status&start_date=$startDate&end_date=$endDate');
+      final response = await dioClient!.get(
+          '${AppConstants.refundListUri}?date_type=$status&start_date=$startDate&end_date=$endDate');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
     }
   }
 
+  @override
+  Future<ApiResponse> sendAnother(int? refundId) => _post(
+      AppConstants.sendAnotherUri,
+      <String, Object?>{'refund_request_id': refundId});
+
+  @override
+  Future<ApiResponse> answerSecondLook(int? refundId, String message) => _post(
+      AppConstants.answerSecondLookUri,
+      <String, Object?>{'refund_request_id': refundId, 'message': message});
+
+  Future<ApiResponse> _post(String address, Map<String, Object?> data) async {
+    try {
+      return ApiResponse.withSuccess(
+          await dioClient!.post(address, data: data));
+    } catch (e) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
 }

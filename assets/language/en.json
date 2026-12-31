@@ -4037,5 +4037,18 @@
   "member_one_moment": "The last change is still on its way. One moment",
   "member_sign_in_is_over": "Your sign-in has ended. Please sign in again",
   "member_sign_out_ask": "Sign out?",
-  "member_sign_out_note": "What you kept as a draft stays with the shop."
+  "member_sign_out_note": "What you kept as a draft stays with the shop.",
+  "customer_wants_another_one": "The customer wants another one",
+  "send_the_other_one": "Send the other one",
+  "sent_with_order": "Sent with order",
+  "sending_it_costs_the_customer_nothing": "It becomes a second order that costs the customer nothing, and no money goes back",
+  "approve_it_and_send_the_other_one": "Approve the request, then send the other one",
+  "the_other_one_is_an_order_now": "The other one is an order now",
+  "the_platform_looks_again": "The customer asked the platform to look again",
+  "say_your_side": "Say your side",
+  "answer_before": "You can answer once, before",
+  "the_platform_decides_this_one": "The platform decides this one",
+  "the_platform_has_decided": "The platform has decided",
+  "your_side_of_it": "Your side of it",
+  "the_platform_reads_your_side": "The platform reads your answer with the request"
 }

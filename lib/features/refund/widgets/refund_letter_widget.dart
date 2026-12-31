@@ -21,7 +21,9 @@ class RefundLetterWidget extends StatelessWidget {
     final TextStyle quiet = LavkooType.small
         .copyWith(fontWeight: FontWeight.w500, color: palette.mutedText);
     final String name = refund.customerName ??
-        getTranslated('customer_not_available', context)!;
+        getTranslated(
+            refund.isOfAGuest ? 'guest_customer' : 'customer_not_available',
+            context)!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

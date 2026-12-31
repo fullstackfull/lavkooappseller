@@ -14,7 +14,9 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// Every step a request has taken, who took it and what they wrote, down to where it stands now.
 class ChangeLogWidget extends StatelessWidget {
-  const ChangeLogWidget({super.key, required this.paidBy});
+  const ChangeLogWidget({super.key, required this.paidBy, this.refundId});
+
+  final int? refundId;
 
   final String paidBy;
 
@@ -30,7 +32,7 @@ class ChangeLogWidget extends StatelessWidget {
                   count: 5,
                   padding: EdgeInsets.fromLTRB(16, 12, 16, 0));
             }
-            final RefundRequest? request = details.refundRequest?.firstOrNull;
+            final RefundRequest? request = details.requestOf(refundId);
             final List<RefundStatus> steps =
                 request?.refundStatus ?? const <RefundStatus>[];
 

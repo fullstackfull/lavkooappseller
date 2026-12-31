@@ -4037,5 +4037,18 @@
   "member_one_moment": "ما زال التعديل السابق قيد الإرسال. لحظة من فضلك",
   "member_sign_in_is_over": "انتهى تسجيل دخولك. سجّل الدخول مرة أخرى",
   "member_sign_out_ask": "هل تريد تسجيل الخروج؟",
-  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر."
+  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر.",
+  "customer_wants_another_one": "الزبون يريد قطعة بديلة",
+  "send_the_other_one": "إرسال القطعة البديلة",
+  "sent_with_order": "أُرسلت مع الطلب",
+  "sending_it_costs_the_customer_nothing": "تصبح طلباً ثانياً مجانياً للزبون، ولا يُعاد أي مبلغ",
+  "approve_it_and_send_the_other_one": "اقبل الطلب ثم أرسل القطعة البديلة",
+  "the_other_one_is_an_order_now": "أصبحت القطعة البديلة طلباً جديداً",
+  "the_platform_looks_again": "طلب الزبون من المنصة مراجعة الطلب",
+  "say_your_side": "أرسل ردّك",
+  "answer_before": "يمكنك الرد مرة واحدة قبل",
+  "the_platform_decides_this_one": "القرار الآن للمنصة",
+  "the_platform_has_decided": "أصدرت المنصة قرارها",
+  "your_side_of_it": "ردّ المتجر",
+  "the_platform_reads_your_side": "ستقرأ المنصة ردّك مع الطلب"
 }
