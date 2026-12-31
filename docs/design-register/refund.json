@@ -46,14 +46,16 @@
       "fields": 2
     },
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The deed sheet of the kit: the request in short above, one field for the shop's side of it, and a parcel that is packed once the platform has it"
   },
   "lib/features/refund/widgets/refund_asked_widget.dart#_Exchange._send": {
     "family": "refund",
     "kind": "sheet",
     "holds": {},
     "old look": {},
-    "state": "waits"
+    "state": "composed",
+    "composed": "The deed sheet of the kit: the request in short above, what the other one costs the customer, and a parcel that is packed once it is an order"
   },
   "lib/features/refund/widgets/refund_decision_sheet_widget.dart#RefundDecisionSheetWidget": {
     "family": "refund",
