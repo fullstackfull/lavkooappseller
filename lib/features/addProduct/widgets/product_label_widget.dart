@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:barcode_widget/barcode_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +12,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_w
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/product_draft.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter_frame_widget.dart';
 import 'package:syriacosmeticsmanger/features/ai/widgets/helper_pen_widget.dart';
+import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/helper/product_helper.dart';
@@ -37,6 +40,8 @@ class ProductLabelWidget extends StatelessWidget {
   final PlaceOfPart at;
 
   static const int _longestCode = 20;
+  static const int _longestBarcode = 64;
+  static final RegExp _notInABarcode = RegExp(r'[^A-Za-z0-9\-]');
 
   @override
   Widget build(BuildContext context) => LavkooPaperWidget(
@@ -76,6 +81,10 @@ class ProductLabelWidget extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 16, 12, 16),
               child: at(ProductPart.code, _code(context)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 0, 12, 16),
+              child: _barcode(context),
             ),
           ],
         ),
@@ -262,5 +271,53 @@ class ProductLabelWidget extends StatelessWidget {
         if (fault != null) LavkooFaultWidget(fault),
       ],
     );
+  }
+
+  /// What the maker printed on the box: read off it by the camera, or typed.
+  Widget _barcode(BuildContext context) {
+    final LavkooPalette palette = LavkooPalette.of(context);
+    final TextEditingController barcode = draft.form.barcode;
+
+    return Row(children: <Widget>[
+      Expanded(
+        child: TextField(
+          controller: barcode,
+          textDirection: TextDirection.ltr,
+          textAlign: TextAlign.left,
+          textInputAction: TextInputAction.done,
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.deny(_notInABarcode),
+            LengthLimitingTextInputFormatter(_longestBarcode),
+          ],
+          style: LavkooType.figure(17, color: palette.text)
+              .copyWith(letterSpacing: 1.2),
+          decoration: InputDecoration(
+            isDense: true,
+            filled: false,
+            labelText: getTranslated('barcode_on_the_box', context),
+            helperText: getTranslated('barcode_on_the_box_hint', context),
+            helperMaxLines: 2,
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+            enabledBorder: _line(palette.strongBorder, 1),
+            focusedBorder: _line(palette.accent, 1.8),
+          ),
+        ),
+      ),
+      const SizedBox(width: 8),
+      LavkooIconButtonWidget(
+        icon: Icons.qr_code_scanner_rounded,
+        label: getTranslated('scan_a_barcode', context)!,
+        onTap: () => _scanInto(barcode, context),
+      ),
+    ]);
+  }
+
+  Future<void> _scanInto(
+      TextEditingController barcode, BuildContext context) async {
+    final String read = (await BarcodeScanController.readACode(context) ?? '')
+        .replaceAll(_notInABarcode, '');
+    if (read.isEmpty) return;
+
+    barcode.text = read.substring(0, min(read.length, _longestBarcode));
   }
 }

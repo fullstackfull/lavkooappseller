@@ -285,7 +285,7 @@ class ProductKindsScreen extends StatelessWidget {
       );
 
   Widget _theFile(BuildContext context) {
-    final String? kept = draft.original?.digitalFileReady;
+    final String? kept = draft.keptFile;
     final String? picked = _files.selectedFileForImport?.path.split('/').last;
     final String? fault = draft.fault(ProductPart.theFile, context);
 

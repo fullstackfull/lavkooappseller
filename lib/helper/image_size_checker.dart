@@ -27,8 +27,8 @@ class ImageValidationHelper{
       final pickedImage = await picker.pickImage(
         source: source,
         imageQuality: AppConstants.imageQuality,
-        maxHeight: maxHeight,
-        maxWidth: maxWidth,
+        maxHeight: maxHeight ?? AppConstants.imageGreatestSide,
+        maxWidth: maxWidth ?? AppConstants.imageGreatestSide,
       );
 
       if (pickedImage == null) return null;
@@ -72,74 +72,44 @@ class ImageValidationHelper{
 
 
 
-  static Future<List<XFile>> validateAndPickMultipleImages({
-    required BuildContext context,
-    int? imageQuality,
-  }) async {
+  /// Several pictures at once. One that does not fit is left out and said, and the others are kept.
+  static Future<List<XFile>> validateAndPickMultipleImages() async {
     try {
-      final picker = ImagePicker();
-      final pickedImages = await picker.pickMultiImage(
+      final List<XFile> picked = await ImagePicker().pickMultiImage(
         imageQuality: AppConstants.imageQuality,
+        maxHeight: AppConstants.imageGreatestSide,
+        maxWidth: AppConstants.imageGreatestSide,
       );
+      final BuildContext context = Get.context!;
+      if (picked.isEmpty || !context.mounted) return picked;
 
-      if (pickedImages.isEmpty) return [];
-
-      // Step 2: Validate file extensions
-      final extensionError = validateMultipleFileExtensions(
-        files: pickedImages,
-        context: Get.context!,
-      );
-
-      if (extensionError != null) {
-        showCustomSnackBarWidget(extensionError, Get.context!, sanckBarType: SnackBarType.error);
-        return [];
+      final int most = Provider.of<SplashController>(context, listen: false)
+              .configModel
+              ?.systemImageFileUploadMaxSize ??
+          AppConstants.fileImageMaxLimit;
+      final List<XFile> fitting = <XFile>[];
+      final List<String> refusals = <String>[];
+      for (final (int place, XFile file) in picked.indexed) {
+        final String? refusal =
+            validateFileExtension(file: file, context: context) ??
+                await validateFileSizeAsync(
+                    file: file, maxSizeInBytes: most, context: Get.context!);
+        refusal == null
+            ? fitting.add(file)
+            : refusals.add(
+                '${getTranslated('file', Get.context!)} ${place + 1} (${file.name}): $refusal');
       }
 
-      // Step 3: Get config and validate sizes
-      ConfigModel? configModel = Provider.of<SplashController>(Get.context!, listen: false).configModel;
-      int maxSize = (configModel?.systemImageFileUploadMaxSize ?? AppConstants.fileImageMaxLimit);
-
-      final validationError = await validateMultipleFilesSize(
-        files: pickedImages,
-        maxSizeInBytes: maxSize,
-        context: Get.context!,
-      );
-
-      // Step 4: Show error if validation failed
-      if (validationError != null) {
-        showCustomSnackBarWidget(validationError, Get.context!, sanckBarType: SnackBarType.error);
-        return [];
+      if (refusals.isNotEmpty) {
+        showCustomSnackBarWidget(refusals.join('\n'), Get.context!,
+            sanckBarType: SnackBarType.error);
       }
-
-      // Step 5: Return valid files
-      return pickedImages;
+      return fitting;
     } catch (error) {
       debugPrint('Multiple images picking error: $error');
-      return [];
+      return <XFile>[];
     }
   }
-
-
-
-  static String? validateMultipleFileExtensions({
-    required List<XFile> files,
-    required BuildContext context,
-  }) {
-    for (int i = 0; i < files.length; i++) {
-      final error = validateFileExtension(
-        file: files[i],
-        context: context,
-      );
-
-      if (error != null) {
-        return '${getTranslated('file', Get.context!)} ${i + 1}: $error';
-      }
-    }
-
-    return null;
-  }
-
-
 
   static Future<String?> validateFileSizeAsync({
     required XFile file,
@@ -231,27 +201,6 @@ class ImageValidationHelper{
   static String _buildValidationFailedError(BuildContext context, Object error) {
     final failedMessage =  getTranslated('failed_to_validate_file_type', Get.context!);
     return '$failedMessage: $error';
-  }
-
-
-  static Future<String?> validateMultipleFilesSize({
-    required List<XFile> files,
-    required int maxSizeInBytes,
-    required BuildContext context,
-  }) async {
-    for (int i = 0; i < files.length; i++) {
-      final error = await validateFileSizeAsync(
-        file: files[i],
-        maxSizeInBytes: maxSizeInBytes,
-        context: context,
-      );
-
-      if (error != null) {
-        return '${getTranslated('file', Get.context!)} ${i + 1}: $error';
-      }
-    }
-
-    return null;
   }
 
 

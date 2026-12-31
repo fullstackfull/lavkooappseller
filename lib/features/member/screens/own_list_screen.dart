@@ -14,11 +14,13 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/find_goods_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/language_of_the_words_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/what_i_say_to_it_sheet.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -100,7 +102,9 @@ class _OwnListScreenState extends State<OwnListScreen> {
     final OwnProduct? said = await askMember<OwnProduct>(
         context,
         WhatISayToItSheet(
-            product: _products[at], hasSteps: _kind == OwnList.routine));
+            product: _products[at],
+            hasSteps: _kind == OwnList.routine,
+            besides: _goods.beside));
     if (said != null && mounted) _change(() => _products[at] = said);
   }
 
@@ -240,6 +244,13 @@ class _OwnListScreenState extends State<OwnListScreen> {
       name: product.name,
       note: listed(context, <String?>[
         if (_kind == OwnList.routine) product.step,
+        switch (product.beside?.kind) {
+          BesideKind.picture => getTranslated('member_with_a_picture', context),
+          BesideKind.film ||
+          BesideKind.link =>
+            getTranslated('member_with_a_film', context),
+          null => null,
+        },
         product.says,
       ]),
       onTap: () => _say(at),
@@ -258,6 +269,11 @@ class _OwnListScreenState extends State<OwnListScreen> {
             icon: Icons.edit_outlined,
             name: getTranslated('member_say_something', context)!,
             onTap: () => _say(at)),
+        if (product.share case final String share)
+          LavkooAction(
+              icon: Icons.ios_share_rounded,
+              name: getTranslated('member_share', context)!,
+              onTap: () => shareOwnPage(context, share)),
         LavkooAction(
             icon: Icons.delete_outline_rounded,
             name: getTranslated('member_take_out', context)!,

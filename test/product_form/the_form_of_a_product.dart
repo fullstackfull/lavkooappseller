@@ -74,6 +74,7 @@ class FormOfAProduct {
     WidgetTester tester, {
     required Widget Function(ProductDraft draft) page,
     Product? product,
+    bool isCopy = false,
     Map<String, dynamic>? shop,
     ScriptedServer answers = theUsualAnswer,
     List<Map<String, Object?>> categories = const <Map<String, Object?>>[],
@@ -121,7 +122,8 @@ class FormOfAProduct {
               LocalizationController(sharedPreferences: preferences)),
     ]);
 
-    final ProductDraft draft = ProductDraft.of(Get.context!, original: product);
+    final ProductDraft draft =
+        ProductDraft.of(Get.context!, original: product, isCopy: isCopy);
     addTearDown(draft.dispose);
     await tester.runAsync(() => draft.load(Get.context!));
 

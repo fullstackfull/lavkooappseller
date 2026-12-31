@@ -1,13 +1,13 @@
 import 'package:syriacosmeticsmanger/features/refund/domain/repositories/refund_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/services/refund_service_interface.dart';
 
-class RefundService implements RefundServiceInterface{
+class RefundService implements RefundServiceInterface {
   final RefundRepositoryInterface refundRepoInterface;
   RefundService({required this.refundRepoInterface});
 
   @override
   Future getRefundList(String? status, String? startDate, String? endDate) {
-   return refundRepoInterface.getRefundList(status, startDate, endDate);
+    return refundRepoInterface.getRefundList(status, startDate, endDate);
   }
 
   @override
@@ -30,4 +30,11 @@ class RefundService implements RefundServiceInterface{
     return refundRepoInterface.getSingleRefundModel(refundId);
   }
 
+  @override
+  Future sendAnother(int? refundId) =>
+      refundRepoInterface.sendAnother(refundId);
+
+  @override
+  Future answerSecondLook(int? refundId, String message) =>
+      refundRepoInterface.answerSecondLook(refundId, message);
 }

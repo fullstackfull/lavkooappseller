@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/features/delivery_man/domain/model/rider_balance_model.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 
 /// How the money of a delivery man is written: in the currency it is held in,
@@ -22,7 +23,8 @@ class RiderMoney {
 
     return currencyCode == null || currencyCode.isEmpty || isTheStoresOwn
         ? PriceConverter.convertPrice(context, amount)
-        : _written(splash, amount ?? 0, MarketMoney.forCurrency(currencyCode));
+        : _written(context, splash, amount ?? 0,
+            MarketMoney.forCurrency(currencyCode));
   }
 
   /// An amount of one balance, which stands beside balances of other currencies
@@ -30,6 +32,7 @@ class RiderMoney {
   static String ofBalance(
           BuildContext context, RiderBalance balance, double amount) =>
       _written(
+          context,
           Provider.of<SplashController>(context, listen: false),
           amount,
           MarketMoney.forCurrency(balance.currencyCode,
@@ -43,10 +46,11 @@ class RiderMoney {
               ofBalance(context, balance, figure(balance)))
           .join('\n');
 
-  static String _written(
-          SplashController splash, double amount, MarketMoney money) =>
+  static String _written(BuildContext context, SplashController splash,
+          double amount, MarketMoney money) =>
       money.amountWithCurrency(amount,
-          markOnRight: splash.configModel?.currencySymbolPosition == 'right');
+          markOnRight: splash.configModel?.currencySymbolPosition == 'right',
+          language: AmountInWords.languageOf(context));
 
   static bool _storeConverts(SplashController splash) =>
       splash.configModel?.currencyModel != 'single_currency';

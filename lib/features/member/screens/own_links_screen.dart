@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -23,6 +22,7 @@ import 'package:syriacosmeticsmanger/features/member/controllers/member_controll
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_figures.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/new_link_sheet.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -32,7 +32,10 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 /// The links and codes a member hands on, and what came of them. Counts only: who ordered is never told, and a count so small
 /// that somebody could be recognised by it is not told either.
 class OwnLinksScreen extends StatefulWidget {
-  const OwnLinksScreen({super.key});
+  const OwnLinksScreen({super.key, this.isAPlace = true});
+
+  /// Else it lies over the page that led to it, and has a way back.
+  final bool isAPlace;
 
   @override
   State<OwnLinksScreen> createState() => _OwnLinksScreenState();
@@ -60,6 +63,7 @@ class _OwnLinksScreenState extends State<OwnLinksScreen> {
       backgroundColor: Colors.transparent,
       appBar: LavkooPageBarWidget(
         name: getTranslated('member_my_links', context)!,
+        onBack: widget.isAPlace ? null : () => Navigator.of(context).maybePop(),
         offers: mayMakeOne
             ? Padding(
                 padding: const EdgeInsetsDirectional.only(end: 12),
@@ -224,7 +228,7 @@ class _Link extends StatelessWidget {
               LavkooIconButtonWidget(
                 icon: Icons.ios_share_rounded,
                 label: getTranslated('member_share', context)!,
-                onTap: () => _share(context),
+                onTap: () => shareAnAddress(context, link.address),
               ),
             ] else
               LavkooPillWidget(
@@ -239,16 +243,6 @@ class _Link extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _share(BuildContext context) async {
-    // An iPad hangs the sheet of the system on what was touched.
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    await SharePlus.instance.share(ShareParams(
-        text: link.address,
-        sharePositionOrigin: box == null || !box.hasSize
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size));
   }
 }
 

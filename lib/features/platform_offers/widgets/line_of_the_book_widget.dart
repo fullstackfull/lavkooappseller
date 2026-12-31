@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat;
@@ -98,9 +99,9 @@ class LineOfTheBookWidget extends StatelessWidget {
   }
 
   String _bounds(BuildContext context) => <String>[
-        '${getTranslated('the_most_your_shop_pays_of_a_discount', context)}: ${plainNumber(decision.shopPercent)}%',
+        '${getTranslated('the_most_your_shop_pays_of_a_discount', context)}: ${AmountInWords.percent(plainNumber(decision.shopPercent), language: AmountInWords.languageOf(context))}',
         if (decision.discountPercentUpTo != null)
-          '${getTranslated('the_largest_discount', context)}: ${plainNumber(decision.discountPercentUpTo)}%',
+          '${getTranslated('the_largest_discount', context)}: ${AmountInWords.percent(plainNumber(decision.discountPercentUpTo), language: AmountInWords.languageOf(context))}',
         if (decision.until != null)
           '${getTranslated('until', context)}: ${DayNames.day(context, decision.until)}',
       ].join('\n');

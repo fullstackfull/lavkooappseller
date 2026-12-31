@@ -41,6 +41,15 @@ class ProductDetailsRepository implements ProductDetailsRepositoryInterface{
     }
   }
 
+  @override
+  Future<ApiResponse> takeBackTheChange(int? productId) async {
+    try {
+      final response = await dioClient!.post('${AppConstants.takeBackTheChangeUri}$productId');
+      return ApiResponse.withSuccess(response);
+    } catch (e) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
 
   @override
   Future<HttpClientResponse> previewDownload(String? url) async {

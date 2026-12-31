@@ -22,9 +22,12 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_page_transitions.dart';
 /// One product as it stands in the shop: its picture and the bottle of its stock stand on a board, and from the edge of
 /// the board hangs what it costs. The light is out over a product that buyers do not see.
 class ProductOnShelfWidget extends StatelessWidget {
-  const ProductOnShelfWidget({super.key, required this.product});
+  const ProductOnShelfWidget({super.key, required this.product, this.onChosen});
 
   final Product product;
+
+  /// Where it is to be chosen: it is then neither opened nor changed from here.
+  final ValueChanged<Product>? onChosen;
 
   /// By this name the page remembers that its rows have been swiped both ways.
   static const String list = 'products';
@@ -47,7 +50,9 @@ class ProductOnShelfWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final LavkooPalette palette = LavkooPalette.of(context);
+    if (onChosen case final ValueChanged<Product> choose) {
+      return _row(context, onTap: (_) => choose(product));
+    }
 
     return LavkooSwipeRowWidget(
       list: list,
@@ -61,21 +66,25 @@ class ProductOnShelfWidget extends StatelessWidget {
           label: getTranslated('delete', context)!,
           isForward: false,
           onDone: () => ProductActionsWidget.delete(product)),
-      child: Material(
-        color: palette.background,
+      child: _row(context, onTap: _open),
+    );
+  }
+
+  Widget _row(BuildContext context,
+          {required void Function(BuildContext row) onTap}) =>
+      Material(
+        color: LavkooPalette.of(context).background,
         child: Builder(
           builder: (BuildContext row) => InkWell(
             highlightColor: Colors.transparent,
-            onTap: () => _open(row),
+            onTap: () => onTap(row),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[_onTheBoard(context), _edge(context)],
             ),
           ),
         ),
-      ),
-    );
-  }
+      );
 
   Widget _onTheBoard(BuildContext context) => Stack(children: <Widget>[
         Padding(
@@ -110,16 +119,17 @@ class ProductOnShelfWidget extends StatelessWidget {
             ],
           ),
         ),
-        PositionedDirectional(
-          top: 6,
-          end: 6,
-          child: IconButton(
-            tooltip: getTranslated('more', context),
-            onPressed: () => ProductActionsWidget.open(context, product),
-            icon: Icon(Icons.more_vert_rounded,
-                size: 22, color: LavkooPalette.of(context).mutedText),
+        if (onChosen == null)
+          PositionedDirectional(
+            top: 6,
+            end: 6,
+            child: IconButton(
+              tooltip: getTranslated('more', context),
+              onPressed: () => ProductActionsWidget.open(context, product),
+              icon: Icon(Icons.more_vert_rounded,
+                  size: 22, color: LavkooPalette.of(context).mutedText),
+            ),
           ),
-        ),
       ]);
 
   Widget _words(BuildContext context) {
@@ -161,13 +171,22 @@ class ProductOnShelfWidget extends StatelessWidget {
     );
   }
 
-  /// Why buyers do not find it, or nothing when they do.
+  /// Why buyers do not find it or still see it as it was, or nothing when neither is so.
   (Widget, String, Color)? _notInTheShop(LavkooPalette palette) =>
       switch (product.requestStatus) {
         0 => (
             const LavkooStateMark(LavkooState.waiting),
             'waits_for_the_platform',
             palette.warning
+          ),
+        null || 1 when product.waitingChange != null => (
+            LavkooStateMark(product.waitingChange!.isWaiting
+                ? LavkooState.waiting
+                : LavkooState.gone),
+            product.waitingChange!.isWaiting
+                ? 'change_waits_for_the_platform'
+                : 'change_was_refused',
+            product.waitingChange!.isWaiting ? palette.warning : palette.error
           ),
         null || 1 => _isShown
             ? null

@@ -88,7 +88,7 @@ class KindsPriceListWidget extends StatelessWidget {
                     controller: kind.controller,
                     focusNode: kind.node,
                     label: getTranslated('price', context)!,
-                    money: draft.original?.money,
+                    money: draft.money,
                     fault: _isUnpriced(kind)
                         ? draft.fault(ProductPart.kindPrices, context)
                         : null,

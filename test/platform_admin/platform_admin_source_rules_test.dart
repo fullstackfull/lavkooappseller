@@ -24,21 +24,27 @@ void main() {
     for (final File file in sources)
       file.path: <(int, String)>[
         for (final (int index, String line) in file.readAsLinesSync().indexed)
-          if (!line.trimLeft().startsWith('//')) (index + 1, line.replaceAll(RegExp(r'//.*$'), '')),
+          if (!line.trimLeft().startsWith('//'))
+            (index + 1, line.replaceAll(RegExp(r'//.*$'), '')),
       ],
   };
 
   /// Every place a rule is broken, as `path:line`.
-  List<String> offences(Pattern forbidden, {bool Function(String path)? except}) => <String>[
+  List<String> offences(Pattern forbidden,
+          {bool Function(String path)? except}) =>
+      <String>[
         for (final MapEntry<String, List<(int, String)>> file in code.entries)
           if (except == null || !except(file.key))
             for (final (int, String) line in file.value)
-              if (line.$2.contains(forbidden)) '${file.key}:${line.$1}  ${line.$2.trim()}',
+              if (line.$2.contains(forbidden))
+                '${file.key}:${line.$1}  ${line.$2.trim()}',
       ];
 
-  test('the feature has sources to read, or every rule below proves nothing', () {
+  test('the feature has sources to read, or every rule below proves nothing',
+      () {
     expect(sources, isNotEmpty);
-    expect(code.values.expand((List<(int, String)> lines) => lines), isNotEmpty);
+    expect(
+        code.values.expand((List<(int, String)> lines) => lines), isNotEmpty);
   });
 
   group('the seller app', () {
@@ -58,6 +64,7 @@ void main() {
       const List<String> allowed = <String>[
         'package:syriacosmeticsmanger/features/platform_admin/',
         'package:syriacosmeticsmanger/common/basewidgets/',
+        'package:syriacosmeticsmanger/helper/amount_in_words.dart',
         'package:syriacosmeticsmanger/helper/counted.dart',
         'package:syriacosmeticsmanger/helper/date_converter.dart',
         'package:syriacosmeticsmanger/helper/day_names.dart',
@@ -71,7 +78,8 @@ void main() {
       final List<String> foreign = <String>[
         for (final MapEntry<String, List<(int, String)>> file in code.entries)
           for (final (int, String) line in file.value)
-            if (RegExp(r'''^\s*import\s+['"]package:syriacosmeticsmanger/''').hasMatch(line.$2) &&
+            if (RegExp(r'''^\s*import\s+['"]package:syriacosmeticsmanger/''')
+                    .hasMatch(line.$2) &&
                 !allowed.any((String prefix) => line.$2.contains("'$prefix")))
               '${file.key}:${line.$1}  ${line.$2.trim()}',
       ];
@@ -79,12 +87,17 @@ void main() {
       expect(foreign, isEmpty);
     });
 
-    test('knows no seller route, no seller key, no seller header and no storefront', () {
+    test(
+        'knows no seller route, no seller key, no seller header and no storefront',
+        () {
       expect(
           offences(RegExp(
               r'/api/v1|/api/v3|seller/|loginUri|AppConstants\.(token|userPassword|userEmail|userNumber|sellerUri|storefront)')),
           isEmpty);
-      expect(offences(RegExp(r'X-Storefront|X-localization|X-App-Version|storefront_country', caseSensitive: false)),
+      expect(
+          offences(RegExp(
+              r'X-Storefront|X-localization|X-App-Version|storefront_country',
+              caseSensitive: false)),
           isEmpty);
       expect(offences(RegExp(r'''['"]lang['"]''')), isEmpty);
     });
@@ -102,10 +115,14 @@ void main() {
           'platform_admin_controller.dart',
         ].any(path.endsWith);
 
-    test('the challenge is named only where it is read, carried and held, and in no screen, text, store or failure',
+    test(
+        'the challenge is named only where it is read, carried and held, and in no screen, text, store or failure',
         () {
       // The name of an action of the audit log, auth.mfa_challenge, is a line of the log and not the secret.
-      expect(offences(RegExp(r'(?<!mfa_)[cC]hallenge'), except: mayKnowTheChallenge), isEmpty);
+      expect(
+          offences(RegExp(r'(?<!mfa_)[cC]hallenge'),
+              except: mayKnowTheChallenge),
+          isEmpty);
     });
 
     /// `.settings` is matched only where it can be a ROUTE's settings, and not
@@ -125,20 +142,33 @@ void main() {
     /// where before only the dot was. A route's payload reached through a
     /// variable of some other name still has to spell `arguments` to be read,
     /// which is the first alternative of this same pattern.
-    test('nothing the shell holds is carried by a route: no argument, no named route, no route settings', () {
+    test(
+        'nothing the shell holds is carried by a route: no argument, no named route, no route settings',
+        () {
       expect(
-          offences(RegExp(r'\barguments\b|RouteSettings|settingsOf\(|ModalRoute\.of\([^)]*\)[!?]*\.settings'
+          offences(RegExp(
+              r'\barguments\b|RouteSettings|settingsOf\(|ModalRoute\.of\([^)]*\)[!?]*\.settings'
               r'|\b[A-Za-z_]*[Rr]oute[A-Za-z_]*[!?]*\.settings\b'
               r'|pushNamed|pushReplacementNamed|onGenerateRoute|routeName')),
           isEmpty);
     });
 
-    test('the token store keeps the session, and has no word for the second step', () {
-      final String store =
-          File('lib/features/platform_admin/domain/repositories/platform_admin_token_store.dart').readAsStringSync();
+    test(
+        'the token store keeps the session, and has no word for the second step',
+        () {
+      final String store = File(
+              'lib/features/platform_admin/domain/repositories/platform_admin_token_store.dart')
+          .readAsStringSync();
 
-      expect(store, isNot(contains(RegExp(r'[cC]hallenge|[Mm]fa|[Rr]ecovery|SecondFactor|\bcode\b'))));
-      expect(RegExp(r'jsonEncode\(<String, Object\?>\{([^}]*)\}\)').firstMatch(store)!.group(1)!.trim(),
+      expect(
+          store,
+          isNot(contains(RegExp(
+              r'[cC]hallenge|[Mm]fa|[Rr]ecovery|SecondFactor|\bcode\b'))));
+      expect(
+          RegExp(r'jsonEncode\(<String, Object\?>\{([^}]*)\}\)')
+              .firstMatch(store)!
+              .group(1)!
+              .trim(),
           "'token': session.token,\n            'expires_at': session.expiresAt?.toUtc().toIso8601String(),");
     });
 
@@ -150,11 +180,16 @@ void main() {
       'lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart',
     ];
 
-    test('the fields an admin types a code into are the two the rules below are read from, and no others', () {
-      final RegExp readsATypedCode = RegExp(r'PlatformSecondFactorInput\.(code|recoveryCode)\(');
+    test(
+        'the fields an admin types a code into are the two the rules below are read from, and no others',
+        () {
+      final RegExp readsATypedCode =
+          RegExp(r'PlatformSecondFactorInput\.(code|recoveryCode)\(');
       final List<String> reading = <String>[
         for (final MapEntry<String, List<(int, String)>> file in code.entries)
-          if (file.value.any(((int, String) line) => line.$2.contains(readsATypedCode))) file.key,
+          if (file.value
+              .any(((int, String) line) => line.$2.contains(readsATypedCode)))
+            file.key,
       ]..sort();
 
       expect(reading, codeFields);
@@ -163,13 +198,17 @@ void main() {
     test(
         'no field of the shell takes part in autofill, and a code field corrects, suggests and remembers nothing',
         () {
-      expect(offences(RegExp(r'autofillHints\s*:|AutofillGroup|AutofillHints\.|autofillConfiguration')), isEmpty);
+      expect(
+          offences(RegExp(
+              r'autofillHints\s*:|AutofillGroup|AutofillHints\.|autofillConfiguration')),
+          isEmpty);
 
       for (final String path in codeFields) {
         final String source = File(path).readAsStringSync();
         expect(source, contains('autocorrect: false'), reason: path);
         expect(source, contains('enableSuggestions: false'), reason: path);
-        expect(source, contains('enableIMEPersonalizedLearning: false'), reason: path);
+        expect(source, contains('enableIMEPersonalizedLearning: false'),
+            reason: path);
       }
     });
 
@@ -177,17 +216,25 @@ void main() {
         'what is typed is emptied when the screen is left, and the one timer of the shell is cancelled with its screen',
         () {
       for (final String path in codeFields) {
-        expect(RegExp(r'void dispose\(\) \{[^}]*_code\.clear\(\);').hasMatch(File(path).readAsStringSync()), isTrue,
+        expect(
+            RegExp(r'void dispose\(\) \{[^}]*_code\.clear\(\);')
+                .hasMatch(File(path).readAsStringSync()),
+            isTrue,
             reason: path);
       }
 
-      final String screen =
-          File('lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart').readAsStringSync();
+      final String screen = File(
+              'lib/features/platform_admin/screens/platform_admin_second_factor_screen.dart')
+          .readAsStringSync();
 
-      expect(RegExp(r'void dispose\(\) \{[^}]*_timer\?\.cancel\(\);[^}]*_code\.clear\(\);').hasMatch(screen), isTrue);
+      expect(
+          RegExp(r'void dispose\(\) \{[^}]*_timer\?\.cancel\(\);[^}]*_code\.clear\(\);')
+              .hasMatch(screen),
+          isTrue);
       expect(
           offences(RegExp(r'\bTimer\b'),
-              except: (String path) => path.endsWith('platform_admin_second_factor_screen.dart')),
+              except: (String path) =>
+                  path.endsWith('platform_admin_second_factor_screen.dart')),
           isEmpty);
     });
   });
@@ -197,7 +244,8 @@ void main() {
         'reaches the shell through three files only: the registration of its objects, the entry on the login screen and the opening of a push',
         () {
       final List<String> reaching = <String>[
-        for (final FileSystemEntity entity in Directory('lib').listSync(recursive: true))
+        for (final FileSystemEntity entity
+            in Directory('lib').listSync(recursive: true))
           if (entity is File &&
               entity.path.endsWith('.dart') &&
               !entity.path.startsWith('lib/features/platform_admin/') &&
@@ -214,8 +262,12 @@ void main() {
       ]);
     });
 
-    test('and the one shared widget the shell asks more of keeps what it did for everyone else', () {
-      final String field = File('lib/common/basewidgets/textfeild/custom_text_feild_widget.dart').readAsStringSync();
+    test(
+        'and the one shared widget the shell asks more of keeps what it did for everyone else',
+        () {
+      final String field =
+          File('lib/common/basewidgets/textfeild/custom_text_feild_widget.dart')
+              .readAsStringSync();
 
       expect(field, contains('this.autocorrect = true,'));
       expect(field, contains('this.enableSuggestions = true,'));
@@ -224,19 +276,29 @@ void main() {
   });
 
   group('what leaves the phone, and what stays on it', () {
-    test('nothing prints and nothing logs: not a print, not a debugPrint, not a logger', () {
+    test(
+        'nothing prints and nothing logs: not a print, not a debugPrint, not a logger',
+        () {
       expect(
-          offences(RegExp(r'\bprint\(|debugPrint|dart:developer|\blog\(|Logger|LogInterceptor|debugDumpApp')), isEmpty);
+          offences(RegExp(
+              r'\bprint\(|debugPrint|dart:developer|\blog\(|Logger|LogInterceptor|debugDumpApp')),
+          isEmpty);
     });
 
-    test('the preferences are not used to store anything, and are read only to learn the language', () {
+    test(
+        'the preferences are not used to store anything, and are read only to learn the language',
+        () {
       expect(
           offences(RegExp(r'SharedPreferences|shared_preferences'),
-              except: (String path) => path.endsWith('platform_admin_dependencies.dart')),
+              except: (String path) =>
+                  path.endsWith('platform_admin_dependencies.dart')),
           isEmpty);
       expect(
-          offences(RegExp(r'\.(setString|setBool|setInt|setDouble|setStringList|remove|clear|reload)\('),
-              except: (String path) => !path.endsWith('platform_admin_dependencies.dart')),
+          offences(
+              RegExp(
+                  r'\.(setString|setBool|setInt|setDouble|setStringList|remove|clear|reload)\('),
+              except: (String path) =>
+                  !path.endsWith('platform_admin_dependencies.dart')),
           isEmpty);
     });
 
@@ -247,10 +309,13 @@ void main() {
           isEmpty);
     });
 
-    test('the only secure storage is the token store, and it never clears more than its own key', () {
+    test(
+        'the only secure storage is the token store, and it never clears more than its own key',
+        () {
       expect(
           offences(RegExp(r'FlutterSecureStorage|flutter_secure_storage'),
-              except: (String path) => path.endsWith('platform_admin_token_store.dart')),
+              except: (String path) =>
+                  path.endsWith('platform_admin_token_store.dart')),
           isEmpty);
       expect(offences(RegExp(r'deleteAll|readAll')), isEmpty);
     });
@@ -263,11 +328,13 @@ void main() {
           isEmpty);
     });
 
-    test('no response is kept by the HTTP layer: the cache interceptors and the seller response cache are not used',
+    test(
+        'no response is kept by the HTTP layer: the cache interceptors and the seller response cache are not used',
         () {
       expect(
-          offences(
-              RegExp(r'CacheInterceptor|CacheOptions|dio_cache|http_cache|DioCacheInterceptor', caseSensitive: false)),
+          offences(RegExp(
+              r'CacheInterceptor|CacheOptions|dio_cache|http_cache|DioCacheInterceptor',
+              caseSensitive: false)),
           isEmpty);
     });
   });
@@ -281,19 +348,24 @@ void main() {
       'platform_admin_theme_repository.dart',
       'platform_admin_commerce_repository.dart',
     ]
-        .expand((String file) => code['lib/features/platform_admin/domain/repositories/$file']!)
+        .expand((String file) =>
+            code['lib/features/platform_admin/domain/repositories/$file']!)
         .map(((int, String) line) => line.$2)
         .join('\n');
 
     /// One record per method of the repository that reaches the server: its name, the path it asks for, whether it
     /// DECLARES a market of its caller, and whether it SENDS one to the server. Read from the source, so a method
     /// added tomorrow is in it without anybody adding it.
-    final List<({String method, String path, bool declares, bool sends})> calls =
-        <({String method, String path, bool declares, bool sends})>[];
+    final List<({String method, String path, bool declares, bool sends})>
+        calls = <({String method, String path, bool declares, bool sends})>[];
 
-    for (final String chunk in repository.split(RegExp(r'\n  (?=Future<|@override)'))) {
-      final RegExpMatch? path = RegExp("(?:apiClient\\.\\w+|_one|_list|_write)\\(\\s*(?:\\w+ == null\\s*\\?\\s*)?'([^']+)'").firstMatch(chunk);
-      final RegExpMatch? method = RegExp(r'Future<[^(]*>\s+(\w+)\(').firstMatch(chunk);
+    for (final String chunk
+        in repository.split(RegExp(r'\n  (?=Future<|@override)'))) {
+      final RegExpMatch? path = RegExp(
+              "(?:apiClient\\.\\w+|_one|_list|_write)\\(\\s*(?:\\w+ == null\\s*\\?\\s*)?'([^']+)'")
+          .firstMatch(chunk);
+      final RegExpMatch? method =
+          RegExp(r'Future<[^(]*>\s+(\w+)\(').firstMatch(chunk);
       if (path == null || method == null) {
         continue;
       }
@@ -302,7 +374,8 @@ void main() {
         method: method.group(1)!,
         path: path.group(1)!,
         declares: chunk.contains('required String market'),
-        sends: RegExp(r"'market': market|\bmarket: market|_pageOf\(market").hasMatch(chunk),
+        sends: RegExp(r"'market': market|\bmarket: market|_pageOf\(market")
+            .hasMatch(chunk),
       ));
     }
 
@@ -313,49 +386,98 @@ void main() {
     /// `MarketSelector`; this one catches the CALL that asks for such data and names no market, which is the same
     /// mistake made from the phone. A drill-down added to either side without the other noticing fails here.
     const Map<String, String> sendNoMarket = <String, String>{
-      'signIn': '/auth/login -- no grant exists yet for a market to come out of',
-      'signInWithSecondFactor': '/auth/mfa -- the second step of that same sign-in',
-      'stepUp': '/auth/step-up -- proving the person again, which belongs to the session and not to a market',
-      'restore': '/me -- who the viewer is and which markets they may see, which is where the markets below come from',
+      'signIn':
+          '/auth/login -- no grant exists yet for a market to come out of',
+      'signInWithSecondFactor':
+          '/auth/mfa -- the second step of that same sign-in',
+      'stepUp':
+          '/auth/step-up -- proving the person again, which belongs to the session and not to a market',
+      'restore':
+          '/me -- who the viewer is and which markets they may see, which is where the markets below come from',
       'profile': '/me -- the same read, asked for again',
       'signOut': '/auth/logout -- ending this session',
-      'markets': '/markets -- the markets themselves, bounded by the grant rather than by a parameter',
-      'sessions': "/sessions -- this admin's own sessions, which belong to a person and not to a market",
+      'markets':
+          '/markets -- the markets themselves, bounded by the grant rather than by a parameter',
+      'sessions':
+          "/sessions -- this admin's own sessions, which belong to a person and not to a market",
       'endSession': '/sessions/{id} -- ending one of them',
       'endOtherSessions': '/sessions -- ending the rest of them',
-      'devices': "/devices -- this admin's own phones, for the reason the sessions are",
-      'registerDevice': '/devices -- registering this phone; the server names its topics from the grant',
+      'devices':
+          "/devices -- this admin's own phones, for the reason the sessions are",
+      'registerDevice':
+          '/devices -- registering this phone; the server names its topics from the grant',
       'forgetDevice': '/devices/{id} -- forgetting one of them',
-      'auditLogs': "/audit-logs -- the viewer's own actions, already bounded by the grant",
-      // The calls whose market is the ROW'S and not the caller's: three acts of daily operations and one read. Each
+      'auditLogs':
+          "/audit-logs -- the viewer's own actions, already bounded by the grant",
+      // The calls whose market is the ROW'S and not the caller's. Each
       // names the row in its path and nothing else, and the server resolves that row against the live grant, which IS
       // the market check. A client that could name a market here could name another market's row (GCC-20 level 2).
       //
       // They are not an exception to the rule above; they are the rule read the other way. A market is named where
       // there is no row to take one from -- a note, a setting, a seller-task decision -- and never where there is.
-      'assignSupportIssue': "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
-      'askStockReview': "/stock-reviews -- the product's own market, read off the row (L2-2)",
-      'acknowledgeAlert': "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
-      'ownProduct': "/own-products/{id} -- the product's own market, read off the row (F-036)",
-      'writeProductWords': "/own-products/{id}/words -- the product's own market, read off the row (F-036)",
-      'addProductPicture': "/own-products/{id}/pictures -- the product's own market, read off the row (F-036)",
-      'showOrHideProduct': "/own-products/{id}/visibility -- the product's own market, read off the row (F-036)",
-      'writeProductDetails': "/own-products/{id}/details -- the product's own market, read off the row (F-048)",
-      'figures': "/own-products/{id}/figures -- the product's own market, read off the row (F-048)",
-      'setPrice': "/own-products/{id}/price -- the product's own market, read off the row (F-048)",
-      'setStock': "/own-products/{id}/stock -- the product's own market, read off the row (F-048)",
-      'orderStep': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
-      'moveOrder': "/orders/{id}/step -- the order's own market, read off the row (F-036)",
-      'openOrCloseSupportIssue': "/support-issues/{id}/status -- the issue's own market, read off the row (F-036)",
-      'themes': '/themes -- the markets and the theme of each, bounded by the grant as the markets are (F-037)',
-      'alertEntities': "/alerts/{id} -- the alert's own market too: what is behind it is read for that market alone",
+      'assignSupportIssue':
+          "/support-issues/{id}/assignment -- the issue's own market, read off the row (L2-1)",
+      'askStockReview':
+          "/stock-reviews -- the product's own market, read off the row (L2-2)",
+      'acknowledgeAlert':
+          "/alerts/{id}/acknowledgement -- the alert's own market, resolved from the live list (L2-3)",
+      'ownProduct':
+          "/own-products/{id} -- the product's own market, read off the row (F-036)",
+      'writeProductWords':
+          "/own-products/{id}/words -- the product's own market, read off the row (F-036)",
+      'addProductPicture':
+          "/own-products/{id}/pictures -- the product's own market, read off the row (F-036)",
+      'showOrHideProduct':
+          "/own-products/{id}/visibility -- the product's own market, read off the row (F-036)",
+      'writeProductDetails':
+          "/own-products/{id}/details -- the product's own market, read off the row (F-048)",
+      'figures':
+          "/own-products/{id}/figures -- the product's own market, read off the row (F-048)",
+      'setPrice':
+          "/own-products/{id}/price -- the product's own market, read off the row (F-048)",
+      'setStock':
+          "/own-products/{id}/stock -- the product's own market, read off the row (F-048)",
+      'orderStep':
+          "/orders/{id}/step -- the order's own market, read off the row (F-036)",
+      'moveOrder':
+          "/orders/{id}/step -- the order's own market, read off the row (F-036)",
+      'orderEnding':
+          "/orders/{id}/delivery, /cancellation -- the order's own market, read off the row (SEL-04)",
+      'endOrder':
+          "/orders/{id}/delivery, /cancellation -- the order's own market, read off the row (SEL-04)",
+      'orderRider':
+          "/orders/{id}/rider -- the order's own market, read off the row (SEL-04)",
+      'appointRider':
+          "/orders/{id}/rider -- the order's own market, read off the row (SEL-04)",
+      'offlinePayment':
+          "/orders/{id}/offline-payment -- the order's own market, read off the row (SEL-04)",
+      'confirmOfflinePayment':
+          "/orders/{id}/offline-payment -- the order's own market, read off the row (SEL-04)",
+      'openOrCloseSupportIssue':
+          "/support-issues/{id}/status -- the issue's own market, read off the row (F-036)",
+      'conversation':
+          "/support-issues/{id}/answers -- the issue's own market, read off the row (SEL-04)",
+      'answerCustomer':
+          "/support-issues/{id}/answers -- the issue's own market, read off the row (SEL-04)",
+      'themes':
+          '/themes -- the markets and the theme of each, bounded by the grant as the markets are (F-037)',
+      'alertEntities':
+          "/alerts/{id} -- the alert's own market too: what is behind it is read for that market alone",
     };
 
-    test('the calls that send no market are these, and every other call sends one', () {
+    test(
+        'the calls that send no market are these, and every other call sends one',
+        () {
       final Map<String, String> sending = <String, String>{
-        for (final ({String method, String path, bool declares, bool sends}) call in calls)
+        for (final ({
+          String method,
+          String path,
+          bool declares,
+          bool sends
+        }) call in calls)
           if (!call.sends)
-            call.method: sendNoMarket[call.method] ?? 'ASKS THE SERVER FOR MARKET DATA AND NAMES NO MARKET',
+            call.method: sendNoMarket[call.method] ??
+                'ASKS THE SERVER FOR MARKET DATA AND NAMES NO MARKET',
       };
 
       // Both halves, as the backend's own list is: a call that reads a market and forgets to name one appears here
@@ -363,14 +485,31 @@ void main() {
       expect(sending, sendNoMarket);
     });
 
-    test('a call that takes a market from its caller sends that market, and no other call sends one', () {
-      expect(calls.map((({String method, String path, bool declares, bool sends}) call) => call.path),
-          containsAll(<String>['/offers', r'/offers/$offerId/state', r'/coupons/$couponId', '/product-sets', '/theme-publication']),
+    test(
+        'a call that takes a market from its caller sends that market, and no other call sends one',
+        () {
+      expect(
+          calls.map((({
+                    String method,
+                    String path,
+                    bool declares,
+                    bool sends
+                  }) call) =>
+              call.path),
+          containsAll(<String>[
+            '/offers',
+            r'/offers/$offerId/state',
+            r'/coupons/$couponId',
+            '/product-sets',
+            '/theme-publication'
+          ]),
           reason: 'the calls of the newest repository are read here too');
 
-      for (final ({String method, String path, bool declares, bool sends}) call in calls) {
+      for (final ({String method, String path, bool declares, bool sends}) call
+          in calls) {
         expect(call.sends, call.declares,
-            reason: '${call.method} (${call.path}) declares=${call.declares} sends=${call.sends}');
+            reason:
+                '${call.method} (${call.path}) declares=${call.declares} sends=${call.sends}');
       }
     });
   });
@@ -386,23 +525,33 @@ void main() {
 
     test('no screen of theirs holds a list of markets of its own', () {
       expect(everyNewScreen(), isNotEmpty);
-      expect(everyNewScreen(), isNot(matches(RegExp("'(SA|AE|KW|QA|BH|OM|EG)'"))),
+      expect(
+          everyNewScreen(), isNot(matches(RegExp("'(SA|AE|KW|QA|BH|OM|EG)'"))),
           reason: 'which markets there are is the server\'s to say');
     });
 
     String callsOf(List<String> parts) => parts
-        .expand((String part) => code['lib/features/platform_admin/domain/repositories/platform_admin_${part}_repository.dart']!)
+        .expand((String part) => code[
+            'lib/features/platform_admin/domain/repositories/platform_admin_${part}_repository.dart']!)
         .map(((int, String) line) => line.$2)
         .join('\n');
 
-    test('no call of theirs starts a campaign, delivers, cancels, refunds or gives a permission', () {
-      expect(callsOf(<String>['management', 'theme', 'commerce']),
-          isNot(matches(RegExp('campaigns/|deliver|cancel|refund|permission|activate', caseSensitive: false))));
+    test(
+        'no call of theirs starts a campaign, delivers, cancels, refunds or gives a permission',
+        () {
+      expect(
+          callsOf(<String>['management', 'theme', 'commerce']),
+          isNot(matches(RegExp(
+              'campaigns/|deliver|cancel|refund|permission|activate',
+              caseSensitive: false))));
     });
 
-    test('a price, a stock and a published theme are sent with what was on the page', () {
+    test(
+        'a price, a stock and a published theme are sent with what was on the page',
+        () {
       final String services = <String>['commerce', 'theme']
-          .expand((String part) => code['lib/features/platform_admin/domain/services/platform_admin_${part}_service.dart']!)
+          .expand((String part) => code[
+              'lib/features/platform_admin/domain/services/platform_admin_${part}_service.dart']!)
           .map(((int, String) line) => line.$2)
           .join('\n');
 
@@ -419,22 +568,31 @@ void main() {
     /// the sentence explaining that it has none. The file's own `code` map already drops comments, for exactly this
     /// reason, and these six reads were the ones that went round it to `readAsStringSync()`.
     String theCall(String method) {
-      final String repository = code['lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
+      final String repository = code[
+              'lib/features/platform_admin/domain/repositories/platform_admin_repository.dart']!
           .map(((int, String) line) => line.$2)
           .join('\n');
       final int start = repository.indexOf(method);
-      expect(start, greaterThan(-1), reason: '$method is not in the repository at all');
+      expect(start, greaterThan(-1),
+          reason: '$method is not in the repository at all');
 
       return repository.substring(start, repository.indexOf('      );', start));
     }
 
-    test('are reached only by a grant that holds the capability AND is of the class', () {
+    test(
+        'are reached only by a grant that holds the capability AND is of the class',
+        () {
       // A capability is not a level, and the home screen is where the app says so:
       // a tab whose actions belong to a class is offered when `can()` AND
       // `isAtLeast()` are both true, never on the capability alone.
-      final String home = File('lib/features/platform_admin/screens/platform_admin_home_screen.dart').readAsStringSync();
+      final String home = File(
+              'lib/features/platform_admin/screens/platform_admin_home_screen.dart')
+          .readAsStringSync();
 
-      expect(home, contains('_controller.can(tab.capability) && _controller.isAtLeast(tab.level)'));
+      expect(
+          home,
+          contains(
+              '_controller.can(tab.capability) && _controller.isAtLeast(tab.level)'));
       expect(home, contains('PlatformAdminLevel.dailyOperations'));
     });
 
@@ -450,7 +608,8 @@ void main() {
       expect(call, isNot(contains('market:')));
     });
 
-    test('send no market with a stock review either: it is the product\'s own', () {
+    test('send no market with a stock review either: it is the product\'s own',
+        () {
       final String call = theCall('askStockReview');
 
       expect(call, contains("'product_id': productId"));
@@ -467,7 +626,9 @@ void main() {
       expect(call, contains("'note': note"));
     });
 
-    test('send no market with an alert acknowledgement either: it is the alert\'s own', () {
+    test(
+        'send no market with an alert acknowledgement either: it is the alert\'s own',
+        () {
       // The server resolves the id in the path against the live list for this grant, which IS the
       // market check. A client that could name a market could name another's (L2-3).
       final String call = theCall('acknowledgeAlert');
@@ -477,7 +638,9 @@ void main() {
       expect(call, isNot(contains('market:')));
     });
 
-    test('a market setting change sends a market AND sends `value` even when it is null', () {
+    test(
+        'a market setting change sends a market AND sends `value` even when it is null',
+        () {
       // The market, because a setting is OF a market and there is no row to take one from. And `value`
       // unconditionally, because null is how a setting is CLEARED -- a decision, not an omission, and a
       // body that left the key out would be asking the server to guess which (L2-5).
@@ -486,10 +649,13 @@ void main() {
       expect(call, contains("'market': market"));
       expect(call, contains("'setting': setting"));
       expect(call, contains("'value': value"));
-      expect(call, isNot(contains('if (value')), reason: 'null must be SENT, not left out');
+      expect(call, isNot(contains('if (value')),
+          reason: 'null must be SENT, not left out');
     });
 
-    test('a seller-task decision sends a market, a shop, a task and a decision, and the reason only when given', () {
+    test(
+        'a seller-task decision sends a market, a shop, a task and a decision, and the reason only when given',
+        () {
       // The market, because a decision is OF a market and there is no row to take one from -- unlike the
       // stock review and the alert acknowledgement, whose market is the row's. The note is left OUT when
       // there is none, which is the opposite call from `value` above and for the opposite reason: an
@@ -500,10 +666,12 @@ void main() {
       expect(call, contains("'seller_id': sellerId"));
       expect(call, contains("'task': task"));
       expect(call, contains("'decision': decision"));
-      expect(call, contains("if (note != null && note.isNotEmpty) 'note': note"));
+      expect(
+          call, contains("if (note != null && note.isNotEmpty) 'note': note"));
     });
 
-    test('the app never decides for itself which tasks may be decided about', () {
+    test('the app never decides for itself which tasks may be decided about',
+        () {
       // The three tasks, the two decisions and the out-of-scope list are all read from the server's meta.
       // A list hard-coded here would be a second answer to the question the server already answers, and the
       // one that is wrong is the one nobody tested (L2-6).
@@ -513,29 +681,39 @@ void main() {
 
       expect(screen, contains('scope.tasksInScope'));
       expect(screen, contains('scope.notInScope'));
-      expect(screen, isNot(contains("'payouts.request'")), reason: 'the tasks are the server\'s list, never the app\'s');
+      expect(screen, isNot(contains("'payouts.request'")),
+          reason: 'the tasks are the server\'s list, never the app\'s');
       expect(screen, isNot(contains("'promotions.manage'")));
       expect(screen, isNot(contains("'staff.manage'")));
     });
 
-    test('name the capability by the word the server uses, not by the enum\'s own', () {
-      final String capabilities =
-          File('lib/features/platform_admin/domain/models/platform_admin_capability_models.dart').readAsStringSync();
+    test(
+        'name the capability by the word the server uses, not by the enum\'s own',
+        () {
+      final String capabilities = File(
+              'lib/features/platform_admin/domain/models/platform_admin_capability_models.dart')
+          .readAsStringSync();
 
       expect(capabilities, contains("supportAssignment('support_assignment')"));
       expect(capabilities, contains('capability.wireName == value'));
     });
 
-    test('are refused by a class the app has never heard of, rather than compared as numbers', () {
-      final String level = File('lib/features/platform_admin/domain/models/platform_admin_level.dart').readAsStringSync();
-      final String profile =
-          File('lib/features/platform_admin/domain/models/platform_admin_session_models.dart').readAsStringSync();
+    test(
+        'are refused by a class the app has never heard of, rather than compared as numbers',
+        () {
+      final String level = File(
+              'lib/features/platform_admin/domain/models/platform_admin_level.dart')
+          .readAsStringSync();
+      final String profile = File(
+              'lib/features/platform_admin/domain/models/platform_admin_session_models.dart')
+          .readAsStringSync();
 
       // `parse` answers null for a level this build does not know, and `isAtLeast`
       // reads that null as false: a grant row at a level nobody implemented is
       // offered nothing, which is what the server does with one too.
       expect(level, contains('static PlatformAdminLevel? parse(int value)'));
-      expect(profile, contains('return held != null && held.value >= needed.value;'));
+      expect(profile,
+          contains('return held != null && held.value >= needed.value;'));
     });
   });
 }

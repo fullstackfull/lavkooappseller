@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_segments_widget.dart';
 import 'package:syriacosmeticsmanger/features/shipping/domain/models/category_wise_shipping_model.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -100,8 +101,9 @@ class ShelfOfADepartmentWidget extends StatelessWidget {
   }
 
   Widget _rule(BuildContext context, LavkooPalette palette) {
-    final String price =
-        '${PriceConverter.currencyMark(context)} ${delivery.cost.text.trim()}';
+    final String price = AmountInWords.typed(delivery.cost.text.trim(),
+        mark: PriceConverter.currencyMark(context),
+        language: AmountInWords.languageOf(context));
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),

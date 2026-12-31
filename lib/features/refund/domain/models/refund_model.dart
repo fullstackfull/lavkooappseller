@@ -24,29 +24,30 @@ class RefundModel {
   OrderDetails? orderDetails;
   Order? order;
 
-
   RefundModel(
       {this.id,
-        this.orderDetailsId,
-        this.customerId,
-        this.status,
-        this.amount,
-        this.productId,
-        this.orderId,
-        this.refundReason,
-        this.images,
-        this.imagesFullUrl,
-        this.createdAt,
-        this.updatedAt,
-        this.product,
-        this.customer,
-        this.approvedNote,
-        this.rejectedNote,
-        this.paymentInfo,
-        this.changeBy,
-        this.orderDetails,
-        this.order
-      });
+      this.orderDetailsId,
+      this.customerId,
+      this.status,
+      this.amount,
+      this.productId,
+      this.orderId,
+      this.refundReason,
+      this.images,
+      this.imagesFullUrl,
+      this.createdAt,
+      this.updatedAt,
+      this.product,
+      this.customer,
+      this.approvedNote,
+      this.rejectedNote,
+      this.paymentInfo,
+      this.changeBy,
+      this.orderDetails,
+      this.order});
+
+  /// Asked for from an order that was placed without an account.
+  bool isOfAGuest = false;
 
   RefundModel.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -57,26 +58,30 @@ class RefundModel {
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];
-    if(json['images']!=null && json['images'] is List){
+    if (json['images'] != null && json['images'] is List) {
       images = json['images'].cast<String>();
     }
     if (json['images_full_url'] != null) {
-        imagesFullUrl = <ImageFullUrl>[];
+      imagesFullUrl = <ImageFullUrl>[];
       json['images_full_url'].forEach((v) {
         imagesFullUrl!.add(ImageFullUrl.fromJson(v));
       });
     }
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
-    product = json['product'] != null ? Product.fromJson(json['product']) : null;
+    product =
+        json['product'] != null ? Product.fromJson(json['product']) : null;
     approvedNote = json['approved_note'];
     rejectedNote = json['rejected_note'];
     paymentInfo = json['payment_info'];
     changeBy = json['change_by'];
-    customer = json['customer'] != null ? Customer.fromJson(json['customer']) : null;
-    orderDetails = json['order_details'] != null ? OrderDetails.fromJson(json['order_details']) : null;
+    isOfAGuest = json['is_guest'] == true || json['is_guest'] == 1;
+    customer =
+        json['customer'] != null ? Customer.fromJson(json['customer']) : null;
+    orderDetails = json['order_details'] != null
+        ? OrderDetails.fromJson(json['order_details'])
+        : null;
     order = json['order'] != null ? Order.fromJson(json['order']) : null;
-
   }
 
   Map<String, dynamic> toJson() {
@@ -132,26 +137,24 @@ class Product {
   String? discountType;
   String? pType;
 
-
   Product(
       {this.id,
-        this.addedBy,
-        this.userId,
-        this.name,
-        this.slug,
-        this.unit,
-        this.refundable,
-        this.thumbnail,
-        this.thumbnailFullUrl,
-        this.variantProduct,
-        this.attributes,
-        this.choiceOptions,
-        this.variation,
-        this.unitPrice,
-        this.discount,
-        this.discountType,
-        this.pType
-      });
+      this.addedBy,
+      this.userId,
+      this.name,
+      this.slug,
+      this.unit,
+      this.refundable,
+      this.thumbnail,
+      this.thumbnailFullUrl,
+      this.variantProduct,
+      this.attributes,
+      this.choiceOptions,
+      this.variation,
+      this.unitPrice,
+      this.discount,
+      this.discountType,
+      this.pType});
 
   Product.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -162,9 +165,9 @@ class Product {
     unit = json['unit'];
     refundable = json['refundable'];
     thumbnail = json['thumbnail'];
-    if(json['variant_product']!=null){
+    if (json['variant_product'] != null) {
       variantProduct = int.parse(json['variant_product'].toString());
-    }else{
+    } else {
       variantProduct = 0;
     }
 
@@ -175,10 +178,9 @@ class Product {
     discount = doubleOf(json['discount']);
     discountType = json['discount_type'];
     thumbnailFullUrl = json['thumbnail_full_url'] != null
-      ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
-      : null;
+        ? ImageFullUrl.fromJson(json['thumbnail_full_url'])
+        : null;
     pType = json['product_type'];
-
   }
 
   Map<String, dynamic> toJson() {
@@ -209,16 +211,11 @@ class OrderDetails {
   String? orderType;
   String? paymentMethod;
 
-  OrderDetails({
-    this.variant,
-    this.paymentStatus,
-    this.orderType,
-    this.paymentMethod
-
-   });
+  OrderDetails(
+      {this.variant, this.paymentStatus, this.orderType, this.paymentMethod});
 
   OrderDetails.fromJson(Map<String, dynamic> json) {
-    if(json['variant']!=null){
+    if (json['variant'] != null) {
       variant = json['variant'];
     }
     paymentStatus = json['payment_status'];
@@ -243,14 +240,21 @@ class Order {
   /// The currency the order was placed in, where the server names it.
   String? currencyCode;
 
-  Order({this.id, this.paymentMethod, this.orderType, this.paymentStatus, this.currencyCode});
+  Order(
+      {this.id,
+      this.paymentMethod,
+      this.orderType,
+      this.paymentStatus,
+      this.currencyCode});
 
   Order.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     paymentMethod = json['payment_method'];
     orderType = json['order_type'];
     paymentStatus = json['payment_status'];
-    currencyCode = double.tryParse('${json['currency_rate'] ?? 1}') == 1 ? json['currency_code'] : null;
+    currencyCode = double.tryParse('${json['currency_rate'] ?? 1}') == 1
+        ? json['currency_code']
+        : null;
   }
 
   Map<String, dynamic> toJson() {

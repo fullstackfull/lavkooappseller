@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapters.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_figure_input_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_price_stage_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -42,7 +43,9 @@ class AddProductNextScreen extends StatelessWidget {
             ),
           ChapterPartWidget(
             title: getTranslated(
-                draft.isPhysical ? 'how_it_is_ordered' : 'how_a_file_is_ordered',
+                draft.isPhysical
+                    ? 'how_it_is_ordered'
+                    : 'how_a_file_is_ordered',
                 context)!,
             children: <Widget>[
               at(ProductPart.smallestOrder, _smallestOrder(context)),
@@ -60,7 +63,7 @@ class AddProductNextScreen extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
             for (final TaxVatModel tax in draft.taxes.taxVatList)
               LavkooChipWidget(
-                label: '${tax.name}: ${tax.taxRate}%',
+                label: '${tax.name}: ${AmountInWords.percent('${tax.taxRate}', language: AmountInWords.languageOf(context))}',
                 isChosen: draft.taxes.isSelected(tax),
                 onTap: () => draft.taxes.isSelected(tax)
                     ? draft.taxes.removeToSelectedTaxList(tax)
@@ -148,7 +151,7 @@ class AddProductNextScreen extends StatelessWidget {
           ProductFigureInputWidget.amount(
             controller: draft.form.shippingCostController,
             label: getTranslated('shipping_cost', context)!,
-            money: draft.original?.money,
+            money: draft.money,
             fault: draft.fault(ProductPart.shipping, context),
             isLast: true,
           ),

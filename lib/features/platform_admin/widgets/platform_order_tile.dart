@@ -13,16 +13,21 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// made from carries neither.
 ///
 /// The tile does not open: this part of the API lists orders and has no page of one. An operator who may move an order a
-/// step on is given [onMove].
+/// step on is given [onMove], and one who may bring it to its end, or say who carries it, [onSettle].
 class PlatformOrderTile extends StatelessWidget {
   final PlatformOrderModel order;
   final VoidCallback? onMove;
+  final VoidCallback? onSettle;
 
   /// Whether the road ends here, which is where the list of its day does.
   final bool isLast;
 
   const PlatformOrderTile(
-      {super.key, required this.order, this.onMove, this.isLast = false});
+      {super.key,
+      required this.order,
+      this.onMove,
+      this.onSettle,
+      this.isLast = false});
 
   @override
   Widget build(BuildContext context) {
@@ -66,17 +71,27 @@ class PlatformOrderTile extends StatelessWidget {
                   style:
                       LavkooType.note.copyWith(color: palette.secondText)),
             ]),
-            if (onMove != null)
+            if (onMove != null || onSettle != null)
               Padding(
                 padding: const EdgeInsets.only(top: 9),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    style: platformActionStyle(context),
-                    onPressed: onMove,
-                    child: Text(
-                        getTranslated('platform_admin_move_order', context)!),
-                  ),
+                  child: Wrap(spacing: 8, runSpacing: 6, children: <Widget>[
+                    if (onMove != null)
+                      TextButton(
+                        style: platformActionStyle(context),
+                        onPressed: onMove,
+                        child: Text(getTranslated(
+                            'platform_admin_move_order', context)!),
+                      ),
+                    if (onSettle != null)
+                      TextButton(
+                        style: platformActionStyle(context),
+                        onPressed: onSettle,
+                        child: Text(getTranslated(
+                            'platform_admin_order_deeds', context)!),
+                      ),
+                  ]),
                 ),
               ),
           ]),

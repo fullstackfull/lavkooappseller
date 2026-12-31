@@ -8,13 +8,15 @@ import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_pro
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/variation_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/add_product_model.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart';
-import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart' as edited show Translations;
+import 'package:syriacosmeticsmanger/features/addProduct/domain/models/edt_product_model.dart'
+    as edited show Translations;
 import 'package:syriacosmeticsmanger/features/addProduct/domain/services/add_product_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/ai/domain/models/ai_meta_seo_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/screens/product_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
+import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
 import 'package:syriacosmeticsmanger/helper/api_checker.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
@@ -49,6 +51,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
       <({String bare, String written})>[];
 
   final TextEditingController productCode = TextEditingController();
+  final TextEditingController barcode = TextEditingController();
   final TextEditingController unitPriceController = TextEditingController();
   final TextEditingController discountController = TextEditingController();
   final TextEditingController shippingCostController = TextEditingController();
@@ -99,19 +102,31 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
   bool get isLoading => _isLoading;
 
   /// Lays out what [product] has already, or an empty form. The words in every language are read by [getEditProduct].
-  void fill(BuildContext context, Product? product) {
+  /// Writes [product] into the form. A new one made after it gets a code of its own, no barcode, and the amounts only where
+  /// they are in the money it will be sold in.
+  void fill(BuildContext context, Product? product, {bool isCopy = false}) {
+    final bool keepsItsFigures =
+        !isCopy || ProductMoney.isThatOfTheApp(product?.money);
     String inItsMoney(double? amount) =>
-        PriceConverter.convertPriceWithoutSymbol(context, amount ?? 0,
-            money: product?.money);
+        PriceConverter.convertPriceWithoutSymbol(
+            context, keepsItsFigures ? amount ?? 0 : 0,
+            money: isCopy ? null : product?.money);
 
     _editProduct = null;
-    productCode.text = product == null ? ProductHelper.generateSKU() : product.code ?? '';
-    unitPriceController.text = product == null ? '' : inItsMoney(product.unitPrice);
-    shippingCostController.text = product == null ? '0' : inItsMoney(product.shippingCost);
+    productCode.text = product == null || isCopy
+        ? ProductHelper.generateSKU()
+        : product.code ?? '';
+    barcode.text = isCopy ? '' : product?.barcode ?? '';
+    unitPriceController.text = product == null || !keepsItsFigures
+        ? ''
+        : inItsMoney(product.unitPrice);
+    shippingCostController.text =
+        product == null ? '0' : inItsMoney(product.shippingCost);
     minimumOrderQuantityController.text = '${product?.minimumOrderQty ?? 1}';
     youtubeLinkController.text = product?.videoUrl ?? '';
 
-    _discountTypeIndex = product == null || product.discountType == 'percent' ? 0 : 1;
+    _discountTypeIndex =
+        product == null || product.discountType == 'percent' ? 0 : 1;
     discountController.text = product == null
         ? '0'
         : _discountTypeIndex == 0
@@ -160,9 +175,10 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
     ];
     _descriptionsAsTheyWere = <({String bare, String written})>[
       for (final Language language in languageList)
-        _withItsBareWords(_writtenIn(language.code, 'description', edtProduct) ??
-            edtProduct?.details ??
-            ''),
+        _withItsBareWords(
+            _writtenIn(language.code, 'description', edtProduct) ??
+                edtProduct?.details ??
+                ''),
     ];
     _descriptionControllerList = <TextEditingController>[
       for (final ({String bare, String written}) description
@@ -233,17 +249,21 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
   }
 
   /// Reads the words of a product in every language, its files and how it may be found.
-  Future<void> getEditProduct(int? id) async {
+  Future<void> getEditProduct(int? id,
+      {bool isForACopy = false, bool keepsItsFigures = true}) async {
     _editProduct = null;
     readsAgain();
     final ApiResponse answer = await shopServiceInterface.getEditProduct(id);
     if (answer.response?.statusCode == 200) {
       final EditProductModel product =
           EditProductModel.fromJson(answer.response!.data);
-      if (product.seoInfo != null) convertSeoInfoToMetaSeoInfo(product.seoInfo!);
+      if (product.seoInfo != null) {
+        convertSeoInfoToMetaSeoInfo(product.seoInfo!);
+      }
       getTitleAndDescriptionList(_languages, product);
       Provider.of<DigitalProductController>(Get.context!, listen: false)
-          .initDigitalProductVariation(product);
+          .initDigitalProductVariation(product,
+              isForACopy: isForACopy, keepsItsFigures: keepsItsFigures);
       _editProduct = product;
     } else {
       wasNotRead(answer);
@@ -364,14 +384,22 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
         pictures.colorImageObject,
         tags,
         digital.digitalProductFileName,
-        isPhysical ? DigitalVariationModel() : digital.getDigitalVariationModel(),
+        isPhysical
+            ? DigitalVariationModel()
+            : digital.getDigitalVariationModel(),
         !isPhysical && digital.selectedDigitalVariation.isNotEmpty,
         token);
 
     final bool isTaken = answer.response?.statusCode == 200;
     if (isTaken) {
       await pictures.onDeleteColorImages(product);
-      _leave(isAdd: isAdd);
+      final Object? told = answer.response?.data;
+      _leave(
+          said: isAdd
+              ? 'product_added_successfully'
+              : told is Map && told['waiting_change'] != null
+                  ? 'change_waits_buyers_see_it_as_it_was'
+                  : 'product_updated_successfully');
       pictures.removeProductImage();
       emptyDigitalProductData();
     } else {
@@ -384,22 +412,20 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
     return isTaken;
   }
 
-  void _leave({required bool isAdd}) {
+  void _leave({required String said}) {
     productCode.clear();
+    barcode.clear();
     _titleControllerList.clear();
     _descriptionControllerList.clear();
     resetMetaSeoInfo();
     Navigator.pushAndRemoveUntil(
         Get.context!,
         MaterialPageRoute<void>(
-            builder: (_) => const ProductListMenuScreen(fromNotification: true)),
+            builder: (_) =>
+                const ProductListMenuScreen(fromNotification: true)),
         (Route<dynamic> route) => false);
     showCustomSnackBarWidget(
-        getTranslated(
-            isAdd
-                ? 'product_added_successfully'
-                : 'product_updated_successfully',
-            Get.context!),
+        getTranslated(said, Get.context!),
         Get.context!,
         isError: false);
   }
@@ -408,6 +434,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
   void dispose() {
     for (final TextEditingController field in <TextEditingController>[
       productCode,
+      barcode,
       unitPriceController,
       discountController,
       shippingCostController,

@@ -189,6 +189,7 @@ class PlatformAdminFailure {
             'coupon_changed' ||
             'product_set_changed' ||
             'theme_version_changed' ||
+            'support_issue_changed' ||
             'theme_draft_in_use_changed' =>
               PlatformAdminFailureKind.changedMeanwhile,
             _ => PlatformAdminFailureKind.server,

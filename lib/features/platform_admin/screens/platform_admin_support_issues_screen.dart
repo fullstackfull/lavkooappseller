@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ac
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_step_up_dialog.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_assignee_sheet.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_conversation_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_support_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_watched_page.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
@@ -33,7 +34,8 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// **There is no customer in what it shows and nothing a customer wrote.** The
 /// server does not send either, so there is nothing here to hide: an operator
 /// reads the kind of issue and how long it has waited, which is what choosing
-/// who takes it needs.
+/// who takes it needs. The words of one issue are a page of their own, behind a
+/// key of their own ([PlatformCapability.customerAnswers]).
 ///
 /// A refusal for want of a recent second factor is the one the screen can clear:
 /// it offers the same dialog the export offers, and asks again with the code the
@@ -88,6 +90,11 @@ class PlatformAdminSupportIssuesScreen extends StatelessWidget {
                   ? () => _assign(context, controller, issue)
                   : null,
               onOpenOrClose: _openOrCloseOf(context, controller, issue),
+              onRead:
+                  operations?.may(PlatformCapability.customerAnswers) ?? false
+                      ? () => showPlatformConversation(context,
+                          part: operations!, issue: issue)
+                      : null,
             ),
         ],
         if (controller.supportIssuesHaveMore)

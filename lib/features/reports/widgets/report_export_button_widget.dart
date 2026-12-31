@@ -37,7 +37,7 @@ class ReportExportButtonWidget extends StatelessWidget {
   final List<ReportExportOption> options;
   const ReportExportButtonWidget({super.key, required this.options});
 
-  Future<void> _download(BuildContext context, ReportExportOption option) async {
+  static Future<void> download(BuildContext context, ReportExportOption option) async {
     final ReportController reports = Provider.of<ReportController>(context, listen: false);
 
     final String? savedPath = await reports.downloadExport(
@@ -65,7 +65,7 @@ class ReportExportButtonWidget extends StatelessWidget {
 
   /// A report that comes in one kind of file is taken at once; of several one is chosen first.
   Future<void> _choose(BuildContext context) async {
-    if (options.length == 1) return _download(context, options.first);
+    if (options.length == 1) return download(context, options.first);
 
     final ReportExportOption? chosen = await showLavkooSheet<ReportExportOption>(
       context,
@@ -81,7 +81,7 @@ class ReportExportButtonWidget extends StatelessWidget {
         ]),
       ),
     );
-    if (chosen != null && context.mounted) await _download(context, chosen);
+    if (chosen != null && context.mounted) await download(context, chosen);
   }
 
   @override

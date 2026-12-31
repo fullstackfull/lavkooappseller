@@ -30,7 +30,7 @@ class LavkooFigureText extends StatelessWidget {
 
   /// Digits with no more than a sign, a currency or a unit of four letters beside them.
   static final RegExp _figure = RegExp(
-      r'^(?:[-+−]\s?)?[\u2066\u2069\u200E]*(?:[-+−]\s?)?(?:[A-Za-z$€£₺%]{1,4}\s?)?[-+−]?[\d,]+(?:\.\d+)?(?:\s?[A-Za-z$€£₺%]{1,4})?[\u2066\u2069\u200E]*$');
+      r'^(?:[-+−]\s?)?[\u2066\u2069\u200E]*(?:[-+−]\s?)?(?:[A-Za-z$€£₺%]{1,4}\s?)?[-+−]?(?:[\d,]+(?:\.\d+)?|\d{1,3}(?:[.\u00A0\u202F]\d{3})+(?:,\d+)?)(?:\s?[A-Za-z$€£₺%]{1,4})?[\u2066\u2069\u200E]*$');
 
   static bool isFigure(String text) => _figure.hasMatch(text);
 

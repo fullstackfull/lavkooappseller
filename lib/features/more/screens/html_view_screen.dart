@@ -14,7 +14,10 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// A text of the platform to be read in peace: a letter under the mark of the house, with the day it was last changed at its end.
 class HtmlViewScreen extends StatelessWidget {
   final BusinessPageModel? page;
-  const HtmlViewScreen({super.key, required this.page});
+  const HtmlViewScreen({super.key, required this.page, this.under});
+
+  /// What is done with the text, below it.
+  final Widget? under;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +27,7 @@ class HtmlViewScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: CustomAppBarWidget(title: page?.title ?? ''),
+      bottomNavigationBar: under,
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
         child: LavkooPaperWidget(

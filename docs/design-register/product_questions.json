@@ -1,0 +1,25 @@
+{
+  "lib/features/product_questions/screens/product_questions_screen.dart#ProductQuestionsScreen": {
+    "family": "product_questions",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "AnswerSheetWidget"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A talk: the question on paper at the start, the answer on green at the end, with how far it has come beneath, and a chip for each step above."
+  },
+  "lib/features/product_questions/widgets/answer_sheet_widget.dart#AnswerSheetWidget": {
+    "family": "product_questions",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The question is the title of the sheet, one wide field for the answer, and the word that it is shown once approved."
+  }
+}

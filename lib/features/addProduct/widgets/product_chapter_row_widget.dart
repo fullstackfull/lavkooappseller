@@ -30,7 +30,7 @@ class ProductChapterRowWidget extends StatelessWidget {
 
   /// Something in it is wrong, and somebody has been there already.
   bool get _wantsAttention =>
-      draft.hasFaults(chapter) && (!draft.isNew || draft.wasVisited(chapter));
+      draft.hasFaults(chapter) && (!draft.isBlank || draft.wasVisited(chapter));
 
   @override
   Widget build(BuildContext context) => LavkooWaysideWidget(

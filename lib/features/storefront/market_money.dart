@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/storefront/domain/models/market_sc
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/offered_market.dart';
 import 'package:syriacosmeticsmanger/features/storefront/stored_server_markets.dart';
 import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 
 /// How money is written in the market a seller works in.
@@ -133,18 +134,25 @@ class MarketMoney {
   }
 
   /// [amount] as a price: grouped in thousands, with the currency code on the
-  /// right of the digits when [markOnRight], and on the left otherwise.
+  /// right of the digits when [markOnRight], and on the left otherwise; or as
+  /// [language] writes the two.
   String amountWithCurrency(double amount,
-      {required bool markOnRight, bool truncate = false}) {
-    final String digits = amountGrouped(amount, truncate: truncate);
+      {required bool markOnRight, bool truncate = false, String? language}) {
+    final String digits =
+        amountGrouped(amount, truncate: truncate, language: language);
 
-    return markOnRight ? '$digits $currencyCode' : '$currencyCode $digits';
+    return AmountInWords.besideItsMark(digits,
+            mark: currencyCode, language: language) ??
+        (markOnRight ? '$digits $currencyCode' : '$currencyCode $digits');
   }
 
   /// [amount] grouped in thousands, without a mark: the figure of a group that
-  /// is named by its currency already.
-  String amountGrouped(double amount, {bool truncate = false}) =>
-      _grouped(amountText(amount, truncate: truncate));
+  /// is named by its currency already. The marks between its digits are those of
+  /// [language].
+  String amountGrouped(double amount,
+          {bool truncate = false, String? language}) =>
+      AmountInWords.figure(_grouped(amountText(amount, truncate: truncate)),
+          language: language);
 
   /// Commas in the whole part only, so that none lands among the decimals.
   static String _grouped(String amount) {
@@ -190,6 +198,11 @@ class ProductMoney {
   /// settings price the product: its amounts are written at the rate and with
   /// the symbol of the config then, whichever market the app works in.
   final MarketMoney? market;
+
+  /// Whether amounts in [money] can stand in a product that is priced in the money
+  /// the app works in: an amount of one market says nothing in another.
+  static bool isThatOfTheApp(ProductMoney? money) =>
+      MarketMoney.of(money)?.currencyCode == MarketMoney.current()?.currencyCode;
 
   /// What [answer] says of a product's money, or null when it says nothing, as
   /// a server that has not learnt the keys does. The amounts are then written

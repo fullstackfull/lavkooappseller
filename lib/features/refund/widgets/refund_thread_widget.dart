@@ -26,7 +26,7 @@ class RefundThreadWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final List<RefundStatus> answers = <RefundStatus>[
       for (final RefundStatus answer
-          in details.refundRequest?.firstOrNull?.refundStatus ??
+          in details.requestOf(refund.id)?.refundStatus ??
               const <RefundStatus>[])
         if (answer.message?.trim().isNotEmpty ?? false) answer,
     ];
@@ -34,7 +34,10 @@ class RefundThreadWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        if (refund.customer == null)
+        if (refund.isOfAGuest)
+          RefundContactWidget(
+              name: getTranslated('guest_customer', context)!, image: null)
+        else if (refund.customer == null)
           LavkooNoticeWidget(
             icon: Icons.person_off_outlined,
             margin: EdgeInsets.zero,

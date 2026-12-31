@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/textfeild/custom_text_fe
 import 'package:syriacosmeticsmanger/features/settings/widgets/way_of_delivery_widget.dart';
 import 'package:syriacosmeticsmanger/features/shipping/controllers/shipping_controller.dart';
 import 'package:syriacosmeticsmanger/features/shipping/domain/models/shipping_model.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -186,7 +187,10 @@ class _OrderWiseShippingAddScreenState
             takes: _duration.isEmpty
                 ? getTranslated('duration', context)!
                 : _duration,
-            price: _cost == null ? '$mark 0' : '$mark ${_costController.text}',
+            price: AmountInWords.typed(
+                _cost == null ? '0' : _costController.text,
+                mark: mark,
+                language: AmountInWords.languageOf(context)),
             isOffered: widget.shipping?.status != 0,
           ),
         ),

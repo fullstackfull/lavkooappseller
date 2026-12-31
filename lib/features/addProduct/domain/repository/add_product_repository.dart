@@ -76,8 +76,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
   @override
   Future<ApiResponse> getEditProduct(int? id) async {
     try {
-      final response =
-          await dioClient!.get('${AppConstants.editProductUri}/$id');
+      final response = await dioClient!
+          .get('${AppConstants.editProductUri}/$id${AppConstants.asAsked}');
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));
@@ -142,7 +142,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
     });
     request.fields.addAll(fields);
     http.StreamedResponse response = await Upload.send(request);
-    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
+    if (response.statusCode == Upload.unreachable)
+      return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
 
     try {
@@ -221,7 +222,12 @@ class AddProductRepository implements AddProductRepositoryInterface {
 
     // Handle update case
     if (!isAdd) {
-      fields.addAll({'_method': 'put', 'id': product.id});
+      fields.addAll({
+        '_method': 'put',
+        'id': product.id,
+        if (product.waitingChange case final change? when change.isWaiting)
+          'waiting_change': change.id,
+      });
     }
 
     // Add attributes if present
@@ -290,6 +296,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'shipping_cost': product.shippingCost,
       'multiplyQTY': product.multiplyWithQuantity,
       'code': product.code,
+      if (product.barcode != null) 'barcode': product.barcode,
       'minimum_order_qty': product.minimumOrderQty,
       'product_type': product.productType,
       'digital_product_type': product.digitalProductType,
@@ -458,10 +465,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
 
   @override
   Future<ApiResponse> uploadDigitalProduct(File? filePath, String token) async {
-    http.MultipartRequest request = http.MultipartRequest(
-        'POST',
-        Uri.parse(
-            '${dioClient!.baseUrl}${AppConstants.digitalProductUpload}'));
+    http.MultipartRequest request = http.MultipartRequest('POST',
+        Uri.parse('${dioClient!.baseUrl}${AppConstants.digitalProductUpload}'));
     request.headers.addAll(dioClient!.multipartHeaders(token: token));
     if (filePath != null) {
       Uint8List list = await filePath.readAsBytes();
@@ -472,7 +477,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
     }
 
     http.StreamedResponse response = await Upload.send(request);
-    if (response.statusCode == Upload.unreachable) return ApiChecker.refusalOf(response.statusCode, '');
+    if (response.statusCode == Upload.unreachable)
+      return ApiChecker.refusalOf(response.statusCode, '');
     var res = await http.Response.fromStream(response);
 
     try {
@@ -512,8 +518,8 @@ class AddProductRepository implements AddProductRepositoryInterface {
   @override
   Future<ApiResponse> getProductImage(String id) async {
     try {
-      final response =
-          await dioClient!.get("${AppConstants.getProductImage}$id");
+      final response = await dioClient!
+          .get("${AppConstants.getProductImage}$id${AppConstants.asAsked}");
       return ApiResponse.withSuccess(response);
     } catch (e) {
       return ApiResponse.withError(ApiErrorHandler.getMessage(e));

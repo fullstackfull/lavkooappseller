@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/delete_conf
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/sale_product_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/sale_tag_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -102,7 +103,7 @@ class ClearanceProductWidget extends StatelessWidget {
                 child: SaleTagWidget(
                   isQuiet: isTooMuch || products.isActive != 1,
                   words: products.discountType == 'percentage'
-                      ? '${plainNumber(products.discountAmount)}%'
+                      ? AmountInWords.percent(plainNumber(products.discountAmount), language: AmountInWords.languageOf(context))
                       : PriceConverter.convertPrice(
                           context, products.discountAmount,
                           money: products.money),

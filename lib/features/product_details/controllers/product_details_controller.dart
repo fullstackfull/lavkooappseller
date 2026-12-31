@@ -56,6 +56,17 @@ class ProductDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
     return isDone;
   }
 
+  /// Takes back what the seller asked to change. The product stays as buyers see it.
+  Future<void> takeBackTheChange(int? productId) async {
+    final ApiResponse answer = await productDetailsServiceInterface.takeBackTheChange(productId);
+    if (answer.response?.statusCode == 200) {
+      showCustomSnackBarWidget(getTranslated('change_was_taken_back', Get.context!), Get.context!, isError: false);
+    } else {
+      ApiChecker.checkApi(answer);
+    }
+    await getProductDetails(productId);
+  }
+
   Future<void> previewDownload({required String url, required String fileName, bool isIos = false}) async {
     _isDownloadLoading = true;
     notifyListeners();

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platform_admin_controller.dart';
@@ -27,6 +28,7 @@ void main() {
   late DateTime now;
 
   setUp(() {
+    FlutterSecureStorage.setMockInitialValues(<String, String>{});
     service = FakePlatformAdminService();
     now = DateTime.utc(2026, 11, 17, 10);
     controller = PlatformAdminController(platformAdminServiceInterface: service, now: () => now);

@@ -9,7 +9,11 @@ class AppConstants {
   /// The id this app is built with (`applicationId` in android/app/build.gradle.kts), by which Google Play finds its page.
   static const String androidApplicationId = 'com.lavkoocosmeticsmanager.app';
   static const bool demo = false;
-  static const int imageQuality = 100;
+
+  /// How a photograph leaves the phone. A camera's own is many times larger than any screen that shows it, and a seller
+  /// waited for it on a mobile line; what is smaller already is not made larger.
+  static const int imageQuality = 85;
+  static const double imageGreatestSide = 2000;
 
   /// The live shop, in every build but one made for another server: `--dart-define=SHOP_ADDRESS=…`.
   static const String baseUrl = String.fromEnvironment('SHOP_ADDRESS',
@@ -27,6 +31,7 @@ class AppConstants {
 
   static const String appHealthUri = '/api/v1/app-health';
   static const String sellerUri = '/api/v3/seller/seller-info';
+  static const String agreementUri = '/api/v3/seller/agreement';
   static const String sellerAndBankUpdate = '/api/v3/seller/seller-update';
   static const String shopUri = '/api/v3/seller/shop-info';
 
@@ -58,6 +63,11 @@ class AppConstants {
       '/api/v3/seller/products/upload-images';
   static const String updateProductUri = '/api/v3/seller/products/update';
   static const String deleteProductUri = '/api/v3/seller/products/delete';
+
+  /// A form wants a product as its seller asked for it last, and not as buyers still see it.
+  static const String asAsked = '?as=asked';
+  static const String takeBackTheChangeUri =
+      '/api/v3/seller/products/take-back-the-change/';
   static const String editProductUri = '/api/v3/seller/products/edit';
   static const String addShippingUri = '/api/v3/seller/shipping-method/add';
   static const String updateShippingUri =
@@ -70,6 +80,8 @@ class AppConstants {
   static const String refundListUri = '/api/v3/seller/refund/list';
   static const String refundItemDetails =
       '/api/v3/seller/refund/refund-details';
+  static const String sendAnotherUri = '/api/v3/seller/refund/send-another';
+  static const String answerSecondLookUri = '/api/v3/seller/refund/second-look';
   static const String refundReqStatusUpdate =
       '/api/v3/seller/refund/refund-status-update';
   static const String showShippingCostUri =
@@ -177,6 +189,7 @@ class AppConstants {
   static const String stockLimitStatus =
       '/api/v3/seller/products/stock-limit-status';
   static const String reviewReply = '/api/v3/seller/shop-product-reviews-reply';
+  static const String productQuestionsUri = '/api/v3/seller/product-questions';
   static const String deleteDigitalProductVariationFile =
       '/api/v3/seller/products/delete-digital-product';
   static const String getSingleRefundModel =
@@ -243,12 +256,17 @@ class AppConstants {
   /// 401, and a 401 sends the app back to the login screen.
   static const String generateInvoice = '/api/v3/seller/orders/';
   static const String generateInvoiceSuffix = '/invoice';
+
+  /// The papers that are stuck on the parcels of the orders it is given.
+  static const String parcelLabels = '/api/v3/seller/orders/labels';
   static const String editOrderSubmit =
       '/api/v3/seller/orders/edit-order-submit';
 
   static const String editOrderValidation =
       '/api/v3/seller/orders/edit-order-validation';
   static const String switchToCod = '/api/v3/seller/orders/assign-order-in-cod';
+  static const String returnAmountToCustomer = '/api/v3/seller/orders/return-amount-to-customer';
+  static const String markDueAmountAsPaid = '/api/v3/seller/orders/due-amount-mark-as-paid';
   static const String editOrderAllProducts = '/api/v3/seller/products/';
 
   ///seller center (marketplace suite)

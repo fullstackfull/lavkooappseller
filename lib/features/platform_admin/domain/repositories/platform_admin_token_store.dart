@@ -93,3 +93,32 @@ class SecurePlatformAdminTokenStore implements PlatformAdminTokenStore {
     }
   }
 }
+
+/// When the shell was last put out of sight, so that it asks who is there even where the phone closed the app
+/// meanwhile. A moment and nothing else, beside the session it belongs to.
+///
+/// A store that fails says nothing, and the shell then goes by what it remembers while the app runs.
+class SecurePlatformAdminLeftAt {
+  static const String leftAtKey = 'platform_admin.left_at.v1';
+
+  final FlutterSecureStorage _storage;
+
+  const SecurePlatformAdminLeftAt({FlutterSecureStorage storage = platformAdminSecureStorage}) : _storage = storage;
+
+  Future<DateTime?> read() async => PlatformJson.moment(await _guarded(() => _storage.read(key: leftAtKey)));
+
+  Future<void> write(DateTime moment) =>
+      _guarded(() => _storage.write(key: leftAtKey, value: moment.toUtc().toIso8601String()));
+
+  Future<void> clear() => _guarded(() => _storage.delete(key: leftAtKey));
+
+  Future<T?> _guarded<T>(Future<T?> Function() action) async {
+    try {
+      return await action();
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+}

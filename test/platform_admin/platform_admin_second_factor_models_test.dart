@@ -51,7 +51,8 @@ void main() {
       }
     });
 
-    test('the index names every file, and every name it holds has its file', () {
+    test('the index names every file, and every name it holds has its file',
+        () {
       // A fixture the index does not name is read with a `json` extension and a
       // status nothing can ask for, and it is in no census over the fixtures --
       // which is how two recorded answers sat in this directory unlisted.
@@ -154,12 +155,17 @@ void main() {
             'themeVersions',
             'themePublication',
             'themeRestoration',
+            'orderDelivery',
+            'orderCancellation',
+            'riderAppointment',
+            'offlinePayments',
+            'customerAnswers',
           ],
           reason:
-              "the server's own sixty-two (PlatformAdminGrant::CAPABILITIES), all of them, in the server's own "
-              'order. After the fifteen come the six acts of daily operations, which this list was not widened with '
+              "the server's own sixty-seven (PlatformAdminGrant::CAPABILITIES), all of them. "
+              'After the fifteen come the six acts of daily operations, which this list was not widened with '
               'at the time, which is how the seller app went six commits without a green run; and after those the '
-              'twenty-two of the daily management and of the theme drafts (F-036 and F-037), and the nineteen of F-048.');
+              'twenty-two of the daily management and of the theme drafts (F-036 and F-037), the nineteen of F-048, and the five acts of SEL-04.');
     });
 
     /// `health` is deliberately NOT among them, on both sides, and neither is anything added after it -- the six
@@ -241,11 +247,16 @@ void main() {
           PlatformCapability.themeVersions,
           PlatformCapability.themePublication,
           PlatformCapability.themeRestoration,
+          PlatformCapability.orderDelivery,
+          PlatformCapability.orderCancellation,
+          PlatformCapability.riderAppointment,
+          PlatformCapability.offlinePayments,
+          PlatformCapability.customerAnswers,
         },
         reason:
-            'exactly what a grant naming none does not get: the same fifty-seven the server keeps in '
+            'exactly what a grant naming none does not get: the same sixty-two the server keeps in '
             'PlatformAdminGrant::NOT_GIVEN_BY_DEFAULT, `export` among them, its six acts of daily operations '
-            'after it, and the twenty-two of the daily management and the theme drafts after those, and the nineteen of F-048. '
+            'after it, and the twenty-two of the daily management and the theme drafts after those, the nineteen of F-048, and the five acts of SEL-04. '
             'This set GROWS with every capability the app learns, and `every` must not grow with it: a release that '
             'teaches the app a new part of the API must not hand that part to a grant that named nothing. That is '
             'what the assertion above this one checks, and it is the assertion that still held when the six acts '

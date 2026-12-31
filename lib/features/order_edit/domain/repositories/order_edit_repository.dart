@@ -87,6 +87,29 @@ class OrderEditRepository implements OrderEditRepositoryInterface {
     }
   }
 
+  @override
+  Future<ApiResponse> returnAmountToCustomer(
+          {required int orderId,
+          required double amount,
+          required String way,
+          required String note}) =>
+      _settle(AppConstants.returnAmountToCustomer, <String, dynamic>{
+        'order_id': orderId,
+        'amount': amount,
+        'order_return_payment_method': way,
+        'order_return_payment_note': note,
+      });
 
+  @override
+  Future<ApiResponse> markDueAmountAsPaid(int orderId) => _settle(
+      AppConstants.markDueAmountAsPaid, <String, dynamic>{'order_id': orderId});
 
+  Future<ApiResponse> _settle(String address, Map<String, dynamic> asked) async {
+    try {
+      return ApiResponse.withSuccess(
+          await dioClient!.post(address, data: asked));
+    } catch (e) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
 }

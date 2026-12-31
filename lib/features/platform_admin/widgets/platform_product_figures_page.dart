@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_in
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_name.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_stock_glass.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_tag_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -158,10 +159,10 @@ class _PriceFormState extends State<_PriceForm> {
       );
 
   String _inMoney(String amount) =>
-      PlatformAdminTexts.money(amount, widget.figures.currency);
+      PlatformAdminTexts.money(amount, widget.figures.currency, language: AmountInWords.languageOf(context));
 
   String _discountText(String amount, String type) =>
-      type == PlatformProductFigures.percent ? '$amount%' : _inMoney(amount);
+      type == PlatformProductFigures.percent ? AmountInWords.percent(amount, language: AmountInWords.languageOf(context)) : _inMoney(amount);
 
   List<PlatformChange> _changes(PlatformProductPrice asked) =>
       PlatformChange.among(<PlatformChange>[

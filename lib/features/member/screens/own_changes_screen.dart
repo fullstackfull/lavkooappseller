@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_wi
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_changes_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
@@ -143,6 +144,11 @@ class _OwnChangesScreenState extends State<OwnChangesScreen> {
           _title('member_look'),
           for (final NowAndThen line in beside.look) _NowAndThen(line: line),
         ],
+        if (beside.networks.isNotEmpty) ...<Widget>[
+          _title('member_networks'),
+          for (final NowAndThen line in beside.networks)
+            _NowAndThen(line: line),
+        ],
         if (beside.goods.isNotEmpty) ...<Widget>[
           _title('member_my_products'),
           for (final ListBeside list in beside.goods) _TheList(list: list),
@@ -259,12 +265,22 @@ class _TheList extends StatelessWidget {
             LavkooProductRowWidget(
               url: product.picture,
               name: product.name,
-              note: product.isNew
-                  ? listed(context, <String?>[
-                      getTranslated('member_product_is_new', context),
-                      product.says
-                    ])
-                  : product.says,
+              note: listed(context, <String?>[
+                if (product.isNew)
+                  getTranslated('member_product_is_new', context),
+                if (product.isNew || product.isBesideChanged)
+                  switch (product.beside) {
+                    BesideKind.picture =>
+                      getTranslated('member_with_a_picture', context),
+                    BesideKind.film ||
+                    BesideKind.link =>
+                      getTranslated('member_with_a_film', context),
+                    null => product.isBesideChanged
+                        ? getTranslated('member_beside_goes', context)
+                        : null,
+                  },
+                product.says,
+              ]),
             ),
           if (list.gone.isNotEmpty)
             Padding(

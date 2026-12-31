@@ -12,6 +12,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_co
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_held_view.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_switch_widgets.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
 /// The platform's coupons of one market, on and off (F-048). A coupon that names a shop or a customer is switched here
@@ -102,13 +103,13 @@ class _PlatformAdminCouponsScreenState
       title: coupon.title,
       code: coupon.code,
       worth: coupon.isPercentage
-          ? '${coupon.discount.replaceFirst(RegExp(r'\.0+$'), '')}%'
-          : PlatformAdminTexts.money(coupon.discount, coupon.currency),
+          ? AmountInWords.percent(coupon.discount.replaceFirst(RegExp(r'\.0+$'), ''), language: AmountInWords.languageOf(context))
+          : PlatformAdminTexts.money(coupon.discount, coupon.currency, language: AmountInWords.languageOf(context)),
       isOn: coupon.isOn,
       from: DateTime.tryParse(coupon.startDate),
       until: DateTime.tryParse(coupon.expireDate),
       facts: <String>[
-        '${getTranslated('minimum_purchase', context)}: ${lavkooTogether(PlatformAdminTexts.money(coupon.minPurchase, coupon.currency))}',
+        '${getTranslated('minimum_purchase', context)}: ${lavkooTogether(PlatformAdminTexts.money(coupon.minPurchase, coupon.currency, language: AmountInWords.languageOf(context)))}',
         if (!coupon.mayChange)
           PlatformAdminTexts.notPossible(
               context, 'coupon_is_changed_on_the_web'),

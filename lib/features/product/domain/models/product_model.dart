@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/tax_vat_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/enums/product_type_enum.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/waiting_change.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
@@ -157,6 +158,9 @@ class Product {
   String? slug;
   String? productType;
   String? code;
+
+  /// What the maker printed on the box, where the shop wrote it down.
+  String? barcode;
   int? brandId;
   List<CategoryIds>? categoryIds;
   String? unit;
@@ -218,6 +222,9 @@ class Product {
   /// The money this product's amounts are in, or null from an answer that does not say it.
   ProductMoney? money;
 
+  /// What the seller asked to change of a product that is on sale, while it is open.
+  WaitingChange? waitingChange;
+
   Product(
       {this.id,
       this.addedBy,
@@ -226,6 +233,7 @@ class Product {
       this.slug,
       this.productType,
       this.code,
+      this.barcode,
       this.brandId,
       this.categoryIds,
       this.unit,
@@ -321,6 +329,7 @@ class Product {
     slug = json['slug'];
     productType = json['product_type'];
     code = json['code'];
+    barcode = json['barcode'];
     brandId = json['brand_id'];
     if (json['category_ids'] != null && json['category_ids'] is! String) {
       categoryIds = [];
@@ -530,6 +539,7 @@ class Product {
     }
     totalQtySold = int.tryParse(json['total_qty_sold'].toString()) ?? 0;
     money = ProductMoney.fromJson(json);
+    waitingChange = WaitingChange.of(json);
 
     if (json['color_images_full_url'] != null) {
       colorImagesFullUrl = <ColorImagesFullUrl>[];
@@ -550,6 +560,7 @@ class Product {
     data['slug'] = slug;
     data['product_type'] = productType;
     data['code'] = code;
+    data['barcode'] = barcode;
     data['brand_id'] = brandId;
     if (categoryIds != null) {
       data['category_ids'] = categoryIds!.map((v) => v.toJson()).toList();

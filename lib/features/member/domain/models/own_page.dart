@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_networks.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 /// Where the changes of a member are on their way to the customers.
@@ -53,7 +54,8 @@ class OwnParts {
         goods = flagOf(json['goods']) ?? false,
         links = flagOf(json['links']) ?? false,
         newLinks = flagOf(json['new_links']) ?? false,
-        earnings = flagOf(json['earnings']) ?? false;
+        earnings = flagOf(json['earnings']) ?? false,
+        advice = flagOf(json['advice']) ?? false;
 
   final bool words;
   final bool pictures;
@@ -62,6 +64,7 @@ class OwnParts {
   final bool links;
   final bool newLinks;
   final bool earnings;
+  final bool advice;
 }
 
 /// One language a page is written in.
@@ -95,6 +98,7 @@ class OwnPage {
         isVerified = flagOf(page['is_verified']) ?? false,
         address = wordsOf(page['address']),
         isShown = flagOf(page['is_shown']) ?? false,
+        share = wordsOf(page['share']),
         standing = wordsOf(page['standing']),
         changes = OwnChanges.fromJson(mapOf(json['changes'])),
         parts = OwnParts.fromJson(mapOf(json['parts'])),
@@ -106,6 +110,9 @@ class OwnPage {
         isNameNeeded = flagOf(json['name_is_needed']) ?? false,
         writtenAvatar = wordsOf(mapOf(json['pictures'])['avatar']),
         writtenCover = wordsOf(mapOf(json['pictures'])['cover']),
+        networks = json['networks'] is Map
+            ? OwnNetworks.fromJson(mapOf(json['networks']))
+            : null,
         mostMegabytes = doubleOf(json['picture_most_mb']);
 
   final String name;
@@ -119,6 +126,9 @@ class OwnPage {
 
   /// Whether customers can open it now.
   final bool isShown;
+
+  /// What the shop is asked for when the page is sent to somebody.
+  final String? share;
   final String? standing;
 
   final OwnChanges changes;
@@ -130,6 +140,9 @@ class OwnPage {
   final bool isNameNeeded;
   final String? writtenAvatar;
   final String? writtenCover;
+
+  /// Nothing where the shop has them off, or where they are not this member's to write.
+  final OwnNetworks? networks;
   final double? mostMegabytes;
 }
 

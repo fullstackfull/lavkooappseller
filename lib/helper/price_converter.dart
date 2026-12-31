@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/amounts_in_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 
 /// The formatter of every amount the app shows. A function that is given the [ProductMoney] of the product an amount belongs to writes it in
 /// that money; without one it asks which market the app works in. The decimals
@@ -22,10 +23,13 @@ class PriceConverter {
 
     final market = money == null ? _moneyAt(context) : money.market;
     if (market != null) {
-      return market.amountWithCurrency(price!, markOnRight: _isTheMarkOnTheRight(splashProvider));
+      return market.amountWithCurrency(price!,
+          markOnRight: _isTheMarkOnTheRight(splashProvider),
+          language: AmountInWords.languageOf(context));
     }
 
     return _withTheMarkOfThePlatform(
+        context,
         splashProvider,
         _moneyOfThePlatform(splashProvider).amountGrouped(
             _inTheMoneyOfThePlatform(splashProvider, price!)));
@@ -46,10 +50,13 @@ class PriceConverter {
     final market = MarketMoney.current();
     if (market != null) {
       return market.amountWithCurrency(price!,
-          markOnRight: _isTheMarkOnTheRight(splashProvider), truncate: true);
+          markOnRight: _isTheMarkOnTheRight(splashProvider),
+          truncate: true,
+          language: AmountInWords.languageOf(context));
     }
 
     return _withTheMarkOfThePlatform(
+        context,
         splashProvider,
         _moneyOfThePlatform(splashProvider).amountGrouped(
             _inTheMoneyOfThePlatform(splashProvider, price!), truncate: true));
@@ -90,12 +97,16 @@ class PriceConverter {
   /// [price] as it is read beside others of the same currency, which is named once for all of them.
   static String convertPriceWithoutMark(BuildContext context, double price) {
     final MarketMoney? market = _moneyAt(context);
-    if (market != null) return market.amountGrouped(price);
+    final String? language = AmountInWords.languageOf(context);
+    if (market != null) {
+      return market.amountGrouped(price, language: language);
+    }
 
     final SplashController splashProvider =
         Provider.of<SplashController>(context, listen: false);
     return _moneyOfThePlatform(splashProvider)
-        .amountGrouped(_inTheMoneyOfThePlatform(splashProvider, price));
+        .amountGrouped(_inTheMoneyOfThePlatform(splashProvider, price),
+            language: language);
   }
 
   static String convertPriceWithoutSymbolForWithdraw(
@@ -189,7 +200,7 @@ class PriceConverter {
 
   static String percentageCalculation(BuildContext context, double? price,
       double? discount, String? discountType) {
-    return '-${(discountType == 'percent' || discountType == 'percentage') ? '${discount == discount?.roundToDouble() ? discount?.toInt() : discount}%' : convertPrice(context, discount)}';
+    return '-${(discountType == 'percent' || discountType == 'percentage') ? AmountInWords.percent('${discount == discount?.roundToDouble() ? discount?.toInt() : discount}', language: AmountInWords.languageOf(context)) : convertPrice(context, discount)}';
   }
 
   static String discountCalculationWithOutSymbol(
@@ -226,10 +237,14 @@ class PriceConverter {
     }
     final market = MarketMoney.current();
     if (market != null) {
-      return '${market.currencyCode} ${market.amountText(discount)}';
+      return AmountInWords.typed(market.amountText(discount),
+          mark: market.currencyCode,
+          language: AmountInWords.languageOf(context));
     }
-    return '${splashProvider.myCurrency!.symbol} '
-        '${_moneyOfThePlatform(splashProvider).amountText(discount)}';
+    return AmountInWords.typed(
+        _moneyOfThePlatform(splashProvider).amountText(discount),
+        mark: '${splashProvider.myCurrency!.symbol}',
+        language: AmountInWords.languageOf(context));
   }
 
   static String currencyMark(BuildContext context, {ProductMoney? money}) {
@@ -251,10 +266,11 @@ class PriceConverter {
     final market = money == null ? MarketMoney.current() : money.market;
     if (market != null) {
       return market.amountWithCurrency(price!,
-          markOnRight: _isTheMarkOnTheRight(splashProvider));
+          markOnRight: _isTheMarkOnTheRight(splashProvider),
+          language: AmountInWords.languageOf(context));
     }
 
-    return _withTheMarkOfThePlatform(splashProvider,
+    return _withTheMarkOfThePlatform(context, splashProvider,
         _moneyOfThePlatform(splashProvider).amountGrouped(price!));
   }
 
@@ -265,7 +281,8 @@ class PriceConverter {
           BuildContext context, double amount, String currencyCode) =>
       _moneyOf(Provider.of<SplashController>(context, listen: false),
               currencyCode)
-          .amountGrouped(amount);
+          .amountGrouped(amount,
+              language: AmountInWords.languageOf(context));
 
   /// [amount] of a running balance that holds the sales of [currencies], whichever market the app works in. One currency is
   /// written with its own mark; several added together are no amount of money and are written without one, saying so.
@@ -275,11 +292,14 @@ class PriceConverter {
     if (currencies.isEmpty) return truncate ? convertPriceForWithdraw(context, amount) : convertPrice(context, amount);
     final List<MarketMoney> moneys = <MarketMoney>[for (final String code in currencies) _moneyOf(splashProvider, code)];
     if (moneys.length == 1) {
-      return moneys.single.amountWithCurrency(amount, markOnRight: _isTheMarkOnTheRight(splashProvider), truncate: truncate);
+      return moneys.single.amountWithCurrency(amount,
+          markOnRight: _isTheMarkOnTheRight(splashProvider),
+          truncate: truncate,
+          language: AmountInWords.languageOf(context));
     }
     final MarketMoney finest = moneys.reduce((MarketMoney one, MarketMoney other) => other.decimals > one.decimals ? other : one);
 
-    return '${finest.amountGrouped(amount, truncate: truncate)} (${currencies.join(' + ')})';
+    return '${finest.amountGrouped(amount, truncate: truncate, language: AmountInWords.languageOf(context))} (${currencies.join(' + ')})';
   }
 
   /// [amount], already in the money the app writes, as the digits of a field:
@@ -331,8 +351,14 @@ class PriceConverter {
       splashProvider.configModel!.currencySymbolPosition == 'right';
 
   static String _withTheMarkOfThePlatform(
-      SplashController splashProvider, String digits) {
+      BuildContext context, SplashController splashProvider, String digits) {
     final String mark = splashProvider.myCurrency!.symbol ?? '';
+    final String? language = AmountInWords.languageOf(context);
+    final String? written = AmountInWords.besideItsMark(
+        AmountInWords.figure(digits, language: language),
+        mark: mark,
+        language: language);
+    if (written != null) return written;
 
     // A mark of letters stands apart from the digits, as it does in the money of a market.
     final String space = RegExp(r'^[A-Za-z]{3}$').hasMatch(mark) ? ' ' : '';

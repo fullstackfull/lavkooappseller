@@ -18,6 +18,16 @@
     "state": "composed",
     "composed": "The bar with only the places the shop switched on, and rings while the page is read"
   },
+  "lib/features/member/screens/own_advice_screen.dart#OwnAdviceScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The most pressing suggestion in the stage with its figure as the largest thing, the others in one open list, each with the way to its form"
+  },
   "lib/features/member/screens/own_changes_screen.dart#OwnChangesScreen": {
     "family": "member",
     "kind": "page",
@@ -90,6 +100,17 @@
     "composed": "A field for each answer, with that of the shop first",
     "keeps": "A size between two others is drawn with the slider of the platform in the colours of the look, so that it is moved without seeing it too."
   },
+  "lib/features/member/screens/own_networks_screen.dart#OwnNetworksScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The fields of the accounts lead under a sentence on when customers see them, each network under its own name and its fault at it; the button stands under the thumb and says whether it is a draft or the page."
+  },
   "lib/features/member/screens/own_page_screen.dart#OwnPageScreen": {
     "family": "member",
     "kind": "page",
@@ -133,7 +154,7 @@
     "family": "member",
     "kind": "sheet",
     "holds": {
-      "fields": 4
+      "fields": 7
     },
     "old look": {},
     "state": "composed",

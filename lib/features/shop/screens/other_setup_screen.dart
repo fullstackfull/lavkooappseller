@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/shop/widgets/order_rules_widget.da
 import 'package:syriacosmeticsmanger/features/shop/widgets/tax_paper_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -153,7 +154,8 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
               OrderRule(
                 icon: Icons.shopping_basket_outlined,
                 name: 'a_basket_may_be_ordered_from',
-                figure: _figure(_minimumOrderAmountController, mark),
+                figure: _figure(
+                    context, _minimumOrderAmountController, mark),
                 otherwise: 'any_amount',
               ),
             if (_hasFreeDelivery)
@@ -161,7 +163,8 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
                 icon: Icons.local_shipping_outlined,
                 name: 'a_basket_is_delivered_free_from',
                 figure: _isFreeOver
-                    ? _figure(_freeDeliveryOverAmountController, mark)
+                    ? _figure(
+                        context, _freeDeliveryOverAmountController, mark)
                     : null,
                 otherwise: 'never_free',
                 isLit: true,
@@ -214,13 +217,14 @@ class _OtherSetupScreenState extends State<OtherSetupScreen> {
   }
 
   /// What stands in the field, written as an amount; null while it is nothing.
-  static String? _figure(TextEditingController field, String mark) {
+  static String? _figure(
+      BuildContext context, TextEditingController field, String mark) {
     final String typed = field.text.trim();
     final double amount = double.tryParse(typed) ?? 0;
 
     return amount <= 0
         ? null
-        : '\u2066${typed.replaceFirst(RegExp(r'\.0+$'), '')} $mark\u2069';
+        : '\u2066${AmountInWords.typed(typed.replaceFirst(RegExp(r'\.0+$'), ''), mark: mark, language: AmountInWords.languageOf(context), isMarkFirst: false)}\u2069';
   }
 
   Widget _lowStock(BuildContext context) => Padding(

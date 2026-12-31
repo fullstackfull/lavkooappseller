@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/home/widgets/agreement_waits_widget.dart';
 import 'package:syriacosmeticsmanger/features/home/widgets/home_shortcuts_widget.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:flutter/material.dart';
@@ -173,6 +174,7 @@ class _HomePageScreenState extends State<HomePageScreen> {
                   const ShopTodayWidget(),
                   const SizedBox(height: 12),
                   WaitingWorkWidget(onOpenOrders: openOrders),
+                  const AgreementWaitsWidget(),
                   const CookiesWidget(),
                   const SetupStepsCardWidget(),
                   HomeShortcutsWidget(onSelectTab: widget.onSelectTab),

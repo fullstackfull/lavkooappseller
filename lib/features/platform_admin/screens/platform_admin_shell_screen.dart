@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/controllers/platfor
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_home_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_second_factor_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/screens/platform_admin_sign_in_screen.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_lock.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_state_widgets.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 
@@ -17,7 +18,8 @@ import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 /// session, if it ever has one, is not read here. Which screen is shown follows the
 /// state of the platform session alone: looking for the session of an earlier
 /// launch, the sign-in, its second step, or the signed-in screens. A session the
-/// server ends puts the admin back at the sign-in, from wherever they were.
+/// server ends puts the admin back at the sign-in, from wherever they were. After a while out of sight
+/// [PlatformAdminLock] asks for the second factor before any of it is shown again.
 class PlatformAdminShellScreen extends StatefulWidget {
   /// Whether the shell opens on the alerts, which is what a push of the platform is about.
   final bool atAlerts;
@@ -44,22 +46,25 @@ class _PlatformAdminShellScreenState extends State<PlatformAdminShellScreen> {
   @override
   Widget build(BuildContext context) {
     return Consumer<PlatformAdminController>(
-      builder: (BuildContext context, PlatformAdminController controller, _) => switch (controller.stage) {
-        PlatformAdminStage.restoring => LavkooGateWidget(
-            plate: getTranslated('platform_admin_title', context),
-            title: getTranslated('platform_admin_opening', context)!,
-            onBack: () => Navigator.maybePop(context),
-            child: const Padding(
-                padding: EdgeInsets.only(top: 12), child: PlatformAdminLoader()),
-          ),
-        PlatformAdminStage.restoreFailed => Scaffold(
-            appBar: CustomAppBarWidget(title: getTranslated('platform_admin_title', context)),
-            body: PlatformAdminFailureView(failure: controller.restoreFailure!, onRetry: controller.restoreSession),
-          ),
-        PlatformAdminStage.signedOut || PlatformAdminStage.signingIn => const PlatformAdminSignInScreen(),
-        PlatformAdminStage.secondFactor => const PlatformAdminSecondFactorScreen(),
-        PlatformAdminStage.signedIn => PlatformAdminHomeScreen(atAlerts: widget.atAlerts),
-      },
+      builder: (BuildContext context, PlatformAdminController controller, _) => PlatformAdminLock(
+        controller: controller,
+        child: switch (controller.stage) {
+          PlatformAdminStage.restoring => LavkooGateWidget(
+              plate: getTranslated('platform_admin_title', context),
+              title: getTranslated('platform_admin_opening', context)!,
+              onBack: () => Navigator.maybePop(context),
+              child: const Padding(
+                  padding: EdgeInsets.only(top: 12), child: PlatformAdminLoader()),
+            ),
+          PlatformAdminStage.restoreFailed => Scaffold(
+              appBar: CustomAppBarWidget(title: getTranslated('platform_admin_title', context)),
+              body: PlatformAdminFailureView(failure: controller.restoreFailure!, onRetry: controller.restoreSession),
+            ),
+          PlatformAdminStage.signedOut || PlatformAdminStage.signingIn => const PlatformAdminSignInScreen(),
+          PlatformAdminStage.secondFactor => const PlatformAdminSecondFactorScreen(),
+          PlatformAdminStage.signedIn => PlatformAdminHomeScreen(atAlerts: widget.atAlerts),
+        },
+      ),
     );
   }
 }

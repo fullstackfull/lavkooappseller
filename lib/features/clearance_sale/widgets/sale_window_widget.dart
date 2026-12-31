@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/clearance_sale/controllers/clearan
 import 'package:syriacosmeticsmanger/features/clearance_sale/domain/models/clearance_config_model.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/awning_widget.dart';
 import 'package:syriacosmeticsmanger/features/clearance_sale/widgets/day_hours_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -156,7 +157,7 @@ class _Off extends StatelessWidget {
               style: LavkooType.label.copyWith(color: palette.secondText)),
           if (isOneForAll)
             LavkooCountWidget(
-                '${plainNumber(terms.discountAmount?.toDouble())}%',
+                AmountInWords.percent(plainNumber(terms.discountAmount?.toDouble()), language: AmountInWords.languageOf(context)),
                 size: 54,
                 markColor: palette.accentBright)
           else

@@ -139,7 +139,7 @@ class _EditButton extends StatelessWidget {
       return 'order_containing_only_digital';
     }
     final bool mayEdit =
-        context.read<SplashController>().configModel?.canVendorEditOrder == 1 &&
+        (context.read<SplashController>().configModel?.mayChangeOrders ?? false) &&
             _open.contains(order.orderStatus?.toLowerCase());
     return mayEdit ? null : 'vendors_are_not_allowed_to_edit';
   }

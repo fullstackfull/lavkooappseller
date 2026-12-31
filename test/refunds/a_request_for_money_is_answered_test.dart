@@ -35,6 +35,8 @@ Map<String, dynamic> _aRefund({String status = 'pending'}) => <String, dynamic>{
 class _Server implements RefundServiceInterface {
   final List<(int?, String, String)> decisions = <(int?, String, String)>[];
   final List<String?> periodsAsked = <String?>[];
+  final List<int?> othersSent = <int?>[];
+  final List<(int?, String)> sidesSaid = <(int?, String)>[];
   ApiResponse toADecision = answered(<String, Object>{'message': 'done'});
   ApiResponse Function() toOneRequest = _oneRequest;
 
@@ -76,6 +78,12 @@ class _Server implements RefundServiceInterface {
         return Future<ApiResponse>.value(toOneRequest());
       case #refundStatus:
         decisions.add((told[0] as int?, '${told[1]}', '${told[2]}'));
+        return Future<ApiResponse>.value(toADecision);
+      case #sendAnother:
+        othersSent.add(told.first as int?);
+        return Future<ApiResponse>.value(toADecision);
+      case #answerSecondLook:
+        sidesSaid.add((told[0] as int?, '${told[1]}'));
         return Future<ApiResponse>.value(toADecision);
     }
     throw UnimplementedError('${invocation.memberName}');
@@ -207,5 +215,93 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Send it back, please'), findsOneWidget);
     await tester.pump(const Duration(seconds: 6));
+  });
+
+  Map<String, Object?> aPart(int id, String status,
+          {Map<String, Object?> more = const <String, Object?>{}}) =>
+      <String, Object?>{
+        'id': id,
+        'order_details_id': 17,
+        'status': status,
+        'refund_reason': 'It leaks',
+        'refund_status': <Object>[],
+        ...more,
+      };
+
+  ApiResponse aLineInParts(List<Object> parts, [List<Object>? looks]) =>
+      answered(<String, Object?>{
+        'product_price': 64.25,
+        'quntity': 3,
+        'refund_amount': 64.25,
+        'refund_request': parts,
+        if (looks != null) 'second_looks': looks,
+      });
+
+  testWidgets(
+      'some of the pieces are read from their own request, and the other one is sent',
+      (WidgetTester tester) async {
+    server.toOneRequest = () => aLineInParts(<Object>[
+          aPart(40, 'refunded', more: <String, Object?>{'quantity': 2}),
+          aPart(41, 'approved', more: <String, Object?>{
+            'quantity': 1,
+            'wanted': 'exchange',
+            'wanted_variant': 'Rose',
+          }),
+        ]);
+    await openThePage(tester);
+
+    expect(find.text('1 piece'), findsOneWidget);
+    expect(find.textContaining('Rose\n'), findsOneWidget);
+    await tester.ensureVisible(find.text('Send the other one'));
+    await tester.tap(find.text('Send the other one'));
+    await tester.pumpAndSettle();
+    expect(server.othersSent, isEmpty, reason: 'it asks first');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    expect(server.othersSent, <int>[41]);
+  });
+
+  testWidgets('an exchange that went out names its order and is not sent twice',
+      (WidgetTester tester) async {
+    server.toOneRequest = () => aLineInParts(<Object>[
+          aPart(41, 'approved', more: <String, Object?>{
+            'wanted': 'exchange',
+            'exchange_order_id': 103000,
+          }),
+        ]);
+    await openThePage(tester);
+
+    expect(find.text('Sent with order 103000'), findsOneWidget);
+    expect(find.text('Send the other one'), findsNothing);
+  });
+
+  testWidgets('the shop says its side while the platform looks again',
+      (WidgetTester tester) async {
+    server.toOneRequest = () => aLineInParts(<Object>[
+          aPart(41, 'rejected')
+        ], <Object>[
+          <String, Object?>{
+            'refund_request_id': 41,
+            'message': 'It was closed',
+            'images': <Object>[],
+            'may_answer': true,
+            'answer_until': '2026-12-22T10:15:00.000000Z',
+            'is_open': true,
+          },
+        ]);
+    await openThePage(tester);
+
+    expect(find.text('It was closed'), findsOneWidget);
+    await tester.ensureVisible(find.text('Say your side'));
+    await tester.tap(find.text('Say your side'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    expect(server.sidesSaid, isEmpty, reason: 'it needs words');
+
+    await tester.enterText(find.byType(TextFormField), 'The seal was broken');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    expect(server.sidesSaid, <(int, String)>[(41, 'The seal was broken')]);
   });
 }

@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/product/domain/models/product_mode
 import 'package:syriacosmeticsmanger/features/product/widgets/product_price.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/copy_number.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/helper/open_outside.dart';
@@ -27,7 +28,7 @@ class ProductPriceReceiptWidget extends StatelessWidget {
   String _taxes(BuildContext context) => listed(context, <String>[
         for (final TaxVats tax in product.taxVats ?? const <TaxVats>[])
           if ((tax.tax?.taxRate ?? 0) > 0)
-            '${tax.tax?.name ?? ''} ${tax.tax!.taxRate!.toStringAsFixed(2)}%',
+            '${tax.tax?.name ?? ''} ${AmountInWords.percent(tax.tax!.taxRate!.toStringAsFixed(2), language: AmountInWords.languageOf(context))}',
       ]);
 
   bool _isTaxedOnTop(BuildContext context) {

@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
@@ -28,19 +29,28 @@ import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 /// is written out where it is used, so that the translation check can see it.
 abstract final class PlatformAdminTexts {
   /// An amount digit for digit as the server wrote it, with its thousands set apart and its [currency] before it. It is
-  /// never worked with.
-  static String money(String amount, [String? currency]) {
+  /// never worked with. A [language] that writes amounts in a way of its own has its marks, and the currency behind.
+  static String money(String amount, String? currency,
+      {required String? language}) {
     final String written = amount.replaceFirstMapped(
         RegExp(r'\d+'), (Match whole) => whole[0]!.replaceAll(RegExp(r'\B(?=(\d{3})+$)'), ','));
 
-    return currency == null ? written : '$currency $written';
+    return AmountInWords.besideItsMark(
+            AmountInWords.figure(written, language: language),
+            mark: currency ?? '',
+            language: language) ??
+        (currency == null ? written : '$currency $written');
   }
 
   static final RegExp _codeBehind = RegExp(r'^([-\u2212]?[\d,.]+)\s*([A-Z]{3})$');
 
-  /// An amount the server wrote together with its currency, digit for digit, with the code before it as everywhere in the app.
-  static String codeFirst(String amount) =>
-      amount.replaceFirstMapped(_codeBehind, (Match parts) => '${parts[2]} ${parts[1]}');
+  /// An amount the server wrote together with its currency, digit for digit, with the code before it as everywhere in the app. For a
+  /// [language] that writes amounts in a way of its own the server has written it that way, with the code behind.
+  static String codeFirst(String amount, {required String? language}) =>
+      AmountInWords.hasMarksOfItsOwn(language)
+          ? amount
+          : amount.replaceFirstMapped(_codeBehind,
+              (Match parts) => '${parts[2]} ${parts[1]}');
 
   /// A moment, in the zone of the phone, as the rest of the app writes one.
   static String moment(DateTime moment) => DateConverter.formatTimeDateShort(moment);
@@ -477,6 +487,16 @@ abstract final class PlatformAdminTexts {
         'order_steps.view' => getTranslated('platform_admin_action_order_steps_view', context)!,
         'order_steps.move' => getTranslated('platform_admin_action_order_steps_move', context)!,
         'support_issues.status' => getTranslated('platform_admin_action_support_issues_status', context)!,
+        'order_delivery.view' => getTranslated('platform_admin_action_order_delivery_view', context)!,
+        'order_delivery.record' => getTranslated('platform_admin_action_order_delivery_record', context)!,
+        'order_cancellation.view' => getTranslated('platform_admin_action_order_cancellation_view', context)!,
+        'order_cancellation.record' => getTranslated('platform_admin_action_order_cancellation_record', context)!,
+        'order_rider.view' => getTranslated('platform_admin_action_order_rider_view', context)!,
+        'order_rider.appoint' => getTranslated('platform_admin_action_order_rider_appoint', context)!,
+        'offline_payment.view' => getTranslated('platform_admin_action_offline_payment_view', context)!,
+        'offline_payment.confirm' => getTranslated('platform_admin_action_offline_payment_confirm', context)!,
+        'customer_answers.view' => getTranslated('platform_admin_action_customer_answers_view', context)!,
+        'customer_answers.write' => getTranslated('platform_admin_action_customer_answers_write', context)!,
         'market_readiness.view' => getTranslated('platform_admin_action_market_readiness_view', context)!,
         'banners.view' => getTranslated('platform_admin_action_banners_view', context)!,
         'banners.draft' => getTranslated('platform_admin_action_banners_draft', context)!,
@@ -613,6 +633,7 @@ abstract final class PlatformAdminTexts {
         'coupon_changed' => getTranslated('platform_admin_coupon_changed_meanwhile', context)!,
         'product_set_changed' => getTranslated('platform_admin_set_changed_meanwhile', context)!,
         'theme_version_changed' => getTranslated('platform_admin_theme_version_changed_meanwhile', context)!,
+        'support_issue_changed' => getTranslated('platform_admin_issue_changed_meanwhile', context)!,
         _ => getTranslated('platform_admin_theme_draft_in_use_changed', context)!,
       };
 
@@ -691,6 +712,18 @@ abstract final class PlatformAdminTexts {
           getTranslated('platform_admin_not_possible_surfaces_together', context)!,
         'version_is_the_draft_already' =>
           getTranslated('platform_admin_not_possible_version_is_draft', context)!,
+        'order_is_over' => getTranslated('platform_admin_not_possible_order_over', context)!,
+        'money_is_not_confirmed' => getTranslated('platform_admin_not_possible_money_not_confirmed', context)!,
+        'money_would_go_back' => getTranslated('platform_admin_not_possible_money_goes_back', context)!,
+        'nothing_to_carry' => getTranslated('platform_admin_not_possible_nothing_to_carry', context)!,
+        'a_company_carries_it' => getTranslated('platform_admin_not_possible_company_carries', context)!,
+        'not_a_rider_of_this_order' => getTranslated('platform_admin_not_possible_not_this_rider', context)!,
+        'rider_changed_meanwhile' => getTranslated('platform_admin_not_possible_rider_changed', context)!,
+        'not_paid_by_transfer' => getTranslated('platform_admin_not_possible_not_a_transfer', context)!,
+        'already_confirmed' => getTranslated('platform_admin_not_possible_already_confirmed', context)!,
+        'has_a_balance_of_an_edit' => getTranslated('platform_admin_not_possible_edit_balance', context)!,
+        // The panel's own code stood in the way and said why in a sentence of its own.
+        final String said when said.contains(' ') => said,
         _ => getTranslated('platform_admin_not_possible', context)!,
       };
 

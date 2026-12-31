@@ -68,8 +68,9 @@ class AiController extends ChangeNotifier {
           required String langCode}) =>
       _ask(
           aiServiceInterface.generateGeneralData(
-              title: title, description: description, langCode: langCode),
-          (Map<String, dynamic> answer) {
+              title: title,
+              description: description,
+              langCode: langCode), (Map<String, dynamic> answer) {
         final GeneralSetupModel setup = GeneralSetupModel.fromJson(answer);
         return setup.data == null ? null : setup;
       });
@@ -78,8 +79,8 @@ class AiController extends ChangeNotifier {
           {required String title, required String description}) =>
       _ask(
           aiServiceInterface.generatePricing(
-              title: title, description: description),
-          (Map<String, dynamic> answer) {
+              title: title,
+              description: description), (Map<String, dynamic> answer) {
         final PricingModel pricing = PricingModel.fromJson(answer);
         return pricing.data == null ? null : pricing;
       });
@@ -88,8 +89,8 @@ class AiController extends ChangeNotifier {
           {required String title, required String description}) =>
       _ask(
           aiServiceInterface.generateVariationData(
-              title: title, description: description),
-          (Map<String, dynamic> answer) {
+              title: title,
+              description: description), (Map<String, dynamic> answer) {
         final AiVariationModel kinds = AiVariationModel.fromJson(answer);
         return kinds.data == null ? null : kinds;
       });
@@ -98,8 +99,8 @@ class AiController extends ChangeNotifier {
           {required String title, required String description}) =>
       _ask(
           aiServiceInterface.generateMetaSeoData(
-              title: title, description: description),
-          (Map<String, dynamic> answer) {
+              title: title,
+              description: description), (Map<String, dynamic> answer) {
         final AiMetaSEOModel search = AiMetaSEOModel.fromJson(answer);
         return search.data == null ? null : search;
       });
@@ -126,9 +127,8 @@ class AiController extends ChangeNotifier {
     final ApiResponse answer = await request;
     unawaited(generateLimitCheck());
 
-    final T? suggestion = answer.response?.statusCode == 200
-        ? read(answer.response!.data)
-        : null;
+    final T? suggestion =
+        answer.response?.statusCode == 200 ? read(answer.response!.data) : null;
     if (suggestion != null && suggestion != '') {
       return HelpersAnswer<T>.suggested(suggestion);
     }
@@ -161,7 +161,10 @@ class AiController extends ChangeNotifier {
 
   Future<void> pickImage() async {
     final XFile? picked = await ImagePicker().pickImage(
-        source: ImageSource.gallery, imageQuality: AppConstants.imageQuality);
+        source: ImageSource.gallery,
+        imageQuality: AppConstants.imageQuality,
+        maxHeight: AppConstants.imageGreatestSide,
+        maxWidth: AppConstants.imageGreatestSide);
     if (picked == null) return;
 
     _pickedImage = picked;

@@ -20,9 +20,11 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/waiting_change.dart';
 import 'package:syriacosmeticsmanger/features/shop/controllers/shop_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
+import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/controllers/localization_controller.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -71,8 +73,11 @@ enum ProductPart {
 /// The answers themselves stand in the controllers of the form. The draft opens them for one product, watches them, and
 /// never writes into the product of the page that opened it.
 class ProductDraft extends ChangeNotifier {
-  ProductDraft.of(BuildContext context, {this.original})
-      : form = context.read<AddProductController>(),
+  ProductDraft.of(BuildContext context,
+      {Product? original, bool isCopy = false})
+      : original = isCopy ? original : _asAskedFor(original),
+        _isCopy = isCopy && original != null,
+        form = context.read<AddProductController>(),
         pictures = context.read<AddProductImageController>(),
         kinds = context.read<VariationController>(),
         files = context.read<DigitalProductController>(),
@@ -87,9 +92,25 @@ class ProductDraft extends ChangeNotifier {
     _asOpened = _written;
   }
 
-  /// The product that is edited, or nothing for a new one.
+  /// A change that waits is gone on with, so that saving the form again does not take it back.
+  static Product? _asAskedFor(Product? product) =>
+      switch (product?.waitingChange) {
+        final WaitingChange change when change.isWaiting => change.product,
+        _ => product,
+      };
+
+  /// The product that is edited or that a new one is made after, or nothing for a new one of its own.
   final Product? original;
-  bool get isNew => original == null;
+
+  /// Everything is read from [original], and it stays as it is: what is sent is a product of its own.
+  final bool _isCopy;
+  bool get isNew => isBlank || _isCopy;
+
+  /// It began with nothing written.
+  bool get isBlank => original == null;
+
+  /// The money of a product that is there. A new one is priced in the money the app works in.
+  ProductMoney? get money => isNew ? null : original!.money;
 
   final AddProductController form;
   final AddProductImageController pictures;
@@ -134,14 +155,16 @@ class ProductDraft extends ChangeNotifier {
   void _lay(BuildContext context) {
     final Product? product = original;
 
-    form.fill(context, product);
+    form.fill(context, product, isCopy: _isCopy);
     files
       ..emptyDigitalProductData()
       ..setDigitalProductTypeIndex(
           product?.digitalProductType == 'ready_product' ? 1 : 0, false)
-      ..setPreviewData(product?.previewFileFullUrl?.path?.isEmpty ?? true);
+      ..setPreviewData(
+          _isCopy || (product?.previewFileFullUrl?.path?.isEmpty ?? true));
     if (product != null) files.setAuthorPublishingData(product);
-    kinds.setCurrentStock('${product?.currentStock ?? 1}');
+    kinds.setCurrentStock(
+        '${_isCopy && !_keepsItsFigures ? 0 : product?.currentStock ?? 1}');
     pictures.removeProductImage();
     taxes.setProductVatTax(product?.taxVats);
     categories
@@ -161,6 +184,9 @@ class ProductDraft extends ChangeNotifier {
     ]);
   }
 
+  /// An amount in the money of one market says nothing in another.
+  bool get _keepsItsFigures => ProductMoney.isThatOfTheApp(original?.money);
+
   // What is watched: every controller, and every field that stands in one of them right now.
 
   Set<Listenable> _watched = <Listenable>{};
@@ -170,6 +196,7 @@ class ProductDraft extends ChangeNotifier {
         ...form.titleControllerList,
         ...form.descriptionControllerList,
         form.productCode,
+        form.barcode,
         form.unitPriceController,
         form.discountController,
         form.shippingCostController,
@@ -278,15 +305,18 @@ class ProductDraft extends ChangeNotifier {
 
   // Reading what a product has already.
 
+  /// The file customers get already. A new product is given one of its own.
+  String? get keptFile => isNew ? null : original!.digitalFileReady;
+
   bool _isReading = false;
   bool _areKindsRead = false;
   bool _arePicturesRead = false;
 
-  /// The product that is edited is not there yet.
-  bool get isReading => _isReading && !isNew;
+  /// The product that is edited, or made another of, is not there yet.
+  bool get isReading => _isReading && !isBlank;
 
   /// Why an edited product cannot be shown whole. It is not saved then: what was not read would be lost.
-  String? get whyNotRead => isNew || _isReading
+  String? get whyNotRead => isBlank || _isReading
       ? null
       : form.whyNotRead() ?? kinds.whyNotRead() ?? pictures.whyNotRead();
 
@@ -299,7 +329,9 @@ class ProductDraft extends ChangeNotifier {
     scheduleMicrotask(_tell);
 
     await Future.wait(<Future<void>>[
-      if (!isNew && form.editProduct == null) form.getEditProduct(original!.id),
+      if (!isBlank && form.editProduct == null)
+        form.getEditProduct(original!.id,
+            isForACopy: _isCopy, keepsItsFigures: !_isCopy || _keepsItsFigures),
       _readKindsAndPictures(context, language),
       if (taxes.taxVatList.isEmpty) taxes.getTaxVatList(),
       if (categories.categoryList == null)
@@ -311,7 +343,7 @@ class ProductDraft extends ChangeNotifier {
     if (_isGone) return;
 
     _isReading = false;
-    if (isFirst && !isNew) _asOpened = _written;
+    if (isFirst && !isBlank) _asOpened = _written;
     _changed();
   }
 
@@ -322,12 +354,13 @@ class ProductDraft extends ChangeNotifier {
   Future<void> _readKindsAndPictures(
       BuildContext context, String language) async {
     if (!_areKindsRead) {
-      await kinds.getAttributeList(context, original, language);
+      await kinds.getAttributeList(context, original, language,
+          isCopy: _isCopy, keepsItsFigures: !_isCopy || _keepsItsFigures);
       _areKindsRead = kinds.whyNotRead() == null;
     }
-    if (isNew || !_areKindsRead) return;
+    if (isBlank || !_areKindsRead) return;
     if (!_arePicturesRead || pictures.whyNotRead() != null) {
-      await pictures.getProductImage('${original!.id}');
+      await pictures.getProductImage('${original!.id}', isForACopy: _isCopy);
       _arePicturesRead = pictures.whyNotRead() == null;
     }
   }
@@ -472,9 +505,13 @@ class ProductDraft extends ChangeNotifier {
   bool hasFaults(ProductChapter chapter) =>
       faults.keys.any((ProductPart part) => part.chapter == chapter);
 
-  /// It is complete, and somebody has seen it. The chapters that ask nothing are not done by themselves.
+  /// It is complete, and somebody has seen it. The chapters that ask nothing are not done by themselves; of a product made
+  /// after another, only what it is called has to be looked at.
   bool isDone(ProductChapter chapter) =>
-      !hasFaults(chapter) && (!isNew || _visited.contains(chapter));
+      !hasFaults(chapter) &&
+      (!isNew ||
+          (_isCopy && chapter != ProductChapter.basics) ||
+          _visited.contains(chapter));
 
   ProductChapter? get firstUndone => ProductChapter.values
       .where((ProductChapter chapter) => !isDone(chapter))
@@ -574,8 +611,7 @@ class ProductDraft extends ChangeNotifier {
   Map<ProductPart, String> _lookAtTheFiles() {
     if (!form.isAttributeActive) {
       return <ProductPart, String>{
-        if (files.selectedFileForImport == null &&
-            (original?.digitalFileReady?.isEmpty ?? true))
+        if (files.selectedFileForImport == null && (keptFile?.isEmpty ?? true))
           ProductPart.theFile: 'please_choose_digital_product',
       };
     }
@@ -712,15 +748,16 @@ class ProductDraft extends ChangeNotifier {
             numberOf(field), context);
 
     return Product(
-      id: original?.id,
+      id: isNew ? null : original?.id,
       productType: isPhysical ? 'physical' : 'digital',
       digitalProductType: files.digitalProductTypeIndex == 0
           ? 'ready_after_sell'
           : 'ready_product',
       digitalFileReady: form.isAttributeActive
           ? null
-          : files.digitalProductFileName ?? original?.digitalFileReady,
+          : files.digitalProductFileName ?? keptFile,
       code: form.productCode.text.trim(),
+      barcode: _barcode,
       unit: form.unitValue,
       brandId: hasBrands ? _brandId : null,
       categoryIds: _categoryIds,
@@ -739,7 +776,16 @@ class ProductDraft extends ChangeNotifier {
       minimumOrderQty: numberOf(form.minimumOrderQuantityController).toInt(),
       metaTitle: seoTitle.text.trim(),
       metaDescription: seoDescription.text.trim(),
-    )..money = original?.money;
+    )
+      ..money = money
+      ..waitingChange = isNew ? null : original?.waitingChange;
+  }
+
+  /// Named only where it was changed, so that a product read without one keeps what the server has.
+  String? get _barcode {
+    final String written = form.barcode.text.trim();
+
+    return written == (isNew ? '' : original?.barcode ?? '') ? null : written;
   }
 
   /// "No brand" is a brand of its own at the server.

@@ -267,7 +267,7 @@ class LoginScreenState extends State<LoginScreen> {
   Widget _otherWays() {
     final SplashController splash =
         Provider.of<SplashController>(context, listen: false);
-    final bool mayOpenAShop = splash.configModel?.sellerRegistration == '1';
+    final bool mayOpenAShop = splash.configModel?.mayOpenAShop ?? false;
 
     return Column(children: <Widget>[
       if (mayOpenAShop)

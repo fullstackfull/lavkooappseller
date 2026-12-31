@@ -36,7 +36,7 @@ class BarcodeScanController extends ChangeNotifier{
 
 
   Future<void> scanProductBarCode(BuildContext context) async{
-    final String? code = await _readACode(context);
+    final String? code = await readACode(context);
     // Whoever closes the camera without a code looks for no product.
     if(code == null || code.isEmpty) return;
 
@@ -45,7 +45,7 @@ class BarcodeScanController extends ChangeNotifier{
 
 
   /// What the camera read, or nothing where it was closed or may not be used.
-  Future<String?> _readACode(BuildContext context) async {
+  static Future<String?> readACode(BuildContext context) async {
     try{
       final ScanResult result = await BarcodeScanner.scan(
         options: ScanOptions(
@@ -70,7 +70,7 @@ class BarcodeScanController extends ChangeNotifier{
     }
   }
 
-  void _tellTheCameraIsClosed(PlatformException refusal) {
+  static void _tellTheCameraIsClosed(PlatformException refusal) {
     final BuildContext? navigatorContext = Get.context;
     if(navigatorContext == null) return;
 

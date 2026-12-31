@@ -254,11 +254,32 @@ class OrderEditController with ChangeNotifier, TellsWhatWasNotRead {
   }
 
   /// Has the difference of an edited order collected on delivery. Answers why not, or nothing when it is done.
-  Future<String?> switchToCod(int orderId) async {
+  Future<String?> switchToCod(int orderId) => _settle(
+      orderId, () => orderEditServiceInterface.switchToCod(orderId));
+
+  /// Gives the customer back what an edit made the order cheaper by, into the wallet or by the shop's own hand. Answers
+  /// why not, or nothing when it is done.
+  Future<String?> returnDifference(int orderId,
+          {required double amount,
+          required bool isToWallet,
+          required String note}) =>
+      _settle(
+          orderId,
+          () => orderEditServiceInterface.returnAmountToCustomer(
+              orderId: orderId,
+              amount: amount,
+              way: isToWallet ? 'wallet' : 'manually',
+              note: note));
+
+  /// Records the cash an edit added to the order. Answers why not, or nothing when it is done.
+  Future<String?> recordCashOfDifference(int orderId) => _settle(
+      orderId, () => orderEditServiceInterface.markDueAmountAsPaid(orderId));
+
+  Future<String?> _settle(
+      int orderId, Future<ApiResponse> Function() send) async {
     _isLoading = true;
     notifyListeners();
-    final ApiResponse answer =
-        await orderEditServiceInterface.switchToCod(orderId);
+    final ApiResponse answer = await send();
     final bool isDone = answer.response?.statusCode == 200;
 
     if (isDone) {

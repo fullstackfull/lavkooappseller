@@ -6,6 +6,7 @@
       "lists": 2,
       "charts": 1,
       "opens": [
+        "ReportExportButtonWidget._choose",
         "ShowOnMapDialogWidget",
         "_EditButton._ask"
       ]
@@ -42,6 +43,24 @@
     "old look": {},
     "state": "composed",
     "composed": "The way of the order, the payment and the courier are set in one sheet."
+  },
+  "lib/features/order_details/widgets/settlement_ticket_widget.dart#RecordCashSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The amount that was paid in hand stands as one figure, with what is left of the bill once it is recorded."
+  },
+  "lib/features/order_details/widgets/settlement_ticket_widget.dart#ReturnDifferenceSheetWidget": {
+    "family": "order_details",
+    "kind": "sheet",
+    "holds": {
+      "fields": 3
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What goes back stands as one figure; the two ways it can go are chosen by name, and a word is written for the customer."
   },
   "lib/features/order_details/widgets/settlement_ticket_widget.dart#SwitchToCashSheetWidget": {
     "family": "order_details",

@@ -1,7 +1,11 @@
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
+import 'package:syriacosmeticsmanger/features/splash/domain/models/capabilities.dart';
 import 'package:syriacosmeticsmanger/features/storefront/domain/models/storefront_pause.dart';
 
 class ConfigModel {
+  /// The features the owner has switched on for the sellers.
+  Capabilities capabilities = Capabilities.none;
+
   int? _systemDefaultCurrency;
   BaseUrls? _baseUrls;
   StaticUrls? _staticUrls;
@@ -42,6 +46,12 @@ class ConfigModel {
   int? _mapApiStatus;
   int? minimumOrderAmountStatusBySeller;
   bool? reviewReplyStatus;
+
+  /// The names of what the platform has switched on.
+  Set<String> features = const <String>{};
+
+  bool offers(String feature) => features.contains(feature);
+
   MaintenanceMode? maintenanceModeData;
   bool? maintenanceMode;
 
@@ -218,6 +228,11 @@ class ConfigModel {
   String? get companyLogo => _companyLogo;
   ImageFullUrl? get companyLogoImage => _companyLogoImage;
   int? get posActive => _posActive;
+
+  bool get mayOpenAShop => capabilities.says(Capabilities.registration) ?? _sellerRegistration == '1';
+  bool get hasTheTill => capabilities.says(Capabilities.till) ?? _posActive == 1;
+  bool get mayAnswerReviews => capabilities.says(Capabilities.answersToReviews) ?? reviewReplyStatus == true;
+  bool get mayChangeOrders => capabilities.says(Capabilities.changesOfOrders) ?? canVendorEditOrder == 1;
   int? get mapApiStatus => _mapApiStatus;
   SellerAppVersionControl? get sellerAppVersionControl => _sellerAppVersionControl;
   int? get otpResendTime => _otpResendTime;
@@ -272,6 +287,7 @@ class ConfigModel {
     _digitalProductSetting = json['digital_product_setting'];
     _digitalPayment = json['digital_payment'];
     _cashOnDelivery = json['cash_on_delivery'];
+    capabilities = Capabilities.fromConfig(json);
     _sellerRegistration = json['seller_registration'].toString();
     _companyPhone = json['company_phone'].toString();
     _companyEmail = json['company_email'].toString();
@@ -327,6 +343,13 @@ class ConfigModel {
       }catch(e){
         minimumOrderAmountStatusBySeller = int.parse(json['minimum_order_amount_by_seller'].toString());
       }
+    }
+
+    if (json['features'] case final Map<dynamic, dynamic> told) {
+      features = <String>{
+        for (final MapEntry<dynamic, dynamic> one in told.entries)
+          if (one.value == true || one.value == 1) '${one.key}'
+      };
     }
 
     if(json['vendor_review_reply_status'] != null) {

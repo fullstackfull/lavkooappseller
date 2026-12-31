@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_detail
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_facts.dart';
 import 'package:syriacosmeticsmanger/features/refund/domain/models/refund_model.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/delivery_man_info_widget.dart';
+import 'package:syriacosmeticsmanger/features/refund/widgets/refund_asked_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_pricing_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/refund/widgets/refund_thread_widget.dart';
@@ -41,6 +42,7 @@ class RefundDetailWidget extends StatelessWidget {
           RefundThreadWidget(refund: refund, details: details)
               .animateSectionEntrance(index: 1),
           const SizedBox(height: 14),
+          RefundAskedWidget(refund: refund, details: details),
           if (refund.product != null)
             _Goods(
               refund: refund,
@@ -73,7 +75,9 @@ class _Goods extends StatelessWidget {
 
     return LavkooGroupWidget(
       title: getTranslated('product_list', context)!,
-      trailing: Text(Counted.pieces.inWords(context, details.quntity ?? 1),
+      trailing: Text(
+          Counted.pieces.inWords(context,
+              details.requestOf(refund.id)?.quantity ?? details.quntity ?? 1),
           style: LavkooType.note.copyWith(color: palette.mutedText)),
       child: Row(children: <Widget>[
         LavkooPhotoWidget.arched(url: refund.goodsPhoto, size: 76),
@@ -85,16 +89,14 @@ class _Goods extends StatelessWidget {
               LavkooProductNameWidget(name: refund.product!.name),
               if (variation.isNotEmpty)
                 Text(ServedWords.ofKind(variation, context),
-                    style:
-                        LavkooType.note.copyWith(color: palette.mutedText)),
+                    style: LavkooType.note.copyWith(color: palette.mutedText)),
               const SizedBox(height: 6),
               LavkooPriceWidget(
                 isInLine: true,
-                now: PriceConverter.convertPrice(
-                    context, details.priceOfAPiece),
+                now:
+                    PriceConverter.convertPrice(context, details.priceOfAPiece),
                 before: isReduced
-                    ? PriceConverter.convertPrice(
-                        context, details.productPrice)
+                    ? PriceConverter.convertPrice(context, details.productPrice)
                     : null,
                 off: isReduced
                     ? '- ${PriceConverter.convertPrice(context, details.discountOfAPiece)}'

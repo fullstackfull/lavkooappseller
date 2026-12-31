@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
@@ -21,12 +22,18 @@ class ProductBeside {
       : name = '${json['name'] ?? ''}',
         picture = '${json['picture'] ?? ''}',
         isNew = flagOf(json['is_new']) ?? false,
+        beside = OwnBeside.fromJson(json['beside'])?.kind,
+        isBesideChanged = flagOf(json['beside_changed']) ?? false,
         says = wordsOf(json['says']);
 
   final String name;
   final String picture;
   final bool isNew;
   final String? says;
+
+  /// Which of them stands beside it, and whether that is another one than now.
+  final BesideKind? beside;
+  final bool isBesideChanged;
 }
 
 /// A list that would be added, changed or taken away.
@@ -78,6 +85,14 @@ class OwnChangesBeside {
                 now: wordsOf(line['now']),
                 then: wordsOf(line['then'])),
         ],
+        networks = <NowAndThen>[
+          for (final Map<String, dynamic> line
+              in listOf(json['networks']).map(mapOf))
+            NowAndThen(
+                name: '${line['name'] ?? ''}',
+                now: wordsOf(line['now']),
+                then: wordsOf(line['then'])),
+        ],
         goods = <ListBeside>[
           for (final Object? list in listOf(json['goods']))
             ListBeside.fromJson(mapOf(list))
@@ -86,8 +101,13 @@ class OwnChangesBeside {
   final List<NowAndThen> words;
   final List<NowAndThen> pictures;
   final List<NowAndThen> look;
+  final List<NowAndThen> networks;
   final List<ListBeside> goods;
 
   bool get isNothing =>
-      words.isEmpty && pictures.isEmpty && look.isEmpty && goods.isEmpty;
+      words.isEmpty &&
+      pictures.isEmpty &&
+      look.isEmpty &&
+      networks.isEmpty &&
+      goods.isEmpty;
 }

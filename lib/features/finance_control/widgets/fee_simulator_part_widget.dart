@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/finance_control/controllers/financ
 import 'package:syriacosmeticsmanger/features/finance_control/domain/models/finance_control_models.dart';
 import 'package:syriacosmeticsmanger/features/finance_control/widgets/price_tag_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -181,7 +182,7 @@ class _Shares extends StatelessWidget {
       ? getTranslated('no_rate_to_show_on_a_free_line', context)!
       : <String>[
           '${getTranslated('effective_rate', context)}: '
-              '${lavkooApart('${result.effectiveRatePercent}%')}',
+              '${lavkooApart(AmountInWords.percent('${result.effectiveRatePercent}', language: AmountInWords.languageOf(context)))}',
           if (result.ruleLabel != null) result.ruleLabel!,
         ].join('\n');
 }
