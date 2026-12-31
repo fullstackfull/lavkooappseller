@@ -37,6 +37,7 @@ import 'package:syriacosmeticsmanger/features/reports/screens/product_report_scr
 import 'package:syriacosmeticsmanger/features/reports/screens/stock_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/restock/screens/restock_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/screens/returns_screen.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/screens/shared_cards_screen.dart';
 import 'package:syriacosmeticsmanger/features/review/screens/product_review_screen.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
@@ -284,6 +285,10 @@ class _MoreScreenState extends State<MoreScreen> {
               'wholesale_prices',
               (_) => WholesaleScreen(
                   mayWrite: scope.allows(SellerScreen.addProduct))),
+        if (scope.allows(SellerScreen.products) &&
+            (context.read<SplashController>().configModel?.offers('product_cards') ?? false))
+          _page(Icons.groups_2_outlined, 'products_others_sell_too',
+              (_) => const SharedCardsScreen()),
         if (scope.allows(SellerScreen.brands))
           _page(Icons.copyright_rounded, 'brands',
               (_) => const BrandClaimsScreen()),

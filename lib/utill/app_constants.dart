@@ -191,6 +191,7 @@ class AppConstants {
   static const String reviewReply = '/api/v3/seller/shop-product-reviews-reply';
   static const String wholesaleUri = '/api/v3/seller/wholesale';
   static const String productQuestionsUri = '/api/v3/seller/product-questions';
+  static const String sharedCardsUri = '/api/v3/seller/product-cards';
   static const String deleteDigitalProductVariationFile =
       '/api/v3/seller/products/delete-digital-product';
   static const String getSingleRefundModel =
