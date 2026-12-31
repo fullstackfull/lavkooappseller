@@ -4155,5 +4155,15 @@
   "the_platform_decides_this_one": "القرار الآن للمنصة",
   "the_platform_has_decided": "أصدرت المنصة قرارها",
   "your_side_of_it": "ردّ المتجر",
-  "the_platform_reads_your_side": "ستقرأ المنصة ردّك مع الطلب"
+  "the_platform_reads_your_side": "ستقرأ المنصة ردّك مع الطلب",
+  "product_questions": "أسئلة الزبائن",
+  "question_waiting": "ينتظر جوابك",
+  "question_answered": "بانتظار الموافقة",
+  "question_shown": "يظهر للزبائن",
+  "question_hidden": "مخفي",
+  "no_question_here": "لا أسئلة هنا",
+  "customers_ask_on_the_page_of_a_product": "يسأل الزبائن من صفحة المنتج، وتصل أسئلتهم إلى هنا.",
+  "change_the_answer": "عدّل الجواب",
+  "write_the_answer": "اكتب الجواب",
+  "an_answer_is_shown_once_it_was_approved": "يظهر الجواب للزبائن بعد الموافقة عليه."
 }

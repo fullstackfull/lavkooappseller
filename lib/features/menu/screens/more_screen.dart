@@ -28,6 +28,7 @@ import 'package:syriacosmeticsmanger/features/menu/widgets/window_of_ways_widget
 import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/screens/platform_offers_screen.dart';
+import 'package:syriacosmeticsmanger/features/product_questions/screens/product_questions_screen.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/screens/profile_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/refund/screens/refund_screen.dart';
@@ -271,6 +272,10 @@ class _MoreScreenState extends State<MoreScreen> {
         if (scope.allows(SellerScreen.reviews))
           _page(Icons.star_outline_rounded, 'reviews',
               (_) => const ProductReviewScreen()),
+        if (scope.allows(SellerScreen.reviews) &&
+            (context.read<SplashController>().configModel?.offers('product_questions') ?? false))
+          _page(Icons.help_outline_rounded, 'product_questions',
+              (_) => const ProductQuestionsScreen()),
         if (scope.allows(SellerScreen.brands))
           _page(Icons.copyright_rounded, 'brands',
               (_) => const BrandClaimsScreen()),

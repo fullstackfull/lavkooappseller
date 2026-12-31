@@ -46,6 +46,12 @@ class ConfigModel {
   int? _mapApiStatus;
   int? minimumOrderAmountStatusBySeller;
   bool? reviewReplyStatus;
+
+  /// The names of what the platform has switched on.
+  Set<String> features = const <String>{};
+
+  bool offers(String feature) => features.contains(feature);
+
   MaintenanceMode? maintenanceModeData;
   bool? maintenanceMode;
 
@@ -337,6 +343,13 @@ class ConfigModel {
       }catch(e){
         minimumOrderAmountStatusBySeller = int.parse(json['minimum_order_amount_by_seller'].toString());
       }
+    }
+
+    if (json['features'] case final Map<dynamic, dynamic> told) {
+      features = <String>{
+        for (final MapEntry<dynamic, dynamic> one in told.entries)
+          if (one.value == true || one.value == 1) '${one.key}'
+      };
     }
 
     if(json['vendor_review_reply_status'] != null) {
