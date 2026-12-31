@@ -55,7 +55,7 @@ void main() {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
         camera,
         (MethodCall call) async => call.method != 'scan'
-            ? true
+            ? false
             : (protos.ScanResult()..rawContent = ' 6291234567890')
                 .writeToBuffer());
     final FormOfAProduct it = await open(tester);
