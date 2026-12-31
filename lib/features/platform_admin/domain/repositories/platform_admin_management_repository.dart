@@ -1,6 +1,7 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_json.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_settling_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_api_client.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_management_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_session_holder.dart';
@@ -171,6 +172,99 @@ class PlatformAdminManagementRepository
           body: <String, Object?>{'status': status},
         ),
         (PlatformAdminReply reply) => reply.data is Map ? true : null,
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderEnding>> orderEnding(
+          {required int orderId, required PlatformOrderEnd end}) =>
+      session.asTheOperator<PlatformOrderEnding>(
+        (String token) =>
+            apiClient.get('/orders/$orderId/${end.path}', bearerToken: token),
+        _row(PlatformOrderEnding.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderEnding>> endOrder({
+    required int orderId,
+    required PlatformOrderEnd end,
+    required String from,
+  }) =>
+      session.asTheOperator<PlatformOrderEnding>(
+        (String token) => apiClient.post(
+          '/orders/$orderId/${end.path}',
+          bearerToken: token,
+          body: <String, Object?>{'from': from},
+        ),
+        _row(PlatformOrderEnding.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderRider>> orderRider(
+          {required int orderId}) =>
+      session.asTheOperator<PlatformOrderRider>(
+        (String token) =>
+            apiClient.get('/orders/$orderId/rider', bearerToken: token),
+        _row(PlatformOrderRider.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderRider>> appointRider({
+    required int orderId,
+    required int riderId,
+    required int seen,
+  }) =>
+      session.asTheOperator<PlatformOrderRider>(
+        (String token) => apiClient.post(
+          '/orders/$orderId/rider',
+          bearerToken: token,
+          body: <String, Object?>{'rider_id': riderId, 'seen': seen},
+        ),
+        _row(PlatformOrderRider.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOfflinePayment>> offlinePayment(
+          {required int orderId}) =>
+      session.asTheOperator<PlatformOfflinePayment>(
+        (String token) => apiClient.get('/orders/$orderId/offline-payment',
+            bearerToken: token),
+        _row(PlatformOfflinePayment.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformOfflinePayment>> confirmOfflinePayment(
+          {required int orderId, required String stamp}) =>
+      session.asTheOperator<PlatformOfflinePayment>(
+        (String token) => apiClient.post(
+          '/orders/$orderId/offline-payment',
+          bearerToken: token,
+          body: <String, Object?>{'stamp': stamp},
+        ),
+        _row(PlatformOfflinePayment.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformConversation>> conversation(
+          {required int issueId}) =>
+      session.asTheOperator<PlatformConversation>(
+        (String token) => apiClient.get('/support-issues/$issueId/answers',
+            bearerToken: token),
+        _row(PlatformConversation.fromJson),
+      );
+
+  @override
+  Future<PlatformAdminResult<PlatformConversation>> answerCustomer({
+    required int issueId,
+    required String text,
+    required int seen,
+  }) =>
+      session.asTheOperator<PlatformConversation>(
+        (String token) => apiClient.post(
+          '/support-issues/$issueId/answers',
+          bearerToken: token,
+          body: <String, Object?>{'text': text, 'seen': seen},
+        ),
+        _row(PlatformConversation.fromJson),
       );
 
   @override

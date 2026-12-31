@@ -1,5 +1,6 @@
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_settling_models.dart';
 
 /// The daily management of the platform (F-036): what may be read and changed, with a market named wherever there is no row to take one from.
 abstract interface class PlatformAdminManagementRepositoryInterface {
@@ -54,6 +55,39 @@ abstract interface class PlatformAdminManagementRepositoryInterface {
 
   Future<PlatformAdminResult<bool>> openOrCloseSupportIssue(
       {required int issueId, required String status});
+
+  Future<PlatformAdminResult<PlatformOrderEnding>> orderEnding(
+      {required int orderId, required PlatformOrderEnd end});
+
+  Future<PlatformAdminResult<PlatformOrderEnding>> endOrder({
+    required int orderId,
+    required PlatformOrderEnd end,
+    required String from,
+  });
+
+  Future<PlatformAdminResult<PlatformOrderRider>> orderRider(
+      {required int orderId});
+
+  Future<PlatformAdminResult<PlatformOrderRider>> appointRider({
+    required int orderId,
+    required int riderId,
+    required int seen,
+  });
+
+  Future<PlatformAdminResult<PlatformOfflinePayment>> offlinePayment(
+      {required int orderId});
+
+  Future<PlatformAdminResult<PlatformOfflinePayment>> confirmOfflinePayment(
+      {required int orderId, required String stamp});
+
+  Future<PlatformAdminResult<PlatformConversation>> conversation(
+      {required int issueId});
+
+  Future<PlatformAdminResult<PlatformConversation>> answerCustomer({
+    required int issueId,
+    required String text,
+    required int seen,
+  });
 
   Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>>
       banners({

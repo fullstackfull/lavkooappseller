@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_order_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_export_panel.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_market_drilldown.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_acts_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_step_sheet.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_order_tile.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -65,6 +66,12 @@ class PlatformAdminOrdersScreen extends StatelessWidget {
                       !_ended.contains(order.status)
                   ? () => showPlatformOrderSteps(context,
                       part: operations!, orderId: order.id)
+                  : null,
+              onSettle: operations != null &&
+                      PlatformOrderDeed.openTo(operations).isNotEmpty &&
+                      !_ended.contains(order.status)
+                  ? () => showPlatformOrderDeeds(context,
+                      part: operations, orderId: order.id)
                   : null,
             ),
           ),

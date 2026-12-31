@@ -22,12 +22,16 @@ class PlatformSupportTicket extends StatelessWidget {
       required this.issue,
       required this.isBusy,
       this.onAssign,
-      this.onOpenOrClose});
+      this.onOpenOrClose,
+      this.onRead});
 
   final PlatformSupportIssueModel issue;
   final bool isBusy;
   final VoidCallback? onAssign;
   final VoidCallback? onOpenOrClose;
+
+  /// Opens what was written about it, for whoever may answer the customer.
+  final VoidCallback? onRead;
 
   static const double _stub = 98;
 
@@ -89,6 +93,18 @@ class PlatformSupportTicket extends StatelessWidget {
           const LavkooDottedLineWidget(),
           const SizedBox(height: 10),
           _Badge(takenBy: issue.assignedTo, isBusy: isBusy, onAssign: onAssign),
+          if (onRead != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, LavkooShape.touch)),
+                onPressed: onRead,
+                child: Text(getTranslated(
+                    'platform_admin_read_conversation', context)!),
+              ),
+            ),
           if (onOpenOrClose != null)
             Align(
               alignment: AlignmentDirectional.centerStart,
