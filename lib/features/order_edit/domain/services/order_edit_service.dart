@@ -40,4 +40,16 @@ class OrderEditService implements OrderEditServiceInterface {
     return orderEditRepositoryInterface.editOrderValidation(data);
   }
 
+  @override
+  Future<ApiResponse> returnAmountToCustomer(
+          {required int orderId,
+          required double amount,
+          required String way,
+          required String note}) =>
+      orderEditRepositoryInterface.returnAmountToCustomer(
+          orderId: orderId, amount: amount, way: way, note: note);
+
+  @override
+  Future<ApiResponse> markDueAmountAsPaid(int orderId) =>
+      orderEditRepositoryInterface.markDueAmountAsPaid(orderId);
 }

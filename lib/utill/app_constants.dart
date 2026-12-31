@@ -249,6 +249,8 @@ class AppConstants {
   static const String editOrderValidation =
       '/api/v3/seller/orders/edit-order-validation';
   static const String switchToCod = '/api/v3/seller/orders/assign-order-in-cod';
+  static const String returnAmountToCustomer = '/api/v3/seller/orders/return-amount-to-customer';
+  static const String markDueAmountAsPaid = '/api/v3/seller/orders/due-amount-mark-as-paid';
   static const String editOrderAllProducts = '/api/v3/seller/products/';
 
   ///seller center (marketplace suite)

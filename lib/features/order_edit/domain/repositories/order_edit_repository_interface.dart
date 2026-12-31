@@ -15,6 +15,16 @@ abstract class OrderEditRepositoryInterface implements RepositoryInterface {
 
   Future<ApiResponse> switchToCod(int orderId);
 
+  /// Gives the customer back what an edit made the order cheaper by; [way] is `wallet` or `manually`.
+  Future<ApiResponse> returnAmountToCustomer(
+      {required int orderId,
+      required double amount,
+      required String way,
+      required String note});
+
+  /// Records that the shop has the cash an edit added to the order.
+  Future<ApiResponse> markDueAmountAsPaid(int orderId);
+
   Future<ApiResponse> editOrderValidation(Map<String, dynamic> data);
 
 
