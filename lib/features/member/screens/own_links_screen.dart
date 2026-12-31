@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/custom_snackbar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_card_widget.dart';
@@ -23,6 +22,7 @@ import 'package:syriacosmeticsmanger/features/member/controllers/member_controll
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_figures.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/new_link_sheet.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -224,7 +224,7 @@ class _Link extends StatelessWidget {
               LavkooIconButtonWidget(
                 icon: Icons.ios_share_rounded,
                 label: getTranslated('member_share', context)!,
-                onTap: () => _share(context),
+                onTap: () => shareAnAddress(context, link.address),
               ),
             ] else
               LavkooPillWidget(
@@ -239,16 +239,6 @@ class _Link extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _share(BuildContext context) async {
-    // An iPad hangs the sheet of the system on what was touched.
-    final RenderBox? box = context.findRenderObject() as RenderBox?;
-    await SharePlus.instance.share(ShareParams(
-        text: link.address,
-        sharePositionOrigin: box == null || !box.hasSize
-            ? null
-            : box.localToGlobal(Offset.zero) & box.size));
   }
 }
 

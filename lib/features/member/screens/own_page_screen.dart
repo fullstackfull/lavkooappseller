@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/member/screens/edit_own_page_scree
 import 'package:syriacosmeticsmanger/features/member/screens/own_look_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_settings_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/where_the_changes_are_widget.dart';
 import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -116,6 +117,16 @@ class _ThePage extends StatelessWidget {
         child: Builder(builder: _inside),
       );
 
+  Widget _send(BuildContext context, String share) => Builder(
+        builder: (BuildContext context) => FilledButton.icon(
+          onPressed: context.watch<MemberController>().isBusy
+              ? null
+              : () => shareOwnPage(context, share),
+          icon: const Icon(Icons.ios_share_rounded, size: 19),
+          label: Text(getTranslated('member_share_my_page', context)!),
+        ),
+      );
+
   Widget _inside(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
 
@@ -165,6 +176,10 @@ class _ThePage extends StatelessWidget {
               context)!,
           color: page.isShown ? palette.success : palette.mutedText,
         ),
+        if (page.share case final String share) ...<Widget>[
+          const SizedBox(height: 16),
+          _send(context, share),
+        ],
       ],
     );
   }

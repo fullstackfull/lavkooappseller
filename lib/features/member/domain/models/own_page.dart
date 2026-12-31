@@ -95,6 +95,7 @@ class OwnPage {
         isVerified = flagOf(page['is_verified']) ?? false,
         address = wordsOf(page['address']),
         isShown = flagOf(page['is_shown']) ?? false,
+        share = wordsOf(page['share']),
         standing = wordsOf(page['standing']),
         changes = OwnChanges.fromJson(mapOf(json['changes'])),
         parts = OwnParts.fromJson(mapOf(json['parts'])),
@@ -119,6 +120,9 @@ class OwnPage {
 
   /// Whether customers can open it now.
   final bool isShown;
+
+  /// What the shop is asked for when the page is sent to somebody.
+  final String? share;
   final String? standing;
 
   final OwnChanges changes;

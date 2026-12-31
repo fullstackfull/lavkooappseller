@@ -8,14 +8,16 @@ class OwnProduct {
       required this.name,
       required this.picture,
       this.says = '',
-      this.step = ''});
+      this.step = '',
+      this.share});
 
   OwnProduct.fromJson(Map<String, dynamic> json)
       : id = intOf(json['id']) ?? 0,
         name = '${json['name'] ?? ''}',
         picture = '${json['picture'] ?? ''}',
         says = '${json['says'] ?? ''}',
-        step = '${json['step'] ?? ''}';
+        step = '${json['step'] ?? ''}',
+        share = wordsOf(json['share']);
 
   final int id;
   final String name;
@@ -25,8 +27,16 @@ class OwnProduct {
   /// When it is used, in a routine: "Morning", "After the shower".
   final String step;
 
-  OwnProduct saying({required String says, required String step}) =>
-      OwnProduct(id: id, name: name, picture: picture, says: says, step: step);
+  /// What the shop is asked for when it is sent to somebody; nothing while customers do not see it here.
+  final String? share;
+
+  OwnProduct saying({required String says, required String step}) => OwnProduct(
+      id: id,
+      name: name,
+      picture: picture,
+      says: says,
+      step: step,
+      share: share);
 
   Map<String, Object?> toJson() =>
       <String, Object?>{'id': id, 'says': says, 'step': step};
@@ -40,13 +50,15 @@ class OwnList {
       required this.heading,
       required this.isShown,
       required this.words,
-      required this.products});
+      required this.products,
+      this.share});
 
   OwnList.fromJson(Map<String, dynamic> json)
       : id = intOf(json['id']),
         kind = '${json['kind'] ?? ''}',
         heading = '${json['heading'] ?? ''}',
         isShown = flagOf(json['is_shown']) ?? false,
+        share = wordsOf(json['share']),
         words = saidIn(json['words']),
         products = <OwnProduct>[
           for (final Object? product in listOf(json['products']))
@@ -60,6 +72,9 @@ class OwnList {
   final bool isShown;
   final Map<String, Map<String, String>> words;
   final List<OwnProduct> products;
+
+  /// As of a product.
+  final String? share;
 
   static const String routine = 'routine';
 

@@ -115,6 +115,7 @@ Map<String, Object?> aPage({
         'is_verified': true,
         'address': 'https://shop.example.test/p/layan',
         'is_shown': true,
+        'share': 'page-0',
         'standing': 'منشورة',
       },
       'changes': <String, Object?>{
@@ -170,6 +171,7 @@ Map<String, Object?> theGoods() => <String, Object?>{
       'lists': <Object?>[
         <String, Object?>{
           'id': 11,
+          'share': 'list-11',
           'kind': 'routine',
           'heading': 'روتيني الصباحي للبشرة الجافة',
           'is_shown': true,
@@ -212,6 +214,7 @@ Map<String, Object?> _product(int id, String name, String picture,
       'picture': 'https://shop.example.test/pictures/$picture.png',
       'says': says,
       'step': step,
+      'share': id == 504 ? null : 'product-$id',
     };
 
 Map<String, Object?> theLinks({bool isMadeByThem = true}) => <String, Object?>{

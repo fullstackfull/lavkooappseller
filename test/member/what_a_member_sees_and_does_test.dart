@@ -225,6 +225,58 @@ void main() {
     });
   });
 
+  group('a page is sent to somebody', () {
+    testWidgets('by the address the shop gives for it, a page of theirs each',
+        (WidgetTester tester) async {
+      final List<Object?> sent = <Object?>[];
+      const MethodChannel sheet =
+          MethodChannel('dev.fluttercommunity.plus/share');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(sheet,
+          (MethodCall call) async {
+        sent.add((call.arguments as Map<Object?, Object?>)['text']);
+
+        return 'sent';
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(sheet, null));
+      final AServerWithMembers server = everything()
+        ..answers['POST share'] = (
+          200,
+          <String, Object?>{'address': 'https://shop.example.test/go/aw9znxs'}
+        );
+      await open(tester, server);
+      await tap(tester, 'شارك صفحتي');
+      expect(
+          server.last('POST share').body, <String, Object?>{'opens': 'page-0'});
+
+      await tap(tester, 'منتجاتي');
+      expect(find.byTooltip('مشاركة'), findsOneWidget,
+          reason: 'the hidden list is not sent to anybody');
+      await tester.tap(find.byTooltip('مشاركة'));
+      await TheAppOfAMember.settle(tester);
+      expect(server.last('POST share').body,
+          <String, Object?>{'opens': 'list-11'});
+      expect(sent, everyElement('https://shop.example.test/go/aw9znxs'));
+      expect(sent, hasLength(2));
+
+      server.refuse('POST share', 422, message: 'لا يراها الزبائن بعد');
+      await tester.tap(find.byTooltip('مشاركة'));
+      await TheAppOfAMember.settle(tester);
+      expect(sent, hasLength(2));
+      expect(TheAppOfAMember.words(tester), contains('لا يراها الزبائن بعد'));
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('and not at all where an older shop does not say it may be',
+        (WidgetTester tester) async {
+      final Map<String, Object?> page = aPage();
+      (page['page']! as Map<String, Object?>).remove('share');
+      await open(tester, everything(page: page));
+
+      expect(find.text('شارك صفحتي'), findsNothing);
+    });
+  });
+
   group('links and figures', () {
     testWidgets('say too few instead of a small number, and copy a link',
         (WidgetTester tester) async {

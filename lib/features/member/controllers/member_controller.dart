@@ -165,6 +165,10 @@ class MemberController extends ChangeNotifier {
   /// The address of the page as it would be, for an hour.
   Future<MemberAnswer> addressToLookAt() => _session.ask('page/preview');
 
+  /// What is sent to somebody who should see one of the own pages.
+  Future<MemberAnswer> addressToSend(String page) => _write(
+      () => _session.tell('share', body: <String, Object?>{'opens': page}));
+
   Future<List<OwnProduct>?> find(String word) async {
     final MemberAnswer answer =
         await _session.ask('goods/find', query: <String, Object?>{'q': word});
