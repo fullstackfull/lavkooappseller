@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/order_screen.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/product_controller.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/product/widgets/product_shelves_widget.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
@@ -22,8 +23,14 @@ class ProductListMenuScreen extends StatefulWidget {
 
   /// True when hosted as a dashboard tab: no PopScope (the shell owns back handling) and no back arrow in the app bar.
   final bool isTab;
+
+  /// Where one product is to be chosen instead of opened.
+  final ValueChanged<Product>? onChosen;
   const ProductListMenuScreen(
-      {super.key, this.fromNotification = false, this.isTab = false});
+      {super.key,
+      this.fromNotification = false,
+      this.isTab = false,
+      this.onChosen});
 
   @override
   State<ProductListMenuScreen> createState() => _ProductListMenuScreenState();
@@ -77,7 +84,9 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
       },
       child: Scaffold(
         appBar: CustomAppBarWidget(
-          title: getTranslated('product_list', context),
+          title: getTranslated(
+              widget.onChosen == null ? 'product_list' : 'choose_a_product',
+              context),
           isBackButtonExist: !widget.isTab,
           onBackPressed: _leave,
         ),
@@ -101,7 +110,8 @@ class _ProductListMenuScreenState extends State<ProductListMenuScreen> {
                 ),
                 const _LetIntoTheShop(),
                 Expanded(
-                  child: ProductShelvesWidget(onClearSearch: _clearSearch),
+                  child: ProductShelvesWidget(
+                      onClearSearch: _clearSearch, onChosen: widget.onChosen),
                 ),
               ]),
       ),
@@ -141,8 +151,8 @@ class _Search extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           FilterIconWidget(
-            filterCount: context.select((ProductController products) =>
-                products.filterModel.count),
+            filterCount: context.select(
+                (ProductController products) => products.filterModel.count),
             onTap: () => showLavkooSheet<void>(
                 context, (_) => const ProductFilterBottomSheet()),
           ),

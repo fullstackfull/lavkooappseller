@@ -191,6 +191,11 @@ class ProductMoney {
   /// the symbol of the config then, whichever market the app works in.
   final MarketMoney? market;
 
+  /// Whether amounts in [money] can stand in a product that is priced in the money
+  /// the app works in: an amount of one market says nothing in another.
+  static bool isThatOfTheApp(ProductMoney? money) =>
+      MarketMoney.of(money)?.currencyCode == MarketMoney.current()?.currencyCode;
+
   /// What [answer] says of a product's money, or null when it says nothing, as
   /// a server that has not learnt the keys does. The amounts are then written
   /// as they always were, in the money of the market the app works in.

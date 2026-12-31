@@ -106,8 +106,8 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
 | page | 0 | 164 | 0 | 164 |
-| sheet | 0 | 104 | 0 | 104 |
-| **all** | 0 | 281 | 0 | 281 |
+| sheet | 0 | 106 | 0 | 106 |
+| **all** | 0 | 283 | 0 | 283 |
 
 5 of them are opened by nothing in the app.
 
@@ -139,7 +139,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [more](more.json) | 0 | 1 | 0 | 1 |
 | [notification](notification.json) | 0 | 2 | 0 | 2 |
 | [order](order.json) | 0 | 7 | 0 | 7 |
-| [order_details](order_details.json) | 0 | 6 | 0 | 6 |
+| [order_details](order_details.json) | 0 | 8 | 0 | 8 |
 | [order_edit](order_edit.json) | 0 | 4 | 0 | 4 |
 | [platform_admin](platform_admin.json) | 0 | 65 | 0 | 65 |
 | [platform_offers](platform_offers.json) | 0 | 4 | 0 | 4 |

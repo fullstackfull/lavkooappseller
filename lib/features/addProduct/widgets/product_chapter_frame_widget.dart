@@ -45,7 +45,7 @@ class _ProductChapterFrameWidgetState extends State<ProductChapterFrameWidget> {
   Widget _at(ProductPart part, Widget field) =>
       KeyedSubtree(key: _places.putIfAbsent(part, GlobalKey.new), child: field);
 
-  ProductChapter? get _next => _draft.isNew
+  ProductChapter? get _next => _draft.isBlank
       ? ProductChapter.values.elementAtOrNull(widget.chapter.index + 1)
       : null;
 

@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/screens/edit_address_screen.dart';
 import 'package:syriacosmeticsmanger/features/order_details/controllers/order_details_controller.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/parcel_labels_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/postal_edge_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/show_on_map_dialog_widget.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
@@ -65,6 +66,8 @@ class ParcelLabelWidget extends StatelessWidget {
                       onMap: hasMap ? () => _showMap(context) : null,
                       onEdit: _editOf(context, shipping, isBilling: false),
                     ),
+                  if (shipping != null)
+                    ParcelLabelsButtonWidget(orders: <Order>[order]),
                   if (shipping != null && billing != null)
                     const LavkooDottedLineWidget(height: 29),
                   if (billing != null)

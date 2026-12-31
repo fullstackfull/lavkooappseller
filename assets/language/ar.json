@@ -4055,5 +4055,11 @@
   "cash_was_recorded": "دُفع الفرق",
   "cash_was_not_recorded": "لم يُسجَّل الدفع",
   "barcode_on_the_box": "الباركود المطبوع على العلبة",
-  "barcode_on_the_box_hint": "اتركه فارغًا إذا لم يكن على العلبة باركود."
+  "barcode_on_the_box_hint": "اتركه فارغًا إذا لم يكن على العلبة باركود.",
+  "make_one_like_it": "أنشئ منتجًا مثله",
+  "choose_a_product": "اختر منتجًا",
+  "begin_with_one_of_yours": "ابدأ من منتج عندك",
+  "begin_with_one_of_yours_note": "تُنقل صوره وأنواعه ونصوصه، وتغيّر أنت ما يختلف",
+  "print_the_label": "اطبع الملصق",
+  "print_the_labels": "اطبع الملصقات"
 }

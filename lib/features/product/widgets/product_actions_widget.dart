@@ -36,6 +36,10 @@ class ProductActionsWidget extends StatelessWidget {
           builder: (_) =>
               AddProductTabView(product: product, fromHome: false)));
 
+  static void oneLike(Product product) =>
+      Navigator.of(Get.context!).push(MaterialPageRoute<void>(
+          builder: (_) => AddProductTabView.oneLike(product)));
+
   static void barcode(Product product) {
     Navigator.of(Get.context!).push(MaterialPageRoute<void>(
         builder: (_) => BarCodeGenerateScreen(product: product)));
@@ -71,6 +75,8 @@ class ProductActionsWidget extends StatelessWidget {
             if (onStock != null)
               action(Icons.add_box_outlined, 'update_stock', onStock!),
             action(Icons.edit_outlined, 'edit_product', () => edit(product)),
+            action(
+                Icons.copy_rounded, 'make_one_like_it', () => oneLike(product)),
             action(Icons.qr_code_2_rounded, 'bar_code_generator',
                 () => barcode(product)),
             action(

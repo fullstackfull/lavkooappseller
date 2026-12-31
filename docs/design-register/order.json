@@ -19,7 +19,8 @@
     "holds": {
       "lists": 1,
       "opens": [
-        "OrderListFilterBottomSheet"
+        "OrderListFilterBottomSheet",
+        "ReportExportButtonWidget._choose"
       ]
     },
     "old look": {},

@@ -54,6 +54,9 @@ class AddProductImageController extends ChangeNotifier
   /// How many pictures of this try the server has taken in.
   int totalUploaded = 0;
   final Set<String> _uploadedInThisTry = <String>{};
+
+  /// The pictures the server has are those of another product, and stay with it whatever is done here.
+  bool _areOfAnother = false;
   final List<ColorImage> _replaced = <ColorImage>[];
 
   static String _bare(String? colour) => (colour ?? '').replaceAll('#', '');
@@ -184,8 +187,9 @@ class AddProductImageController extends ChangeNotifier
   }
 
   /// The pictures the server has of a product. Read after its shades, so that each finds its own.
-  Future<void> getProductImage(String id) async {
+  Future<void> getProductImage(String id, {bool isForACopy = false}) async {
     _isLoading = true;
+    _areOfAnother = isForACopy;
     readsAgain();
     final ApiResponse answer = await shopServiceInterface.getProductImage(id);
     _isLoading = false;
@@ -244,17 +248,40 @@ class AddProductImageController extends ChangeNotifier
     productReturnImageList = <Map<String, dynamic>>[];
     colorImageObject = <ColorImage>[];
     _keptOfAShade = <ColorImage>[];
+    _areOfAnother = false;
     _uploadedInThisTry.clear();
     _replaced.clear();
     if (isUpdate) notifyListeners();
   }
 
-  /// Takes away a picture the server has. It cannot be brought back.
+  /// Takes away a picture the server has. It cannot be brought back; one of another product is only left out here.
   Future<bool> deleteProductImage(String id, String name, String? color) async {
+    if (_areOfAnother) {
+      _leaveOut(name);
+      notifyListeners();
+      return true;
+    }
     final bool isGone = await _deleteAtTheServer(id, name, color);
     if (isGone) await getProductImage(id);
 
     return isGone;
+  }
+
+  void _leaveOut(String? name) {
+    bool isIt(ColorImage picture) => picture.imageName?.key == name;
+
+    imagesWithoutColor.removeWhere((ImageFullUrl kept) => kept.key == name);
+    productReturnImageList?.removeWhere(
+        (Map<String, dynamic> kept) => kept['image_name'] == name);
+    colorImageObject.removeWhere(isIt);
+    _keptOfAShade.removeWhere(isIt);
+    for (final ImageModel place in imagesWithColor) {
+      if (place.colorImage case final ColorImage picture when isIt(picture)) {
+        place
+          ..colorImage = null
+          ..imageString = null;
+      }
+    }
   }
 
   Future<bool> _deleteAtTheServer(String id, String name, String? color) async {
@@ -290,7 +317,12 @@ class AddProductImageController extends ChangeNotifier
           !await addProductImage(context, place, (_, __, ___, ____) {})) {
         return false;
       }
-      if (before?.imageName?.key != null) _replaced.add(before!);
+      if (before?.imageName?.key == null) continue;
+      if (_areOfAnother) {
+        _leaveOut(before!.imageName!.key);
+      } else {
+        _replaced.add(before!);
+      }
     }
 
     return true;

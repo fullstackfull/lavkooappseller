@@ -247,6 +247,9 @@ class AppConstants {
   /// 401, and a 401 sends the app back to the login screen.
   static const String generateInvoice = '/api/v3/seller/orders/';
   static const String generateInvoiceSuffix = '/invoice';
+
+  /// The papers that are stuck on the parcels of the orders it is given.
+  static const String parcelLabels = '/api/v3/seller/orders/labels';
   static const String editOrderSubmit =
       '/api/v3/seller/orders/edit-order-submit';
 

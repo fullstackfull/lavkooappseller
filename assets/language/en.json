@@ -4055,5 +4055,11 @@
   "cash_was_recorded": "The difference is paid",
   "cash_was_not_recorded": "The payment was not recorded",
   "barcode_on_the_box": "Barcode on the box",
-  "barcode_on_the_box_hint": "Leave it empty if the box has none."
+  "barcode_on_the_box_hint": "Leave it empty if the box has none.",
+  "make_one_like_it": "Make one like it",
+  "choose_a_product": "Choose a product",
+  "begin_with_one_of_yours": "Begin with one of your products",
+  "begin_with_one_of_yours_note": "Its pictures, kinds and words are taken over, and you change what differs",
+  "print_the_label": "Print the label",
+  "print_the_labels": "Print the labels"
 }

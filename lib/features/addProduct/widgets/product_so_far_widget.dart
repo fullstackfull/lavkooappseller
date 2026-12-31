@@ -138,7 +138,7 @@ class ProductSoFarWidget extends StatelessWidget {
           unitPrice: draft.price,
           discount: ProductDraft.numberOf(draft.form.discountController),
           discountType: draft.form.discountType,
-        )..money = draft.original?.money);
+        )..money = draft.money);
 
     return FittedBox(
       fit: BoxFit.scaleDown,
