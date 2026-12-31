@@ -3,6 +3,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_fair_line_
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_figure_text.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_ring_widget.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/domain/models/vat_report_model.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -30,7 +31,7 @@ class TaxRateWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final LavkooPalette palette = LavkooPalette.of(context);
     final double part = rate.taxRate ?? 0;
-    final String percent = '${'$part'.replaceFirst(RegExp(r'\.0$'), '')}%';
+    final String percent = AmountInWords.percent('$part'.replaceFirst(RegExp(r'\.0$'), ''), language: AmountInWords.languageOf(context));
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 7),

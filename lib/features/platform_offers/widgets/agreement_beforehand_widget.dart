@@ -8,6 +8,7 @@ import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/plat
 import 'package:syriacosmeticsmanger/features/platform_offers/widgets/agree_beforehand_sheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/widgets/clause_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/widgets/platform_offer_words.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -65,7 +66,7 @@ class AgreementBeforehandWidget extends StatelessWidget {
                   child: WordOfAClauseWidget(
                       word: agreed == null
                           ? null
-                          : '${plainNumber(agreed.shopPercentUpTo)}%'),
+                          : AmountInWords.percent(plainNumber(agreed.shopPercentUpTo), language: AmountInWords.languageOf(context))),
                 ),
                 ClauseWidget(
                   number: 2,
@@ -73,7 +74,7 @@ class AgreementBeforehandWidget extends StatelessWidget {
                   child: WordOfAClauseWidget(
                       word: agreed == null
                           ? null
-                          : '${plainNumber(agreed.discountPercentUpTo)}%'),
+                          : AmountInWords.percent(plainNumber(agreed.discountPercentUpTo), language: AmountInWords.languageOf(context))),
                 ),
                 ClauseWidget(
                   number: 3,

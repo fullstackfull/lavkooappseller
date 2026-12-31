@@ -13,6 +13,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platf
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_overview_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_product_models.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/day_names.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
@@ -28,19 +29,28 @@ import 'package:syriacosmeticsmanger/localization/served_market_name.dart';
 /// is written out where it is used, so that the translation check can see it.
 abstract final class PlatformAdminTexts {
   /// An amount digit for digit as the server wrote it, with its thousands set apart and its [currency] before it. It is
-  /// never worked with.
-  static String money(String amount, [String? currency]) {
+  /// never worked with. A [language] that writes amounts in a way of its own has its marks, and the currency behind.
+  static String money(String amount, String? currency,
+      {required String? language}) {
     final String written = amount.replaceFirstMapped(
         RegExp(r'\d+'), (Match whole) => whole[0]!.replaceAll(RegExp(r'\B(?=(\d{3})+$)'), ','));
 
-    return currency == null ? written : '$currency $written';
+    return AmountInWords.besideItsMark(
+            AmountInWords.figure(written, language: language),
+            mark: currency ?? '',
+            language: language) ??
+        (currency == null ? written : '$currency $written');
   }
 
   static final RegExp _codeBehind = RegExp(r'^([-\u2212]?[\d,.]+)\s*([A-Z]{3})$');
 
-  /// An amount the server wrote together with its currency, digit for digit, with the code before it as everywhere in the app.
-  static String codeFirst(String amount) =>
-      amount.replaceFirstMapped(_codeBehind, (Match parts) => '${parts[2]} ${parts[1]}');
+  /// An amount the server wrote together with its currency, digit for digit, with the code before it as everywhere in the app. For a
+  /// [language] that writes amounts in a way of its own the server has written it that way, with the code behind.
+  static String codeFirst(String amount, {required String? language}) =>
+      AmountInWords.hasMarksOfItsOwn(language)
+          ? amount
+          : amount.replaceFirstMapped(_codeBehind,
+              (Match parts) => '${parts[2]} ${parts[1]}');
 
   /// A moment, in the zone of the phone, as the rest of the app writes one.
   static String moment(DateTime moment) => DateConverter.formatTimeDateShort(moment);

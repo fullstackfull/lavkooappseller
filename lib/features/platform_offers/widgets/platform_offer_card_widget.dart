@@ -9,6 +9,7 @@ import 'package:syriacosmeticsmanger/features/platform_offers/domain/models/plat
 import 'package:syriacosmeticsmanger/features/platform_offers/widgets/hundred_sold_widget.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/widgets/platform_offer_words.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_name_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/plain_number.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -251,7 +252,7 @@ class _WhatIsOffered extends StatelessWidget {
                 style: LavkooType.words(30, FontWeight.w800, palette.text)
                     .copyWith(height: 1.4))
           else if (offer.discountPercent != null)
-            LavkooFigureText('${plainNumber(offer.discountPercent)}%',
+            LavkooFigureText(AmountInWords.percent(plainNumber(offer.discountPercent), language: AmountInWords.languageOf(context)),
                 size: 64,
                 weight: 200,
                 color: palette.text,

@@ -15,6 +15,7 @@ import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_figure_
 import 'package:syriacosmeticsmanger/features/ai/domain/models/pricing_model.dart';
 import 'package:syriacosmeticsmanger/features/ai/widgets/helper_pen_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/figure_field_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 import 'package:syriacosmeticsmanger/helper/price_converter.dart';
@@ -191,7 +192,7 @@ class ProductPriceStageWidget extends StatelessWidget {
           suggestion.discountAmount == null
               ? null
               : suggestion.discountType == 'percent'
-                  ? '${typed(suggestion.discountAmount!)}%'
+                  ? AmountInWords.percent(typed(suggestion.discountAmount!), language: AmountInWords.languageOf(context))
                   : money(suggestion.discountAmount!)
         ),
         ('current_stock', suggestion.currentStock?.toString()),

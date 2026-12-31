@@ -4,6 +4,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_name_text.
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_sales_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -94,7 +95,7 @@ class _Sold extends StatelessWidget {
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         child: LavkooFigureText(
-                            PlatformAdminTexts.money(row.gross!, row.currency),
+                            PlatformAdminTexts.money(row.gross!, row.currency, language: AmountInWords.languageOf(context)),
                             size: 30,
                             color: palette.text,
                             markColor: palette.warning),

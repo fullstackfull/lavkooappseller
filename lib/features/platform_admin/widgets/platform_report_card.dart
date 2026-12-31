@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_market_card.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -157,7 +158,7 @@ class PlatformReportCard extends StatelessWidget {
             if (row.included != null)
               (
                 getTranslated('platform_admin_tax_inside', context)!,
-                PlatformAdminTexts.money(row.included!, row.currency)
+                PlatformAdminTexts.money(row.included!, row.currency, language: AmountInWords.languageOf(context))
               ),
             if (row.orders != null)
               (getTranslated('orders', context)!, '${row.orders}'),
@@ -428,7 +429,7 @@ class _Money extends StatelessWidget {
                       .copyWith(height: 1.5, color: palette.accent)),
             if (amount != null) ...<Widget>[
               const SizedBox(height: 2),
-              LavkooFigureText(PlatformAdminTexts.money(amount!, currency),
+              LavkooFigureText(PlatformAdminTexts.money(amount!, currency, language: AmountInWords.languageOf(context)),
                   size: 27, weight: 300),
               Text(name,
                   style: LavkooType.note

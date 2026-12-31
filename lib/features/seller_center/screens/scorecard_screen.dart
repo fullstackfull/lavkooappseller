@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/seller_center/domain/models/seller
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/rate_tubes_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/standing_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/seller_center/widgets/status_pill_widget.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -242,5 +243,5 @@ class _ScorecardScreenState extends State<ScorecardScreen> {
   /// A metric in the units it is actually in: every line but one is a rate; the rating is a rating.
   String _asMetric(String metric, double value) => metric.endsWith('_rating')
       ? value.toStringAsFixed(2)
-      : '${(value * 100).toStringAsFixed(1)}%';
+      : AmountInWords.percent((value * 100).toStringAsFixed(1), language: AmountInWords.languageOf(context));
 }

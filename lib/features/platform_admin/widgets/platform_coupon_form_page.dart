@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ch
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_coupon_ticket.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_inside_page.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 
@@ -89,8 +90,8 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
   static String _day(DateTime day) => day.toIso8601String().split('T').first;
 
   String _worth(String discount, {required bool isPercentage}) => isPercentage
-      ? '$discount%'
-      : PlatformAdminTexts.money(discount, _seen!.currency);
+      ? AmountInWords.percent(discount, language: AmountInWords.languageOf(context))
+      : PlatformAdminTexts.money(discount, _seen!.currency, language: AmountInWords.languageOf(context));
 
   /// What the ticket shows while it is written. A new coupon's money is named by its market, not by this form.
   String get _worthAsTyped {
@@ -98,8 +99,8 @@ class _PlatformCouponFormPageState extends State<PlatformCouponFormPage> {
         _discount.text.trim().isEmpty ? '—' : _discount.text.trim();
 
     return _kind == PlatformCouponKind.percentage
-        ? '$typed%'
-        : PlatformAdminTexts.money(typed, _seen?.currency);
+        ? AmountInWords.percent(typed, language: AmountInWords.languageOf(context))
+        : PlatformAdminTexts.money(typed, _seen?.currency, language: AmountInWords.languageOf(context));
   }
 
   List<PlatformChange> _changes(PlatformCoupon seen) =>

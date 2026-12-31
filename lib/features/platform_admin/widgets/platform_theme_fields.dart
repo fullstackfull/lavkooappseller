@@ -10,6 +10,7 @@ import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_ad
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_form_widgets.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_picture.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_theme_colours.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/localization/written_languages.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -433,7 +434,7 @@ class _ColourSheetState extends State<_ColourSheet> {
           least: 0,
           most: most,
           step: most / 100,
-          written: (double at) => '${(at / most * 100).round()}%',
+          written: (double at) => AmountInWords.percent('${(at / most * 100).round()}', language: AmountInWords.languageOf(context)),
           colours: colours,
           knob: _mixed.toColor(),
           onChanged: (double at) => _mix(mix(at)),

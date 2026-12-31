@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_spark_widg
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_trend_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_texts.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_doorway.dart';
+import 'package:syriacosmeticsmanger/helper/amount_in_words.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -85,7 +86,7 @@ class _Market extends StatelessWidget {
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: LavkooFigureText(
-                                  PlatformAdminTexts.codeFirst(sale.sold!),
+                                  PlatformAdminTexts.codeFirst(sale.sold!, language: AmountInWords.languageOf(context)),
                                   size: 14.5,
                                   weight: 450,
                                   color: palette.secondText,
