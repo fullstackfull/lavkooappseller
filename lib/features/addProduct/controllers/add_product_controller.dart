@@ -371,7 +371,13 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
     final bool isTaken = answer.response?.statusCode == 200;
     if (isTaken) {
       await pictures.onDeleteColorImages(product);
-      _leave(isAdd: isAdd);
+      final Object? told = answer.response?.data;
+      _leave(
+          said: isAdd
+              ? 'product_added_successfully'
+              : told is Map && told['waiting_change'] != null
+                  ? 'change_waits_buyers_see_it_as_it_was'
+                  : 'product_updated_successfully');
       pictures.removeProductImage();
       emptyDigitalProductData();
     } else {
@@ -384,7 +390,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
     return isTaken;
   }
 
-  void _leave({required bool isAdd}) {
+  void _leave({required String said}) {
     productCode.clear();
     _titleControllerList.clear();
     _descriptionControllerList.clear();
@@ -395,11 +401,7 @@ class AddProductController extends ChangeNotifier with TellsWhatWasNotRead {
             builder: (_) => const ProductListMenuScreen(fromNotification: true)),
         (Route<dynamic> route) => false);
     showCustomSnackBarWidget(
-        getTranslated(
-            isAdd
-                ? 'product_added_successfully'
-                : 'product_updated_successfully',
-            Get.context!),
+        getTranslated(said, Get.context!),
         Get.context!,
         isError: false);
   }

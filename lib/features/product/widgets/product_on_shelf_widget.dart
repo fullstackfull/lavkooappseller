@@ -161,13 +161,22 @@ class ProductOnShelfWidget extends StatelessWidget {
     );
   }
 
-  /// Why buyers do not find it, or nothing when they do.
+  /// Why buyers do not find it or still see it as it was, or nothing when neither is so.
   (Widget, String, Color)? _notInTheShop(LavkooPalette palette) =>
       switch (product.requestStatus) {
         0 => (
             const LavkooStateMark(LavkooState.waiting),
             'waits_for_the_platform',
             palette.warning
+          ),
+        null || 1 when product.waitingChange != null => (
+            LavkooStateMark(product.waitingChange!.isWaiting
+                ? LavkooState.waiting
+                : LavkooState.gone),
+            product.waitingChange!.isWaiting
+                ? 'change_waits_for_the_platform'
+                : 'change_was_refused',
+            product.waitingChange!.isWaiting ? palette.warning : palette.error
           ),
         null || 1 => _isShown
             ? null

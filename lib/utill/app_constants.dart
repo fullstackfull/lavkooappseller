@@ -27,6 +27,7 @@ class AppConstants {
 
   static const String appHealthUri = '/api/v1/app-health';
   static const String sellerUri = '/api/v3/seller/seller-info';
+  static const String agreementUri = '/api/v3/seller/agreement';
   static const String sellerAndBankUpdate = '/api/v3/seller/seller-update';
   static const String shopUri = '/api/v3/seller/shop-info';
 
@@ -58,6 +59,11 @@ class AppConstants {
       '/api/v3/seller/products/upload-images';
   static const String updateProductUri = '/api/v3/seller/products/update';
   static const String deleteProductUri = '/api/v3/seller/products/delete';
+
+  /// A form wants a product as its seller asked for it last, and not as buyers still see it.
+  static const String asAsked = '?as=asked';
+  static const String takeBackTheChangeUri =
+      '/api/v3/seller/products/take-back-the-change/';
   static const String editProductUri = '/api/v3/seller/products/edit';
   static const String addShippingUri = '/api/v3/seller/shipping-method/add';
   static const String updateShippingUri =
