@@ -59,7 +59,7 @@ class _ReviewReplyScreenState extends State<ReviewReplyScreen> {
   @override
   Widget build(BuildContext context) {
     final bool canReply =
-        context.read<SplashController>().configModel!.reviewReplyStatus == true;
+        context.read<SplashController>().configModel!.mayAnswerReviews;
 
     return Scaffold(
       appBar: CustomAppBarWidget(title: getTranslated('review_reply', context)),

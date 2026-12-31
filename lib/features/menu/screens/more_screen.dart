@@ -131,7 +131,7 @@ class _MoreScreenState extends State<MoreScreen> {
   Widget _screen(
       SellerPermissionScope scope, SellerPermissionController? permissions) {
     final SplashController splash = Provider.of<SplashController>(context);
-    final bool isSellingAtTheTill = splash.configModel?.posActive == 1 &&
+    final bool isSellingAtTheTill = (splash.configModel?.hasTheTill ?? false) &&
         Provider.of<ProfileController>(context).userInfoModel?.posActive == 1;
 
     final List<WayOfTheApp> goods = _goods(scope, permissions);
