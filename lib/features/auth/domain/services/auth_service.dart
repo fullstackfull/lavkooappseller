@@ -6,6 +6,7 @@ import 'package:syriacosmeticsmanger/data/model/response/response_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/models/register_model.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/repositories/auth_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/auth/domain/services/auth_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/member_sign_in.dart';
 
 class AuthService implements AuthServiceInterface {
   final AuthRepositoryInterface authRepoInterface;
@@ -80,7 +81,8 @@ class AuthService implements AuthServiceInterface {
     ApiResponse apiResponse = await authRepoInterface.login(
         emailAddress: emailAddress, password: password);
     if (apiResponse.response != null &&
-        apiResponse.response!.statusCode == 200) {
+        apiResponse.response!.statusCode == 200 &&
+        MemberSignIn.tokenIn(apiResponse) == null) {
       Map map = apiResponse.response!.data;
       String token = map["token"];
       // Awaited: the dashboard reads the session back out of shared

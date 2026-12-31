@@ -52,7 +52,8 @@ class AuthRepository implements AuthRepositoryInterface {
     try {
       Response response = await dioClient!.post(
         AppConstants.loginUri,
-        data: {"email": emailAddress, "password": password},
+        // Without the last word the server answers a member as it always answered a password that is wrong.
+        data: {"email": emailAddress, "password": password, "knows_members": 1},
       );
       return ApiResponse.withSuccess(response);
     } catch (e) {

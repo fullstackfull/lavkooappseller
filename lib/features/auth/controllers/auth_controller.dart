@@ -17,6 +17,7 @@ import 'package:syriacosmeticsmanger/features/auth/domain/services/auth_service_
 import 'package:syriacosmeticsmanger/features/auth/enums/from_page.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/otp_verification_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/reset_password_widget.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/member_sign_in.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/platform_offers/controllers/platform_offers_controller.dart';
 import 'package:syriacosmeticsmanger/features/profile/controllers/profile_controller.dart';
@@ -116,7 +117,9 @@ class AuthController with ChangeNotifier {
         emailAddress: emailAddress, password: password);
     _isLoading = false;
     notifyListeners();
-    if (apiResponse.response?.statusCode == 200) {
+    // A member is no seller: nothing of a shop is kept, asked for or told for one.
+    if (apiResponse.response?.statusCode == 200 &&
+        MemberSignIn.tokenIn(apiResponse) == null) {
       forgetThePreviousShop(Get.context!);
       unawaited(updateToken(Get.context!));
       setCurrentLanguage(

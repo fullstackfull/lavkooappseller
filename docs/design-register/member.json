@@ -1,0 +1,142 @@
+{
+  "lib/features/member/screens/edit_own_page_screen.dart#EditOwnPageScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "fields": 3,
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two pictures and the words of one language at a time, with one button that keeps them as a draft"
+  },
+  "lib/features/member/screens/member_shell_screen.dart#MemberShellScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The bar with only the places the shop switched on, and rings while the page is read"
+  },
+  "lib/features/member/screens/own_changes_screen.dart#OwnChangesScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What stands on the page now in the shade, and under it what would stand there"
+  },
+  "lib/features/member/screens/own_earnings_screen.dart#OwnEarningsScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The expected commission in the stage, a line for each currency, then payments and products"
+  },
+  "lib/features/member/screens/own_goods_screen.dart#OwnGoodsScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Each list as a paper with the faces of its products"
+  },
+  "lib/features/member/screens/own_links_screen.dart#OwnLinksScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "NewLinkSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The orders that came through the member in the stage, links as cards and codes as tickets"
+  },
+  "lib/features/member/screens/own_list_screen.dart#OwnListScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "fields": 2,
+      "lists": 1,
+      "opens": [
+        "FindGoodsSheet",
+        "WhatISayToItSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The products in their order first, then what the list is called"
+  },
+  "lib/features/member/screens/own_look_screen.dart#OwnLookScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "fields": 1,
+      "lists": 1
+    },
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "A field for each answer, with that of the shop first",
+    "keeps": "A size between two others is drawn with the slider of the platform in the colours of the look, so that it is moved without seeing it too."
+  },
+  "lib/features/member/screens/own_page_screen.dart#OwnPageScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "MemberSettingsSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The page as customers see it in the stage, and where its changes are under it"
+  },
+  "lib/features/member/widgets/find_goods_sheet.dart#FindGoodsSheet": {
+    "family": "member",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "A search with products under it that are added at a touch"
+  },
+  "lib/features/member/widgets/member_settings_sheet.dart#MemberSettingsSheet": {
+    "family": "member",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "Two windows for day and night, the language and the way out"
+  },
+  "lib/features/member/widgets/new_link_sheet.dart#NewLinkSheet": {
+    "family": "member",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The pages a link may open as rows, one of them ticked"
+  },
+  "lib/features/member/widgets/what_i_say_to_it_sheet.dart#WhatISayToItSheet": {
+    "family": "member",
+    "kind": "sheet",
+    "holds": {
+      "fields": 4
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "One product with one or two fields"
+  }
+}

@@ -18,7 +18,9 @@ ApiResponse answered(Object data) => ApiResponse.withSuccess(Response<Object>(
 /// Opens [page] with the app's own words in [locale] and waits until the word file has been read.
 Future<void> openWithWords(WidgetTester tester, Widget page,
     {Locale locale = const Locale('ar', 'SA'),
-    List<SingleChildWidget> providers = const <SingleChildWidget>[]}) async {
+    List<SingleChildWidget> providers = const <SingleChildWidget>[],
+    ThemeData? theme,
+    TransitionBuilder? builder}) async {
   rootBundle.clear();
   final String? before = Intl.defaultLocale;
   Intl.defaultLocale = locale.languageCode;
@@ -27,6 +29,8 @@ Future<void> openWithWords(WidgetTester tester, Widget page,
 
   final Widget app = MaterialApp(
     navigatorKey: navigatorKey,
+    theme: theme,
+    builder: builder,
     locale: locale,
     supportedLocales: <Locale>[locale],
     localizationsDelegates: const <LocalizationsDelegate<dynamic>>[

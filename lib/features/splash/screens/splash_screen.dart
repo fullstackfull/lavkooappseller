@@ -13,6 +13,8 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/auth/screens/auth_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
 import 'package:syriacosmeticsmanger/features/maintenance/maintenance_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/repositories/member_session.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/member_shell_screen.dart';
 import 'package:syriacosmeticsmanger/features/notification/screens/notification_screen.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
@@ -42,6 +44,9 @@ enum _Answer { awaited, given, missing }
 class SplashScreenState extends State<SplashScreen> {
   _Answer _answer = _Answer.awaited;
 
+  /// Whoever is signed in looks after a page of the shop and has no shop.
+  bool _isMember = false;
+
   @override
   void initState() {
     super.initState();
@@ -64,12 +69,20 @@ class SplashScreenState extends State<SplashScreen> {
 
     final BuildContext app = Get.context!;
     if (!app.mounted) return;
+    _isMember =
+        !Provider.of<AuthController>(app, listen: false).isLoggedIn() &&
+            await _findsAMember();
+    if (!app.mounted) return;
     final SplashController splash =
         Provider.of<SplashController>(app, listen: false);
     unawaited(splash.getBusinessPagesList('default'));
-    splash.initShippingTypeList(app, '');
+    // This one is asked of a shop, and its refusal would lead a member to the sign-in.
+    if (!_isMember) splash.initShippingTypeList(app, '');
     Timer(const Duration(seconds: 1), _goOn);
   }
+
+  static Future<bool> _findsAMember() async =>
+      await MemberSession.ofTheApp?.restore() ?? false;
 
   /// Whether this version may no longer be used on this kind of phone. The platform's own switch stands beside the minimum it
   /// published and never instead of it: a minimum typed one digit too high used to lock every seller out before the login screen,
@@ -132,6 +145,10 @@ class SplashScreenState extends State<SplashScreen> {
       if (!mounted) return;
       unawaited(auth.updateToken(context));
       _open(const DashboardScreen());
+    } else if (_isMember) {
+      // As after a sign-in: a late refusal of a seller's question is not theirs.
+      auth.setUnAuthorize(true, update: false);
+      _open(const MemberShellScreen());
     } else {
       // A deep link or a push lands here too when there is no session: every one of those screens fetches on open, so following it
       // signed out meant a 401 and a bounce, rather than a login screen.
