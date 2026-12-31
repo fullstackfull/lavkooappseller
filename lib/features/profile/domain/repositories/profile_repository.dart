@@ -26,6 +26,15 @@ class ProfileRepository implements ProfileRepositoryInterface{
   }
 
   @override
+  Future<ApiResponse> agree(String version) async {
+    try {
+      return ApiResponse.withSuccess(await dioClient!.post(AppConstants.agreementUri, data: <String, String>{'version': version}));
+    } catch (e) {
+      return ApiResponse.withError(ApiErrorHandler.getMessage(e));
+    }
+  }
+
+  @override
   Future<http.StreamedResponse> updateProfile(ProfileInfoModel userInfoModel, ProfileBody seller,  File? file, String token, String password, {String presentPassword = ''}) async {
     http.MultipartRequest request = http.MultipartRequest('POST', Uri.parse('${AppConstants.baseUrl}${AppConstants.sellerAndBankUpdate}'));
     request.headers.addAll(dioClient!.multipartHeaders(token: token));

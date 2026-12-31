@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/show_lavkoo_sheet
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/category_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/models/product_model.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/waiting_change.dart';
 import 'package:syriacosmeticsmanger/features/product_details/enums/preview_type.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/audio_preview.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/download_preview_file.dart';
@@ -18,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/product_details/widgets/pdf_previe
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_choices_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_facts_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/product_stage_widget.dart';
+import 'package:syriacosmeticsmanger/features/product_details/widgets/waiting_change_widget.dart';
 import 'package:syriacosmeticsmanger/features/product_details/widgets/video_preview.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/features/splash/domain/models/config_model.dart';
@@ -82,6 +84,8 @@ class ProductDetailsWidget extends StatelessWidget {
             title: getTranslated('denied_note', context)!,
             child: LavkooNameText(product.deniedNote!),
           ),
+        if (product.waitingChange case final WaitingChange change)
+          WaitingChangeWidget(productId: product.id, change: change),
         if (product.productType == 'digital') _files(context, files),
         if ((product.variation?.isNotEmpty ?? false) || files.isNotEmpty)
           ProductChoicesWidget(product: product, files: files),

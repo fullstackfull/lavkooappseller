@@ -4037,5 +4037,15 @@
   "member_one_moment": "ما زال التعديل السابق قيد الإرسال. لحظة من فضلك",
   "member_sign_in_is_over": "انتهى تسجيل دخولك. سجّل الدخول مرة أخرى",
   "member_sign_out_ask": "هل تريد تسجيل الخروج؟",
-  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر."
+  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر.",
+  "change_waits_for_the_platform": "التعديل ينتظر موافقة المنصة",
+  "change_was_refused": "رُفض التعديل",
+  "take_the_change_back": "التراجع عن التعديل",
+  "buyers_see_it_as_it_was": "إلى ذلك الحين يرى المشترون المنتج كما كان. السعر والكمية يتغيّران فورًا.",
+  "change_was_taken_back": "تم التراجع عن التعديل",
+  "change_waits_buyers_see_it_as_it_was": "حُفظ. ينتظر التعديل موافقة المنصة، وإلى ذلك الحين يرى المشترون المنتج كما كان",
+  "the_terms_changed": "تغيّرت الشروط التي تبيع بموجبها",
+  "the_terms_changed_note": "اقرأها ووافق عليها ليستمر متجرك وفق الشروط السارية.",
+  "read_and_agree": "قراءة وموافقة",
+  "i_read_them_and_agree": "قرأتها وأوافق عليها"
 }

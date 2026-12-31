@@ -105,9 +105,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 0 | 164 | 0 | 164 |
+| page | 0 | 165 | 0 | 165 |
 | sheet | 0 | 104 | 0 | 104 |
-| **all** | 0 | 281 | 0 | 281 |
+| **all** | 0 | 282 | 0 | 282 |
 
 5 of them are opened by nothing in the app.
 
@@ -130,7 +130,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [delivery_man](delivery_man.json) | 0 | 15 | 0 | 15 |
 | [emergency_contract](emergency_contract.json) | 0 | 2 | 0 | 2 |
 | [finance_control](finance_control.json) | 0 | 1 | 0 | 1 |
-| [home](home.json) | 0 | 2 | 0 | 2 |
+| [home](home.json) | 0 | 3 | 0 | 3 |
 | [inventory](inventory.json) | 0 | 2 | 0 | 2 |
 | [language](language.json) | 0 | 1 | 0 | 1 |
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |

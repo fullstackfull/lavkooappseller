@@ -69,6 +69,16 @@ class ProfileController with ChangeNotifier {
     return responseModel;
   }
 
+  /// Agrees to the words that were shown, and reads the profile again: it says whether others stand there by now.
+  Future<bool> agree(String version) async {
+    final ApiResponse answer = await profileServiceInterface.agree(version);
+    final bool isTaken = answer.response?.statusCode == 200;
+    if (!isTaken) ApiChecker.checkApi(answer);
+    await getSellerInfo();
+
+    return isTaken;
+  }
+
   /// The session of the seller has ended: nobody is known to be signed in until the profile of the next session has answered, and an answer to a request that the ended session made is dropped when it
   /// arrives. The profile itself is left as it is, because the screens of the ended session are still on the stack for a moment and read it.
   void forgetSignedInSeller() {

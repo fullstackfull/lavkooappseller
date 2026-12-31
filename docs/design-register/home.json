@@ -14,6 +14,14 @@
     "state": "composed",
     "composed": "The sales of the day lead with fourteen days behind them, what waits for a hand stands next, then the ways that are used most."
   },
+  "lib/features/home/widgets/agreement_waits_widget.dart#AgreementWaitsWidget.build": {
+    "family": "home",
+    "kind": "page",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "A quiet line on the home that says the terms have changed and opens them, in the colours and the type of the set."
+  },
   "lib/features/home/widgets/sales_sheet_widget.dart#SalesSheetWidget": {
     "family": "home",
     "kind": "sheet",

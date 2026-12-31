@@ -21,6 +21,11 @@ class ProductDetailsService implements ProductDetailsServiceInterface {
   }
 
   @override
+  Future takeBackTheChange(int? productId) {
+    return productDetailsRepositoryInterface.takeBackTheChange(productId);
+  }
+
+  @override
   Future<HttpClientResponse> previewDownload(String url) async{
     return await productDetailsRepositoryInterface.previewDownload(url);
   }

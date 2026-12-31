@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:syriacosmeticsmanger/data/model/image_full_url.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/domain/models/tax_vat_model.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/enums/product_type_enum.dart';
+import 'package:syriacosmeticsmanger/features/product/domain/models/waiting_change.dart';
 import 'package:syriacosmeticsmanger/features/storefront/market_money.dart';
 import 'package:syriacosmeticsmanger/helper/date_converter.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
@@ -217,6 +218,9 @@ class Product {
 
   /// The money this product's amounts are in, or null from an answer that does not say it.
   ProductMoney? money;
+
+  /// What the seller asked to change of a product that is on sale, while it is open.
+  WaitingChange? waitingChange;
 
   Product(
       {this.id,
@@ -530,6 +534,7 @@ class Product {
     }
     totalQtySold = int.tryParse(json['total_qty_sold'].toString()) ?? 0;
     money = ProductMoney.fromJson(json);
+    waitingChange = WaitingChange.of(json);
 
     if (json['color_images_full_url'] != null) {
       colorImagesFullUrl = <ColorImagesFullUrl>[];
