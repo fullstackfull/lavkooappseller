@@ -61,6 +61,8 @@ class _SubmitDocumentSheetWidgetState extends State<SubmitDocumentSheetWidget> {
     final XFile? picked = await ImagePicker().pickImage(
       source: source,
       imageQuality: AppConstants.imageQuality,
+      maxHeight: AppConstants.imageGreatestSide,
+      maxWidth: AppConstants.imageGreatestSide,
     );
     if (picked != null && mounted) {
       context.read<SellerCenterController>().setPickedDocument(picked);

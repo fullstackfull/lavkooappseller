@@ -9,7 +9,11 @@ class AppConstants {
   /// The id this app is built with (`applicationId` in android/app/build.gradle.kts), by which Google Play finds its page.
   static const String androidApplicationId = 'com.lavkoocosmeticsmanager.app';
   static const bool demo = false;
-  static const int imageQuality = 100;
+
+  /// How a photograph leaves the phone. A camera's own is many times larger than any screen that shows it, and a seller
+  /// waited for it on a mobile line; what is smaller already is not made larger.
+  static const int imageQuality = 85;
+  static const double imageGreatestSide = 2000;
 
   /// The live shop, in every build but one made for another server: `--dart-define=SHOP_ADDRESS=…`.
   static const String baseUrl = String.fromEnvironment('SHOP_ADDRESS',

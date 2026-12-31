@@ -59,6 +59,8 @@ class AddProductImageController extends ChangeNotifier
   static String _bare(String? colour) => (colour ?? '').replaceAll('#', '');
 
   Future<void> pickImage(ProductPicture picture, {int shade = 0}) async {
+    if (picture == ProductPicture.further) return _pickFurther();
+
     final XFile? picked = await ImageValidationHelper.validateAndPickImage(
         source: ImageSource.gallery, context: Get.context!);
     if (picked == null) return;
@@ -78,8 +80,21 @@ class AddProductImageController extends ChangeNotifier
           ..image = picked
           ..type = 'product';
       case ProductPicture.further:
-        withoutColor.add(ImageModel(type: 'product', color: '', image: picked));
+        break;
     }
+    notifyListeners();
+  }
+
+  /// The further pictures of a product are chosen together, in the order they were touched.
+  Future<void> _pickFurther() async {
+    final List<XFile> picked =
+        await ImageValidationHelper.validateAndPickMultipleImages();
+    if (picked.isEmpty) return;
+
+    withoutColor.addAll(<ImageModel>[
+      for (final XFile image in picked)
+        ImageModel(type: 'product', color: '', image: image),
+    ]);
     notifyListeners();
   }
 
