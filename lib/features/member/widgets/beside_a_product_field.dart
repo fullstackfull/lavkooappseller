@@ -95,7 +95,7 @@ class _BesideAProductFieldState extends State<BesideAProductField> {
               : null,
           child: beside?.kind == BesideKind.film
               ? LavkooRowWidget(
-                  icon: Icons.movie_outlined,
+                  icon: Icons.videocam_outlined,
                   title: getTranslated('member_a_film', context)!,
                   note: beside!.path?.split('/').last ??
                       getTranslated('member_change_the_film', context),

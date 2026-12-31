@@ -91,7 +91,7 @@ class OwnPageScreen extends StatelessWidget {
                     ),
                   if (page.networks case final OwnNetworks networks)
                     LavkooRowWidget(
-                      icon: Icons.alternate_email_rounded,
+                      icon: Icons.link_rounded,
                       title: getTranslated('member_networks', context)!,
                       note: getTranslated('member_networks_note', context),
                       onTap: networks.waits && desk.isLocked
