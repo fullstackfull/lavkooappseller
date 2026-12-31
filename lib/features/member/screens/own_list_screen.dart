@@ -19,6 +19,7 @@ import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart
 import 'package:syriacosmeticsmanger/features/member/widgets/find_goods_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/language_of_the_words_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/what_i_say_to_it_sheet.dart';
 import 'package:syriacosmeticsmanger/helper/listed.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -258,6 +259,11 @@ class _OwnListScreenState extends State<OwnListScreen> {
             icon: Icons.edit_outlined,
             name: getTranslated('member_say_something', context)!,
             onTap: () => _say(at)),
+        if (product.share case final String share)
+          LavkooAction(
+              icon: Icons.ios_share_rounded,
+              name: getTranslated('member_share', context)!,
+              onTap: () => shareOwnPage(context, share)),
         LavkooAction(
             icon: Icons.delete_outline_rounded,
             name: getTranslated('member_take_out', context)!,

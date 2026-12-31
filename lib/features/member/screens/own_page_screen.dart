@@ -11,9 +11,11 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widg
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/edit_own_page_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/own_advice_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/own_look_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_settings_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/where_the_changes_are_widget.dart';
 import 'package:syriacosmeticsmanger/helper/open_outside.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -87,6 +89,19 @@ class OwnPageScreen extends StatelessWidget {
                     ),
                 ],
               ),
+            if (parts.advice)
+              LavkooRowsWidget(
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                children: <Widget>[
+                  LavkooRowWidget(
+                    icon: Icons.lightbulb_outline_rounded,
+                    title: getTranslated('member_advice', context)!,
+                    note: getTranslated('member_advice_row_note', context),
+                    onTap: () =>
+                        openForMember<void>(context, const OwnAdviceScreen()),
+                  ),
+                ],
+              ),
           ],
         ),
       ),
@@ -114,6 +129,16 @@ class _ThePage extends StatelessWidget {
             ),
         ],
         child: Builder(builder: _inside),
+      );
+
+  Widget _send(BuildContext context, String share) => Builder(
+        builder: (BuildContext context) => FilledButton.icon(
+          onPressed: context.watch<MemberController>().isBusy
+              ? null
+              : () => shareOwnPage(context, share),
+          icon: const Icon(Icons.ios_share_rounded, size: 19),
+          label: Text(getTranslated('member_share_my_page', context)!),
+        ),
       );
 
   Widget _inside(BuildContext context) {
@@ -165,6 +190,10 @@ class _ThePage extends StatelessWidget {
               context)!,
           color: page.isShown ? palette.success : palette.mutedText,
         ),
+        if (page.share case final String share) ...<Widget>[
+          const SizedBox(height: 16),
+          _send(context, share),
+        ],
       ],
     );
   }

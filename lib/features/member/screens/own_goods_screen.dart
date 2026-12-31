@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_empty_widget.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_icon_button_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_page_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_paper_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_photo_stack_widget.dart';
@@ -13,6 +14,7 @@ import 'package:syriacosmeticsmanger/features/member/controllers/member_controll
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/own_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/where_the_changes_are_widget.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
@@ -166,6 +168,14 @@ class _ListOnThePage extends StatelessWidget {
                       : Counted.products.inWords(context, list.products.length),
                   style: LavkooType.note.copyWith(color: palette.secondText)),
             ),
+            if (list.share case final String share)
+              Builder(
+                builder: (BuildContext context) => LavkooIconButtonWidget(
+                  icon: Icons.ios_share_rounded,
+                  label: getTranslated('member_share', context)!,
+                  onTap: () => shareOwnPage(context, share),
+                ),
+              ),
           ]),
         ],
       ),

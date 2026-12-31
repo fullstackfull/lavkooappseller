@@ -4010,6 +4010,7 @@
   "member_link_is_copied": "تم نسخ الرابط",
   "member_code_is_copied": "تم نسخ الكود",
   "member_share": "مشاركة",
+  "member_share_my_page": "شارك صفحتي",
   "member_link_is_off": "متوقف",
   "member_orders_through_you": "الطلبات التي جاءت عن طريقك",
   "member_counted_since": "العدّ منذ: {day}",
@@ -4037,5 +4038,11 @@
   "member_one_moment": "ما زال التعديل السابق قيد الإرسال. لحظة من فضلك",
   "member_sign_in_is_over": "انتهى تسجيل دخولك. سجّل الدخول مرة أخرى",
   "member_sign_out_ask": "هل تريد تسجيل الخروج؟",
-  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر."
+  "member_sign_out_note": "تبقى مسوداتك محفوظة في المتجر.",
+  "member_advice": "نصائح لصفحتي",
+  "member_advice_row_note": "ما تقترحه الطلبات التي جاءت عن طريقك",
+  "member_more_advice": "نصائح أخرى",
+  "member_no_advice_now": "لا توجد نصائح الآن",
+  "member_no_advice_now_note": "الأرقام القليلة لا تكفي للنصيحة. ارجع بعد أن تزيد الطلبات عن طريق صفحتك.",
+  "member_advice_note": "محسوبة من آخر {days}. لا يتغير شيء قبل أن تحفظه بنفسك. لا نعرض من هم العملاء، ونخفي الأرقام الصغيرة."
 }

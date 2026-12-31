@@ -69,7 +69,11 @@ void main() {
   });
 
   AServerWithMembers server() => AServerWithMembers(
-      page: aPage(state: 'draft', written: <String>['النصوص', 'المنتجات']))
+      page: aPage(
+          state: 'draft',
+          written: <String>['النصوص', 'المنتجات'],
+          parts: <String, bool>{'advice': true}))
+    ..answers['GET advice'] = (200, theAdvice())
     ..answers['GET goods'] = (200, theGoods())
     ..answers['GET links'] = (200, theLinks())
     ..answers['GET earnings'] = (200, theEarnings())
@@ -207,6 +211,17 @@ void main() {
   testWidgets('earnings', (WidgetTester tester) async {
     await open(tester, const MemberShellScreen(), place: 3);
     await keep(tester, '13-earnings');
+  });
+
+  testWidgets('advice', (WidgetTester tester) async {
+    await open(tester, const MemberShellScreen());
+    await tester.scrollUntilVisible(
+        find.byIcon(Icons.lightbulb_outline_rounded), 200,
+        scrollable: find.byType(Scrollable).hitTestable().first);
+    await TheAppOfAMember.settle(tester);
+    await keep(tester, '14-my-page-below');
+    await tap(tester, find.byIcon(Icons.lightbulb_outline_rounded));
+    await keep(tester, '15-advice');
   });
 }
 

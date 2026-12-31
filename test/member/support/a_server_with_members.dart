@@ -115,6 +115,7 @@ Map<String, Object?> aPage({
         'is_verified': true,
         'address': 'https://shop.example.test/p/layan',
         'is_shown': true,
+        'share': 'page-0',
         'standing': 'منشورة',
       },
       'changes': <String, Object?>{
@@ -134,6 +135,7 @@ Map<String, Object?> aPage({
         'links': true,
         'new_links': true,
         'earnings': true,
+        'advice': false,
         ...parts,
       },
       'languages': <Object?>[
@@ -170,6 +172,7 @@ Map<String, Object?> theGoods() => <String, Object?>{
       'lists': <Object?>[
         <String, Object?>{
           'id': 11,
+          'share': 'list-11',
           'kind': 'routine',
           'heading': 'روتيني الصباحي للبشرة الجافة',
           'is_shown': true,
@@ -212,6 +215,7 @@ Map<String, Object?> _product(int id, String name, String picture,
       'picture': 'https://shop.example.test/pictures/$picture.png',
       'says': says,
       'step': step,
+      'share': id == 504 ? null : 'product-$id',
     };
 
 Map<String, Object?> theLinks({bool isMadeByThem = true}) => <String, Object?>{
@@ -336,6 +340,78 @@ Map<String, Object?> theEarnings({bool isTrial = false, int page = 1}) =>
           'paid_on': '2026-12-05',
           'amount': '300.00',
           'currency': 'SAR',
+        },
+      ],
+    };
+
+/// GET advice: a set of two products, a page without words, a link without orders, and one this app does not know yet.
+Map<String, Object?> theAdvice() => <String, Object?>{
+      'days': 90,
+      'findings': <Object?>[
+        <String, Object?>{
+          'kind': 'sets',
+          'kind_name': 'مجموعات',
+          'says': 'اجمع هذين المنتجين في مجموعة واحدة',
+          'about': 'غسول رغوي لطيف + كريم مرطب',
+          'why': 'اشتراهما العملاء معًا في الطلب نفسه.',
+          'figures': <Object?>[
+            <String, Object?>{'name': 'طلبات فيها المنتجان', 'value': '14'},
+          ],
+          'opens': 'goods',
+          'button': 'ضعها في قائمة جديدة',
+          'list_kind': 'set',
+          'products': <Object?>[
+            for (final (int id, String name, String picture)
+                in <(int, String, String)>[
+              (501, 'غسول رغوي لطيف بخلاصة الشوفان', 'one'),
+              (503, 'كريم مرطب بزبدة الشيا', 'three'),
+            ])
+              <String, Object?>{
+                'id': id,
+                'name': name,
+                'picture': 'https://shop.example.test/pictures/$picture.png',
+              },
+          ],
+        },
+        <String, Object?>{
+          'kind': 'profile',
+          'kind_name': 'صفحتك',
+          'says': 'اكتب نبذة عنك',
+          'about': '',
+          'why': 'من يفتح صفحتك لا يجد فيها كلامًا منك.',
+          'figures': <Object?>[
+            <String, Object?>{'name': 'مرات فتح الصفحة', 'value': '1,246'},
+          ],
+          'opens': 'page',
+          'button': 'افتح الصفحة لتعديلها',
+          'list_kind': null,
+          'products': <Object?>[],
+        },
+        <String, Object?>{
+          'kind': 'falling',
+          'kind_name': 'نتائج تتراجع',
+          'says': 'الطلبات عن طريقك أقل من الشهر الماضي',
+          'about': '',
+          'why': 'أرسل رابطك مرة أخرى.',
+          'figures': <Object?>[
+            <String, Object?>{'name': 'هذا الشهر', 'value': 'أقل من 5'},
+          ],
+          'opens': 'links',
+          'button': 'افتح الروابط',
+          'list_kind': null,
+          'products': <Object?>[],
+        },
+        <String, Object?>{
+          'kind': 'later',
+          'kind_name': 'جديد',
+          'says': 'نصيحة من متجر أحدث',
+          'about': null,
+          'why': null,
+          'figures': <Object?>[],
+          'opens': 'somewhere',
+          'button': 'افتح شيئًا آخر',
+          'list_kind': null,
+          'products': <Object?>[],
         },
       ],
     };

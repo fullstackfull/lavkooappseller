@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
@@ -29,6 +30,19 @@ void main() {
     await tester.pump();
     await tester.tap(find.text(words).last);
     await TheAppOfAMember.settle(tester);
+  }
+
+  /// The last row of the own page, which stands under what a phone shows at once.
+  Future<void> reach(WidgetTester tester, String words) async {
+    await tester.scrollUntilVisible(find.text(words), 200,
+        scrollable: find.byType(Scrollable).hitTestable().first);
+    await TheAppOfAMember.settle(tester);
+  }
+
+  Future<void> openAdvice(WidgetTester tester,
+      [String row = 'نصائح لصفحتي']) async {
+    await reach(tester, row);
+    await tap(tester, row);
   }
 
   AServerWithMembers everything({Map<String, Object?>? page}) =>
@@ -225,6 +239,58 @@ void main() {
     });
   });
 
+  group('a page is sent to somebody', () {
+    testWidgets('by the address the shop gives for it, a page of theirs each',
+        (WidgetTester tester) async {
+      final List<Object?> sent = <Object?>[];
+      const MethodChannel sheet =
+          MethodChannel('dev.fluttercommunity.plus/share');
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(sheet,
+          (MethodCall call) async {
+        sent.add((call.arguments as Map<Object?, Object?>)['text']);
+
+        return 'sent';
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(sheet, null));
+      final AServerWithMembers server = everything()
+        ..answers['POST share'] = (
+          200,
+          <String, Object?>{'address': 'https://shop.example.test/go/aw9znxs'}
+        );
+      await open(tester, server);
+      await tap(tester, 'شارك صفحتي');
+      expect(
+          server.last('POST share').body, <String, Object?>{'opens': 'page-0'});
+
+      await tap(tester, 'منتجاتي');
+      expect(find.byTooltip('مشاركة'), findsOneWidget,
+          reason: 'the hidden list is not sent to anybody');
+      await tester.tap(find.byTooltip('مشاركة'));
+      await TheAppOfAMember.settle(tester);
+      expect(server.last('POST share').body,
+          <String, Object?>{'opens': 'list-11'});
+      expect(sent, everyElement('https://shop.example.test/go/aw9znxs'));
+      expect(sent, hasLength(2));
+
+      server.refuse('POST share', 422, message: 'لا يراها الزبائن بعد');
+      await tester.tap(find.byTooltip('مشاركة'));
+      await TheAppOfAMember.settle(tester);
+      expect(sent, hasLength(2));
+      expect(TheAppOfAMember.words(tester), contains('لا يراها الزبائن بعد'));
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('and not at all where an older shop does not say it may be',
+        (WidgetTester tester) async {
+      final Map<String, Object?> page = aPage();
+      (page['page']! as Map<String, Object?>).remove('share');
+      await open(tester, everything(page: page));
+
+      expect(find.text('شارك صفحتي'), findsNothing);
+    });
+  });
+
   group('links and figures', () {
     testWidgets('say too few instead of a small number, and copy a link',
         (WidgetTester tester) async {
@@ -304,6 +370,131 @@ void main() {
       expect(server.last('GET earnings').query, <String, String>{'page': '2'});
       expect(server.asked, hasLength(2));
     });
+  });
+
+  group('advice', () {
+    AServerWithMembers advised() =>
+        everything(page: aPage(parts: <String, bool>{'advice': true}))
+          ..answers['GET advice'] = (200, theAdvice());
+
+    testWidgets('is not offered and not asked for while the shop has it off',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = everything();
+      await open(tester, server);
+
+      expect(find.text('نصائح لصفحتي'), findsNothing);
+      expect(server.addresses, isNot(contains('GET advice')));
+    });
+
+    testWidgets('stands with its figures, and opens a list nobody has kept',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = advised()
+        ..answers['POST goods'] =
+            (200, <String, Object?>{'message': 'حُفظت', 'state': aPage()});
+      await open(tester, server);
+      await openAdvice(tester);
+
+      expect(
+          TheAppOfAMember.words(tester),
+          containsAll(<String>[
+            'اجمع هذين المنتجين في مجموعة واحدة',
+            '14',
+            'طلبات فيها المنتجان',
+          ]));
+      await tap(tester, 'ضعها في قائمة جديدة');
+      expect(find.text('غسول رغوي لطيف بخلاصة الشوفان'), findsOneWidget);
+      expect(find.text('كريم مرطب بزبدة الشيا'), findsOneWidget);
+      // Nothing was told to the shop by reading it or by opening the form.
+      expect(server.addresses.where((String one) => one.startsWith('POST')),
+          isEmpty);
+    });
+
+    testWidgets('leads to the links with a way back, and nowhere it cannot',
+        (WidgetTester tester) async {
+      await open(tester, advised());
+      await openAdvice(tester);
+      await tester.drag(
+          find.byType(Scrollable).hitTestable().last, const Offset(0, -900));
+      await TheAppOfAMember.settle(tester);
+
+      expect(find.text('نصيحة من متجر أحدث'), findsOneWidget);
+      expect(find.text('افتح شيئًا آخر'), findsNothing);
+      await tap(tester, 'افتح الروابط');
+      expect(TheAppOfAMember.words(tester), contains('38'));
+      await tester.tap(find.byIcon(Icons.arrow_back_ios).last);
+      await TheAppOfAMember.settle(tester);
+      expect(find.text('افتح الروابط'), findsOneWidget);
+    });
+
+    testWidgets('opens no form while the shop is deciding',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(
+              page: aPage(
+                  state: 'waiting', parts: <String, bool>{'advice': true}))
+            ..answers['GET advice'] = (200, theAdvice()));
+      await openAdvice(tester);
+
+      expect(
+          tester
+              .widget<FilledButton>(find.ancestor(
+                  of: find.text('ضعها في قائمة جديدة'),
+                  matching: find.byType(FilledButton)))
+              .onPressed,
+          isNull);
+    });
+
+    for (final (String language, double letters) in <(String, double)>[
+      ('ar', 1),
+      ('en', 1.3)
+    ]) {
+      testWidgets('fits a small phone in $language',
+          (WidgetTester tester) async {
+        await open(tester, advised(),
+            language: language, size: const Size(320, 568), letters: letters);
+        await openAdvice(
+            tester, language == 'ar' ? 'نصائح لصفحتي' : 'Advice for my page');
+        expect(tester.takeException(), isNull);
+        await tester.drag(
+            find.byType(Scrollable).hitTestable().last, const Offset(0, -900));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  // The eleventh thing the owner asked for: what one shop chose is what its app draws, and nothing else.
+  testWidgets('two shops with other settings are two other apps',
+      (WidgetTester tester) async {
+    await open(
+        tester,
+        everything(
+            page: aPage(parts: <String, bool>{
+          'pictures': false,
+          'look': false,
+          'links': false,
+        })));
+    expect(places(tester), <String>['صفحتي', 'منتجاتي', 'أرباحي']);
+    expect(find.text('النصوص'), findsOneWidget);
+    expect(find.text('مظهر صفحتي'), findsNothing);
+
+    await tester.pumpWidget(const SizedBox());
+    await GetIt.instance.reset();
+    await open(
+        tester,
+        everything(
+            page: aPage(parts: <String, bool>{
+          'words': false,
+          'goods': false,
+          'earnings': false,
+          'advice': true,
+        })));
+    expect(places(tester), <String>['صفحتي', 'روابطي']);
+    expect(find.text('الصور'), findsOneWidget);
+    expect(find.text('مظهر صفحتي'), findsOneWidget);
+    await reach(tester, 'نصائح لصفحتي');
+    expect(find.text('نصائح لصفحتي'), findsOneWidget);
   });
 
   test('a part that was not read is no empty one, and a new list has no number',
