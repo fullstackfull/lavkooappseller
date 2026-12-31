@@ -82,6 +82,7 @@ import 'package:syriacosmeticsmanger/theme/light_theme.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/splash/screens/splash_screen.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/controllers/wholesale_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 export 'package:syriacosmeticsmanger/core/app_context.dart' show Get, navigatorKey, flutterLocalNotificationsPlugin;
 
@@ -195,6 +196,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<FinanceControlController>()),
       ChangeNotifierProvider(create: (context) => di.sl<BrandClaimController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ProductQuestionController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<WholesaleController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SecurityController>()),
       ChangeNotifierProvider(create: (context) => di.sl<InventoryController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ReturnController>()),
