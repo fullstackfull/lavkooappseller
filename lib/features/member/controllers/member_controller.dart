@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_advice.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_changes_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_figures.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
@@ -15,7 +16,8 @@ enum MemberPart {
   look('look'),
   goods('goods'),
   links('links'),
-  earnings('earnings');
+  earnings('earnings'),
+  advice('advice');
 
   const MemberPart(this.path);
 
@@ -43,6 +45,7 @@ class MemberController extends ChangeNotifier {
   OwnGoods? _goods;
   OwnLinks? _links;
   OwnEarnings? _earnings;
+  OwnAdvice? _advice;
   bool _isBusy = false;
   bool _isReadingMore = false;
   bool _isGone = false;
@@ -55,6 +58,7 @@ class MemberController extends ChangeNotifier {
   OwnGoods? get goods => _goods;
   OwnLinks? get links => _links;
   OwnEarnings? get earnings => _earnings;
+  OwnAdvice? get advice => _advice;
 
   /// Something is on its way to the server.
   bool get isBusy => _isBusy;
@@ -85,6 +89,9 @@ class MemberController extends ChangeNotifier {
   Future<void> readEarnings() => _read(MemberPart.earnings,
       (Map<String, dynamic> body) => _earnings = OwnEarnings.fromJson(body));
 
+  Future<void> readAdvice() => _read(MemberPart.advice,
+      (Map<String, dynamic> body) => _advice = OwnAdvice.fromJson(body));
+
   Future<void> readMoreEarnings() async {
     final OwnEarnings? read = _earnings;
     if (read == null || _isReadingMore || read.page >= read.lastPage) return;
@@ -105,6 +112,7 @@ class MemberController extends ChangeNotifier {
         if (_goods != null) readGoods(),
         if (_links != null) readLinks(),
         if (_earnings != null) readEarnings(),
+        if (_advice != null) readAdvice(),
       ]);
 
   /// The words with the pictures, in one: that is how the page of the website sends them too.

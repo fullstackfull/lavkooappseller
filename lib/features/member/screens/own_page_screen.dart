@@ -11,6 +11,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widg
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/edit_own_page_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/own_advice_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/own_look_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_settings_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
@@ -86,6 +87,19 @@ class OwnPageScreen extends StatelessWidget {
                           : () => openForMember<void>(
                               context, const OwnLookScreen()),
                     ),
+                ],
+              ),
+            if (parts.advice)
+              LavkooRowsWidget(
+                margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                children: <Widget>[
+                  LavkooRowWidget(
+                    icon: Icons.lightbulb_outline_rounded,
+                    title: getTranslated('member_advice', context)!,
+                    note: getTranslated('member_advice_row_note', context),
+                    onTap: () =>
+                        openForMember<void>(context, const OwnAdviceScreen()),
+                  ),
                 ],
               ),
           ],

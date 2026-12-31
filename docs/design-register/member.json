@@ -18,6 +18,16 @@
     "state": "composed",
     "composed": "The bar with only the places the shop switched on, and rings while the page is read"
   },
+  "lib/features/member/screens/own_advice_screen.dart#OwnAdviceScreen": {
+    "family": "member",
+    "kind": "page",
+    "holds": {
+      "lists": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The most pressing suggestion in the stage with its figure as the largest thing, the others in one open list, each with the way to its form"
+  },
   "lib/features/member/screens/own_changes_screen.dart#OwnChangesScreen": {
     "family": "member",
     "kind": "page",

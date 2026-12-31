@@ -53,7 +53,8 @@ class OwnParts {
         goods = flagOf(json['goods']) ?? false,
         links = flagOf(json['links']) ?? false,
         newLinks = flagOf(json['new_links']) ?? false,
-        earnings = flagOf(json['earnings']) ?? false;
+        earnings = flagOf(json['earnings']) ?? false,
+        advice = flagOf(json['advice']) ?? false;
 
   final bool words;
   final bool pictures;
@@ -62,6 +63,7 @@ class OwnParts {
   final bool links;
   final bool newLinks;
   final bool earnings;
+  final bool advice;
 }
 
 /// One language a page is written in.

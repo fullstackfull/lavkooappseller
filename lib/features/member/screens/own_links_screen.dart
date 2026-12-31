@@ -32,7 +32,10 @@ import 'package:syriacosmeticsmanger/utill/dimensions.dart';
 /// The links and codes a member hands on, and what came of them. Counts only: who ordered is never told, and a count so small
 /// that somebody could be recognised by it is not told either.
 class OwnLinksScreen extends StatefulWidget {
-  const OwnLinksScreen({super.key});
+  const OwnLinksScreen({super.key, this.isAPlace = true});
+
+  /// Else it lies over the page that led to it, and has a way back.
+  final bool isAPlace;
 
   @override
   State<OwnLinksScreen> createState() => _OwnLinksScreenState();
@@ -60,6 +63,7 @@ class _OwnLinksScreenState extends State<OwnLinksScreen> {
       backgroundColor: Colors.transparent,
       appBar: LavkooPageBarWidget(
         name: getTranslated('member_my_links', context)!,
+        onBack: widget.isAPlace ? null : () => Navigator.of(context).maybePop(),
         offers: mayMakeOne
             ? Padding(
                 padding: const EdgeInsetsDirectional.only(end: 12),
