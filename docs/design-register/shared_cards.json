@@ -1,0 +1,25 @@
+{
+  "lib/features/shared_cards/screens/shared_cards_screen.dart#SharedCardsScreen": {
+    "family": "shared_cards",
+    "kind": "page",
+    "holds": {
+      "lists": 1,
+      "opens": [
+        "FindTheSameSheet"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two lists in one: each product of the shop in its niche with the place it has beside other sellers and the one reason for it, or what was asked for and its answer; the rule in words at the foot, and the way to ask under the thumb."
+  },
+  "lib/features/shared_cards/widgets/find_the_same_sheet.dart#FindTheSameSheet": {
+    "family": "shared_cards",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Two steps in one sheet: the product of the shop, which then stays at the top, and under it the same one at another seller, found by barcode or name."
+  }
+}

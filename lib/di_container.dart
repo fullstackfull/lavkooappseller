@@ -146,6 +146,9 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_cont
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/controllers/product_question_controller.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/controllers/shared_card_controller.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/domain/repositories/shared_card_repository.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/domain/repositories/shared_card_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/domain/repositories/product_question_repository.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/domain/repositories/product_question_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/repositories/category_repository.dart';
@@ -326,6 +329,7 @@ Future<void> init() async {
   ProductReviewRepositoryInterface productReviewRepoInterface = ProductReviewRepository(dioClient: sl());
   sl.registerLazySingleton(() => productReviewRepoInterface);
   sl.registerLazySingleton<ProductQuestionRepositoryInterface>(() => ProductQuestionRepository(dioClient: sl()));
+  sl.registerLazySingleton<SharedCardRepositoryInterface>(() => SharedCardRepository(dioClient: sl()));
   BusinessRepositoryInterface businessRepoInterface = BusinessRepository();
   sl.registerLazySingleton(() => businessRepoInterface);
   ShippingRepositoryInterface shippingRepoInterface = ShippingRepository(dioClient: sl());
@@ -474,6 +478,7 @@ Future<void> init() async {
   sl.registerFactory(() => SecurityController(securityServiceInterface: sl()));
   sl.registerFactory(() => BrandClaimController(brandClaimServiceInterface: sl()));
   sl.registerFactory(() => ProductQuestionController(repository: sl()));
+  sl.registerFactory(() => SharedCardController(repository: sl()));
   sl.registerFactory(() => InventoryController(inventoryServiceInterface: sl()));
   sl.registerFactory(() => ReturnController(returnServiceInterface: sl()));
   sl.registerFactory(() => StatementController(statementServiceInterface: sl()));

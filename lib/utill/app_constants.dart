@@ -190,6 +190,7 @@ class AppConstants {
       '/api/v3/seller/products/stock-limit-status';
   static const String reviewReply = '/api/v3/seller/shop-product-reviews-reply';
   static const String productQuestionsUri = '/api/v3/seller/product-questions';
+  static const String sharedCardsUri = '/api/v3/seller/product-cards';
   static const String deleteDigitalProductVariationFile =
       '/api/v3/seller/products/delete-digital-product';
   static const String getSingleRefundModel =
