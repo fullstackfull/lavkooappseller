@@ -105,9 +105,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 0 | 169 | 0 | 169 |
-| sheet | 0 | 114 | 0 | 114 |
-| **all** | 0 | 296 | 0 | 296 |
+| page | 0 | 170 | 0 | 170 |
+| sheet | 0 | 115 | 0 | 115 |
+| **all** | 0 | 298 | 0 | 298 |
 
 5 of them are opened by nothing in the app.
 
@@ -166,3 +166,4 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [update](update.json) | 0 | 1 | 0 | 1 |
 | [vat_management](vat_management.json) | 0 | 3 | 0 | 3 |
 | [wallet](wallet.json) | 0 | 1 | 0 | 1 |
+| [wholesale](wholesale.json) | 0 | 2 | 0 | 2 |
