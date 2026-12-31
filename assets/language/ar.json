@@ -4044,5 +4044,20 @@
   "member_more_advice": "نصائح أخرى",
   "member_no_advice_now": "لا توجد نصائح الآن",
   "member_no_advice_now_note": "الأرقام القليلة لا تكفي للنصيحة. ارجع بعد أن تزيد الطلبات عن طريق صفحتك.",
-  "member_advice_note": "محسوبة من آخر {days}. لا يتغير شيء قبل أن تحفظه بنفسك. لا نعرض من هم العملاء، ونخفي الأرقام الصغيرة."
+  "member_advice_note": "محسوبة من آخر {days}. لا يتغير شيء قبل أن تحفظه بنفسك. لا نعرض من هم العملاء، ونخفي الأرقام الصغيرة.",
+  "member_networks": "حساباتي على شبكات التواصل",
+  "member_networks_note": "يجدك العملاء عليها من صفحتك",
+  "member_networks_wait_note": "اكتب رابط حسابك أو اسم المستخدم. يوافق عليها المتجر قبل أن يراها العملاء.",
+  "member_networks_at_once_note": "اكتب رابط حسابك أو اسم المستخدم. تظهر في صفحتك فور الحفظ.",
+  "member_beside": "صورة أو فيديو بجانب المنتج",
+  "member_beside_files": "{kinds}، حتى {size} ميغابايت",
+  "member_a_film": "فيديو",
+  "member_change_the_film": "اضغط لاختيار فيديو آخر",
+  "member_take_it_away": "إزالة",
+  "member_film_on_youtube": "أو رابط فيديو على يوتيوب",
+  "member_film_on_youtube_note": "يحل الرابط محل الصورة أو الفيديو أعلاه.",
+  "member_file_is_too_large": "الملف أكبر من {size} ميغابايت",
+  "member_with_a_picture": "معه صورة",
+  "member_with_a_film": "معه فيديو",
+  "member_beside_goes": "ستُزال الصورة أو الفيديو"
 }

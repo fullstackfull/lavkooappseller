@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_networks.dart';
 import 'package:syriacosmeticsmanger/helper/number_of.dart';
 
 /// Where the changes of a member are on their way to the customers.
@@ -109,6 +110,9 @@ class OwnPage {
         isNameNeeded = flagOf(json['name_is_needed']) ?? false,
         writtenAvatar = wordsOf(mapOf(json['pictures'])['avatar']),
         writtenCover = wordsOf(mapOf(json['pictures'])['cover']),
+        networks = json['networks'] is Map
+            ? OwnNetworks.fromJson(mapOf(json['networks']))
+            : null,
         mostMegabytes = doubleOf(json['picture_most_mb']);
 
   final String name;
@@ -136,6 +140,9 @@ class OwnPage {
   final bool isNameNeeded;
   final String? writtenAvatar;
   final String? writtenCover;
+
+  /// Nothing where the shop has them off, or where they are not this member's to write.
+  final OwnNetworks? networks;
   final double? mostMegabytes;
 }
 

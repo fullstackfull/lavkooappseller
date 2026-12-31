@@ -153,11 +153,48 @@ class MemberController extends ChangeNotifier {
   Future<MemberAnswer> saveLook(Map<String, String?> settings) => _write(() =>
       _session.tell('look', body: <String, Object?>{'settings': settings}));
 
-  Future<MemberAnswer> saveList(OwnList list) => _write(
-      () => _session.tell(
-          <Object>['goods', if (list.id != null) list.id!].join('/'),
-          body: list.toJson()),
-      keep: _keepGoods);
+  Future<MemberAnswer> saveNetworks(Map<String, String> written) => _write(() =>
+      _session.tell('networks', body: <String, Object?>{'networks': written}));
+
+  Future<MemberAnswer> saveList(OwnList list) async {
+    final Map<int, String> files = list.files;
+    final Object body =
+        files.isEmpty ? list.toJson() : await _formOf(list, files);
+
+    return _write(
+        () => _session.tell(
+            <Object>['goods', if (list.id != null) list.id!].join('/'),
+            body: body),
+        keep: _keepGoods);
+  }
+
+  /// A list with files goes as a form, in which a switch is a 1 or a 0.
+  static Future<FormData> _formOf(OwnList list, Map<int, String> files) async {
+    final FormData form = FormData();
+    void write(String name, Object? value) {
+      switch (value) {
+        case final Map<String, Object?> named:
+          named.forEach((String key, Object? one) => write('$name[$key]', one));
+        case final List<Object?> several:
+          for (final (int at, Object? one) in several.indexed) {
+            write('$name[$at]', one);
+          }
+        case final bool isOn:
+          form.fields.add(MapEntry<String, String>(name, isOn ? '1' : '0'));
+        default:
+          form.fields.add(MapEntry<String, String>(name, '${value ?? ''}'));
+      }
+    }
+
+    list.toJson().forEach(write);
+    for (final MapEntry<int, String> file in files.entries) {
+      form.files.add(MapEntry<String, MultipartFile>(
+          'products[${file.key}][beside]',
+          await MultipartFile.fromFile(file.value)));
+    }
+
+    return form;
+  }
 
   Future<MemberAnswer> removeList(int list) =>
       _write(() => _session.takeAway('goods/$list'), keep: _keepGoods);

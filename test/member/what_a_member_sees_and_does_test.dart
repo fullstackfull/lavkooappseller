@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,8 +8,10 @@ import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/member_shell_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/widgets/beside_a_product_field.dart';
 
 import 'support/a_server_with_members.dart';
 import 'support/the_app_of_a_member.dart';
@@ -167,6 +171,158 @@ void main() {
           field.key: field.value
       }, containsPair('words[en][name]', 'Layan Karmi'));
       await tester.pump(const Duration(seconds: 6));
+    });
+  });
+
+  group('the accounts on social networks', () {
+    testWidgets('are not offered while the shop has them off',
+        (WidgetTester tester) async {
+      await open(tester, everything());
+      expect(find.text('حساباتي على شبكات التواصل'), findsNothing);
+    });
+
+    testWidgets('are sent as they were written, and a fault stands at its own',
+        (WidgetTester tester) async {
+      final AServerWithMembers server =
+          everything(page: aPage(networks: theNetworks()))
+            ..answers['POST networks'] = (
+              422,
+              <String, Object?>{
+                'errors': <String, Object?>{
+                  'networks.x': <String>['هذا ليس حسابًا هناك'],
+                },
+              }
+            );
+      await open(tester, server);
+      await reach(tester, 'حساباتي على شبكات التواصل');
+      await tap(tester, 'حساباتي على شبكات التواصل');
+      await tester.enterText(find.byType(TextField).last, '@layan');
+      await tester.pump();
+      await tap(tester, 'حفظ كمسودة');
+
+      expect(server.last('POST networks').body, <String, Object?>{
+        'networks': <String, String>{
+          'instagram': 'https://www.instagram.com/layan.k',
+          'x': '@layan',
+        },
+      });
+      expect(TheAppOfAMember.words(tester), contains('هذا ليس حسابًا هناك'));
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('can be written while the shop decides, where it does not ask',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(
+              page: aPage(
+                  state: 'waiting', networks: theNetworks(waits: false))));
+      await reach(tester, 'حساباتي على شبكات التواصل');
+      await tap(tester, 'حساباتي على شبكات التواصل');
+      expect(find.byType(TextField), findsNWidgets(2));
+      expect(find.text('حفظ'), findsOneWidget);
+    });
+  });
+
+  group('a picture or a film beside a product', () {
+    Map<String, Object?> kept() => <String, Object?>{
+          'message': 'حُفظت',
+          'state': aPage(state: 'draft', written: <String>['المنتجات']),
+          ...theGoodsWithAFilm(),
+        };
+
+    Future<AServerWithMembers> openTheFirst(WidgetTester tester,
+        {bool isOn = true}) async {
+      final AServerWithMembers server = everything()
+        ..answers['GET goods'] = (200, isOn ? theGoodsWithAFilm() : theGoods())
+        ..answers['POST goods/11'] = (200, kept());
+      await open(tester, server);
+      await tap(tester, 'منتجاتي');
+      await tap(tester, 'روتيني الصباحي للبشرة الجافة');
+      await tap(tester, 'غسول رغوي لطيف بخلاصة الشوفان');
+
+      return server;
+    }
+
+    testWidgets('is not offered while the shop has it off',
+        (WidgetTester tester) async {
+      await openTheFirst(tester, isOn: false);
+      expect(find.byType(BesideAProductField), findsNothing);
+    });
+
+    testWidgets('is exchanged for a link, and only of the product it was for',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = await openTheFirst(tester);
+      expect(find.text('فيديو'), findsOneWidget);
+      await tester.enterText(
+          find.byType(TextField).hitTestable().last, 'https://youtu.be/abc');
+      await tester.pump();
+      await tap(tester, 'حفظ');
+      await tap(tester, 'حفظ كمسودة');
+
+      final List<Map<String, Object?>> sent = (server
+              .last('POST goods/11')
+              .body! as Map<String, Object?>)['products']!
+          as List<Map<String, Object?>>;
+      expect(sent.first['beside_link'], 'https://youtu.be/abc');
+      expect(sent[1].keys, <String>['id', 'says', 'step']);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('is taken away', (WidgetTester tester) async {
+      final AServerWithMembers server = await openTheFirst(tester);
+      await tester.tap(find.byTooltip('إزالة'));
+      await tester.pump();
+      await tap(tester, 'حفظ');
+      await tap(tester, 'حفظ كمسودة');
+
+      final List<Map<String, Object?>> sent = (server
+              .last('POST goods/11')
+              .body! as Map<String, Object?>)['products']!
+          as List<Map<String, Object?>>;
+      expect(sent.first['without_beside'], isTrue);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    test('a file of the phone makes the list a form', () async {
+      final File picture =
+          File('${Directory.systemTemp.createTempSync('beside').path}/face.png')
+            ..writeAsBytesSync(<int>[1, 2, 3]);
+      addTearDown(() => picture.parent.deleteSync(recursive: true));
+      final AServerWithMembers server = everything()
+        ..answers['POST goods'] = (200, kept());
+      final MemberController desk =
+          MemberController(sessionOver(server, AStoreInMemory())..open('kept'));
+      await desk.saveList(OwnList(
+          id: null,
+          kind: 'picks',
+          heading: '',
+          isShown: false,
+          words: const <String, Map<String, String>>{
+            'sa': <String, String>{'title': 'أنصح بها'}
+          },
+          products: <OwnProduct>[
+            const OwnProduct(id: 1, name: '', picture: ''),
+            const OwnProduct(id: 2, name: '', picture: '')
+                .withBeside(OwnBeside.file(picture.path)),
+          ]));
+
+      final FormData sent = server.last('POST goods').body! as FormData;
+      expect(<String, String>{
+        for (final MapEntry<String, String> field in sent.fields)
+          field.key: field.value
+      }, <String, String>{
+        'kind': 'picks',
+        'is_shown': '0',
+        'words[sa][title]': 'أنصح بها',
+        'products[0][id]': '1',
+        'products[0][says]': '',
+        'products[0][step]': '',
+        'products[1][id]': '2',
+        'products[1][says]': '',
+        'products[1][step]': '',
+      });
+      expect(sent.files.single.key, 'products[1][beside]');
     });
   });
 

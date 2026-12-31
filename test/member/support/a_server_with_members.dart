@@ -102,6 +102,7 @@ Map<String, Object?> aPage({
   List<String> written = const <String>[],
   String? reason,
   Map<String, bool> parts = const <String, bool>{},
+  Map<String, Object?>? networks,
 }) =>
     <String, Object?>{
       'page': <String, Object?>{
@@ -160,7 +161,41 @@ Map<String, Object?> aPage({
         'cover': 'https://shop.example.test/pictures/cover.png',
       },
       'picture_most_mb': 5,
+      if (networks != null) 'networks': networks,
     };
+
+/// The accounts of the member, as GET page answers them once the shop has them on.
+Map<String, Object?> theNetworks({bool waits = true}) => <String, Object?>{
+      'waits': waits,
+      'fields': <Object?>[
+        <String, Object?>{
+          'network': 'instagram',
+          'name': 'Instagram',
+          'address': 'https://www.instagram.com/layan.k'
+        },
+        <String, Object?>{'network': 'x', 'name': 'X', 'address': null},
+      ],
+    };
+
+/// What the shop allows beside a product, and a film that stands there already.
+Map<String, Object?> theGoodsWithAFilm() {
+  final Map<String, Object?> goods = theGoods();
+  final List<Object?> lists = goods['lists']! as List<Object?>;
+  final Map<String, Object?> routine = lists.first! as Map<String, Object?>;
+  final List<Object?> products = routine['products']! as List<Object?>;
+  (products.first! as Map<String, Object?>)['beside'] = <String, Object?>{
+    'kind': 'film',
+    'address': 'https://shop.example.test/films/1.mp4'
+  };
+
+  return <String, Object?>{
+    ...goods,
+    'beside': <String, Object?>{
+      'may_be': <String>['picture', 'film', 'link', 'hologram'],
+      'largest': 20480
+    },
+  };
+}
 
 Map<String, Object?> theGoods() => <String, Object?>{
       'kinds': <Object?>[
