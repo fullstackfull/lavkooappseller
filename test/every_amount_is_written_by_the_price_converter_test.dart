@@ -44,10 +44,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
   'lib/features/seller_center/screens/analytics_screen.dart': <String, String>{
     'amount': _count,
   },
-  'lib/features/platform_admin/widgets/platform_product_figures_page.dart':
-      <String, String>{'amount': _theServersText},
-  'lib/features/platform_admin/widgets/platform_coupon_form_page.dart':
-      <String, String>{'discount': _theServersText},
   'lib/features/platform_admin/widgets/platform_market_card.dart':
       <String, String>{'orders.total': _count},
   'lib/features/platform_admin/widgets/platform_report_card.dart':
@@ -78,8 +74,6 @@ const Map<String, Map<String, String>> _written = <String, Map<String, String>>{
 };
 
 const String _count = 'a count, not money';
-const String _theServersText =
-    'a text the server wrote with the decimals of the market it names, beside the currency it names, or the same amount as it was typed over it';
 const String _box =
     'a box that posts back what it holds: the figure as it is stored, so that a save that changes nothing changes nothing';
 
