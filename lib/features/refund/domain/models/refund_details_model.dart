@@ -7,7 +7,8 @@ class RefundDetailsModel {
   double? productTotalDiscount;
 
   /// What the order took off one piece.
-  double get discountOfAPiece => (productTotalDiscount ?? 0) / ((quntity ?? 1) < 1 ? 1 : quntity ?? 1);
+  double get discountOfAPiece =>
+      (productTotalDiscount ?? 0) / ((quntity ?? 1) < 1 ? 1 : quntity ?? 1);
 
   /// What one piece cost in the order, whatever the product costs today.
   double get priceOfAPiece => (productPrice ?? 0) - discountOfAPiece;
@@ -16,25 +17,37 @@ class RefundDetailsModel {
   double? couponDiscount;
   double? refundAmount;
   List<RefundRequest>? refundRequest;
+  List<SecondLook> secondLooks = const <SecondLook>[];
+
+  /// A line may be sent back in parts, each with a request of its own.
+  RefundRequest? requestOf(int? refundId) =>
+      refundRequest
+          ?.where((RefundRequest request) => request.id == refundId)
+          .firstOrNull ??
+      refundRequest?.firstOrNull;
+
+  SecondLook? secondLookAt(int? refundId) => secondLooks
+      .where((SecondLook look) => look.refundId == refundId)
+      .firstOrNull;
   DeliverymanDetails? deliverymanDetails;
   double? referralDiscount;
 
   /// What the shop took off at its till, as a share of this line.
   double? cashierDiscount;
 
-  RefundDetailsModel(
-      {this.productPrice,
-        this.quntity,
-        this.productTotalDiscount,
-        this.productTotalTax,
-        this.subtotal,
-        this.couponDiscount,
-        this.refundAmount,
-        this.refundRequest,
-        this.deliverymanDetails,
-        this.referralDiscount,
-        this.cashierDiscount,
-      });
+  RefundDetailsModel({
+    this.productPrice,
+    this.quntity,
+    this.productTotalDiscount,
+    this.productTotalTax,
+    this.subtotal,
+    this.couponDiscount,
+    this.refundAmount,
+    this.refundRequest,
+    this.deliverymanDetails,
+    this.referralDiscount,
+    this.cashierDiscount,
+  });
 
   RefundDetailsModel.fromJson(Map<String, dynamic> json) {
     productPrice = doubleOf(json['product_price']);
@@ -50,6 +63,11 @@ class RefundDetailsModel {
         refundRequest!.add(RefundRequest.fromJson(v));
       });
     }
+    secondLooks = <SecondLook>[
+      for (final Object? look
+          in json['second_looks'] as List<dynamic>? ?? const <Object?>[])
+        SecondLook.fromJson(look as Map<String, dynamic>),
+    ];
     deliverymanDetails = json['deliveryman_details'] != null
         ? DeliverymanDetails.fromJson(json['deliveryman_details'])
         : null;
@@ -58,7 +76,6 @@ class RefundDetailsModel {
         ? double.tryParse(json['referral_discount'].toString()) ?? 0.0
         : null;
     cashierDiscount = double.tryParse('${json['cashier_discount']}');
-
   }
 
   Map<String, dynamic> toJson() {
@@ -71,14 +88,50 @@ class RefundDetailsModel {
     data['coupon_discount'] = couponDiscount;
     data['refund_amount'] = refundAmount;
     if (refundRequest != null) {
-      data['refund_request'] =
-          refundRequest!.map((v) => v.toJson()).toList();
+      data['refund_request'] = refundRequest!.map((v) => v.toJson()).toList();
     }
     if (deliverymanDetails != null) {
       data['deliveryman_details'] = deliverymanDetails!.toJson();
     }
     return data;
   }
+}
+
+/// The customer asked the platform to look again at what this shop refused or did not answer.
+class SecondLook {
+  const SecondLook({
+    required this.refundId,
+    required this.mayAnswer,
+    this.answerUntil,
+    this.message,
+    this.photos = const <String>[],
+    this.shopAnswer,
+    this.isOpen = false,
+  });
+
+  final int? refundId;
+  final bool mayAnswer;
+  final String? answerUntil;
+  final String? message;
+  final List<String> photos;
+  final String? shopAnswer;
+  final bool isOpen;
+
+  factory SecondLook.fromJson(Map<String, dynamic> json) => SecondLook(
+        refundId: json['refund_request_id'],
+        mayAnswer: json['may_answer'] == true,
+        answerUntil: json['answer_until'],
+        message: json['message'],
+        photos: <String>[
+          for (final Object? photo
+              in json['images'] as List<dynamic>? ?? const <Object?>[])
+            if (photo is Map<String, dynamic>)
+              if (ImageFullUrl.fromJson(photo).path case final String path)
+                path,
+        ],
+        shopAnswer: json['shop_answer'],
+        isOpen: json['is_open'] == true,
+      );
 }
 
 class RefundRequest {
@@ -99,23 +152,31 @@ class RefundRequest {
   String? changeBy;
   List<RefundStatus>? refundStatus;
 
+  /// How many go back, or null for all of the line.
+  int? quantity;
+  bool isExchange = false;
+  String? wantedVariant;
+
+  /// The order the other one of an exchange was sent with.
+  int? exchangeOrderId;
+
   RefundRequest(
       {this.id,
-        this.orderDetailsId,
-        this.customerId,
-        this.status,
-        this.amount,
-        this.productId,
-        this.orderId,
-        this.refundReason,
-        this.images,
-        this.createdAt,
-        this.updatedAt,
-        this.approvedNote,
-        this.rejectedNote,
-        this.paymentInfo,
-        this.changeBy,
-        this.refundStatus});
+      this.orderDetailsId,
+      this.customerId,
+      this.status,
+      this.amount,
+      this.productId,
+      this.orderId,
+      this.refundReason,
+      this.images,
+      this.createdAt,
+      this.updatedAt,
+      this.approvedNote,
+      this.rejectedNote,
+      this.paymentInfo,
+      this.changeBy,
+      this.refundStatus});
 
   RefundRequest.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -126,7 +187,7 @@ class RefundRequest {
     productId = json['product_id'];
     orderId = json['order_id'];
     refundReason = json['refund_reason'];
-    if(json['images']!=null){
+    if (json['images'] != null) {
       images = json['images'].cast<String>();
     }
 
@@ -136,6 +197,10 @@ class RefundRequest {
     rejectedNote = json['rejected_note'];
     paymentInfo = json['payment_info'];
     changeBy = json['change_by'];
+    quantity = json['quantity'];
+    isExchange = json['wanted'] == 'exchange';
+    wantedVariant = json['wanted_variant'];
+    exchangeOrderId = json['exchange_order_id'];
     if (json['refund_status'] != null) {
       refundStatus = <RefundStatus>[];
       json['refund_status'].forEach((v) {
@@ -162,8 +227,7 @@ class RefundRequest {
     data['payment_info'] = paymentInfo;
     data['change_by'] = changeBy;
     if (refundStatus != null) {
-      data['refund_status'] =
-          refundStatus!.map((v) => v.toJson()).toList();
+      data['refund_status'] = refundStatus!.map((v) => v.toJson()).toList();
     }
     return data;
   }
@@ -181,26 +245,25 @@ class RefundStatus {
 
   RefundStatus(
       {this.id,
-        this.refundRequestId,
-        this.changeBy,
-        this.changeById,
-        this.status,
-        this.message,
-        this.createdAt,
-        this.updatedAt});
+      this.refundRequestId,
+      this.changeBy,
+      this.changeById,
+      this.status,
+      this.message,
+      this.createdAt,
+      this.updatedAt});
 
   RefundStatus.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     refundRequestId = json['refund_request_id'];
     changeBy = json['change_by'];
-    if(json['change_by_id']!=null)
-      {
-        try{
-          changeById = json['change_by_id'];
-        }catch(e){
-          changeById = int.parse(json['change_by_id']);
-        }
+    if (json['change_by_id'] != null) {
+      try {
+        changeById = json['change_by_id'];
+      } catch (e) {
+        changeById = int.parse(json['change_by_id']);
       }
+    }
 
     status = json['status'];
     message = json['message'];
@@ -241,21 +304,20 @@ class DeliverymanDetails {
 
   DeliverymanDetails(
       {this.id,
-        this.sellerId,
-        this.fName,
-        this.lName,
-        this.phone,
-        this.email,
-        this.identityNumber,
-        this.identityType,
-        this.identityImage,
-        this.image,
-        this.isActive,
-        this.createdAt,
-        this.updatedAt,
-        this.fcmToken,
-        this.identityImagesFullUrl
-      });
+      this.sellerId,
+      this.fName,
+      this.lName,
+      this.phone,
+      this.email,
+      this.identityNumber,
+      this.identityType,
+      this.identityImage,
+      this.image,
+      this.isActive,
+      this.createdAt,
+      this.updatedAt,
+      this.fcmToken,
+      this.identityImagesFullUrl});
 
   DeliverymanDetails.fromJson(Map<String, dynamic> json) {
     id = json['id'];

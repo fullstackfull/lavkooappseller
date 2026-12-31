@@ -74,8 +74,8 @@ class _Order extends StatelessWidget {
     final LavkooPalette palette = LavkooPalette.of(context);
     final Order? order = refund.order;
     final String method = order?.paymentMethod ?? '';
-    final RefundStand stand = RefundStand.of(
-        details.refundRequest?.firstOrNull?.status ?? refund.status);
+    final RefundStand stand =
+        RefundStand.of(details.requestOf(refund.id)?.status ?? refund.status);
 
     Widget fact(String name, String value) => Padding(
           padding: const EdgeInsets.only(bottom: 8),

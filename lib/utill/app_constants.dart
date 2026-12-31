@@ -80,6 +80,8 @@ class AppConstants {
   static const String refundListUri = '/api/v3/seller/refund/list';
   static const String refundItemDetails =
       '/api/v3/seller/refund/refund-details';
+  static const String sendAnotherUri = '/api/v3/seller/refund/send-another';
+  static const String answerSecondLookUri = '/api/v3/seller/refund/second-look';
   static const String refundReqStatusUpdate =
       '/api/v3/seller/refund/refund-status-update';
   static const String showShippingCostUri =

@@ -15,7 +15,7 @@ extension RefundFacts on RefundModel {
   }
 
   /// The customer of the till who gave no name has no number of their own.
-  bool get canBeReached => customer != null && customer!.id != 0;
+  bool get canBeReached => !isOfAGuest && customer != null && customer!.id != 0;
 
   /// What was written with the request, without the spaces around it.
   String get reasonGiven => refundReason?.trim() ?? '';

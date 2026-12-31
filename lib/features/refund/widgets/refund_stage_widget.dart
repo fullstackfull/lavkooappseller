@@ -23,8 +23,8 @@ class RefundStageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final RefundStand stand = RefundStand.of(
-        details.refundRequest?.firstOrNull?.status ?? refund.status);
+    final RefundStand stand =
+        RefundStand.of(details.requestOf(refund.id)?.status ?? refund.status);
 
     return LavkooStageWidget(
       margin: EdgeInsets.zero,
@@ -38,6 +38,7 @@ class RefundStageWidget extends StatelessWidget {
               context,
               MaterialPageRoute<void>(
                   builder: (_) => ChangeLogWidget(
+                      refundId: refund.id,
                       paidBy: refund.order?.paymentMethod ?? ''))),
         ),
       ],
