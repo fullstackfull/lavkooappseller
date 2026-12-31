@@ -1,0 +1,364 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_nav_bar_widget.dart';
+import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/member_shell_screen.dart';
+
+import 'support/a_server_with_members.dart';
+import 'support/the_app_of_a_member.dart';
+
+void main() {
+  Future<TheAppOfAMember> open(WidgetTester tester, AServerWithMembers server,
+      {String language = 'ar',
+      Size size = const Size(390, 844),
+      double letters = 1}) async {
+    final TheAppOfAMember app = await TheAppOfAMember.start(tester,
+        server: server, token: 'kept', size: size, language: language);
+    await app.open(tester, const MemberShellScreen(),
+        language: language, letters: letters);
+
+    return app;
+  }
+
+  Future<void> tap(WidgetTester tester, String words) async {
+    await tester.ensureVisible(find.text(words).last);
+    await tester.pump();
+    await tester.tap(find.text(words).last);
+    await TheAppOfAMember.settle(tester);
+  }
+
+  AServerWithMembers everything({Map<String, Object?>? page}) =>
+      AServerWithMembers(page: page)
+        ..answers['GET goods'] = (200, theGoods())
+        ..answers['GET links'] = (200, theLinks())
+        ..answers['GET earnings'] = (200, theEarnings());
+
+  List<String> places(WidgetTester tester) => <String>[
+        for (final LavkooNavPlace place in tester
+            .widget<LavkooNavBarWidget>(find.byType(LavkooNavBarWidget))
+            .places)
+          place.label
+      ];
+
+  group('the parts the shop switched on', () {
+    testWidgets('are all there, and none of a shop',
+        (WidgetTester tester) async {
+      await open(tester, everything());
+
+      expect(places(tester), <String>['صفحتي', 'منتجاتي', 'روابطي', 'أرباحي']);
+    });
+
+    testWidgets('are missing where they are off, and are not asked for',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = everything(
+          page: aPage(parts: <String, bool>{
+        'look': false,
+        'links': false,
+        'earnings': false,
+      }));
+      await open(tester, server);
+
+      expect(places(tester), <String>['صفحتي', 'منتجاتي']);
+      expect(find.text('مظهر صفحتي'), findsNothing);
+      expect(server.addresses, <String>['GET page']);
+    });
+
+    testWidgets('leave no bar where only the page is left',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(
+              page: aPage(parts: <String, bool>{
+            'words': false,
+            'pictures': false,
+            'look': false,
+            'goods': false,
+            'links': false,
+            'earnings': false,
+          })));
+
+      expect(find.byType(LavkooNavBarWidget), findsNothing);
+      expect(find.text('تعديل صفحتي'), findsNothing);
+      expect(TheAppOfAMember.words(tester), contains('ليان الكرمي'));
+    });
+  });
+
+  group('the way to the customers', () {
+    testWidgets('a draft is sent to the shop', (WidgetTester tester) async {
+      final AServerWithMembers server = everything(
+          page: aPage(state: 'draft', written: <String>['النصوص', 'المنتجات']))
+        ..answers['POST page/send'] = (
+          200,
+          <String, Object?>{
+            'message': 'وصلت تعديلاتك إلى المتجر',
+            'state': aPage(state: 'waiting', written: <String>['النصوص']),
+          }
+        );
+      await open(tester, server);
+      expect(TheAppOfAMember.words(tester), contains('لم تُرسل التعديلات بعد'));
+      await tap(tester, 'إرسال إلى المتجر');
+
+      expect(TheAppOfAMember.words(tester),
+          contains('تعديلاتك قيد مراجعة المتجر'));
+      expect(find.text('إرسال إلى المتجر'), findsNothing);
+      // While the shop decides nothing is written: the way to the words is shut.
+      await tap(tester, 'النصوص والصور');
+      expect(find.byType(TextField), findsNothing);
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('what the shop says to it stands on the page',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(
+              page: aPage(
+                  state: 'sent_back',
+                  written: <String>['الصور'],
+                  reason: 'الصورة العلوية غير واضحة')));
+
+      expect(
+          TheAppOfAMember.words(tester),
+          containsAll(
+              <String>['يطلب المتجر تعديلًا', 'الصورة العلوية غير واضحة']));
+    });
+
+    testWidgets(
+        'words are kept in every language, and a fault stands at its field',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = everything()
+        ..answers['POST page'] = (
+          422,
+          <String, Object?>{
+            'message': 'x',
+            'errors': <String, Object?>{
+              'words.sa.name': <String>['اكتب اسمك'],
+            },
+          }
+        );
+      await open(tester, server);
+      await tap(tester, 'النصوص والصور');
+      await tester.enterText(find.byType(TextField).first, '');
+      await tester.pump();
+      await tap(tester, 'حفظ كمسودة');
+
+      expect(TheAppOfAMember.words(tester), contains('اكتب اسمك'));
+      final FormData sent = server.last('POST page').body! as FormData;
+      expect(<String, String>{
+        for (final MapEntry<String, String> field in sent.fields)
+          field.key: field.value
+      }, containsPair('words[en][name]', 'Layan Karmi'));
+      await tester.pump(const Duration(seconds: 6));
+    });
+  });
+
+  group('the products', () {
+    testWidgets('are put in another order and kept whole',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = everything()
+        ..answers['POST goods/11'] = (
+          200,
+          <String, Object?>{
+            'message': 'حُفظت',
+            'state': aPage(state: 'draft', written: <String>['المنتجات']),
+            ...theGoods(),
+          }
+        );
+      await open(tester, server);
+      await tap(tester, 'منتجاتي');
+      await tap(tester, 'روتيني الصباحي للبشرة الجافة');
+      await tester.tap(find.byIcon(Icons.more_vert_rounded).at(1));
+      await TheAppOfAMember.settle(tester);
+      await tap(tester, 'نقل لأعلى');
+      await tap(tester, 'حفظ كمسودة');
+
+      final Map<String, Object?> sent =
+          server.last('POST goods/11').body! as Map<String, Object?>;
+      expect(<Object?>[
+        for (final Map<String, Object?> product
+            in sent['products']! as List<Map<String, Object?>>)
+          product['id']
+      ], <int>[
+        502,
+        501,
+        503
+      ]);
+      expect(sent['kind'], 'routine');
+      expect(TheAppOfAMember.words(tester), contains('لم تُرسل التعديلات بعد'));
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('are found by a word and added once, up to what a list holds',
+        (WidgetTester tester) async {
+      final AServerWithMembers server = everything()
+        ..answers['GET goods/find'] = (
+          200,
+          <String, Object?>{
+            'goods': <Object?>[
+              <String, Object?>{'id': 501, 'name': 'غسول', 'picture': ''},
+              <String, Object?>{'id': 601, 'name': 'قناع', 'picture': ''},
+              <String, Object?>{'id': 602, 'name': 'تونر', 'picture': ''},
+            ],
+          }
+        );
+      await open(tester, server);
+      await tap(tester, 'منتجاتي');
+      await tap(tester, 'روتيني الصباحي للبشرة الجافة');
+      await tap(tester, 'إضافة منتج');
+      expect(find.byTooltip('إضافة'), findsNWidgets(2),
+          reason: 'one of the three stands in the list');
+      await tester.tap(find.byTooltip('إضافة').first);
+      await TheAppOfAMember.settle(tester);
+
+      final Iterable<IconButton> left = tester
+          .widgetList<IconButton>(find.descendant(
+              of: find.byTooltip('إضافة'), matching: find.byType(IconButton)))
+          .followedBy(tester.widgetList<IconButton>(find.ancestor(
+              of: find.byTooltip('إضافة'), matching: find.byType(IconButton))));
+      expect(left, isNotEmpty);
+      expect(left.map((IconButton one) => one.onPressed), everyElement(isNull),
+          reason: 'four is the most this server allows');
+    });
+  });
+
+  group('links and figures', () {
+    testWidgets('say too few instead of a small number, and copy a link',
+        (WidgetTester tester) async {
+      String? copied;
+      await open(tester, everything());
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform, (MethodCall call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map<Object?, Object?>)['text'] as String?;
+        }
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+      await tap(tester, 'روابطي');
+
+      expect(TheAppOfAMember.words(tester), contains('38'));
+      expect(TheAppOfAMember.words(tester).join('|'), contains('أقل من 5'));
+      await tester.ensureVisible(find.byTooltip('نسخ').first);
+      await tester.tap(find.byTooltip('نسخ').first);
+      await TheAppOfAMember.settle(tester);
+      expect(copied, 'https://shop.example.test/go/aw9znxs');
+      await tester.pump(const Duration(seconds: 6));
+    });
+
+    testWidgets('are made only where the shop lets them make one',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(page: aPage(parts: <String, bool>{'new_links': false}))
+            ..answers['GET links'] = (200, theLinks(isMadeByThem: false)));
+      await tap(tester, 'روابطي');
+
+      expect(find.byTooltip('رابط جديد'), findsNothing);
+    });
+  });
+
+  group('earnings', () {
+    testWidgets('stand in the currency the server names, never in one sum',
+        (WidgetTester tester) async {
+      await open(tester, everything());
+      await tap(tester, 'أرباحي');
+
+      final String all = TheAppOfAMember.words(tester).join('|');
+      expect(all, allOf(contains('642.05'), contains('11.825')));
+      expect(all, isNot(contains('653.8')));
+      expect(all, contains('410.50'));
+      // Every amount says what money it is.
+      for (final String words in TheAppOfAMember.words(tester)
+          .where((String one) => RegExp(r'\d\.\d{2}').hasMatch(one))) {
+        expect(words, matches(RegExp(r'(SAR|KWD|SR|ر\.س|د\.ك)')));
+      }
+    });
+
+    testWidgets('of a trial owe nothing and say so',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything()
+            ..answers['GET earnings'] = (200, theEarnings(isTrial: true)));
+      await tap(tester, 'أرباحي');
+
+      expect(TheAppOfAMember.words(tester), contains('هذه فترة تجريبية'));
+      expect(find.text('دُفعت لك'), findsNothing);
+    });
+
+    test('are read on, page after page', () async {
+      final AServerWithMembers server = everything();
+      final MemberController desk =
+          MemberController(sessionOver(server, AStoreInMemory())..open('kept'));
+      await desk.readEarnings();
+      server.answers['GET earnings'] = (200, theEarnings(page: 2));
+      await desk.readMoreEarnings();
+      await desk.readMoreEarnings();
+
+      expect(desk.earnings!.lines, hasLength(6));
+      expect(server.last('GET earnings').query, <String, String>{'page': '2'});
+      expect(server.asked, hasLength(2));
+    });
+  });
+
+  test('a part that was not read is no empty one, and a new list has no number',
+      () async {
+    final AServerWithMembers server = everything()..refuse('GET goods', 500);
+    final MemberController desk =
+        MemberController(sessionOver(server, AStoreInMemory())..open('kept'));
+    await desk.readGoods();
+    expect(desk.goods, isNull);
+    expect(desk.whyNotRead(MemberPart.goods), 'server_error');
+
+    server.answers['POST goods'] =
+        (200, <String, Object?>{'message': 'kept', 'state': aPage()});
+    final MemberAnswer answer = await desk.saveList(const OwnList(
+        id: null,
+        kind: 'picks',
+        heading: '',
+        isShown: true,
+        words: <String, Map<String, String>>{},
+        products: <OwnProduct>[]));
+    expect(answer.isTaken, isTrue);
+  });
+
+  for (final (String language, Size size, double letters)
+      in <(String, Size, double)>[
+    ('ar', const Size(320, 568), 1),
+    ('en', const Size(320, 568), 1),
+    ('ar', const Size(360, 740), 1.3),
+    ('en', const Size(390, 844), 1.3),
+  ]) {
+    testWidgets(
+        'every page fits a phone of ${size.width.toInt()} in $language at $letters',
+        (WidgetTester tester) async {
+      await open(
+          tester,
+          everything(
+              page: aPage(
+                  state: 'draft', written: <String>['النصوص', 'المنتجات'])),
+          language: language,
+          size: size,
+          letters: letters);
+      expect(tester.takeException(), isNull);
+      for (int place = 1; place < 4; place++) {
+        tester
+            .widget<LavkooNavBarWidget>(find.byType(LavkooNavBarWidget))
+            .onTap(place);
+        await TheAppOfAMember.settle(tester);
+        expect(tester.takeException(), isNull);
+        final Finder list = find.byType(Scrollable).hitTestable();
+        if (list.evaluate().isNotEmpty) {
+          await tester.drag(list.last, const Offset(0, -900));
+          await tester.pump(const Duration(seconds: 1));
+          expect(tester.takeException(), isNull);
+        }
+      }
+    });
+  }
+}
