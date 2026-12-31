@@ -135,6 +135,7 @@ import 'package:syriacosmeticsmanger/features/order_edit/domain/repositories/ord
 import 'package:syriacosmeticsmanger/features/order_edit/domain/repositories/order_edit_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/domain/services/order_edit_service.dart';
 import 'package:syriacosmeticsmanger/features/order_edit/domain/services/order_edit_service_interface.dart';
+import 'package:syriacosmeticsmanger/features/member/member_dependencies.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/platform_admin_dependencies.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/barcode_scan_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_controller.dart';
@@ -517,5 +518,6 @@ Future<void> init() async {
   // The shell is handed the push token rather than reading it: no file of
   // `features/platform_admin` may name the push service, so that it can never
   // subscribe a phone to a topic of its own. The topics are the server's.
+  registerMemberDependencies(sl);
   registerPlatformAdminDependencies(sl, readPushToken: () => FirebaseMessaging.instance.getToken());
 }

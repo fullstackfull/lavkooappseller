@@ -14,6 +14,9 @@ import 'package:syriacosmeticsmanger/features/auth/controllers/auth_controller.d
 import 'package:syriacosmeticsmanger/features/auth/screens/forget_password_screen.dart';
 import 'package:syriacosmeticsmanger/features/auth/screens/registration_screen.dart';
 import 'package:syriacosmeticsmanger/features/dashboard/screens/dashboard_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/member_sign_in.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/repositories/member_session.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/member_shell_screen.dart';
 import 'package:syriacosmeticsmanger/features/more/screens/html_view_screen.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/widgets/platform_admin_entry_button.dart';
 import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
@@ -26,10 +29,13 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// What the door of the shop asks for, and the ways for somebody who has none of it: a forgotten password, a shop not opened yet, and
 /// the door of the platform.
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key, this.howFarOpen});
+  const LoginScreen({super.key, this.howFarOpen, this.why});
 
   /// Told how much of what is asked for has been typed, from nothing to one.
   final ValueNotifier<double>? howFarOpen;
+
+  /// Why somebody who was signed in is asked again.
+  final String? why;
 
   @override
   LoginScreenState createState() => LoginScreenState();
@@ -46,6 +52,9 @@ class LoginScreenState extends State<LoginScreen> {
 
   /// Why the platform did not let them in, where it is not the fault of a field.
   String? _refusal;
+
+  /// Said until they try again.
+  late String? _whyAskedAgain = widget.why;
 
   /// The shop is known and has only to wait for the platform.
   bool _hasToWait = false;
@@ -109,6 +118,7 @@ class LoginScreenState extends State<LoginScreen> {
     final String password = _passwordController.text.trim();
     setState(() {
       _refusal = null;
+      _whyAskedAgain = null;
       _hasToWait = false;
       _emailFault = _wrongWithTheEmail(email);
       _passwordFault = _wrongWithThePassword(password);
@@ -126,9 +136,17 @@ class LoginScreenState extends State<LoginScreen> {
     } else {
       await auth.clearUserEmailAndPassword();
     }
+
+    final String? token = MemberSignIn.tokenIn(answer);
+    await (token == null
+        ? MemberSession.ofTheApp?.forget()
+        : MemberSession.ofTheApp?.open(token));
     await Navigator.pushAndRemoveUntil(
       Get.context!,
-      MaterialPageRoute<void>(builder: (_) => const DashboardScreen()),
+      MaterialPageRoute<void>(
+          builder: (_) => token == null
+              ? const DashboardScreen()
+              : const MemberShellScreen()),
       (Route<dynamic> route) => false,
     );
   }
@@ -229,7 +247,11 @@ class LoginScreenState extends State<LoginScreen> {
           ]);
 
   Widget _why() {
-    if (_refusal == null) return const SizedBox(width: double.infinity);
+    final String? why = _refusal ??
+        (_whyAskedAgain == null
+            ? null
+            : getTranslated(_whyAskedAgain, context));
+    if (why == null) return const SizedBox(width: double.infinity);
     final LavkooPalette palette = LavkooPalette.of(context);
 
     return LavkooNoticeWidget(
@@ -237,7 +259,7 @@ class LoginScreenState extends State<LoginScreen> {
       icon:
           _hasToWait ? Icons.hourglass_top_rounded : Icons.error_outline_rounded,
       color: _hasToWait ? null : palette.error,
-      child: Text(_refusal!,
+      child: Text(why,
           style: LavkooType.note.copyWith(height: 1.5, color: palette.text)),
     );
   }

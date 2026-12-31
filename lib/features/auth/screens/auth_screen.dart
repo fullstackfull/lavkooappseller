@@ -7,7 +7,10 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_motion.dart';
 
 /// The door of the shop. It opens as far as what it asks for has been typed.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.why});
+
+  /// Why somebody who was signed in is asked again: a key of the app's words or a sentence of the server.
+  final String? why;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -41,6 +44,6 @@ class _AuthScreenState extends State<AuthScreen> {
                 level: open),
           ),
         ),
-        child: LoginScreen(howFarOpen: _howFarOpen),
+        child: LoginScreen(howFarOpen: _howFarOpen, why: widget.why),
       );
 }
