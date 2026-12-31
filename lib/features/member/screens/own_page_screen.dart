@@ -9,10 +9,12 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_round_butt
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_row_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_stage_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_networks.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/edit_own_page_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/own_advice_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/screens/own_look_screen.dart';
+import 'package:syriacosmeticsmanger/features/member/screens/own_networks_screen.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_settings_sheet.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/member_ways.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/share_own_page.dart';
@@ -55,7 +57,7 @@ class OwnPageScreen extends StatelessWidget {
             _ThePage(page: page),
             const SizedBox(height: 16),
             const WhereTheChangesAreWidget(),
-            if (mayWrite || parts.look)
+            if (mayWrite || parts.look || page.networks != null)
               LavkooRowsWidget(
                 margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                 title: getTranslated('member_change_the_page', context),
@@ -86,6 +88,16 @@ class OwnPageScreen extends StatelessWidget {
                           ? null
                           : () => openForMember<void>(
                               context, const OwnLookScreen()),
+                    ),
+                  if (page.networks case final OwnNetworks networks)
+                    LavkooRowWidget(
+                      icon: Icons.link_rounded,
+                      title: getTranslated('member_networks', context)!,
+                      note: getTranslated('member_networks_note', context),
+                      onTap: networks.waits && desk.isLocked
+                          ? null
+                          : () => openForMember<void>(
+                              context, const OwnNetworksScreen()),
                     ),
                 ],
               ),

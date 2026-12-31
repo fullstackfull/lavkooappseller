@@ -14,6 +14,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_select_wid
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_switch_field_widget.dart';
 import 'package:syriacosmeticsmanger/features/member/controllers/member_controller.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/member_answer.dart';
+import 'package:syriacosmeticsmanger/features/member/domain/models/own_beside.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_goods.dart';
 import 'package:syriacosmeticsmanger/features/member/domain/models/own_page.dart';
 import 'package:syriacosmeticsmanger/features/member/widgets/find_goods_sheet.dart';
@@ -101,7 +102,9 @@ class _OwnListScreenState extends State<OwnListScreen> {
     final OwnProduct? said = await askMember<OwnProduct>(
         context,
         WhatISayToItSheet(
-            product: _products[at], hasSteps: _kind == OwnList.routine));
+            product: _products[at],
+            hasSteps: _kind == OwnList.routine,
+            besides: _goods.beside));
     if (said != null && mounted) _change(() => _products[at] = said);
   }
 
@@ -241,6 +244,13 @@ class _OwnListScreenState extends State<OwnListScreen> {
       name: product.name,
       note: listed(context, <String?>[
         if (_kind == OwnList.routine) product.step,
+        switch (product.beside?.kind) {
+          BesideKind.picture => getTranslated('member_with_a_picture', context),
+          BesideKind.film ||
+          BesideKind.link =>
+            getTranslated('member_with_a_film', context),
+          null => null,
+        },
         product.says,
       ]),
       onTap: () => _say(at),
