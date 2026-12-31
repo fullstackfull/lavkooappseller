@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
@@ -101,6 +102,7 @@ void main() {
     late int controllersMade;
 
     setUp(() {
+      FlutterSecureStorage.setMockInitialValues(<String, String>{});
       service = FakePlatformAdminService();
       navigator = GlobalKey<NavigatorState>();
       controllersMade = 0;

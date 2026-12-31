@@ -437,7 +437,14 @@
   "lib/features/platform_admin/screens/platform_admin_shell_screen.dart#PlatformAdminShellScreen": {
     "family": "platform_admin",
     "kind": "frame",
-    "holds": {},
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "ios": [
+      "TargetPlatform.android"
+    ],
     "old look": {},
     "state": "composed",
     "composed": "The platform wears the same hall as the shops, with its own name on it."
@@ -553,6 +560,18 @@
     "old look": {},
     "state": "composed",
     "composed": "The question names the act and its place, with a reason where one is asked for."
+  },
+  "lib/features/platform_admin/widgets/platform_admin_lock.dart#PlatformAdminLock._close": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The hall of the platform with its padlock: what was open is still behind it, and one button proves who is there."
   },
   "lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart#PlatformAdminStepUpDialog": {
     "family": "platform_admin",

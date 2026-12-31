@@ -4107,5 +4107,8 @@
   "platform_admin_action_offline_payment_view": "عرض تحويل عميل",
   "platform_admin_action_offline_payment_confirm": "تأكيد مبلغ تحويل",
   "platform_admin_action_customer_answers_view": "قراءة محادثة مع عميل",
-  "platform_admin_action_customer_answers_write": "الرد على عميل"
+  "platform_admin_action_customer_answers_write": "الرد على عميل",
+  "platform_admin_is_locked": "القسم مقفل",
+  "platform_admin_is_locked_note": "غبت لبعض الوقت. أثبت هويتك للمتابعة من حيث توقفت.",
+  "platform_admin_unlock": "فتح القفل"
 }

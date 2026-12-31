@@ -4107,5 +4107,8 @@
   "platform_admin_action_offline_payment_view": "Looked at a transfer of a customer",
   "platform_admin_action_offline_payment_confirm": "Confirmed the money of a transfer",
   "platform_admin_action_customer_answers_view": "Read a conversation with a customer",
-  "platform_admin_action_customer_answers_write": "Answered a customer"
+  "platform_admin_action_customer_answers_write": "Answered a customer",
+  "platform_admin_is_locked": "Locked",
+  "platform_admin_is_locked_note": "You were away for a while. Prove that it is you to go on where you were.",
+  "platform_admin_unlock": "Unlock"
 }

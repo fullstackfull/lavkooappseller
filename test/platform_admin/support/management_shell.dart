@@ -36,6 +36,10 @@ class ManagementShell {
   ManagementShell._(this.controller, this.adapter, this.openedInBrowser,
       this._answers, this._held);
 
+  /// What the clock of the shell says. A test puts it forward.
+  static DateTime clock = _morning;
+  static final DateTime _morning = DateTime.utc(2026, 11, 17, 6);
+
   final PlatformAdminController controller;
   final ScriptedAdapter adapter;
   final List<Uri> openedInBrowser;
@@ -136,7 +140,8 @@ class ManagementShell {
         baseUrl: 'https://lavkoo.com', languageCode: () => 'ar');
     client.dio.httpClientAdapter = adapter;
 
-    DateTime now() => DateTime.utc(2026, 11, 17, 6);
+    clock = _morning;
+    DateTime now() => clock;
     final PlatformAdminRepository repository = PlatformAdminRepository(
         apiClient: client,
         tokenStore: SecurePlatformAdminTokenStore(),
@@ -338,10 +343,11 @@ class ManagementShell {
     double textScale = 1,
     bool darkTheme = false,
     Size size = PlatformAdminHarness.tallPhone,
+    Widget home = const PlatformAdminHomeScreen(),
   }) async {
     PlatformAdminHarness.useScreen(tester, size);
     await tester.pumpWidget(await PlatformAdminHarness.app(tester,
-        home: const PlatformAdminHomeScreen(),
+        home: home,
         controller: controller,
         locale: locale,
         textScale: textScale,
