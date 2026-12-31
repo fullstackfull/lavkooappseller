@@ -58,9 +58,15 @@ void main() {
             ? false
             : (protos.ScanResult()..rawContent = ' 6291234567890')
                 .writeToBuffer());
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('de.mintware.barcode_scan/events'),
+        (_) async => null);
     final FormOfAProduct it = await open(tester);
 
     await tester.tap(find.byIcon(Icons.qr_code_scanner_rounded));
+    // The scanner lets go of its own stream first, outside the time of the test.
+    await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)));
     await tester.pumpAndSettle();
     expect(it.draft.form.barcode.text, '6291234567890');
     expect(it.draft.isChanged, isTrue);
