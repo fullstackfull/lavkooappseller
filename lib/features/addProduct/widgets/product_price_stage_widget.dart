@@ -89,11 +89,10 @@ class ProductPriceStageWidget extends StatelessWidget {
   Widget _price(BuildContext context) => _figure(
         context,
         controller: draft.form.unitPriceController,
-        mark:
-            PriceConverter.currencyMark(context, money: draft.original?.money),
+        mark: PriceConverter.currencyMark(context, money: draft.money),
         size: 46,
         fault: draft.fault(ProductPart.price, context),
-        formatters: ProductMoneyInput.formatters(draft.original?.money),
+        formatters: ProductMoneyInput.formatters(draft.money),
       );
 
   Widget _discount(BuildContext context) {
@@ -118,13 +117,11 @@ class ProductPriceStageWidget extends StatelessWidget {
           controller: draft.form.discountController,
           mark: isPercent
               ? '%'
-              : PriceConverter.currencyMark(context,
-                  money: draft.original?.money),
+              : PriceConverter.currencyMark(context, money: draft.money),
           size: 26,
           fault: draft.fault(ProductPart.discount, context),
-          formatters: isPercent
-              ? null
-              : ProductMoneyInput.formatters(draft.original?.money),
+          formatters:
+              isPercent ? null : ProductMoneyInput.formatters(draft.money),
         ),
       ],
     );
@@ -139,8 +136,7 @@ class ProductPriceStageWidget extends StatelessWidget {
     }
 
     String written(double amount) =>
-        PriceConverter.getUnitCurrency(context, amount,
-            money: draft.original?.money);
+        PriceConverter.getUnitCurrency(context, amount, money: draft.money);
 
     return Column(children: <Widget>[
       const SizedBox(height: 18),
@@ -178,8 +174,7 @@ class ProductPriceStageWidget extends StatelessWidget {
 
   List<SuggestedFact> _factsOf(BuildContext context, Data suggestion) {
     String money(double amount) =>
-        PriceConverter.getUnitCurrency(context, amount,
-            money: draft.original?.money);
+        PriceConverter.getUnitCurrency(context, amount, money: draft.money);
 
     return <SuggestedFact>[
       for (final (String name, String? words) in <(String, String?)>[

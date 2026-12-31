@@ -104,7 +104,15 @@ enum PlatformCapability {
   productSetSwitch('product_set_switch'),
   themeVersions('theme_versions'),
   themePublication('theme_publication'),
-  themeRestoration('theme_restoration');
+  themeRestoration('theme_restoration'),
+
+  /// What the owner allowed on 2026-12-31 (SEL-04), a key for each act and none of them given to anybody as shipped:
+  /// bringing an order to its end, saying who carries it, confirming the money of a transfer, and answering a customer.
+  orderDelivery('order_delivery'),
+  orderCancellation('order_cancellation'),
+  riderAppointment('rider_appointment'),
+  offlinePayments('offline_payments'),
+  customerAnswers('customer_answers');
 
   const PlatformCapability(this.wireName);
 

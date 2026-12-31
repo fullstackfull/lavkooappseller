@@ -157,8 +157,9 @@ class DigitalProductController extends ChangeNotifier {
   }
 
   /// The files [editProduct] has, each beside its extension. One the server has no row for still has its place, so that no
-  /// other file moves into it.
-  void initDigitalProductVariation(EditProductModel editProduct) {
+  /// other file moves into it. A new product made after it has the same kinds, and waits for files of its own.
+  void initDigitalProductVariation(EditProductModel editProduct,
+      {bool isForACopy = false, bool keepsItsFigures = true}) {
     _emptyTheFiles();
     for (final String sort
         in editProduct.digitalProductFileTypes ?? const <String>[]) {
@@ -176,8 +177,12 @@ class DigitalProductController extends ChangeNotifier {
       extentionControllerList.add(TextEditingController());
       _variationFileList.add(<FileUploadModel>[
         for (final String extension in extensions)
-          _asTheServerHasIt(editProduct,
-              '${sort.toLowerCase()}-${ProductHelper.removeSpacesAndLowercase(extension)}'),
+          switch (_asTheServerHasIt(editProduct,
+              '${sort.toLowerCase()}-${ProductHelper.removeSpacesAndLowercase(extension)}')) {
+            final FileUploadModel kept when isForACopy => _newFile(
+                price: keepsItsFigures ? kept.priceController!.text : ''),
+            final FileUploadModel kept => kept,
+          },
       ]);
     }
   }
@@ -199,8 +204,8 @@ class DigitalProductController extends ChangeNotifier {
     return _newFile();
   }
 
-  static FileUploadModel _newFile() => FileUploadModel(
-        priceController: TextEditingController(),
+  static FileUploadModel _newFile({String price = ''}) => FileUploadModel(
+        priceController: TextEditingController(text: price),
         skuController: TextEditingController(text: ProductHelper.generateSKU()),
       );
 

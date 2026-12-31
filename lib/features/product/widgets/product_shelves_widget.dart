@@ -28,9 +28,13 @@ class ProductShelvesWidget extends StatefulWidget {
   const ProductShelvesWidget({
     super.key,
     required this.onClearSearch,
+    this.onChosen,
   });
 
   final VoidCallback onClearSearch;
+
+  /// Where one product is to be chosen instead of opened.
+  final ValueChanged<Product>? onChosen;
 
   @override
   State<ProductShelvesWidget> createState() => _ProductShelvesWidgetState();
@@ -82,9 +86,11 @@ class _ProductShelvesWidgetState extends State<ProductShelvesWidget> {
         itemCount: shelf.length,
         padding: const EdgeInsets.only(bottom: Dimensions.floatingNavClearance),
         onPaginate: (int page) => products.readPageOfProducts(context, page),
-        header: _Head(products: products),
+        header: widget.onChosen == null ? _Head(products: products) : null,
         itemBuilder: (_, int index) => ProductOnShelfWidget(
-                key: ValueKey<int?>(shelf[index].id), product: shelf[index])
+                key: ValueKey<int?>(shelf[index].id),
+                product: shelf[index],
+                onChosen: widget.onChosen)
             .animateListEntrance(index),
       );
 }

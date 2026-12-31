@@ -159,7 +159,7 @@ class FileSortsWidget extends StatelessWidget {
                 ProductFigureInputWidget.amount(
                   controller: file.priceController!,
                   label: getTranslated('price', context)!,
-                  money: draft.original?.money,
+                  money: draft.money,
                   fault: faultWhere(ProductPart.filePrices,
                       file.priceController!.text.trim().isEmpty),
                 ),

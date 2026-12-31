@@ -9,7 +9,11 @@ class AppConstants {
   /// The id this app is built with (`applicationId` in android/app/build.gradle.kts), by which Google Play finds its page.
   static const String androidApplicationId = 'com.lavkoocosmeticsmanager.app';
   static const bool demo = false;
-  static const int imageQuality = 100;
+
+  /// How a photograph leaves the phone. A camera's own is many times larger than any screen that shows it, and a seller
+  /// waited for it on a mobile line; what is smaller already is not made larger.
+  static const int imageQuality = 85;
+  static const double imageGreatestSide = 2000;
 
   /// The live shop, in every build but one made for another server: `--dart-define=SHOP_ADDRESS=…`.
   static const String baseUrl = String.fromEnvironment('SHOP_ADDRESS',
@@ -249,12 +253,17 @@ class AppConstants {
   /// 401, and a 401 sends the app back to the login screen.
   static const String generateInvoice = '/api/v3/seller/orders/';
   static const String generateInvoiceSuffix = '/invoice';
+
+  /// The papers that are stuck on the parcels of the orders it is given.
+  static const String parcelLabels = '/api/v3/seller/orders/labels';
   static const String editOrderSubmit =
       '/api/v3/seller/orders/edit-order-submit';
 
   static const String editOrderValidation =
       '/api/v3/seller/orders/edit-order-validation';
   static const String switchToCod = '/api/v3/seller/orders/assign-order-in-cod';
+  static const String returnAmountToCustomer = '/api/v3/seller/orders/return-amount-to-customer';
+  static const String markDueAmountAsPaid = '/api/v3/seller/orders/due-amount-mark-as-paid';
   static const String editOrderAllProducts = '/api/v3/seller/products/';
 
   ///seller center (marketplace suite)

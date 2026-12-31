@@ -222,16 +222,21 @@ class ProductPicturesScreen extends StatelessWidget {
         ),
       ]);
 
-  /// The server has it, and it is gone there with the touch: not when the product is saved.
-  void _askToDelete(BuildContext context, ImageFullUrl picture) =>
-      LavkooAskWidget.show(
-        context,
-        title: getTranslated('delete_this_picture', context)!,
-        note: getTranslated('delete_this_picture_note', context)!,
-        action: getTranslated('delete', context)!,
-        onYes: () => _pictures.deleteProductImage(
-            '${draft.original!.id}', picture.key ?? '', null),
-      );
+  /// The server has it, and it is gone there with the touch: not when the product is saved. Left out of a new product, it
+  /// stays with the one it came from, and there is nothing to ask.
+  void _askToDelete(BuildContext context, ImageFullUrl picture) {
+    void delete() => _pictures.deleteProductImage(
+        '${draft.original!.id}', picture.key ?? '', null);
+    if (draft.isNew) return delete();
+
+    LavkooAskWidget.show(
+      context,
+      title: getTranslated('delete_this_picture', context)!,
+      note: getTranslated('delete_this_picture_note', context)!,
+      action: getTranslated('delete', context)!,
+      onYes: delete,
+    );
+  }
 
   Widget _film(BuildContext context) {
     final String? fault = draft.fault(ProductPart.film, context);

@@ -296,6 +296,7 @@ class AddProductRepository implements AddProductRepositoryInterface {
       'shipping_cost': product.shippingCost,
       'multiplyQTY': product.multiplyWithQuantity,
       'code': product.code,
+      if (product.barcode != null) 'barcode': product.barcode,
       'minimum_order_qty': product.minimumOrderQty,
       'product_type': product.productType,
       'digital_product_type': product.digitalProductType,

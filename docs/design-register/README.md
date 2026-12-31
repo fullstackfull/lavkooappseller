@@ -106,8 +106,8 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
 | page | 0 | 165 | 0 | 165 |
-| sheet | 0 | 104 | 0 | 104 |
-| **all** | 0 | 282 | 0 | 282 |
+| sheet | 0 | 111 | 0 | 111 |
+| **all** | 0 | 289 | 0 | 289 |
 
 5 of them are opened by nothing in the app.
 
@@ -130,18 +130,18 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [delivery_man](delivery_man.json) | 0 | 15 | 0 | 15 |
 | [emergency_contract](emergency_contract.json) | 0 | 2 | 0 | 2 |
 | [finance_control](finance_control.json) | 0 | 1 | 0 | 1 |
-| [home](home.json) | 0 | 3 | 0 | 3 |
+| [home](home.json) | 0 | 2 | 0 | 2 |
 | [inventory](inventory.json) | 0 | 2 | 0 | 2 |
 | [language](language.json) | 0 | 1 | 0 | 1 |
 | [maintenance](maintenance.json) | 0 | 1 | 0 | 1 |
-| [member](member.json) | 0 | 14 | 0 | 14 |
+| [member](member.json) | 0 | 13 | 0 | 13 |
 | [menu](menu.json) | 0 | 2 | 0 | 2 |
 | [more](more.json) | 0 | 1 | 0 | 1 |
 | [notification](notification.json) | 0 | 2 | 0 | 2 |
 | [order](order.json) | 0 | 7 | 0 | 7 |
-| [order_details](order_details.json) | 0 | 6 | 0 | 6 |
+| [order_details](order_details.json) | 0 | 8 | 0 | 8 |
 | [order_edit](order_edit.json) | 0 | 4 | 0 | 4 |
-| [platform_admin](platform_admin.json) | 0 | 65 | 0 | 65 |
+| [platform_admin](platform_admin.json) | 0 | 71 | 0 | 71 |
 | [platform_offers](platform_offers.json) | 0 | 4 | 0 | 4 |
 | [pos](pos.json) | 0 | 16 | 0 | 16 |
 | [product](product.json) | 0 | 9 | 0 | 9 |

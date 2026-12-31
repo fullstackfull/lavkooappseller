@@ -43,7 +43,9 @@ class AddProductNextScreen extends StatelessWidget {
             ),
           ChapterPartWidget(
             title: getTranslated(
-                draft.isPhysical ? 'how_it_is_ordered' : 'how_a_file_is_ordered',
+                draft.isPhysical
+                    ? 'how_it_is_ordered'
+                    : 'how_a_file_is_ordered',
                 context)!,
             children: <Widget>[
               at(ProductPart.smallestOrder, _smallestOrder(context)),
@@ -149,7 +151,7 @@ class AddProductNextScreen extends StatelessWidget {
           ProductFigureInputWidget.amount(
             controller: draft.form.shippingCostController,
             label: getTranslated('shipping_cost', context)!,
-            money: draft.original?.money,
+            money: draft.money,
             fault: draft.fault(ProductPart.shipping, context),
             isLast: true,
           ),

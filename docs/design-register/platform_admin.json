@@ -251,7 +251,11 @@
       "lists": 1,
       "opens": [
         "PlatformAdminStepUpDialog",
-        "_OrderSteps"
+        "_Ending",
+        "_OrderSteps",
+        "_Payment",
+        "_Rider",
+        "showPlatformOrderDeeds"
       ]
     },
     "old look": {},
@@ -433,7 +437,14 @@
   "lib/features/platform_admin/screens/platform_admin_shell_screen.dart#PlatformAdminShellScreen": {
     "family": "platform_admin",
     "kind": "frame",
-    "holds": {},
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "ios": [
+      "TargetPlatform.android"
+    ],
     "old look": {},
     "state": "composed",
     "composed": "The platform wears the same hall as the shops, with its own name on it."
@@ -467,6 +478,7 @@
       "opens": [
         "PlatformAdminStepUpDialog",
         "PlatformAssigneeSheet",
+        "_Conversation",
         "askThePlatformOperator"
       ]
     },
@@ -549,6 +561,18 @@
     "state": "composed",
     "composed": "The question names the act and its place, with a reason where one is asked for."
   },
+  "lib/features/platform_admin/widgets/platform_admin_lock.dart#PlatformAdminLock._close": {
+    "family": "platform_admin",
+    "kind": "page",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "The hall of the platform with its padlock: what was open is still behind it, and one button proves who is there."
+  },
   "lib/features/platform_admin/widgets/platform_admin_step_up_dialog.dart#PlatformAdminStepUpDialog": {
     "family": "platform_admin",
     "kind": "dialog",
@@ -568,6 +592,20 @@
     "old look": {},
     "state": "composed",
     "composed": "One field for the person who takes the issue, with the issue above it."
+  },
+  "lib/features/platform_admin/widgets/platform_conversation_sheet.dart#_Conversation": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "fields": 2,
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What was written as speech bubbles, the desk's own at the end of the page, and the answer under them."
   },
   "lib/features/platform_admin/widgets/platform_coupon_form_page.dart#PlatformCouponFormPage": {
     "family": "platform_admin",
@@ -595,6 +633,53 @@
     "old look": {},
     "state": "composed",
     "composed": "The pages inside a part share one bar with the market under the name."
+  },
+  "lib/features/platform_admin/widgets/platform_order_acts_sheet.dart#_Ending": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Where the order stands on its road, its money on a strip of paper, and one button, or the reason in its place."
+  },
+  "lib/features/platform_admin/widgets/platform_order_acts_sheet.dart#_Payment": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "What the customer wrote about the transfer over what the order costs, with one button under both."
+  },
+  "lib/features/platform_admin/widgets/platform_order_acts_sheet.dart#_Rider": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {
+      "opens": [
+        "PlatformAdminStepUpDialog",
+        "askThePlatformOperator"
+      ]
+    },
+    "old look": {},
+    "state": "composed",
+    "composed": "Who carries the order now, and the field the next one is picked from."
+  },
+  "lib/features/platform_admin/widgets/platform_order_acts_sheet.dart#showPlatformOrderDeeds": {
+    "family": "platform_admin",
+    "kind": "sheet",
+    "holds": {},
+    "old look": {},
+    "state": "composed",
+    "composed": "The acts an operator may do to one order as rows on one pane, the one that ends it in the colour of what is over."
   },
   "lib/features/platform_admin/widgets/platform_order_step_sheet.dart#_OrderSteps": {
     "family": "platform_admin",

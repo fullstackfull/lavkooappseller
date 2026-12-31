@@ -38,6 +38,9 @@ class VariationController extends ChangeNotifier with TellsWhatWasNotRead {
       TextEditingController(text: '1');
   TextEditingController get totalQuantityController => _totalQuantityController;
 
+  bool _isCopy = false;
+  bool _keepsItsFigures = true;
+
   List<String?> _colorCodeList = <String?>[];
   List<String?> get colorCodeList => _colorCodeList;
 
@@ -49,8 +52,13 @@ class VariationController extends ChangeNotifier with TellsWhatWasNotRead {
 
   /// Reads what products can differ in, and what [product] differs in already. Its kinds are not touched by anything else
   /// until they were read: a product saved without them would lose them.
+  ///
+  /// The kinds of a new product made after [product] get codes of their own, and its amounts only where they hold here.
   Future<void> getAttributeList(
-      BuildContext context, Product? product, String language) async {
+      BuildContext context, Product? product, String language,
+      {bool isCopy = false, bool keepsItsFigures = true}) async {
+    _isCopy = isCopy;
+    _keepsItsFigures = keepsItsFigures;
     _attributeList = null;
     _variantTypeList = <VariantTypeModel>[];
     _isLoading = true;
@@ -227,12 +235,12 @@ class VariationController extends ChangeNotifier with TellsWhatWasNotRead {
     for (final Variation known in product?.variation ?? const <Variation>[]) {
       if (known.type == kind.key) {
         return _kind(kind,
-            price: (known.price ?? 0) > 0
+            price: (known.price ?? 0) > 0 && _keepsItsFigures
                 ? PriceConverter.convertPriceWithoutSymbol(context, known.price,
-                    money: product!.money)
+                    money: _isCopy ? null : product!.money)
                 : '',
-            pieces: '${known.qty ?? 0}',
-            sku: known.sku);
+            pieces: '${_keepsItsFigures ? known.qty ?? 0 : 0}',
+            sku: _isCopy ? null : known.sku);
       }
     }
 

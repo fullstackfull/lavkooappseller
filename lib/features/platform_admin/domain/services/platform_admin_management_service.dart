@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_failure.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_form_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_management_models.dart';
+import 'package:syriacosmeticsmanger/features/platform_admin/domain/models/platform_admin_settling_models.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/repositories/platform_admin_management_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/platform_admin/domain/services/platform_admin_management_service_interface.dart';
 
@@ -118,6 +119,52 @@ class PlatformAdminManagementService
           {required int issueId, required bool isOpen}) =>
       repository.openOrCloseSupportIssue(
           issueId: issueId, status: isOpen ? 'open' : 'close');
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderEnding>> orderEnding(
+          {required int orderId, required PlatformOrderEnd end}) =>
+      repository.orderEnding(orderId: orderId, end: end);
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderEnding>> endOrder(
+          {required PlatformOrderEnding order,
+          required PlatformOrderEnd end}) =>
+      repository.endOrder(orderId: order.id, end: end, from: order.status);
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderRider>> orderRider(
+          {required int orderId}) =>
+      repository.orderRider(orderId: orderId);
+
+  @override
+  Future<PlatformAdminResult<PlatformOrderRider>> appointRider(
+          {required PlatformOrderRider order, required int riderId}) =>
+      repository.appointRider(
+          orderId: order.id, riderId: riderId, seen: order.riderId ?? 0);
+
+  @override
+  Future<PlatformAdminResult<PlatformOfflinePayment>> offlinePayment(
+          {required int orderId}) =>
+      repository.offlinePayment(orderId: orderId);
+
+  @override
+  Future<PlatformAdminResult<PlatformOfflinePayment>> confirmOfflinePayment(
+          {required PlatformOfflinePayment payment}) =>
+      repository.confirmOfflinePayment(
+          orderId: payment.id, stamp: payment.stamp);
+
+  @override
+  Future<PlatformAdminResult<PlatformConversation>> conversation(
+          {required int issueId}) =>
+      repository.conversation(issueId: issueId);
+
+  @override
+  Future<PlatformAdminResult<PlatformConversation>> answerCustomer(
+          {required PlatformConversation conversation, required String text}) =>
+      repository.answerCustomer(
+          issueId: conversation.id,
+          text: text.trim(),
+          seen: conversation.lastId);
 
   @override
   Future<PlatformAdminResult<PlatformManagedPage<PlatformBannerModel>>>

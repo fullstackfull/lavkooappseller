@@ -5,6 +5,7 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bones_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_unread_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/product_draft.dart';
+import 'package:syriacosmeticsmanger/features/addProduct/widgets/one_like_another_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapter_row_widget.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_chapters.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/widgets/product_so_far_widget.dart';
@@ -17,10 +18,17 @@ import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
 /// The bench a product is made on: over it the product as customers will see it, under it the five chapters of its form,
 /// each with what stands in it. A chapter can be left and come back to; the product is sent from here.
 class AddProductTabView extends StatefulWidget {
-  const AddProductTabView({super.key, this.product, this.fromHome = false});
+  const AddProductTabView({super.key, this.product, this.fromHome = false})
+      : _isCopy = false;
+
+  /// A new product that begins with what stands in [product].
+  const AddProductTabView.oneLike(Product this.product, {super.key})
+      : fromHome = false,
+        _isCopy = true;
 
   /// The product that is edited, or nothing for a new one.
   final Product? product;
+  final bool _isCopy;
   final bool fromHome;
 
   @override
@@ -33,7 +41,8 @@ class _AddProductTabViewState extends State<AddProductTabView> {
   @override
   void initState() {
     super.initState();
-    _draft = ProductDraft.of(context, original: widget.product);
+    _draft = ProductDraft.of(context,
+        original: widget.product, isCopy: widget._isCopy);
     _draft.load(context);
   }
 
@@ -108,8 +117,10 @@ class _AddProductTabViewState extends State<AddProductTabView> {
               ProductSoFarWidget(
                   draft: _draft,
                   onPictures: () => _open(ProductChapter.pictures)),
-              if (_draft.isNew)
+              if (_draft.isBlank) ...<Widget>[
                 HelperInvitationWidget(draft: _draft),
+                if (!_draft.isChanged) const OneLikeAnotherWidget(),
+              ],
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 26, 16, 0),
                 child: Column(children: <Widget>[
@@ -125,9 +136,8 @@ class _AddProductTabViewState extends State<AddProductTabView> {
           ),
         ),
         LavkooBottomBarWidget(
-          above: _draft.isSending && _draft.toSend > 0
-              ? _onItsWay(context)
-              : null,
+          above:
+              _draft.isSending && _draft.toSend > 0 ? _onItsWay(context) : null,
           children: <Widget>[
             LavkooBusyButtonWidget(
               text: _wayOn(context),

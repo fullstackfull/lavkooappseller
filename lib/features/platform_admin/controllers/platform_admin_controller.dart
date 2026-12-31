@@ -115,6 +115,9 @@ class PlatformAdminController with ChangeNotifier {
   final Duration backgroundGrace;
   final DateTime Function() _now;
 
+  /// The clock everything of the shell goes by.
+  DateTime get now => _now();
+
   /// How this build reads the phone's push token, for registering it with the
   /// alerts. A build that was given none answers null: there is then nothing to
   /// send, and the button is not offered.

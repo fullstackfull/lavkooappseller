@@ -18,6 +18,7 @@ import 'package:syriacosmeticsmanger/features/order/controllers/order_controller
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/order_card_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/widgets/order_road_widget.dart';
+import 'package:syriacosmeticsmanger/features/order/widgets/parcel_labels_button_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_list_filter_bottomsheet_widget.dart';
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_labeled_action.dart';
 import 'package:syriacosmeticsmanger/helper/counted.dart';
@@ -190,6 +191,11 @@ class _ListHead extends StatelessWidget {
                     style:
                         LavkooType.small.copyWith(color: palette.mutedText)),
           ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+          child: ParcelLabelsButtonWidget(
+              orders: order.orderModel?.orders ?? const <Order>[]),
         ),
       ],
     );
