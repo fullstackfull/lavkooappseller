@@ -16,6 +16,7 @@ import 'package:syriacosmeticsmanger/features/order/controllers/order_controller
 import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_details_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_breakdown_model.dart';
+import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_parcel_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/shipment_hold_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/models/order_setup_model.dart';
 import 'package:syriacosmeticsmanger/features/order_details/domain/services/order_details_service_interface.dart';
@@ -68,6 +69,11 @@ class OrderDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
 
   /// Why shipments of this order have not left (H1-04, H1-06). Empty when nothing is held, which is almost every order.
   List<ShipmentHoldModel> get shipmentHolds => _shipmentHolds;
+
+  List<OrderParcelModel> _parcels = const <OrderParcelModel>[];
+
+  /// The parcels the platform sends for this order. Empty where it sends none, and on a server that does not tell.
+  List<OrderParcelModel> get parcels => _parcels;
 
 
   Future<void> getOrderDetails(String orderID) {
@@ -122,6 +128,18 @@ class OrderDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
     _shipmentHolds = apiResponse.response?.statusCode == 200
         ? ShipmentHoldModel.listFrom(apiResponse.response?.data)
         : const <ShipmentHoldModel>[];
+
+    notifyListeners();
+  }
+
+  /// The parcels of this order. Asked apart and silent when it fails, like the holds: the order is read without them.
+  Future<void> getParcels(String orderID) async {
+    final ApiResponse apiResponse = await orderDetailsServiceInterface.getParcels(orderID);
+    if (!isAbout(int.tryParse(orderID))) return;
+
+    _parcels = apiResponse.response?.statusCode == 200
+        ? OrderParcelModel.listFrom(apiResponse.response?.data)
+        : const <OrderParcelModel>[];
 
     notifyListeners();
   }
@@ -306,6 +324,7 @@ class OrderDetailsController extends ChangeNotifier with TellsWhatWasNotRead {
   void emptyOrderDetails() {
     _breakdown = null;
     _shipmentHolds = const <ShipmentHoldModel>[];
+    _parcels = const <OrderParcelModel>[];
     _orderDetails = null;
   }
 

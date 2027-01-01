@@ -21,4 +21,7 @@ abstract class OrderDetailsRepositoryInterface implements RepositoryInterface{
   /// Why a shipment of this order has not left (H1-04, H1-06).
   Future<ApiResponse> getShipmentHolds(String orderID);
 
+  /// The parcels the platform sends for an order, as far as they carry goods of this shop.
+  Future<ApiResponse> getParcels(String orderID);
+
 }

@@ -4165,5 +4165,8 @@
   "customers_ask_on_the_page_of_a_product": "يسأل الزبائن من صفحة المنتج، وتصل أسئلتهم إلى هنا.",
   "change_the_answer": "عدّل الجواب",
   "write_the_answer": "اكتب الجواب",
-  "an_answer_is_shown_once_it_was_approved": "يظهر الجواب للزبائن بعد الموافقة عليه."
+  "an_answer_is_shown_once_it_was_approved": "يظهر الجواب للزبائن بعد الموافقة عليه.",
+  "the_parcels_of_this_order": "طرود هذا الطلب",
+  "parcel": "الطرد",
+  "follow_the_parcel": "تتبّع الطرد"
 }

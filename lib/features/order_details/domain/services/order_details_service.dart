@@ -24,6 +24,11 @@ class OrderDetailsService implements OrderDetailsServiceInterface {
   }
 
   @override
+  Future getParcels(String orderID) {
+    return orderDetailsRepositoryInterface.getParcels(orderID);
+  }
+
+  @override
   Future getOrderStatusList(String type) {
     return orderDetailsRepositoryInterface.getOrderStatusList(type);
   }
