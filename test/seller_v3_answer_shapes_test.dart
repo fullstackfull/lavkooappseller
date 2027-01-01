@@ -982,15 +982,9 @@ const List<_Binding> _bindings = <_Binding>[
     endpoints: <String>['order-list', 'order-detail'],
     nestedAt: <String>['shipping_address_data', 'billing_address_data'],
     noRowOfThatKindReason:
-        'the recorded order was delivered to an address of the old form. A region, a city, a district, a National Address and a place of the '
-        'directory are in the copy only where the customer chose them from the lists, and the recorded world has no such order',
-    noRowOfThatKind: <String>[
-      'city_id',
-      'district',
-      'geo_place_id',
-      'national_address',
-      'region_id',
-    ],
+        'nothing: all thirteen keys this class reads are answered inside both snapshots, which is what the backend change that '
+        'came with this binding was for -- both were recorded as empty lists before it',
+    noRowOfThatKind: <String>[],
   ),
   // The money an order was paid with offline. `OfflinePayments` reads only `id`, `created_at` and `payment_info`, and turns that
   // last one into a list of keys and a list of values WITHOUT naming any of them -- which is right, because its keys are only
