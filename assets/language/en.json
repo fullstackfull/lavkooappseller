@@ -4165,5 +4165,8 @@
   "customers_ask_on_the_page_of_a_product": "Customers ask on the page of a product, and their questions arrive here.",
   "change_the_answer": "Change the answer",
   "write_the_answer": "Write the answer",
-  "an_answer_is_shown_once_it_was_approved": "Customers see the answer once it is approved."
+  "an_answer_is_shown_once_it_was_approved": "Customers see the answer once it is approved.",
+  "the_parcels_of_this_order": "The parcels of this order",
+  "parcel": "Parcel",
+  "follow_the_parcel": "Follow the parcel"
 }

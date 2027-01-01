@@ -88,7 +88,7 @@ class OrderServer
               'image': '',
             },
         ]));
-      case #getOrderBreakdown || #getShipmentHolds:
+      case #getOrderBreakdown || #getShipmentHolds || #getParcels:
         return Future<ApiResponse>.value(answered(<String, Object>{}));
       case #getOrderDetails:
         return Future<ApiResponse>.value(answered(<Object>[

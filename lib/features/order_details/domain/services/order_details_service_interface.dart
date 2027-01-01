@@ -8,6 +8,8 @@ abstract class OrderDetailsServiceInterface{
   Future<dynamic> getOrderBreakdown(String orderID);
 
   Future<dynamic> getShipmentHolds(String orderID);
+
+  Future<dynamic> getParcels(String orderID);
   Future<dynamic> getOrderStatusList(String type);
   Future<dynamic> uploadAfterSellDigitalProduct(File? filePath, String token, String orderId);
   Future<HttpClientResponse> productDownload(String url);
