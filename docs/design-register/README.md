@@ -105,9 +105,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 0 | 170 | 0 | 170 |
-| sheet | 0 | 115 | 0 | 115 |
-| **all** | 0 | 298 | 0 | 298 |
+| page | 0 | 171 | 0 | 171 |
+| sheet | 0 | 116 | 0 | 116 |
+| **all** | 0 | 300 | 0 | 300 |
 
 5 of them are opened by nothing in the app.
 
