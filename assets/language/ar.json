@@ -4244,5 +4244,8 @@
   "national_address": "العنوان الوطني المختصر",
   "national_address_looks_wrong": "أربعة أحرف ثم أربعة أرقام",
   "address_district": "الحي",
-  "choose_one": "اختر واحداً"
+  "choose_one": "اختر واحداً",
+  "the_parcels_of_this_order": "طرود هذا الطلب",
+  "parcel": "الطرد",
+  "follow_the_parcel": "تتبّع الطرد"
 }

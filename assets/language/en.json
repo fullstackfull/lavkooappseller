@@ -4244,5 +4244,8 @@
   "national_address": "Short national address",
   "national_address_looks_wrong": "Four letters, then four numbers",
   "address_district": "District",
-  "choose_one": "Choose one"
+  "choose_one": "Choose one",
+  "the_parcels_of_this_order": "The parcels of this order",
+  "parcel": "Parcel",
+  "follow_the_parcel": "Follow the parcel"
 }
