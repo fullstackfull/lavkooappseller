@@ -139,12 +139,12 @@ class OrderController extends ChangeNotifier with TellsWhatWasNotRead {
 
 
   Future<ApiResponse> editShippingAndBillingAddress({String? orderID, String? addressType, String? contactPersonName, String? phone,
-    String? city, String? zip, String? address, String? email, String? latitude, String? longitude,}) async {
+    String? city, String? zip, String? address, String? email, String? latitude, String? longitude, Map<String, Object>? place,}) async {
     assigning = true;
     _isAddressLoading = true;
     notifyListeners();
     ApiResponse apiResponse = await orderServiceInterface.orderAddressEdit(orderID: orderID,addressType: addressType, contactPersonName: contactPersonName,
-    phone: phone, city: city, zip: zip, address: address, email: email, latitude: latitude, longitude: longitude);
+    phone: phone, city: city, zip: zip, address: address, email: email, latitude: latitude, longitude: longitude, place: place);
     if (apiResponse.response != null && apiResponse.response!.statusCode == 200) {
       Navigator.of(Get.context!).pop();
       showCustomSnackBarWidget(getTranslated('address_updated_successfully', Get.context!), Get.context!, isToaster: true, isError: false);

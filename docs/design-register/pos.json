@@ -3,9 +3,10 @@
     "family": "pos",
     "kind": "page",
     "holds": {
-      "fields": 2,
+      "fields": 5,
       "lists": 1,
       "opens": [
+        "PlaceSheetWidget",
         "_CountriesSheet"
       ]
     },

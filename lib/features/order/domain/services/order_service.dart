@@ -14,9 +14,9 @@ class OrderService implements OrderServiceInterface{
   }
 
   @override
-  Future orderAddressEdit({String? orderID, String? addressType, String? contactPersonName, String? phone, String? city, String? zip, String? address, String? email, String? latitude, String? longitude}) {
+  Future orderAddressEdit({String? orderID, String? addressType, String? contactPersonName, String? phone, String? city, String? zip, String? address, String? email, String? latitude, String? longitude, Map<String, Object>? place}) {
     return orderRepoInterface.orderAddressEdit(orderID: orderID, addressType: addressType, contactPersonName: contactPersonName, phone: phone, city: city,
-    zip: zip, address: address, email: email, latitude: latitude, longitude: longitude);
+    zip: zip, address: address, email: email, latitude: latitude, longitude: longitude, place: place);
   }
 
 

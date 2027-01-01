@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/address/repositories/address_places_repository.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -504,6 +505,7 @@ Future<void> init() async {
   sl.registerFactory(() => ShopController(shopServiceInterface: sl()));
   sl.registerFactory(() => CartController(cartServiceInterface: sl()));
   sl.registerFactory(() => LocationController(locationServiceInterface: sl()));
+  sl.registerLazySingleton<AddressPlacesSource>(() => AddressPlacesRepository(dioClient: sl()));
   sl.registerFactory(() => BarcodeController(barcodeServiceInterface: sl()));
   sl.registerFactory(() => RestockController(restockServiceInterface: sl()));
   sl.registerFactory(() => ClearanceSaleController(chatServiceInterface: sl()));

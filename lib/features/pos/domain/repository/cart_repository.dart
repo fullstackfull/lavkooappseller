@@ -131,6 +131,7 @@ class CartRepository implements CartRepositoryInterface{
             'city' : customerBody.city,
             'zip_code' : customerBody.zipCode,
             'address' : customerBody.address,
+            ...?customerBody.place,
           });
       return ApiResponse.withSuccess(response);
     } catch (e) {
