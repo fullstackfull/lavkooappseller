@@ -1,0 +1,15 @@
+{
+  "lib/features/address/widgets/place_sheet_widget.dart#PlaceSheetWidget": {
+    "family": "address",
+    "kind": "sheet",
+    "holds": {
+      "fields": 1
+    },
+    "old look": {
+      "plain controls": 1
+    },
+    "state": "composed",
+    "composed": "A list that is asked for: what is looked for is written at its head, each place says what it lies in, and a page that did not come says so where it would have stood.",
+    "keeps": "The plain control is the field the place is looked for in."
+  }
+}

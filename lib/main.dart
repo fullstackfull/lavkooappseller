@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/address/repositories/address_places_repository.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/messages_above_all_widget.dart';
 import 'dart:async';
 
@@ -216,6 +217,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<EmergencyContactController>()),
       ChangeNotifierProvider(create: (context) => di.sl<CouponController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LocationController>()),
+      Provider<AddressPlacesSource>(create: (context) => di.sl<AddressPlacesSource>()),
       ChangeNotifierProvider(create: (context) => di.sl<NotificationController>()),
       ChangeNotifierProvider(create: (context) => di.sl<WalletController>()),
       ChangeNotifierProvider(create: (context) => di.sl<OrderDetailsController>()),

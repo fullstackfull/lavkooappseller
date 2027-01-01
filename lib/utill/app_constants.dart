@@ -183,6 +183,13 @@ class AppConstants {
   static const String dynamicWithdrawMethod =
       '/api/v3/seller/withdraw-method-list';
   static const String orderAddressEdit = '/api/v3/seller/orders/address-update';
+
+  /// The countries a parcel may go to, how an address is written in each, and its places a page at a time. Asked only of a shop whose
+  /// settings offer them.
+  static const String addressCountriesUri = '/api/v1/address/countries';
+  static const String addressFormUri = '/api/v1/address/form';
+  static const String addressPlacesUri = '/api/v1/address/places';
+  static const String addressMissingPlacesUri = '/api/v1/address/missing-places';
   static const String getNotificationList =
       '/api/v3/seller/notification?limit=20&offset=';
   static const String seenNotification = '/api/v3/seller/notification/view?id=';

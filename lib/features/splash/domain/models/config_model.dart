@@ -234,6 +234,9 @@ class ConfigModel {
   bool get mayAnswerReviews => capabilities.says(Capabilities.answersToReviews) ?? reviewReplyStatus == true;
   bool get mayChangeOrders => capabilities.says(Capabilities.changesOfOrders) ?? canVendorEditOrder == 1;
   int? get mapApiStatus => _mapApiStatus;
+
+  /// Whether the shop serves the countries, the levels and the places an address is built from.
+  bool offersPlaces = false;
   SellerAppVersionControl? get sellerAppVersionControl => _sellerAppVersionControl;
   int? get otpResendTime => _otpResendTime;
 
@@ -335,6 +338,8 @@ class ConfigModel {
 
     freeDeliveryResponsibility = json['free_delivery_responsibility'];
 
+     final Object? address = json['unified_address'];
+     offersPlaces = address is Map && address['places'] is Map;
      _mapApiStatus = json['map_api_status'] != null ? int.parse(json['map_api_status'].toString()) : null;
 
     if(json['minimum_order_amount_by_seller'] != null){
