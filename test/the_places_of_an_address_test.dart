@@ -415,8 +415,7 @@ void main() {
     final CustomerBody sent = cart.sent!;
     expect(
         (sent.country, sent.city, sent.zipCode), ('Egypt', 'Village 101', ''));
-    expect(sent.place,
-        <String, Object>{
+    expect(sent.place, <String, Object>{
       'country': 'Egypt',
       'region_id': 1,
       'city_id': 101,
