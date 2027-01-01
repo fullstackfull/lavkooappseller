@@ -493,6 +493,9 @@ class BillingAddressData {
   /// What the order keeps of the place beside its name, where it keeps it.
   int? regionId;
   int? cityId;
+
+  /// A place of the directory of the shop, which has no number of a city.
+  int? geoPlaceId;
   String? district;
   String? nationalAddress;
 
@@ -528,6 +531,7 @@ class BillingAddressData {
     longitude = json['longitude'];
     regionId = int.tryParse('${json['region_id']}');
     cityId = int.tryParse('${json['city_id']}');
+    geoPlaceId = int.tryParse('${json['geo_place_id']}');
     district = json['district'] is String ? json['district'] : null;
     nationalAddress = json['national_address'] is String ? json['national_address'] : null;
   }

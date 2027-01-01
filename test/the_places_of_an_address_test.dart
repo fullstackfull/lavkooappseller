@@ -10,6 +10,7 @@ import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 import 'package:syriacosmeticsmanger/data/model/response/base/api_response.dart';
+import 'package:syriacosmeticsmanger/features/order/domain/models/order_model.dart';
 import 'package:syriacosmeticsmanger/features/address/models/address_place_models.dart';
 import 'package:syriacosmeticsmanger/features/address/repositories/address_places_repository.dart';
 import 'package:syriacosmeticsmanger/features/address/widgets/places_of_an_address_widget.dart';
@@ -30,6 +31,9 @@ import 'market_money/support/money_store.dart';
 
 /// A shop that holds one governorate of Egypt with a hundred and twenty invented villages, and no place of Germany.
 class _Shop implements AddressPlacesSource {
+  /// A town of the directory of the world, which has a number of its own and none of a city.
+  static const int town = 2000000007;
+
   bool isCut = false;
   final List<String> asked = <String>[];
   final List<(String, String, int?)> proposed = <(String, String, int?)>[];
@@ -147,7 +151,15 @@ class _Shop implements AddressPlacesSource {
       {required String country, required int id}) async {
     _answer('place $id');
 
-    return id > 120 ? _refuse(404) : AddressPlace.fromJson(_city(id));
+    return switch (id) {
+      town => AddressPlace.fromJson(<String, dynamic>{
+          ..._city(id),
+          'region_id': null,
+          'city_id': null,
+        }),
+      > 120 => _refuse(404),
+      _ => AddressPlace.fromJson(_city(id)),
+    };
   }
 
   @override
@@ -298,7 +310,7 @@ void main() {
           zip: '',
           city: city,
           country: country,
-          cityId: cityId);
+          placeId: cityId);
 
   Future<void> press(WidgetTester tester, String words) async {
     await tester.ensureVisible(find.text(words).last);
@@ -322,7 +334,25 @@ void main() {
       'country': 'Egypt',
       'region_id': 1,
       'city_id': 101,
+      'place_id': 101,
     });
+  });
+
+  testWidgets(
+      'an order to a town of the directory opens on it and keeps it as no city',
+      (WidgetTester tester) async {
+    await open(tester, order(cityId: _Shop.town, city: 'Village 2000000007'));
+    expect(find.text('Village 2000000007'), findsWidgets);
+    await press(tester, 'Save the address');
+
+    expect(orders.sent!['place_id'], _Shop.town);
+    expect(orders.sent!.keys, isNot(contains('city_id')));
+    expect(
+        BillingAddressData.fromJson(const <String, dynamic>{
+          'city_id': null,
+          'geo_place_id': _Shop.town
+        }).geoPlaceId,
+        _Shop.town);
   });
 
   testWidgets(
@@ -386,7 +416,12 @@ void main() {
     expect(
         (sent.country, sent.city, sent.zipCode), ('Egypt', 'Village 101', ''));
     expect(sent.place,
-        <String, Object>{'country': 'Egypt', 'region_id': 1, 'city_id': 101});
+        <String, Object>{
+      'country': 'Egypt',
+      'region_id': 1,
+      'city_id': 101,
+      'place_id': 101,
+    });
   });
 
   testWidgets('a country without lists is written by hand',

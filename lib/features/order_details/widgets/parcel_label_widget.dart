@@ -104,7 +104,7 @@ class ParcelLabelWidget extends StatelessWidget {
                   lat: address.latitude ?? '0',
                   lng: address.longitude ?? '0',
                   country: address.country,
-                  cityId: address.cityId,
+                  placeId: address.cityId ?? address.geoPlaceId,
                   district: address.district,
                   nationalAddress: address.nationalAddress,
                 )));

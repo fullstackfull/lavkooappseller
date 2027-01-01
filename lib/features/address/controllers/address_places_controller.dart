@@ -38,6 +38,7 @@ class AddressPlacesController with ChangeNotifier {
         if (value.isNotEmpty) key: value,
       if (regionId case final int id) 'region_id': id,
       if (cityId case final int id) 'city_id': id,
+      if (placeId case final int id) 'place_id': id,
     };
   }
 
@@ -91,8 +92,14 @@ class AddressPlacesController with ChangeNotifier {
 
   int? get cityId => deepest?.cityId;
 
+  /// The number of the place itself: what the shop is told. The two above are of its older lists, and a place of its directory has neither.
+  int? get placeId => deepest?.id;
+
+  /// The town that is chosen, or null while it is a wider place or none.
+  AddressPlace? get town => deepest?.isATown ?? false ? deepest : null;
+
   /// What the address keeps as the name of its city beside the number.
-  String? get cityName => cityId == null ? null : deepest?.name;
+  String? get cityName => town?.name;
 
   /// What a list of this level lies under, or null where the level above it is not chosen yet.
   int? parentOf(int level) => level == 0 ? null : _chosen[level - 1]?.id;
@@ -102,10 +109,10 @@ class AddressPlacesController with ChangeNotifier {
   /// Opens the form on the country of an address, by its name or its letters, and on the place it names. An old address whose city was only
   /// ever written is kept as it is, and its place may be chosen now.
   Future<void> open(
-      {required String country, int? cityId, String? writtenCity}) {
+      {required String country, int? placeId, String? writtenCity}) {
     _country = country;
-    _opensAt = cityId;
-    _isMissing = cityId == null && (writtenCity ?? '').isNotEmpty;
+    _opensAt = placeId;
+    _isMissing = placeId == null && (writtenCity ?? '').isNotEmpty;
 
     return askAgain();
   }
@@ -182,7 +189,7 @@ class AddressPlacesController with ChangeNotifier {
     if (level == -1) return;
     _chosen[level] = place;
     _isPutAway = !place.isOffered && level == _chosen.length - 1;
-    _isMissing = _isMissing || place.cityId == null;
+    _isMissing = _isMissing || !place.isATown;
   }
 
   int _levelOf(AddressPlace place) =>

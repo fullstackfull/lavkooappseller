@@ -40,7 +40,7 @@ class EditAddressScreen extends StatefulWidget {
     this.lat,
     this.lng,
     this.country,
-    this.cityId,
+    this.placeId,
     this.district,
     this.nationalAddress,
   });
@@ -56,7 +56,9 @@ class EditAddressScreen extends StatefulWidget {
   final String? lat;
   final String? lng;
   final String? country;
-  final int? cityId;
+
+  /// The number the form opens with: of a city, or of a place of the directory.
+  final int? placeId;
   final String? district;
   final String? nationalAddress;
 
@@ -145,7 +147,7 @@ class EditAddressScreenState extends State<EditAddressScreen> {
     _zipCodeController.text = widget.zip ?? '';
     _served?.open(
         country: widget.country ?? '',
-        cityId: widget.cityId,
+        placeId: widget.placeId,
         writtenCity: widget.city);
     _asItCame = _asItStands;
     _written.addListener(_markTheChange);

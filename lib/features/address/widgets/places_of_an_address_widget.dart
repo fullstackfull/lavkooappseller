@@ -77,10 +77,10 @@ class _PlacesOfAnAddressWidgetState extends State<PlacesOfAnAddressWidget> {
 
   /// A district belongs to the city it was written for.
   void _choose(AddressPlace place) {
-    final int? before = _places.cityId;
+    final int? before = _places.town?.id;
     _places.choose(place);
     _thanks = null;
-    if (before != null && before != _places.cityId) widget.district.clear();
+    if (before != null && before != _places.town?.id) widget.district.clear();
     widget.city.text = _places.cityName ?? '';
   }
 
