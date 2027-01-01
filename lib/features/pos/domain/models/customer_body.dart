@@ -7,6 +7,9 @@ class CustomerBody {
   String? city;
   String? zipCode;
   String? address;
+
+  /// What the shop keeps of the place beside these names, where it serves its places.
+  Map<String, Object>? place;
   CustomerBody(
       {this.fName,
       this.lName,
@@ -15,5 +18,6 @@ class CustomerBody {
       this.country,
       this.city,
       this.zipCode,
-      this.address});
+      this.address,
+      this.place});
 }

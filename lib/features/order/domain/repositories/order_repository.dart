@@ -47,7 +47,7 @@ class OrderRepository implements OrderRepositoryInterface{
 
   @override
   Future<ApiResponse> orderAddressEdit({String? orderID, String? addressType, String? contactPersonName, String? phone, String? city, String? zip,
-    String? address, String? email, String? latitude, String? longitude,
+    String? address, String? email, String? latitude, String? longitude, Map<String, Object>? place,
   }) async {
     try {
       final response = await dioClient!.post(AppConstants.orderAddressEdit, data: {
@@ -61,6 +61,7 @@ class OrderRepository implements OrderRepositoryInterface{
         "latitude": latitude,
         "longitude": longitude,
         "address_type" : addressType,
+        ...?place,
       });
       return ApiResponse.withSuccess(response);
     } catch (e) {

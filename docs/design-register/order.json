@@ -3,9 +3,10 @@
     "family": "order",
     "kind": "page",
     "holds": {
-      "fields": 10,
+      "fields": 13,
       "lists": 1,
       "opens": [
+        "PlaceSheetWidget",
         "_CountriesSheet"
       ]
     },

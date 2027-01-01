@@ -490,6 +490,12 @@ class BillingAddressData {
   String? latitude;
   String? longitude;
 
+  /// What the order keeps of the place beside its name, where it keeps it.
+  int? regionId;
+  int? cityId;
+  String? district;
+  String? nationalAddress;
+
   BillingAddressData(
       {this.id,
         this.contactPersonName,
@@ -520,7 +526,10 @@ class BillingAddressData {
     country = json['country'];
     latitude = json['latitude'];
     longitude = json['longitude'];
-
+    regionId = int.tryParse('${json['region_id']}');
+    cityId = int.tryParse('${json['city_id']}');
+    district = json['district'] is String ? json['district'] : null;
+    nationalAddress = json['national_address'] is String ? json['national_address'] : null;
   }
 
 }

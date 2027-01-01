@@ -11,6 +11,8 @@ import 'package:syriacosmeticsmanger/common/basewidgets/custom_app_bar_widget.da
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_bottom_bar_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/features/address/controllers/address_places_controller.dart';
+import 'package:syriacosmeticsmanger/features/address/widgets/places_of_an_address_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/location_controller.dart';
 import 'package:syriacosmeticsmanger/features/order/controllers/order_controller.dart';
@@ -37,6 +39,10 @@ class EditAddressScreen extends StatefulWidget {
     this.email,
     this.lat,
     this.lng,
+    this.country,
+    this.cityId,
+    this.district,
+    this.nationalAddress,
   });
 
   final bool? isBilling;
@@ -49,6 +55,10 @@ class EditAddressScreen extends StatefulWidget {
   final String? orderId;
   final String? lat;
   final String? lng;
+  final String? country;
+  final int? cityId;
+  final String? district;
+  final String? nationalAddress;
 
   /// The word that says what keeps an address from being written, or nothing. A postcode is not asked for: not every market has one.
   static String? whatIsMissing(
@@ -79,6 +89,16 @@ class EditAddressScreenState extends State<EditAddressScreen> {
       TextEditingController();
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _zipCodeController = TextEditingController();
+  late final TextEditingController _country =
+      TextEditingController(text: widget.country);
+  late final TextEditingController _district =
+      TextEditingController(text: widget.district);
+  late final TextEditingController _nationalAddress =
+      TextEditingController(text: widget.nationalAddress);
+
+  /// Null where the shop does not serve its places: the page then asks for the city and the postcode as it always did.
+  late final AddressPlacesController? _served =
+      AddressPlacesController.where(context);
   final FocusNode _nameNode = FocusNode();
   final FocusNode _numberNode = FocusNode();
   final FocusNode _addressNode = FocusNode();
@@ -93,6 +113,9 @@ class EditAddressScreenState extends State<EditAddressScreen> {
     _contactPersonNumberController,
     _cityController,
     _zipCodeController,
+    _country,
+    _district,
+    _nationalAddress,
   ]);
   late final List<Object?> _asItCame;
   late LatLng? _point = _pointOf(widget.lat, widget.lng);
@@ -120,6 +143,10 @@ class EditAddressScreenState extends State<EditAddressScreen> {
     _address.text = widget.address ?? '';
     _cityController.text = widget.city ?? '';
     _zipCodeController.text = widget.zip ?? '';
+    _served?.open(
+        country: widget.country ?? '',
+        cityId: widget.cityId,
+        writtenCity: widget.city);
     _asItCame = _asItStands;
     _written.addListener(_markTheChange);
   }
@@ -131,6 +158,9 @@ class EditAddressScreenState extends State<EditAddressScreen> {
         _address.text,
         _cityController.text,
         _zipCodeController.text,
+        _country.text,
+        _district.text,
+        _nationalAddress.text,
         _point,
       ];
 
@@ -146,12 +176,16 @@ class EditAddressScreenState extends State<EditAddressScreen> {
     _written.removeListener(_markTheChange);
     _typing?.cancel();
     _map.dispose();
+    _served?.dispose();
     for (final ChangeNotifier part in <ChangeNotifier>[
       _contactPersonNameController,
       _contactPersonEmailController,
       _contactPersonNumberController,
       _cityController,
       _zipCodeController,
+      _country,
+      _district,
+      _nationalAddress,
       _nameNode,
       _numberNode,
       _addressNode,
@@ -207,9 +241,10 @@ class EditAddressScreenState extends State<EditAddressScreen> {
       return switch (_missing()) {
         'address_is_required' => _addressNode,
         'enter_contact_person_name' => _nameNode,
+        null => null,
         _ => _numberNode,
       }
-          .requestFocus();
+          ?.requestFocus();
     }
 
     context.read<OrderController>().editShippingAndBillingAddress(
@@ -223,6 +258,9 @@ class EditAddressScreenState extends State<EditAddressScreen> {
           email: _contactPersonEmailController.text.trim(),
           latitude: _point?.latitude.toString() ?? widget.lat ?? '0',
           longitude: _point?.longitude.toString() ?? widget.lng ?? '0',
+          place: _served?.toBeKept(
+              district: _district.text,
+              nationalAddress: _nationalAddress.text),
         );
   }
 
@@ -376,31 +414,40 @@ class EditAddressScreenState extends State<EditAddressScreen> {
                 address: address ?? '', name: '-', number: '000000')),
           ),
         ),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Expanded(
-            flex: 3,
-            child: LavkooFieldWidget(
-              name: getTranslated('city', context)!,
-              child: TextFormField(
-                controller: _cityController,
-                keyboardType: TextInputType.streetAddress,
-                textInputAction: TextInputAction.next,
-                onChanged: (_) => _lookUpSoon(),
+        if (_served case final AddressPlacesController places?)
+          PlacesOfAnAddressWidget(
+              places: places,
+              country: _country,
+              city: _cityController,
+              postcode: _zipCodeController,
+              district: _district,
+              nationalAddress: _nationalAddress)
+        else
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Expanded(
+              flex: 3,
+              child: LavkooFieldWidget(
+                name: getTranslated('city', context)!,
+                child: TextFormField(
+                  controller: _cityController,
+                  keyboardType: TextInputType.streetAddress,
+                  textInputAction: TextInputAction.next,
+                  onChanged: (_) => _lookUpSoon(),
+                ),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            flex: 2,
-            child: LavkooFieldWidget(
-              name: getTranslated('zip', context)!,
-              child: TextFormField(
-                controller: _zipCodeController,
-                textInputAction: TextInputAction.done,
-                textDirection: TextDirection.ltr,
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: LavkooFieldWidget(
+                name: getTranslated('zip', context)!,
+                child: TextFormField(
+                  controller: _zipCodeController,
+                  textInputAction: TextInputAction.done,
+                  textDirection: TextDirection.ltr,
+                ),
               ),
             ),
-          ),
-        ]),
+          ]),
       ];
 }
