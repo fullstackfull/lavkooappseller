@@ -421,7 +421,8 @@ const List<_Binding> _bindings = <_Binding>[
     model: 'lib/features/home/domain/models/shop_figures_model.dart',
     classes: <String>['ShopFigures'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -430,7 +431,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['FiguresPeriod'],
     nestedAt: <String>['period'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -439,7 +441,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['OrderFigures'],
     nestedAt: <String>['orders'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -448,7 +451,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['MoneyFigures'],
     nestedAt: <String>['sales'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -457,7 +461,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['HoursOfOrdering'],
     nestedAt: <String>['hours'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -466,7 +471,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['BestSeller'],
     nestedAt: <String>['products'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
@@ -475,7 +481,8 @@ const List<_Binding> _bindings = <_Binding>[
     classes: <String>['StockFigures'],
     nestedAt: <String>['stock'],
     endpoints: <String>['seller-center-figures'],
-    noRowOfThatKindReason: 'nothing: every figure of the first page is answered',
+    noRowOfThatKindReason:
+        'nothing: every figure of the first page is answered',
     noRowOfThatKind: <String>[],
   ),
   _Binding(
