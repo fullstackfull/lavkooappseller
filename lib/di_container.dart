@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syriacosmeticsmanger/features/address/repositories/address_places_repository.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_image_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/add_product_tax_controller.dart';
 import 'package:syriacosmeticsmanger/features/addProduct/controllers/digital_product_controller.dart';
@@ -146,6 +147,9 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/offline_sales_cont
 import 'package:syriacosmeticsmanger/features/pos/domain/services/cart_service_interface.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/controllers/product_question_controller.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/controllers/shared_card_controller.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/domain/repositories/shared_card_repository.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/domain/repositories/shared_card_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/domain/repositories/product_question_repository.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/domain/repositories/product_question_repository_interface.dart';
 import 'package:syriacosmeticsmanger/features/product/domain/repositories/category_repository.dart';
@@ -239,6 +243,9 @@ import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controll
 import 'package:syriacosmeticsmanger/theme/controllers/theme_controller.dart';
 import 'package:syriacosmeticsmanger/features/bank_info/controllers/bank_info_controller.dart';
 import 'package:syriacosmeticsmanger/features/transaction/controllers/transaction_controller.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/controllers/wholesale_controller.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/domain/repositories/wholesale_repository.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/domain/repositories/wholesale_repository_interface.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'data/datasource/local/seller_session_token.dart';
 import 'data/datasource/remote/dio/dio_client.dart';
@@ -325,7 +332,9 @@ Future<void> init() async {
   sl.registerLazySingleton(() => refundRepoInterface);
   ProductReviewRepositoryInterface productReviewRepoInterface = ProductReviewRepository(dioClient: sl());
   sl.registerLazySingleton(() => productReviewRepoInterface);
+  sl.registerLazySingleton<WholesaleRepositoryInterface>(() => WholesaleRepository(dioClient: sl()));
   sl.registerLazySingleton<ProductQuestionRepositoryInterface>(() => ProductQuestionRepository(dioClient: sl()));
+  sl.registerLazySingleton<SharedCardRepositoryInterface>(() => SharedCardRepository(dioClient: sl()));
   BusinessRepositoryInterface businessRepoInterface = BusinessRepository();
   sl.registerLazySingleton(() => businessRepoInterface);
   ShippingRepositoryInterface shippingRepoInterface = ShippingRepository(dioClient: sl());
@@ -473,7 +482,9 @@ Future<void> init() async {
   sl.registerFactory(() => FinanceControlController(financeControlServiceInterface: sl()));
   sl.registerFactory(() => SecurityController(securityServiceInterface: sl()));
   sl.registerFactory(() => BrandClaimController(brandClaimServiceInterface: sl()));
+  sl.registerFactory(() => WholesaleController(repository: sl()));
   sl.registerFactory(() => ProductQuestionController(repository: sl()));
+  sl.registerFactory(() => SharedCardController(repository: sl()));
   sl.registerFactory(() => InventoryController(inventoryServiceInterface: sl()));
   sl.registerFactory(() => ReturnController(returnServiceInterface: sl()));
   sl.registerFactory(() => StatementController(statementServiceInterface: sl()));
@@ -504,6 +515,7 @@ Future<void> init() async {
   sl.registerFactory(() => ShopController(shopServiceInterface: sl()));
   sl.registerFactory(() => CartController(cartServiceInterface: sl()));
   sl.registerFactory(() => LocationController(locationServiceInterface: sl()));
+  sl.registerLazySingleton<AddressPlacesSource>(() => AddressPlacesRepository(dioClient: sl()));
   sl.registerFactory(() => BarcodeController(barcodeServiceInterface: sl()));
   sl.registerFactory(() => RestockController(restockServiceInterface: sl()));
   sl.registerFactory(() => ClearanceSaleController(chatServiceInterface: sl()));

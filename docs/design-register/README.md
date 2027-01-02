@@ -105,9 +105,9 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | dialog | 0 | 4 | 0 | 4 |
 | frame | 0 | 9 | 0 | 9 |
-| page | 0 | 169 | 0 | 169 |
-| sheet | 0 | 114 | 0 | 114 |
-| **all** | 0 | 296 | 0 | 296 |
+| page | 0 | 171 | 0 | 171 |
+| sheet | 0 | 117 | 0 | 117 |
+| **all** | 0 | 301 | 0 | 301 |
 
 5 of them are opened by nothing in the app.
 
@@ -115,6 +115,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 |---|---|---|---|---|
 | [action_center](action_center.json) | 0 | 2 | 0 | 2 |
 | [addProduct](addProduct.json) | 0 | 6 | 0 | 6 |
+| [address](address.json) | 0 | 1 | 0 | 1 |
 | [ai](ai.json) | 0 | 3 | 0 | 3 |
 | [auth](auth.json) | 0 | 8 | 0 | 8 |
 | [automation](automation.json) | 0 | 3 | 0 | 3 |
@@ -157,6 +158,7 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [seller_center](seller_center.json) | 0 | 6 | 0 | 6 |
 | [settings](settings.json) | 0 | 5 | 0 | 5 |
 | [shared](shared.json) | 0 | 9 | 0 | 9 |
+| [shared_cards](shared_cards.json) | 0 | 2 | 0 | 2 |
 | [shipping](shipping.json) | 0 | 2 | 0 | 2 |
 | [shop](shop.json) | 0 | 8 | 0 | 8 |
 | [splash](splash.json) | 0 | 1 | 0 | 1 |
@@ -166,3 +168,4 @@ Neither the app nor a screen of the register uses these widgets. They have no ro
 | [update](update.json) | 0 | 1 | 0 | 1 |
 | [vat_management](vat_management.json) | 0 | 3 | 0 | 3 |
 | [wallet](wallet.json) | 0 | 1 | 0 | 1 |
+| [wholesale](wholesale.json) | 0 | 2 | 0 | 2 |

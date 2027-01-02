@@ -20,6 +20,7 @@ import 'package:syriacosmeticsmanger/features/order_details/widgets/order_detail
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_earning_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_foot_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_goods_widget.dart';
+import 'package:syriacosmeticsmanger/features/order_details/widgets/order_parcels_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_payment_info_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_receipt_widget.dart';
 import 'package:syriacosmeticsmanger/features/order_details/widgets/order_timeline_widget.dart';
@@ -102,6 +103,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       _details.getOrderBreakdown(order),
       // And why a shipment of it has not left, if one has not: silent when nothing is held.
       _details.getShipmentHolds(order),
+      _details.getParcels(order),
     ]);
   }
 
@@ -195,6 +197,7 @@ class _Page extends StatelessWidget {
           ParcelLabelWidget(order: order, isOnlyDigital: bill.isOnlyDigital)
               .animateSectionEntrance(index: 2),
         CourierCardWidget(order: order).animateSectionEntrance(index: 3),
+        const OrderParcelsWidget(),
         OrderReceiptWidget(order: order, bill: bill),
         PaymentStatusWidget(line: first),
 

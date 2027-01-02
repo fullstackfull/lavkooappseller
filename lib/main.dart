@@ -1,3 +1,4 @@
+import 'package:syriacosmeticsmanger/features/address/repositories/address_places_repository.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/messages_above_all_widget.dart';
 import 'dart:async';
 
@@ -32,6 +33,7 @@ import 'package:syriacosmeticsmanger/features/pos/controllers/coupon_discount_co
 import 'package:syriacosmeticsmanger/features/pos/controllers/customer_controller.dart';
 import 'package:syriacosmeticsmanger/features/product/controllers/category_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_questions/controllers/product_question_controller.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/controllers/shared_card_controller.dart';
 import 'package:syriacosmeticsmanger/features/product_details/controllers/product_details_controller.dart';
 import 'package:syriacosmeticsmanger/features/restock/controllers/restock_controller.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/controllers/vat_controller.dart';
@@ -82,6 +84,7 @@ import 'package:syriacosmeticsmanger/theme/light_theme.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/utill/app_constants.dart';
 import 'package:syriacosmeticsmanger/features/splash/screens/splash_screen.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/controllers/wholesale_controller.dart';
 import 'package:syriacosmeticsmanger/core/app_context.dart';
 export 'package:syriacosmeticsmanger/core/app_context.dart' show Get, navigatorKey, flutterLocalNotificationsPlugin;
 
@@ -195,6 +198,8 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<FinanceControlController>()),
       ChangeNotifierProvider(create: (context) => di.sl<BrandClaimController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ProductQuestionController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<WholesaleController>()),
+      ChangeNotifierProvider(create: (context) => di.sl<SharedCardController>()),
       ChangeNotifierProvider(create: (context) => di.sl<SecurityController>()),
       ChangeNotifierProvider(create: (context) => di.sl<InventoryController>()),
       ChangeNotifierProvider(create: (context) => di.sl<ReturnController>()),
@@ -212,6 +217,7 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (context) => di.sl<EmergencyContactController>()),
       ChangeNotifierProvider(create: (context) => di.sl<CouponController>()),
       ChangeNotifierProvider(create: (context) => di.sl<LocationController>()),
+      Provider<AddressPlacesSource>(create: (context) => di.sl<AddressPlacesSource>()),
       ChangeNotifierProvider(create: (context) => di.sl<NotificationController>()),
       ChangeNotifierProvider(create: (context) => di.sl<WalletController>()),
       ChangeNotifierProvider(create: (context) => di.sl<OrderDetailsController>()),

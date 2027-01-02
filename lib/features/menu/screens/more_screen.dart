@@ -37,6 +37,7 @@ import 'package:syriacosmeticsmanger/features/reports/screens/product_report_scr
 import 'package:syriacosmeticsmanger/features/reports/screens/stock_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/restock/screens/restock_list_screen.dart';
 import 'package:syriacosmeticsmanger/features/returns/screens/returns_screen.dart';
+import 'package:syriacosmeticsmanger/features/shared_cards/screens/shared_cards_screen.dart';
 import 'package:syriacosmeticsmanger/features/review/screens/product_review_screen.dart';
 import 'package:syriacosmeticsmanger/features/security/controllers/seller_permission_controller.dart';
 import 'package:syriacosmeticsmanger/features/security/domain/models/seller_permission_scope.dart';
@@ -54,6 +55,7 @@ import 'package:syriacosmeticsmanger/features/storefront/storefront_config.dart'
 import 'package:syriacosmeticsmanger/features/storefront/widgets/market_selector_tile.dart';
 import 'package:syriacosmeticsmanger/features/vat_management/screens/vat_report_screen.dart';
 import 'package:syriacosmeticsmanger/features/wallet/screens/wallet_screen.dart';
+import 'package:syriacosmeticsmanger/features/wholesale/screens/wholesale_screen.dart';
 import 'package:syriacosmeticsmanger/helper/version_helper.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
@@ -276,6 +278,17 @@ class _MoreScreenState extends State<MoreScreen> {
             (context.read<SplashController>().configModel?.offers('product_questions') ?? false))
           _page(Icons.help_outline_rounded, 'product_questions',
               (_) => const ProductQuestionsScreen()),
+        if (scope.allows(SellerScreen.products) &&
+            (context.read<SplashController>().configModel?.offers('sellers_have_wholesale_prices') ?? false))
+          _page(
+              Icons.price_change_outlined,
+              'wholesale_prices',
+              (_) => WholesaleScreen(
+                  mayWrite: scope.allows(SellerScreen.addProduct))),
+        if (scope.allows(SellerScreen.products) &&
+            (context.read<SplashController>().configModel?.offers('product_cards') ?? false))
+          _page(Icons.groups_2_outlined, 'products_others_sell_too',
+              (_) => const SharedCardsScreen()),
         if (scope.allows(SellerScreen.brands))
           _page(Icons.copyright_rounded, 'brands',
               (_) => const BrandClaimsScreen()),

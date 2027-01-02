@@ -9,14 +9,18 @@ import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_field_widg
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_haptics.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_notice_widget.dart';
 import 'package:syriacosmeticsmanger/common/basewidgets/lavkoo/lavkoo_section_widget.dart';
+import 'package:syriacosmeticsmanger/features/address/controllers/address_places_controller.dart';
+import 'package:syriacosmeticsmanger/features/address/widgets/places_of_an_address_widget.dart';
 import 'package:syriacosmeticsmanger/features/auth/widgets/code_picker_widget.dart';
 import 'package:syriacosmeticsmanger/features/pos/controllers/cart_controller.dart';
 import 'package:syriacosmeticsmanger/features/pos/domain/models/customer_body.dart';
 import 'package:syriacosmeticsmanger/features/pos/widgets/customer_card_widget.dart';
+import 'package:syriacosmeticsmanger/features/splash/controllers/splash_controller.dart';
 import 'package:syriacosmeticsmanger/helper/country_code_helper.dart';
 import 'package:syriacosmeticsmanger/helper/email_checker.dart';
 import 'package:syriacosmeticsmanger/localization/language_constrants.dart';
 import 'package:syriacosmeticsmanger/theme/lavkoo_look.dart';
+import 'package:syriacosmeticsmanger/utill/home_country.dart';
 
 /// Writes a new customer down at the counter. The card of the customer stands over the fields and fills while they are
 /// written.
@@ -43,6 +47,13 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
   final TextEditingController _zipCode = TextEditingController();
   final TextEditingController _address = TextEditingController();
 
+  final TextEditingController _district = TextEditingController();
+  final TextEditingController _nationalAddress = TextEditingController();
+
+  /// Null where the shop does not serve its places: the page then asks for the country, the city and the postcode in plain fields.
+  late final AddressPlacesController? _places =
+      AddressPlacesController.where(context);
+
   late final List<_Part> _parts = <_Part>[
     _part(_fName, 'first_name', 'first_name_is_required'),
     _part(_lName, 'last_name', 'last_name_is_required'),
@@ -65,7 +76,24 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
       (text: text, node: FocusNode(), name: name, missing: missing);
 
   @override
+  void initState() {
+    super.initState();
+    _places?.open(
+        country: context.read<SplashController>().configModel?.countryCode ??
+            HomeCountry.current.code);
+  }
+
+  /// The fields that stand on the page. Those of the place are looked at where they are asked for.
+  Iterable<_Part> get _shown => _places == null
+      ? _parts
+      : _parts.where((_Part part) =>
+          ![_country, _city, _zipCode].contains(part.text));
+
+  @override
   void dispose() {
+    _places?.dispose();
+    _district.dispose();
+    _nationalAddress.dispose();
     for (final _Part part in _parts) {
       part.text.dispose();
       part.node.dispose();
@@ -85,9 +113,10 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
     if (!_form.currentState!.validate()) {
       LavkooHaptics.warning();
 
-      return _parts
-          .firstWhere((_Part part) => _faultOf(part, part.text.text) != null)
-          .node
+      return _shown
+          .where((_Part part) => _faultOf(part, part.text.text) != null)
+          .firstOrNull
+          ?.node
           .requestFocus();
     }
 
@@ -106,6 +135,9 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
             city: _city.text.trim(),
             zipCode: _zipCode.text.trim(),
             address: _address.text.trim(),
+            place: _places?.toBeKept(
+                district: _district.text,
+                nationalAddress: _nationalAddress.text),
           ),
         );
     if (!mounted) return;
@@ -128,7 +160,7 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         listenable: _written,
         builder: (BuildContext context, Widget? form) => AskBeforeLeavingWidget(
           isChanged: !_isSent &&
-              _parts.any((_Part part) => part.text.text.trim().isNotEmpty),
+              _shown.any((_Part part) => part.text.text.trim().isNotEmpty),
           child: Scaffold(
             appBar: CustomAppBarWidget(
                 title: getTranslated('add_new_customer', context),
@@ -212,11 +244,21 @@ class _AddNewCustomerScreenState extends State<AddNewCustomerScreen> {
         LavkooSectionTitleWidget(
             title: getTranslated('where_they_live', context)!,
             padding: _headingRoom),
-        _field(_country, type: TextInputType.text, hint: AutofillHints.countryName),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: <Widget>[
-          Expanded(flex: 3, child: _field(_city, type: TextInputType.streetAddress, hint: AutofillHints.addressCity)),
-          Expanded(flex: 2, child: _field(_zipCode, type: TextInputType.text, hint: AutofillHints.postalCode)),
-        ]),
+        if (_places case final AddressPlacesController places?)
+          PlacesOfAnAddressWidget(
+              places: places,
+              country: _country,
+              city: _city,
+              postcode: _zipCode,
+              district: _district,
+              nationalAddress: _nationalAddress)
+        else ...<Widget>[
+          _field(_country, type: TextInputType.text, hint: AutofillHints.countryName),
+          Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: <Widget>[
+            Expanded(flex: 3, child: _field(_city, type: TextInputType.streetAddress, hint: AutofillHints.addressCity)),
+            Expanded(flex: 2, child: _field(_zipCode, type: TextInputType.text, hint: AutofillHints.postalCode)),
+          ]),
+        ],
         _field(_address, type: TextInputType.streetAddress, hint: AutofillHints.fullStreetAddress),
       ];
 
